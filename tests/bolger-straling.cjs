@@ -3,7 +3,8 @@ let pw;if(!process.argv.includes('--data-only')){for(const candidate of [process
 const root=path.resolve(__dirname,'..'),shots=path.resolve(root,'../research/bolger-straling-qa');
 const ids=['bolger','fenomener','em','atomer','universet','kommunikasjon','radioaktivitet','stralevern','atmosfaeren'];
 const moduleNames=['wave-basics','waves','em-spectrum','atom-topic','communication','radioactivity','cosmos-environment'];
-const prototypeIds=ids.filter(id=>id!=='em'&&id!=='atomer');
+const {publishedIds,modulePath,moduleUrl,browserModuleUrl,rendererPath}=require('./bolger-straling-paths.cjs');
+const prototypeIds=ids.filter(id=>!publishedIds.includes(id));
 const questionTypes=['mcq','number','open','sort','matrix','diagram'];
 const physicsOneQuestions=['atom-05','atom-12','atom-13'];
 const matrixQuestions=[
@@ -12,7 +13,6 @@ const matrixQuestions=[
  ['atomer','atom-18',[3,0,2,1]],
  ['atomer','atom-20',[0,1,0]],
 ];
-const {publishedIds,modulePath,moduleUrl,browserModuleUrl,rendererPath}=require('./bolger-straling-paths.cjs');
 const errors=[],failures=[],warnings=[],coverage=[];
 let fixtureClockFactory;
 // A limited DOM fixture for running the actual model controllers and examining
@@ -143,6 +143,11 @@ function assertMatrixQuestion(q,correct){
  assert.equal(atomTopic.sections.length,5);
  assert.ok(atomTopic.sections.every(section=>!/Nordlyset forteller|Kan ett foton ionisere/.test(section.title)));
  assert.equal(atomTopic.resources.filter(resource=>new URL(resource.url).hostname==='ndla.no').length,3);
+ for(const [term,area,level] of [['Lymanlinjer',/ultrafiolette/,/n = 1/],['Balmerlinjer',/synlige/,/nivå 2/],['Paschenlinjer',/infrarøde/,/nivå 3/]]){
+  const definition=atomTopic.terms.find(entry=>entry.term===term)?.definition;
+  assert.match(definition,area);
+  assert.match(definition,level);
+ }
  assert.equal(atomTopic.questions[atomTopic.questions.findIndex(question=>question.id==='atom-08')+1].id,'atom-17');
  assert.deepEqual(atomTopic.questions.slice(-8).map(question=>question.id),['atom-18','atom-21','atom-22','atom-19','atom-20',...physicsOneQuestions]);
  assert.deepEqual(atomTopic.questions.filter(question=>question.course==='Fysikk 1').map(question=>question.id),physicsOneQuestions);
@@ -158,7 +163,7 @@ function assertMatrixQuestion(q,correct){
  assert.equal(starSpectrum.choices[starSpectrum.correct],'Hydrogen og helium');
  assert.deepEqual(sourceModules.communication.topics.map(t=>t.id),['kommunikasjon'],'Only communication remains in this prototype module.');
  const prototypeEntry=fs.readFileSync(path.join(root,'prototyper/bolger-straling/app.js'),'utf8');
- assert.match(prototypeEntry,/naturfag\/bolger-straling\/wave-basics\.js/);assert.match(prototypeEntry,/naturfag\/bolger-straling\/waves\.js/);
+ assert.doesNotMatch(prototypeEntry,/naturfag\/bolger-straling\/(?:wave-basics|waves)\.js/);
  for(const file of ['wave-basics.js','waves.js','em-spectrum.js','absorption.js','em-atoms.js','atom-lab.js','element-spectra.js','element-spectra-data.js'])assert.ok(!fs.existsSync(path.join(root,'prototyper/bolger-straling',file)),'Published modules have one canonical source: '+file);
  const appSource=fs.readFileSync(rendererPath,'utf8');
  assert.ok(!appSource.includes('animation-speed'),'The global animation-speed control was removed.');
@@ -307,7 +312,14 @@ function assertMatrixQuestion(q,correct){
  const data=await page.evaluate(async urls=>{const modules=await Promise.all(urls.map(url=>import(url)));return modules.flatMap(m=>m.topics??[m.emTopic??m.atomTopic]).map(t=>({id:t.id,title:t.title,sections:t.sections.length,questions:t.questions,terms:t.terms.length}));},moduleNames.map(browserModuleUrl));
  await attempt('Complete, distinct, well-formed question data',async()=>{
  assert.equal(data.length,9);const seen=new Set();for(const t of data){assert.ok(t.sections>0&&t.terms>0);assert.ok(t.questions.length>=10,t.id);for(const q of t.questions){assert.ok(!seen.has(q.id),'duplicate '+q.id);seen.add(q.id);assert.ok(q.prompt&&q.answer,q.id);assert.ok(questionTypes.includes(q.type),q.id);if(q.type==='mcq')assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.choices.length,q.id);if(q.type==='number')assertNumericQuestion(q);}}});
- async function route(id,view='fagstoff'){await page.goto(url+'#'+id+'/'+view);await page.locator('#topic-content').waitFor();await page.waitForTimeout(70);}
+ async function route(id,view='fagstoff'){
+  const isPublished=publishedIds.includes(id);
+  await page.goto((isPublished?base+'/naturfag.html#waves/':url+'#')+id+'/'+view);
+  const scope=isPublished?page.frameLocator('#waves-module-frame'):page;
+  await scope.locator('#topic-content').waitFor();
+  await page.waitForTimeout(70);
+  return scope;
+ }
  const besideHydrogenModes=panel=>panel.evaluate(el=>{
   const bounds=el.getBoundingClientRect();
   const modes=el.closest('#hs-model').querySelector('.hs-modes').getBoundingClientRect();
@@ -355,46 +367,173 @@ function assertMatrixQuestion(q,correct){
  }
  if(count)assert.ok(changed>0,'No control updated model');
  });
- await attempt('Wave relations remain consistent',async()=>{await route('bolger');await page.locator('#wv-wavelength').fill('2');await page.locator('#wv-wavelength').dispatchEvent('input');await page.locator('#wv-speed').fill('6');await page.locator('#wv-speed').dispatchEvent('input');assert.match(await page.locator('#wv-travel-readout').innerText(),/3 Hz/);assert.equal(await page.locator('#wv-frequency').count(),0);});
+ await attempt('Wave relations remain consistent',async()=>{
+  const content=await route('bolger');
+  await content.locator('#wv-wavelength').fill('2');
+  await content.locator('#wv-speed').fill('6');
+  await content.locator('.wb-travel-calculation summary').click();
+  assert.match(await content.locator('#wv-travel-readout').innerText(),/3 Hz/);
+  assert.equal(await content.locator('#wv-frequency').count(),0);
+ });
  await attempt('Refraction, interference and Doppler numerical outputs',async()=>{
- await route('fenomener');await page.locator('#wv-angle').fill('35');await page.locator('#wv-angle').dispatchEvent('input');assert.match(await page.locator('#wv-reflection-readout').innerText(),/35/);
- await page.locator('#wv-interference-antiphase').click();assert.match(await page.locator('#wv-interference-readout').innerText(),/utslokking|kanseller|destruktiv/i);assert.equal(await page.locator('#wv-lambda1,#wv-lambda2').count(),0);await page.locator('#wv-interference-inphase').click();assert.match(await page.locator('#wv-interference-readout').innerText(),/forsterkning|konstruktiv/i);
- await page.locator('#fd-mach').fill('1');await page.locator('#fd-mach').dispatchEvent('input');assert.ok((await page.locator('#fd-status').innerText()).length>10);await page.locator('#rf-medium-top').selectOption('water');await page.locator('#rf-medium-bottom').selectOption('air');await page.locator('#rf-angle').fill('65');await page.locator('#rf-angle').dispatchEvent('input');assert.match(await page.locator('#rf-status').innerText(),/totalrefleksjon/i);
+ const content=await route('fenomener');await content.locator('#wv-angle').fill('35');await content.locator('#wv-angle').dispatchEvent('input');assert.match(await content.locator('#wv-reflection-readout').innerText(),/35/);
+ await content.locator('#wv-interference-antiphase').click();assert.match(await content.locator('#wv-interference-readout').innerText(),/utslokking|kanseller|destruktiv/i);assert.equal(await content.locator('#wv-lambda1,#wv-lambda2').count(),0);await content.locator('#wv-interference-inphase').click();assert.match(await content.locator('#wv-interference-readout').innerText(),/forsterkning|konstruktiv/i);
+ await content.locator('#fd-mach').fill('1');await content.locator('#fd-mach').dispatchEvent('input');assert.ok((await content.locator('#fd-status').innerText()).length>10);await content.locator('#rf-medium-top').selectOption('water');await content.locator('#rf-medium-bottom').selectOption('air');await content.locator('#rf-angle').fill('65');await content.locator('#rf-angle').dispatchEvent('input');assert.match(await content.locator('#rf-status').innerText(),/totalrefleksjon/i);
  });
  await attempt('Resonance and Doppler comparisons share their section tabs',async()=>{
-  await route('fenomener');
-  await page.locator('#resonance-tab-swing').press('ArrowRight');
-  await page.locator('.tf-stage #tf-source').waitFor();
-  await page.locator('.tf-stage #tf-receiver').selectOption('523');
-  assert.equal(await page.locator('#resonance-tab-forks').getAttribute('aria-selected'),'true');
-  assert.equal(await page.locator('#wv-resonance').isVisible(),false);
-  await page.locator('#resonance-tab-forks').press('Home');
-  assert.equal(await page.locator('#wv-resonance').isVisible(),true);
-  await page.locator('#doppler-tab-light').click();
-  await page.locator('#ld-scene').waitFor();
-  assert.equal(await page.locator('#fd-scene').isVisible(),false);
-  assert.equal(await page.locator('#ld-wavelength-A').getAttribute('data-shift'),'blue');
-  assert.equal(await page.locator('#ld-wavelength-B').getAttribute('data-shift'),'red');
-  assert.equal(await page.locator('#ld-direction-A,#ld-direction-B,#ld-speed').count(),0);
-  assert.match(await page.locator('#ld-wavelength-A').innerText(),/544,5 nm/);
-  assert.match(await page.locator('#ld-wavelength-B').innerText(),/555,5 nm/);
-  await page.locator('#doppler-tab-sound').click();
-  assert.equal(await page.locator('#fd-scene').isVisible(),true);
+  const content=await route('fenomener');
+  await content.locator('#resonance-tab-swing').press('ArrowRight');
+  await content.locator('.tf-stage #tf-source').waitFor();
+  await content.locator('.tf-stage #tf-receiver').selectOption('523');
+  assert.equal(await content.locator('#resonance-tab-forks').getAttribute('aria-selected'),'true');
+  assert.equal(await content.locator('#wv-resonance').isVisible(),false);
+  await content.locator('#resonance-tab-forks').press('Home');
+  assert.equal(await content.locator('#wv-resonance').isVisible(),true);
+  await content.locator('#doppler-tab-light').click();
+  await content.locator('#ld-scene').waitFor();
+  assert.equal(await content.locator('#fd-scene').isVisible(),false);
+  assert.equal(await content.locator('#ld-wavelength-A').getAttribute('data-shift'),'blue');
+  assert.equal(await content.locator('#ld-wavelength-B').getAttribute('data-shift'),'red');
+  assert.equal(await content.locator('#ld-direction-A,#ld-direction-B,#ld-speed').count(),0);
+  assert.match(await content.locator('#ld-wavelength-A').innerText(),/544,5 nm/);
+  assert.match(await content.locator('#ld-wavelength-B').innerText(),/555,5 nm/);
+  await content.locator('#doppler-tab-sound').click();
+  assert.equal(await content.locator('#fd-scene').isVisible(),true);
  });
  await attempt('Half-life expectation',async()=>{
  await route('radioaktivitet');await page.locator('#ra-half-time').fill('3');await page.locator('#ra-half-time').dispatchEvent('input');assert.match(await page.locator('#ra-half-expected').innerText(),/25/);assert.equal(await page.locator('.ra-decayed').count()+await page.locator('.ra-population i:not(.ra-decayed)').count(),200);
  });
+ await attempt('Raisin dough and galaxy spectra expand with the same control',async()=>{
+  await page.setViewportSize({width:1366,height:768});
+  const content=await route('universet');
+  const model=content.locator('#bb-redshift-model'),dough=model.locator('#bb-raisin-dough');
+  const scale=model.locator('#bb-redshift-scale'),observer=model.locator('#bb-observer');
+  const spectrum=model.locator('#bb-redshift-scene');
+  const geometry=()=>dough.evaluate(figure=>{
+   const stage=figure.querySelector('#bb-dough-art').getBoundingClientRect();
+   const box=el=>{
+    const {x,y,width,height}=el.getBoundingClientRect();
+    return {x:x-stage.x+width/2,y:y-stage.y+height/2,width,height};
+   };
+   return {body:box(figure.querySelector('.bb-dough-body')),raisins:[...figure.querySelectorAll('[data-bb-raisin]')].map(box)};
+  });
+  const distance=(first,second)=>Math.hypot(first.x-second.x,first.y-second.y);
+  const sameBounds=(first,second,fields)=>fields.every(field=>Math.abs(first[field]-second[field])<.02);
+  await scale.fill('1');
+  const baseline=await geometry(),originalSpectrum=await spectrum.innerHTML();
+  assert.equal(baseline.raisins.length,7);
+  await scale.fill('2.6');
+  assert.equal(await dough.getAttribute('data-bb-dough-scale'),'2.6');
+  const expanded=await geometry();
+  assert.ok(Math.abs(expanded.body.width/baseline.body.width-2.6)<.02);
+  for(let index=1;index<baseline.raisins.length;index++){
+   assert.ok(Math.abs(distance(expanded.raisins[0],expanded.raisins[index])/distance(baseline.raisins[0],baseline.raisins[index])-2.6)<.02);
+  }
+  assert.ok(expanded.raisins.every((raisin,index)=>sameBounds(raisin,baseline.raisins[index],['width','height'])));
+  assert.notEqual(await spectrum.innerHTML(),originalSpectrum);
+  await observer.selectOption('2');
+  const otherObserver=await geometry(),boundsFields=['x','y','width','height'];
+  assert.ok(sameBounds(otherObserver.body,expanded.body,boundsFields));
+  assert.ok(otherObserver.raisins.every((raisin,index)=>sameBounds(raisin,expanded.raisins[index],boundsFields)),'The dough is independent of the chosen observer.');
+  for(const width of [320,390]){
+   await page.setViewportSize({width,height:844});
+   assert.equal(await dough.evaluate(figure=>figure.scrollWidth<=figure.clientWidth+1),true);
+  }
+ });
+ await attempt('Planck diagram follows temperature and supports independent axis gestures',async()=>{
+  await page.setViewportSize({width:1366,height:768});
+  const content=await route('universet');
+  await page.reload();
+  const model=content.locator('#ce-blackbody-model'),plot=model.locator('#ce-blackbody');
+  const slider=model.locator('#ce-temperature'),preset=model.locator('#ce-temperature-preset');
+  const temperature=model.locator('#ce-temperature-value'),source=model.locator('#ce-source-light');
+  const wavelength=model.locator('#ce-wavelength-unit'),readout=model.locator('#ce-blackbody-readout');
+  const axes=()=>plot.evaluate(svg=>Object.fromEntries(['xMin','xMax','yMin','yMax'].map(key=>[key,Number(svg.dataset[key])])));
+  const brightness=async()=>Number(await source.getAttribute('data-brightness'));
+  const curve=model.locator('[data-ce-bb-curve]');
+  await plot.waitFor();
+  assert.equal(await slider.getAttribute('aria-orientation'),'vertical');
+  const thermometer=await slider.boundingBox();
+  assert.ok(thermometer&&thermometer.height>thermometer.width);
+  assert.equal(await model.locator('#ce-auto-scale,#ce-bb-fit,#ce-bb-zoom-in,#ce-bb-zoom-out,.animation-toggle').count(),0);
+  assert.equal(await slider.inputValue(),'5800');
+  assert.match(await wavelength.textContent(),/\(nm\)/);
+  assert.equal(await plot.locator('.ce-bb-spectrum rect').count(),3);
+  const sunCurve=await curve.getAttribute('d');
+  assert.equal(await readout.isVisible(),false);
+  await model.locator('.ce-bb-details summary').click();
+  assert.match(await readout.innerText(),/Toppbølgelengde[\s\S]*500 nm/);
+  const unit=model.locator('#ce-temperature-unit');
+  await unit.click();
+  assert.match(await temperature.innerText(),/5\s*527\s*°C/);
+  assert.equal(await slider.inputValue(),'5800');
+  assert.equal(await curve.getAttribute('d'),sunCurve);
+  await unit.click();
+  assert.match(await temperature.innerText(),/5\s*800\s*K/);
+  await preset.selectOption('288');
+  const cold=await brightness();
+  assert.match(await wavelength.textContent(),/\(µm\)/);
+  assert.match(await source.getAttribute('aria-label'),/Ingen synlig glød/);
+  assert.notEqual(await curve.getAttribute('d'),sunCurve);
+  await slider.fill('12100');
+  assert.equal(await preset.inputValue(),'12100');
+  assert.match(await wavelength.textContent(),/\(nm\)/);
+  assert.ok(await brightness()>cold);
+  assert.ok((await preset.locator('option').allTextContents()).some(option=>option.includes('Betelgeuse')));
+
+  await plot.scrollIntoViewIfNeeded();
+  const rect=await plot.locator('[data-ce-bb-plot]').boundingBox();
+  assert.ok(rect);
+  const xMiddle=rect.x+rect.width/2,yMiddle=rect.y+rect.height/2;
+  async function shiftDrag(zone,x,y,dx,dy){
+   await page.mouse.move(x,y);
+   await page.keyboard.down('Shift');
+   try{
+    await page.mouse.down();
+    assert.equal(await plot.getAttribute('data-planck-gesture'),zone);
+    await page.mouse.move(x+dx,y+dy,{steps:4});
+   }finally{
+    await page.mouse.up();
+    await page.keyboard.up('Shift');
+   }
+   assert.equal(await plot.getAttribute('data-viewport'),'manual');
+  }
+  const initial=await axes();
+  await shiftDrag('pan',xMiddle,yMiddle,-32,0);
+  assert.ok((await axes()).xMin>initial.xMin);
+  await plot.press('Home');
+  assert.equal(await plot.getAttribute('data-viewport'),'automatic');
+  assert.deepEqual(await axes(),initial);
+  await shiftDrag('x',xMiddle,rect.y+rect.height+10,45,0);
+  const zoomX=await axes();
+  assert.ok(zoomX.xMax-zoomX.xMin<initial.xMax-initial.xMin);
+  assert.deepEqual([zoomX.yMin,zoomX.yMax],[initial.yMin,initial.yMax]);
+  await plot.press('Home');
+  await shiftDrag('y',rect.x-10,yMiddle,0,-32);
+  const zoomY=await axes();
+  assert.ok(zoomY.yMax-zoomY.yMin<initial.yMax-initial.yMin);
+  assert.deepEqual([zoomY.xMin,zoomY.xMax],[initial.xMin,initial.xMax]);
+  await preset.selectOption('3500');
+  assert.equal(await plot.getAttribute('data-viewport'),'automatic');
+  assert.equal(await slider.inputValue(),'3500');
+  await page.setViewportSize({width:390,height:844});
+  assert.equal(await model.evaluate(widget=>widget.scrollWidth<=widget.clientWidth+1),true);
+ });
  const qAll=data.filter(t=>prototypeIds.includes(t.id)).flatMap(t=>t.questions.map(q=>({...q,topic:t.id})));
  const mcq=qAll.find(q=>q.type==='mcq'),num=qAll.find(q=>q.type==='number'),open=qAll.find(q=>q.type==='open');
  const card=q=>page.locator('[data-question="'+q.id+'"]');
- await attempt('MCQ clears the selected answer on reload and retains mastery',async()=>{
+ await attempt('MCQ retains mastery while navigating and clears it on reload',async()=>{
   await route(mcq.topic,'oppgaver');
   const exercise=card(mcq),choice=exercise.locator(`[data-choice="${mcq.correct}"]`);
   await choice.click();
   await exercise.locator('.q-status').waitFor();
   assert.match(await exercise.locator('.feedback').innerText(),/Riktig/);
-  await page.reload();
+  await route(mcq.topic,'begreper');
+  await route(mcq.topic,'oppgaver');
   await exercise.locator('.q-status').waitFor();
+  await page.reload();
+  await exercise.waitFor();
+  assert.equal(await exercise.locator('.q-status').isVisible(),false);
   assert.equal(await exercise.locator('.q-choice[aria-pressed=true]').count(),0);
   assert.equal(await exercise.locator('.q-answer').isVisible(),false);
  });
@@ -407,19 +546,20 @@ function assertMatrixQuestion(q,correct){
   await input.fill(String(num.value+1000));
   await check.click();
   assert.equal(await exercise.locator('.q-status').isVisible(),false);
-  await input.fill(String(num.value).replace('.',','));
+  await input.fill(Number.isInteger(num.value)?`${num.value},0`:String(num.value).replace('.',','));
   await check.click();
   assert.match(await exercise.locator('.feedback').innerText(),/Riktig/);
   await page.reload();
-  await exercise.locator('.q-status').waitFor();
+  await exercise.waitFor();
+  assert.equal(await exercise.locator('.q-status').isVisible(),false);
   assert.equal(await input.inputValue(),'');
   assert.equal(await exercise.locator('.q-answer').isVisible(),false);
  });
  await attempt('Both wave calculations check each field and clear inputs on reload',async()=>{
-  await route('bolger','oppgaver');
-  assert.equal(await page.locator('#question-summary').count(),0);
+  const content=await route('bolger','oppgaver');
+  assert.equal(await content.locator('#question-summary').count(),0);
   for(const [id,values] of [['wv-b13',['0,67','1,5']],['wv-b14',['2','3','4','0,25','0,50']]]){
-   const exercise=card({id}),inputs=exercise.locator('input');
+   const exercise=content.locator(`[data-question="${id}"]`),inputs=exercise.locator('input');
    assert.equal(await inputs.count(),values.length);
    await inputs.first().fill(values[0]);
    await exercise.getByRole('button',{name:'Sjekk',exact:true}).click();
@@ -430,12 +570,13 @@ function assertMatrixQuestion(q,correct){
    assert.equal(await exercise.locator('.q-number-result[data-correct=true]').count(),values.length);
    await exercise.locator('.q-status').waitFor();
    await page.reload();
-   await exercise.locator('.q-status').waitFor();
+   await exercise.waitFor();
+   assert.equal(await exercise.locator('.q-status').isVisible(),false);
    for(let i=0;i<values.length;i++)assert.equal(await inputs.nth(i).inputValue(),'');
    assert.equal(await exercise.locator('.q-number-result[data-correct]').count(),0);
   }
  });
- await attempt('Open drafts clear on reload and bookmarks and mastery remain',async()=>{
+ await attempt('Open drafts and mastery clear on reload while bookmarks remain',async()=>{
   await route(open.topic,'oppgaver');
   const exercise=card(open),input=exercise.locator('textarea'),bookmark=exercise.locator('.q-bookmark');
   await input.fill('Mitt faglige svar.');
@@ -444,8 +585,10 @@ function assertMatrixQuestion(q,correct){
   await exercise.locator('[data-self="again"]').click();
   assert.equal(await bookmark.getAttribute('aria-pressed'),'true');
   await exercise.locator('[data-self="yes"]').click();
-  await page.reload();
   await exercise.locator('.q-status').waitFor();
+  await page.reload();
+  await exercise.waitFor();
+  assert.equal(await exercise.locator('.q-status').isVisible(),false);
   assert.equal(await input.inputValue(),'');
   assert.equal(await exercise.locator('.q-answer').isVisible(),false);
   assert.equal(await bookmark.getAttribute('aria-pressed'),'true');
@@ -463,12 +606,37 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await page.locator('#topic-content > .terms-list').count(),1);
   assert.equal(await page.locator('.question-summary').count(),0);
  });
- await attempt('Automatic graphics respect reduced-motion preference',async()=>{await route('fenomener');const svg=page.locator('#wv-interference');const before=await svg.innerHTML();await page.waitForTimeout(180);assert.equal(await svg.innerHTML(),before);await page.emulateMedia({reducedMotion:'no-preference'});await page.reload();const moving=await svg.innerHTML();await page.waitForTimeout(180);assert.notEqual(await svg.innerHTML(),moving);await page.emulateMedia({reducedMotion:'reduce'});await page.reload();const frozen=await svg.innerHTML();await page.waitForTimeout(180);assert.equal(await svg.innerHTML(),frozen);});
- await attempt('Each animated figure has an independent pause button',async()=>{await page.emulateMedia({reducedMotion:'no-preference'});await route('bolger');const travel=page.locator('#wv-travel'),particles=page.locator('#wv-particles');await travel.evaluate(el=>el.closest('.model').querySelector('.animation-toggle').click());const stopped=await travel.innerHTML(),moving=await particles.innerHTML();await page.waitForTimeout(180);assert.equal(await travel.innerHTML(),stopped);assert.notEqual(await particles.innerHTML(),moving);assert.equal(await travel.evaluate(el=>el.closest('.model').querySelector('.animation-toggle').getAttribute('aria-pressed')),'true');await travel.evaluate(el=>el.closest('.model').querySelector('.animation-toggle').click());await page.waitForTimeout(180);assert.notEqual(await travel.innerHTML(),stopped);await page.emulateMedia({reducedMotion:'reduce'});});
+ await attempt('Automatic graphics respect reduced-motion preference',async()=>{const content=await route('fenomener');const svg=content.locator('#wv-interference');const before=await svg.innerHTML();await page.waitForTimeout(180);assert.equal(await svg.innerHTML(),before);await page.emulateMedia({reducedMotion:'no-preference'});await page.reload();const moving=await svg.innerHTML();await page.waitForTimeout(180);assert.notEqual(await svg.innerHTML(),moving);await page.emulateMedia({reducedMotion:'reduce'});await page.reload();const frozen=await svg.innerHTML();await page.waitForTimeout(180);assert.equal(await svg.innerHTML(),frozen);});
+ await attempt('Each animated figure has an independent pause button',async()=>{await page.emulateMedia({reducedMotion:'no-preference'});const content=await route('bolger');const travel=content.locator('#wv-travel'),particles=content.locator('#wv-particles');await travel.evaluate(el=>el.closest('.model').querySelector('.animation-toggle').click());const stopped=await travel.innerHTML(),moving=await particles.innerHTML();await page.waitForTimeout(180);assert.equal(await travel.innerHTML(),stopped);assert.notEqual(await particles.innerHTML(),moving);assert.equal(await travel.evaluate(el=>el.closest('.model').querySelector('.animation-toggle').getAttribute('aria-pressed')),'true');await travel.evaluate(el=>el.closest('.model').querySelector('.animation-toggle').click());await page.waitForTimeout(180);assert.notEqual(await travel.innerHTML(),stopped);await page.emulateMedia({reducedMotion:'reduce'});});
  await attempt('Dark theme survives reload',async()=>{await page.locator('#theme-button').click();assert.ok(await page.locator('body.dark').count());await page.reload();assert.ok(await page.locator('body.dark').count());await page.locator('#theme-button').click();});
  await attempt('Keyboard skip link preserves the current topic',async()=>{await route('kommunikasjon');const before=page.url();await page.locator('.skip').focus();await page.keyboard.press('Enter');assert.equal(page.url(),before);assert.equal(await page.evaluate(()=>document.activeElement.id),'main');});
  for(const width of [390,320])for(const id of prototypeIds)await attempt('Mobile '+width+' '+id,async()=>{await page.setViewportSize({width,height:844});await route(id);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'document overflow');await route(id,'oppgaver');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'bank overflow');});
  await attempt('Mobile navigation opens/closes and route is keyboard reachable',async()=>{await page.setViewportSize({width:390,height:844});await route('kommunikasjon');await page.locator('#menu-button').click();assert.equal(await page.locator('#menu-button').getAttribute('aria-expanded'),'true');await page.keyboard.press('Escape');assert.equal(await page.locator('#menu-button').getAttribute('aria-expanded'),'false');await page.locator('#menu-button').click();await page.locator('[data-route="kommunikasjon/oppgaver"]').first().click();await page.locator('.q-card').first().waitFor();assert.equal(await page.locator('#menu-button').getAttribute('aria-expanded'),'false');});
+ await attempt('Prototype lists five unpublished topics and redirects legacy wave routes',async()=>{
+  await page.setViewportSize({width:1366,height:768});
+  await page.goto(url+'#oversikt');
+  await page.locator('.topic-card').first().waitFor();
+  const cards=await page.locator('.topic-card').evaluateAll(links=>links.map(link=>link.hash.slice(1).split('/')[0]));
+  const navigation=await page.locator('[data-topic-button]').evaluateAll(buttons=>buttons.map(button=>button.dataset.topicButton));
+  assert.deepEqual(cards,prototypeIds);
+  assert.deepEqual(navigation,prototypeIds);
+  await route('alle','oppgaver');
+  const bankIds=await page.locator('.q-card').evaluateAll(cards=>cards.map(card=>card.dataset.question).sort());
+  const expectedIds=data.filter(topic=>prototypeIds.includes(topic.id)).flatMap(topic=>topic.questions.map(question=>question.id)).sort();
+  assert.deepEqual(bankIds,expectedIds);
+  for(const id of ['bolger','fenomener'])for(const [view,selector] of [['fagstoff','.content-section'],['oppgaver','.q-card'],['begreper','.term']]){
+   await page.goto(url+'?legacy-wave=1#'+id+'/'+view);
+   await page.waitForURL(new RegExp('/naturfag(?:\\.html)?#waves/'+id+'/'+view+'$'));
+   const content=page.frameLocator('#waves-module-frame');
+   await content.locator(selector).first().waitFor();
+   assert.equal(await page.locator(`[data-waves-topic="${id}"][data-waves-view="${view}"]`).getAttribute('aria-current'),'page');
+  }
+  await page.goto(url+'#oversikt');
+  await page.locator('.topic-card').first().waitFor();
+  await page.evaluate(()=>{location.hash='fenomener/fagstoff/to-spalter';});
+  await page.waitForURL(/\/naturfag(?:\.html)?#waves\/fenomener\/fagstoff\/to-spalter$/);
+  await page.frameLocator('#waves-module-frame').locator('#wave-anchor-to-spalter:focus').waitFor();
+ });
  await attempt('The published atom topic supports all views and legacy routes',async()=>{
   await page.setViewportSize({width:1440,height:1000});
   await page.goto(url+'#oversikt');
@@ -767,7 +935,8 @@ function assertMatrixQuestion(q,correct){
    assert.equal(await rows.and(form.locator('[data-result=correct]')).count(),correct.length);
    assert.equal(await card.locator('.solution').isVisible(),true);
    await page.reload();
-   await status.waitFor();
+   await form.waitFor();
+   assert.equal(await status.isVisible(),false);
    assert.equal(await form.locator('input:checked').count(),0);
    assert.equal(await form.locator('[data-matrix-row][data-result]').count(),0);
    assert.equal(await card.locator('.solution').isVisible(),false);
@@ -812,7 +981,7 @@ function assertMatrixQuestion(q,correct){
   await page.evaluate(()=>{
    const key='onlyfag-bolger-straling-v1';
    const saved=JSON.parse(localStorage.getItem(key)||'{}');
-   saved.answers={...saved.answers,'atom-21':{solved:true}};
+   saved.answers={...saved.answers,'atom-21':{solved:true,answerRevision:2}};
    saved.bookmarks={...saved.bookmarks,'atom-21':true};
    saved.drafts={...saved.drafts,'atom-05':'0,30','atom-18':['3','0','2','1']};
    localStorage.setItem(key,JSON.stringify(saved));
@@ -830,11 +999,14 @@ function assertMatrixQuestion(q,correct){
   const strokes=lines=>lines.evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node.querySelector('line:last-child')).stroke));
   const mastery=card.locator('.q-status');
   await model.waitFor();
-  assert.equal(await mastery.isVisible(),false,'A saved three-line result does not satisfy the new goal.');
+  assert.equal(await mastery.isVisible(),false,'Legacy mastery does not come back on reload.');
   assert.equal(await card.locator('.q-bookmark').getAttribute('aria-pressed'),'true');
   assert.equal(await topic.locator('[data-question="atom-05"] input').inputValue(),'');
   assert.equal(await topic.locator('[data-question="atom-18"] input:checked').count(),0);
-  assert.equal(await page.evaluate(()=>Object.hasOwn(JSON.parse(localStorage.getItem('onlyfag-bolger-straling-v1')||'{}'),'drafts')),false);
+  assert.equal(await page.evaluate(()=>{
+   const saved=JSON.parse(localStorage.getItem('onlyfag-bolger-straling-v1')||'{}');
+   return Object.hasOwn(saved,'drafts')||Object.hasOwn(saved,'answers');
+  }),false);
   assert.equal(await card.locator('textarea').count(),0);
   assert.equal(await model.locator('input[type=range]').count(),0);
   assert.match(await card.locator('.q-prompt').innerText(),/fire (?:ulike|forskjellige) synlige bølgelengder/i);
@@ -901,7 +1073,8 @@ function assertMatrixQuestion(q,correct){
    assert.equal(await coloredArrows.count(),0);
    assert.ok((await strokes(visible)).every(stroke=>stroke===neutral));
    await page.reload();
-   await mastery.waitFor();
+   await model.waitFor();
+   assert.equal(await mastery.isVisible(),false);
    assert.equal(await model.getAttribute('data-adq-state'),'idle');
    assert.equal(await lit.count(),0);
    assert.equal(await visible.count(),2);
@@ -1799,7 +1972,8 @@ function assertMatrixQuestion(q,correct){
   assert.match(await travelTime.locator('.solution .calc-lines').innerText(),/500\s*s/);
   assert.match(await travelTime.locator('.solution').innerText(),/8\s*min\s+20\s*s/);
   await page.reload();
-  await mastery.waitFor();
+  await sorter.waitFor();
+  assert.equal(await mastery.isVisible(),false);
   assert.deepEqual(await values(),Array(7).fill(''));
   assert.equal(await card('em-16').locator('.q-choice[aria-pressed=true]').count(),0);
   assert.equal(await travelTime.locator('input').inputValue(),'');

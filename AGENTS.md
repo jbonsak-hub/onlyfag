@@ -67,4 +67,4 @@ their own names and must not be renamed as part of page-path maintenance.
 When the owner asks to promote a prototype to the ordinary site, remove its prototype copy and entry automatically after updating dependent embeds, links, build scripts and tests. Finished modules belong at their canonical subject paths; preserve their functioning main-site entry points.
 
 
-Waves and radiation modules: published topics and the shared renderer live in `naturfag/bolger-straling/`, embedded through `naturfag/bolger-straling.html`. The prototype at `/prototyper/bolger-straling.html` shares the first two wave topics and holds the five unpublished topics. Its old EM and atom routes redirect to the Naturfag module for the same view. Keep one copy of each promoted source file.
+Waves and radiation modules live in `naturfag/bolger-straling/` once published and are embedded through `naturfag/bolger-straling.html`. The prototype at `/prototyper/bolger-straling.html` holds the five unpublished topics and uses the shared renderer. Old routes for published topics redirect to the corresponding Naturfag view. Keep one copy of each promoted source file.

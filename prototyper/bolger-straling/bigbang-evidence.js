@@ -33,10 +33,53 @@ const bbStyles='<style>'+
 '.bb-evidence{margin:30px 0 42px}.bb-evidence>h3{margin:0 0 8px;font-size:18px}.bb-evidence>p{margin:0 0 13px;max-width:85ch}.bb-widget svg{display:block;width:100%;height:auto;background:var(--bg,#eff4f1);border-radius:11px;overflow:visible}.bb-widget svg text{font-family:inherit;fill:var(--ink,#19322d);font-size:14px}.bb-widget svg .bb-small{font-size:12px;fill:var(--muted,#5d726c)}.bb-widget svg .bb-dark-label{fill:#e6efeb}.bb-widget svg .bb-title{font-weight:650;font-size:16px}.bb-widget .readout{display:block}.bb-widget .bb-readout-row{display:block;margin:6px 0}.bb-widget .bb-readout-row>span{display:block;font-size:11px;color:var(--muted)}.bb-widget .bb-readout-row>strong{display:block;font-size:14px;color:var(--green);font-weight:650}.bb-widget .bb-presets{display:grid;gap:6px}.bb-widget .bb-presets button[aria-pressed="true"]{background:var(--green);color:white}.bb-sources{font-size:11px!important;line-height:1.6;color:var(--muted)}.bb-model-details{font-size:11px;margin:6px 0}.bb-model-details summary{cursor:pointer;color:var(--green)}.bb-model-details p{margin:7px 0}.bb-widget .bb-map-caption{font-size:11px}.bb-widget .control{max-width:none}.bb-widget .bb-map-key{color:var(--muted);font-size:11px}@media(max-width:600px){.bb-evidence>h3{font-size:16px}.bb-evidence{margin:24px 0 34px}}'+
 '</style>';
 
-export const bigBangEvidenceHtml=bbStyles+
+const bbDoughStyles=`<style>
+#bb-raisin-dough{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;align-items:center;margin:10px 0 0}
+#bb-raisin-dough figcaption{font-size:.82rem;line-height:1.5}
+#bb-raisin-dough figcaption strong{display:block;color:var(--ink);font-size:.87rem;margin-bottom:3px}
+#bb-dough-art{position:relative;aspect-ratio:2.35;overflow:hidden;border-radius:10px;isolation:isolate;
+  background:radial-gradient(ellipse at 42% 22%,#faf4e8,transparent 78%),linear-gradient(158deg,#e9ddcc,#cdb69e)}
+#bb-dough-art .bb-dough-body,#bb-dough-art .bb-dough-shadow{position:absolute;left:50%;bottom:12%;
+  transform:translateX(-50%) scale(var(--bb-dough-scale,1.6));transform-origin:50% 100%}
+#bb-dough-art .bb-dough-shadow{width:35%;height:7%;border-radius:50%;bottom:9%;
+  background:radial-gradient(ellipse,#754e3c88 0%,#805a4259 55%,transparent 72%)}
+#bb-dough-art .bb-dough-body{width:35%;height:31%;border-radius:54% 48% 38% 34% / 78% 80% 32% 34%;
+  box-shadow:inset 0 -1px 4px #9a673648,inset 1px 1px 2px #ffffff83;
+  background:
+    radial-gradient(ellipse at 26% 34%,#fff1d6 1%,transparent 35%),
+    radial-gradient(ellipse at 28% 65%,#c7966335 0 1.4%,transparent 3%),
+    radial-gradient(ellipse at 57% 25%,#c4936038 0 1%,transparent 2.5%),
+    radial-gradient(ellipse at 76% 62%,#c49a643a 0 1.5%,transparent 2.8%),
+    radial-gradient(ellipse at 86% 49%,#b1825436 0 1%,transparent 2.5%),
+    linear-gradient(158deg,#f6dcb0 12%,#eacb9e 60%,#ca9967)}
+#bb-dough-art .bb-raisin{position:absolute;left:calc(50% + var(--bb-x)*var(--bb-dough-scale,1.6)*1%);
+  bottom:calc(12% + var(--bb-y)*var(--bb-dough-scale,1.6)*1%);
+  width:var(--bb-size);aspect-ratio:1.38;transform:translate(-50%,50%) rotate(var(--bb-tilt));
+  border-radius:56% 43% 51% 38% / 57% 39% 56% 40%;box-shadow:1px 1px 1px #995d4299;
+  background:repeating-linear-gradient(18deg,transparent 0 20%,#26132355 22% 27%,transparent 33%),
+    radial-gradient(ellipse at 32% 30%,#815145,#4d2d38 58%,#301f2b)}
+@media(max-width:620px){#bb-raisin-dough{grid-template-columns:minmax(0,1fr);gap:7px}}
+</style>`;
+const bbRaisins=[
+  {x:-12.4,y:10.8,tilt:-18,size:3.4},
+  {x:-8.3,y:19.8,tilt:27,size:3.8},
+  {x:-5.2,y:7.3,tilt:-23,size:3.7},
+  {x:-1.1,y:24.5,tilt:-12,size:3.5},
+  {x:3.7,y:13.3,tilt:19,size:4},
+  {x:8.5,y:22.1,tilt:-17,size:3.6},
+  {x:12.1,y:9.2,tilt:15,size:3.9},
+];
+const bbDoughHtml=`<figure id="bb-raisin-dough" data-model-visual>
+  <div id="bb-dough-art" aria-hidden="true"><div class="bb-dough-shadow"></div><div class="bb-dough-body"></div>
+    ${bbRaisins.map(({x,y,tilt,size},index)=>`<span class="bb-raisin" data-bb-raisin="${index+1}" style="--bb-x:${x};--bb-y:${y};--bb-tilt:${tilt}deg;--bb-size:${size}%"></span>`).join('')}
+  </div>
+  <figcaption><strong>Rosiner i en bolledeig</strong>Deigen svarer til rommet og rosinene til galaksene. Når deigen hever, øker avstanden mellom rosinene, mens hver rosin beholder størrelsen.</figcaption>
+</figure>`;
+
+export const bigBangEvidenceHtml=bbStyles+bbDoughStyles+
 '<article class="bb-evidence"><h3>Rødforskyvning: rommet strekker lyset</h3>'+
 '<p>Vi kjenner grunnstoffenes linjemønstre fra laboratoriet. I lyset fra fjerne galakser finner vi de samme mønstrene ved <strong>lengre bølgelengder</strong>. Det passer med at rommet har utvidet seg mens lyset var på vei.</p>'+
-'<div class="model bb-widget" id="bb-redshift-model"><div id="bb-redshift-scene" data-model-visual></div>'+
+'<div class="model bb-widget" id="bb-redshift-model"><div id="bb-redshift-scene" data-model-visual></div>'+bbDoughHtml+
 '<div class="controls"><label class="control" for="bb-redshift-scale">Utvidelse siden lyset ble sendt <output id="bb-redshift-scale-value">1,6 ×</output><input type="range" id="bb-redshift-scale" min="1" max="2.6" step=".01" value="1.6"></label>'+
 '<label class="control" for="bb-observer">Se fra en annen galakse<select id="bb-observer"><option value="0">Galakse A</option><option value="1">Galakse B</option><option value="2">Galakse C</option></select></label></div>'+
 '<div class="readout" id="bb-redshift-readout" aria-live="polite"></div>'+
@@ -71,6 +114,7 @@ function bbSpectralColor(nm){
 function mountRedshift(root,api){
   const find=id=>root.querySelector('#'+id),scene=find('bb-redshift-scene'),scaleInput=find('bb-redshift-scale'),observerInput=find('bb-observer');
   if(!scene)return ()=>{};
+  const dough=find('bb-raisin-dough');
   let scale=+scaleInput.value,observer=0,disposed=false;
   const draw=t=>{
     if(disposed)return;
@@ -109,6 +153,8 @@ function mountRedshift(root,api){
   const update=()=>{
     scale=+scaleInput.value;observer=+observerInput.value;
     const shift=bigBangEvidencePhysics.redshift(scale);
+    dough.style.setProperty('--bb-dough-scale',scale);
+    dough.setAttribute('data-bb-dough-scale',scale);
     find('bb-redshift-scale-value').textContent=bbFmt(scale,2)+' ×';
     find('bb-redshift-readout').innerHTML=bbRow('Avstand mellom galaksegruppene',bbFmt(scale,2)+' × startavstanden')+
       bbRow('Én av hydrogenlinjene','486 nm → '+bbFmt(shift.wavelength)+' nm')+

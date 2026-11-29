@@ -1,5 +1,9 @@
 import {universeTimelineHtml, mountUniverseTimeline} from './cosmology-timeline.js?v=20261116-layout2';
-import {bigBangEvidenceHtml, mountBigBangEvidence} from './bigbang-evidence.js?v=20261116-layout2';
+import {bigBangEvidenceHtml, mountBigBangEvidence} from './bigbang-evidence.js?v=20261129-stjerner-prototype';
+
+import {blackbodyLabHtml as ceBlackbodyModel, mountBlackbodyLab} from './blackbody-lab.js?v=20261129-stjerner-prototype';
+
+export {blackbodyPhysics} from './blackbody-viewport.js?v=20261129-stjerner-prototype';
 
 const ceSvg = (label, contents, height = 300) => `<svg viewBox="0 0 760 ${height}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${contents}</svg>`;
 
@@ -14,19 +18,12 @@ const ceStyles = `<style>
 .ce-widget .ce-readout-row{display:block;margin:6px 0}
 .ce-widget .ce-readout-row>span{display:block;color:var(--muted);font-size:11px}
 .ce-widget .ce-readout-row>strong{display:block;color:var(--green);font-size:14px;font-weight:650}
-.ce-blackbody-model .ce-bb-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.ce-blackbody-model .ce-bb-actions button:last-child{grid-column:1/-1}
-.ce-blackbody-model .ce-auto-label{display:flex!important;align-items:center;gap:7px}
-.ce-blackbody-model .ce-auto-label input{width:auto;flex-basis:auto;margin:0}
+.ce-planck-intro{max-width:76ch;color:var(--muted);line-height:1.65}
 .ce-definitions{display:block!important;margin:12px 0}
 .ce-definitions .concept{display:block;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:9px 0}
 .ce-definitions dt{font-size:13px;font-weight:650;color:var(--ink);margin:0 0 3px}
 .ce-definitions dd{font-size:12px;margin:0;line-height:1.65}
 .ce-definitions dd p{margin:0 0 4px}
-.ce-bb-example{font-size:12px}
-.ce-bb-example .calc-lines{margin:12px 0}
-@media(max-width:1100px){.topic-page .ce-blackbody-model .model-panel .readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ce-blackbody-model .ce-bb-actions{grid-template-columns:1fr 1fr 1fr}.ce-blackbody-model .ce-bb-actions button:last-child{grid-column:auto}}
-@media(max-width:520px){.topic-page .ce-blackbody-model .model-panel .readout{grid-template-columns:1fr}.ce-blackbody-model .ce-bb-actions{grid-template-columns:1fr 1fr}.ce-blackbody-model .ce-bb-actions button:last-child{grid-column:1/-1}}
 .ce-widget .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));align-items:end;gap:8px 16px;margin:8px 0;padding:8px 0}
 .ce-widget .controls>.control{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;min-width:0;max-width:none}
 .ce-widget .control input,.ce-widget .control select{flex-basis:100%;margin:2px 0}
@@ -62,55 +59,10 @@ const ceCompactSections = sections => sections.map(section => ({
 const ceFrac = (num, den) => `<span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
 const ceReadoutRow = (label, value) => `<span class="ce-readout-row"><span>${label}</span><strong>${value}</strong></span>`;
 
-const ceSigma = 5.670374419e-8;
-const ceWien = 2897.771955;
-const ceNiceUpper = value => {
-  const decade = 10 ** Math.floor(Math.log10(value));
-  const relative = value / decade;
-  return (relative <= 1 ? 1 : relative <= 2 ? 2 : relative <= 3 ? 3 : relative <= 5 ? 5 : 10) * decade;
-};
-
-/** Physical surface emission: Mλ = πBλ, in W m⁻² µm⁻¹. */
-export const blackbodyPhysics = Object.freeze({
-  spectralExitance(wavelengthUm, temperature) {
-    if (!(wavelengthUm > 0 && temperature > 0)) return 0;
-    const wavelength = wavelengthUm * 1e-6;
-    const h = 6.62607015e-34, c = 299792458, k = 1.380649e-23;
-    const exponent = h * c / (wavelength * k * temperature);
-    if (exponent > 700) return 0;
-    return 2 * Math.PI * h * c * c / (wavelength ** 5 * Math.expm1(exponent)) * 1e-6;
-  },
-  totalExitance: temperature => ceSigma * temperature ** 4,
-  peakWavelength: temperature => ceWien / temperature,
-  visibleExitance(temperature) {
-    let result = 0;
-    const count = 120, step = .4 / count;
-    for (let i = 0; i <= count; i++) {
-      result += (i === 0 || i === count ? 1 : i % 2 ? 4 : 2) * blackbodyPhysics.spectralExitance(.38 + i * step, temperature);
-    }
-    return result * step / 3;
-  },
-  adaptiveLimits(current, temperature, force = false) {
-    const peak = ceWien / temperature;
-    const height = blackbodyPhysics.spectralExitance(peak, temperature) / 1e6;
-    const xFraction = peak / current.xMax, yFraction = height / current.yMax;
-    return {
-      xMax: force || xFraction < .12 || xFraction > .65 ? ceNiceUpper(peak * 4.2) : current.xMax,
-      yMax: force || yFraction < .2 || yFraction > .86 ? ceNiceUpper(height * 1.4) : current.yMax
-    };
-  },
-  easing(current, target, dt) {
-    const fraction = 1 - Math.exp(-Math.min(.1, Math.max(0, dt)) / .24);
-    return Math.exp(Math.log(current) + (Math.log(target) - Math.log(current)) * fraction);
-  }
-});
-
-const ceBlackbodyModel = `<div class="model ce-widget ce-blackbody-model" id="ce-blackbody-model"><h4>Temperatur endrer både kurvens topp og areal</h4><div id="ce-blackbody"></div><div class="controls"><label class="control" for="ce-temperature">Temperatur: <output id="ce-temperature-value" class="ce-value">5800 K</output><input id="ce-temperature" type="range" min="250" max="15000" value="5800" step="1"></label><label class="control" for="ce-temperature-preset">Sammenlikn kilder<select id="ce-temperature-preset"><option value="">Velg temperatur</option><option value="288">Jordoverflate · 288 K</option><option value="310">Menneskekropp · 310 K</option><option value="2800">Glødetråd · 2800 K</option><option value="5800" selected>Sola · 5800 K</option><option value="9900">Sirius A · 9900 K</option><option value="15000">Varm stjerne · 15 000 K</option></select></label><label class="control ce-auto-label" for="ce-auto-scale"><input id="ce-auto-scale" type="checkbox" checked>Automatisk skala</label><div class="ce-bb-actions"><button type="button" id="ce-bb-zoom-in">Zoom inn</button><button type="button" id="ce-bb-zoom-out">Zoom ut</button><button type="button" id="ce-bb-fit">Tilpass aksene</button></div></div><div id="ce-blackbody-readout" class="readout" aria-live="polite"></div><p id="ce-axes-status" class="model-note"></p><details class="ce-model-details ce-bb-example"><summary>Se beregningen og modellens forutsetninger</summary><div id="ce-blackbody-calculation" class="calc-lines"></div><p>Kurven beregnes med Plancks strålingslov. Den viser spektral utstråling fra en ideell svart overflate, M<sub>λ</sub> = πB<sub>λ</sub>. Arealet under hele kurven er den samlede effekten per overflateareal, σT⁴.</p><p>Kurven er <strong>ikke normalisert</strong>. Automatisk skala flytter aksenes tall; lik høyde på skjermen betyr derfor ikke lik effekt. Slå av automatisk skala for å sammenlikne temperaturer i samme utsnitt.</p><p>Kildene har samme tegnede størrelse. Egenutstrålt synlig lys bestemmer lysstyrken i figuren, med fast komprimering av skjermens store lysområde. Fargen er veiledende. Kalde objekter stråler i IR selv om de ikke gløder synlig; reflektert lys er ikke vist. Presetene er omtrentlige temperaturer, og virkelige overflater er ikke perfekte svarte strålere.</p></details></div>`;
-
 const universeSections = [
   {
-    title: 'Temperatur og strålingskurve',
-    body: `${ceStyles}${ceBlackbodyModel}<p class="key">Varmere overflate gir kortere toppbølgelengde og større samlet utstråling per kvadratmeter. Legg merke til tallene på aksene når skalaen endres.</p>`
+    title: 'Har du noen gang lurt på hvorfor vi oppfatter akkurat de bølgelengdene med elektromagnetisk stråling som vi gjør?',
+    body: `${ceStyles}<p class="ce-planck-intro">Synet vårt er tilpasset sollyset. Sola stråler sterkest per nanometer i den delen av spekteret vi kan se. Stjerner og andre varme gjenstander sender ut ulik mengde stråling ved ulike bølgelengder. Planck-kurven nedenfor viser hvordan strålingen fra sola fordeler seg.</p>${ceBlackbodyModel}`
   },
   {
     title: 'Stjerner: masse bestemmer livsløpet',
@@ -186,79 +138,10 @@ const atmosphereQuestions = [
 
 function mountUniverse(root, api) {
   const $ = s => root.querySelector(s);
-  const temp = $('#ce-temperature');
   const shift = $('#ce-shift');
   const element = $('#ce-element');
   const lineSets = {hydrogen:[410.2,434.0,486.1,656.3],helium:[402.6,447.1,501.6,587.6,667.8]};
   const fmt = (n,d=0) => Number(n).toLocaleString('nb-NO',{minimumFractionDigits:d,maximumFractionDigits:d});
-  const autoScale = $('#ce-auto-scale'), preset = $('#ce-temperature-preset');
-  const blackbodyScope='#ce-blackbody';
-  const axes = {xMax:3,yMax:100};
-  let axesTarget = {...axes}, lastBlackbodyTime = null, blackbodyDirty = true;
-  const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const powerText = (value, extra = '') => {
-    const scale = value >= 1e6 ? 1e6 : value >= 1e3 ? 1e3 : 1;
-    const prefix = scale === 1e6 ? 'MW' : scale === 1e3 ? 'kW' : 'W';
-    return `${fmt(value / scale, value / scale < 10 ? 2 : 1)} ${prefix} m<sup>−2</sup>${extra}`;
-  };
-  const superscript = value => String(value).replace(/[0-9-]/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)] || '⁻');
-  const axisNumber = value => {
-    if (!value) return '0';
-    if (value < .001 || value >= 10000) {
-      const exponent = Math.floor(Math.log10(value));
-      return `${fmt(value / 10 ** exponent,1)}·10${superscript(exponent)}`;
-    }
-    return fmt(value,value<1?3:value<10?2:1);
-  };
-  const sourceColor = temperature => {
-    const stops = [[1000,[255,18,0]],[2000,[255,92,18]],[3000,[255,145,70]],[4000,[255,188,128]],[5800,[255,235,211]],[7000,[233,239,255]],[10000,[199,218,255]],[15000,[174,201,255]]];
-    const index = stops.findIndex(([t])=>t>=temperature);
-    if(index<=0)return stops[0][1];
-    const [low,lower]=stops[index-1], [high,upper]=stops[index];
-    const fraction=(temperature-low)/(high-low);
-    return lower.map((n,i)=>Math.round(n+(upper[i]-n)*fraction));
-  };
-  const visibleMaximum = blackbodyPhysics.visibleExitance(15000);
-  function updateBlackbodyTarget(force = false) {
-    const T = Math.min(15000,Math.max(250,+temp.value || 5800));
-    temp.value=String(T);
-    if(autoScale.checked)axesTarget=blackbodyPhysics.adaptiveLimits(axesTarget,T,force);
-    if(api.isPaused(blackbodyScope)){axes.xMax=axesTarget.xMax;axes.yMax=axesTarget.yMax;}
-    blackbodyDirty=true;
-    $('#ce-temperature-value').textContent=`${fmt(T)} K`;
-    const peak=blackbodyPhysics.peakWavelength(T), spectralPeak=blackbodyPhysics.spectralExitance(peak,T), total=blackbodyPhysics.totalExitance(T);
-    $('#ce-blackbody-readout').innerHTML=ceReadoutRow('Toppbølgelengde',`${fmt(peak*1000)} nm`)+ceReadoutRow('Spektral topp',powerText(spectralPeak,' µm<sup>−1</sup>'))+ceReadoutRow('Samlet utstråling',powerText(total));
-    $('#ce-blackbody-calculation').innerHTML=`<div class="calc-row"><span class="calc-lhs">λ<sub>maks</sub></span><span class="calc-eq">=</span><span class="calc-rhs">${ceFrac('2,898 · 10⁶ nm·K',`${fmt(T)} K`)}</span></div><div class="calc-row"><span class="calc-lhs"></span><span class="calc-eq">≈</span><span class="calc-rhs">${fmt(2898000/T)} nm</span></div><div class="calc-row"><span class="calc-lhs">${ceFrac('P','A')}</span><span class="calc-eq">=</span><span class="calc-rhs">σT⁴</span></div><div class="calc-row"><span class="calc-lhs"></span><span class="calc-eq">≈</span><span class="calc-rhs">${powerText(total)}</span></div>`;
-  }
-  function blackbody(t=0) {
-    const dt=lastBlackbodyTime===null||api.isPaused(blackbodyScope)?0:Math.max(0,Math.min(.1,t-lastBlackbodyTime));
-    lastBlackbodyTime=t;
-    const moving=Math.abs(Math.log(axes.xMax/axesTarget.xMax))+Math.abs(Math.log(axes.yMax/axesTarget.yMax))>.0005;
-    if(!blackbodyDirty&&!moving)return;
-    if(reducedMotion||!moving){axes.xMax=axesTarget.xMax;axes.yMax=axesTarget.yMax;}
-    else{axes.xMax=blackbodyPhysics.easing(axes.xMax,axesTarget.xMax,dt);axes.yMax=blackbodyPhysics.easing(axes.yMax,axesTarget.yMax,dt);}
-    const T=+temp.value, peak=blackbodyPhysics.peakWavelength(T), peakMW=blackbodyPhysics.spectralExitance(peak,T)/1e6;
-    const left=88,right=716,top=82,bottom=322;
-    const x=value=>left+value/axes.xMax*(right-left);
-    const y=value=>Math.max(-5000,bottom-value/axes.yMax*(bottom-top));
-    const samples=[0,peak,...Array.from({length:521},(_,i)=>axes.xMax*i/520),...Array.from({length:200},(_,i)=>.001*Math.pow(Math.max(1,axes.xMax/.001),i/199))].filter(n=>n<=axes.xMax).sort((a,b)=>a-b);
-    const curve=samples.map((nm,i)=>`${i?'L':'M'}${x(nm).toFixed(2)},${y(blackbodyPhysics.spectralExitance(nm,T)/1e6).toFixed(2)}`).join(' ');
-    const tickX=Array.from({length:6},(_,i)=>axes.xMax*i/5),tickY=Array.from({length:6},(_,i)=>axes.yMax*i/5);
-    const visibleLeft=Math.min(right,x(.38)),visibleRight=Math.min(right,x(.78));
-    const bandWidths={uv:visibleLeft-left,visible:Math.max(0,visibleRight-visibleLeft),ir:right-visibleRight};
-    const bandState=width=>width<.1?'utenfor':width<48?'smalt':'';
-    const legendChip=(xx,width,label,range,state,fill)=>`<rect x="${xx}" y="43" width="${width}" height="31" rx="5" fill="${fill}"/><text x="${xx+width/2}" y="56" text-anchor="middle" style="fill:#263e3b;font-size:13px;font-weight:650">${label}${state?' · '+state:''}</text><text x="${xx+width/2}" y="69" text-anchor="middle" style="fill:#40534e;font-size:10.5px">${range}</text>`;
-    const regionLegend=legendChip(88,120,'UV','λ &lt; 380 nm',bandState(bandWidths.uv),'#ddd1ed')+legendChip(214,182,'Synlig','380–780 nm',bandState(bandWidths.visible),'#d9eddf')+legendChip(402,133,'IR','λ &gt; 780 nm',bandState(bandWidths.ir),'#eedcc7');
-    const regionLabels=[{left,width:bandWidths.uv,label:'UV'},{left:visibleLeft,width:bandWidths.visible,label:'Synlig'},{left:visibleRight,width:bandWidths.ir,label:'IR'}].filter(b=>b.width>=48).map(b=>`<text x="${b.left+b.width/2}" y="${top+19}" text-anchor="middle" style="fill:#e7eaf0;font-size:14px;font-weight:600">${b.label}</text>`).join('');
-    const visible=blackbodyPhysics.visibleExitance(T);
-    const brightness=Math.log1p(visible/1000)/Math.log1p(visibleMaximum/1000);
-    const rgb=sourceColor(T).map(n=>Math.round(n*Math.pow(brightness,.58)));
-    const glow=sourceColor(T).join(',');
-    const peakVisible=peak<=axes.xMax&&peakMW<=axes.yMax;
-    $('#ce-blackbody').innerHTML=ceSvg('Fysisk Planck-kurve med absolutte akseskalaer, synlig lysbånd og temperaturavhengig lysstyrke',`<defs><clipPath id="ce-bb-clip"><rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}"/></clipPath><linearGradient id="ce-visible"><stop stop-color="#8d4bcd"/><stop offset=".23" stop-color="#4977e6"/><stop offset=".44" stop-color="#53bc89"/><stop offset=".65" stop-color="#f4d864"/><stop offset="1" stop-color="#de7467"/></linearGradient><radialGradient id="ce-source-glow"><stop stop-color="rgb(${glow})" stop-opacity="${brightness*.75}"/><stop offset="1" stop-color="rgb(${glow})" stop-opacity="0"/></radialGradient></defs><text class="ce-label" x="88" y="21">Spektral utstråling</text><text class="ce-faint" x="88" y="38">Absolutt effekt · ${autoScale.checked?'automatisk skala':'låste akser'}</text>${regionLegend}<rect x="540" y="3" width="110" height="67" rx="10" fill="#101a25"/><text x="595" y="17" text-anchor="middle" style="fill:#d7e0e7;font-size:12px">Egenutstrålt lys</text><circle cx="595" cy="43" r="${17+14*brightness}" fill="url(#ce-source-glow)"/><circle cx="595" cy="41" r="14" fill="rgb(${rgb.join(',')})" stroke="#8b9aaa" stroke-width=".7"/><text x="595" y="64" text-anchor="middle" style="fill:#d7e0e7;font-size:10.5px">${T<1000?'Ingen synlig glød':'Samme størrelse'}</text><rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="#101a25"/><g clip-path="url(#ce-bb-clip)"><rect x="${left}" y="${top}" width="${bandWidths.uv}" height="${bottom-top}" fill="#70508f" opacity=".25"/><rect x="${visibleRight}" y="${top}" width="${bandWidths.ir}" height="${bottom-top}" fill="#a36f47" opacity=".22"/><rect x="${visibleLeft}" y="${top}" width="${Math.max(0,visibleRight-visibleLeft)}" height="${bottom-top}" fill="url(#ce-visible)" opacity=".22"/>${tickX.map(n=>`<path d="M${x(n)} ${top}V${bottom}" stroke="#506071" stroke-width=".7" opacity=".42"/>`).join('')}${tickY.map(n=>`<path d="M${left} ${y(n)}H${right}" stroke="#506071" stroke-width=".7" opacity=".42"/>`).join('')}<path d="M${left} ${bottom} ${curve.replace(/^M/,'L')} L${right} ${bottom}Z" fill="#e6a15b" fill-opacity=".11"/><path d="${curve}" fill="none" stroke="#eeaa62" stroke-width="3"/><path d="M${x(peak)} ${top}V${bottom}" stroke="#e2d8c9" stroke-dasharray="4 5" opacity=".65"/>${peakVisible?`<circle cx="${x(peak)}" cy="${y(peakMW)}" r="4.5" fill="#ffcc8a"/>`:''}${regionLabels}</g><path d="M${left} ${top}V${bottom}H${right}" stroke="#8192a4" fill="none"/>${tickX.map(n=>`<path d="M${x(n)} ${bottom}v5" stroke="#8192a4"/><text class="ce-faint" x="${x(n)}" y="347" text-anchor="middle">${axisNumber(n)}</text>`).join('')}${tickY.map(n=>`<text class="ce-faint" x="77" y="${y(n)+4}" text-anchor="end">${axisNumber(n)}</text>`).join('')}<text x="402" y="373" text-anchor="middle">Bølgelengde (µm)</text><text class="ce-faint" x="24" y="202" text-anchor="middle" transform="rotate(-90 24 202)">MW m⁻² µm⁻¹</text>`,380);
-    $('#ce-axes-status').textContent=`${autoScale.checked?(moving?'Aksene tilpasses mykt. ':'Skalaen tilpasses automatisk. '):'Aksene er låst. '}${peakVisible?'':'Toppen er utenfor utsnittet. '}Endret akseskala betyr ikke samme utstrålte effekt. 1 µm = 1000 nm.`;
-    blackbodyDirty=false;
-  }
   function spectra() {
     const z = +shift.value/1000, lines = lineSets[element.value];
     const x = nm => 70+(nm-350)/450*630;
@@ -268,16 +151,9 @@ function mountUniverse(root, api) {
     const direction = z>0?'Rødforskyvning (lengre bølger)':z<0?'Blåforskyvning (kortere bølger)':'Ingen forskyvning';
     $('#ce-lines-readout').innerHTML = ceReadoutRow('Forskyvning',direction)+ceReadoutRow('Første linje',`${fmt(lines[0],1)} nm → ${fmt(lines[0]*(1+z),1)} nm`)+ceReadoutRow('Grunnstoff',element.value==='hydrogen'?'Hydrogen':'Helium');
   }
-  temp.addEventListener('input',()=>{preset.value=['288','310','2800','5800','9900','15000'].includes(temp.value)?temp.value:'';updateBlackbodyTarget();api.repaint(blackbodyScope);});
-  preset.addEventListener('change',()=>{if(preset.value){temp.value=preset.value;updateBlackbodyTarget();api.repaint(blackbodyScope);}});
-  autoScale.addEventListener('change',()=>{if(autoScale.checked)updateBlackbodyTarget(true);else{axesTarget={...axes};blackbodyDirty=true;}api.repaint(blackbodyScope);});
-  const zoom=factor=>{autoScale.checked=false;axesTarget={xMax:Math.max(.05,Math.min(500,axes.xMax*factor)),yMax:Math.max(1e-9,Math.min(1e7,axes.yMax*factor))};if(api.isPaused(blackbodyScope)){axes.xMax=axesTarget.xMax;axes.yMax=axesTarget.yMax;}blackbodyDirty=true;api.repaint(blackbodyScope);};
-  $('#ce-bb-zoom-in').addEventListener('click',()=>zoom(.5));
-  $('#ce-bb-zoom-out').addEventListener('click',()=>zoom(2));
-  $('#ce-bb-fit').addEventListener('click',()=>{autoScale.checked=true;updateBlackbodyTarget(true);api.repaint(blackbodyScope);});
   [shift,element].forEach(el=>el.addEventListener('input',spectra));
-  updateBlackbodyTarget();spectra();
-  const disposeBlackbody=api.onFrame(blackbody,blackbodyScope);
+  spectra();
+  const disposeBlackbody=mountBlackbodyLab(root);
   const disposeTimeline=mountUniverseTimeline(root,api);
   const disposeEvidence=mountBigBangEvidence(root,api);
   return ()=>{disposeBlackbody?.();disposeTimeline?.();disposeEvidence?.();};

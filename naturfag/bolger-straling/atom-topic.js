@@ -1,7 +1,7 @@
 import {atomLabSection,customAtomSection,mountAtomLab,HYDROGEN_GROUND_AJ} from './atom-lab.js?v=20261129-hydrogenintro';
 import {hydrogenSeriesSection,mountHydrogenSeries} from './hydrogen-series.js?v=20261129-hydrogenintro';
 import {spectraLabSection,mountSpectraLab} from './spectra-lab.js?v=20261129-gassfarge';
-import {atomQuestions} from './atom-questions.js?v=20261129-hvittlys-hint';
+import {atomQuestions} from './atom-questions.js?v=20261129-stjerner-prototype';
 import {elementSpectraHtml,mountElementSpectra} from './element-spectra.js?v=20261129-gassfarge';
 
 const C = 299792458, H = 6.62607015e-34, AJ = 1e-18;
@@ -34,7 +34,9 @@ export const atomTopic = {
     {term:'Emisjon',definition:'Utsending av stråling; for eksempel et foton når et elektron går til et lavere energinivå.'},
     {term:'Linjespekter',definition:'Lys ved bestemte bølgelengder, bestemt av energiforskjellene i atomene.'},
     {term:'Ionisering',definition:'Et elektron frigjøres fra et atom eller molekyl.'},
-    {term:'Balmerlinjer',definition:'Hydrogenets overganger mellom nivå 2 og høyere nivåer. De fire viste linjene ligger i den synlige delen av spekteret.'}
+    {term:'Lymanlinjer',definition:'Spektrallinjer fra overganger mellom grunntilstanden (n = 1) og høyere energinivåer i hydrogen. Linjene ligger i det ultrafiolette området (UV).'},
+    {term:'Balmerlinjer',definition:'Spektrallinjer fra overganger mellom nivå 2 og høyere energinivåer i hydrogen. De fire tydeligste ligger i den synlige delen av spekteret.'},
+    {term:'Paschenlinjer',definition:'Spektrallinjer fra overganger mellom nivå 3 og høyere energinivåer i hydrogen. Linjene ligger i det infrarøde området (IR).'}
   ],
   questions:atomQuestions,
   resources:[

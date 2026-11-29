@@ -31,19 +31,21 @@ const $=s=>document.querySelector(s);
 const content=$('#content');
 const key='onlyfag-bolger-straling-v1';
 let drafts={};
-let saved={answers:{},bookmarks:{},theme:'light'};
-let hadSavedDrafts=false;
+const mastered=new Set();
+let saved={bookmarks:{},theme:'light'};
+let hadSavedAttempts=false;
 try{
  const data=JSON.parse(localStorage.getItem(key)||'null');
  if(data&&typeof data==='object'&&!Array.isArray(data)){
-  hadSavedDrafts=Object.hasOwn(data,'drafts');
+  hadSavedAttempts=Object.hasOwn(data,'drafts')||Object.hasOwn(data,'answers');
   delete data.drafts;
+  delete data.answers;
   saved={...saved,...data};
  }
 }catch{}
-for(const k of ['answers','bookmarks'])if(!saved[k]||typeof saved[k]!=='object'||Array.isArray(saved[k]))saved[k]={};
+if(!saved.bookmarks||typeof saved.bookmarks!=='object'||Array.isArray(saved.bookmarks))saved.bookmarks={};
 const persist=()=>{try{localStorage.setItem(key,JSON.stringify(saved));}catch{}};
-if(hadSavedDrafts)persist();
+if(hadSavedAttempts)persist();
 let route={id:'oversikt',view:'fagstoff'};
 let cleanup,frameId=0,last=0;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -150,7 +152,8 @@ function render(){
 
 function heroArt(){return `<div class="hero-art"><svg viewBox="0 0 450 300" role="img" aria-label="Én sammenheng: en bølge, lys gjennom et prisme og lys fra et atom"><defs><linearGradient id="hero-spectrum"><stop stop-color="#b184c3"/><stop offset=".22" stop-color="#698cbd"/><stop offset=".43" stop-color="#65aea5"/><stop offset=".65" stop-color="#c9c57f"/><stop offset="1" stop-color="#d98c75"/></linearGradient><linearGradient id="hero-wash" x2="1" y2="1"><stop stop-color="#e3eee6"/><stop offset="1" stop-color="#eff3ec"/></linearGradient></defs><circle cx="230" cy="148" r="133" fill="url(#hero-wash)" opacity=".65"/><g stroke="#afc6b5" opacity=".35"><path d="M62 100h330M62 148h330M62 196h330"/><path d="M111 55v190M171 30v230M231 22v252M291 36v230M351 65v180"/></g><path id="hero-wave" d="M28 153q17-62 34 0t34 0 34 0 34 0 34 0" fill="none" stroke="#3e8e75" stroke-width="2.3"/><path d="m226 102-40 93h80Z" fill="#eff8f6" fill-opacity=".8" stroke="#59958c" stroke-width="1.5"/><path d="m197 151 160-47m-160 47 162-24m-162 24 165 0m-165 0 162 25m-162-25 160 49" stroke="url(#hero-spectrum)" stroke-width="2.8" opacity=".8"/><g transform="translate(335 105)" stroke="#689a88" fill="none" opacity=".7"><ellipse rx="37" ry="13" transform="rotate(60)"/><ellipse rx="37" ry="13" transform="rotate(-60)"/><ellipse rx="37" ry="13"/><circle r="5" fill="#528776"/><circle id="hero-electron" cx="37" r="3" fill="#b37b4c" stroke="none"/></g><text x="38" y="231" font-size="10" fill="#668572">BØLGER</text><text x="204" y="231" font-size="10" fill="#668572">LYS</text><text x="316" y="231" font-size="10" fill="#668572">ATOMER</text></svg><p class="art-caption">Fra svingninger til signaler fra universet</p></div>`;}
 function renderOverview(){
- content.innerHTML=`<div class="hero"><div><p class="eyebrow">NATURFAG · UTFORSK SAMMENHENGENE</p><h1>Bølger og<br>stråling</h1><p>Fra en tone i lufta til lyset fra en fjern stjerne. Se hva som skjer, endre én ting og sett ord på sammenhengen.</p><div class="hero-buttons"><button data-route="bolger/fagstoff">Begynn med bølger <span aria-hidden="true">→</span></button><button class="secondary" data-route="alle/oppgaver">Åpne oppgavebanken</button></div></div>${heroArt()}</div><div class="overview-heading"><h2>Velg et undertema</h2><span>${topics.length} temaer · ${allQuestions.length} oppgaver</span></div><div class="topic-grid">${topics.map(t=>`<a class="topic-card" href="#${t.id}/fagstoff"><div class="card-icon-row">${icon(t.id)}<span>${escapeHtml(t.kicker)}</span></div><h3>${escapeHtml(t.title)}</h3><p>${escapeHtml(t.summary)}</p><div class="card-bottom"><span>Fagstoff + ${t.questions.length} oppgaver</span><span aria-hidden="true">↗</span></div></a>`).join('')}</div>`;
+ const firstTopic=topics[0],firstTitle=firstTopic.id==='bolger'?'bølger':firstTopic.title.toLocaleLowerCase('nb-NO');
+ content.innerHTML=`<div class="hero"><div><p class="eyebrow">NATURFAG · UTFORSK SAMMENHENGENE</p><h1>Bølger og<br>stråling</h1><p>Fra en tone i lufta til lyset fra en fjern stjerne. Se hva som skjer, endre én ting og sett ord på sammenhengen.</p><div class="hero-buttons"><button data-route="${firstTopic.id}/fagstoff">Begynn med ${escapeHtml(firstTitle)} <span aria-hidden="true">→</span></button><button class="secondary" data-route="alle/oppgaver">Åpne oppgavebanken</button></div></div>${heroArt()}</div><div class="overview-heading"><h2>Velg et undertema</h2><span>${topics.length} temaer · ${allQuestions.length} oppgaver</span></div><div class="topic-grid">${topics.map(t=>`<a class="topic-card" href="#${t.id}/fagstoff"><div class="card-icon-row">${icon(t.id)}<span>${escapeHtml(t.kicker)}</span></div><h3>${escapeHtml(t.title)}</h3><p>${escapeHtml(t.summary)}</p><div class="card-bottom"><span>Fagstoff + ${t.questions.length} oppgaver</span><span aria-hidden="true">↗</span></div></a>`).join('')}</div>`;
  api.onFrame(t=>{const p=$('#hero-wave');if(p){p.setAttribute('d',Array.from({length:171},(_,i)=>`${i?'L':'M'}${28+i} ${153+29*Math.sin(i*.082-t*1.3)}`).join(' '));const e=$('#hero-electron');e.setAttribute('cx',String(37*Math.cos(t*.6)));e.setAttribute('cy',String(13*Math.sin(t*.6)));}});
 }
 function arrangeModels(root){
@@ -246,8 +249,7 @@ function matrixFormHtml(q,draft){
  </form>`;
 }
 function questionHtml(q){
- const previous=saved.answers[q.id];
- const solved=previous?.solved&&previous.answerRevision===q.answerRevision;
+ const solved=mastered.has(q.id);
  const bookmarked=!!saved.bookmarks[q.id],draft=drafts[q.id]||'';
  const prompt=`<div class="q-prompt" id="prompt-${q.id}">${q.prompt}</div>`;
  const input=q.type==='mcq'?`<div class="q-choices" role="group" aria-labelledby="prompt-${q.id}">${shuffledChoices(q).map(({choice:c,index},i)=>`<button class="q-choice" data-choice="${index}" aria-pressed="false"><span class="choice-letter">${String.fromCharCode(65+i)}</span><span>${c}</span></button>`).join('')}</div>`:
@@ -268,8 +270,8 @@ function questionHtml(q){
 }
 function findQuestion(card){return allQuestions.find(q=>q.id===card.dataset.question);}
 function setSolved(q,card,solved){
- saved.answers[q.id]={solved,answerRevision:q.answerRevision};
- persist();
+ if(solved)mastered.add(q.id);
+ else mastered.delete(q.id);
  card.querySelector('.q-status').hidden=!solved;
 }
 function checkNumber(card){
@@ -383,7 +385,7 @@ $('#close-about').addEventListener('click',()=>$('#about-dialog').close());
 $('#about-dialog').addEventListener('click',e=>{if(e.target===$('#about-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
 $('#reset-button').addEventListener('click',()=>{$('#reset-confirm').hidden=false;});
 $('#cancel-reset').addEventListener('click',()=>{$('#reset-confirm').hidden=true;});
-$('#confirm-reset').addEventListener('click',()=>{saved.answers={};saved.bookmarks={};drafts={};persist();$('#reset-confirm').hidden=true;$('#about-dialog').close();render();announce('Øvingshistorikken er nullstilt.');});
+$('#confirm-reset').addEventListener('click',()=>{mastered.clear();saved.bookmarks={};drafts={};persist();$('#reset-confirm').hidden=true;$('#about-dialog').close();render();announce('Øvingshistorikken er nullstilt.');});
 addEventListener('hashchange',()=>{render();});
 function postState(){if(embedded&&parent!==window)parent.postMessage({type:'onlyfag:waves:state',topic:route.id,view:route.view,...(route.section&&{section:route.section})},location.origin);}
 if(embedded){

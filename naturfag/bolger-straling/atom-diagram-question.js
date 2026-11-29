@@ -371,7 +371,7 @@ function mountFigure(figure,{onCheck},initialLevels,white=false){
 }
 
 export const atomDiagramQuestion={
-  id:'atom-21',type:'diagram',hideExplanation:true,level:'Utfordring',answerRevision:2,
+  id:'atom-21',type:'diagram',hideExplanation:true,level:'Utfordring',
   prompt:'Endre nivåene slik at modellatomet sender ut lys ved fire forskjellige synlige bølgelengder. Dra håndtakene i diagrammet eller bruk piltastene. To like energisprang gir samme spektrallinje.',
   figure:diagramMarkup('atom-21',lineStartLevels),
   mountFigure:(figure,options)=>mountFigure(figure,options,lineStartLevels),

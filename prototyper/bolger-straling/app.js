@@ -1,18 +1,17 @@
-import {startCourse} from '../../naturfag/bolger-straling/app.js?v=20261129-tomme-svarfelt';
-import {topics as basicTopics} from '../../naturfag/bolger-straling/wave-basics.js?v=20261128-hydrogenoppgaver';
-import {topics as waveTopics} from '../../naturfag/bolger-straling/waves.js?v=20261127-hvitt-lys';
+import {startCourse} from '../../naturfag/bolger-straling/app.js?v=20261129-stjerner-prototype';
 import {topics as commTopics} from './communication.js?v=20261125-atom-release';
 import {topics as radioTopics} from './radioactivity.js?v=20261116-naturfag2';
-import {topics as cosmosTopics} from './cosmos-environment.js?v=20261116-naturfag2';
+import {topics as cosmosTopics} from './cosmos-environment.js?v=20261129-stjerner-prototype';
 function redirectPublishedTopic() {
-  const [topic, view] = location.hash.slice(1).split('/');
-  if (topic !== 'em' && topic !== 'atomer') return false;
+  const [topic, view, section] = location.hash.slice(1).split('/');
+  if (!['bolger', 'fenomener', 'em', 'atomer'].includes(topic)) return false;
   const safeView = ['fagstoff', 'oppgaver', 'begreper'].includes(view) ? view : 'fagstoff';
-  location.replace('../naturfag#waves/' + topic + '/' + safeView);
+  const safeSection = topic === 'fenomener' && safeView === 'fagstoff' && ['interferens', 'to-spalter'].includes(section) ? '/' + section : '';
+  location.replace('../naturfag#waves/' + topic + '/' + safeView + safeSection);
   return true;
 }
 
 if (!redirectPublishedTopic()) {
   addEventListener('hashchange', redirectPublishedTopic);
-  startCourse([...basicTopics,...waveTopics,...commTopics,...radioTopics,...cosmosTopics],{prototype:true});
+  startCourse([...commTopics,...radioTopics,...cosmosTopics],{prototype:true});
 }

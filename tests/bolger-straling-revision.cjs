@@ -333,7 +333,15 @@ async function runRevisionChecks({modelFixture,topics}={}){
   try{
    for(let i=0;i<timeline.universeEpochs.length;i++){uf.change('ct-epoch',i);assert.equal(uf.get('ct-age').textContent,timeline.universeEpochs[i].age);uf.tick((i+1)/10);assert.ok(!/NaN|Infinity|undefined/.test(uf.html()));}
    uf.click('ct-previous');assert.equal(uf.get('ct-epoch').value,'6');uf.click('ct-next');assert.equal(uf.get('ct-epoch').value,'7');
-   for(const scale of [1,1.6,2.6]){uf.change('bb-redshift-scale',scale);for(const observer of ['0','1','2'])uf.change('bb-observer',observer,'change');assert.ok(!/NaN|Infinity|undefined/.test(uf.html()));}
+   const dough=uf.get('bb-raisin-dough');
+   assert.equal(dough.querySelectorAll('[data-bb-raisin]').length,7);
+   for(const scale of [1,1.6,2.6]){
+    uf.change('bb-redshift-scale',scale);
+    assert.equal(dough.getAttribute('data-bb-dough-scale'),String(scale));
+    for(const observer of ['0','1','2'])uf.change('bb-observer',observer,'change');
+    assert.equal(dough.getAttribute('data-bb-dough-scale'),String(scale));
+    assert.ok(!/NaN|Infinity|undefined/.test(uf.html()));
+   }
    for(const p of [0,1,300,1000]){uf.change('bb-cmb-time',p);assert.ok(!/NaN|Infinity|undefined/.test(uf.html()));}
    assert.match(uf.get('bb-cmb-readout').textContent,/2,725/);
    const map=uf.get('bb-cmb-scene').querySelector('image');assert.ok(map);uf.tick(.85);assert.strictEqual(uf.get('bb-cmb-scene').querySelector('image'),map,'The real CMB map stays mounted across animation frames.');
