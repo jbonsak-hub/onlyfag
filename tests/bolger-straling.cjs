@@ -111,11 +111,11 @@ function assertMatrixQuestion(q,correct){
  assert.deepEqual(numeric.get('wv-b13').fields.map(field=>field.value),[10/15,1.5]);
  assert.deepEqual(numeric.get('wv-b14').fields.map(field=>field.value),[2,3,4,.25,.5]);
  const originalIds=[...Array.from({length:12},(_,i)=>'wv-b'+(i+1)),...Array.from({length:14},(_,i)=>'wv-f'+(i+1)),...['em','atom','com'].flatMap(p=>Array.from({length:12},(_,i)=>p+'-'+String(i+1).padStart(2,'0'))),...Array.from({length:16},(_,i)=>'ra-q'+(i+1)),...Array.from({length:17},(_,i)=>'sv-q'+(i+1)),...['ce-u','ce-a'].flatMap(p=>Array.from({length:14},(_,i)=>p+'-'+String(i+1).padStart(2,'0')))];
- assert.deepEqual([...unique].sort(),[...originalIds,'wv-b13','wv-b14','wv-b17','atom-13','atom-15','atom-16','atom-17','atom-18','atom-19','atom-20','atom-21','atom-22','em-15','em-16','em-17'].sort());
- assert.equal(unique.size,138);
+ assert.deepEqual([...unique].sort(),[...originalIds.filter(id=>!['atom-09','atom-11'].includes(id)),'wv-b13','wv-b14','wv-b17','atom-13','atom-15','atom-16','atom-17','atom-18','atom-19','atom-20','atom-21','atom-22','em-15','em-16','em-17'].sort());
+ assert.equal(unique.size,136);
  const publicTopics=source.filter(t=>publishedIds.includes(t.id));
  assert.deepEqual(publicTopics.map(t=>t.id),publishedIds);
- assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,12,17,21]);
+ assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,12,17,19]);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='sort').map(question=>question.id),['em-15','atom-19']);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='diagram').map(question=>question.id),['atom-10','atom-21','atom-22']);
  assert.deepEqual(publicTopics.flatMap(topic=>topic.questions).filter(question=>question.type==='matrix').map(question=>question.id),matrixQuestions.map(([,id])=>id));
@@ -140,7 +140,7 @@ function assertMatrixQuestion(q,correct){
  assert.equal(atomTopic.sections.length,5);
  assert.ok(atomTopic.sections.every(section=>!/Nordlyset forteller|Kan ett foton ionisere/.test(section.title)));
  assert.equal(atomTopic.resources.filter(resource=>new URL(resource.url).hostname==='ndla.no').length,3);
- assert.equal(atomTopic.questions[atomTopic.questions.findIndex(question=>question.id==='atom-09')+1].id,'atom-17');
+ assert.equal(atomTopic.questions[atomTopic.questions.findIndex(question=>question.id==='atom-08')+1].id,'atom-17');
  assert.deepEqual(atomTopic.questions.slice(-8).map(question=>question.id),['atom-18','atom-21','atom-22',...physicsOneQuestions]);
  assert.deepEqual(atomTopic.questions.filter(question=>question.course==='Fysikk 1').map(question=>question.id),physicsOneQuestions);
  for(const question of atomTopic.questions.filter(question=>question.id!=='atom-20')){
@@ -150,7 +150,9 @@ function assertMatrixQuestion(q,correct){
  const discharge=atomTopic.questions.find(question=>question.id==='atom-08');
  assert.equal(discharge.type,'open');
  assert.match(discharge.prompt,/gass(?:en)? i røret|gassrør/i);
- assert.match(atomTopic.questions.find(question=>question.id==='atom-11').prompt,/stjernelys|lys(?:et)? fra (?:ei |en )?(?:ukjent )?stjerne/i);
+ const starSpectrum=atomTopic.questions.find(question=>question.id==='atom-07');
+ assert.match(starSpectrum.prompt,/målt lyset fra en ukjent stjerne/);
+ assert.equal(starSpectrum.choices[starSpectrum.correct],'Hydrogen og helium');
  assert.deepEqual(sourceModules.communication.topics.map(t=>t.id),['kommunikasjon'],'Only communication remains in this prototype module.');
  const prototypeEntry=fs.readFileSync(path.join(root,'prototyper/bolger-straling/app.js'),'utf8');
  assert.match(prototypeEntry,/naturfag\/bolger-straling\/wave-basics\.js/);assert.match(prototypeEntry,/naturfag\/bolger-straling\/waves\.js/);
@@ -285,7 +287,7 @@ function assertMatrixQuestion(q,correct){
  }finally{comm.destroy();}
  const revisionGroups=await require('./bolger-straling-revision.cjs').runRevisionChecks({modelFixture,topics:source});
  assert.ok(revisionGroups.length>=8);
- console.log('Source/model checks passed: 9 distinct topics, 138 questions; 4 published topics, 64 questions; 27 numeric exercises, 4 classification tables and 3 diagram exercises; independent model pause/repaint, Snell constraints, retarded Doppler, swing modes and outcomes, primary/secondary rainbow, atom cascades, isotope decay and absolute Planck units.');
+ console.log('Source/model checks passed: 9 distinct topics, 136 questions; 4 published topics, 62 questions; 27 numeric exercises, 4 classification tables and 3 diagram exercises; independent model pause/repaint, Snell constraints, retarded Doppler, swing modes and outcomes, primary/secondary rainbow, atom cascades, isotope decay and absolute Planck units.');
  if(process.argv.includes('--data-only'))return;
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const base='http://127.0.0.1:'+server.address().port, url=base+'/prototyper/bolger-straling.html';

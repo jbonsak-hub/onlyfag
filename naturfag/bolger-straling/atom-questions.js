@@ -42,7 +42,6 @@ function atom(cx,cy) {
 
 const knownLines=symbol=>spectraLabElements.find(element=>element.symbol===symbol).lines.map(([nm])=>[nm,wavelengthColor(nm)]);
 const hydrogen=knownLines('H');
-const sodium=knownLines('Na').filter(([nm])=>nm>588 && nm<590);
 const spectrumWidth=312, spectrumLeft=24;
 const spectralX=nm=>spectrumLeft+(nm-380)/400*spectrumWidth;
 const spectralColors=[['0%','#5330a6'],['12%','#493de0'],['25%','#1f9eca'],['39%','#2bae72'],
@@ -74,6 +73,20 @@ function spectrumRows(id,title,description,rows) {
   }).join('');
   return figure(id,title,description,gradient+bands+line(spectrumLeft,base,spectrumLeft+spectrumWidth,base,grid)
     +ticks+label(336,base+17,'nm',`${end} font-size="12" fill="${muted}"`),height);
+}
+
+function starSpectrumComparison() {
+  const helium=knownLines('He').filter(([nm])=>[447.1479,501.5678,587.56148,667.81517,706.51771].includes(nm));
+  const neon=knownLines('Ne').filter(([nm])=>[453.77545,540.05618,585.24879,640.2248,692.94673,703.24131].includes(nm));
+  const rows=[
+    {name:'Absorpsjonsspekter fra stjerna',lines:[...hydrogen,...helium].sort(([a],[b])=>a-b),dark:true},
+    {name:'Hydrogen',lines:hydrogen},
+    {name:'Neon',lines:neon},
+    {name:'Helium',lines:helium},
+    {name:'Natrium',lines:knownLines('Na')}
+  ];
+  const description=rows.map(({name,lines,dark})=>`${name} har ${dark?'mørke':'lyse'} linjer ved omtrent ${lines.map(([nm])=>Math.round(nm)).join(', ')} nm.`).join(' ');
+  return spectrumRows('atom-07','Spekter fra en ukjent stjerne og fire emisjonsspektre på samme bølgelengdeskala',description,rows);
 }
 
 function firstTransition() {
@@ -304,39 +317,21 @@ export const atomQuestions=[
     prompt:'Hvorfor ligger de mørke og lyse linjene fra samme gass ved de samme bølgelengdene?',
     answer:'De tillatte energiforskjellene er de samme begge veier. Atomet kan <strong>absorbere</strong> et foton ved overgangen opp og <strong>sende ut</strong> et foton med samme energi ved overgangen ned. Lik fotonenergi gir lik bølgelengde.'
   },{
-    id:'atom-07',type:'mcq',level:'Bruk',
-    figure:spectrumRows('atom-07','Tre spektre på samme bølgelengdeskala',
-      'Ukjent gass har linjer ved omtrent 410, 434, 486 og 656 nm. Hydrogen har linjer ved omtrent 410, 434, 486 og 656 nm. Natrium har to nærliggende linjer ved 589 nm.',
-      [{name:'Ukjent gass',lines:hydrogen},{name:'Hydrogen',lines:hydrogen},{name:'Natrium',lines:sodium}]),
-    prompt:'Sammenlikn plasseringen av linjene. Hvilket kjent linjemønster passer med målingen av den ukjente gassen?',
-    choices:['Hydrogen','Natrium','Begge må være til stede','Ingen av dem'],
-    correct:0,answer:'Alle fire linjene passer <strong>hydrogenets</strong> linjemønster. Natriumlinjene ligger et annet sted på bølgelengdeskalaen.'
+    id:'atom-07',type:'mcq',level:'Bruk',figure:starSpectrumComparison(),
+    prompt:`<p>Vi har målt lyset fra en ukjent stjerne og fått absorpsjonsspekteret øverst. Under ser du emisjonsspektre fra fire grunnstoffer målt i laboratoriet.</p>
+      <p>Sammenlign plasseringen av linjene. Hvilke to grunnstoffer i stjernas ytre lag forklarer alle de mørke linjene?</p>`,
+    choices:['Hydrogen og helium','Hydrogen og neon','Helium og natrium','Neon og natrium'],
+    correct:0,answer:'<strong>Hydrogen og helium</strong> forklarer til sammen alle de mørke linjene. Linjene ved for eksempel 434, 486 og 656 nm passer med hydrogen. Linjene ved 447, 502 og 668 nm passer med helium. Gassen i stjernas ytre lag kan absorbere lys ved de samme bølgelengdene som atomene sender ut i laboratoriet.'
   },{
     id:'atom-08',type:'open',level:'Bruk',figure:dischargeTube(),
     prompt:'Når det går strøm gjennom gassen i røret, begynner den å lyse. Forklar hvorfor. Bruk ordene kollisjon, eksitasjon og foton.',
     answer:'Elektroner får fart og <strong>kolliderer</strong> med partikler i gassen. Kollisjonene kan overføre energi og <strong>eksitere</strong> partiklene. Når de eksiterte partiklene går tilbake til lavere energinivåer, sendes det ut <strong>fotoner</strong>.'
-  },{
-    id:'atom-09',type:'mcq',level:'Start',
-    figure:spectrumRows('atom-09','Måling av lys fra ett grunnstoff','Tre lyse linjer står ved tre ulike bølgelengder.',
-      [{name:'Lys fra ett grunnstoff',lines:[[460,'#6594ff'],[536,'#9de96e'],[642,'#ff6d61']]}]),
-    prompt:'Spekteret har bare lys ved enkelte bølgelengder. Hvilken endring i atomene kan gi disse linjene?',
-    choices:['Elektroner skifter energinivå','Atomkjernen mister et proton ved hver linje','Atomet mister hele kjernen','Hvert atom sender ut alle bølgelengder'],
-    correct:0,answer:'Elektronene kan bare ha bestemte energier. Hver overgang mellom to nivåer gir <strong>en bestemt fotonenergi</strong> og dermed en bestemt bølgelengde.'
   },
   atomTransitionQuestion,
   {
     id:'atom-10',type:'diagram',level:'Utfordring',figure:availableLevels(),mountFigure:mountTransitionDrawing,hideExplanation:true,
     prompt:'Et atom eksiteres til nivå 4. Tegn alle ulike overganger nedover som kan forekomme på veien tilbake til grunntilstanden.',
     answer:'Mulighetene er 4→3, 4→2, 4→1, 3→2, 3→1 og 2→1, altså <strong>seks</strong>. Ett atom følger én vei ned gjennom nivåene. I mange atomer kan ulike veier gi alle de seks fotontypene til sammen.'
-  },{
-    id:'atom-11',type:'open',level:'Bruk',
-    figure:spectrumRows('atom-11','Stjernespekter og spekter fra laboratoriet',
-      'I stjernespekteret er det mørke linjer rundt 410, 434, 486, 517, 589 og 656 nm. Lyset fra gassen i laboratoriet har lyse linjer rundt 410, 434, 486 og 656 nm.',
-      [{name:'Absorpsjonsspekter fra stjerna',lines:[...hydrogen,[517],[589]],dark:true},{name:'Emisjonsspekter fra kjent gass',lines:hydrogen}]),
-    prompt:`<p>Vi har målt lyset fra en ukjent stjerne. Øverst ser du absorpsjonsspekteret vi fikk. Nederst ser du emisjonsspekteret fra en kjent gass i laboratoriet.</p>
-      <p>Hvert grunnstoff har sitt eget mønster av spektrallinjer. Derfor kan vi undersøke hvilke stoffer som finnes i stjerna ved å sammenligne med mønstre vi kjenner.</p>
-      <p>Hva tyder de to spektrene på om stoffene i stjerna? Hva kan de andre mørke linjene skyldes?</p>`,
-    answer:'Vi sammenlikner plasseringen av de mørke linjene i stjernelyset med de lyse linjene fra kjente gasser. <strong>Flere samsvarende linjer</strong> tyder på at det samme grunnstoffet finnes i stjernas ytre lag. De andre mørke linjene kan komme fra andre stoffer.'
   },{
     id:'atom-15',type:'open',level:'Utfordring',figure:viewingDirections(),
     prompt:'Lampa sender et sammenhengende spekter mot et rør med kjøligere gass. A ser langs lysstrålen, mens B ser på gassen fra siden. Hva slags linjer kan de to detektorene måle? Forklar.',
