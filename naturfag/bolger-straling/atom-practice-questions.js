@@ -86,8 +86,8 @@ export const balmerMatchQuestion = {
 };
 
 export const rankHydrogenQuestion = {
-  id:'atom-19',type:'sort',level:'Bruk',course:'Fysikk 1',
-  prompt:'Bruk energidiagrammet til å ordne de fire overgangene fra lavest til høyest energi per foton. Hvordan henger denne rekkefølgen sammen med frekvens og bølgelengde? Du trenger ikke regne.',
+  id:'atom-19',type:'sort',level:'Bruk',
+  prompt:'Bruk energidiagrammet til å ordne de fire overgangene fra lavest til høyest energi per foton. Hvordan henger denne rekkefølgen sammen med frekvens og bølgelengde?',
   ...createOrderFigure({
     items:Object.fromEntries(rankedTransitions.map(({key,label,from,to})=>[key,`${label} · n = ${from} → ${to}`])),
     solution:['c','b','a','d'],
@@ -102,13 +102,12 @@ export const rankHydrogenQuestion = {
 };
 
 export const comparePhotonQuestion = {
-  id:'atom-20',type:'matrix',level:'Bruk',course:'Fysikk 1',
-  prompt:'Hvilket foton har mest energi i hvert av parene a, b og c? Velg A eller B i hver rad. Du trenger ikke regne.',
-  columns:['Foton A','Foton B'],
+  id:'atom-20',type:'matrix',level:'Bruk',
+  prompt:'Avgjør hvilket foton i parene som har høyest energi.',
   rows:[
-    {label:'a) A · 470 nm<br>B · 650 nm',correct:0},
-    {label:'b) A · 4,0 · 10<sup>14</sup> Hz<br>B · 7,0 · 10<sup>14</sup> Hz',correct:1},
-    {label:'c) A · fiolett lys<br>B · grønt lys',correct:0}
+    {label:'a)',choices:['470 nm','650 nm'],correct:0},
+    {label:'b)',choices:['4,0 · 10<sup>14</sup> Hz','7,0 · 10<sup>14</sup> Hz'],correct:1},
+    {label:'c)',choices:['Grønt lys','Gult lys'],correct:0}
   ],
-  answer:'<p><strong>a) A.</strong> 470 nm er den korteste bølgelengden og gir høyest fotonenergi.</p><p><strong>b) B.</strong> Frekvensen er høyest ved 7,0 · 10<sup>14</sup> Hz, så fotonenergien er størst der.</p><p><strong>c) A.</strong> Fiolett lys har kortere bølgelengde enn grønt lys og dermed høyere energi per foton.</p>'
+  answer:'<p><strong>a) 470 nm.</strong> Kortere bølgelengde gir høyere fotonenergi.</p><p><strong>b) 7,0 · 10<sup>14</sup> Hz.</strong> Høyere frekvens gir høyere fotonenergi.</p><p><strong>c) Grønt lys.</strong> Grønt lys har kortere bølgelengde enn gult lys og dermed høyere energi per foton.</p>'
 };

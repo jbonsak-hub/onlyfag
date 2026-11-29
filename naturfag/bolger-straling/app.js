@@ -209,18 +209,27 @@ function numberFormHtml(q,draft){
 }
 function matrixFormHtml(q,draft){
  const values=Array.isArray(draft)?draft:[];
+ const columns=q.columns??[];
+ const pairs=!columns.length;
  const columnId=index=>`${q.id}-column-${index}`;
- const headings=q.columns.map((column,index)=>`<th scope="col" id="${columnId(index)}">${column}</th>`).join('');
- const rows=q.rows.map(({label},index)=>{
+ const headings=columns.map((column,index)=>`<th scope="col" id="${columnId(index)}">${column}</th>`).join('');
+ const tableHead=pairs?'':`<colgroup><col class="q-matrix-label"><col span="${columns.length}"></colgroup>
+   <thead><tr><td></td>${headings}</tr></thead>`;
+ const rows=q.rows.map(({label,choices},index)=>{
   const rowId=`${q.id}-row-${index}`;
-  const choices=q.columns.map((_,column)=>`<td><label><input type="radio" name="${rowId}" value="${column}"
-   aria-labelledby="${rowId} ${columnId(column)}"${values[index]===String(column)?' checked':''}></label></td>`).join('');
-  return `<tr data-matrix-row="${index}"><th scope="row"><span id="${rowId}">${label}</span><span class="q-matrix-row-result"></span></th>${choices}</tr>`;
+  const rowLabel=`<span id="${rowId}"${pairs?' class="sr-only"':''}>${label}</span><span id="${rowId}-result" class="q-matrix-row-result${pairs?' sr-only':''}"></span>`;
+  const cells=(choices??columns).map((value,column)=>{
+   const valueId=pairs?`${rowId}-value-${column}`:columnId(column);
+   const cellLabel=pairs&&column===0?rowLabel:'';
+   const optionText=pairs?`<span id="${valueId}">${value}</span>`:'';
+   return `<td>${cellLabel}<label><input type="radio" name="${rowId}" value="${column}"
+    aria-labelledby="${rowId} ${valueId}"${pairs?` aria-describedby="${rowId}-result"`:''}${values[index]===String(column)?' checked':''}>${optionText}</label></td>`;
+  }).join('');
+  return `<tr data-matrix-row="${index}">${pairs?'':`<th scope="row">${rowLabel}</th>`}${cells}</tr>`;
  }).join('');
  return `<form class="q-matrix-form">
-  <table class="q-matrix-table" aria-labelledby="prompt-${q.id}">
-   <colgroup><col class="q-matrix-label"><col span="${q.columns.length}"></colgroup>
-   <thead><tr><td></td>${headings}</tr></thead>
+  <table class="q-matrix-table${pairs?' q-matrix-pairs':''}" aria-labelledby="prompt-${q.id}">
+   ${tableHead}
    <tbody>${rows}</tbody>
   </table>
   <div class="q-matrix-actions"><button type="submit">Sjekk</button><p class="q-matrix-feedback" role="status"></p></div>

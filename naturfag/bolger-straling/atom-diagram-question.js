@@ -3,31 +3,30 @@ import {wavelengthColor} from './element-spectra.js?v=20261129-gassfarge';
 import {readWhiteLightBest,saveWhiteLightBest,whiteLightScore} from './atom-whiteness.js?v=20261129-atomovinger';
 
 const {arrow,line,wavePacket,fmt,ease}=atomDrawing;
-const svgWidth=360,svgHeight=263;
-const bottomLevel=154,topLevel=52;
+const svgWidth=360;
+const bottomLevel=192,topLevel=56;
 const graphLeft=41,graphRight=274;
-const bandTop=205,bandBottom=238;
+const handleX=293;
 const visibleStart=72,visibleEnd=290;
 const maxLevel=85,minGap=5,ticksPerAJ=100;
 const threeLineLevels=[0,15,30,45];
-const whiteLightLevels=[0,8,15,22,38];
+const whiteLightLevels=[0,22,40,59,78];
 const transitionGroups=[['UV','UV'],['Synlig','Synlig lys'],['IR','Infrarødt']];
 const groupWidth=(graphRight-graphLeft)/transitionGroups.length;
 const transitionDuration=940;
 const muted='var(--muted,#52685f)';
 const ink='var(--ink,#20352e)';
 const grid='var(--line,#cddbd1)';
-const green='var(--green,#236448)';
-const blue='var(--blue,#2677a0)';
+const neutralRay='#edf1f5';
+const neutralPhoton='#8593a1';
+const diagramHeight=white=>white?302:326;
+const bandY=white=>white?239:225;
 
 const style=`<style>
 .atom-diagram-question{min-width:0;padding:2px}
 .atom-diagram-question svg{border-radius:8px;background:var(--surface,#fff);font:14px system-ui,sans-serif;fill:var(--ink,#20352e)}
-.atom-diagram-question .adq-handle{cursor:ns-resize;touch-action:none}
-.atom-diagram-question .adq-sliders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
-.atom-diagram-question[data-adq-mode="white"] .adq-sliders{grid-template-columns:repeat(4,minmax(0,1fr))}
-.atom-diagram-question .adq-sliders label{display:grid;gap:2px;min-width:0;font-size:.79rem;font-weight:650}
-.atom-diagram-question input[type="range"]{display:block;width:100%;min-width:0;min-height:25px;margin:0;accent-color:var(--green,#236448)}
+.atom-diagram-question .adq-stage{position:relative}
+.atom-diagram-question .adq-handle{position:absolute;left:${handleX/svgWidth*100}%;top:var(--adq-level-y);display:grid;place-items:center;inline-size:24px;block-size:24px;min-height:0;transform:translate(-50%,-50%);padding:0;border:2px solid var(--surface,#fff);border-radius:50%;background:var(--green,#236448);color:white;font-size:13px;line-height:1;cursor:ns-resize;touch-action:none;user-select:none}
 .atom-diagram-question .adq-check{min-height:36px;padding:6px 10px;margin-top:7px;font-size:.84rem}
 .atom-diagram-question [data-adq-status]{min-height:2.7em;margin:6px 0 0;font-size:.82rem;line-height:1.4}
 .atom-diagram-question[data-adq-state="correct"] [data-adq-status]{font-weight:650;color:var(--green,#236448)}
@@ -39,8 +38,10 @@ const style=`<style>
 
 function diagramMarkup(id,initialLevels,white=false){
   return `${style}<div class="atom-diagram-question" data-atom-diagram-question data-adq-mode="${white?'white':'lines'}" data-adq-state="idle">
-    <svg viewBox="0 0 ${svgWidth} ${svgHeight}" role="img" aria-label="Energinivåer og emisjonsspekter i modellatomet" data-atom-figure="${id}" data-adq-svg></svg>
-    <div class="adq-sliders">${initialLevels.slice(1).map((value,i)=>`<label>Nivå ${i+2}<input type="range" min="${minGap}" max="${maxLevel}" step="1" value="${value}" data-adq-slider="${i+1}"></label>`).join('')}</div>
+    <div class="adq-stage" data-adq-stage>
+      <svg viewBox="0 0 ${svgWidth} ${diagramHeight(white)}" role="img" aria-label="Energinivåer og emisjonsspekter i modellatomet" data-atom-figure="${id}" data-adq-svg></svg>
+      ${initialLevels.slice(1).map((_,i)=>`<button type="button" class="adq-handle" role="slider" aria-label="Flytt nivå ${i+2}" aria-orientation="vertical" data-adq-drag="${i+1}"><span aria-hidden="true">↕</span></button>`).join('')}
+    </div>
     ${white?`<div class="adq-color-results">
       <div class="adq-swatch" role="img" data-adq-swatch></div>
       <div class="adq-scores">
@@ -59,20 +60,20 @@ const bold='font-weight="700"';
 const levelY=tick=>bottomLevel-(bottomLevel-topLevel)*tick/maxLevel;
 const transitionColor=transition=>transition.region==='Synlig'
   ?wavelengthColor(transition.wavelengthNM):transition.region==='UV'?'#9a6bd5':'#cd8348';
-const spectralX=nm=>{
+const spectralX=(nm,white)=>{
+  if(!white)return 18+324*Math.log(nm/200)/Math.log(4000/200);
   if(nm<380)return 18+(visibleStart-18)*(nm-200)/180;
   if(nm<=780)return visibleStart+(visibleEnd-visibleStart)*(nm-380)/400;
   return visibleEnd+(342-visibleEnd)*Math.log(nm/780)/Math.log(4000/780);
 };
 
-function diagramTransitions(levels){
+function diagramTransitions(levels,white){
   const transitions=customTransitions(levels.map(tick=>tick/ticksPerAJ)).sort((a,b)=>a.from-b.from||a.to-b.to);
+  const atX=(transition,x)=>({...transition,gap:levels[transition.from]-levels[transition.to],x});
+  if(!white)return transitions.map((transition,index)=>atX(transition,graphLeft+(graphRight-graphLeft)*(index+1)/(transitions.length+1)));
   return transitionGroups.flatMap(([region],groupIndex)=>{
     const group=transitions.filter(t=>t.region===region);
-    return group.map((transition,index)=>({
-      ...transition,gap:levels[transition.from]-levels[transition.to],
-      x:graphLeft+groupWidth*(groupIndex+(index+1)/(group.length+1))
-    }));
+    return group.map((transition,index)=>atX(transition,graphLeft+groupWidth*(groupIndex+(index+1)/(group.length+1))));
   });
 }
 
@@ -81,88 +82,104 @@ function distinctLines(transitions){
   return [...new Map(transitions.map(transition=>[transition.gap,transition])).values()];
 }
 
-function handlePositions(levels){
+function handlePositions(levels,width){
   const positions=[];
   let next=topLevel;
+  const spacing=Math.max(19,Math.min(39,25*svgWidth/width));
   for(let index=levels.length-1;index>0;index--){
     positions[index]=Math.max(next,levelY(levels[index]));
-    next=positions[index]+19;
+    next=positions[index]+spacing;
   }
-  const shift=Math.max(0,positions[1]-(bottomLevel-19));
-  return positions.map(y=>y-shift);
+  let end=bottomLevel-19;
+  for(let index=1;index<levels.length;index++){
+    positions[index]=Math.min(positions[index],end);
+    end=positions[index]-spacing;
+  }
+  return positions;
 }
 
-function diagramGraphic(levels,transitions,active,progress,lit){
-  const positions=handlePositions(levels);
+function wavelengthLabels(spectralLines,bandBottom){
+  const ordered=[...spectralLines].sort((a,b)=>a.wavelengthNM-b.wavelengthNM);
+  const spacing=51,right=311,fanY=bandBottom+17;
+  let next=49;
+  return ordered.map((t,index)=>{
+    const marker=spectralX(t.wavelengthNM,false);
+    const x=Math.max(next,Math.min(marker,right-spacing*(ordered.length-index-1)));
+    const y=bandBottom+37+24*(index%2);
+    next=x+spacing;
+    return `<path data-adq-wavelength-leader="${t.gap}" d="M${marker} ${bandBottom}L${x} ${fanY}V${y-17}" fill="none" stroke="${muted}" stroke-width="1.15"/>
+      ${label(x,y,`${fmt(t.wavelengthNM,1)} nm`,`${centered} font-size="16" data-adq-wavelength-label="${t.gap}"`)}`;
+  }).join('');
+}
+
+function diagramGraphic(levels,positions,transitions,active,progress,lit,white){
+  const bandTop=bandY(white),bandBottom=bandTop+32;
   const rows=levels.map((tick,index)=>{
     const y=levelY(tick),namedY=index===0?y:positions[index];
-    const name=label(315,namedY+4,`Nivå ${index+1}`,'font-size="11"');
-    const handle=index===0?'':`<g class="adq-handle" data-adq-drag="${index}" aria-hidden="true">
-      <rect x="287" y="${namedY-9}" width="26" height="18" fill="transparent"/>
-      <circle cx="299" cy="${namedY}" r="7.3" fill="${green}"/>
-      ${label(299,namedY+3,'↕',`${centered} fill="white" font-size="9"`)}
-    </g>`;
+    const name=label(316,namedY+4,`Nivå ${index+1}`,'font-size="11"');
     return line(graphLeft,y,graphRight,y,muted,'stroke-width="1.4"')+
-      (index===0?'':line(graphRight,y,291,namedY,muted,'opacity=".55"'))+handle+name;
+      (index===0?'':line(graphRight,y,handleX,namedY,muted,'opacity=".55"'))+name;
   }).join('');
-  const arrows=transitionGroups.map(([region,title],index)=>`<g data-adq-group="${region}">
+  const transitionArrow=t=>{
+    const from=levelY(levels[t.from]),to=levelY(levels[t.to]);
+    const highlighted=t===active;
+    return arrow(t.x,from+1,t.x,to-1,white?transitionColor(t):muted,highlighted?4:2,
+      `opacity="${highlighted?1:.72}" data-adq-arrow="${t.from}-${t.to}"`);
+  };
+  const arrows=white?transitionGroups.map(([region,title],index)=>`<g data-adq-group="${region}">
     ${label(graphLeft+groupWidth*(index+.5),39,title,`${centered} font-size="11" fill="${muted}"`)}
-    ${transitions.filter(t=>t.region===region).map(t=>{
-      const from=levelY(levels[t.from]),to=levelY(levels[t.to]);
-      const highlighted=t===active;
-      return arrow(t.x,from+1,t.x,to-1,transitionColor(t),highlighted?4:2,
-        `opacity="${highlighted?1:.68}" data-adq-arrow="${t.from}-${t.to}"`);
-    }).join('')}
-  </g>`).join('');
+    ${transitions.filter(t=>t.region===region).map(transitionArrow).join('')}
+  </g>`).join(''):transitions.map(transitionArrow).join('');
   const spectralLines=distinctLines(transitions);
   const spectrum=spectralLines.map(t=>{
-    const x=spectralX(t.wavelengthNM),color=transitionColor(t),highlighted=lit.has(t.gap);
+    const x=spectralX(t.wavelengthNM,white),color=white?transitionColor(t):neutralRay,highlighted=lit.has(t.gap);
     return `<g data-adq-line="${t.gap}" data-region="${t.region}"${highlighted?' data-adq-lit=""':''}>
       <title>${fmt(t.wavelengthNM,1)} nm</title>
       ${highlighted?line(x,bandTop+3,x,bandBottom-3,color,'stroke-width="8" opacity=".33"'):''}
       ${line(x,bandTop+3,x,bandBottom-3,color,`stroke-width="${highlighted?3.5:2.6}" stroke-linecap="round"`)}
     </g>`;
   }).join('');
-  const description=spectralLines.filter(t=>t.region==='Synlig').map(t=>`${fmt(t.wavelengthNM,1)} nm`).join(', ');
+  const description=(white?spectralLines.filter(t=>t.region==='Synlig'):spectralLines)
+    .sort((a,b)=>a.wavelengthNM-b.wavelengthNM).map(t=>`${fmt(t.wavelengthNM,1)} nm`).join(', ');
   let motion='';
   if(active){
-    const color=transitionColor(active),from=levelY(levels[active.from]),to=levelY(levels[active.to]);
+    const color=white?transitionColor(active):neutralPhoton,from=levelY(levels[active.from]),to=levelY(levels[active.to]);
     if(progress<.48){
       const y=from+(to-from)*ease(progress/.48);
-      motion=`<circle cx="${active.x}" cy="${y}" r="5" fill="${blue}" stroke="white" stroke-width="1.5" data-adq-electron/>`;
+      motion=`<circle cx="${active.x}" cy="${y}" r="5" fill="${neutralPhoton}" stroke="white" stroke-width="1.5" data-adq-electron/>`;
     }else{
       const time=(progress-.48)/.52,eased=ease(time);
-      const dx=spectralX(active.wavelengthNM)-active.x,dy=(bandTop+bandBottom)/2-to;
+      const dx=spectralX(active.wavelengthNM,white)-active.x,dy=(bandTop+bandBottom)/2-to;
       motion=`<g data-adq-photon>${wavePacket(active.x+dx*eased,to+dy*eased,Math.atan2(dy,dx),time*15,color,28)}</g>`;
     }
   }
   return `<title>Energinivåer og emisjonsspekter i modellatomet</title>
-    <desc>${description?`Synlige spektrallinjer: ${description}.`:'Spekteret har ingen synlige linjer.'}</desc>
+    <desc>${description?`${white?'Synlige spektrallinjer':'Bølgelengder i spekteret'}. ${description}.`:'Spekteret har ingen synlige linjer.'}</desc>
     ${label(17,19,'Energinivåer',bold)}
     ${arrow(23,bottomLevel,23,topLevel-2,muted,1.5)}
     ${rows}${arrows}
-    ${label(17,177,'Emisjonsspekter',bold)}
-    ${label(45,198,'UV',`${centered} font-size="12"`)}
-    ${label((visibleStart+visibleEnd)/2,198,'Synlig lys',`${centered} font-size="12"`)}
-    ${label(316,198,'Infrarødt',`${centered} font-size="12"`)}
+    ${label(17,214,'Emisjonsspekter',bold)}
+    ${white?label(45,232,'UV',`${centered} font-size="12"`)
+      +label((visibleStart+visibleEnd)/2,232,'Synlig lys',`${centered} font-size="12"`)
+      +label(316,232,'Infrarødt',`${centered} font-size="12"`):''}
     <rect x="18" y="${bandTop}" width="324" height="${bandBottom-bandTop}" rx="5" fill="#101a28"/>
-    ${line(visibleStart,bandTop,visibleStart,bandBottom,'#647486')}
-    ${line(visibleEnd,bandTop,visibleEnd,bandBottom,'#647486')}
+    ${white?line(visibleStart,bandTop,visibleStart,bandBottom,'#647486')+line(visibleEnd,bandTop,visibleEnd,bandBottom,'#647486'):''}
     ${spectrum}
-    ${label(visibleStart,255,'380 nm',`${centered} font-size="11"`)}
-    ${label(visibleEnd,255,'780 nm',`${centered} font-size="11"`)}
+    ${white?label(visibleStart,289,'380 nm',`${centered} font-size="11"`)
+      +label(visibleEnd,289,'780 nm',`${centered} font-size="11"`):wavelengthLabels(spectralLines,bandBottom)}
     ${motion}`;
 }
 
 function mountFigure(figure,{onCheck},initialLevels,white=false){
   const root=figure.querySelector('[data-atom-diagram-question]');
+  const stage=root.querySelector('[data-adq-stage]');
   const svg=root.querySelector('[data-adq-svg]');
   const status=root.querySelector('[data-adq-status]');
   const check=root.querySelector('[data-adq-check]');
   const swatch=root.querySelector('[data-adq-swatch]');
   const scoreOutput=root.querySelector('[data-adq-score]');
   const bestOutput=root.querySelector('[data-adq-best]');
-  const sliders=[...root.querySelectorAll('[data-adq-slider]')];
+  const handles=[...root.querySelectorAll('[data-adq-drag]')];
   const doc=figure.ownerDocument,win=doc.defaultView;
   const motionPreference=win.matchMedia('(prefers-reduced-motion: reduce)');
   const listeners=[];
@@ -170,24 +187,38 @@ function mountFigure(figure,{onCheck},initialLevels,white=false){
     target.addEventListener(type,listener,options);
     listeners.push(()=>target.removeEventListener(type,listener,options));
   };
-  let levels=[...initialLevels],transitions=diagramTransitions(levels),animation=null,drag=null;
+  let levels=[...initialLevels],transitions=diagramTransitions(levels,white),animation=null,drag=null;
   let frameId=null;
+  let width=0,positions=[];
+  let image={active:null,progress:0,lit:new Set()};
+  const height=diagramHeight(white);
   const state=(value,message='')=>{
     root.setAttribute('data-adq-state',value);
     if(status)status.textContent=message;
   };
   const visible=()=>transitions.filter(t=>t.region==='Synlig');
+  const lowerBound=index=>levels[index-1]+minGap;
+  const upperBound=index=>index===levels.length-1?maxLevel:levels[index+1]-minGap;
+  function draw(){
+    svg.innerHTML=diagramGraphic(levels,positions,transitions,image.active,image.progress,image.lit,white);
+  }
   function render(active=null,progress=0,lit=new Set()){
-    svg.innerHTML=diagramGraphic(levels,transitions,active,progress,lit);
+    image={active,progress,lit};
+    draw();
+  }
+  function syncHandles(){
+    positions=handlePositions(levels,width);
+    handles.forEach((handle,offset)=>{
+      const index=offset+1;
+      handle.style.setProperty('--adq-level-y',`${positions[index]/height*100}%`);
+      handle.setAttribute('aria-valuemin',String(lowerBound(index)));
+      handle.setAttribute('aria-valuemax',String(upperBound(index)));
+      handle.setAttribute('aria-valuenow',String(levels[index]));
+      handle.setAttribute('aria-valuetext',`${Math.round(levels[index]/maxLevel*100)} prosent opp i diagrammet`);
+    });
   }
   function syncLevels(){
-    sliders.forEach((slider,offset)=>{
-      const index=offset+1;
-      slider.min=String(levels[index-1]+minGap);
-      slider.max=String(index===levels.length-1?maxLevel:levels[index+1]-minGap);
-      slider.value=String(levels[index]);
-      slider.setAttribute('aria-valuetext',`${Math.round(levels[index]/maxLevel*100)} prosent opp i diagrammet`);
-    });
+    syncHandles();
     root.setAttribute('data-adq-visible',String(distinctLines(visible()).length));
     if(white){
       const {rgb,visibleCount}=mixGasColor(transitions);
@@ -254,7 +285,7 @@ function mountFigure(figure,{onCheck},initialLevels,white=false){
     if(next[index]===levels[index]) return;
     cancelAnimation();
     levels=next;
-    transitions=diagramTransitions(levels);
+    transitions=diagramTransitions(levels,white);
     state('idle');
     if(white)scoreOutput.textContent='–';
     syncLevels();
@@ -263,42 +294,62 @@ function mountFigure(figure,{onCheck},initialLevels,white=false){
     if(!drag||(event&&event.pointerId!==drag.pointerId)) return;
     const {pointerId}=drag;
     drag=null;
-    if(svg.hasPointerCapture?.(pointerId))svg.releasePointerCapture(pointerId);
+    if(stage.hasPointerCapture?.(pointerId))stage.releasePointerCapture(pointerId);
+  }
+  function fitHandles(){
+    const next=stage.getBoundingClientRect().width||svgWidth;
+    if(next===width)return;
+    width=next;
+    syncHandles();
+    draw();
   }
 
   listen(check,'click',white?checkWhiteLight:beginCheck);
-  for(const slider of sliders)listen(slider,'input',()=>moveLevel(Number(slider.dataset.adqSlider),Number(slider.value)));
-  listen(svg,'pointerdown',event=>{
+  listen(stage,'keydown',event=>{
+    const handle=event.target.closest('[data-adq-drag]');
+    if(!handle||!['ArrowUp','ArrowRight','ArrowDown','ArrowLeft','PageUp','PageDown','Home','End'].includes(event.key))return;
+    event.preventDefault();
+    const index=Number(handle.dataset.adqDrag);
+    const steps={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:5,PageDown:-5};
+    const value=event.key==='Home'?lowerBound(index):event.key==='End'?upperBound(index):levels[index]+steps[event.key];
+    moveLevel(index,value);
+  });
+  listen(stage,'pointerdown',event=>{
     const handle=event.target.closest('[data-adq-drag]');
     if(!handle||drag||event.button!==0) return;
     event.preventDefault();
+    handle.focus({preventScroll:true});
     const index=Number(handle.dataset.adqDrag);
     drag={index,pointerId:event.pointerId,y:event.clientY,level:levels[index],height:svg.getBoundingClientRect().height};
-    try{ svg.setPointerCapture?.(event.pointerId); } catch {}
+    try{ stage.setPointerCapture?.(event.pointerId); } catch {}
   });
   listen(doc,'pointermove',event=>{
     if(!drag||event.pointerId!==drag.pointerId||!drag.height) return;
-    const ticks=(drag.y-event.clientY)*svgHeight/drag.height*maxLevel/(bottomLevel-topLevel);
+    const ticks=(drag.y-event.clientY)*height/drag.height*maxLevel/(bottomLevel-topLevel);
     moveLevel(drag.index,drag.level+ticks);
   });
   listen(doc,'pointerup',releaseDrag);
   listen(doc,'pointercancel',releaseDrag);
-  listen(svg,'lostpointercapture',releaseDrag);
+  listen(stage,'lostpointercapture',releaseDrag);
   if(!white)listen(motionPreference,'change',event=>{
     if(event.matches&&animation)complete(animation.selected);
   });
   if(white)bestOutput.textContent=String(readWhiteLightBest());
+  width=stage.getBoundingClientRect().width||svgWidth;
   syncLevels();
+  const resizeObserver=typeof win.ResizeObserver==='function'?new win.ResizeObserver(fitHandles):null;
+  resizeObserver?.observe(stage);
   return ()=>{
     cancelAnimation();
     releaseDrag();
+    resizeObserver?.disconnect();
     for(const dispose of listeners)dispose();
   };
 }
 
 export const atomDiagramQuestion={
   id:'atom-21',type:'diagram',hideExplanation:true,level:'Utfordring',
-  prompt:'Endre nivåene slik at modellatomet sender ut lys ved tre forskjellige synlige bølgelengder. Dra håndtakene i diagrammet eller bruk glidebryterne. To like energisprang gir samme spektrallinje.',
+  prompt:'Endre nivåene slik at modellatomet sender ut lys ved tre forskjellige synlige bølgelengder. Dra håndtakene i diagrammet eller bruk piltastene. To like energisprang gir samme spektrallinje.',
   figure:diagramMarkup('atom-21',threeLineLevels),
   mountFigure:(figure,options)=>mountFigure(figure,options,threeLineLevels),
   answer:'Tre ulike energiforskjeller må gi tre forskjellige bølgelengder i det synlige området.'
@@ -306,7 +357,7 @@ export const atomDiagramQuestion={
 
 export const atomWhiteLightQuestion={
   id:'atom-22',type:'diagram',hideExplanation:true,level:'Utfordring',
-  prompt:'Juster energinivåene slik at det samlede lyset blir så hvitt som mulig. Sjekk fargen for å få en verdi fra 0 til 100. Jo likere bidragene fra rødt, grønt og blått er, desto høyere blir verdien. Uten synlig lys blir verdien 0.',
+  prompt:'Flytt nivåhåndtakene slik at det samlede lyset blir så hvitt som mulig. Sjekk fargen for å få en verdi fra 0 til 100. Jo likere bidragene fra rødt, grønt og blått er, desto høyere blir verdien. Uten synlig lys blir verdien 0.',
   figure:diagramMarkup('atom-22',whiteLightLevels,true),
   mountFigure:(figure,options)=>mountFigure(figure,options,whiteLightLevels,true),
   answer:'Tre like sterke bidrag fra rødt, grønt og blått gir hvitt i modellen.'

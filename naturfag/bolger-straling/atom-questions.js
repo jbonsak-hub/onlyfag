@@ -2,8 +2,8 @@ import {atomDrawing} from './atom-lab.js?v=20261129-hydrogenintro';
 import {wavelengthColor} from './element-spectra.js?v=20261129-gassfarge';
 import {spectraLabElements} from './spectra-lab-data.js?v=20261126-absorpsjon';
 import {atomTransitionQuestion} from './atom-transition-question.js?v=20261128-hydrogenoppgaver';
-import {balmerMatchQuestion,rankHydrogenQuestion,comparePhotonQuestion} from './atom-practice-questions.js?v=20261129-hydrogenintro';
-import {atomDiagramQuestion,atomWhiteLightQuestion} from './atom-diagram-question.js?v=20261129-hydrogenintro';
+import {balmerMatchQuestion,rankHydrogenQuestion,comparePhotonQuestion} from './atom-practice-questions.js?v=20261129-fotonoppgaver';
+import {atomDiagramQuestion,atomWhiteLightQuestion} from './atom-diagram-question.js?v=20261129-fotonoppgaver';
 
 const {arrow, line, wavePacket}=atomDrawing;
 const ink='var(--ink,#20352e)', exposed='var(--green,#236448)', muted='var(--muted,#52685f)';
@@ -344,6 +344,8 @@ export const atomQuestions=[
   balmerMatchQuestion,
   atomDiagramQuestion,
   atomWhiteLightQuestion,
+  rankHydrogenQuestion,
+  comparePhotonQuestion,
   {
     id:'atom-05',course:'Fysikk 1',type:'number',level:'Bruk',figure:levelDifference(),
     prompt:`<div class="q-physics-note">
@@ -364,7 +366,5 @@ export const atomQuestions=[
     prompt:'Hydrogenatomene A og B starter på ulike energinivåer. Hvert atom møter ett foton med energien i figuren. Hvilket atom kan ta opp fotonet og hoppe til et høyere nivå?',
     choices:['Bare A','Bare B','Begge','Ingen av dem'],
     correct:1,answer:'<strong>B</strong> kan gå fra −0,54 aJ til −0,24 aJ. Det krever 0,30 aJ. I A krever selv det korteste hoppet opp omtrent 1,64 aJ.'
-  },
-  rankHydrogenQuestion,
-  comparePhotonQuestion
+  }
 ];
