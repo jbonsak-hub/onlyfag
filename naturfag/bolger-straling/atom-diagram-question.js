@@ -32,9 +32,9 @@ const style=`<style>
 .atom-diagram-question [data-adq-arrow][data-adq-colored]{filter:drop-shadow(0 0 .8px var(--muted,#52685f))}
 .atom-diagram-question [data-adq-status]{min-height:2.7em;margin:6px 0 0;font-size:.82rem;line-height:1.4}
 .atom-diagram-question[data-adq-state="correct"] [data-adq-status]{font-weight:650;color:var(--green,#236448)}
-.atom-diagram-question .adq-color-results{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin-top:10px;align-items:center;font-size:.82rem}
+.atom-diagram-question .adq-color-results{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;min-height:56px;margin-top:10px;align-items:center;font-size:.82rem}
 .atom-diagram-question .adq-swatch{min-height:56px;border:1px solid var(--muted,#52685f);border-radius:7px;background:#000}
-.atom-diagram-question .adq-scores{display:grid;gap:3px;line-height:1.3}
+.atom-diagram-question .adq-scores{display:grid;grid-column:2;gap:3px;line-height:1.3}
 .atom-diagram-question .adq-scores output{font-weight:700;font-variant-numeric:tabular-nums}
 </style>`;
 
@@ -236,13 +236,13 @@ function mountFigure(figure,{onCheck},initialLevels,white=false){
   function syncLevels(){
     syncHandles();
     root.setAttribute('data-adq-visible',String(distinctLines(visible()).length));
-    if(white){
-      const {rgb,visibleCount}=mixGasColor(transitions);
-      swatch.style.backgroundColor=`rgb(${rgb.join(',')})`;
-      swatch.setAttribute('data-rgb',rgb.join(','));
-      swatch.setAttribute('aria-label',visibleCount?`Samlet farge. RGB ${rgb.join(', ')}.`:'Mørkt felt. Ingen synlige linjer.');
-    }
     render();
+  }
+  function revealColor({rgb,visibleCount}){
+    swatch.style.backgroundColor=`rgb(${rgb.join(',')})`;
+    swatch.setAttribute('data-rgb',rgb.join(','));
+    swatch.setAttribute('aria-label',visibleCount?`Samlet farge. RGB ${rgb.join(', ')}.`:'Mørkt felt. Ingen synlige linjer.');
+    swatch.hidden=false;
   }
   function cancelAnimation(){
     if(frameId!==null)win.cancelAnimationFrame(frameId);
@@ -290,8 +290,9 @@ function mountFigure(figure,{onCheck},initialLevels,white=false){
     animate(animation.start);
   }
   function checkWhiteLight(){
-    const {rgb}=mixGasColor(transitions);
-    const score=whiteLightScore(rgb);
+    const color=mixGasColor(transitions);
+    const score=whiteLightScore(color.rgb);
+    revealColor(color);
     scoreOutput.textContent=String(score);
     bestOutput.textContent=String(saveWhiteLightBest(score));
     state('scored');
@@ -303,7 +304,10 @@ function mountFigure(figure,{onCheck},initialLevels,white=false){
     levels=next;
     transitions=diagramTransitions(levels,white);
     state('idle');
-    if(white)scoreOutput.textContent='–';
+    if(white){
+      swatch.hidden=true;
+      scoreOutput.textContent='–';
+    }
     syncLevels();
   }
   function releaseDrag(event){
@@ -350,7 +354,10 @@ function mountFigure(figure,{onCheck},initialLevels,white=false){
   if(!white)listen(motionPreference,'change',event=>{
     if(event.matches&&animation)complete(animation.selected);
   });
-  if(white)bestOutput.textContent=String(readWhiteLightBest());
+  if(white){
+    revealColor(mixGasColor(transitions));
+    bestOutput.textContent=String(readWhiteLightBest());
+  }
   width=stage.getBoundingClientRect().width||svgWidth;
   syncLevels();
   const resizeObserver=typeof win.ResizeObserver==='function'?new win.ResizeObserver(fitHandles):null;
@@ -373,7 +380,8 @@ export const atomDiagramQuestion={
 
 export const atomWhiteLightQuestion={
   id:'atom-22',type:'diagram',hideExplanation:true,level:'Utfordring',
-  prompt:'Flytt nivåhåndtakene slik at det samlede lyset blir så hvitt som mulig. Sjekk fargen for å få en verdi fra 0 til 100. Jo likere bidragene fra rødt, grønt og blått er, desto høyere blir verdien. Uten synlig lys blir verdien 0.',
+  prompt:'Flytt nivåhåndtakene slik at det samlede lyset blir så hvitt som mulig. Husk at bare linjene i den synlige delen av spekteret bidrar til fargen vi ser. Sjekk fargen for å få en verdi mellom 0 og 100 (helt hvitt lys).',
+  hint:'Prøv å fordele linjene så jevnt som mulig i den synlige delen av spekteret for å få hvitest mulig lys.',
   figure:diagramMarkup('atom-22',whiteLightLevels,true),
   mountFigure:(figure,options)=>mountFigure(figure,options,whiteLightLevels,true),
   answer:'Tre like sterke bidrag fra rødt, grønt og blått gir hvitt i modellen.'

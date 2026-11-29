@@ -244,8 +244,12 @@ function questionHtml(q){
   q.type==='number'?numberFormHtml(q,draft):
   q.type==='matrix'?matrixFormHtml(q,draft):
   q.type==='open'?`<label class="sr-only" for="input-${q.id}">Ditt svar</label><textarea id="input-${q.id}" class="q-open" rows="2" placeholder="Skriv et kort svar, eller forklar muntlig før du ser løsningsforslaget.">${escapeHtml(draft)}</textarea>`:'';
- const explanation=q.hideExplanation?'':`<div class="q-actions"><button class="show-answer">${q.type==='open'?'Vis veiledende svar':'Vis forklaring'}</button>${q.hint?'<button class="hint-button" aria-expanded="false">Et hint</button>':''}</div>${q.hint?`<div class="q-hint" hidden>${q.hint}</div>`:''}<div class="q-answer" hidden><div class="feedback" aria-live="polite"></div><div class="solution">${solutionHtml(q)}</div>${q.type==='open'?`<div class="self-mark"><button data-self="yes">Dette fikk jeg til</button><button data-self="again" class="secondary">Øv igjen senere</button></div>`:''}</div>`;
- const controls=input+explanation;
+ const explanationButton=q.hideExplanation?'':`<button class="show-answer">${q.type==='open'?'Vis veiledende svar':'Vis forklaring'}</button>`;
+ const hintButton=q.hint?`<button class="hint-button" aria-expanded="false" aria-controls="hint-${q.id}">Et hint</button>`:'';
+ const actions=explanationButton||hintButton?`<div class="q-actions">${explanationButton}${hintButton}</div>`:'';
+ const hint=q.hint?`<div class="q-hint" id="hint-${q.id}" hidden>${q.hint}</div>`:'';
+ const explanation=q.hideExplanation?'':`<div class="q-answer" hidden><div class="feedback" aria-live="polite"></div><div class="solution">${solutionHtml(q)}</div>${q.type==='open'?`<div class="self-mark"><button data-self="yes">Dette fikk jeg til</button><button data-self="again" class="secondary">Øv igjen senere</button></div>`:''}</div>`;
+ const controls=input+actions+hint+explanation;
  const body=q.figure?
   `${prompt}<div class="q-figure">${q.figure}</div><div class="q-controls">${controls}</div>`:
   prompt+controls;

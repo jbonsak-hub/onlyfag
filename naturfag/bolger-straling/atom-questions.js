@@ -3,7 +3,7 @@ import {wavelengthColor} from './element-spectra.js?v=20261129-gassfarge';
 import {spectraLabElements} from './spectra-lab-data.js?v=20261126-absorpsjon';
 import {atomTransitionQuestion} from './atom-transition-question.js?v=20261128-hydrogenoppgaver';
 import {balmerMatchQuestion,rankHydrogenQuestion,comparePhotonQuestion} from './atom-practice-questions.js?v=20261129-fire-spektrallinjer';
-import {atomDiagramQuestion,atomWhiteLightQuestion} from './atom-diagram-question.js?v=20261129-fire-spektrallinjer';
+import {atomDiagramQuestion,atomWhiteLightQuestion} from './atom-diagram-question.js?v=20261129-hvittlys-hint';
 
 const {arrow, line, wavePacket}=atomDrawing;
 const ink='var(--ink,#20352e)', exposed='var(--green,#236448)', muted='var(--muted,#52685f)';
