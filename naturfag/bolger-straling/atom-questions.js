@@ -1,5 +1,5 @@
-import {atomDrawing} from './atom-lab.js?v=20261128-hydrogenoppgaver';
-import {wavelengthColor} from './element-spectra.js?v=20261126-atomspektre';
+import {atomDrawing} from './atom-lab.js?v=20261129-gassfarge';
+import {wavelengthColor} from './element-spectra.js?v=20261129-gassfarge';
 import {spectraLabElements} from './spectra-lab-data.js?v=20261126-absorpsjon';
 import {atomTransitionQuestion} from './atom-transition-question.js?v=20261128-hydrogenoppgaver';
 

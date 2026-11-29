@@ -7,7 +7,7 @@ export const hydrogenQuiz = {
     ['2-1', 'Lavere frekvens betyr mindre energi per foton. Hvilken ultrafiolett overgang gir lavest frekvens?'],
     ['3-1', 'Grunntilstanden er det laveste energinivået. Hvilken overgang fra tredje skall ender der?'],
     ['4-1', 'Overgangene ned til grunntilstanden gir ultrafiolett lys. Hvilken overgang fra n = 4 gir slikt lys?'],
-    ['5-1', 'Overganger i samme serie ender på samme nivå. Hvilken overgang fra n = 5 hører til Lymanserien?'],
+    ['5-1', 'Overgangene ned til grunntilstanden gir UV-lys. Hvilken av dem har nest høyest energi?'],
     ['6-2', 'Fiolett lys har kortest bølgelengde av de synlige linjene. Hvilken overgang gir slikt fiolett lys?'],
     ['4-3', 'Hvilken av alle overgangene du ser her gir lys med lengst bølgelengde?'],
     ['5-3', 'Overgangen vi skal frem til gir infrarødt lys og kommer av at elektronet hopper to skall innover.'],

@@ -1,11 +1,12 @@
-import {atomLabSection,customAtomSection,mountAtomLab,HYDROGEN_GROUND_AJ} from './atom-lab.js?v=20261128-hydrogenoppgaver';
-import {hydrogenSeriesSection,mountHydrogenSeries} from './hydrogen-series.js?v=20261128-hydrogenoppgaver';
-import {spectraLabSection,mountSpectraLab} from './spectra-lab.js?v=20261126-absorpsjon';
-import {atomQuestions} from './atom-questions.js?v=20261128-hydrogenoppgaver';
+import {atomLabSection,customAtomSection,mountAtomLab,HYDROGEN_GROUND_AJ} from './atom-lab.js?v=20261129-gassfarge';
+import {hydrogenSeriesSection,mountHydrogenSeries} from './hydrogen-series.js?v=20261129-gassfarge';
+import {spectraLabSection,mountSpectraLab} from './spectra-lab.js?v=20261129-gassfarge';
+import {atomQuestions} from './atom-questions.js?v=20261129-gassfarge';
+import {elementSpectraHtml,mountElementSpectra} from './element-spectra.js?v=20261129-gassfarge';
 
 const C = 299792458, H = 6.62607015e-34, AJ = 1e-18;
 function mountAtom(root,api){
-  const cleanups=[mountAtomLab(root,api),mountHydrogenSeries(root,api),mountSpectraLab(root,api)];
+  const cleanups=[mountAtomLab(root,api),mountHydrogenSeries(root,api),mountElementSpectra(root),mountSpectraLab(root,api)];
   return ()=>{for(const cleanup of cleanups) cleanup?.();};
 }
 
@@ -22,6 +23,7 @@ export const atomTopic = {
     atomLabSection,
     hydrogenSeriesSection,
     customAtomSection,
+    {title:'Spektrallinjer er stoffenes fingeravtrykk',body:elementSpectraHtml},
     spectraLabSection
   ],
   terms:[

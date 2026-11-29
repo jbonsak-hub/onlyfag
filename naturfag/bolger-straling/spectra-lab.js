@@ -1,7 +1,7 @@
 import {spectraLabElements, spectraLabNotes} from './spectra-lab-data.js?v=20261126-absorpsjon';
 import {absorptionDetailGraphic} from './spectra-lab-detail.js?v=20261126-absorpsjon';
 import {darkLinesGraphic} from './spectra-lab-dark-lines.js?v=20261126-absorpsjon';
-import {wavelengthColor} from './element-spectra.js?v=20261126-atomspektre';
+import {wavelengthColor} from './element-spectra.js?v=20261129-gassfarge';
 
 const gases = new Map(spectraLabElements.map(element => [element.symbol, element]));
 const initialGas = gases.get('Ne');
@@ -147,7 +147,7 @@ function gasSources(gas) {
 }
 
 export const spectraLabSection = {
-  title:'Spektrallinjer er stoffenes fingeravtrykk',
+  title:'Emisjons- og absorpsjonsspektra',
   body:`${styles}
     <p>En glødelampe sender ut lys ved mange bølgelengder og gir et sammenhengende spekter. Lysende gass gir lyse emisjonslinjer. Når lyset fra lampen passerer kjøligere gass av samme stoff, kan vi se mørke absorpsjonslinjer ved de samme bølgelengdene. Mønsteret kan avsløre hvilket stoff som finnes i gassen.</p>
     <div class="model" id="sl-model" data-model-layout="custom" data-gas="${initialGas.symbol}">

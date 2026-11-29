@@ -134,7 +134,7 @@ function assertMatrixQuestion(q,correct){
  const {atomTopic}=sourceModules['atom-topic'];
  assert.equal(atomTopic.id,'atomer');
  assert.equal(atomTopic.sections[0].title,'Spekteret til hydrogen');
- assert.equal(atomTopic.sections.length,4);
+ assert.equal(atomTopic.sections.length,5);
  assert.ok(atomTopic.sections.every(section=>!/Nordlyset forteller|Kan ett foton ionisere/.test(section.title)));
  assert.equal(atomTopic.resources.filter(resource=>new URL(resource.url).hostname==='ndla.no').length,3);
  assert.equal(atomTopic.questions[atomTopic.questions.findIndex(question=>question.id==='atom-09')+1].id,'atom-17');
@@ -431,7 +431,7 @@ function assertMatrixQuestion(q,correct){
   await page.waitForURL(/#waves\/atomer\/fagstoff$/);
   const atom=page.frameLocator('#waves-module-frame');
   const firstSection=atom.locator('.content-section').first();
-  assert.equal(await atom.locator('.content-section').count(),4);
+  assert.equal(await atom.locator('.content-section').count(),5);
   assert.equal(await firstSection.getByRole('heading',{name:'Spekteret til hydrogen',exact:true}).isVisible(),true);
   const groundIntro=firstSection.locator('.al-h-ground-intro');
   assert.match(await groundIntro.innerText(),/grunntilstanden.*lavest energi/);
@@ -1126,29 +1126,24 @@ function assertMatrixQuestion(q,correct){
    await chooser.waitFor({state:'hidden'});
   }
  });
- await attempt('Hydrogen custom atom presets reset the spectrum and edits make an arbitrary atom',async()=>{
+ await attempt('Custom atom levels update the spectrum and the visible gas color together',async()=>{
   await page.setViewportSize({width:1366,height:768});
   const {topic}=await hydrogenSeries('all');
   const model=topic.locator('#al-custom-model');
-  const preset=model.locator('#al-custom-preset'),diagram=model.locator('#al-custom-svg');
+  const diagram=model.locator('#al-custom-svg');
   const spectrum=model.locator('#al-custom-spectrum'),handle=model.locator('[data-custom-index="1"]');
+  const gas=model.locator('#al-custom-gas-color'),gasStatus=model.locator('#al-custom-gas-status');
   const lines=()=>spectrum.locator('[data-custom-line]').evaluateAll(items=>items.map(item=>item.innerHTML));
+  const color=()=>gas.evaluate(el=>getComputedStyle(el).backgroundColor);
   assert.equal(await topic.getByRole('heading',{name:'Hva med andre atomer?',exact:true}).isVisible(),true);
-  assert.equal(await model.locator('[data-excite-level],#al-custom-targets').count(),0);
-  assert.deepEqual(await preset.locator('option').allTextContents(),['Natrium','Litium','Vilkårlig atom']);
-  assert.equal(await preset.inputValue(),'sodium');
-  const sodium=await lines();
-  assert.equal(sodium.length,4);
-  assert.match(await spectrum.locator('[data-custom-line="1-0"] title').textContent(),/589,2\s*nm/);
-  await preset.selectOption('lithium');
-  assert.equal(await diagram.getAttribute('data-atom'),'lithium');
-  const lithium=await lines();
-  assert.equal(lithium.length,4);
-  assert.notDeepEqual(lithium,sodium);
-  assert.match(await spectrum.locator('[data-custom-line="1-0"] title').textContent(),/671\s*nm/);
+  assert.equal(await model.locator('select,[data-excite-level],#al-custom-targets').count(),0);
+  assert.equal(await gas.isVisible(),true);
+  const originalLines=await lines(),originalColor=await color();
+  assert.equal(originalLines.length,10);
+  assert.equal(await gas.getAttribute('data-visible-lines'),'5');
   assert.doesNotMatch(await diagram.textContent(),/\b(?:aJ|eV)\b/);
   await handle.click();
-  assert.equal(await preset.inputValue(),'lithium','Only moving a level changes the preset.');
+  assert.deepEqual(await lines(),originalLines,'Clicking without moving a level leaves the spectrum unchanged.');
   await handle.scrollIntoViewIfNeeded();
   const box=await handle.boundingBox();
   assert.ok(box);
@@ -1157,76 +1152,98 @@ function assertMatrixQuestion(q,correct){
   await page.mouse.down();
   await page.mouse.move(x,y-20,{steps:5});
   await page.mouse.up();
-  assert.equal(await preset.inputValue(),'custom');
-  assert.equal(await diagram.getAttribute('data-atom'),'custom');
   const edited=await lines();
-  assert.equal(edited.length,lithium.length);
-  assert.notDeepEqual(edited,lithium);
-  await preset.selectOption('lithium');
-  assert.deepEqual(await lines(),lithium);
+  assert.equal(edited.length,originalLines.length);
+  assert.notDeepEqual(edited,originalLines);
+  assert.notEqual(await color(),originalColor);
   await handle.press('ArrowUp');
-  assert.equal(await preset.inputValue(),'custom');
-  assert.notDeepEqual(await lines(),lithium);
+  assert.notDeepEqual(await lines(),edited);
+  const handles=model.getByRole('slider');
+  assert.equal(await handles.count(),4);
+  for(let index=0;index<4;index++)await handles.nth(index).press('Home');
+  assert.equal((await lines()).length,10);
+  assert.equal(await gas.getAttribute('data-visible-lines'),'0');
+  assert.match(await gasStatus.innerText(),/ingen synlige linjer/i);
+  assert.notEqual(await color(),originalColor);
   for(const width of [320,390]){
    await page.setViewportSize({width,height:844});
    assert.equal(await model.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,'Custom atom fits '+width+'px.');
    assert.equal(await handle.isVisible(),true);
+   assert.equal(await gas.isVisible(),true);
   }
  });
- await attempt('Hydrogen periodic table fills each tile with a neutral spectrum beneath its symbol',async()=>{
+ await attempt('Inline periodic table shows neutral spectra and opens the selected comparison below',async()=>{
   await page.setViewportSize({width:1366,height:768});
   const {topic}=await hydrogenSeries('all');
   const {getElementEmissionLines}=await import(moduleUrl('element-spectra-data'));
-  const launcher=topic.locator('#es-open'),dialog=topic.locator('#es-dialog[open]');
-  const tile=z=>dialog.locator('[data-es-z="'+z+'"]');
-  const graph=dialog.locator('#es-spectrum .es-spectrum-area svg');
-  await launcher.click();
-  assert.equal(await dialog.locator('select,#es-stage').count(),0);
-  assert.equal(await dialog.locator('[data-es-z]').count(),118);
+  const section=topic.locator('.content-section').nth(3);
+  const model=section.locator('#es-model'),table=model.locator('#es-periodic'),viewer=model.locator('#es-viewer');
+  const tile=z=>table.locator('[data-es-z="'+z+'"]');
+  const graph=viewer.locator('#es-spectrum .es-spectrum-area svg');
+  assert.equal(await table.isVisible(),true);
+  assert.equal(await viewer.isVisible(),false);
+  assert.equal(await topic.locator('#es-open,#es-dialog,#es-stage').count(),0);
+  assert.equal(await table.locator('[data-es-z]').count(),118);
+  assert.equal(await table.locator('.es-symbol').count(),0);
+  assert.match(await tile(11).getAttribute('title'),/natrium/i);
+  assert.match(await tile(11).getAttribute('aria-label'),/natrium/i);
   for(const z of [1,11])assert.equal(await tile(z).locator('.es-swatch line').count(),getElementEmissionLines(z,'I').length);
-  assert.equal(await graph.locator('line').count(),getElementEmissionLines(1,'I').length);
   const tileGeometry=z=>tile(z).evaluate(el=>{
    const bounds=selector=>el.querySelector(selector).getBoundingClientRect();
-   const tile=el.getBoundingClientRect(),swatch=bounds('.es-swatch'),plot=bounds('.es-swatch svg'),symbol=bounds('.es-symbol');
+   const tile=el.getBoundingClientRect(),swatch=bounds('.es-swatch'),plot=bounds('.es-swatch svg');
    const fill=getComputedStyle(el.querySelector('.es-swatch rect')).fill.match(/\d+/g).slice(0,3).map(Number);
    return {
     fillsTile:swatch.width>=tile.width-2.5&&swatch.height>=tile.height-2.5&&plot.width>=swatch.width-1&&plot.height>=swatch.height-1,
-    topLeft:symbol.left>=plot.left&&symbol.top>=plot.top&&symbol.left<=plot.left+4&&symbol.top<=plot.top+4,
-    smallOverlay:symbol.width>0&&symbol.height>0&&symbol.right<=plot.right+1&&symbol.height<=plot.height*.4,
     dark:fill.every(channel=>channel<36)};
   });
   async function checkTiles(){
-   for(const z of [1,11,118])assert.deepEqual(await tileGeometry(z),{fillsTile:true,topLeft:true,smallOverlay:true,dark:true});
+   for(const z of [1,11,118])assert.deepEqual(await tileGeometry(z),{fillsTile:true,dark:true});
   }
   await checkTiles();
+  const tableBefore=await drawingBounds(model,['#es-periodic']);
   await tile(11).click();
-  assert.match(await dialog.locator('#es-selected-title').innerText(),/natrium/i);
+  assert.equal(await viewer.isVisible(),true);
+  assert.equal(await tile(11).getAttribute('aria-pressed'),'true');
+  assert.match(await viewer.locator('#es-selected-title').innerText(),/natrium/i);
   assert.equal(await graph.locator('line').count(),getElementEmissionLines(11,'I').length);
-  await dialog.locator('#es-info-open').click();
-  const source=topic.locator('#es-info-dialog[open]');
+  assert.deepEqual(await drawingBounds(model,['#es-periodic']),tableBefore,'Choosing an element keeps the table in place.');
+  const [tableBounds,viewerBounds]=await drawingBounds(model,['#es-periodic','#es-viewer']);
+  assert.ok(viewerBounds[1]>=tableBounds[1]+tableBounds[3]);
+  await viewer.locator('#es-info-open').click();
+  const source=section.locator('#es-info-dialog[open]');
   assert.match(await source.locator('#es-line-values').innerText(),/589[,.]\d+/);
   await page.keyboard.press('Escape');
   await source.waitFor({state:'hidden'});
+  await viewer.locator('#es-info-open:focus').waitFor();
+  assert.equal(await viewer.isVisible(),true,'Closing the source leaves the inline spectrum open.');
   await tile(11).press('End');
-  assert.match(await dialog.locator('#es-status').innerText(),/ingen tabell/i);
+  await table.locator('[data-es-z="118"]:focus').waitFor();
+  assert.match(await viewer.locator('#es-selected-title').innerText(),/natrium/i);
+  await tile(118).press('Enter');
+  assert.match(await viewer.locator('#es-status').innerText(),/ingen tabell/i);
   assert.equal(await graph.locator('line').count(),0);
   await tile(118).press('Home');
-  assert.match(await dialog.locator('#es-selected-title').innerText(),/hydrogen/i);
+  await table.locator('[data-es-z="1"]:focus').waitFor();
+  await tile(1).press('Space');
+  assert.match(await viewer.locator('#es-selected-title').innerText(),/hydrogen/i);
+  assert.equal(await graph.locator('line').count(),getElementEmissionLines(1,'I').length);
   for(const width of [320,390]){
    await page.setViewportSize({width,height:844});
    await checkTiles();
-   assert.equal(await dialog.locator('.es-periodic-scroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,'Periodic table fits '+width+'px.');
+   const scroller=model.locator('.es-periodic-scroll');
+   await tile(2).scrollIntoViewIfNeeded();
+   assert.equal(await scroller.evaluate(el=>el.scrollWidth>el.clientWidth&&el.scrollLeft>0),true,'The last column is reachable by local scrolling at '+width+'px.');
+   assert.equal(await topic.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,'Periodic table fits '+width+'px.');
+   await tile(2).click();
+   assert.match(await viewer.locator('#es-selected-title').innerText(),/helium/i);
   }
-  await page.keyboard.press('Escape');
-  await dialog.waitFor({state:'hidden'});
-  await topic.locator('#es-open:focus').waitFor();
  });
  await attempt('Hydrogen lesson compares continuous, emission and absorption spectra',async()=>{
   await page.emulateMedia({reducedMotion:'no-preference'});
   try{
    await page.setViewportSize({width:1366,height:768});
    const {topic}=await hydrogenSeries('all');
-   const model=topic.locator('#sl-model'),overview=model.locator('#sl-overview');
+   const model=topic.locator('.content-section').nth(4).locator('#sl-model'),overview=model.locator('#sl-overview');
    const detail=model.locator('#sl-absorption-detail'),toggle=model.locator('#sl-absorption-toggle');
    const darkExplanation=model.locator('#sl-dark-open');
    const gasButtons=model.locator('[data-spectra-gas]');

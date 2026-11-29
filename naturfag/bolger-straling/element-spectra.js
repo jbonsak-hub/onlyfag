@@ -52,43 +52,103 @@ export function renderEmissionSpectrum(lines,{small=false,label='Emisjonsspekter
   return `<svg viewBox="0 0 ${width} ${height}"${stretch?' preserveAspectRatio="none"':''} ${small?'aria-hidden="true" focusable="false"':`role="img" aria-label="${label}"`}><rect width="${width}" height="${height}" fill="#030508"/>${path}${small?'':`${ticks}<text x="500" y="177" text-anchor="middle" fill="#dce5ef" font-size="15">Bølgelengde λ (nm)</text>`}</svg>`;
 }
 
-function tableMarkup(){
-  const groups=Array.from({length:18},(_,i)=>`<span class="es-group" style="grid-column:${i+1};grid-row:1" aria-hidden="true">${i+1}</span>`).join('');
-  const tiles=spectralElements.map(element=>{
-    const lines=getElementEmissionLines(element.z), available=hasTable(element.z), active=element.z===1;
-    const marker=lines.length?'':`<span class="es-no-lines" aria-hidden="true">${available?'—':'?'}</span>`;
-    return `<button type="button" class="es-tile${lines.length?'':' es-empty'}${available?'':' es-missing'}" data-es-z="${element.z}" style="grid-column:${element.col};grid-row:${element.row+1}" aria-pressed="${active}" tabindex="${active?0:-1}" aria-label="${element.z} · ${element.name}, ${element.symbol}, ${lines.length} synlige linjer i utvalget" title="${element.name} · ${element.symbol}"><span class="es-swatch">${renderEmissionSpectrum(lines,{small:true,stretch:true,strokeWidth:.85})}${marker}</span><strong class="es-symbol">${element.symbol}</strong></button>`;
-  }).join('');
-  return `${groups}${tiles}<span class="es-gap" style="grid-column:3;grid-row:7" aria-hidden="true">57–71<br>↓</span><span class="es-gap" style="grid-column:3;grid-row:8" aria-hidden="true">89–103<br>↓</span><span class="es-series" style="grid-column:1 / 3;grid-row:10" aria-hidden="true">Lantanider</span><span class="es-series" style="grid-column:1 / 3;grid-row:11" aria-hidden="true">Aktinider</span>`;
+function lineCount(lines) {
+  return `${lines.length} ${lines.length===1?'synlig linje':'synlige linjer'} i NIST-utvalget`;
 }
 
-// Keep the selected spectrum wide without shrinking SVG axis text on narrow screens.
-const renderDialogSpectrum=(lines,label)=>'<div class="es-spectrum-preview" role="img" aria-label="'+label+'"><div class="es-spectrum-area">'+renderEmissionSpectrum(lines,{small:true,stretch:true,strokeWidth:2})+'</div><div class="es-spectrum-axis" aria-hidden="true"><span style="left:0">380</span><span style="left:17.5%">450</span><span style="left:42.5%">550</span><span style="left:67.5%">650</span><span style="left:100%">780 nm</span></div></div>';
+function tableMarkup() {
+  return spectralElements.map(element=>{
+    const lines=getElementEmissionLines(element.z), available=hasTable(element.z);
+    const description=available ? lineCount(lines) : 'ingen tabell i NIST-utvalget';
+    return `<button type="button" class="es-tile${lines.length?'':' es-empty'}${available?'':' es-missing'}"
+      data-es-z="${element.z}" style="grid-column:${element.col};grid-row:${element.row}"
+      aria-pressed="false" tabindex="${element.z===1?0:-1}" aria-controls="es-viewer"
+      aria-label="${element.name} (${element.symbol}), atomnummer ${element.z}, ${description}" title="${element.name}"><span class="es-swatch">${renderEmissionSpectrum(lines,{small:true,stretch:true,strokeWidth:.85})}</span></button>`;
+  }).join('');
+}
+
+// Keep the selected spectrum wide without shrinking its axis labels on narrow screens.
+function renderSelectedSpectrum(lines,label) {
+  return `<div class="es-spectrum-preview" role="img" aria-label="${label}">
+    <div class="es-spectrum-area">${renderEmissionSpectrum(lines,{small:true,stretch:true,strokeWidth:2})}</div>
+    <div class="es-spectrum-axis" aria-hidden="true"><span style="left:0">380</span><span style="left:17.5%">450</span><span style="left:42.5%">550</span><span style="left:67.5%">650</span><span style="left:100%">780 nm</span></div>
+  </div>`;
+}
 
 const styles=`<style>
-.es-launch{margin:10px 0}.es-dialog,.es-info-dialog{--es-surface:var(--surface,#fff);--es-ink:var(--ink,#17233b);--es-line:var(--line,#d0dae4);margin:auto;border:1px solid var(--es-line);border-radius:13px;padding:0;color:var(--es-ink);background:var(--es-surface);box-shadow:0 25px 100px #0008;box-sizing:border-box}.es-dialog{width:min(1450px,97vw);max-width:97vw;height:min(920px,95vh);height:min(920px,95dvh);max-height:95dvh;overflow:hidden}.es-dialog::backdrop,.es-info-dialog::backdrop{background:#07101bcc;backdrop-filter:blur(4px)}.es-shell{box-sizing:border-box;height:100%;min-height:0;padding:12px 18px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:8px}.es-header{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0;border-bottom:1px solid var(--es-line);padding:0 0 8px;background:var(--es-surface)}.es-header h2{margin:0;font-size:clamp(16px,1.7vw,23px);line-height:1.25}.es-close{flex:none;min-width:56px;min-height:30px;cursor:pointer}.es-viewer{margin:0;min-width:0}.es-viewer h3{margin:0 0 5px;font-size:14px;line-height:1.25}.es-spectrum-preview{background:#030508;border-radius:6px;padding:6px 8px 0;overflow:hidden}.es-spectrum-area{height:clamp(46px,10vh,92px);height:clamp(46px,10dvh,92px)}.es-spectrum-area svg{display:block;width:100%;height:100%;background:#030508}.es-spectrum-axis{height:21px;position:relative;margin-top:3px;color:#dce5ef;font-size:10px;line-height:16px;font-variant-numeric:tabular-nums}.es-spectrum-axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}.es-spectrum-axis span:first-child{transform:none}.es-spectrum-axis span:last-child{transform:translateX(-100%)}.es-status{margin:5px 0 0;font-size:11px;line-height:1.4;min-height:1.4em}.es-periodic-scroll{width:100%;height:100%;min-height:0;min-width:0;overflow:visible;padding:0}.es-periodic{display:grid;width:100%;height:100%;min-width:0;min-height:0;grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:13px repeat(7,minmax(0,1fr)) 6px repeat(2,minmax(0,1fr));gap:3px}.es-group{align-self:center;text-align:center;color:var(--muted,#64748b);font-size:10px;line-height:1}.es-tile{display:block;position:relative;min-width:0;min-height:0;margin:0;padding:0;overflow:hidden;border:1px solid #485163;border-radius:3px;background:#030508;cursor:pointer;color:#fff;font:inherit;transition:border-color .12s}
-.es-swatch{position:absolute;inset:0}.es-swatch svg{display:block;width:100%;height:100%;background:#030508}.es-tile[aria-pressed="true"]{outline:3px solid var(--blue,#3682c5);outline-offset:-3px;border-color:#c2e1ff}.es-tile:hover{border-color:#d7eaff}.es-tile:focus-visible{outline:3px solid #f1c75a;outline-offset:-1px;z-index:2}
-.es-symbol{position:absolute;top:2px;left:2px;padding:1px 2px;border-radius:2px;background:#080f1ad9;color:#e7eff8;font-size:clamp(8px,.9vw,12px);line-height:1;font-weight:700;white-space:nowrap}.es-no-lines{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:10px;color:#9aa5b2}.es-empty .es-symbol{color:#9ba5b5}.es-gap,.es-series{align-self:center;text-align:center;font-size:clamp(5px,.75vw,10px);line-height:1.3;color:var(--muted,#64748b)}.es-series{text-align:right;padding-right:5px}.es-data-legend{font-size:10px;line-height:1.3;color:var(--muted,#64748b);margin:0}.es-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--es-line);padding-top:6px;font-size:10px;color:var(--muted,#64748b)}.es-bottom p{margin:0}.es-dialog button,.es-info-dialog button{font-family:inherit}.es-dialog .es-close,.es-info-dialog .es-close,.es-info-open{border:1px solid var(--es-line);border-radius:6px;background:var(--es-surface);color:inherit;padding:5px 9px}.es-info-open{cursor:pointer;font-size:11px;white-space:nowrap;min-height:28px}.es-launch button{min-height:38px}.es-info-dialog{width:min(680px,94vw);max-width:94vw;max-height:90vh;max-height:90dvh;overflow:auto;padding:16px 20px}.es-info-dialog h3{margin:16px 0 8px;font-size:14px}.es-line-values{display:flex;gap:6px 16px;flex-wrap:wrap;margin:8px 0 16px;list-style:none;padding:0;font-size:12px;font-variant-numeric:tabular-nums}.es-line-values li{min-width:90px}.es-line-values small{font-size:10px}.es-notes{border-top:1px solid var(--es-line);padding-top:8px;font-size:11px;line-height:1.5;color:var(--muted,#64748b)}.es-notes p{margin:5px 0}.es-notes a{color:var(--blue,#256da7)}
-@media(max-width:600px){.es-dialog{width:98vw;max-width:98vw;height:97vh;height:97dvh;max-height:97dvh}.es-shell{padding:9px 8px;gap:6px}.es-header{gap:6px;padding-bottom:6px}.es-header h2{font-size:16px}.es-close{min-width:44px;min-height:28px;padding:4px 6px!important;font-size:11px}.es-viewer h3{font-size:12px}.es-spectrum-area{height:64px}.es-spectrum-axis{font-size:9px;height:17px}.es-periodic{gap:2px;grid-template-rows:10px repeat(7,minmax(0,1fr)) 4px repeat(2,minmax(0,1fr))}.es-group{font-size:7px}
-.es-symbol{top:1px;left:1px;padding:1px;font-size:clamp(7px,2vw,9px)}.es-no-lines{font-size:8px}.es-status{font-size:10px}.es-bottom{gap:6px;font-size:9px}.es-info-open{font-size:10px;padding:4px 6px}.es-data-legend{font-size:9px}.es-info-dialog{padding:12px}.es-info-dialog h2{font-size:16px}}
-@media(max-height:560px){.es-shell{padding-top:8px;padding-bottom:8px;gap:5px}.es-header{padding-bottom:5px}.es-header h2{font-size:16px}.es-close{min-height:25px}.es-spectrum-area{height:40px}.es-viewer h3{font-size:11px;margin-bottom:3px}.es-status{font-size:9px;margin-top:3px}.es-bottom{padding-top:4px}.es-info-open{min-height:23px;font-size:10px}}
-@media(prefers-reduced-motion:reduce){.es-tile{transition:none}}
+.topic-page #es-model { max-width:none; margin:12px 0; padding:12px; container-type:inline-size }
+#es-model .es-periodic-scroll { min-width:0; overflow-x:auto; padding:3px; overscroll-behavior-inline:contain }
+#es-model .es-periodic {
+  display:grid; width:100%; min-width:640px; height:clamp(284px,38vw,472px);
+  grid-template-columns:repeat(18,minmax(0,1fr)); grid-template-rows:repeat(7,1fr) 6px repeat(2,1fr); gap:3px;
+}
+#es-model .es-tile {
+  position:relative; display:block; min-width:0; min-height:0; margin:0; padding:0; overflow:hidden;
+  border:1px solid #485163; border-radius:3px; background:#030508; cursor:pointer;
+}
+#es-model .es-swatch { position:absolute; inset:0; pointer-events:none }
+#es-model .es-swatch svg, #es-model .es-spectrum-area svg { display:block; width:100%; height:100%; max-height:none }
+#es-model .es-tile:hover { border-color:#bcd5ed }
+#es-model .es-tile[aria-pressed=true] { outline:2px solid #8dc7f4; outline-offset:-2px; border-color:#8dc7f4 }
+#es-model .es-tile:focus-visible { outline:2px solid #f1c75a; outline-offset:0; z-index:2 }
+#es-model .es-scroll-note, #es-model .es-data-legend { margin:5px 3px 0; color:var(--muted,#52685f); font-size:11px; line-height:1.45 }
+#es-model .es-scroll-note { display:none }
+@container (max-width:646px) { #es-model .es-scroll-note { display:block } }
+#es-model .es-viewer { min-width:0; margin:12px 3px 0; padding-top:10px; border-top:1px solid var(--line,#d0dae4) }
+#es-model .es-viewer h3 { margin:0 0 5px; font-size:14px; line-height:1.25 }
+#es-model .es-spectrum-preview { padding:6px 8px 0; border-radius:6px; overflow:hidden; background:#030508 }
+#es-model .es-spectrum-area { height:clamp(54px,10dvh,92px) }
+#es-model .es-spectrum-axis {
+  position:relative; height:21px; margin-top:3px; color:#dce5ef; font-size:10px;
+  line-height:16px; font-variant-numeric:tabular-nums;
+}
+#es-model .es-spectrum-axis span { position:absolute; transform:translateX(-50%); white-space:nowrap }
+#es-model .es-spectrum-axis span:first-child { transform:none }
+#es-model .es-spectrum-axis span:last-child { transform:translateX(-100%) }
+#es-model .es-viewer-footer { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:7px 14px; margin-top:7px }
+#es-model .es-status { margin:0; font-size:11px; line-height:1.4 }
+#es-model .es-info-open, .es-info-dialog .es-close {
+  padding:5px 9px; min-height:30px; border:1px solid var(--line,#d0dae4); border-radius:6px;
+  background:var(--surface,#fff); color:var(--ink,#17233b); font-size:11px; white-space:nowrap;
+}
+.es-info-dialog {
+  width:min(680px,94vw); max-height:90dvh; margin:auto; padding:16px 20px; overflow:auto; box-sizing:border-box;
+  border:1px solid var(--line,#d0dae4); border-radius:13px; background:var(--surface,#fff);
+  color:var(--ink,#17233b); box-shadow:0 25px 100px #0008;
+}
+.es-info-dialog::backdrop { background:#07101bcc; backdrop-filter:blur(4px) }
+.es-info-dialog .es-header {
+  display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;
+  border-bottom:1px solid var(--line,#d0dae4); padding-bottom:8px;
+}
+.es-info-dialog h2 { margin:0; font-size:clamp(16px,1.7vw,23px); line-height:1.25 }
+.es-info-dialog h3 { margin:16px 0 8px; font-size:14px }
+.es-line-values { display:flex; flex-wrap:wrap; gap:6px 16px; margin:8px 0 16px; padding:0; list-style:none; font-size:12px; font-variant-numeric:tabular-nums }
+.es-line-values li { min-width:90px }
+.es-line-values small { font-size:10px }
+.es-notes { padding-top:8px; border-top:1px solid var(--line,#d0dae4); color:var(--muted,#52685f); font-size:11px; line-height:1.5 }
+.es-notes p { margin:5px 0 }
+.es-notes a { color:var(--blue,#256da7) }
+@media(max-width:600px) {
+  .topic-page #es-model { padding:8px }
+  #es-model .es-periodic { gap:2px }
+  .es-info-dialog { padding:12px }
+}
 </style>`;
 
-export const elementSpectraHtml=`${styles}<div class="es-launch"><button type="button" id="es-open" aria-haspopup="dialog" aria-controls="es-dialog" aria-expanded="false">Grunnstoffenes emisjonsspektre</button></div>
-<dialog id="es-dialog" class="es-dialog" aria-labelledby="es-title">
-  <div class="es-shell">
-    <header class="es-header"><h2 id="es-title">Grunnstoffenes emisjonsspektre</h2><button type="button" id="es-close" class="es-close" aria-label="Lukk emisjonsspektrene">Lukk ×</button></header>
-    <section class="es-viewer" aria-labelledby="es-selected-title">
-      <h3 id="es-selected-title">1 · H – hydrogen</h3>
-      <div id="es-spectrum">${renderDialogSpectrum(getElementEmissionLines(1),'Hydrogens synlige emisjonslinjer')}</div>
+export const elementSpectraHtml=`${styles}<div class="model" id="es-model" data-model-layout="custom">
+  <div class="es-periodic-scroll"><div id="es-periodic" class="es-periodic" role="group" aria-label="Periodesystem med 118 grunnstoffer. Bruk piltastene mellom rutene.">${tableMarkup()}</div></div>
+  <p class="es-scroll-note">Sveip sidelengs for å se hele periodesystemet.</p>
+  <p class="es-data-legend">Velg en rute for å forstørre spekteret. Tomme ruter mangler tabell eller synlige linjer i NIST-utvalget.</p>
+  <section id="es-viewer" class="es-viewer" aria-labelledby="es-selected-title" hidden>
+    <h3 id="es-selected-title"></h3>
+    <div id="es-spectrum"></div>
+    <div class="es-viewer-footer">
       <p id="es-status" class="es-status" aria-live="polite"></p>
-    </section>
-    <div class="es-periodic-scroll"><div id="es-periodic" class="es-periodic" role="group" aria-label="Periodesystem med 118 grunnstoffer. Bruk piltastene mellom rutene.">${tableMarkup()}</div></div>
-    <p class="es-data-legend">— Ingen sterke synlige linjer i utvalget. &nbsp; ? Ingen tabell i datagrunnlaget.</p>
-    <footer class="es-bottom"><p>NIST · Utvalg av sterke linjer</p><button type="button" id="es-info-open" class="es-info-open" aria-haspopup="dialog" aria-controls="es-info-dialog" aria-expanded="false">Bølgelengder og kilde</button></footer>
-  </div>
-</dialog>
+      <button type="button" id="es-info-open" class="es-info-open" aria-haspopup="dialog" aria-controls="es-info-dialog" aria-expanded="false">Bølgelengder og kilde</button>
+    </div>
+  </section>
+</div>
 <dialog id="es-info-dialog" class="es-info-dialog" aria-labelledby="es-info-title">
   <header class="es-header"><h2 id="es-info-title">Bølgelengder og datagrunnlag</h2><button type="button" id="es-info-close" class="es-close">Tilbake ×</button></header>
   <h3 id="es-values-summary">Valgte bølgelengder</h3>
@@ -96,56 +156,106 @@ export const elementSpectraHtml=`${styles}<div class="es-launch"><button type="b
   <footer class="es-notes">
     <p>Vi viser opptil ${elementSpectraMeta.maxLinesPerStage} av NISTs sterke linjer per grunnstoff. Lysstyrken skaleres innenfor hvert spekter. Farger og linjebredde er tilpasset skjermen.</p>
     <p>Bølgelengdene er i luft der NIST oppgir luftverdier.</p>
-    <p><a id="es-element-source" href="https://physics.nist.gov/PhysRefData/Handbook/Tables/hydrogentable2.htm" target="_blank" rel="noopener">NIST – sterke linjer for valgt grunnstoff</a> · <a href="${elementSpectraMeta.source}" target="_blank" rel="noopener">NIST Handbook of Basic Atomic Spectroscopic Data</a>. Hentet 16. november 2026.</p>
+    <p><a id="es-element-source" href="${elementSpectraMeta.source}" target="_blank" rel="noopener">NIST – sterke linjer for valgt grunnstoff</a> · <a href="${elementSpectraMeta.source}" target="_blank" rel="noopener">NIST Handbook of Basic Atomic Spectroscopic Data</a>. Hentet 16. november 2026.</p>
   </footer>
 </dialog>`;
 export const elementSpectraMarkup=elementSpectraHtml;
 
-export function mountElementSpectra(root,api){
-  const find=id=>root.querySelector(`#${id}`),dialog=find('es-dialog'),openButton=find('es-open');
-  if(!dialog||!openButton)return ()=>{};
-  const table=find('es-periodic'),closeButton=find('es-close'),infoDialog=find('es-info-dialog'),infoOpen=find('es-info-open'),infoClose=find('es-info-close');
-  let returnFocus=null;
-  const showElement=(z,{focus=false}={})=>{
-    const element=spectralElements[z-1];if(!element)return;
-    const lines=getElementEmissionLines(z),row=elementSpectraData[z-1];
-    const count=`${lines.length} ${lines.length===1?'synlig linje':'synlige linjer'} i NIST-utvalget`;
+export function mountElementSpectra(root) {
+  const find=id=>root.querySelector(`#${id}`);
+  const table=find('es-periodic'), viewer=find('es-viewer');
+  if(!table||!viewer) return ()=>{};
+  const infoDialog=find('es-info-dialog'), infoOpen=find('es-info-open'), infoClose=find('es-info-close');
+  const tile=z=>table.querySelector(`[data-es-z="${z}"]`);
+  let tabStop=tile(1), selected=null;
+
+  function changeTabStop(button,moveFocus=false) {
+    tabStop.tabIndex=-1;
+    button.tabIndex=0;
+    tabStop=button;
+    if(moveFocus) button.focus();
+  }
+
+  function showElement(button) {
+    const z=Number(button.dataset.esZ), element=spectralElements[z-1];
+    const lines=getElementEmissionLines(z), row=elementSpectraData[z-1], count=lineCount(lines);
+    selected?.setAttribute('aria-pressed','false');
+    selected=button;
+    button.setAttribute('aria-pressed','true');
+    changeTabStop(button);
+    viewer.hidden=false;
     find('es-selected-title').textContent=`${z} · ${element.symbol} – ${element.name}`;
-    find('es-spectrum').innerHTML=renderDialogSpectrum(lines,`${element.name}, ${count}`);
-    find('es-status').textContent=lines.length?`${count}.`:hasTable(element.z)?'Ingen sterke synlige linjer i NIST-utvalget.':'Dette grunnstoffet har ingen tabell i NIST-utvalget. Atomet kan likevel ha spektrallinjer.';
-    find('es-line-values').innerHTML=lines.map(([nm,,medium])=>`<li>${number(nm,3)} nm${medium===1?' <small>(vakuum)</small>':''}</li>`).join('')||'<li>Ingen linjer i utvalget.</li>';
+    find('es-spectrum').innerHTML=renderSelectedSpectrum(lines,`${element.name}, ${count}`);
+    find('es-status').textContent=lines.length ? `${count}.` : hasTable(z)
+      ? 'Ingen sterke synlige linjer i NIST-utvalget.'
+      : 'Dette grunnstoffet har ingen tabell i NIST-utvalget. Atomet kan likevel ha spektrallinjer.';
+    find('es-line-values').innerHTML=lines.map(([nm,,medium])=>
+      `<li>${number(nm,3)} nm${medium===1?' <small>(vakuum)</small>':''}</li>`).join('')||'<li>Ingen linjer i utvalget.</li>';
     find('es-values-summary').textContent=`Bølgelengder for ${element.symbol} (${lines.length})`;
-    find('es-element-source').setAttribute('href',row?.status==='checked'?row.source:elementSpectraMeta.source);
-    find('es-element-source').textContent=row?.status==='checked'?`NIST – sterke linjer for ${element.name}`:'NIST – oversikt over grunnstoffer i håndboken';
-    table.querySelectorAll('[data-es-z]').forEach(button=>{const active=Number(button.dataset.esZ)===z;button.setAttribute('aria-pressed',String(active));button.tabIndex=active?0:-1;if(active&&focus)button.focus();});
-  };
-  const onInfoClosed=()=>{infoOpen.setAttribute('aria-expanded','false');if(dialog.open)infoOpen.focus();};
-  const closeInfo=()=>{if(!infoDialog.open)return;if(typeof infoDialog.close==='function')infoDialog.close();else{infoDialog.removeAttribute('open');onInfoClosed();}};
-  const openInfo=()=>{if(!infoDialog.open){if(typeof infoDialog.showModal==='function')infoDialog.showModal();else infoDialog.setAttribute('open','');}infoOpen.setAttribute('aria-expanded','true');infoClose.focus();};
-  const cancelInfo=event=>{event.preventDefault();closeInfo();};
-  const backdropInfo=event=>{if(event.target!==infoDialog)return;const box=infoDialog.getBoundingClientRect();if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)closeInfo();};
-  const onOpen=()=>{
-    returnFocus=dialog.ownerDocument?.activeElement||openButton;
-    if(!dialog.open){if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');}
-    openButton.setAttribute('aria-expanded','true');closeButton.focus();
-  };
-  const onClose=()=>{openButton.setAttribute('aria-expanded','false');if(returnFocus?.isConnected!==false)returnFocus?.focus?.();returnFocus=null;};
-  const close=()=>{closeInfo();if(typeof dialog.close==='function')dialog.close();else{dialog.removeAttribute('open');onClose();}};
-  const onCancel=event=>{event.preventDefault();close();};
-  const onBackdrop=event=>{if(event.target!==dialog)return;const box=dialog.getBoundingClientRect();if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)close();};
-  const onTile=event=>{const button=event.target.closest('[data-es-z]');if(button&&table.contains(button))showElement(Number(button.dataset.esZ));};
-  const onKeyboard=event=>{
-    const button=event.target.closest('[data-es-z]');if(!button||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
-    event.preventDefault();const current=spectralElements[Number(button.dataset.esZ)-1];let z=current.z;
-    if(event.key==='Home')z=1;else if(event.key==='End')z=118;else if(event.key==='ArrowRight')z=z===118?1:z+1;else if(event.key==='ArrowLeft')z=z===1?118:z-1;else{
-      const sign=event.key==='ArrowDown'?1:-1,candidates=spectralElements.filter(x=>(x.row-current.row)*sign>0);
-      candidates.sort((a,b)=>(Math.abs(a.row-current.row)*20+Math.abs(a.col-current.col))-(Math.abs(b.row-current.row)*20+Math.abs(b.col-current.col)));
-      if(candidates.length)z=candidates[0].z;
+    const source=find('es-element-source');
+    source.setAttribute('href',row?.status==='checked'?row.source:elementSpectraMeta.source);
+    source.textContent=row?.status==='checked'?`NIST – sterke linjer for ${element.name}`:'NIST – oversikt over grunnstoffer i håndboken';
+  }
+
+  function onTile(event) {
+    const button=event.target.closest('[data-es-z]');
+    if(button&&table.contains(button)) showElement(button);
+  }
+
+  function onKeyboard(event) {
+    const button=event.target.closest('[data-es-z]');
+    if(!button||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    const current=spectralElements[Number(button.dataset.esZ)-1];
+    let z=current.z;
+    if(event.key==='Home') z=1;
+    else if(event.key==='End') z=118;
+    else if(event.key==='ArrowRight') z=z===118?1:z+1;
+    else if(event.key==='ArrowLeft') z=z===1?118:z-1;
+    else {
+      const sign=event.key==='ArrowDown'?1:-1;
+      const distance=element=>Math.abs(element.row-current.row)*20+Math.abs(element.col-current.col);
+      const candidates=spectralElements.filter(element=>(element.row-current.row)*sign>0).sort((a,b)=>distance(a)-distance(b));
+      if(candidates.length) z=candidates[0].z;
     }
-    showElement(z,{focus:true});
+    changeTabStop(tile(z),true);
+  }
+
+  function onInfoClosed() {
+    infoOpen.setAttribute('aria-expanded','false');
+    infoOpen.focus();
+  }
+  function closeInfo() {
+    if(!infoDialog.open) return;
+    if(typeof infoDialog.close==='function') infoDialog.close();
+    else {infoDialog.removeAttribute('open');onInfoClosed();}
+  }
+  function openInfo() {
+    if(!infoDialog.open) {
+      if(typeof infoDialog.showModal==='function') infoDialog.showModal();
+      else infoDialog.setAttribute('open','');
+    }
+    infoOpen.setAttribute('aria-expanded','true');
+    infoClose.focus();
+  }
+  function cancelInfo(event) { event.preventDefault();closeInfo(); }
+  function backdropInfo(event) {
+    if(event.target!==infoDialog) return;
+    const box=infoDialog.getBoundingClientRect();
+    if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom) closeInfo();
+  }
+
+  const listeners=[
+    [table,'click',onTile],[table,'keydown',onKeyboard],
+    [infoOpen,'click',openInfo],[infoClose,'click',closeInfo],
+    [infoDialog,'close',onInfoClosed],[infoDialog,'cancel',cancelInfo],[infoDialog,'click',backdropInfo]
+  ];
+  for(const [node,event,handler] of listeners) node.addEventListener(event,handler);
+  return ()=>{
+    for(const [node,event,handler] of listeners) node.removeEventListener(event,handler);
+    if(infoDialog.open) {
+      if(typeof infoDialog.close==='function') infoDialog.close();
+      else infoDialog.removeAttribute('open');
+    }
   };
-  infoOpen.addEventListener('click',openInfo);infoClose.addEventListener('click',closeInfo);infoDialog.addEventListener('close',onInfoClosed);infoDialog.addEventListener('cancel',cancelInfo);infoDialog.addEventListener('click',backdropInfo);
-  openButton.addEventListener('click',onOpen);closeButton.addEventListener('click',close);dialog.addEventListener('cancel',onCancel);dialog.addEventListener('close',onClose);dialog.addEventListener('click',onBackdrop);table.addEventListener('click',onTile);table.addEventListener('keydown',onKeyboard);
-  showElement(1);
-  return ()=>{infoOpen.removeEventListener('click',openInfo);infoClose.removeEventListener('click',closeInfo);infoDialog.removeEventListener('close',onInfoClosed);infoDialog.removeEventListener('cancel',cancelInfo);infoDialog.removeEventListener('click',backdropInfo);closeInfo();openButton.removeEventListener('click',onOpen);closeButton.removeEventListener('click',close);dialog.removeEventListener('cancel',onCancel);dialog.removeEventListener('close',onClose);dialog.removeEventListener('click',onBackdrop);table.removeEventListener('click',onTile);table.removeEventListener('keydown',onKeyboard);returnFocus=null;openButton.setAttribute('aria-expanded','false');if(dialog.open)close();};
 }

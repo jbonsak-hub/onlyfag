@@ -1,5 +1,5 @@
 import {emTopic} from './em-spectrum.js?v=20261127-lysreisetid';
-import {atomTopic} from './atom-topic.js?v=20261128-hydrogenoppgaver';
+import {atomTopic} from './atom-topic.js?v=20261129-gassfarge';
 import {startCourse} from './app.js?v=20261128-hydrogenoppgaver';
 import {topics as basicTopics} from './wave-basics.js?v=20261128-hydrogenoppgaver';
 import {topics as waveTopics} from './waves.js?v=20261127-hvitt-lys';

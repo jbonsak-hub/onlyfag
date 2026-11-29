@@ -1,4 +1,4 @@
-import {elementSpectraHtml,mountElementSpectra} from './element-spectra.js?v=20261126-atomspektre';
+import {wavelengthColor} from './element-spectra.js?v=20261129-gassfarge';
 
 const C=299792458,HC_AJ_NM=198.64458571489286;
 export const HYDROGEN_GROUND_AJ=-2.17896022224;
@@ -27,12 +27,6 @@ export const CUSTOM_LEVEL_PRESETS=Object.freeze({
  modelA:{label:'Modellatom A',levels:[0,.42,.95,1.55,2.1]},
  modelB:{label:'Modellatom B',levels:[0,.68,1.06,1.28,2.2]}
 });
-// Selected neutral-atom levels and observed lines from NIST Handbook tables 3 and 5.
-// The level values are wavenumbers in cm⁻¹, and pair indices run from upper to lower.
-const observedAtomPresets={
-  sodium:{name:'Natrium', wavenumbers:[0,16973.368,25739.991,29172.839,35042.85], pairs:[[1,0],[2,1],[3,1],[4,0]]},
-  lithium:{name:'Litium', wavenumbers:[0,14903.957,27206.066,31283.053,36623.312], pairs:[[1,0],[2,1],[3,1],[4,1]]}
-};
 function photonColor(nm){if(!Number.isFinite(nm))return '#82969b';if(nm<380)return '#8767c6';if(nm>780)return '#b76e3c';if(nm<450)return '#9168e0';if(nm<490)return '#258dde';if(nm<520)return '#159fa8';if(nm<580)return '#6baf42';if(nm<630)return '#d4a024';return '#d95a4b';}
 
 const hLevels = [1, 2, 3, 4, 5, 6];
@@ -128,10 +122,10 @@ const styles = `<style>
 .al-calculation-levels { display:flex; flex-wrap:wrap; gap:2px 22px }
 .al-calculation-dialog .al-calculation-note { margin:3px 0 0; color:var(--muted,#51685e) }
 #al-custom-model .al-main { grid-area:1/1 }
-#al-custom-model .al-side { grid-area:1/2 }
-.al-custom-select { display:grid; gap:5px; color:var(--ink,#20352e); font-size:.88rem; font-weight:650 }
-.al-custom-select select { width:100%; padding:7px 8px; color:inherit; background:var(--surface,#fff); border:1px solid var(--line,#cddbd1); border-radius:7px; font:inherit }
-.al-custom-instructions { font-size:.86rem; line-height:1.5 }
+#al-custom-model .al-side { grid-area:1/2; grid-template-columns:1fr; align-items:start; gap:7px }
+.al-gas-swatch { min-block-size:60px; border:1px solid var(--muted,#60736b); border-radius:8px; background:#000 }
+.al-gas-status { color:var(--muted,#60736b); font-size:.82rem }
+.al-gas-explanation { font-size:.88rem; line-height:1.5 }
 .al-custom-arrow { filter:drop-shadow(0 0 1px #3b4c45) }
 .al-model .al-level-handle { position:absolute; left:77%; transform:translate(-50%,-50%); width:22px; height:22px; min-width:22px; min-height:0; padding:0!important; border-radius:50%; border:2px solid #f2f8f4; box-shadow:0 0 0 1px #275f5b; background:#3a8881; touch-action:none; cursor:ns-resize; line-height:1; font-size:15px; font-weight:700; z-index:2 }
 .al-model .al-level-handle::after { content:'↕'; color:white; position:absolute; inset:0; display:grid; place-items:center }
@@ -183,17 +177,8 @@ export const atomLabSection = {title:'Spekteret til hydrogen', body:`${styles}
 </dialog>`};
 
 export const customAtomSection = {title:'Hva med andre atomer?', body:`
-<p>Ulike atomer har ulike energinivåer. Hver pil viser en overgang som gir en linje i emisjonsspekteret. Større energiforskjell gir kortere bølgelengde.</p>
+<p>Ulike atomer har ulike energinivåer. Hver pil viser en overgang som gir en linje i emisjonsspekteret. Større energiforskjell gir kortere bølgelengde. Flytt nivåene i modellatomet for å se hvordan spekteret og gassfargen endrer seg.</p>
 <div class="model al-model" data-model-layout="custom" id="al-custom-model">
-  <div class="al-side">
-    <label class="al-custom-select" for="al-custom-preset">Velg atom
-      <select id="al-custom-preset" aria-describedby="al-custom-instructions">
-        ${Object.entries(observedAtomPresets).map(([id,preset])=>`<option value="${id}">${preset.name}</option>`).join('')}
-        <option value="custom">Vilkårlig atom</option>
-      </select>
-    </label>
-    <p class="al-custom-instructions" id="al-custom-instructions">Flytt et energinivå og se hvilke spektrallinjer som flytter seg.</p>
-  </div>
   <div class="al-main">
     <div class="al-custom-stage" id="al-c-stage">
       <svg id="al-custom-svg" class="al-figure" viewBox="0 0 760 246" role="img" aria-label="Energinivåer som kan flyttes og overganger mellom dem"></svg>
@@ -201,9 +186,13 @@ export const customAtomSection = {title:'Hva med andre atomer?', body:`
     </div>
     <svg id="al-custom-spectrum" class="al-figure al-spectrum" viewBox="0 0 760 130" role="img" aria-label="Emisjonsspekter der linjene flytter seg når energinivåene endres"></svg>
   </div>
-</div>
-<p class="al-caption">Figuren viser et utvalg av energinivåer og observerte overganger i <a href="https://physics.nist.gov/PhysRefData/Handbook/Tables/sodiumtable5.htm" target="_blank" rel="noopener">natrium</a> og <a href="https://physics.nist.gov/PhysRefData/Handbook/Tables/lithiumtable5.htm" target="_blank" rel="noopener">litium</a> fra NIST.</p>
-${elementSpectraHtml}`};
+  <div class="al-side">
+    <strong>Gassens samlede farge</strong>
+    <div id="al-custom-gas-color" class="al-gas-swatch" role="img" aria-describedby="al-custom-gas-details"></div>
+    <p id="al-custom-gas-status" class="al-gas-status" role="status"></p>
+    <p id="al-custom-gas-details" class="al-gas-explanation">De synlige linjene blandes som lys. I modellen gir hver synlig overgang like mye lys. UV og infrarødt er usynlig for øyet og bidrar derfor ikke til fargen. I en virkelig gass kan linjene ha ulik styrke.</p>
+  </div>
+</div>`};
 
 
 function wavelengthInk(nm) {
@@ -329,9 +318,32 @@ export const atomDrawing = {
 
 const customHeight=246, customTop=48, customBase=214;
 const customLevelLimit=.85, customLevelGap=.02;
+const customStartingLevels=[0,.30,.465,.641,.817];
 const customY=energy=>customBase-(customBase-customTop)*energy/customLevelLimit;
 const customLevelLabel=n=>`Nivå ${n+1}`;
 const customTransitionLabel=t=>`${customLevelLabel(t.from)} → ${customLevelLabel(t.to)} · ${fmt(t.wavelengthNM,1)} nm`;
+const customLineColor=t=>t.region==='Synlig'?wavelengthColor(t.wavelengthNM):wavelengthInk(t.wavelengthNM);
+
+function srgbToLinear(channel){
+  const value=channel/255;
+  return value<=.04045?value/12.92:((value+.055)/1.055)**2.4;
+}
+function linearToSrgb(channel){
+  return Math.round(255*(channel<=.0031308?12.92*channel:1.055*channel**(1/2.4)-.055));
+}
+export function mixGasColor(transitions){
+  const linear=[0,0,0];
+  let visibleCount=0;
+  for(const {wavelengthNM} of transitions){
+    if(!(wavelengthNM>=380&&wavelengthNM<=780)) continue;
+    visibleCount++;
+    wavelengthColor(wavelengthNM).slice(4,-1).split(',').forEach((channel,index)=>{
+      linear[index]+=srgbToLinear(Number(channel));
+    });
+  }
+  const peak=Math.max(1,...linear);
+  return {visibleCount,rgb:linear.map(channel=>linearToSrgb(channel/peak))};
+}
 
 function customSpectrumGraphic(width,transitions) {
   const min=200, max=10000, left=22, right=width-22, top=33, bottom=92;
@@ -341,7 +353,7 @@ function customSpectrumGraphic(width,transitions) {
   const lines=transitions.map(t=>{
     const xx=x(t.wavelengthNM);
     return `<g data-custom-line="${transitionKey(t)}"><title>${customTransitionLabel(t)}</title>
-      ${line(xx,top+4,xx,bottom-4,wavelengthInk(t.wavelengthNM),'stroke-linecap="round" stroke-width="3.4"')}
+      ${line(xx,top+4,xx,bottom-4,customLineColor(t),'stroke-linecap="round" stroke-width="3.4"')}
       </g>`;
   }).join('');
   const ticks=[min,380,780,3000,max].map(nm=>line(x(nm),bottom+2,x(nm),bottom+7,'var(--muted,#71887c)')
@@ -372,7 +384,7 @@ function customGraphic(width,levels,transitions,positions) {
     const x=graphLeft+(graphRight-graphLeft)*(index+1)/(transitions.length+1);
     const from=customY(levels[t.from]), to=customY(levels[t.to]);
     return `<g><title>${customTransitionLabel(t)}</title>
-      ${arrow(x,from,x,to,wavelengthInk(t.wavelengthNM),3,'class="al-custom-arrow"')}</g>`;
+      ${arrow(x,from,x,to,customLineColor(t),3,'class="al-custom-arrow"')}</g>`;
   }).join('');
   return `${text(graphLeft,29,'Energinivåer','class="al-title"')}
     ${arrow(graphLeft-15,customBase,graphLeft-15,customTop,'var(--muted,#71887c)',1.5)}
@@ -429,14 +441,14 @@ function mountCustomAtom(root,listen) {
   const plot=node('al-custom-svg');
   if(!plot) return ()=>{};
   const stage=node('al-c-stage'), handles=node('al-custom-handles');
-  const spectrum=node('al-custom-spectrum'), presetSelect=node('al-custom-preset');
-  let preset='sodium', levels=[], pairs=[], width=760, drag=null;
+  const spectrum=node('al-custom-spectrum'), gasSwatch=node('al-custom-gas-color'), gasStatus=node('al-custom-gas-status');
+  let levels=[...customStartingLevels], width=null, drag=null;
   const relative=energy=>Math.round(energy/customLevelLimit*100);
   const lowerBound=index=>levels[index-1]+customLevelGap;
   const upperBound=index=>index+1<levels.length?levels[index+1]-customLevelGap:customLevelLimit;
 
   function render(){
-    const transitions=pairs.map(([from,to])=>({from,to,...photonFromEnergyAJ(levels[from]-levels[to])}));
+    const transitions=customTransitions(levels).sort((a,b)=>a.from-b.from||a.to-b.to);
     const positions=customHandleYs(levels);
     for(const handle of handles.querySelectorAll('[data-custom-index]')){
       const index=Number(handle.dataset.customIndex), value=relative(levels[index]);
@@ -447,25 +459,21 @@ function mountCustomAtom(root,listen) {
       handle.setAttribute('aria-valuetext',`${value} prosent opp i energidiagrammet`);
     }
     plot.innerHTML=customGraphic(width,levels,transitions,positions);
-    plot.setAttribute('data-atom',preset);
     spectrum.innerHTML=customSpectrumGraphic(width,transitions);
     spectrum.setAttribute('data-possible-count',String(transitions.length));
-  }
-  function selectPreset(value){
-    const observed=observedAtomPresets[value];
-    if(observed){
-      levels=observed.wavenumbers.map(cm=>HC_AJ_NM*cm/1e7);
-      pairs=observed.pairs;
-    }
-    preset=value;
-    render();
+    const {visibleCount,rgb}=mixGasColor(transitions);
+    const channels=rgb.join(',');
+    gasSwatch.style.backgroundColor=`rgb(${channels})`;
+    gasSwatch.setAttribute('data-rgb',channels);
+    gasSwatch.setAttribute('data-visible-lines',String(visibleCount));
+    gasSwatch.setAttribute('aria-label',visibleCount?`Gassens modellfarge. RGB ${rgb.join(', ')}.`:'Mørkt felt. Ingen synlige linjer.');
+    const status=visibleCount?`${visibleCount} ${visibleCount===1?'overgang gir':'overganger gir'} synlig lys`:'Ingen synlige linjer';
+    if(gasStatus.textContent!==status) gasStatus.textContent=status;
   }
   function changeLevel(index,value){
     const moved=moveCustomLevel(levels,index,value,customLevelGap,customLevelLimit);
     if(moved[index]===levels[index]) return;
     levels=moved;
-    preset='custom';
-    presetSelect.value=preset;
     render();
   }
   function release(event){
@@ -475,14 +483,10 @@ function mountCustomAtom(root,listen) {
     try{ stage.releasePointerCapture(pointerId); } catch {}
   }
 
-  handles.innerHTML=observedAtomPresets.sodium.wavenumbers.slice(1).map((_,i)=>{
+  handles.innerHTML=levels.slice(1).map((_,i)=>{
     const index=i+1, label=customLevelLabel(index);
     return `<button type="button" class="al-level-handle" data-custom-index="${index}" role="slider" aria-label="Flytt ${label.toLowerCase()}" aria-orientation="vertical" title="${label}. Dra eller bruk piltastene."></button>`;
   }).join('');
-  listen(presetSelect,'change',event=>{
-    release();
-    selectPreset(event.target.value);
-  });
   listen(handles,'pointerdown',event=>{
     const handle=event.target.closest('[data-custom-index]');
     if(!handle||drag!==null||event.button!==0) return;
@@ -518,7 +522,6 @@ function mountCustomAtom(root,listen) {
     spectrum.setAttribute('viewBox',`0 0 ${width} 130`);
     render();
   }
-  selectPreset(preset);
   fitDiagram();
   const sizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(fitDiagram):null;
   sizeObserver?.observe(stage);
@@ -657,13 +660,11 @@ export function mountAtomLab(root,api) {
   const cleanupCustomAtom=mountCustomAtom(root,listen);
   const sizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(syncBoard):null;
   sizeObserver?.observe(board);
-  const cleanupElementSpectra=mountElementSpectra(root,api);
   return()=>{
     sizeObserver?.disconnect();
     cleanupCustomAtom();
     if(calculationDialog.open) calculationDialog.close();
     for(const cleanup of dispose) cleanup();
-    cleanupElementSpectra?.();
   };
 }
 
