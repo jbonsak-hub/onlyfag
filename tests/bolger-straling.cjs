@@ -439,7 +439,8 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await firstSection.getByRole('heading',{name:'Spekteret til hydrogen',exact:true}).isVisible(),true);
   const groundIntro=firstSection.locator('.al-h-ground-intro');
   assert.match(await groundIntro.innerText(),/grunntilstanden.*lavest energi/);
-  assert.match(await groundIntro.innerText(),/andre skall.*lavere energi.*sende ut lys/);
+  assert.match(await groundIntro.innerText(),/høyere energi.*eksitasjon.*foton med passende energi/);
+  assert.match(await groundIntro.innerText(),/lavere nivå.*foton med energi lik forskjellen mellom de to nivåene/);
   const model=firstSection.locator('#al-hydrogen-model'),stage=firstSection.locator('#al-hydrogen-svg');
   const controls=firstSection.locator('#al-h-spectrum-controls'),reveal=firstSection.locator('#al-h-reveal');
   const rings=stage.locator('circle[fill=none]');
