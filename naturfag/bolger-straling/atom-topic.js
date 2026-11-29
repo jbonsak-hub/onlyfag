@@ -1,7 +1,7 @@
 import {atomLabSection,customAtomSection,mountAtomLab,HYDROGEN_GROUND_AJ} from './atom-lab.js?v=20261129-hydrogenintro';
 import {hydrogenSeriesSection,mountHydrogenSeries} from './hydrogen-series.js?v=20261129-hydrogenintro';
 import {spectraLabSection,mountSpectraLab} from './spectra-lab.js?v=20261129-gassfarge';
-import {atomQuestions} from './atom-questions.js?v=20261129-fotonoppgaver';
+import {atomQuestions} from './atom-questions.js?v=20261129-fire-spektrallinjer';
 import {elementSpectraHtml,mountElementSpectra} from './element-spectra.js?v=20261129-gassfarge';
 
 const C = 299792458, H = 6.62607015e-34, AJ = 1e-18;

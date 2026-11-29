@@ -678,6 +678,19 @@ function assertMatrixQuestion(q,correct){
     assert.ok(await figure.locator('[data-water-region=II] [data-water-crest]').count()>await figure.locator('[data-water-region=I] [data-water-crest]').count());
    }else if(id==='atom-17'){
     assert.equal(await figure.locator('[data-atom-level="∞"][stroke-dasharray]').count(),1);
+   }else if(id==='atom-18'){
+    const energy=figure.locator('[data-balmer-level-diagram]');
+    assert.equal(await figure.evaluate(svg=>{
+     const spectrum=svg.querySelector('[data-balmer-spectrum]').getBBox();
+     const energy=svg.querySelector('[data-balmer-level-diagram]').getBBox();
+     return spectrum.y+spectrum.height<energy.y;
+    }),true,'The Balmer energy diagram sits below the spectrum.');
+    const transitions=energy.locator('[data-balmer-transition]');
+    assert.deepEqual(await transitions.evaluateAll(nodes=>nodes.map(node=>node.dataset.balmerTransition).sort()),['3-2','4-2','5-2','6-2']);
+    const strokes=await transitions.locator('path').evaluateAll(paths=>paths.map(path=>getComputedStyle(path).stroke));
+    assert.equal(strokes.length,4);
+    assert.equal(new Set(strokes).size,1,'The arrows leave the color matching to the learner.');
+    assert.doesNotMatch(await energy.textContent(),/\b(?:410|434|486|656)\b/);
    }
    assert.equal(await topic.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,`Classification table fits ${width}px.`);
 
@@ -745,19 +758,34 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await master.isVisible(),true);
   assert.match(await status.innerText(),/riktig/i);
  });
- await attempt('Atom diagram counts distinct visible wavelengths and animates a correct attempt',async()=>{
+ await attempt('Atom diagram requires four visible wavelengths and reveals their colors',async()=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto(base+'/naturfag.html#waves/atomer/oppgaver');
+  await page.evaluate(()=>{
+   const key='onlyfag-bolger-straling-v1';
+   const saved=JSON.parse(localStorage.getItem(key)||'{}');
+   saved.answers={...saved.answers,'atom-21':{solved:true}};
+   saved.bookmarks={...saved.bookmarks,'atom-21':true};
+   localStorage.setItem(key,JSON.stringify(saved));
+  });
+  await page.reload();
   const topic=page.frameLocator('#waves-module-frame');
   const card=topic.locator('.q-card[data-question="atom-21"]');
   const model=card.locator('[data-atom-diagram-question]');
   const check=model.locator('[data-adq-check]'),status=model.locator('[data-adq-status]');
-  const diagram=model.locator('[data-adq-svg]'),handle=model.locator('[data-adq-drag="1"]');
+  const diagram=model.locator('[data-adq-svg]');
+  const handle=index=>model.locator(`[data-adq-drag="${index}"]`);
   const visible=model.locator('[data-adq-line][data-region="Synlig"]');
+  const lit=visible.and(model.locator('[data-adq-lit]'));
+  const coloredArrows=diagram.locator('[data-adq-arrow][data-adq-colored]');
+  const strokes=lines=>lines.evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node.querySelector('line:last-child')).stroke));
   const mastery=card.locator('.q-status');
   await model.waitFor();
+  assert.equal(await mastery.isVisible(),false,'A saved three-line result does not satisfy the new goal.');
+  assert.equal(await card.locator('.q-bookmark').getAttribute('aria-pressed'),'true');
   assert.equal(await card.locator('textarea').count(),0);
   assert.equal(await model.locator('input[type=range]').count(),0);
+  assert.match(await card.locator('.q-prompt').innerText(),/fire (?:ulike|forskjellige) synlige bølgelengder/i);
   assert.doesNotMatch(await card.locator('.q-prompt').innerText(),/glidebryter/i);
   assert.equal(await model.getByRole('slider').count(),3);
   assert.equal(await visible.count(),2);
@@ -767,20 +795,32 @@ function assertMatrixQuestion(q,correct){
   assert.ok((await diagram.locator('text').allTextContents()).every(label=>!['UV','Synlig lys','Infrarødt'].includes(label.trim())));
   const arrowColors=await diagram.locator('[data-adq-arrow]').evaluateAll(arrows=>arrows.map(arrow=>arrow.getAttribute('stroke')));
   assert.equal(new Set(arrowColors).size,1,'Unanswered transitions use a single neutral color.');
-  const lineColors=await diagram.locator('[data-adq-line] line').evaluateAll(lines=>lines.map(line=>line.getAttribute('stroke')));
+  const lineColors=await strokes(diagram.locator('[data-adq-line]'));
   assert.equal(new Set(lineColors).size,1,'Unanswered spectrum lines use a single neutral color.');
+  const [neutral]=lineColors;
   assert.equal(await topic.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
   await check.click();
   assert.equal(await model.getAttribute('data-adq-state'),'wrong');
   assert.equal(await mastery.isVisible(),false);
   assert.match(await status.innerText(),/2 forskjellige synlige bølgelengder/i);
-  await handle.focus();
+  assert.equal(await lit.count(),2,'Reduced motion still reveals the emitted colors.');
+  await handle(1).focus();
   await page.keyboard.press('ArrowRight');
-  assert.equal(await handle.evaluate(el=>el.ownerDocument.activeElement===el),true,'The handle keeps focus after repainting.');
+  assert.equal(await handle(1).evaluate(el=>el.ownerDocument.activeElement===el),true,'The handle keeps focus after repainting.');
   await page.keyboard.press('ArrowRight');
   assert.equal(await model.getAttribute('data-adq-state'),'idle');
   assert.equal(await visible.count(),3);
-  assert.equal(await model.getAttribute('data-adq-visible'),'3');
+  assert.equal(await lit.count(),0);
+  await check.click();
+  assert.equal(await model.getAttribute('data-adq-state'),'wrong');
+  assert.match(await status.innerText(),/3 forskjellige synlige bølgelengder/i);
+  assert.equal(await mastery.isVisible(),false);
+  await handle(1).press('Home');
+  for(let step=0;step<3;step++)await handle(1).press('ArrowRight');
+  await handle(2).press('PageUp');
+  await handle(2).press('ArrowLeft');
+  assert.equal(await model.getAttribute('data-adq-visible'),'4');
+  assert.ok((await strokes(visible)).every(stroke=>stroke===neutral));
 
   await page.emulateMedia({reducedMotion:'no-preference'});
   try{
@@ -788,10 +828,28 @@ function assertMatrixQuestion(q,correct){
    assert.equal(await model.getAttribute('data-adq-state'),'checking');
    await model.locator('[data-adq-electron]').waitFor();
    await model.locator('[data-adq-photon]').waitFor();
+   const checking=model.and(card.locator('[data-adq-state="checking"]'));
+   await checking.locator('[data-adq-line][data-adq-lit]').first().waitFor({state:'attached'});
+   const revealed=await strokes(lit);
+   assert.ok(revealed.length>=1&&revealed.length<4&&revealed.every(stroke=>stroke!==neutral));
    await model.and(card.locator('[data-adq-state="correct"]')).waitFor();
-   assert.equal(await visible.and(model.locator('[data-adq-lit]')).count(),3);
+   assert.equal(await lit.count(),4);
+   const finalColors=await strokes(lit);
+   assert.equal(new Set(finalColors).size,4);
+   assert.ok(finalColors.every(stroke=>stroke!==neutral));
+   assert.equal(await coloredArrows.count(),4);
+   assert.ok((await strokes(diagram.locator('[data-adq-line]:not([data-region="Synlig"])'))).every(stroke=>stroke===neutral));
    assert.equal(await mastery.isVisible(),true);
    assert.match(await status.innerText(),/riktig/i);
+   await page.setViewportSize({width:420,height:844});
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   assert.deepEqual(await strokes(lit),finalColors,'The colors stay visible until the levels change.');
+   await handle(1).press('ArrowRight');
+   assert.equal(await lit.count(),0);
+   assert.equal(await coloredArrows.count(),0);
+   assert.ok((await strokes(visible)).every(stroke=>stroke===neutral));
+   await page.reload();
+   await mastery.waitFor();
   }finally{await page.emulateMedia({reducedMotion:'reduce'});}
  });
  await attempt('White-light diagram mixes colors live and preserves the best score',async()=>{

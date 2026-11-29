@@ -9,7 +9,8 @@ const graphLeft=41,graphRight=274;
 const handleX=293;
 const visibleStart=72,visibleEnd=290;
 const maxLevel=85,minGap=5,ticksPerAJ=100;
-const threeLineLevels=[0,15,30,45];
+const lineStartLevels=[0,15,30,45];
+const targetVisibleLines=4;
 const whiteLightLevels=[0,22,40,59,78];
 const transitionGroups=[['UV','UV'],['Synlig','Synlig lys'],['IR','Infrarødt']];
 const groupWidth=(graphRight-graphLeft)/transitionGroups.length;
@@ -28,6 +29,7 @@ const style=`<style>
 .atom-diagram-question .adq-stage{position:relative}
 .atom-diagram-question .adq-handle{position:absolute;left:${handleX/svgWidth*100}%;top:var(--adq-level-y);display:grid;place-items:center;inline-size:24px;block-size:24px;min-height:0;transform:translate(-50%,-50%);padding:0;border:2px solid var(--surface,#fff);border-radius:50%;background:var(--green,#236448);color:white;font-size:13px;line-height:1;cursor:ns-resize;touch-action:none;user-select:none}
 .atom-diagram-question .adq-check{min-height:36px;padding:6px 10px;margin-top:7px;font-size:.84rem}
+.atom-diagram-question [data-adq-arrow][data-adq-colored]{filter:drop-shadow(0 0 .8px var(--muted,#52685f))}
 .atom-diagram-question [data-adq-status]{min-height:2.7em;margin:6px 0 0;font-size:.82rem;line-height:1.4}
 .atom-diagram-question[data-adq-state="correct"] [data-adq-status]{font-weight:650;color:var(--green,#236448)}
 .atom-diagram-question .adq-color-results{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin-top:10px;align-items:center;font-size:.82rem}
@@ -60,6 +62,11 @@ const bold='font-weight="700"';
 const levelY=tick=>bottomLevel-(bottomLevel-topLevel)*tick/maxLevel;
 const transitionColor=transition=>transition.region==='Synlig'
   ?wavelengthColor(transition.wavelengthNM):transition.region==='UV'?'#9a6bd5':'#cd8348';
+function revealedWavelengthColor(transition){
+  const channels=wavelengthColor(transition.wavelengthNM).slice(4,-1).split(',').map(Number);
+  // Lighten the spectrum colors uniformly so the darkest violet lines remain visible on the band.
+  return `rgb(${channels.map(channel=>Math.round(.68*channel+.32*255)).join(',')})`;
+}
 const spectralX=(nm,white)=>{
   if(!white)return 18+324*Math.log(nm/200)/Math.log(4000/200);
   if(nm<380)return 18+(visibleStart-18)*(nm-200)/180;
@@ -123,27 +130,36 @@ function diagramGraphic(levels,positions,transitions,active,progress,lit,white){
   const transitionArrow=t=>{
     const from=levelY(levels[t.from]),to=levelY(levels[t.to]);
     const highlighted=t===active;
-    return arrow(t.x,from+1,t.x,to-1,white?transitionColor(t):muted,highlighted?4:2,
-      `opacity="${highlighted?1:.72}" data-adq-arrow="${t.from}-${t.to}"`);
+    const colored=!white&&t.region==='Synlig'&&(highlighted||lit.has(t.gap));
+    const color=white?transitionColor(t):colored?revealedWavelengthColor(t):muted;
+    return arrow(t.x,from+1,t.x,to-1,color,highlighted?4:2,
+      `opacity="${highlighted||colored?1:.72}" data-adq-arrow="${t.from}-${t.to}"${colored?' data-adq-colored=""':''}`);
   };
   const arrows=white?transitionGroups.map(([region,title],index)=>`<g data-adq-group="${region}">
     ${label(graphLeft+groupWidth*(index+.5),39,title,`${centered} font-size="11" fill="${muted}"`)}
     ${transitions.filter(t=>t.region===region).map(transitionArrow).join('')}
   </g>`).join(''):transitions.map(transitionArrow).join('');
   const spectralLines=distinctLines(transitions);
-  const spectrum=spectralLines.map(t=>{
-    const x=spectralX(t.wavelengthNM,white),color=white?transitionColor(t):neutralRay,highlighted=lit.has(t.gap);
-    return `<g data-adq-line="${t.gap}" data-region="${t.region}"${highlighted?' data-adq-lit=""':''}>
+  const markerXs=spectralLines.map(t=>spectralX(t.wavelengthNM,white));
+  const spectrum=spectralLines.map((t,index)=>{
+    const x=markerXs[index],highlighted=lit.has(t.gap);
+    const colored=!white&&highlighted&&t.region==='Synlig';
+    const color=white?transitionColor(t):colored?revealedWavelengthColor(t):neutralRay;
+    // Preserve the true positions without merging close lines into a bright patch.
+    const neighborGap=white?Infinity:Math.min(...markerXs.filter((_,i)=>i!==index).map(other=>Math.abs(x-other)));
+    const strokeWidth=Math.min(highlighted?3.5:2.6,neighborGap*.44);
+    const haloWidth=highlighted&&neighborGap>=7?Math.min(8,neighborGap*.72):0;
+    return `<g data-adq-line="${t.gap}" data-region="${t.region}"${highlighted?' data-adq-lit=""':''}${colored?' data-adq-colored=""':''}>
       <title>${fmt(t.wavelengthNM,1)} nm</title>
-      ${highlighted?line(x,bandTop+3,x,bandBottom-3,color,'stroke-width="8" opacity=".33"'):''}
-      ${line(x,bandTop+3,x,bandBottom-3,color,`stroke-width="${highlighted?3.5:2.6}" stroke-linecap="round"`)}
+      ${haloWidth?line(x,bandTop+3,x,bandBottom-3,color,`stroke-width="${haloWidth}" opacity=".33"`):''}
+      ${line(x,bandTop+3,x,bandBottom-3,color,`stroke-width="${strokeWidth}" stroke-linecap="round"`)}
     </g>`;
   }).join('');
   const description=(white?spectralLines.filter(t=>t.region==='Synlig'):spectralLines)
     .sort((a,b)=>a.wavelengthNM-b.wavelengthNM).map(t=>`${fmt(t.wavelengthNM,1)} nm`).join(', ');
   let motion='';
   if(active){
-    const color=white?transitionColor(active):neutralPhoton,from=levelY(levels[active.from]),to=levelY(levels[active.to]);
+    const color=white?transitionColor(active):revealedWavelengthColor(active),from=levelY(levels[active.from]),to=levelY(levels[active.to]);
     if(progress<.48){
       const y=from+(to-from)*ease(progress/.48);
       motion=`<circle cx="${active.x}" cy="${y}" r="5" fill="${neutralPhoton}" stroke="white" stroke-width="1.5" data-adq-electron/>`;
@@ -239,8 +255,8 @@ function mountFigure(figure,{onCheck},initialLevels,white=false){
       return;
     }
     const lines=distinctLines(selected);
-    const count=lines.length,correct=count===3;
-    const feedback=correct?'Riktig! Atomet sender ut tre forskjellige synlige bølgelengder.':
+    const count=lines.length,correct=count===targetVisibleLines;
+    const feedback=correct?'Riktig! Atomet sender ut fire forskjellige synlige bølgelengder.':
       count===0?'Ingen synlige bølgelengder. Flytt nivåene og prøv igjen.':
         `Atomet sender ut ${count} ${count===1?'synlig bølgelengde':'forskjellige synlige bølgelengder'}. Prøv igjen.`;
     cancelAnimation();
@@ -251,14 +267,14 @@ function mountFigure(figure,{onCheck},initialLevels,white=false){
   function animate(now){
     frameId=null;
     if(!animation||!root.isConnected) return;
-    const {selected,start}=animation;
+    const {selected,start,litAtStart}=animation;
     const elapsed=Math.max(0,now-start);
     const index=Math.floor(elapsed/transitionDuration);
     if(index>=selected.length){
       complete(selected);
       return;
     }
-    const previous=new Set(selected.slice(0,index).map(t=>t.gap));
+    const previous=new Set([...litAtStart,...selected.slice(0,index).map(t=>t.gap)]);
     render(selected[index],(elapsed%transitionDuration)/transitionDuration,previous);
     frameId=win.requestAnimationFrame(animate);
   }
@@ -270,7 +286,7 @@ function mountFigure(figure,{onCheck},initialLevels,white=false){
       return;
     }
     state('checking','Elektroner går ned i energi og sender ut synlig lys.');
-    animation={selected,start:win.performance.now()};
+    animation={selected,start:win.performance.now(),litAtStart:image.lit};
     animate(animation.start);
   }
   function checkWhiteLight(){
@@ -348,11 +364,11 @@ function mountFigure(figure,{onCheck},initialLevels,white=false){
 }
 
 export const atomDiagramQuestion={
-  id:'atom-21',type:'diagram',hideExplanation:true,level:'Utfordring',
-  prompt:'Endre nivåene slik at modellatomet sender ut lys ved tre forskjellige synlige bølgelengder. Dra håndtakene i diagrammet eller bruk piltastene. To like energisprang gir samme spektrallinje.',
-  figure:diagramMarkup('atom-21',threeLineLevels),
-  mountFigure:(figure,options)=>mountFigure(figure,options,threeLineLevels),
-  answer:'Tre ulike energiforskjeller må gi tre forskjellige bølgelengder i det synlige området.'
+  id:'atom-21',type:'diagram',hideExplanation:true,level:'Utfordring',answerRevision:2,
+  prompt:'Endre nivåene slik at modellatomet sender ut lys ved fire forskjellige synlige bølgelengder. Dra håndtakene i diagrammet eller bruk piltastene. To like energisprang gir samme spektrallinje.',
+  figure:diagramMarkup('atom-21',lineStartLevels),
+  mountFigure:(figure,options)=>mountFigure(figure,options,lineStartLevels),
+  answer:'Fire ulike energiforskjeller må gi fire forskjellige bølgelengder i det synlige området.'
 };
 
 export const atomWhiteLightQuestion={

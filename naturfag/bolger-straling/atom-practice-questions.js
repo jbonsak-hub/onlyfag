@@ -21,6 +21,32 @@ function diagram(id,title,description,content,height) {
 
 const balmerWavelengths = [410,434,486,656];
 
+function balmerEnergyDiagram() {
+  const left = 40, right = 280, top = 154, bottom = 260;
+  const energyRange = hydrogenEnergy(6)-hydrogenEnergy(2);
+  const y = n=>top+(hydrogenEnergy(6)-hydrogenEnergy(n))/energyRange*(bottom-top);
+  const levels = [[6,145],[5,164],[4,182],[3,202],[2,bottom]].map(([n,labelY])=>{
+    const levelY = y(n);
+    return line(left,levelY,right,levelY,muted,`opacity=".68" data-balmer-level="${n}"`)
+      + line(right,levelY,300,labelY,muted,'opacity=".68"')
+      + text(306,labelY+5,`n = ${n}`,'font-size="15"');
+  }).join('');
+  const transitions = [3,6,4,5].map((n,index)=>{
+    const x = 66+58*index, start = y(n);
+    return `<g data-balmer-transition="${n}-2">
+      ${arrow(x,start,x,bottom,ink,2.3)}
+      <circle cx="${x}" cy="${start}" r="2.5" fill="${ink}"/>
+      ${text(x,bottom+21,`${n} → 2`,`${center} font-size="15"`)}
+    </g>`;
+  }).join('');
+  return `<g data-balmer-level-diagram>
+    ${text(19,123,'Energinivåer i hydrogen',bold)}
+    ${arrow(26,bottom,26,146,muted,1.5)}
+    ${text(26,141,'E',`${center} font-size="13"`)}
+    ${levels}${transitions}
+  </g>`;
+}
+
 function balmerSpectrum() {
   const left = 19, width = 322, top = 32, bottom = 55;
   const marks = balmerWavelengths.map(nm=>{
@@ -30,12 +56,13 @@ function balmerSpectrum() {
       + line(x,bottom+2,x,labelY-13,muted,'stroke-width="1"')
       + text(x,labelY,nm,`${center} font-size="12"`);
   }).join('');
-  return diagram('atom-18','Fire synlige spektrallinjer fra hydrogen',
-    'Fire lyse linjer på mørk bakgrunn. Markeringene langs bølgelengdeaksen viser 410, 434, 486 og 656 nanometer.',
-    text(left,21,'Synlig emisjonsspekter',bold)
+  const spectrum = text(left,21,'Synlig emisjonsspekter',bold)
       + `<rect x="${left}" y="${top}" width="${width}" height="${bottom-top}" rx="5" fill="#0a1220"/>`
-      + marks + text(left+width,91,'Bølgelengde i nm','text-anchor="end" font-size="11"'),
-    102);
+      + marks + text(left+width,91,'Bølgelengde i nm','text-anchor="end" font-size="11"');
+  return diagram('atom-18','Hydrogenets synlige spekter og energioverganger',
+    'Øverst vises fire lyse linjer ved 410, 434, 486 og 656 nanometer. Under spekteret viser et energidiagram overgangene fra nivå 3, 6, 4 og 5 til nivå 2. Nivåene ligger tettere jo høyere opp i diagrammet de er.',
+    `<g data-balmer-spectrum>${spectrum}</g>` + balmerEnergyDiagram(),
+    297);
 }
 
 const rankedTransitions = [

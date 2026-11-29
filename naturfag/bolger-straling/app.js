@@ -236,7 +236,9 @@ function matrixFormHtml(q,draft){
  </form>`;
 }
 function questionHtml(q){
- const previous=saved.answers[q.id],solved=previous?.solved,bookmarked=!!saved.bookmarks[q.id],draft=saved.drafts[q.id]||'';
+ const previous=saved.answers[q.id];
+ const solved=previous?.solved&&previous.answerRevision===q.answerRevision;
+ const bookmarked=!!saved.bookmarks[q.id],draft=saved.drafts[q.id]||'';
  const prompt=`<div class="q-prompt" id="prompt-${q.id}">${q.prompt}</div>`;
  const input=q.type==='mcq'?`<div class="q-choices" role="group" aria-labelledby="prompt-${q.id}">${shuffledChoices(q).map(({choice:c,index},i)=>`<button class="q-choice" data-choice="${index}" aria-pressed="false"><span class="choice-letter">${String.fromCharCode(65+i)}</span><span>${c}</span></button>`).join('')}</div>`:
   q.type==='number'?numberFormHtml(q,draft):
@@ -252,7 +254,7 @@ function questionHtml(q){
 }
 function findQuestion(card){return allQuestions.find(q=>q.id===card.dataset.question);}
 function setSolved(q,card,solved){
- saved.answers[q.id]={solved};
+ saved.answers[q.id]={solved,answerRevision:q.answerRevision};
  persist();
  card.querySelector('.q-status').hidden=!solved;
 }
