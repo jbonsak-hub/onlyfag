@@ -63,6 +63,21 @@ function boundedDomain({minX,maxX,minY,maxY}) {
   return {minX:x0,maxX:x1,minY:y0,maxY:y1};
 }
 
+/** Extend the active curve's automatic domain to fit comparison peaks on the same physical axes. */
+export function fitComparisonAxes(automatic, temperatures) {
+  const valid = temperatures.filter(temperature=>Number.isFinite(temperature)&&temperature>0);
+  if (valid.length<2) return {...automatic};
+  const longestPeak = blackbodyPhysics.peakWavelength(Math.min(...valid));
+  const hottest = Math.max(...valid);
+  const highestPeak = blackbodyPhysics.spectralExitance(blackbodyPhysics.peakWavelength(hottest),hottest)/1e6;
+  return boundedDomain({
+    minX:0,
+    maxX:automatic.maxX>=longestPeak*1.2?automatic.maxX:ceNiceUpper(longestPeak*1.2),
+    minY:0,
+    maxY:automatic.maxY>=highestPeak*1.15?automatic.maxY:ceNiceUpper(highestPeak*1.4)
+  });
+}
+
 /** Positive fractions move the viewport towards larger data values. */
 export function panBlackbodyDomain(domain, xFraction, yFraction) {
   const {minX,maxX,minY,maxY}=domain;
@@ -159,8 +174,9 @@ export function mountBlackbodyViewport(svg, {getPlot,onChange,initial=defaultDom
     svg.removeAttribute('data-planck-gesture');
   }
 
-  function setAutomatic(next) {
+  function setAutomatic(next, {keepManual=false} = {}) {
     automatic=boundedDomain(next);
+    if (keepManual && manual) return;
     stopDrag();
     affordance(false);
     publish(automatic,false);

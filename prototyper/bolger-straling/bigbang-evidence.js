@@ -3,7 +3,7 @@ const bbClamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const bbFmt=(x,d=0)=>Number(x).toLocaleString('nb-NO',{maximumFractionDigits:d,minimumFractionDigits:d});
 const bbMix=(a,b,t)=>a+(b-a)*t;
 const bbRow=(label,value)=>'<span class="bb-readout-row"><span>'+label+'</span><strong>'+value+'</strong></span>';
-const bbSvg=(label,body,height=390)=>'<svg viewBox="0 0 760 '+height+'" role="img" aria-label="'+label+'" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';
+const bbSvg=(label,body,height=390,width=760)=>'<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+label+'" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';
 const bbWave=(left,right,cy,period,phase=0,amplitude=9)=>{
   let path='';
   for(let x=left;x<=right;x+=2)path+=(x===left?'M':'L')+x+' '+(cy+amplitude*Math.sin((x-left)/period*2*Math.PI-phase)).toFixed(2);
@@ -33,11 +33,39 @@ const bbStyles='<style>'+
 '.bb-evidence{margin:30px 0 42px}.bb-evidence>h3{margin:0 0 8px;font-size:18px}.bb-evidence>p{margin:0 0 13px;max-width:85ch}.bb-widget svg{display:block;width:100%;height:auto;background:var(--bg,#eff4f1);border-radius:11px;overflow:visible}.bb-widget svg text{font-family:inherit;fill:var(--ink,#19322d);font-size:14px}.bb-widget svg .bb-small{font-size:12px;fill:var(--muted,#5d726c)}.bb-widget svg .bb-dark-label{fill:#e6efeb}.bb-widget svg .bb-title{font-weight:650;font-size:16px}.bb-widget .readout{display:block}.bb-widget .bb-readout-row{display:block;margin:6px 0}.bb-widget .bb-readout-row>span{display:block;font-size:11px;color:var(--muted)}.bb-widget .bb-readout-row>strong{display:block;font-size:14px;color:var(--green);font-weight:650}.bb-widget .bb-presets{display:grid;gap:6px}.bb-widget .bb-presets button[aria-pressed="true"]{background:var(--green);color:white}.bb-sources{font-size:11px!important;line-height:1.6;color:var(--muted)}.bb-model-details{font-size:11px;margin:6px 0}.bb-model-details summary{cursor:pointer;color:var(--green)}.bb-model-details p{margin:7px 0}.bb-widget .bb-map-caption{font-size:11px}.bb-widget .control{max-width:none}.bb-widget .bb-map-key{color:var(--muted);font-size:11px}@media(max-width:600px){.bb-evidence>h3{font-size:16px}.bb-evidence{margin:24px 0 34px}}'+
 '</style>';
 
-const bbDoughStyles=`<style>
-#bb-raisin-dough{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;align-items:center;margin:10px 0 0}
-#bb-raisin-dough figcaption{font-size:.82rem;line-height:1.5}
-#bb-raisin-dough figcaption strong{display:block;color:var(--ink);font-size:.87rem;margin-bottom:3px}
-#bb-dough-art{position:relative;aspect-ratio:2.35;overflow:hidden;border-radius:10px;isolation:isolate;
+const bbRedshiftStyles=`<style>
+.topic-page #bb-redshift-model{max-width:none}
+#bb-redshift-comparison,#bb-redshift-lower{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+#bb-redshift-comparison figure{min-width:0;margin:0}
+#bb-redshift-comparison figcaption,#bb-redshift-spectrum>strong{display:block;margin:0 0 6px;color:var(--ink);font-size:.9rem;font-weight:700}
+#bb-redshift-comparison p{margin:7px 0 0;font-size:.82rem;line-height:1.45}
+.topic-page #bb-redshift-scene svg{display:block;width:100%;height:auto;max-height:none;background:#102b38}
+#bb-redshift-scene .bb-galaxy-label{font-size:20px;font-weight:700;paint-order:stroke;stroke:#102b38;stroke-width:4px}
+#bb-observer-controls{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;margin-top:7px}
+#bb-observer-controls label{font-size:.8rem;font-weight:650}
+#bb-observer{min-height:36px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;
+  font:inherit;font-size:.82rem;color:var(--ink);background:var(--bg)}
+#bb-redshift-comparison #bb-observer-feedback{flex:1 0 100%;margin:0;color:var(--muted)}
+#bb-redshift-lower{grid-template-columns:minmax(0,2fr) minmax(205px,1fr);margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
+#bb-redshift-spectrum{min-width:0}
+#bb-redshift-spectrum svg{max-height:none;background:transparent}
+.bb-redshift-plot{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:3px 9px;font-size:.75rem}
+.bb-redshift-track,.bb-redshift-axis{position:relative}
+.bb-redshift-track{height:21px;border-radius:4px;background:#142a33;overflow:hidden}
+.bb-redshift-track::before{content:"";position:absolute;inset:0 auto 0 var(--bb-visible-left);
+  width:var(--bb-visible-width);background:#829f91;opacity:.2}
+.bb-redshift-track span{position:absolute;top:3px;bottom:3px;width:3px;transform:translateX(-50%);border-radius:1px}
+.bb-redshift-axis{min-height:28px;color:var(--muted);font-size:.69rem}
+.bb-redshift-axis span{position:absolute;left:var(--bb-axis-x);transform:translateX(-50%);white-space:nowrap}
+.bb-redshift-axis [data-bb-tick]::before{content:"";display:block;width:1px;height:4px;margin:0 auto 1px;background:var(--muted)}
+.bb-redshift-axis .bb-spectrum-region{top:19px}
+#bb-redshift-scale-panel .control{display:grid;grid-template-columns:1fr auto;align-items:center;max-width:none;margin:0;font-size:.8rem;gap:2px 8px}
+#bb-redshift-scale-panel input{grid-column:1/-1;margin:0;min-height:34px}
+#bb-redshift-scale-value{white-space:nowrap;font-weight:700}
+#bb-redshift-readout{margin:0;padding:5px 9px;background:var(--green-soft);border-radius:8px}
+#bb-redshift-model>.bb-model-details{margin-bottom:0}
+.bb-redshift-answer{margin:9px 0 0;font-size:.85rem}
+#bb-dough-art{position:relative;aspect-ratio:480/210;overflow:hidden;border-radius:11px;isolation:isolate;
   background:radial-gradient(ellipse at 42% 22%,#faf4e8,transparent 78%),linear-gradient(158deg,#e9ddcc,#cdb69e)}
 #bb-dough-art .bb-dough-body,#bb-dough-art .bb-dough-shadow{position:absolute;left:50%;bottom:12%;
   transform:translateX(-50%) scale(var(--bb-dough-scale,1.6));transform-origin:50% 100%}
@@ -58,7 +86,10 @@ const bbDoughStyles=`<style>
   border-radius:56% 43% 51% 38% / 57% 39% 56% 40%;box-shadow:1px 1px 1px #995d4299;
   background:repeating-linear-gradient(18deg,transparent 0 20%,#26132355 22% 27%,transparent 33%),
     radial-gradient(ellipse at 32% 30%,#815145,#4d2d38 58%,#301f2b)}
-@media(max-width:620px){#bb-raisin-dough{grid-template-columns:minmax(0,1fr);gap:7px}}
+@media(max-width:640px){
+  #bb-redshift-comparison,#bb-redshift-lower{grid-template-columns:minmax(0,1fr);gap:11px}
+  #bb-redshift-lower{margin-top:11px}
+}
 </style>`;
 const bbRaisins=[
   {x:-12.4,y:10.8,tilt:-18,size:3.4},
@@ -70,20 +101,56 @@ const bbRaisins=[
   {x:12.1,y:9.2,tilt:15,size:3.9},
 ];
 const bbDoughHtml=`<figure id="bb-raisin-dough" data-model-visual>
+  <figcaption>Rosiner i en bolledeig</figcaption>
   <div id="bb-dough-art" aria-hidden="true"><div class="bb-dough-shadow"></div><div class="bb-dough-body"></div>
     ${bbRaisins.map(({x,y,tilt,size},index)=>`<span class="bb-raisin" data-bb-raisin="${index+1}" style="--bb-x:${x};--bb-y:${y};--bb-tilt:${tilt}deg;--bb-size:${size}%"></span>`).join('')}
   </div>
-  <figcaption><strong>Rosiner i en bolledeig</strong>Deigen svarer til rommet og rosinene til galaksene. Når deigen hever, øker avstanden mellom rosinene, mens hver rosin beholder størrelsen.</figcaption>
+  <p>Deigen svarer til rommet og rosinene til galaksene. Avstandene øker når deigen hever, og rosinene beholder størrelsen.</p>
 </figure>`;
 
-export const bigBangEvidenceHtml=bbStyles+bbDoughStyles+
+const bbSpectrumPosition=wavelength=>(wavelength-350)/1450*100;
+const bbHydrogenLines=[434.05,486.13,656.28];
+const bbRedshiftHtml=`<div class="model bb-widget" id="bb-redshift-model" data-model-layout="custom">
+  <div id="bb-redshift-comparison">
+    <figure>
+      <figcaption>Galakser</figcaption>
+      <div id="bb-redshift-scene" data-model-visual></div>
+      <div id="bb-observer-controls">
+        <label for="bb-observer">Se fra</label>
+        <select id="bb-observer"><option value="0">Galakse A</option><option value="1">Galakse B</option><option value="2">Galakse C</option></select>
+        <p id="bb-observer-feedback" aria-live="polite"></p>
+      </div>
+    </figure>
+    ${bbDoughHtml}
+  </div>
+  <div id="bb-redshift-lower">
+    <div id="bb-redshift-spectrum">
+      <strong>Lyset strekkes</strong>
+      ${bbSvg('Lysets bølgelengde er markert med λ.',`<path id="bb-redshift-wave" fill="none" stroke="#b97469" stroke-width="2.8"/>
+        <path id="bb-redshift-wavelength" fill="none" stroke="#7e8d97"/><text id="bb-redshift-lambda" y="53" text-anchor="middle">λ</text>`,56,500)}
+      <div class="bb-redshift-plot" style="--bb-visible-left:${bbSpectrumPosition(380)}%;--bb-visible-width:${bbSpectrumPosition(780)-bbSpectrumPosition(380)}%">
+        <span>Laboratoriet</span><div class="bb-redshift-track" id="bb-spectrum-reference" role="img"></div>
+        <span>Galaksen</span><div class="bb-redshift-track" id="bb-spectrum-observed" role="img"></div>
+        <span>Bølgelengde (nm)</span><div class="bb-redshift-axis" aria-hidden="true">
+          ${[400,800,1200,1600].map(nm=>`<span data-bb-tick style="--bb-axis-x:${bbSpectrumPosition(nm)}%">${nm}</span>`).join('')}
+          <span class="bb-spectrum-region" style="--bb-axis-x:${bbSpectrumPosition(580)}%">Synlig</span>
+          <span class="bb-spectrum-region" style="--bb-axis-x:${bbSpectrumPosition(1290)}%">Infrarødt</span>
+        </div>
+      </div>
+    </div>
+    <div id="bb-redshift-scale-panel">
+      <label class="control" for="bb-redshift-scale">Utvidelse siden lyset ble sendt <output id="bb-redshift-scale-value">1,6 ×</output><input type="range" id="bb-redshift-scale" min="1" max="2.6" step=".01" value="1.6"></label>
+      <div class="readout" id="bb-redshift-readout" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="bb-redshift-answer">Utvidelsen ser lik ut fra hver av galaksene. Big Bang skjedde overalt i rommet.</p>
+  <details class="bb-model-details"><summary>Om utvidelsen og spektrallinjene</summary><p>Alle avstander mellom de ubundne galaksegruppene følger den samme skalafaktoren. Tegningen viser et lite utsnitt av rommet. Galaksene beholder størrelsen.</p><p>Linjemønsteret i et spekter viser hvilke grunnstoffer vi ser. Tre hydrogenlinjer er brukt her, omtrent 434, 486 og 656 nm. Bølgelengdene multipliseres med skalafaktoren. Bevegelse mellom nære galakser kan i tillegg gi rød- eller blåforskyvning.</p></details>
+</div>`;
+
+export const bigBangEvidenceHtml=bbStyles+bbRedshiftStyles+
 '<article class="bb-evidence"><h3>Rødforskyvning: rommet strekker lyset</h3>'+
-'<p>Vi kjenner grunnstoffenes linjemønstre fra laboratoriet. I lyset fra fjerne galakser finner vi de samme mønstrene ved <strong>lengre bølgelengder</strong>. Det passer med at rommet har utvidet seg mens lyset var på vei.</p>'+
-'<div class="model bb-widget" id="bb-redshift-model"><div id="bb-redshift-scene" data-model-visual></div>'+bbDoughHtml+
-'<div class="controls"><label class="control" for="bb-redshift-scale">Utvidelse siden lyset ble sendt <output id="bb-redshift-scale-value">1,6 ×</output><input type="range" id="bb-redshift-scale" min="1" max="2.6" step=".01" value="1.6"></label>'+
-'<label class="control" for="bb-observer">Se fra en annen galakse<select id="bb-observer"><option value="0">Galakse A</option><option value="1">Galakse B</option><option value="2">Galakse C</option></select></label></div>'+
-'<div class="readout" id="bb-redshift-readout" aria-live="polite"></div>'+
-'<details class="bb-model-details"><summary>Om utvidelsen og spektrallinjene</summary><p>Alle avstander mellom de ubundne galaksegruppene følger den samme skalafaktoren. Hver galakse kan brukes som observatør; tegningen viser et utsnitt, ikke et sentrum i universet. Galaksene selv vokser ikke med denne utvidelsen.</p><p>Tre hydrogenlinjer er brukt: omtrent 434, 486 og 656 nm. Bølgelengdene multipliseres med skalafaktoren. Bevegelse mellom nære galakser kan i tillegg gi rød- eller blåforskyvning. Glideren viser hvor mye rommet har utvidet seg under lysreisen, ikke en galaksefart.</p></details></div>'+
+'<p id="bb-redshift-intro">Universet utvider seg og de fleste galaksene beveger seg vekk fra oss. Betyr det da at vi er sentrum i universet? Skjedde Big Bang her vi er?</p>'+
+bbRedshiftHtml+
 '<p class="bb-sources">Kilde: <a href="https://science.nasa.gov/universe/overview/" target="_blank" rel="noopener">NASA – universets utvidelse</a>.</p></article>'+
 
 '<article class="bb-evidence"><h3>Bakgrunnsstråling: gammelt lys i et større univers</h3>'+
@@ -111,59 +178,94 @@ function bbSpectralColor(nm){
   if(nm<510)return '#42b9ce';
   return '#e07760';
 }
+const bbObserverLocations=[[-1,0],[0,-1],[1,0]];
+const bbObserverNames=['A','B','C'];
+
+function redshiftGalaxyView(scale,observer){
+  const width=480,height=210,stepX=52,stepY=33;
+  const [column,row]=bbObserverLocations[observer];
+  const observerX=width/2+column*stepX,observerY=100+row*stepY;
+  const name=bbObserverNames[observer];
+  const separation=stepX*scale;
+  const leftX=observerX-separation,sourceX=observerX+separation;
+  let galaxies='';
+  for(let r=-6;r<=6;r++)for(let c=-7;c<=7;c++){
+    const x=observerX+(c-column)*separation,y=observerY+(r-row)*stepY*scale;
+    if(x<-12||x>width+12||y<-12||y>height+12)continue;
+    const namedIndex=bbObserverLocations.findIndex(([gc,gr])=>gc===c&&gr===r);
+    const selected=namedIndex===observer;
+    const isSource=c===column+1&&r===row;
+    const ink=selected?'#f4c56b':isSource?'#ee9780':'#79b0c4';
+    const glyph=bbGalaxy(x,y,ink,c*13+r*9);
+    if(namedIndex<0){
+      galaxies+=glyph;
+    }else{
+      const galaxyName=bbObserverNames[namedIndex];
+      galaxies+=`<g data-bb-galaxy="${galaxyName}"${selected?` data-bb-observer-galaxy="${galaxyName}"`:''}>
+        ${selected?`<circle cx="${x}" cy="${y}" r="14" fill="none" stroke="#f4c56b" stroke-width="1.7"/>`:''}
+        ${glyph}<text x="${x}" y="${y+30}" class="bb-galaxy-label" text-anchor="middle" style="fill:${selected?'#ffda90':'#e6efeb'}">${galaxyName}</text>
+      </g>`;
+    }
+  }
+  const segment=(side,end)=>`<line data-bb-distance="${side}" x1="${observerX}" y1="${observerY}" x2="${end}" y2="${observerY}" stroke="#c3d6dc" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+  const scene=bbSvg(`Observatør ${name}. Avstanden til nabogalaksene øker i begge retninger når rommet utvider seg.`,
+    `<defs><clipPath id="bb-galaxy-clip"><rect width="${width}" height="${height}" rx="11"/></clipPath></defs>
+    <g clip-path="url(#bb-galaxy-clip)">
+      ${segment('left',leftX)}${segment('right',sourceX)}
+      ${galaxies}
+      <g id="bb-redshift-photon">${bbPhoton(0,0,'#f3dba1')}</g>
+    </g>`,height,width);
+  return {scene,observerX,observerY,sourceX};
+}
+
+function bbRenderRedshiftTrack(track,factor,label){
+  const wavelengths=bbHydrogenLines.map(nm=>bigBangEvidencePhysics.redshift(factor,nm).wavelength);
+  track.setAttribute('aria-label',label+'. Linjer ved '+wavelengths.map(nm=>bbFmt(nm,1)+' nm').join(', ')+'.');
+  track.innerHTML=wavelengths.map(nm=>`<span data-bb-wavelength="${nm}" style="left:${bbSpectrumPosition(nm)}%;background:${bbSpectralColor(nm)}" title="${bbFmt(nm,1)} nm"></span>`).join('');
+}
+
 function mountRedshift(root,api){
   const find=id=>root.querySelector('#'+id),scene=find('bb-redshift-scene'),scaleInput=find('bb-redshift-scale'),observerInput=find('bb-observer');
   if(!scene)return ()=>{};
   const dough=find('bb-raisin-dough');
-  let scale=+scaleInput.value,observer=0,disposed=false;
+  const wave=find('bb-redshift-wave'),wavelength=find('bb-redshift-wavelength'),lambda=find('bb-redshift-lambda');
+  const observed=find('bb-spectrum-observed'),feedback=find('bb-observer-feedback'),readout=find('bb-redshift-readout');
+  const scaleValue=find('bb-redshift-scale-value');
+  let scale=+scaleInput.value,view,photon;
   const draw=t=>{
-    if(disposed)return;
-    const shift=bigBangEvidencePhysics.redshift(scale),names=['A','B','C'];
-    const selectedOffsets=[[0,0],[55,0],[-55,36]],offset=selectedOffsets[observer];
-    const cx=300,cy=115;
-    let galaxies='';
-    for(let row=-3;row<=3;row++)for(let col=-5;col<=5;col++){
-      const gx=col*55,gy=row*36;
-      const x=cx+(gx-offset[0])*scale,y=cy+(gy-offset[1])*scale;
-      const isObserver=Math.abs(gx-offset[0])<1&&Math.abs(gy-offset[1])<1;
-      const isSource=gx===offset[0]+55&&gy===offset[1];
-      galaxies+=bbGalaxy(x,y,isObserver?'#f4c56b':isSource?'#ee9780':'#79b0c4',col*13+row*9);
-    }
-    const sourceX=cx+55*scale,sourceY=cy;
-    const photonX=bbMix(sourceX,cx,(t*.16)%1);
-    const labels='<text x="'+cx+'" y="169" text-anchor="middle" class="bb-dark-label">Observatør '+names[observer]+'</text><text x="'+sourceX.toFixed(1)+'" y="79" text-anchor="middle" class="bb-dark-label">Galakse på avstand</text>';
-    const visibleX=130+(380-350)/1450*588,visibleW=400/1450*588;
-    const spectrum=(factor,y)=>[434.05,486.13,656.28].map(nm=>{
-      const x=130+(nm*factor-350)/1450*588;
-      return '<line x1="'+x+'" x2="'+x+'" y1="'+(y-10)+'" y2="'+(y+10)+'" stroke="'+bbSpectralColor(nm*factor)+'" stroke-width="3"/>';
-    }).join('');
-    scene.innerHTML=bbSvg('Utvidelse mellom galakser strekker både avstander og lysbølgelengder. Referanse- og observert hydrogenspekter sammenliknes.',
-      '<defs><clipPath id="bb-galaxy-clip"><rect x="22" y="42" width="716" height="143" rx="9"/></clipPath></defs>'+
-      '<text x="24" y="25" class="bb-title">Avstander vokser. Galaksene selv beholder størrelsen.</text>'+
-      '<rect x="22" y="42" width="716" height="143" rx="9" fill="#102b38"/><g clip-path="url(#bb-galaxy-clip)">'+galaxies+
-      '<path d="M'+cx+' '+cy+'H'+sourceX+'" stroke="#adc8d1" stroke-width="1" stroke-dasharray="3 4"/>'+
-      bbPhoton(photonX,sourceY,'#f3dba1')+labels+'</g>'+
-      '<text x="24" y="215" class="bb-small">Lyset strekkes</text><path d="'+bbWave(150,718,222,36*scale,t*1.3)+'" fill="none" stroke="#b97469" stroke-width="2.7"/>'+
-      '<path d="M156 246v5m0-3h'+(36*scale)+'m0-3v6" fill="none" stroke="#7e8d97"/><text x="'+(156+18*scale)+'" y="266" text-anchor="middle" class="bb-small">λ</text>'+
-      '<rect x="130" y="279" width="588" height="63" rx="4" fill="#142a33"/><rect x="'+visibleX+'" y="279" width="'+visibleW+'" height="63" fill="#829f91" opacity=".2"/>'+
-      '<text x="27" y="299" class="bb-small">Laboratoriet</text><text x="27" y="329" class="bb-small">Galaksen</text>'+spectrum(1,294)+spectrum(scale,324)+
-      [400,800,1200,1600].map(nm=>{const x=130+(nm-350)/1450*588;return '<path d="M'+x+' 342v5" stroke="#8ba59a"/><text x="'+x+'" y="364" text-anchor="middle" class="bb-small">'+nm+'</text>';}).join('')+
-      '<text x="203" y="382" text-anchor="middle" class="bb-small">Synlig lys</text><text x="520" y="382" text-anchor="middle" class="bb-small">Infrarødt · bølgelengde i nm</text>',394);
+    if(!photon)return;
+    const photonX=bbMix(view.sourceX,view.observerX,(t*.16)%1);
+    photon.setAttribute('transform',`translate(${photonX} ${view.observerY})`);
+    wave.setAttribute('d',bbWave(10,490,17,36*scale,t*1.3));
   };
-  const update=()=>{
-    scale=+scaleInput.value;observer=+observerInput.value;
-    const shift=bigBangEvidencePhysics.redshift(scale);
-    dough.style.setProperty('--bb-dough-scale',scale);
-    dough.setAttribute('data-bb-dough-scale',scale);
-    find('bb-redshift-scale-value').textContent=bbFmt(scale,2)+' ×';
-    find('bb-redshift-readout').innerHTML=bbRow('Avstand mellom galaksegruppene',bbFmt(scale,2)+' × startavstanden')+
-      bbRow('Én av hydrogenlinjene','486 nm → '+bbFmt(shift.wavelength)+' nm')+
-      bbRow('Det vi kjenner igjen','Samme atommønster, strukket mot lengre bølgelengder');
+  const updateObserver=()=>{
+    const observer=+observerInput.value;
+    view=redshiftGalaxyView(scale,observer);
+    scene.innerHTML=view.scene;
+    photon=find('bb-redshift-photon');
+    const message=`Fra galakse ${bbObserverNames[observer]} øker avstandene til de andre galaksene i alle retninger når rommet utvider seg.`;
+    if(feedback.textContent!==message)feedback.textContent=message;
     api.repaint(scene);
   };
-  scaleInput.addEventListener('input',update);observerInput.addEventListener('change',update);
-  const remove=api.onFrame(draw,scene);update();
-  return ()=>{disposed=true;remove?.();scaleInput.removeEventListener('input',update);observerInput.removeEventListener('change',update);};
+  const updateScale=()=>{
+    scale=+scaleInput.value;
+    const shift=bigBangEvidencePhysics.redshift(scale);
+    const period=36*scale;
+    dough.style.setProperty('--bb-dough-scale',scale);
+    dough.setAttribute('data-bb-dough-scale',scale);
+    scaleValue.textContent=bbFmt(scale,2)+' ×';
+    readout.innerHTML=bbRow('Avstand mellom galaksegruppene',bbFmt(scale,2)+' × startavstanden')+
+      bbRow('Én av hydrogenlinjene','486 nm → '+bbFmt(shift.wavelength)+' nm');
+    wavelength.setAttribute('d',`M10 30v6m0-3h${period}m0-3v6`);
+    lambda.setAttribute('x',10+period/2);
+    bbRenderRedshiftTrack(observed,scale,'Observerte hydrogenlinjer fra den fjerne galaksen');
+    updateObserver();
+  };
+  bbRenderRedshiftTrack(find('bb-spectrum-reference'),1,'Hydrogenlinjer i laboratoriet');
+  scaleInput.addEventListener('input',updateScale);
+  observerInput.addEventListener('change',updateObserver);
+  const remove=api.onFrame(draw,scene);updateScale();
+  return ()=>{remove?.();scaleInput.removeEventListener('input',updateScale);observerInput.removeEventListener('change',updateObserver);};
 }
 function mountCmb(root,api){
   const find=id=>root.querySelector('#'+id),scene=find('bb-cmb-scene'),input=find('bb-cmb-time');

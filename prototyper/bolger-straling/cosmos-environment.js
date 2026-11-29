@@ -1,9 +1,9 @@
 import {universeTimelineHtml, mountUniverseTimeline} from './cosmology-timeline.js?v=20261116-layout2';
-import {bigBangEvidenceHtml, mountBigBangEvidence} from './bigbang-evidence.js?v=20261129-stjerner-prototype';
+import {bigBangEvidenceHtml, mountBigBangEvidence} from './bigbang-evidence.js?v=20261129-planck-sammenlikning';
 
-import {blackbodyLabHtml as ceBlackbodyModel, mountBlackbodyLab} from './blackbody-lab.js?v=20261129-stjerner-prototype';
+import {blackbodyLabHtml as ceBlackbodyModel, mountBlackbodyLab} from './blackbody-lab.js?v=20261129-planck-sammenlikning';
 
-export {blackbodyPhysics} from './blackbody-viewport.js?v=20261129-stjerner-prototype';
+export {blackbodyPhysics} from './blackbody-viewport.js?v=20261129-planck-sammenlikning';
 
 const ceSvg = (label, contents, height = 300) => `<svg viewBox="0 0 760 ${height}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${contents}</svg>`;
 
@@ -18,7 +18,27 @@ const ceStyles = `<style>
 .ce-widget .ce-readout-row{display:block;margin:6px 0}
 .ce-widget .ce-readout-row>span{display:block;color:var(--muted);font-size:11px}
 .ce-widget .ce-readout-row>strong{display:block;color:var(--green);font-size:14px;font-weight:650}
-.ce-planck-intro{max-width:76ch;color:var(--muted);line-height:1.65}
+#section-universet-0{--ce-intro-pad:clamp(16px,2.6vw,30px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto auto}
+#section-universet-0::before{content:"";grid-area:1/1/3/-1;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:var(--shadow)}
+#section-universet-0>h2{grid-area:1/1;z-index:1;display:block;margin:0;padding:var(--ce-intro-pad) var(--ce-intro-pad) 0;font-size:clamp(20px,2.1vw,29px);line-height:1.16;letter-spacing:-.025em;text-wrap:balance}
+#section-universet-0>h2 .section-index{display:none}
+#section-universet-0>.ce-planck-intro{grid-area:2/1;z-index:1;min-width:0;padding:12px var(--ce-intro-pad) var(--ce-intro-pad);color:var(--muted);line-height:1.56}
+.ce-planck-intro p{margin:0 0 9px;font-size:clamp(13px,1.06vw,15px)}
+.ce-planck-intro p:last-of-type{margin-bottom:14px}
+.ce-vision-band{display:grid;grid-template-columns:1fr auto 1fr;gap:5px 8px;width:min(100%,390px);max-width:100%;margin:0;color:var(--muted);font-size:clamp(10px,1vw,12px);font-variant-numeric:tabular-nums}
+.ce-vision-band::before{content:"";grid-column:1/-1;height:8px;border-radius:5px;background:linear-gradient(90deg,#692190 0%,#504beb 13%,#2e8cea 22%,#35c3d1 28%,#51b63b 40%,#efdc45 49%,#ff8c31 60%,#d3323b 77%,#86132e 100%)}
+.ce-vision-band figcaption{grid-column:2;grid-row:2;color:var(--ink);font-weight:650}
+.ce-vision-band span:last-child{text-align:right}
+#section-universet-0>.ce-vision-figure{grid-area:1/2/3;z-index:1;position:relative;min-height:230px;margin:0;border-radius:0 15px 15px 0;overflow:hidden;background:#121d32}
+.ce-vision-figure img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:24% 50%}
+#section-universet-0>#ce-blackbody-model{grid-area:3/1/4/-1}
+@media(max-width:1030px){
+ #section-universet-0{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto}
+ #section-universet-0::before{grid-area:1/1/4/-1}
+ #section-universet-0>h2{text-wrap:pretty}
+ #section-universet-0>.ce-vision-figure{grid-area:3/1;min-height:0;aspect-ratio:2.15;max-height:290px;border-radius:0 0 15px 15px}
+ #section-universet-0>#ce-blackbody-model{grid-area:4/1}
+}
 .ce-definitions{display:block!important;margin:12px 0}
 .ce-definitions .concept{display:block;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:9px 0}
 .ce-definitions dt{font-size:13px;font-weight:650;color:var(--ink);margin:0 0 3px}
@@ -62,7 +82,14 @@ const ceReadoutRow = (label, value) => `<span class="ce-readout-row"><span>${lab
 const universeSections = [
   {
     title: 'Har du noen gang lurt på hvorfor vi oppfatter akkurat de bølgelengdene med elektromagnetisk stråling som vi gjør?',
-    body: `${ceStyles}<p class="ce-planck-intro">Synet vårt er tilpasset sollyset. Sola stråler sterkest per nanometer i den delen av spekteret vi kan se. Stjerner og andre varme gjenstander sender ut ulik mengde stråling ved ulike bølgelengder. Planck-kurven nedenfor viser hvordan strålingen fra sola fordeler seg.</p>${ceBlackbodyModel}`
+    body: `${ceStyles}
+    <div class="ce-planck-intro">
+      <p>Synet vårt er tilpasset sollyset. Toppen av solas strålingskurve ligger i området vi kan se, omtrent 380–780 nanometer.</p>
+      <p>Varme gjenstander sender ut ulik mengde stråling ved ulike bølgelengder. Planck-kurven viser hvordan strålingen er fordelt. Endre temperaturen og se hvordan kurven og lyset forandrer seg.</p>
+      <figure class="ce-vision-band"><figcaption>Synlig lys</figcaption><span>380 nm</span><span>780 nm</span></figure>
+    </div>
+    <figure class="ce-vision-figure"><img src="bolger-straling/sollys-og-syn.webp" width="1672" height="941" alt="Sola ved horisonten og et menneskeøye med regnbuefarget gjenskinn." decoding="async"></figure>
+    ${ceBlackbodyModel}`
   },
   {
     title: 'Stjerner: masse bestemmer livsløpet',
