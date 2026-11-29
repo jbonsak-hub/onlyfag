@@ -30,10 +30,20 @@ function shuffledChoices(q){
 const $=s=>document.querySelector(s);
 const content=$('#content');
 const key='onlyfag-bolger-straling-v1';
-let saved={answers:{},bookmarks:{},drafts:{},theme:'light'};
-try{const data=JSON.parse(localStorage.getItem(key)||'null');if(data&&typeof data==='object')saved={...saved,...data};}catch{}
-for(const k of ['answers','bookmarks','drafts'])if(!saved[k]||typeof saved[k]!=='object'||Array.isArray(saved[k]))saved[k]={};
+let drafts={};
+let saved={answers:{},bookmarks:{},theme:'light'};
+let hadSavedDrafts=false;
+try{
+ const data=JSON.parse(localStorage.getItem(key)||'null');
+ if(data&&typeof data==='object'&&!Array.isArray(data)){
+  hadSavedDrafts=Object.hasOwn(data,'drafts');
+  delete data.drafts;
+  saved={...saved,...data};
+ }
+}catch{}
+for(const k of ['answers','bookmarks'])if(!saved[k]||typeof saved[k]!=='object'||Array.isArray(saved[k]))saved[k]={};
 const persist=()=>{try{localStorage.setItem(key,JSON.stringify(saved));}catch{}};
+if(hadSavedDrafts)persist();
 let route={id:'oversikt',view:'fagstoff'};
 let cleanup,frameId=0,last=0;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -227,7 +237,7 @@ function matrixFormHtml(q,draft){
   }).join('');
   return `<tr data-matrix-row="${index}">${pairs?'':`<th scope="row">${rowLabel}</th>`}${cells}</tr>`;
  }).join('');
- return `<form class="q-matrix-form">
+ return `<form class="q-matrix-form" autocomplete="off">
   <table class="q-matrix-table${pairs?' q-matrix-pairs':''}" aria-labelledby="prompt-${q.id}">
    ${tableHead}
    <tbody>${rows}</tbody>
@@ -238,12 +248,12 @@ function matrixFormHtml(q,draft){
 function questionHtml(q){
  const previous=saved.answers[q.id];
  const solved=previous?.solved&&previous.answerRevision===q.answerRevision;
- const bookmarked=!!saved.bookmarks[q.id],draft=saved.drafts[q.id]||'';
+ const bookmarked=!!saved.bookmarks[q.id],draft=drafts[q.id]||'';
  const prompt=`<div class="q-prompt" id="prompt-${q.id}">${q.prompt}</div>`;
  const input=q.type==='mcq'?`<div class="q-choices" role="group" aria-labelledby="prompt-${q.id}">${shuffledChoices(q).map(({choice:c,index},i)=>`<button class="q-choice" data-choice="${index}" aria-pressed="false"><span class="choice-letter">${String.fromCharCode(65+i)}</span><span>${c}</span></button>`).join('')}</div>`:
   q.type==='number'?numberFormHtml(q,draft):
   q.type==='matrix'?matrixFormHtml(q,draft):
-  q.type==='open'?`<label class="sr-only" for="input-${q.id}">Ditt svar</label><textarea id="input-${q.id}" class="q-open" rows="2" placeholder="Skriv et kort svar, eller forklar muntlig før du ser løsningsforslaget.">${escapeHtml(draft)}</textarea>`:'';
+  q.type==='open'?`<label class="sr-only" for="input-${q.id}">Ditt svar</label><textarea id="input-${q.id}" class="q-open" autocomplete="off" rows="2" placeholder="Skriv et kort svar, eller forklar muntlig før du ser løsningsforslaget.">${escapeHtml(draft)}</textarea>`:'';
  const explanationButton=q.hideExplanation?'':`<button class="show-answer">${q.type==='open'?'Vis veiledende svar':'Vis forklaring'}</button>`;
  const hintButton=q.hint?`<button class="hint-button" aria-expanded="false" aria-controls="hint-${q.id}">Et hint</button>`:'';
  const actions=explanationButton||hintButton?`<div class="q-actions">${explanationButton}${hintButton}</div>`:'';
@@ -352,17 +362,15 @@ document.addEventListener('input',e=>{
   row.removeAttribute('data-result');
   row.querySelector('.q-matrix-row-result').textContent='';
   matrix.querySelector('.q-matrix-feedback').textContent='';
-  saved.drafts[card.dataset.question]=matrixRows(matrix).map(matrixValue);
-  persist();
+  drafts[card.dataset.question]=matrixRows(matrix).map(matrixValue);
   return;
  }
  const form=e.target.closest('.q-number-form--multi');
- saved.drafts[card.dataset.question]=form?[...form.querySelectorAll('input')].map(input=>input.value):e.target.value;
+ drafts[card.dataset.question]=form?[...form.querySelectorAll('input')].map(input=>input.value):e.target.value;
  if(form){
   e.target.removeAttribute('aria-invalid');
   e.target.parentElement.querySelector('.q-number-result').textContent='';
  }
- persist();
 });
 $('#menu-button').addEventListener('click',()=>{if(matchMedia('(max-width:800px)').matches){const open=document.body.classList.toggle('sidebar-open');$('#nav-scrim').hidden=!open;$('#menu-button').setAttribute('aria-expanded',String(open));}else{const collapsed=document.body.classList.toggle('sidebar-collapsed');$('#menu-button').setAttribute('aria-label',collapsed?'Vis temamenyen':'Minimer temamenyen');$('#menu-button').setAttribute('aria-expanded',String(!collapsed));}});
 $('#nav-scrim').addEventListener('click',closeNav);
@@ -375,7 +383,7 @@ $('#close-about').addEventListener('click',()=>$('#about-dialog').close());
 $('#about-dialog').addEventListener('click',e=>{if(e.target===$('#about-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
 $('#reset-button').addEventListener('click',()=>{$('#reset-confirm').hidden=false;});
 $('#cancel-reset').addEventListener('click',()=>{$('#reset-confirm').hidden=true;});
-$('#confirm-reset').addEventListener('click',()=>{saved.answers={};saved.bookmarks={};saved.drafts={};persist();$('#reset-confirm').hidden=true;$('#about-dialog').close();render();announce('Øvingshistorikken er nullstilt.');});
+$('#confirm-reset').addEventListener('click',()=>{saved.answers={};saved.bookmarks={};drafts={};persist();$('#reset-confirm').hidden=true;$('#about-dialog').close();render();announce('Øvingshistorikken er nullstilt.');});
 addEventListener('hashchange',()=>{render();});
 function postState(){if(embedded&&parent!==window)parent.postMessage({type:'onlyfag:waves:state',topic:route.id,view:route.view,...(route.section&&{section:route.section})},location.origin);}
 if(embedded){

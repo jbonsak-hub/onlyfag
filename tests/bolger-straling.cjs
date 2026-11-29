@@ -387,9 +387,35 @@ function assertMatrixQuestion(q,correct){
  const qAll=data.filter(t=>prototypeIds.includes(t.id)).flatMap(t=>t.questions.map(q=>({...q,topic:t.id})));
  const mcq=qAll.find(q=>q.type==='mcq'),num=qAll.find(q=>q.type==='number'),open=qAll.find(q=>q.type==='open');
  const card=q=>page.locator('[data-question="'+q.id+'"]');
- await attempt('MCQ feedback and mastery persist',async()=>{await route(mcq.topic,'oppgaver');await card(mcq).locator('[data-choice="'+mcq.correct+'"]').click();await card(mcq).locator('.q-status').waitFor();assert.match(await card(mcq).locator('.feedback').innerText(),/Riktig/);await page.reload();await card(mcq).locator('.q-status').waitFor();});
- await attempt('Numeric answer handles comma and wrong/empty values',async()=>{await route(num.topic,'oppgaver');const c=card(num);await c.locator('input').fill('');await c.locator('button[type=submit]').click();assert.match(await c.locator('.feedback').innerText(),/tall/);await c.locator('input').fill(String(num.value+1000));await c.locator('button[type=submit]').click();assert.equal(await c.locator('.q-status').isVisible(),false);await c.locator('input').fill(String(num.value).replace('.',','));await c.locator('button[type=submit]').click();assert.match(await c.locator('.feedback').innerText(),/Riktig/);await page.reload();await c.locator('.q-status').waitFor();assert.equal(await c.locator('input').inputValue(),String(num.value).replace('.',','));});
- await attempt('Both wave calculations check each field and preserve drafts',async()=>{
+ await attempt('MCQ clears the selected answer on reload and retains mastery',async()=>{
+  await route(mcq.topic,'oppgaver');
+  const exercise=card(mcq),choice=exercise.locator(`[data-choice="${mcq.correct}"]`);
+  await choice.click();
+  await exercise.locator('.q-status').waitFor();
+  assert.match(await exercise.locator('.feedback').innerText(),/Riktig/);
+  await page.reload();
+  await exercise.locator('.q-status').waitFor();
+  assert.equal(await exercise.locator('.q-choice[aria-pressed=true]').count(),0);
+  assert.equal(await exercise.locator('.q-answer').isVisible(),false);
+ });
+ await attempt('Numeric answer handles comma and wrong/empty values and clears on reload',async()=>{
+  await route(num.topic,'oppgaver');
+  const exercise=card(num),input=exercise.locator('input'),check=exercise.locator('button[type=submit]');
+  await input.fill('');
+  await check.click();
+  assert.match(await exercise.locator('.feedback').innerText(),/tall/);
+  await input.fill(String(num.value+1000));
+  await check.click();
+  assert.equal(await exercise.locator('.q-status').isVisible(),false);
+  await input.fill(String(num.value).replace('.',','));
+  await check.click();
+  assert.match(await exercise.locator('.feedback').innerText(),/Riktig/);
+  await page.reload();
+  await exercise.locator('.q-status').waitFor();
+  assert.equal(await input.inputValue(),'');
+  assert.equal(await exercise.locator('.q-answer').isVisible(),false);
+ });
+ await attempt('Both wave calculations check each field and clear inputs on reload',async()=>{
   await route('bolger','oppgaver');
   assert.equal(await page.locator('#question-summary').count(),0);
   for(const [id,values] of [['wv-b13',['0,67','1,5']],['wv-b14',['2','3','4','0,25','0,50']]]){
@@ -405,10 +431,25 @@ function assertMatrixQuestion(q,correct){
    await exercise.locator('.q-status').waitFor();
    await page.reload();
    await exercise.locator('.q-status').waitFor();
-   for(let i=0;i<values.length;i++)assert.equal(await inputs.nth(i).inputValue(),values[i]);
+   for(let i=0;i<values.length;i++)assert.equal(await inputs.nth(i).inputValue(),'');
+   assert.equal(await exercise.locator('.q-number-result[data-correct]').count(),0);
   }
  });
- await attempt('Open draft, solution, self-assessment and bookmark persist',async()=>{await route(open.topic,'oppgaver');const c=card(open);await c.locator('textarea').fill('Mitt faglige svar.');await c.locator('.show-answer').click();assert.ok(await c.locator('.solution').isVisible());await c.locator('[data-self="again"]').click();assert.equal(await c.locator('.q-bookmark').getAttribute('aria-pressed'),'true');await page.reload();assert.equal(await c.locator('textarea').inputValue(),'Mitt faglige svar.');assert.equal(await c.locator('.q-bookmark').getAttribute('aria-pressed'),'true');});
+ await attempt('Open drafts clear on reload and bookmarks and mastery remain',async()=>{
+  await route(open.topic,'oppgaver');
+  const exercise=card(open),input=exercise.locator('textarea'),bookmark=exercise.locator('.q-bookmark');
+  await input.fill('Mitt faglige svar.');
+  await exercise.locator('.show-answer').click();
+  assert.equal(await exercise.locator('.solution').isVisible(),true);
+  await exercise.locator('[data-self="again"]').click();
+  assert.equal(await bookmark.getAttribute('aria-pressed'),'true');
+  await exercise.locator('[data-self="yes"]').click();
+  await page.reload();
+  await exercise.locator('.q-status').waitFor();
+  assert.equal(await input.inputValue(),'');
+  assert.equal(await exercise.locator('.q-answer').isVisible(),false);
+  assert.equal(await bookmark.getAttribute('aria-pressed'),'true');
+ });
  await attempt('Question banks omit the filter row and concept lists start with terms',async()=>{
   await route('alle','oppgaver');
   assert.equal(await page.locator('.q-card').count(),qAll.length);
@@ -633,6 +674,10 @@ function assertMatrixQuestion(q,correct){
   await level(4).click();
   await level(1).click();
   assert.deepEqual(await arrows(),['4-1']);
+  await page.reload();
+  await diagram.waitFor();
+  assert.deepEqual(await arrows(),[]);
+  assert.equal(await drawSummary.innerText(),'0 piler tegnet');
   for(const topicId of ['bolger','fenomener','em']){
    await page.goto(base+'/naturfag.html#waves/'+topicId+'/oppgaver');
    const otherQuestions=data.find(topic=>topic.id===topicId).questions;
@@ -644,7 +689,7 @@ function assertMatrixQuestion(q,correct){
    assert.equal(await atom.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,`${topicId} question bank fits 320px.`);
   }
  });
- await attempt('Classification tables keep one selection per row and preserve answers',async()=>{
+ await attempt('Classification tables allow one choice per row and clear choices on reload',async()=>{
   for(const [topicId,id,correct] of matrixQuestions){
    const width=topicId==='atomer'?320:1366;
    await page.setViewportSize({width,height:844});
@@ -705,8 +750,9 @@ function assertMatrixQuestion(q,correct){
    assert.equal(await option(0,correct[0]).isChecked(),false);
    assert.equal(await option(0,wrong).isChecked(),true);
    await page.reload();
-   assert.equal(await option(0,wrong).isChecked(),true);
-   assert.equal(await form.locator('input:checked').count(),1);
+   await form.waitFor();
+   assert.equal(await form.locator('input:checked').count(),0);
+   await option(0,wrong).press('Space');
    for(let index=1;index<correct.length;index++)await option(index,correct[index]).click();
 
    await check.click();
@@ -722,7 +768,9 @@ function assertMatrixQuestion(q,correct){
    assert.equal(await card.locator('.solution').isVisible(),true);
    await page.reload();
    await status.waitFor();
-   for(let index=0;index<correct.length;index++)assert.equal(await option(index,correct[index]).isChecked(),true);
+   assert.equal(await form.locator('input:checked').count(),0);
+   assert.equal(await form.locator('[data-matrix-row][data-result]').count(),0);
+   assert.equal(await card.locator('.solution').isVisible(),false);
   }
  });
  await attempt('Photon energy sorting accepts four positions and supports retries',async()=>{
@@ -766,6 +814,7 @@ function assertMatrixQuestion(q,correct){
    const saved=JSON.parse(localStorage.getItem(key)||'{}');
    saved.answers={...saved.answers,'atom-21':{solved:true}};
    saved.bookmarks={...saved.bookmarks,'atom-21':true};
+   saved.drafts={...saved.drafts,'atom-05':'0,30','atom-18':['3','0','2','1']};
    localStorage.setItem(key,JSON.stringify(saved));
   });
   await page.reload();
@@ -783,6 +832,9 @@ function assertMatrixQuestion(q,correct){
   await model.waitFor();
   assert.equal(await mastery.isVisible(),false,'A saved three-line result does not satisfy the new goal.');
   assert.equal(await card.locator('.q-bookmark').getAttribute('aria-pressed'),'true');
+  assert.equal(await topic.locator('[data-question="atom-05"] input').inputValue(),'');
+  assert.equal(await topic.locator('[data-question="atom-18"] input:checked').count(),0);
+  assert.equal(await page.evaluate(()=>Object.hasOwn(JSON.parse(localStorage.getItem('onlyfag-bolger-straling-v1')||'{}'),'drafts')),false);
   assert.equal(await card.locator('textarea').count(),0);
   assert.equal(await model.locator('input[type=range]').count(),0);
   assert.match(await card.locator('.q-prompt').innerText(),/fire (?:ulike|forskjellige) synlige bølgelengder/i);
@@ -850,6 +902,9 @@ function assertMatrixQuestion(q,correct){
    assert.ok((await strokes(visible)).every(stroke=>stroke===neutral));
    await page.reload();
    await mastery.waitFor();
+   assert.equal(await model.getAttribute('data-adq-state'),'idle');
+   assert.equal(await lit.count(),0);
+   assert.equal(await visible.count(),2);
   }finally{await page.emulateMedia({reducedMotion:'reduce'});}
  });
  await attempt('White-light diagram reveals the checked color and preserves the best score',async()=>{
@@ -930,6 +985,7 @@ function assertMatrixQuestion(q,correct){
   await page.reload();
   await best.waitFor();
   assert.equal(Number(await best.innerText()),record);
+  assert.equal(await score.innerText(),'–');
   assert.equal(await swatch.isVisible(),true);
   assert.deepEqual(await rgb(),startingColor);
   assert.equal(await topic.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
@@ -1744,6 +1800,9 @@ function assertMatrixQuestion(q,correct){
   assert.match(await travelTime.locator('.solution').innerText(),/8\s*min\s+20\s*s/);
   await page.reload();
   await mastery.waitFor();
+  assert.deepEqual(await values(),Array(7).fill(''));
+  assert.equal(await card('em-16').locator('.q-choice[aria-pressed=true]').count(),0);
+  assert.equal(await travelTime.locator('input').inputValue(),'');
  });
  await attempt('Sky scattering dialog works on a phone and runs the sunset',async()=>{
   await page.setViewportSize({width:390,height:844});
