@@ -34,8 +34,6 @@ const worked={
  'ra-q16':()=>rows('Mengde etter 15 halveringer',['1000 g · (½)<sup>15</sup>','<strong>0,0305 g</strong> ≈ 31 mg'])+'<p>Stoffet er omdannet, ikke forsvunnet.</p>',
  'sv-q7':()=>rows('Forventet antall henfall',['250 henfall/s · 20 s','<strong>5000 henfall</strong>'])+'<p>Dette er ikke antall registrerte tellinger i en vilkårlig detektor.</p>',
  'sv-q8':()=>rows('Dose',['2,5 mSv · '+frac('1000 µSv','1 mSv'),'<strong>2500 µSv</strong>']),
- 'ce-u-06':()=>rows('λ<sub>topp</sub>',[frac('2 898 000 nm K','6000 K'),'<strong>483 nm</strong>'])+'<p>Stjernen sender ut mange bølgelengder; fargen bestemmes ikke bare av toppen.</p>',
- 'ce-u-09':()=>rows('λ<sub>observert</sub>',['(1 + z) · λ<sub>referanse</sub>','1,10 · 656 nm','<strong>721,6 nm</strong>'])+'<p>Linjemønsteret er forskjøvet mot lengre bølgelengder.</p>',
  'ce-a-08':()=>rows('Absorbert effekt per areal',['340 W/m² · (1 − 0,30)','<strong>238 W/m²</strong>'])+'<p>Resten, 102 W/m², reflekteres.</p>',
  'ce-a-09':()=>rows('Energioverskudd per tid og areal',['238 W/m² − 230 W/m²','<strong>8 W/m²</strong>'])+'<p>Jordsystemet får tilført energi. Dette bestemmer ikke alene hvor stor temperaturøkningen blir.</p>'
 };

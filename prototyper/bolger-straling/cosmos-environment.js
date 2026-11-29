@@ -1,16 +1,3 @@
-import {universeTimelineHtml, mountUniverseTimeline} from './cosmology-timeline.js?v=20261129-stjerner-univers';
-import {bigBangEvidenceHtml, mountBigBangEvidence} from './bigbang-evidence.js?v=20261129-stjerner-univers';
-import {greenStarQuestion} from './green-star-question.js?v=20261129-gronn-stjerne';
-import {starDopplerQuestion} from './star-doppler-question.js?v=20261129-stjerneoppgaver';
-import {starSpectrumQuestion} from './star-spectrum-question.js?v=20261129-stjerneoppgaver';
-import {starTemperatureQuestion} from './star-temperature-question.js?v=20261129-stjerneoppgaver';
-import {stellarLifecycleHtml, mountStellarLifecycle} from './stellar-lifecycle.js?v=20261129-stjerner-univers';
-import {solarSpectraHtml, stellarMotionHtml, mountSolarSpectra, mountStellarMotion} from './stellar-spectra.js?v=20261129-stjerner-univers';
-
-import {blackbodyLabHtml as ceBlackbodyModel, mountBlackbodyLab} from './blackbody-lab.js?v=20261129-kosmologi';
-
-export {blackbodyPhysics} from './blackbody-viewport.js?v=20261129-planck-sammenlikning';
-
 const ceSvg = (label, contents, height = 300) => `<svg viewBox="0 0 760 ${height}" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">${contents}</svg>`;
 
 const ceStyles = `<style>
@@ -24,27 +11,6 @@ const ceStyles = `<style>
 .ce-widget .ce-readout-row{display:block;margin:6px 0}
 .ce-widget .ce-readout-row>span{display:block;color:var(--muted);font-size:11px}
 .ce-widget .ce-readout-row>strong{display:block;color:var(--green);font-size:14px;font-weight:650}
-#section-universet-0{--ce-intro-pad:clamp(16px,2.6vw,30px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto auto}
-#section-universet-0::before{content:"";grid-area:1/1/3/-1;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:var(--shadow)}
-#section-universet-0>h2{grid-area:1/1;z-index:1;display:block;margin:0;padding:var(--ce-intro-pad) var(--ce-intro-pad) 0;font-size:clamp(20px,2.1vw,29px);line-height:1.16;letter-spacing:-.025em;text-wrap:balance}
-#section-universet-0>h2 .section-index{display:none}
-#section-universet-0>.ce-planck-intro{grid-area:2/1;z-index:1;min-width:0;padding:12px var(--ce-intro-pad) var(--ce-intro-pad);color:var(--muted);line-height:1.56}
-.ce-planck-intro p{margin:0 0 9px;font-size:clamp(13px,1.06vw,15px)}
-.ce-planck-intro p:last-of-type{margin-bottom:14px}
-.ce-vision-band{display:grid;grid-template-columns:1fr auto 1fr;gap:5px 8px;width:min(100%,390px);max-width:100%;margin:0;color:var(--muted);font-size:clamp(10px,1vw,12px);font-variant-numeric:tabular-nums}
-.ce-vision-band::before{content:"";grid-column:1/-1;height:8px;border-radius:5px;background:linear-gradient(90deg,#692190 0%,#504beb 13%,#2e8cea 22%,#35c3d1 28%,#51b63b 40%,#efdc45 49%,#ff8c31 60%,#d3323b 77%,#86132e 100%)}
-.ce-vision-band figcaption{grid-column:2;grid-row:2;color:var(--ink);font-weight:650}
-.ce-vision-band span:last-child{text-align:right}
-#section-universet-0>.ce-vision-figure{grid-area:1/2/3;z-index:1;position:relative;min-height:230px;margin:0;border-radius:0 15px 15px 0;overflow:hidden;background:#121d32}
-.ce-vision-figure img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:24% 50%}
-#section-universet-0>#ce-blackbody-model{grid-area:3/1/4/-1}
-@media(max-width:1030px){
- #section-universet-0{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto}
- #section-universet-0::before{grid-area:1/1/4/-1}
- #section-universet-0>h2{text-wrap:pretty}
- #section-universet-0>.ce-vision-figure{grid-area:3/1;min-height:0;aspect-ratio:2.15;max-height:290px;border-radius:0 0 15px 15px}
- #section-universet-0>#ce-blackbody-model{grid-area:4/1}
-}
 .ce-definitions{display:block!important;margin:12px 0}
 .ce-definitions .concept{display:block;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:9px 0}
 .ce-definitions dt{font-size:13px;font-weight:650;color:var(--ink);margin:0 0 3px}
@@ -68,43 +34,7 @@ const ceCompactSections = sections => sections.map(section => ({
   }).replace(/<div class="concept-grid">([\s\S]*?)<\/div>/g, (_, inner) => `<dl class="concept-grid ce-definitions">${inner.replace(/<article(?: class="concept")?><h4>([\s\S]*?)<\/h4>([\s\S]*?)<\/article>/g, (match, term, definition) => `<div class="concept"><dt>${term}</dt><dd>${definition}</dd></div>`)}</dl>`)
 }));
 
-const ceFrac = (num, den) => `<span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
 const ceReadoutRow = (label, value) => `<span class="ce-readout-row"><span>${label}</span><strong>${value}</strong></span>`;
-
-const universeSections = [
-  {
-    title: 'Hvorfor ser vi akkurat de bølgelengdene vi gjør?',
-    body: `${ceStyles}
-    <div class="ce-planck-intro">
-      <p>Øynene våre er tilpasset sollyset, den viktigste lyskilden på jorda. Sola stråler ved mange bølgelengder, og strålingen per nanometer er sterkest i området vi kan se, omtrent 380–780 nanometer.</p>
-      <p>Alle varme gjenstander sender ut stråling. Temperaturen påvirker hvordan strålingen fordeler seg over bølgelengdene.</p>
-      <p>Legg merke til hvor mye sola stråler ved de ulike bølgelengdene. Endre temperaturen og se hvordan utstrålingskurven ser ut for andre gjenstander.</p>
-      <figure class="ce-vision-band"><figcaption>Synlig lys</figcaption><span>380 nm</span><span>780 nm</span></figure>
-    </div>
-    <figure class="ce-vision-figure"><img src="bolger-straling/sollys-og-syn.webp" width="1672" height="941" alt="Sola ved horisonten og et menneskeøye med regnbuefarget gjenskinn." decoding="async"></figure>
-    ${ceBlackbodyModel}`
-  },
-  {
-    title: 'Stjerner: masse bestemmer livsløpet',
-    body: stellarLifecycleHtml
-  },
-  {
-    title: 'Lyset avslører grunnstoffene på fjerne stjerner',
-    body: `<p class="key">Gass i stjernas ytre lag absorberer lys ved bestemte bølgelengder. Det gir mørke linjer. Åpne flere laboratoriespektre og se om de lyse linjene ligger på samme steder i solspekteret. Jo flere linjer i mønsteret som stemmer, desto sikrere er vi på hvilket grunnstoff vi ser spor av.</p>${solarSpectraHtml}`
-  },
-  {
-    title: 'Lyset avslører bevegelsen til fjerne stjerner og galakser',
-    body: `<p class="key">Lys fra en stjerne som beveger seg mot oss, får kortere bølgelengder (blåforskyvning). Beveger den seg bort, blir bølgelengdene lengre (rødforskyvning). Dra i glideren og se hvordan hele mønsteret flytter seg.</p>${stellarMotionHtml}`
-  },
-  {
-    title: 'Et univers som utvider seg og kjøles ned',
-    body: `<p class="key">Big Bang-modellen beskriver hvordan et tidlig, varmt og tett univers utvider seg og kjøles ned. Følg hvordan nye partikler og systemer kan dannes når forholdene endrer seg.</p>${universeTimelineHtml}`
-  },
-  {
-    title: 'Tre spor etter Big Bang',
-    body: bigBangEvidenceHtml
-  }
-];
 
 const atmosphereSections = [
   {
@@ -125,24 +55,6 @@ const atmosphereSections = [
   }
 ];
 
-const universeQuestions = [
-  {"id":"wv-f13","type":"open","level":"Bruk","prompt":"Absorpsjonslinjene i lyset fra en stjerne er flyttet mot lengre bølgelengder sammenlignet med samme grunnstoff målt i laboratoriet. Hva kaller vi dette, og hva kan det fortelle om bevegelsen?","answer":"Det er <strong>rødforskyvning</strong>. For en stjerne kan det skyldes at stjernen beveger seg fra oss langs synslinjen. For fjerne galakser må universets utvidelse også tas med i forklaringen."},
-  {id:'ce-u-01',type:'mcq',level:'Start',prompt:'Hva er et lysår?',choices:['Tiden lyset bruker fra sola til jorda','Avstanden lys tilbakelegger på ett år','Alderen til en stjerne','Hastigheten til lyset i et vakuum'],correct:1,answer:'Et lysår er en <strong>avstand</strong>, omtrent 9,46 billioner kilometer. Lysets reisetid gjør samtidig at vi ser fjerne objekter slik de var tidligere.'},
-  {id:'ce-u-02',type:'open',level:'Start',prompt:'Forklar forskjellen på en stjerne og en galakse. Bruk sola og Melkeveien som eksempler.',hint:'Hva produserer lys, og hva er en samling av mange slike objekter?',answer:'Sola er en stjerne: en varm kule av gass/plasma som i hovedserien lager energi ved fusjon. Melkeveien er galaksen sola tilhører: et gravitasjonsbundet system av svært mange stjerner, gass, støv og mørk materie.'},
-  {id:'ce-u-03',type:'mcq',level:'Start',prompt:'Hva er hovedkilden til solas energi nå?',choices:['Forbrenning av hydrogen med oksygen','Kjernespalting av uran','Fusjon der hydrogenkjerner bygger helium','Reflektert lys fra andre stjerner'],correct:2,answer:'Hydrogenkjerner fusjonerer til helium i solas indre. Litt av massen omdannes til energi. Dette er en kjernereaksjon, ikke vanlig forbrenning.'},
-  {id:'ce-u-04',type:'open',level:'Bruk',prompt:'En elev sier: «Alle stjerner eksploderer og blir sorte hull.» Rett påstanden og beskriv to ulike hovedforløp.',answer:'Stjerner omtrent som sola blir røde kjemper, støter fra seg ytre lag og etterlater en hvit dverg. Massive stjerner kan ende i supernova og etterlate en nøytronstjerne eller et sort hull. Startmasse og massetap er avgjørende.'},
-  starTemperatureQuestion,
-  greenStarQuestion,
-  {id:'ce-u-06',type:'number',level:'Bruk',prompt:'For en tilnærmet svart stråler er λ<sub>topp</sub> · T ≈ 2 898 000 nm·K. En stjerne har T = 6000 K. Finn toppbølgelengden i nm.',value:483,tolerance:2,unit:'nm',hint:'Del konstanten på temperaturen.',answer:`<div class="calc-lines"><div class="calc-row"><span class="calc-lhs">λ<sub>topp</sub></span><span class="calc-eq">=</span><span class="calc-rhs">${ceFrac('2 898 000 nm·K','6000 K')}</span></div><div class="calc-row"><span class="calc-lhs"></span><span class="calc-eq">=</span><span class="calc-rhs"><strong>483 nm</strong></span></div></div>Stjernen sender likevel ut mange bølgelengder; fargen er ikke bare fargen ved toppen.`},
-  starSpectrumQuestion,
-  starDopplerQuestion,
-  {id:'ce-u-10',type:'open',level:'Utfordring',prompt:'«De røde stjernene er på vei bort fra oss, og de blå er på vei mot oss.» Hvorfor kan vi ikke bruke stjernens samlede farge på denne måten?',answer:'Stjernens samlede farge avhenger sterkt av overflatetemperaturen og kan også påvirkes av støv. Bevegelse bestemmes ved å sammenlikne <strong>plasseringen til kjente spektrallinjer</strong> med laboratoriets linjer. En naturlig blå stjerne kan ha et rødforskjøvet linjemønster.'},
-  {id:'ce-u-11',type:'mcq',level:'Start',prompt:'Hva skjedde omtrent 380 000 år etter Big Bang?',choices:['Solsystemet ble dannet','Universet ble kaldt nok til at nøytrale atomer kunne dannes og lyset kunne reise langt','De første protonene ble til jern','Alle galakser sluttet å bevege seg'],correct:1,answer:'Elektroner ble bundet til atomkjerner. Dermed ble det langt færre frie elektroner som spredte lyset. Universet ble gjennomsiktig; vi observerer den gamle strålingen som kosmisk bakgrunnsstråling.'},
-  {id:'ce-u-12',type:'open',level:'Bruk',prompt:'Nevn tre observasjoner som støtter Big Bang-modellen, og forklar kort hva hver av dem viser.',answer:'<strong>Rødforskyvning:</strong> På store skalaer utvider universet seg. <strong>Kosmisk bakgrunnsstråling:</strong> Gammelt, avkjølt lys passer med et varmt tidlig univers. <strong>Lette grunnstoffer:</strong> Mengdene hydrogen og helium samsvarer med kjernedannelse i den tidlige varme fasen.'},
-  {id:'ce-u-13',type:'open',level:'Utfordring',prompt:'Bakgrunnsstrålingen ble sendt ut da universet var omtrent 3000 K. Hvorfor observeres den i dag som kald mikrobølgestråling?',answer:'Universet har utvidet seg mens fotonene har reist. Bølgelengdene er strukket og energien per foton er blitt lavere. Hele strålingsspekteret er rødforskjøvet og svarer i dag til omtrent 2,7 K.'},
-  {id:'ce-u-14',type:'open',level:'Utfordring',prompt:'I en modell øker universets skalafaktor fra 1 til 2. Hva skjer med avstanden mellom fjerne, ubundne galaksegrupper og med bølgelengden til lys som reiser gjennom universet? Hva skjer med jordas størrelse?',answer:'I den forenklede modellen dobles galakseavstandene og lysets bølgelengde. Jorda dobles ikke. Elektromagnetiske og gravitasjonelle bindinger holder lokale systemer sammen; de følger ikke universets utvidelse på denne måten.'}
-];
-
 const atmosphereQuestions = [
   {id:'ce-a-01',type:'mcq',level:'Start',prompt:'Hvilken rekkefølge viser økende energi per UV-foton?',choices:['UVC → UVB → UVA','UVA → UVB → UVC','UVB → UVC → UVA','Alle UV-fotoner har samme energi'],correct:1,answer:'UVA har lengst bølgelengde og lavest fotonenergi, UVC kortest bølgelengde og høyest energi. Kortere λ betyr høyere f og E = hf.'},
   {id:'ce-a-02',type:'open',level:'Start',prompt:'Hva er ozon, og hvorfor har ozon i stratosfæren betydning for livet på jorda?',answer:'Ozon er O<sub>3</sub>: molekyler med tre oksygenatomer. Ozon absorberer mye skadelig UV, særlig UVB. Oksygen og ozon stopper solas UVC før den når bakken.'},
@@ -159,16 +71,6 @@ const atmosphereQuestions = [
   {id:'ce-a-13',type:'open',level:'Utfordring',prompt:'En modell viser at økt albedo kan balansere redusert varmetap. Kan dette alene brukes som bevis for at en bestemt klimamanipulasjon er trygg? Begrunn med modellens begrensninger.',answer:'Nei. En energibalanse viser bare ett gjennomsnittlig forhold mellom inn og ut. Den beskriver ikke regionale temperaturer, nedbør, ozon, økosystemer, havkjemi eller mange tilbakekoblinger. En balansert global energisum er ikke tilstrekkelig for å avgjøre alle konsekvenser.'},
   {id:'ce-a-14',type:'mcq',level:'Bruk',prompt:'Hva betyr positiv tilbakekobling i «mindre is → mer absorbert solenergi → varmere → mindre is»?',choices:['At utviklingen er ønskelig','At en endring forsterker seg selv','At temperaturen alltid øker lineært','At energien skapes av isen'],correct:1,answer:'«Positiv» betyr at den opprinnelige endringen forsterkes. Det betyr ikke at utviklingen er god, og det sier ikke at økningen må være lineær.'}
 ];
-
-function mountUniverse(root, api) {
-  const disposeLifecycle=mountStellarLifecycle(root);
-  const disposeSolar=mountSolarSpectra(root);
-  const disposeMotion=mountStellarMotion(root);
-  const disposeBlackbody=mountBlackbodyLab(root);
-  const disposeTimeline=mountUniverseTimeline(root,api);
-  const disposeEvidence=mountBigBangEvidence(root,api);
-  return ()=>{disposeLifecycle?.();disposeSolar?.();disposeMotion?.();disposeBlackbody?.();disposeTimeline?.();disposeEvidence?.();};
-}
 
 function mountAtmosphere(root,api){
   const $=s=>root.querySelector(s), uv=$('#ce-uv'),ozone=$('#ce-ozone'),greenhouse=$('#ce-greenhouse'),albedo=$('#ce-albedo'),outgoing=$('#ce-outgoing');
@@ -202,18 +104,6 @@ function mountAtmosphere(root,api){
 }
 
 export const topics=[
-  {id:'universet',title:'Stjerner og universet',kicker:'Lys som budbringer',summary:'Les stjernelys: temperatur, grunnstoffer og bevegelse. Følg stjerneliv og sporene etter et varmt, ungt univers.',sections:universeSections,terms:[
-    {term:'Fusjon',definition:'Lette atomkjerner bindes sammen til tyngre kjerner. I stjerner kan dette frigjøre energi.'},
-    {term:'Lysår',definition:'Avstanden lys tilbakelegger på ett år, omtrent 9,46 billioner kilometer.'},
-    {term:'Galakse',definition:'Et gravitasjonsbundet system av stjerner, gass, støv og mørk materie.'},
-    {term:'Hvit dverg',definition:'En tett, varm stjernerest etter en stjerne med lav eller middels masse. Den kjøles etter hvert som den stråler ut energi.'},
-    {term:'Supernova',definition:'En svært kraftig stjerneeksplosjon. En mulig årsak er kjernekollaps i en massiv stjerne.'},
-    {term:'Nøytronstjerne',definition:'En svært tett stjernerest som hovedsakelig består av nøytronrikt stoff.'},
-    {term:'Sort hull',definition:'Et område i romtiden med en hendelseshorisont som ingenting, heller ikke lys, kan unnslippe innenfra.'},
-    {term:'Absorpsjonsspekter',definition:'Et kontinuerlig spekter med mørke linjer der gass har absorbert bestemte bølgelengder.'},
-    {term:'Rødforskyvning',definition:'At et kjent linjemønster observeres ved lengre bølgelengder. Kan blant annet skyldes bevegelse fra oss eller universets utvidelse.'},
-    {term:'Kosmisk bakgrunnsstråling',definition:'Gammelt lys fra da universet ble gjennomsiktig omtrent 380 000 år etter Big Bang. Observeres nå hovedsakelig som mikrobølger.'}
-  ],questions:universeQuestions,resources:[{label:'NASA: stjerner og stjerneliv',url:'https://science.nasa.gov/universe/stars/types/'},{label:'NASA: universets utvikling',url:'https://science.nasa.gov/universe/overview/'},{label:'PhET: utforsk strålingskurver',url:'https://phet.colorado.edu/en/simulations/blackbody-spectrum'},{label:'David Nash: Stjerneposisjoner i Orion (HYG v4.1, CC BY-SA 4.0)',url:'https://github.com/astronexus/HYG-Database'}],mount:mountUniverse},
   {id:'atmosfaeren',title:'UV, ozon og drivhuseffekt',kicker:'Stråling møter atmosfæren',summary:'Skill ozonbeskyttelse fra drivhuseffekt, følg stråling gjennom atmosfæren og utforsk jordas energibalanse.',sections:ceCompactSections(atmosphereSections),terms:[
     {term:'UV-stråling',definition:'Elektromagnetisk stråling med kortere bølgelengder enn synlig fiolett lys. Deles gjerne i UVA, UVB og UVC.'},
     {term:'Ozon',definition:'O₃, et molekyl med tre oksygenatomer. Ozon i stratosfæren absorberer mye skadelig UV.'},

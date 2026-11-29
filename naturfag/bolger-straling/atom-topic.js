@@ -1,6 +1,6 @@
 import {atomLabSection,customAtomSection,mountAtomLab,HYDROGEN_GROUND_AJ} from './atom-lab.js?v=20261129-hydrogenintro';
 import {hydrogenSeriesSection,mountHydrogenSeries} from './hydrogen-series.js?v=20261129-hydrogenintro';
-import {spectraLabSection,mountSpectraLab} from './spectra-lab.js?v=20261129-gassfarge';
+import {spectraLabSection,mountSpectraLab} from './spectra-lab.js?v=20261129-universet-live';
 import {atomQuestions} from './atom-questions.js?v=20261129-stjerner-prototype';
 import {elementSpectraHtml,mountElementSpectra} from './element-spectra.js?v=20261129-gassfarge';
 

@@ -179,9 +179,9 @@ async function runRevisionChecks({modelFixture,topics}={}){
 
  if(!topics){
   topics=[];
-  for(const name of ['wave-basics','waves','em-spectrum','atom-topic','communication','radioactivity','cosmos-environment']){
+  for(const name of ['wave-basics','waves','em-spectrum','atom-topic','universe-topic','communication','radioactivity','cosmos-environment']){
    const source=await import(moduleUrl(name));
-   topics.push(...(source.topics??[source.emTopic??source.atomTopic]));
+   topics.push(...(source.topics??[source.emTopic??source.atomTopic??source.universeTopic]));
   }
  }
  const visible=topics.flatMap(topic=>[...topic.sections.map(s=>s.body),...topic.terms.map(t=>`${t.term} ${t.definition}`),...topic.questions.map(q=>`${q.prompt} ${q.answer} ${modules['math-presentation'].solutionHtml(q)} ${q.hint||''} ${(q.choices||[]).join(' ')} ${q.unit||''}`)]).map(plain).join('\n');

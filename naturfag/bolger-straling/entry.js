@@ -1,10 +1,11 @@
 import {emTopic} from './em-spectrum.js?v=20261129-atomovinger';
-import {atomTopic} from './atom-topic.js?v=20261129-stjerner-prototype';
+import {atomTopic} from './atom-topic.js?v=20261129-universet-live';
+import {universeTopic} from './universe-topic.js?v=20261129-universet';
 import {startCourse} from './app.js?v=20261129-kosmologi';
 import {topics as basicTopics} from './wave-basics.js?v=20261128-hydrogenoppgaver';
 import {topics as waveTopics} from './waves.js?v=20261127-hvitt-lys';
 const params=new URLSearchParams(location.search);
-const topics=[...basicTopics,...waveTopics,emTopic,atomTopic];
+const topics=[...basicTopics,...waveTopics,emTopic,atomTopic,universeTopic];
 const topic=topics.some(item=>item.id===params.get('topic'))?params.get('topic'):'bolger';
 const view=['fagstoff','oppgaver','begreper'].includes(params.get('view'))?params.get('view'):'fagstoff';
 const anchor=params.get('section');

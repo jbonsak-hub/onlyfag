@@ -1,6 +1,6 @@
-import {getElementEmissionLines, elementSpectraMeta} from '../../naturfag/bolger-straling/element-spectra-data.js?v=20261116-layout2';
-import {wavelengthColor} from '../../naturfag/bolger-straling/element-spectra.js?v=20261129-gassfarge';
-import {observedLightWavelength} from '../../naturfag/bolger-straling/light-doppler.js?v=20261125-wave-models';
+import {getElementEmissionLines, elementSpectraMeta} from './element-spectra-data.js?v=20261116-layout2';
+import {wavelengthColor} from './element-spectra.js?v=20261129-gassfarge';
+import {observedLightWavelength} from './light-doppler.js?v=20261125-wave-models';
 import {solarAbsorptionAt, solarSpectrum} from './solar-spectrum-data.js?v=20261129-stjernelys';
 
 const visible = [380,780];
@@ -80,20 +80,32 @@ const styles = `<style>
 .stellar-spectra .ss-speed-controls input[type=range]{width:100%;margin:2px 0 0;min-height:27px}
 .stellar-spectra .ss-velocity-label{display:flex;justify-content:space-between;gap:6px;align-items:baseline;flex-wrap:wrap;font-weight:700;font-size:.83rem}
 .stellar-spectra #ce-shift-value{color:var(--green);font-variant-numeric:tabular-nums}
-.stellar-spectra .ss-speed-ticks{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:5px;color:var(--muted);font-size:.72rem}
-.stellar-spectra .ss-speed-ticks span:last-child{text-align:right}
-.stellar-spectra .ss-speed-ticks button{padding:2px 5px;background:none;border-color:transparent;color:var(--green);text-decoration:underline;text-underline-offset:2px}
-.stellar-spectra #ss-doppler-direction{font-weight:700;font-size:.78rem;margin-top:8px}
-.stellar-spectra #ss-doppler-direction[data-shift=blue]{color:var(--ss-blue,#15529b)}
-.stellar-spectra #ss-doppler-direction[data-shift=red]{color:var(--ss-red,#a53534)}
-[data-theme=dark] .stellar-spectra{--ss-blue:#96cdff;--ss-red:#ffaca9}
+#ss-motion{--ss-blue:#15529b;--ss-red:#a53534}
+body.dark #ss-motion,[data-theme=dark] #ss-motion{--ss-blue:#96cdff;--ss-red:#ffaca9}
+#ss-motion .ss-speed-ticks{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:5px}
+#ss-motion .ss-speed-side{display:grid;gap:3px;justify-content:start;padding:5px 7px;border:1px solid transparent;border-radius:8px;line-height:1.16;
+  background:color-mix(in srgb,var(--ss-shift-ink) 7%,var(--surface));color:var(--ss-shift-ink)}
+#ss-motion .ss-speed-side[data-ss-motion-side=blue]{--ss-shift-ink:var(--ss-blue)}
+#ss-motion .ss-speed-side[data-ss-motion-side=red]{--ss-shift-ink:var(--ss-red);justify-content:end;text-align:right}
+#ss-motion .ss-speed-side b{font-size:clamp(1.04rem,2.2vw,1.38rem)}
+#ss-motion .ss-speed-side strong{font-size:clamp(.9rem,1.85vw,1.22rem);font-weight:760;letter-spacing:-.02em}
+#ss-motion[data-shift=blue] [data-ss-motion-side=blue],#ss-motion[data-shift=red] [data-ss-motion-side=red]{
+  background:color-mix(in srgb,var(--ss-shift-ink) 16%,var(--surface));border-color:var(--ss-shift-ink)}
+#ss-motion #ss-doppler-reset{min-height:34px;padding:3px 5px;background:none;color:var(--green);
+  text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+#ss-motion #ss-doppler-direction{max-width:100%;padding:4px 8px;border-radius:6px;background:var(--bg);font-weight:730;font-size:.9rem}
+#ss-motion #ss-doppler-direction[data-shift=blue]{color:var(--ss-blue);background:color-mix(in srgb,var(--ss-blue) 10%,var(--surface))}
+#ss-motion #ss-doppler-direction[data-shift=red]{color:var(--ss-red);background:color-mix(in srgb,var(--ss-red) 10%,var(--surface))}
 @media(max-width:700px){
   .stellar-spectra .ss-doppler-content{grid-template-columns:minmax(0,1fr)}
   .stellar-spectra .ss-doppler-focus{border-left:0;border-top:1px solid var(--line);padding:9px 0 0}
   .stellar-spectra .ss-speed-controls{grid-template-columns:minmax(0,1fr)}
   .stellar-spectra .ss-element{grid-row:1;max-width:15rem}
 }
-@media(max-width:430px){.stellar-spectra .ss-axis>span:nth-child(even){visibility:hidden}}
+@media(max-width:430px){
+  .stellar-spectra .ss-axis>span:nth-child(even){visibility:hidden}
+  #ss-motion .ss-speed-side{padding-inline:3px}
+}
 </style>`;
 
 export const solarSpectraHtml = `${styles}<div class="model stellar-spectra" id="ss-solar" data-model-layout="custom" data-no-animation-controls>
@@ -273,7 +285,11 @@ export const stellarMotionHtml = `<div class="model stellar-spectra" id="ss-moti
     <div>
       <div class="ss-velocity-label"><label for="ce-shift">Stjernas fart</label><output id="ce-shift-value" for="ce-shift">0 km/s</output></div>
       <input id="ce-shift" type="range" min="-${maximumSpeed}" max="${maximumSpeed}" value="0" step="25" aria-describedby="ss-speed-ticks">
-      <div class="ss-speed-ticks" id="ss-speed-ticks"><span>Mot oss</span><button type="button" id="ss-doppler-reset" aria-label="Sett farten til 0 km/s">0 km/s</button><span>Bort fra oss</span></div>
+      <div class="ss-speed-ticks" id="ss-speed-ticks">
+        <span class="ss-speed-side" data-ss-motion-side="blue"><b>Mot oss</b><strong>Blåforskyvning</strong></span>
+        <button type="button" id="ss-doppler-reset" aria-label="Sett farten til 0 km/s">0 km/s</button>
+        <span class="ss-speed-side" data-ss-motion-side="red"><b>Fra oss</b><strong>Rødforskyvning</strong></span>
+      </div>
     </div>
     <label class="ss-element" for="ce-element"><span class="ss-control-label">Grunnstoff</span><select id="ce-element"><option value="hydrogen">Hydrogen</option><option value="helium">Helium</option></select></label>
   </div>
@@ -310,11 +326,13 @@ export function mountStellarMotion(root) {
     seen.innerHTML=darkLines(lines.map(nm=>observedLightWavelength(nm,velocity)),visible,'seen-line');
     closeLab.innerHTML=darkLines([reference],near,'ref-line');
     closeSeen.innerHTML=darkLines([observed],near,'seen-line');
-    const velocityText=shifting?`${format(Math.abs(velocity))} km/s ${approaching?'mot oss':'bort fra oss'}`:'0 km/s';
+    const velocityText=shifting?`${format(Math.abs(velocity))} km/s ${approaching?'mot oss':'fra oss'}`:'0 km/s';
     speedValue.textContent=velocityText;
     speed.setAttribute('aria-valuetext',velocityText);
     direction.textContent=shifting?(approaching?'Blåforskyvning · kortere bølgelengder':'Rødforskyvning · lengre bølgelengder'):'Ingen forskyvning';
-    direction.setAttribute('data-shift',shifting?(approaching?'blue':'red'):'none');
+    const shift=shifting?(approaching?'blue':'red'):'none';
+    direction.setAttribute('data-shift',shift);
+    model.setAttribute('data-shift',shift);
     const rangeText=`${format(reference,2)} nm → ${format(observed,2)} nm`;
     lineValue.textContent=rangeText;
   }

@@ -167,7 +167,7 @@ export const spectraLabSection = {
         <summary>Spektraldata og glødefarger</summary>
         <p>${spectraLabNotes.lines} ${spectraLabNotes.absorption} ${spectraLabNotes.glow}</p>
         <p id="sl-gas-sources">${gasSources(initialGas)}</p>
-        <p>Mer om stjernespektre i <a href="/prototyper/bolger-straling.html#universet/fagstoff" target="_top">Stjerner og universet</a>.</p>
+        <p>Mer om stjernespektre i <a href="/naturfag#waves/universet/fagstoff" target="_top">Stjerner og universet</a>.</p>
       </details>
     </div>
     <dialog id="sl-dark-dialog" aria-labelledby="sl-dark-title">
