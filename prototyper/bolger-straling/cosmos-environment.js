@@ -1,9 +1,11 @@
-import {universeTimelineHtml, mountUniverseTimeline} from './cosmology-timeline.js?v=20261116-layout2';
-import {bigBangEvidenceHtml, mountBigBangEvidence} from './bigbang-evidence.js?v=20261129-kosmologi';
-import {greenStarQuestion} from './green-star-question.js?v=20261129-stjerneoppgaver';
+import {universeTimelineHtml, mountUniverseTimeline} from './cosmology-timeline.js?v=20261129-stjerner-univers';
+import {bigBangEvidenceHtml, mountBigBangEvidence} from './bigbang-evidence.js?v=20261129-stjerner-univers';
+import {greenStarQuestion} from './green-star-question.js?v=20261129-gronn-stjerne';
 import {starDopplerQuestion} from './star-doppler-question.js?v=20261129-stjerneoppgaver';
 import {starSpectrumQuestion} from './star-spectrum-question.js?v=20261129-stjerneoppgaver';
 import {starTemperatureQuestion} from './star-temperature-question.js?v=20261129-stjerneoppgaver';
+import {stellarLifecycleHtml, mountStellarLifecycle} from './stellar-lifecycle.js?v=20261129-stjerner-univers';
+import {solarSpectraHtml, stellarMotionHtml, mountSolarSpectra, mountStellarMotion} from './stellar-spectra.js?v=20261129-stjerner-univers';
 
 import {blackbodyLabHtml as ceBlackbodyModel, mountBlackbodyLab} from './blackbody-lab.js?v=20261129-kosmologi';
 
@@ -54,30 +56,16 @@ const ceStyles = `<style>
 .ce-model-details{margin-top:8px;color:var(--muted,#5d6e81);font-size:11px}
 .ce-model-details summary{cursor:pointer;width:fit-content;color:var(--green,#3369a4)}
 .ce-model-details .model-note{margin:7px 0 0}
-.ce-choice-row{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}
-.ce-choice-row button{font:inherit;padding:.5rem .75rem;border:1px solid var(--line,#bacbd9);border-radius:9px;background:transparent;color:inherit;cursor:pointer}
-.ce-choice-row button[aria-pressed="true"]{background:var(--green-soft,#e0edf8);border-color:var(--green,#4f81ad);color:var(--green,#183b62)}
-.ce-timeline-description{padding:.8rem 1rem;border-left:3px solid #7395ba;background:rgba(108,145,182,.08);min-height:4.5rem}
-.ce-star-stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:.8rem 0}
-.ce-star-stages div{padding:.8rem;border:1px solid var(--line,#d7e1ea);border-radius:12px}
-.ce-star-stages strong{display:block;margin-bottom:.25rem}
-.ce-life{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
-.ce-life article{padding:1rem;border-radius:13px;background:rgba(108,145,182,.08)}
-.ce-life h4{margin:0 0 .5rem}
-.ce-life p{margin:.35rem 0}
-.ce-keyline{font-size:1.05rem;margin:.75rem 0}
-@media(max-width:600px){.ce-life,.ce-star-stages{grid-template-columns:1fr}.ce-widget svg text{font-size:16px}.ce-widget svg .ce-faint{font-size:14px}}
+@media(max-width:600px){.ce-widget svg text{font-size:16px}.ce-widget svg .ce-faint{font-size:14px}}
 </style>`;
 
 // Keep model assumptions available without pushing the controls off screen.
 const ceCompactSections = sections => sections.map(section => ({
   ...section,
-  body: section.body.replace(/<p class="model-note">((?:Noen utvalgte|Skjematisk utsnitt|Skjematisk modell|Hele jorda)[\s\S]*?)<\/p>/g, (_, text) => {
-    const summary = text.startsWith('Noen utvalgte') ? 'Om spektrallinjene og forskyvningen'
-      : text.startsWith('Skjematisk utsnitt') ? 'Forenklinger i universmodellen'
-      : text.startsWith('Hele jorda') ? 'Om energimodellen' : 'Skjematisk modell · forutsetninger';
+  body: section.body.replace(/<p class="model-note">((?:Skjematisk modell|Hele jorda)[\s\S]*?)<\/p>/g, (_, text) => {
+    const summary = text.startsWith('Hele jorda') ? 'Om energimodellen' : 'Skjematisk modell · forutsetninger';
     return `<details class="ce-model-details"><summary>${summary}</summary><p class="model-note">${text}</p></details>`;
-  }).replace(/<div class="(?:concept-grid|ce-life)">([\s\S]*?)<\/div>/g, (_, inner) => `<dl class="concept-grid ce-definitions">${inner.replace(/<article(?: class="concept")?><h4>([\s\S]*?)<\/h4>([\s\S]*?)<\/article>/g, (match, term, definition) => `<div class="concept"><dt>${term}</dt><dd>${definition}</dd></div>`)}</dl>`)
+  }).replace(/<div class="concept-grid">([\s\S]*?)<\/div>/g, (_, inner) => `<dl class="concept-grid ce-definitions">${inner.replace(/<article(?: class="concept")?><h4>([\s\S]*?)<\/h4>([\s\S]*?)<\/article>/g, (match, term, definition) => `<div class="concept"><dt>${term}</dt><dd>${definition}</dd></div>`)}</dl>`)
 }));
 
 const ceFrac = (num, den) => `<span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
@@ -98,11 +86,15 @@ const universeSections = [
   },
   {
     title: 'Stjerner: masse bestemmer livsløpet',
-    body: `<div class="concept-grid"><article class="concept"><h4>En stjerne lager energi ved fusjon</h4><p>I hovedserien smelter hydrogenkjerner sammen til helium. Litt av massen omdannes til energi. Tyngdekraften trekker innover; trykket fra varm gass og stråling virker utover.</p></article><article class="concept"><h4>En galakse er et stjernesystem</h4><p>Sola er én av Melkeveiens hundrevis av milliarder stjerner. Et <strong>lysår er en avstand</strong>: så langt lys går på ett år. Når vi ser langt ut, ser vi også tilbake i tid.</p></article></div><div class="ce-life"><article><h4>Stjerner med masse omtrent som sola</h4><p>Gassky → hovedseriestjerne → rød kjempe → gasslag støtes ut → <strong>hvit dverg</strong>.</p><p>Den hvite dvergen er en varm rest som gradvis kjøles. Sola blir ikke en supernova.</p></article><article><h4>Massive stjerner</h4><p>Gassky → hovedseriestjerne → superkjempe → mange ender i <strong>supernova</strong>.</p><p>Den kollapsede kjernen kan bli en <strong>nøytronstjerne eller et sort hull</strong>. Slutten avhenger blant annet av massen og massetapet.</p></article></div><p class="model-note">Forenklet oversikt. Massive stjerner lever vanligvis kortere fordi de bruker brenselet mye raskere. En rød stjerne kan være svært stor selv om overflaten er kjøligere enn på en blå stjerne.</p>`
+    body: stellarLifecycleHtml
   },
   {
-    title: 'Lys avslører temperatur, grunnstoffer og bevegelse',
-    body: `<div class="concept-grid"><article class="concept"><h4>Kurvens topp → temperatur</h4><p>Varmere overflate gir kortere toppbølgelengde. Blåhvite stjerner er varmere enn røde. Toppbølgelengden alene forteller ikke stjernens størrelse.</p></article><article class="concept"><h4>Linjemønster → grunnstoffer</h4><p>Atomer absorberer og sender ut bestemte bølgelengder. Mørke absorpsjonslinjer i stjernelyset viser hvilke grunnstoffer som finnes i gassen lyset har passert.</p></article><article class="concept"><h4>Linjenes forskyvning → bevegelse</h4><p>Ved lokal bevegelse <strong>fra oss</strong> blir bølgelengdene lengre: rødforskyvning. <strong>Mot oss</strong> gir kortere bølgelengder: blåforskyvning.</p></article></div><div class="model ce-widget"><h4>Samme fingeravtrykk, ny plassering</h4><div id="ce-lines"></div><div class="controls"><label class="control" for="ce-element">Grunnstoff<select id="ce-element"><option value="hydrogen">Hydrogen</option><option value="helium">Helium</option></select></label><label class="control" for="ce-shift">Spektral forskyvning z: <output id="ce-shift-value" class="ce-value">0,000</output><input id="ce-shift" type="range" min="-60" max="120" value="0" step="2"></label></div><p id="ce-lines-readout" class="readout"></p><p class="model-note">Noen utvalgte synlige linjer er vist. λ<sub>observert</sub> = (1 + z) · λ<sub>referanse</sub>. Her styrer du forskyvningen direkte, ikke en hastighet. For fjerne galakser skyldes mye av rødforskyvningen at rommet har utvidet seg mens lyset reiste.</p></div>`
+    title: 'Lyset avslører grunnstoffene på fjerne stjerner',
+    body: `<p class="key">Gass i stjernas ytre lag absorberer lys ved bestemte bølgelengder. Det gir mørke linjer. Åpne flere laboratoriespektre og se om de lyse linjene ligger på samme steder i solspekteret. Jo flere linjer i mønsteret som stemmer, desto sikrere er vi på hvilket grunnstoff vi ser spor av.</p>${solarSpectraHtml}`
+  },
+  {
+    title: 'Lyset avslører bevegelsen til fjerne stjerner og galakser',
+    body: `<p class="key">Lys fra en stjerne som beveger seg mot oss, får kortere bølgelengder (blåforskyvning). Beveger den seg bort, blir bølgelengdene lengre (rødforskyvning). Dra i glideren og se hvordan hele mønsteret flytter seg.</p>${stellarMotionHtml}`
   },
   {
     title: 'Et univers som utvider seg og kjøles ned',
@@ -169,26 +161,13 @@ const atmosphereQuestions = [
 ];
 
 function mountUniverse(root, api) {
-  const $ = s => root.querySelector(s);
-  const shift = $('#ce-shift');
-  const element = $('#ce-element');
-  const lineSets = {hydrogen:[410.2,434.0,486.1,656.3],helium:[402.6,447.1,501.6,587.6,667.8]};
-  const fmt = (n,d=0) => Number(n).toLocaleString('nb-NO',{minimumFractionDigits:d,maximumFractionDigits:d});
-  function spectra() {
-    const z = +shift.value/1000, lines = lineSets[element.value];
-    const x = nm => 70+(nm-350)/450*630;
-    const gradient = `<defs><linearGradient id="ce-lines-gradient"><stop stop-color="#93a6b9"/><stop offset=".066" stop-color="#93a6b9"/><stop offset=".067" stop-color="#9a5db5"/><stop offset=".222" stop-color="#5282c5"/><stop offset=".333" stop-color="#65ac95"/><stop offset=".511" stop-color="#e9cf74"/><stop offset=".6" stop-color="#df9b74"/><stop offset=".955" stop-color="#c06b70"/><stop offset=".956" stop-color="#93a6b9"/><stop offset="1" stop-color="#93a6b9"/></linearGradient></defs>`;
-    $('#ce-lines').innerHTML = ceSvg('Referanse og observert absorpsjonsspekter med valgfri rødforskyvning',`${gradient}<text class="ce-label" x="70" y="22">Referanse i laboratoriet</text><rect x="70" y="34" width="630" height="38" rx="6" fill="url(#ce-lines-gradient)"/>${lines.map(n=>`<path d="M${x(n)} 34v38" stroke="#183149" stroke-width="3"/>`).join('')}<text class="ce-label" x="70" y="101">Observert spekter</text><rect x="70" y="113" width="630" height="38" rx="6" fill="url(#ce-lines-gradient)"/>${lines.map(n=>`<path d="M${x(n*(1+z))} 113v38" stroke="#183149" stroke-width="3"/>`).join('')}${[350,400,500,600,700,800].map(n=>`<text class="ce-faint" x="${x(n)}" y="176" text-anchor="middle">${n}</text>`).join('')}<text x="390" y="202" text-anchor="middle">Bølgelengde (nm)</text>`,214);
-    $('#ce-shift-value').textContent=fmt(z,3);
-    const direction = z>0?'Rødforskyvning (lengre bølger)':z<0?'Blåforskyvning (kortere bølger)':'Ingen forskyvning';
-    $('#ce-lines-readout').innerHTML = ceReadoutRow('Forskyvning',direction)+ceReadoutRow('Første linje',`${fmt(lines[0],1)} nm → ${fmt(lines[0]*(1+z),1)} nm`)+ceReadoutRow('Grunnstoff',element.value==='hydrogen'?'Hydrogen':'Helium');
-  }
-  [shift,element].forEach(el=>el.addEventListener('input',spectra));
-  spectra();
+  const disposeLifecycle=mountStellarLifecycle(root);
+  const disposeSolar=mountSolarSpectra(root);
+  const disposeMotion=mountStellarMotion(root);
   const disposeBlackbody=mountBlackbodyLab(root);
   const disposeTimeline=mountUniverseTimeline(root,api);
   const disposeEvidence=mountBigBangEvidence(root,api);
-  return ()=>{disposeBlackbody?.();disposeTimeline?.();disposeEvidence?.();};
+  return ()=>{disposeLifecycle?.();disposeSolar?.();disposeMotion?.();disposeBlackbody?.();disposeTimeline?.();disposeEvidence?.();};
 }
 
 function mountAtmosphere(root,api){
@@ -223,7 +202,7 @@ function mountAtmosphere(root,api){
 }
 
 export const topics=[
-  {id:'universet',title:'Stjerner og universet',kicker:'Lys som budbringer',summary:'Les stjernelys: temperatur, grunnstoffer og bevegelse. Følg stjerneliv og sporene etter et varmt, ungt univers.',sections:ceCompactSections(universeSections),terms:[
+  {id:'universet',title:'Stjerner og universet',kicker:'Lys som budbringer',summary:'Les stjernelys: temperatur, grunnstoffer og bevegelse. Følg stjerneliv og sporene etter et varmt, ungt univers.',sections:universeSections,terms:[
     {term:'Fusjon',definition:'Lette atomkjerner bindes sammen til tyngre kjerner. I stjerner kan dette frigjøre energi.'},
     {term:'Lysår',definition:'Avstanden lys tilbakelegger på ett år, omtrent 9,46 billioner kilometer.'},
     {term:'Galakse',definition:'Et gravitasjonsbundet system av stjerner, gass, støv og mørk materie.'},

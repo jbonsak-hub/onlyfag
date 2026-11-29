@@ -1,4 +1,4 @@
-import {backgroundRadiationHtml,cmbMapSource,cmbPhysics,cmbScale,mountBackgroundRadiation} from './background-radiation-lab.js?v=20261129-kosmologi';
+import {backgroundRadiationHtml,cmbMapSource,cmbPhysics,cmbScale,mountBackgroundRadiation} from './background-radiation-lab.js?v=20261129-kosmologi-oppfolging';
 import {mountPrimordialElements,primordialAbundance,primordialElementsHtml} from './primordial-elements-lab.js?v=20261129-kosmologi';
 
 // Three independent, schematic teaching models. Sources are linked beside each model.

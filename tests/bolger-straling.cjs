@@ -197,6 +197,11 @@ function assertMatrixQuestion(q,correct){
  const bb=sourceModules['cosmos-environment'].blackbodyPhysics;assert.ok(bb);
  const universe=sourceModules['cosmos-environment'].topics.find(topic=>topic.id==='universet');
  const universeIntro=universe.sections[0],question=id=>universe.questions.find(item=>item.id===id);
+ const {solarAbsorptionAt}=await import(moduleUrl('solar-spectrum-data'));
+ for(const wavelength of [588.995,589.592]){
+  assert.ok(solarAbsorptionAt(wavelength)>.85,'Both laboratory sodium lines resolve in the measured spectrum.');
+ }
+ assert.ok(solarAbsorptionAt(589.294)<.55,'The spectrum resolves the space between the sodium lines.');
  assert.equal(question('ce-u-05').type,'mcq');
  assert.match(question('ce-u-05').choices[question('ce-u-05').correct],/C\s*,\s*A\s*,\s*B/);
  assert.match(question('ce-u-05').figure,/data-star-temperature/);
@@ -675,6 +680,35 @@ function assertMatrixQuestion(q,correct){
   }
   await inspect(model.locator('[data-ce-temperature-preset="9900"]'),'#ce-bb-sirius-info',/Sirius A.*Store hund/s);
  });
+ await attempt('Cosmic timeline blends intermediate stages in the same canvas',async()=>{
+  await page.setViewportSize({width:1366,height:768});
+  const content=await route('universet');
+  const model=content.locator('#ct-universe-model');
+  const slider=model.locator('#ct-epoch'),scene=model.locator('#ct-scene');
+  const matter=scene.locator('[data-ct-layer="matter"]'),stars=scene.locator('[data-ct-layer="stars"]');
+  const original=await scene.elementHandle();
+  assert.ok(original);
+  assert.equal(await slider.getAttribute('step'),'.01');
+  await slider.fill('3.45');
+  assert.equal(await model.getAttribute('data-ct-position'),'3.45');
+  const earlier=[await matter.getAttribute('opacity'),await stars.getAttribute('opacity')].map(Number);
+  const earlierAge=await model.locator('#ct-age').innerText();
+  await slider.fill('3.65');
+  assert.equal(await model.getAttribute('data-ct-position'),'3.65');
+  assert.ok(Number(await matter.getAttribute('opacity'))<earlier[0]);
+  assert.ok(Number(await stars.getAttribute('opacity'))>earlier[1]);
+  assert.notEqual(await model.locator('#ct-age').innerText(),earlierAge);
+  assert.ok(await scene.evaluate((group,node)=>group===node,original));
+  await original.dispose();
+  await page.setViewportSize({width:320,height:844});
+  await model.locator('[data-ct-milestone="6"]').press('Enter');
+  assert.equal(await slider.inputValue(),'6');
+  assert.equal(await scene.locator('[data-ct-layer="solar-system"]').count(),1);
+  assert.equal(await model.evaluate(widget=>widget.scrollWidth<=widget.clientWidth+1),true);
+  await model.locator('#ct-next').click();
+  assert.equal(await slider.inputValue(),'7');
+  assert.equal(await scene.locator('[data-ct-layer="cosmic-web"]').count(),1);
+ });
  await attempt('Background radiation runs from opaque plasma to the present sky map',async()=>{
   await page.setViewportSize({width:1366,height:768});
   const content=await route('universet');
@@ -683,8 +717,10 @@ function assertMatrixQuestion(q,correct){
   const time=model.locator('#bb-cmb-time'),scene=model.locator('#bb-cmb-scene');
   const play=model.locator('#bb-cmb-play'),readout=model.locator('#bb-cmb-readout');
   const wave=model.locator('#bb-cmb-wave-stretched');
+  const planck=model.locator('#bb-cmb-planck'),curve=planck.locator('#bb-cmb-planck-curve');
+  const peak=planck.locator('#bb-cmb-planck-peak');
   const choice=milestone=>model.locator(`[data-bb-cmb="${milestone}"]`);
-  const map=content.locator('#bb-cmb-observation img');
+  const observation=model.locator('#bb-cmb-observation'),map=observation.locator('img');
   await model.waitFor();
   assert.equal(await model.getAttribute('data-bb-cmb-playing'),'false');
   await choice(0).click();
@@ -696,22 +732,32 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await model.getAttribute('data-bb-cmb-stage'),'release');
   assert.equal(await time.inputValue(),'260');
   assert.match(await readout.innerText(),/3\s*000\s*K/);
-  assert.equal(await model.locator('#bb-cmb-length').innerText(),'1,00 µm');
+  assert.equal(await model.locator('#bb-cmb-length').innerText(),'0,97 µm');
   assert.notEqual(await scene.innerHTML(),plasma);
   const releaseWave=await wave.getAttribute('d');
+  const releaseCurve=await curve.getAttribute('d'),releasePeak=Number(await peak.getAttribute('cx'));
+  assert.match(releaseCurve,/^M.+L/);
+  assert.match(await model.locator('#bb-cmb-planck-temperature').innerText(),/3\s*000\s*K/);
   await time.fill('680');
   assert.equal(await model.getAttribute('data-bb-cmb-stage'),'expansion');
   assert.notEqual(await wave.getAttribute('d'),releaseWave);
+  assert.notEqual(await curve.getAttribute('d'),releaseCurve);
+  const expansionPeak=Number(await peak.getAttribute('cx'));
+  assert.ok(expansionPeak>releasePeak,'As the universe expands, the curve peaks at a longer wavelength.');
   await choice(1000).click();
   assert.equal(await model.getAttribute('data-bb-cmb-stage'),'today');
   assert.match(await readout.innerText(),/2,725\s*K/);
   assert.match(await readout.innerText(),/−270,4\s*°C/);
-  assert.equal(await model.locator('#bb-cmb-length').innerText(),'1,10 mm');
+  assert.equal(await model.locator('#bb-cmb-length').innerText(),'1,06 mm');
+  assert.ok(Number(await peak.getAttribute('cx'))>expansionPeak);
+  assert.match(await model.locator('#bb-cmb-planck-temperature').innerText(),/2,725\s*K/);
+  assert.match(await observation.locator('.cmb-observation-value').innerText(),/2,725 K.*−270,4 °C/);
   assert.ok(await map.evaluate((img,original)=>img===original,mapNode));
   await map.scrollIntoViewIfNeeded();
   assert.ok(await map.evaluate(img=>img.decode().then(()=>img.naturalWidth>0)));
-  const sceneBox=await scene.boundingBox(),mapBox=await map.boundingBox();
+  const sceneBox=await scene.boundingBox(),mapBox=await map.boundingBox(),planckBox=await planck.boundingBox();
   assert.ok(sceneBox&&mapBox&&sceneBox.x+sceneBox.width<=mapBox.x+1,'The present-day map remains beside the desktop model.');
+  assert.ok(planckBox&&Math.abs(planckBox.x-mapBox.x)<=1&&mapBox.y+mapBox.height<planckBox.y,'The changing Planck curve sits under the fixed sky map.');
   await mapNode.dispose();
 
   await choice(0).click();
@@ -917,14 +963,29 @@ function assertMatrixQuestion(q,correct){
   }
  });
  await attempt('Green stellar peak produces nearly white light in the interactive question',async()=>{
-  await page.setViewportSize({width:390,height:844});
+  await page.setViewportSize({width:1366,height:768});
   const content=await route('universet','oppgaver');
   const exercise=content.locator('[data-question="ce-u-15"]'),model=exercise.locator('[data-ce-green-star]');
   const slider=model.locator('[data-ce-green-temperature]'),peak=model.locator('[data-ce-green-peak]');
   const curve=model.locator('[data-ce-green-curve]'),swatch=model.locator('[data-ce-green-swatch]');
+  const chart=model.locator('.ce-gs-chart'),band=model.locator('[data-ce-green-spectrum]');
+  const starStyle=()=>swatch.evaluate(el=>{
+   const style=getComputedStyle(el,'::after');
+   return {color:style.backgroundColor,shape:style.clipPath,width:parseFloat(style.width)};
+  });
   const color=async()=>(await swatch.getAttribute('data-rgb')).split(',').map(Number);
   assert.equal(await slider.inputValue(),'3400');
-  assert.equal(await model.locator('[data-ce-green-spectrum]').isVisible(),true);
+  assert.equal(await exercise.locator('.q-prompt').innerText(),'Finnes det grønne stjerner? Endre temperaturen i animasjonen til høyre og se utstrålingen ved ulike bølgelengder. Klarer du å lage en grønn stjerne? Hvordan forklarer du det du ser?');
+  const promptBox=await exercise.locator('.q-prompt').boundingBox(),modelBox=await model.boundingBox();
+  assert.ok(promptBox&&modelBox&&promptBox.x+promptBox.width<=modelBox.x);
+  assert.equal(await chart.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+  assert.equal(await band.isVisible(),true);
+  assert.deepEqual(await band.evaluate(el=>[getComputedStyle(el).opacity,getComputedStyle(el).fillOpacity]),['1','1']);
+  const shape=await curve.evaluate(path=>{
+   const bounds=path.getBBox(),band=path.parentNode.querySelector('[data-ce-green-spectrum]').getBBox();
+   return {bandHeight:band.height,headroom:bounds.y-band.y,fall:(path.getPointAtLength(path.getTotalLength()).y-bounds.y)/bounds.height};
+  });
+  assert.ok(shape.bandHeight>100&&shape.headroom>=12&&shape.fall>.8);
   const warmColor=await color(),warmCurve=await curve.getAttribute('d');
   await slider.fill('5300');
   const wavelength=Number(await peak.getAttribute('data-wavelength'));
@@ -935,15 +996,30 @@ function assertMatrixQuestion(q,correct){
   assert.notDeepEqual(mixture,warmColor);
   assert.equal(mixture.length,3);
   assert.ok(Math.min(...mixture)/Math.max(...mixture)>.75);
-  assert.equal(await swatch.evaluate(el=>getComputedStyle(el).backgroundColor),`rgb(${mixture.join(', ')})`);
+  const star=await starStyle();
+  assert.equal(star.color,`rgb(${mixture.join(', ')})`);
+  assert.match(star.shape,/^polygon\(/);
+  assert.ok(star.width>=60);
+  assert.equal(await model.locator('[data-ce-green-curve-halo]').getAttribute('d'),await curve.getAttribute('d'));
   assert.equal(await exercise.locator('.solution').isVisible(),false);
   await exercise.getByRole('button',{name:'Vis veiledende svar',exact:true}).click();
   const answer=await exercise.locator('.solution').innerText();
   assert.match(answer,/blandingen av alle disse bølgelengdene som nesten hvitt lys/i);
   await page.reload();
   assert.equal(await slider.inputValue(),'3400');
-  await page.setViewportSize({width:320,height:844});
-  assert.equal(await model.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+  const wasDark=await page.locator('body.dark').count()===1;
+  if(!wasDark)await page.locator('#theme-button').click();
+  try{
+   for(const width of [320,390]){
+    await page.setViewportSize({width,height:844});
+    assert.equal(await model.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+    assert.equal(await band.isVisible(),true);
+    assert.ok(await starStyle().then(style=>style.width>=60));
+   }
+   await slider.fill('8800');
+   assert.match(await peak.innerText(),/329 nm/);
+   assert.notEqual(await curve.getAttribute('d'),warmCurve);
+  }finally{if(!wasDark)await page.locator('#theme-button').click();}
  });
  await attempt('Question banks omit the filter row and concept lists start with terms',async()=>{
   await route('alle','oppgaver');

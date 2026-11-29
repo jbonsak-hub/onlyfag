@@ -322,7 +322,7 @@ async function runRevisionChecks({modelFixture,topics}={}){
  assert.equal(timeline.getUniverseEpoch(100),timeline.universeEpochs.at(-1));
  for(const scale of [1,1.5,2.6]){const red=evidence.redshift(scale);near(red.wavelength/486.13,scale);near(red.z,scale-1);}
  near(evidence.cmb(0).temperature,3000);near(evidence.cmb(1).temperature,2.725);
- for(const p of [0,.01,.3,.6,1]){const cmb=evidence.cmb(p);near(cmb.temperature*cmb.wavelengthUm,3000);near(cmb.temperature*cmb.scale,3000);}
+ for(const p of [0,.01,.3,.6,1]){const cmb=evidence.cmb(p);near(cmb.temperature*cmb.wavelengthUm,2897.771955);near(cmb.temperature*cmb.scale,3000);}
  near(evidence.abundance('mass').hydrogen,.75);near(evidence.abundance('mass').helium,.25);
  near(evidence.abundance('count').helium,1/13);near(evidence.abundance('count').hydrogen,12/13);
  for(const mode of ['mass','count']){const a=evidence.abundance(mode);near(a.hydrogen+a.helium,1);}
@@ -345,11 +345,17 @@ async function runRevisionChecks({modelFixture,topics}={}){
    assert.notEqual(galaxies.serialize(),initialGalaxies);
    const observation=uf.get('bb-cmb-observation'),map=observation.querySelector('img');
    assert.ok(map);
+   const curve=uf.get('bb-cmb-planck-curve'),peak=uf.get('bb-cmb-planck-peak');
+   const peakPositions=[];
    for(const p of [0,260,650,1000]){
     uf.change('bb-cmb-time',p);
     assert.strictEqual(observation.querySelector('img'),map,'The satellite map stays mounted while the model changes.');
+    assert.match(curve.getAttribute('d'),/^M[\d.]+ [\d.]+L/);
+    peakPositions.push(Number(peak.getAttribute('cx')));
     assert.ok(!/NaN|Infinity|undefined/.test(uf.html()));
    }
+   assert.equal(peakPositions[0],peakPositions[1],'The plasma stage previews the spectrum at release.');
+   assert.ok(peakPositions[1]<peakPositions[2]&&peakPositions[2]<peakPositions[3],'Cooling moves the Planck peak toward longer wavelengths.');
    assert.match(uf.get('bb-cmb-readout').textContent,/2,725/);
    for(const p of [0,32,64,100]){
     uf.change('bb-nuclei-progress',p);
