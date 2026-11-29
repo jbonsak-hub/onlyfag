@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180" viewBox="0 0 240 180" role="img" aria-labelledby="betelgeuse-title betelgeuse-description">
+  <title id="betelgeuse-title">Betelgeuse i Orion</title>
+  <desc id="betelgeuse-description">Betelgeuse er ringet inn øverst til venstre. De tre stjernene i Orions belte ligger midt i kartet. Nord er opp og øst mot venstre.</desc>
+  <metadata>Stjerneposisjoner i J2000 fra HYG v4.1 av David Nash, https://github.com/astronexus/HYG-Database. Egen illustrasjon med rektangulær projeksjon i rektascensjon og deklinasjon. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/.</metadata>
+  <defs>
+    <linearGradient id="betelgeuse-sky" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#192a37"/>
+      <stop offset="1" stop-color="#101a24"/>
+    </linearGradient>
+    <radialGradient id="betelgeuse-halo">
+      <stop stop-color="#ffbb91" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#ffbb91" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x=".5" y=".5" width="239" height="179" rx="9" fill="url(#betelgeuse-sky)" stroke="#344b59"/>
+  <path d="M127.5 12.5 L89.5 31.7 L146.6 39.7 L127.5 12.5 M89.5 31.7 L116.9 102.8 L103.6 161.5 L166.7 150.3 L133.5 90.3 L146.6 39.7" fill="none" stroke="#587384" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M116.9 102.8 L125.5 97.1 L133.5 90.3" fill="none" stroke="#afc4d0" stroke-width="1.2"/>
+  <path d="M137.5 92.2 L150 95.5" fill="none" stroke="#748e9d" stroke-width="1"/>
+  <circle cx="89.5" cy="31.7" r="15" fill="url(#betelgeuse-halo)"/>
+  <circle cx="89.5" cy="31.7" r="7.6" fill="none" stroke="#ffbb91" stroke-width="1.25"/>
+  <g>
+    <circle cx="89.5" cy="31.7" r="3.25" fill="#ffbb91"><title>Betelgeuse</title></circle>
+    <circle cx="146.6" cy="39.7" r="2.5" fill="#eef4ff"><title>Bellatrix</title></circle>
+    <circle cx="166.7" cy="150.3" r="3.65" fill="#a9ddff"><title>Rigel</title></circle>
+    <circle cx="103.6" cy="161.5" r="2.25" fill="#e1ebfb"><title>Saiph</title></circle>
+    <circle cx="133.5" cy="90.3" r="2.25" fill="#e1ebfb"><title>Mintaka</title></circle>
+    <circle cx="125.5" cy="97.1" r="2.6" fill="#eef4ff"><title>Alnilam</title></circle>
+    <circle cx="116.9" cy="102.8" r="2.6" fill="#eef4ff"><title>Alnitak</title></circle>
+    <circle cx="127.5" cy="12.5" r="1.75" fill="#bdcadc"><title>Meissa</title></circle>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="12.5">
+    <text x="77.5" y="36" text-anchor="end" fill="#ffbb91" font-weight="700">Betelgeuse</text>
+    <text x="179" y="154.5" fill="#d8e4ee" font-weight="550">Rigel</text>
+    <text x="154" y="100.2" fill="#c1d2dc" font-weight="550">Orions belte</text>
+  </g>
+</svg>

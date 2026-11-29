@@ -1,7 +1,7 @@
 import {universeTimelineHtml, mountUniverseTimeline} from './cosmology-timeline.js?v=20261116-layout2';
-import {bigBangEvidenceHtml, mountBigBangEvidence} from './bigbang-evidence.js?v=20261129-planck-sammenlikning';
+import {bigBangEvidenceHtml, mountBigBangEvidence} from './bigbang-evidence.js?v=20261129-kosmologi';
 
-import {blackbodyLabHtml as ceBlackbodyModel, mountBlackbodyLab} from './blackbody-lab.js?v=20261129-planck-sammenlikning';
+import {blackbodyLabHtml as ceBlackbodyModel, mountBlackbodyLab} from './blackbody-lab.js?v=20261129-kosmologi';
 
 export {blackbodyPhysics} from './blackbody-viewport.js?v=20261129-planck-sammenlikning';
 
@@ -81,11 +81,12 @@ const ceReadoutRow = (label, value) => `<span class="ce-readout-row"><span>${lab
 
 const universeSections = [
   {
-    title: 'Har du noen gang lurt på hvorfor vi oppfatter akkurat de bølgelengdene med elektromagnetisk stråling som vi gjør?',
+    title: 'Hvorfor ser vi akkurat de bølgelengdene vi gjør?',
     body: `${ceStyles}
     <div class="ce-planck-intro">
-      <p>Synet vårt er tilpasset sollyset. Toppen av solas strålingskurve ligger i området vi kan se, omtrent 380–780 nanometer.</p>
-      <p>Varme gjenstander sender ut ulik mengde stråling ved ulike bølgelengder. Planck-kurven viser hvordan strålingen er fordelt. Endre temperaturen og se hvordan kurven og lyset forandrer seg.</p>
+      <p>Øynene våre er tilpasset sollyset, den viktigste lyskilden på jorda. Sola stråler ved mange bølgelengder, og strålingen per nanometer er sterkest i området vi kan se, omtrent 380–780 nanometer.</p>
+      <p>Alle varme gjenstander sender ut stråling. Temperaturen påvirker hvordan strålingen fordeler seg over bølgelengdene.</p>
+      <p>Legg merke til hvor mye sola stråler ved de ulike bølgelengdene. Endre temperaturen og se hvordan utstrålingskurven ser ut for andre gjenstander.</p>
       <figure class="ce-vision-band"><figcaption>Synlig lys</figcaption><span>380 nm</span><span>780 nm</span></figure>
     </div>
     <figure class="ce-vision-figure"><img src="bolger-straling/sollys-og-syn.webp" width="1672" height="941" alt="Sola ved horisonten og et menneskeøye med regnbuefarget gjenskinn." decoding="async"></figure>
@@ -229,7 +230,7 @@ export const topics=[
     {term:'Absorpsjonsspekter',definition:'Et kontinuerlig spekter med mørke linjer der gass har absorbert bestemte bølgelengder.'},
     {term:'Rødforskyvning',definition:'At et kjent linjemønster observeres ved lengre bølgelengder. Kan blant annet skyldes bevegelse fra oss eller universets utvidelse.'},
     {term:'Kosmisk bakgrunnsstråling',definition:'Gammelt lys fra da universet ble gjennomsiktig omtrent 380 000 år etter Big Bang. Observeres nå hovedsakelig som mikrobølger.'}
-  ],questions:universeQuestions,resources:[{label:'NASA: stjerner og stjerneliv',url:'https://science.nasa.gov/universe/stars/types/'},{label:'NASA: universets utvikling',url:'https://science.nasa.gov/universe/overview/'},{label:'PhET: utforsk strålingskurver',url:'https://phet.colorado.edu/en/simulations/blackbody-spectrum'}],mount:mountUniverse},
+  ],questions:universeQuestions,resources:[{label:'NASA: stjerner og stjerneliv',url:'https://science.nasa.gov/universe/stars/types/'},{label:'NASA: universets utvikling',url:'https://science.nasa.gov/universe/overview/'},{label:'PhET: utforsk strålingskurver',url:'https://phet.colorado.edu/en/simulations/blackbody-spectrum'},{label:'David Nash: Stjerneposisjoner i Orion (HYG v4.1, CC BY-SA 4.0)',url:'https://github.com/astronexus/HYG-Database'}],mount:mountUniverse},
   {id:'atmosfaeren',title:'UV, ozon og drivhuseffekt',kicker:'Stråling møter atmosfæren',summary:'Skill ozonbeskyttelse fra drivhuseffekt, følg stråling gjennom atmosfæren og utforsk jordas energibalanse.',sections:ceCompactSections(atmosphereSections),terms:[
     {term:'UV-stråling',definition:'Elektromagnetisk stråling med kortere bølgelengder enn synlig fiolett lys. Deles gjerne i UVA, UVB og UVC.'},
     {term:'Ozon',definition:'O₃, et molekyl med tre oksygenatomer. Ozon i stratosfæren absorberer mye skadelig UV.'},

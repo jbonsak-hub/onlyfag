@@ -86,7 +86,8 @@ const server=http.createServer((req,res)=>{
   // GitHub Pages serves /naturfag from naturfag.html alongside the naturfag directory.
   if(!pathname.endsWith('/')&&!path.extname(file)&&fs.existsSync(file+'.html'))file+='.html';
   if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');
-  res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript; charset=utf-8':file.endsWith('.css')?'text/css; charset=utf-8':'application/octet-stream');
+  const contentTypes={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp'};
+  res.setHeader('Content-Type',contentTypes[path.extname(file)]||'application/octet-stream');
   res.end(fs.readFileSync(file));
  }catch{res.writeHead(404);res.end('missing');}
 });
@@ -194,8 +195,8 @@ function assertMatrixQuestion(q,correct){
  assert.equal(iso.getIsotope(6,5),null,'An unlisted nucleus has unknown status, never inferred stability.');assert.equal(iso.getPreferredDecay(6,5),null);assert.equal(iso.getIsotope(6,6).stable,true);assert.equal(iso.getIsotope(6,8).stable,false);
  const bb=sourceModules['cosmos-environment'].blackbodyPhysics;assert.ok(bb);
  const universeIntro=sourceModules['cosmos-environment'].topics.find(topic=>topic.id==='universet').sections[0];
- assert.match(universeIntro.title,/Har du noen gang lurt på hvorfor vi oppfatter akkurat de bølgelengdene/);
- assert.match(universeIntro.body,/Synet vårt er tilpasset sollyset/);
+ assert.equal(universeIntro.title,'Hvorfor ser vi akkurat de bølgelengdene vi gjør?');
+ assert.match(universeIntro.body,/Øynene våre er tilpasset sollyset/);
  assert.match(universeIntro.body,/380–780 nanometer/);
  assert.match(universeIntro.body,/<img\b[^>]+src="[^"]*sollys-og-syn\.webp"[^>]+alt="[^"]+"/);
  for(const T of [300,2500,5800,12000]){assert.ok(Math.abs(bb.totalExitance(T)/(5.670374419e-8*T**4)-1)<1e-8);const peak=bb.peakWavelength(T);assert.ok(Math.abs(peak*T-2897.771955)<1);for(const um of [.5,1,10]){const metres=um*1e-6,expected=2*Math.PI*H*C*C/(metres**5*Math.expm1(H*C/(metres*1.380649e-23*T)))*1e-6;const actual=bb.spectralExitance(um,T);assert.ok(Math.abs(actual-expected)<=Math.max(1e-200,expected*1e-8),'Absolute spectral exitance including pi and micrometre conversion');}assert.ok(bb.visibleExitance(T)>=0&&bb.visibleExitance(T)<bb.totalExitance(T));}
@@ -412,12 +413,12 @@ function assertMatrixQuestion(q,correct){
   await page.setViewportSize({width:1366,height:768});
   const content=await route('universet');
   const model=content.locator('#bb-redshift-model'),dough=model.locator('#bb-raisin-dough');
-  const scale=model.locator('#bb-redshift-scale'),observer=model.locator('#bb-observer');
+  const scale=model.locator('#bb-redshift-scale');
   const galaxy=model.locator('#bb-redshift-scene'),spectrum=model.locator('#bb-redshift-spectrum');
   const introduction=content.locator('#bb-redshift-intro');
   const layout=()=>model.evaluate(el=>{
    const bounds=selector=>el.querySelector(selector).getBoundingClientRect().toJSON();
-   return {galaxy:bounds('#bb-redshift-scene'),dough:bounds('#bb-raisin-dough'),scale:bounds('#bb-redshift-scale'),spectrum:bounds('#bb-redshift-spectrum')};
+   return {galaxy:bounds('#bb-redshift-scene'),dough:bounds('#bb-raisin-dough'),answer:bounds('.bb-redshift-answer'),scale:bounds('#bb-redshift-scale'),spectrum:bounds('#bb-redshift-spectrum')};
   });
   const galaxyDistances=()=>galaxy.locator('line[data-bb-distance]').evaluateAll(lines=>lines.map(line=>Math.hypot(
    Number(line.getAttribute('x2'))-Number(line.getAttribute('x1')),
@@ -432,14 +433,18 @@ function assertMatrixQuestion(q,correct){
    return {body:box(figure.querySelector('.bb-dough-body')),raisins:[...figure.querySelectorAll('[data-bb-raisin]')].map(box)};
   });
   const distance=(first,second)=>Math.hypot(first.x-second.x,first.y-second.y);
-  const sameBounds=(first,second,fields)=>fields.every(field=>Math.abs(first[field]-second[field])<.02);
+  const wavelengths=kind=>spectrum.locator(`#bb-spectrum-${kind} [data-bb-wavelength]`).evaluateAll(lines=>lines.map(line=>Number(line.dataset.bbWavelength)));
   assert.equal(await introduction.isVisible(),true);
   assert.match(await introduction.innerText(),/utvider seg/i);
+  assert.equal(await model.locator('select,.animation-toggle').count(),0);
+  assert.equal(await galaxy.locator('[data-bb-reference-galaxy]').count(),1);
+  assert.match(await model.locator('.bb-redshift-answer').innerText(),/Big Bang skjedde overalt/i);
   const desktop=await layout();
   assert.ok(desktop.galaxy.right<=desktop.dough.left+1&&desktop.dough.top<desktop.galaxy.bottom,'The galaxy model and raisin dough appear side by side.');
-  assert.ok(Math.max(desktop.dough.bottom,desktop.galaxy.bottom)<=Math.min(desktop.scale.top,desktop.spectrum.top));
+  assert.ok(Math.max(desktop.dough.bottom,desktop.galaxy.bottom)<=desktop.answer.top&&desktop.answer.bottom<=Math.min(desktop.scale.top,desktop.spectrum.top));
   await scale.fill('1');
-  const baseline=await geometry(),originalSpectrum=await spectrum.innerHTML(),originalDistances=await galaxyDistances();
+  const baseline=await geometry(),originalSpectrum=await wavelengths('reference'),originalDistances=await galaxyDistances();
+  assert.deepEqual(await wavelengths('observed'),originalSpectrum);
   assert.equal(baseline.raisins.length,7);
   assert.equal(originalDistances.length,2);
   await scale.fill('2.6');
@@ -449,16 +454,11 @@ function assertMatrixQuestion(q,correct){
   for(let index=1;index<baseline.raisins.length;index++){
    assert.ok(Math.abs(distance(expanded.raisins[0],expanded.raisins[index])/distance(baseline.raisins[0],baseline.raisins[index])-2.6)<.02);
   }
-  assert.ok(expanded.raisins.every((raisin,index)=>sameBounds(raisin,baseline.raisins[index],['width','height'])));
-  const expandedSpectrum=await spectrum.innerHTML();
-  assert.notEqual(expandedSpectrum,originalSpectrum);
+  assert.ok(expanded.raisins.every((raisin,index)=>['width','height'].every(measure=>Math.abs(raisin[measure]-baseline.raisins[index][measure])<.02)));
+  assert.deepEqual(await wavelengths('reference'),originalSpectrum);
+  assert.equal(originalSpectrum.length,3);
+  assert.ok((await wavelengths('observed')).every((wavelength,index)=>Math.abs(wavelength/originalSpectrum[index]-2.6)<1e-8));
   assert.ok((await galaxyDistances()).every((distance,index)=>Math.abs(distance/originalDistances[index]-2.6)<.02));
-  await observer.selectOption('2');
-  assert.equal(await galaxy.locator('[data-bb-observer-galaxy="C"]').count(),1);
-  assert.equal(await spectrum.innerHTML(),expandedSpectrum,'The perspective change leaves the spectrum fixed.');
-  const otherObserver=await geometry(),boundsFields=['x','y','width','height'];
-  assert.ok(sameBounds(otherObserver.body,expanded.body,boundsFields));
-  assert.ok(otherObserver.raisins.every((raisin,index)=>sameBounds(raisin,expanded.raisins[index],boundsFields)),'The dough is independent of the chosen observer.');
   const wasDark=await page.locator('body.dark').count()===1;
   if(!wasDark)await page.locator('#theme-button').click();
   try{
@@ -466,7 +466,7 @@ function assertMatrixQuestion(q,correct){
    for(const width of [320,390]){
     await page.setViewportSize({width,height:844});
     const mobile=await layout();
-    assert.ok(mobile.galaxy.bottom<=mobile.dough.top+1&&mobile.dough.bottom<=Math.min(mobile.scale.top,mobile.spectrum.top));
+    assert.ok(mobile.galaxy.bottom<=mobile.dough.top+1&&mobile.dough.bottom<=mobile.answer.top&&mobile.answer.bottom<=Math.min(mobile.scale.top,mobile.spectrum.top));
     assert.equal(await dough.evaluate(figure=>figure.scrollWidth<=figure.clientWidth+1),true);
     assert.equal(await model.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
    }
@@ -485,13 +485,14 @@ function assertMatrixQuestion(q,correct){
   const frozen=plot.locator('[data-ce-bb-frozen]'),legend=model.locator('#ce-bb-legend');
   const frozenTemperatures=()=>frozen.evaluateAll(paths=>paths.map(path=>Number(path.dataset.ceBbFrozen)).sort((a,b)=>a-b));
   const temperature=model.locator('#ce-temperature-value'),source=model.locator('#ce-source-light');
+  const graphTitle=model.locator('#ce-bb-graph-title'),densityUnit=model.locator('#ce-bb-density-unit');
   const wavelength=model.locator('#ce-wavelength-unit'),readout=model.locator('#ce-blackbody-readout');
   const axes=()=>plot.evaluate(svg=>Object.fromEntries(['xMin','xMax','yMin','yMax'].map(key=>[key,Number(svg.dataset[key])])));
   const brightness=async()=>Number(await source.getAttribute('data-brightness'));
   const curve=model.locator('[data-ce-bb-curve]');
   await plot.waitFor();
-  assert.match(await introduction.locator('h2').innerText(),/Har du noen gang lurt på hvorfor vi oppfatter akkurat de bølgelengdene/);
-  assert.match(await introduction.locator('.ce-planck-intro').innerText(),/Synet vårt er tilpasset sollyset/);
+  assert.equal(await introduction.locator('h2').innerText(),'Hvorfor ser vi akkurat de bølgelengdene vi gjør?');
+  assert.match(await introduction.locator('.ce-planck-intro').innerText(),/Øynene våre er tilpasset sollyset/);
   assert.equal(await introduction.locator('.ce-vision-band').isVisible(),true);
   assert.deepEqual(await introduction.locator('.ce-vision-band span').allTextContents(),['380 nm','780 nm']);
   assert.match(await illustration.getAttribute('src'),/sollys-og-syn\.webp$/);
@@ -517,6 +518,8 @@ function assertMatrixQuestion(q,correct){
    assert.ok(Math.abs((firstMark-mark)/(firstMark-lastMark)-(kelvin-firstTemperature)/(lastTemperature-firstTemperature))<.01);
   }
   assert.equal(await slider.inputValue(),'5800');
+  assert.match(await graphTitle.innerText(),/^Utstrålingskurve for gjenstand med temperatur 5\s*800\s*K$/);
+  assert.match(await densityUnit.innerText(),/m⁻² nm⁻¹/);
   assert.match(await wavelength.textContent(),/\(nm\)/);
   assert.equal(await plot.locator('.ce-bb-spectrum rect').count(),3);
   const visibleBand=plot.locator('[data-ce-bb-visible-band]');
@@ -525,6 +528,8 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await model.locator('.ce-bb-chart-graphic #ce-source-light').count(),1);
   const glow=await source.boundingBox(),graph=await plot.boundingBox(),area=await plot.locator('[data-ce-bb-plot]').boundingBox();
   assert.ok(glow&&graph&&area&&glow.x>=graph.x&&glow.x+glow.width<=graph.x+graph.width+1&&glow.y+glow.height<=area.y+1);
+  assert.ok((await source.locator('.ce-bb-disc').boundingBox()).width>=50);
+  assert.equal(await source.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
   const sunCurve=await curve.getAttribute('d');
   assert.equal(await readout.isVisible(),false);
   await model.locator('.ce-bb-details summary').click();
@@ -532,6 +537,7 @@ function assertMatrixQuestion(q,correct){
   const unit=model.locator('#ce-temperature-unit');
   await unit.click();
   assert.match(await temperature.innerText(),/5\s*527\s*°C/);
+  assert.match(await graphTitle.innerText(),/5\s*527\s*°C$/);
   assert.equal(await slider.inputValue(),'5800');
   assert.equal(await curve.getAttribute('d'),sunCurve);
   await unit.click();
@@ -545,6 +551,7 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await slider.inputValue(),'288');
   assert.equal(await preset(288).getAttribute('aria-pressed'),'true');
   assert.match(await wavelength.textContent(),/\(µm\)/);
+  assert.match(await densityUnit.innerText(),/m⁻² µm⁻¹/);
   assert.match(await source.getAttribute('aria-label'),/Ingen synlig glød/);
   assert.notEqual(await curve.getAttribute('d'),sunCurve);
   await slider.fill('12100');
@@ -621,6 +628,155 @@ function assertMatrixQuestion(q,correct){
     assert.equal(await introduction.locator('.ce-vision-band').isVisible(),true);
     assert.equal(await plot.locator('[data-ce-bb-visible-band]').count(),1);
    }
+  }finally{if(!wasDark)await page.locator('#theme-button').click();}
+ });
+ await attempt('Planck explanations can be opened by keyboard and load both Orion maps',async()=>{
+  await page.setViewportSize({width:390,height:844});
+  const content=await route('universet');
+  await page.reload();
+  const model=content.locator('#ce-blackbody-model');
+  async function inspect(trigger,selector,description,check){
+   const panel=model.locator(selector);
+   assert.equal(await trigger.getAttribute('aria-describedby'),selector.slice(1));
+   await trigger.press('Enter');
+   await panel.waitFor();
+   assert.equal(await panel.getAttribute('role'),'tooltip');
+   assert.match(await panel.innerText(),description);
+   const bounds=await panel.boundingBox();
+   assert.ok(bounds&&bounds.x>=0&&bounds.x+bounds.width<=390);
+   if(check)await check(panel);
+   await page.keyboard.press('Escape');
+   await panel.waitFor({state:'hidden'});
+   assert.equal(await trigger.evaluate(el=>el.ownerDocument.activeElement===el),true);
+  }
+  await inspect(model.locator('#ce-source-light'),'#ce-bb-color-info',/blandingen av alle bølgelengdene.*synlige området/i);
+  await inspect(model.locator('#ce-temperature-unit'),'#ce-bb-kelvin-info',/0 K = −273,15 °C/);
+  for(const [temp,name,asset] of [[3500,'Betelgeuse','betelgeuse'],[12100,'Rigel','rigel']]){
+   const trigger=model.locator(`[data-ce-temperature-preset="${temp}"]`);
+   await inspect(trigger,`#ce-bb-${asset}-info`,new RegExp(`${name}.*Orion`,'s'),async panel=>{
+    const image=panel.locator('img');
+    assert.match(await image.getAttribute('src'),new RegExp(`orion-${asset}\\.svg$`));
+    assert.match(await image.getAttribute('alt'),new RegExp(`${name}.*markert`));
+    assert.ok(await image.evaluate(img=>img.decode().then(()=>img.naturalWidth>0)));
+    assert.equal(await trigger.getAttribute('aria-pressed'),'true');
+   });
+  }
+  await inspect(model.locator('[data-ce-temperature-preset="9900"]'),'#ce-bb-sirius-info',/Sirius A.*Store hund/s);
+ });
+ await attempt('Background radiation runs from opaque plasma to the present sky map',async()=>{
+  await page.setViewportSize({width:1366,height:768});
+  const content=await route('universet');
+  await page.reload();
+  const model=content.locator('#bb-cmb-model');
+  const time=model.locator('#bb-cmb-time'),scene=model.locator('#bb-cmb-scene');
+  const play=model.locator('#bb-cmb-play'),readout=model.locator('#bb-cmb-readout');
+  const wave=model.locator('#bb-cmb-wave-stretched');
+  const choice=milestone=>model.locator(`[data-bb-cmb="${milestone}"]`);
+  const map=content.locator('#bb-cmb-observation img');
+  await model.waitFor();
+  assert.equal(await model.getAttribute('data-bb-cmb-playing'),'false');
+  await choice(0).click();
+  assert.equal(await model.getAttribute('data-bb-cmb-stage'),'plasma');
+  assert.equal(await time.inputValue(),'0');
+  const plasma=await scene.innerHTML(),mapNode=await map.elementHandle();
+  assert.ok(mapNode);
+  await choice(260).press('Enter');
+  assert.equal(await model.getAttribute('data-bb-cmb-stage'),'release');
+  assert.equal(await time.inputValue(),'260');
+  assert.match(await readout.innerText(),/3\s*000\s*K/);
+  assert.equal(await model.locator('#bb-cmb-length').innerText(),'1,00 µm');
+  assert.notEqual(await scene.innerHTML(),plasma);
+  const releaseWave=await wave.getAttribute('d');
+  await time.fill('680');
+  assert.equal(await model.getAttribute('data-bb-cmb-stage'),'expansion');
+  assert.notEqual(await wave.getAttribute('d'),releaseWave);
+  await choice(1000).click();
+  assert.equal(await model.getAttribute('data-bb-cmb-stage'),'today');
+  assert.match(await readout.innerText(),/2,725\s*K/);
+  assert.match(await readout.innerText(),/−270,4\s*°C/);
+  assert.equal(await model.locator('#bb-cmb-length').innerText(),'1,10 mm');
+  assert.ok(await map.evaluate((img,original)=>img===original,mapNode));
+  await map.scrollIntoViewIfNeeded();
+  assert.ok(await map.evaluate(img=>img.decode().then(()=>img.naturalWidth>0)));
+  const sceneBox=await scene.boundingBox(),mapBox=await map.boundingBox();
+  assert.ok(sceneBox&&mapBox&&sceneBox.x+sceneBox.width<=mapBox.x+1,'The present-day map remains beside the desktop model.');
+  await mapNode.dispose();
+
+  await choice(0).click();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  try{
+   await play.click();
+   await page.waitForFunction(()=>Number(document.getElementById('bb-cmb-time').value)>0);
+   await play.click();
+   assert.equal(await model.getAttribute('data-bb-cmb-playing'),'false');
+   const paused=await time.inputValue();
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   assert.equal(await time.inputValue(),paused);
+  }finally{await page.emulateMedia({reducedMotion:'reduce'});}
+  await choice(1000).click();
+  const wasDark=await page.locator('body.dark').count()===1;
+  if(!wasDark)await page.locator('#theme-button').click();
+  try{
+   await page.setViewportSize({width:320,height:844});
+   const mobileScene=await scene.boundingBox(),mobileMap=await map.boundingBox();
+   assert.ok(mobileScene&&mobileMap&&mobileScene.y+mobileScene.height<=mobileMap.y+1);
+   assert.equal(await model.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+  }finally{if(!wasDark)await page.locator('#theme-button').click();}
+ });
+ await attempt('Primordial elements conserve nucleons and compare mass with atom count',async()=>{
+  await page.setViewportSize({width:390,height:844});
+  const content=await route('universet');
+  await page.reload();
+  const model=content.locator('#bb-abundance-model'),scene=model.locator('#bb-abundance-scene');
+  const progress=model.locator('#bb-nuclei-progress'),title=model.locator('#bb-pe-stage-title');
+  const readout=model.locator('#bb-abundance-readout'),play=model.locator('#bb-pe-play');
+  const milestone=value=>model.locator(`[data-bb-pe-jump="${value}"]`);
+  const count=model.locator('#bb-by-count'),mass=model.locator('#bb-by-mass');
+  await progress.waitFor();
+  assert.equal(await progress.inputValue(),'0');
+  for(const [position,stage,cluster] of [[0,'free',null],[32,'deuterium','deuterium'],[64,'intermediate','helium-3'],[100,'finished','helium-4']]){
+   await milestone(position).click();
+   assert.equal(await model.getAttribute('data-stage'),stage);
+   assert.ok((await title.innerText()).trim());
+   assert.equal(await scene.locator('[data-bb-pe-particle]').count(),16);
+   assert.equal(await scene.locator('[data-bb-pe-nucleon="proton"]').count(),14);
+   assert.equal(await scene.locator('[data-bb-pe-nucleon="neutron"]').count(),2);
+   if(cluster)assert.equal(await scene.locator(`[data-bb-pe-cluster="${cluster}"]`).count(),cluster==='deuterium'?2:1);
+  }
+  await mass.click();
+  assert.match(await readout.innerText(),/75 % H[\s\S]*25 % He/);
+  assert.equal(await model.locator('#bb-pe-units .bb-pe-unit').count(),16);
+  await count.press('Enter');
+  assert.match(await readout.innerText(),/92 % H[\s\S]*8 % He/);
+  assert.equal(await count.getAttribute('aria-pressed'),'true');
+  assert.equal(await model.locator('#bb-pe-units .bb-pe-unit').count(),13);
+  const helium=model.locator('[data-bb-pe-element="helium"]');
+  await helium.click();
+  assert.equal(await helium.getAttribute('aria-pressed'),'true');
+  assert.equal(await model.getAttribute('data-highlight'),'helium');
+  assert.equal(await scene.locator('[data-bb-pe-particle][data-bb-pe-species="helium"]').count(),4);
+
+  await milestone(0).click();
+  await play.click();
+  assert.equal(await model.getAttribute('data-stage'),'deuterium','Reduced motion advances one stage at a time.');
+  await milestone(0).click();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  try{
+   await play.click();
+   await page.waitForFunction(()=>Number(document.getElementById('bb-nuclei-progress').value)>0);
+   await play.click();
+   assert.equal(await model.getAttribute('data-playing'),'false');
+   const paused=await progress.inputValue();
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   assert.equal(await progress.inputValue(),paused);
+  }finally{await page.emulateMedia({reducedMotion:'reduce'});}
+  await milestone(100).click();
+  const wasDark=await page.locator('body.dark').count()===1;
+  if(!wasDark)await page.locator('#theme-button').click();
+  try{
+   await page.setViewportSize({width:320,height:844});
+   assert.equal(await model.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+   assert.equal(await readout.isVisible(),true);
   }finally{if(!wasDark)await page.locator('#theme-button').click();}
  });
  const qAll=data.filter(t=>prototypeIds.includes(t.id)).flatMap(t=>t.questions.map(q=>({...q,topic:t.id})));

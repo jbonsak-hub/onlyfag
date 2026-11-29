@@ -101,7 +101,7 @@ function syncAnimationButton(scope,button){
 }
 function installAnimationControls(){
  for(const scope of animationClock.scopes()){
-  if(scope===overviewScope||!scope.classList.contains('model')||animationButtons.has(scope))continue;
+  if(scope===overviewScope||!scope.classList.contains('model')||scope.hasAttribute('data-no-animation-controls')||animationButtons.has(scope))continue;
   const toolbar=document.createElement('div');toolbar.className='animation-toolbar';
   const button=document.createElement('button');button.type='button';button.className='animation-toggle';
   toolbar.append(button);

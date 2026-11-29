@@ -335,24 +335,30 @@ async function runRevisionChecks({modelFixture,topics}={}){
    uf.click('ct-previous');assert.equal(uf.get('ct-epoch').value,'6');uf.click('ct-next');assert.equal(uf.get('ct-epoch').value,'7');
    const dough=uf.get('bb-raisin-dough');
    assert.equal(dough.querySelectorAll('[data-bb-raisin]').length,7);
+   assert.equal(uf.get('bb-observer'),undefined);
+   const galaxies=uf.get('bb-redshift-scene'),initialGalaxies=galaxies.serialize();
    for(const scale of [1,1.6,2.6]){
     uf.change('bb-redshift-scale',scale);
     assert.equal(dough.getAttribute('data-bb-dough-scale'),String(scale));
-    for(const observer of ['0','1','2'])uf.change('bb-observer',observer,'change');
-    assert.equal(dough.getAttribute('data-bb-dough-scale'),String(scale));
     assert.ok(!/NaN|Infinity|undefined/.test(uf.html()));
    }
-   for(const p of [0,1,300,1000]){uf.change('bb-cmb-time',p);assert.ok(!/NaN|Infinity|undefined/.test(uf.html()));}
+   assert.notEqual(galaxies.serialize(),initialGalaxies);
+   const observation=uf.get('bb-cmb-observation'),map=observation.querySelector('img');
+   assert.ok(map);
+   for(const p of [0,260,650,1000]){
+    uf.change('bb-cmb-time',p);
+    assert.strictEqual(observation.querySelector('img'),map,'The satellite map stays mounted while the model changes.');
+    assert.ok(!/NaN|Infinity|undefined/.test(uf.html()));
+   }
    assert.match(uf.get('bb-cmb-readout').textContent,/2,725/);
-   const map=uf.get('bb-cmb-scene').querySelector('image');assert.ok(map);uf.tick(.85);assert.strictEqual(uf.get('bb-cmb-scene').querySelector('image'),map,'The real CMB map stays mounted across animation frames.');
-   for(const p of [0,50,100])uf.change('bb-nuclei-progress',p);
+   for(const p of [0,32,64,100]){
+    uf.change('bb-nuclei-progress',p);
+    assert.equal(uf.get('bb-abundance-scene').querySelectorAll('[data-bb-pe-particle]').length,16);
+   }
    uf.click('bb-by-count');assert.match(uf.get('bb-abundance-readout').textContent,/92 % H/);
    uf.click('bb-by-mass');assert.match(uf.get('bb-abundance-readout').textContent,/75 % H/);
-   const frozen=uf.get('bb-redshift-scene'),moving=uf.get('ct-scene'),beforeFrozen=frozen.serialize(),beforeMoving=moving.serialize();
-   uf.pause('#bb-redshift-scene');uf.tick(.9);assert.equal(frozen.serialize(),beforeFrozen);assert.notEqual(moving.serialize(),beforeMoving);
-   uf.change('bb-redshift-scale',2);assert.notEqual(frozen.serialize(),beforeFrozen,'A paused model still redraws input changes.');
   }finally{uf.destroy();}
-  groups.push('mounted cosmic controls, all eras and separate evidence pause clocks');
+  groups.push('mounted cosmic controls, all eras, an unchanged satellite map and nucleon conservation');
  }
 
  return groups;

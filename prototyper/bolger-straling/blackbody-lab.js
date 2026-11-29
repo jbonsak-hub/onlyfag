@@ -12,6 +12,11 @@ const presets = [
   [9900, 'Sirius A'],
   [12100, 'Rigel']
 ];
+const starInfo = {
+  3500:{id:'ce-bb-betelgeuse-info',name:'Betelgeuse',text:'Betelgeuse er en rød superkjempe i stjernebildet Orion. På kartet ser du stjernen ved den øvre venstre skulderen.',map:'orion-betelgeuse.svg',alt:'Stjernekart over Orion med Betelgeuse markert ved den øvre venstre skulderen.'},
+  9900:{id:'ce-bb-sirius-info',name:'Sirius A',text:'Sett fra jorda er Sirius den klareste stjernen på nattehimmelen.'},
+  12100:{id:'ce-bb-rigel-info',name:'Rigel',text:'Rigel er en blåhvit superkjempe i stjernebildet Orion. På kartet ser du stjernen nederst til høyre ved foten.',map:'orion-rigel.svg',alt:'Stjernekart over Orion med Rigel markert nederst til høyre.'}
+};
 const visibleStart = .38;
 const visibleEnd = .78;
 const visibleMaximum = blackbodyPhysics.visibleExitance(maximumTemperature);
@@ -29,7 +34,7 @@ const activeColor = '#ffc080';
 const rulerValues = [maximumTemperature,12500,10000,7500,5000,2500,minimumTemperature];
 
 const styles = `<style>
-.topic-page .ce-blackbody-model{max-width:none;margin:12px 0;padding:clamp(12px,2vw,22px);container-type:inline-size}
+.topic-page .ce-blackbody-model{position:relative;max-width:none;margin:12px 0;padding:clamp(12px,2vw,22px);container-type:inline-size}
 .ce-bb-layout{display:grid;grid-template-columns:minmax(0,1fr) 218px;gap:14px 18px;align-items:start}
 .ce-bb-chart,.ce-bb-side{min-width:0}
 .ce-bb-chart-graphic{position:relative}
@@ -41,11 +46,23 @@ const styles = `<style>
 .ce-blackbody-model #ce-blackbody:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .ce-bb-axis-help{margin:7px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
 .ce-bb-axis-help kbd{font:inherit;font-weight:650}
-.ce-bb-source{position:absolute;top:10px;right:12px;display:grid;grid-template-columns:33px 66px;gap:7px;align-items:center;min-height:50px;padding:7px 9px;overflow:hidden;border:1px solid #455663;border-radius:9px;background:#101b24;color:#eff5f7;pointer-events:none}
-.ce-bb-source-label{font-size:11px;font-weight:650;line-height:1.2;z-index:1}
-.ce-bb-disc{width:33px;aspect-ratio:1;border-radius:50%;background:var(--ce-bb-disc,#e5d6bd);box-shadow:0 0 16px 4px var(--ce-bb-glow,transparent),inset 0 0 0 1px rgba(235,242,250,.24)}
-.ce-bb-source-state{display:block;font-size:9px;color:#bdcbd7;margin-top:2px}
-.ce-bb-controls{height:var(--ce-bb-chart-height,364px);min-height:330px;display:grid;grid-template-columns:max-content auto 1fr;grid-template-rows:auto auto minmax(0,1fr);gap:7px 6px;align-items:center;padding-left:14px;border-left:1px solid var(--line)}
+.ce-bb-graph-header{position:absolute;inset:14px 13px auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:start;color:#eff5f7;pointer-events:none}
+.ce-bb-graph-title{display:block;font-size:15px;font-weight:650;line-height:1.25}
+.ce-bb-graph-title span{white-space:nowrap}
+.ce-bb-density-unit{display:block;margin-top:6px;color:#c1ced8;font-size:11px;line-height:1.25}
+.ce-bb-density-unit span{white-space:nowrap}
+.ce-blackbody-model #ce-source-light{display:grid;grid-template-columns:52px 54px;gap:6px;align-items:center;padding:2px 2px 5px;color:#eff5f7;border:0;border-radius:8px;background:none;box-shadow:none;text-align:right;cursor:pointer;pointer-events:auto}
+.ce-bb-source-label{position:relative;z-index:1;font-size:11px;font-weight:650;line-height:1.2}
+.ce-bb-source-label>span:first-child{text-decoration:underline;text-underline-offset:2px}
+.ce-bb-disc{width:54px;aspect-ratio:1;border-radius:50%;background:var(--ce-bb-disc,#e5d6bd);box-shadow:0 0 25px 6px var(--ce-bb-glow,transparent),inset 0 0 0 1px rgba(235,242,250,.24)}
+.ce-bb-source-state{display:block;font-size:9px;color:#bdcbd7;margin-top:3px}
+.ce-bb-source-state:empty{display:none}
+.ce-blackbody-model #ce-source-light:focus-visible{outline:2px solid #ffdbad;outline-offset:3px}
+.ce-bb-tooltip{position:absolute;z-index:8;left:var(--ce-bb-info-left,8px);top:var(--ce-bb-info-top,0px);width:min(262px,calc(100% - 18px));box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);box-shadow:0 6px 20px #0f182233;font-size:12px;line-height:1.45;scroll-margin:62px 0 12px}
+.ce-bb-tooltip p{margin:0}
+.ce-bb-tooltip strong{display:block;margin-bottom:4px;color:var(--green)}
+.ce-bb-tooltip img{display:block;max-width:100%;height:auto;margin:8px auto 0;border-radius:5px}
+.ce-bb-controls{height:var(--ce-bb-chart-height,364px);min-height:330px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);gap:7px 6px;align-items:center;padding-left:14px;border-left:1px solid var(--line)}
 .ce-bb-controls>label{grid-column:1/-1;font-size:13px;color:var(--ink);font-weight:650}
 .ce-bb-controls output{font-size:19px;line-height:1.2;color:var(--ink);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ce-blackbody-model #ce-temperature-unit{padding:4px 7px;min-height:29px;background:var(--surface);color:var(--green);border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12px;font-weight:650;cursor:pointer}
@@ -89,6 +106,10 @@ const styles = `<style>
   .ce-bb-side{grid-row:3;border-top:1px solid var(--line);padding-top:10px}
   .ce-bb-actions{margin-top:0}
 }
+@container (max-width:375px){
+  .ce-bb-graph-header{gap:8px}
+  .ce-bb-graph-title{font-size:13px}
+}
 </style>`;
 
 export const blackbodyLabHtml = `${styles}
@@ -96,10 +117,16 @@ export const blackbodyLabHtml = `${styles}
   <div class="ce-bb-layout">
     <div class="ce-bb-chart">
       <div class="ce-bb-chart-graphic">
-        <svg id="ce-blackbody" viewBox="0 0 650 370" role="img" tabindex="0" aria-label="Strålingskurver for svarte strålere" aria-describedby="ce-axes-status" xmlns="http://www.w3.org/2000/svg"></svg>
-        <div class="ce-bb-source" id="ce-source-light" role="img" aria-label="Utsendt synlig lys">
-          <span class="ce-bb-disc" aria-hidden="true"></span>
-          <span class="ce-bb-source-label">Utsendt synlig lys<span class="ce-bb-source-state" aria-hidden="true"></span></span>
+        <svg id="ce-blackbody" viewBox="0 0 650 370" role="img" tabindex="0" aria-labelledby="ce-bb-graph-title" aria-describedby="ce-axes-status" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="ce-bb-graph-header">
+          <div>
+            <strong class="ce-bb-graph-title" id="ce-bb-graph-title">Utstrålingskurve for gjenstand med temperatur <span id="ce-bb-graph-temperature">5 800 K</span></strong>
+            <span class="ce-bb-density-unit" id="ce-bb-density-unit"></span>
+          </div>
+          <button type="button" id="ce-source-light" aria-describedby="ce-bb-color-info">
+            <span class="ce-bb-source-label"><span>Fargen vi ser</span> <span aria-hidden="true">→</span><span class="ce-bb-source-state"></span></span>
+            <span class="ce-bb-disc" aria-hidden="true"></span>
+          </button>
         </div>
       </div>
       <p id="ce-axes-status" class="ce-bb-axis-help">Hold <kbd>Shift</kbd> og dra i grafen for å flytte utsnittet, eller langs en akse for å endre skalaen.<span class="sr-only"> Bruk piltastene for å flytte utsnittet, Shift sammen med piltastene for å endre skalaen og Home for å tilbakestille aksene.</span> <span id="ce-peak-outside" hidden>Toppen til den aktive kurven er utenfor utsnittet.</span></p>
@@ -108,7 +135,7 @@ export const blackbodyLabHtml = `${styles}
       <div class="ce-bb-controls">
         <label for="ce-temperature">Temperatur</label>
         <output id="ce-temperature-value" for="ce-temperature">5 800 K</output>
-        <button type="button" id="ce-temperature-unit" aria-label="Vis temperatur i grader celsius">°C</button>
+        <button type="button" id="ce-temperature-unit" aria-label="Vis temperatur i grader celsius" aria-describedby="ce-bb-kelvin-info">°C</button>
         <div class="ce-bb-thermometer">
           <div class="ce-bb-ruler-numbers" aria-hidden="true"></div>
           <div class="ce-bb-mercury">
@@ -118,7 +145,7 @@ export const blackbodyLabHtml = `${styles}
           </div>
           <div class="ce-bb-scale" id="ce-temperature-scale">
             <svg class="ce-bb-scale-ruler" aria-hidden="true"></svg>
-            ${presets.slice().reverse().map(([temperature,name])=>`<button type="button" data-ce-temperature-preset="${temperature}" aria-pressed="${temperature===initialTemperature}">${name}</button>`).join('')}
+            ${presets.slice().reverse().map(([temperature,name])=>`<button type="button" data-ce-temperature-preset="${temperature}" aria-pressed="${temperature===initialTemperature}"${starInfo[temperature]?` aria-describedby="${starInfo[temperature].id}"`:''}>${name}</button>`).join('')}
           </div>
         </div>
       </div>
@@ -133,13 +160,16 @@ export const blackbodyLabHtml = `${styles}
     </div>
   </div>
   <details class="ce-bb-details">
-    <summary>Se verdier og beregninger</summary>
+    <summary>Se verdier og beregninger (beregninger fra Fysikk 1)</summary>
     <dl id="ce-blackbody-readout"></dl>
     <div id="ce-blackbody-calculation"></div>
     <p>Kurven viser hvor mye effekt en kvadratmeter av en ideell svart overflate sender ut ved hver bølgelengde. Vi beregner den med Plancks strålingslov, M<sub>λ</sub> = πB<sub>λ</sub>. Arealet under hele kurven gir den samlede utstrålingen per kvadratmeter.</p>
     <p>Alle kurvene tegnes langs de samme aksene. En varm kilde kan derfor få en kjølig kilde til å ligge nesten langs bunnen. Les av tallene på aksene for å sammenlikne kurvene.</p>
     <p>Lysfiguren viser en omtrentlig farge og lysstyrke fra den synlige delen av den aktive kurven. Vi tegner alle kildene like store og komprimerer forskjellen i lysstyrke for å vise den på skjermen. Også kalde kilder stråler, hovedsakelig i infrarødt. Kildetemperaturene er omtrentlige.</p>
   </details>
+  <div class="ce-bb-tooltip" id="ce-bb-color-info" role="tooltip" hidden><strong>Hvordan får lyset farge?</strong><p>Øyet oppfatter blandingen av alle bølgelengdene gjenstanden sender ut i det synlige området. En bølgelengde bidrar mer når gjenstanden sender ut mer lys ved den bølgelengden. Ultrafiolett og infrarødt lys er usynlig for oss og bidrar derfor ikke til fargen.</p></div>
+  <div class="ce-bb-tooltip" id="ce-bb-kelvin-info" role="tooltip" hidden><strong>Kelvin</strong><p>Kelvinskalaen starter ved det absolutte nullpunktet, der 0 K = −273,15 °C. En temperaturøkning på 1 K er like stor som en økning på 1 °C.</p></div>
+  ${Object.values(starInfo).map(({id,name,text,map,alt})=>`<div class="ce-bb-tooltip" id="${id}" role="tooltip" hidden><strong>${name}</strong><p>${text}</p>${map?`<img src="${new URL(map,import.meta.url).href}" alt="${alt}" width="240" height="180">`:''}</div>`).join('')}
 </div>`;
 
 const readoutRow = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
@@ -242,7 +272,6 @@ function renderGraph(svg, size, plot, axes, temperature, frozen) {
       <stop offset=".72" stop-color="#f16960"/><stop offset="1" stop-color="#cb4d6b"/>
     </linearGradient>
   </defs>
-  ${width<320 ? `<text x="13" y="25" class="ce-bb-title">Spektral<tspan x="13" dy="16">utstråling</tspan></text><text x="13" y="59">${powerUnit} m⁻² ${xUnit}⁻¹</text>` : `<text x="${left}" y="27" class="ce-bb-title">Spektral utstråling</text><text x="${left}" y="48">${powerUnit} m⁻² ${xUnit}⁻¹</text>`}
   <g class="ce-bb-spectrum">${spectrum.map(({start,end,fill,label,short}) => {
     const spanWidth = end-start;
     const text = spanWidth >= 62 ? label : short || label;
@@ -270,7 +299,92 @@ function renderGraph(svg, size, plot, axes, temperature, frozen) {
     const ty = y(value/yScale);
     return `<path d="M${left-5} ${ty}h5" stroke="#90a3b2"/><text x="${left-9}" y="${ty+4}" text-anchor="end">${axisFormat.format(value)}</text>`;
   }).join('')}</g>`;
-  return peakVisible;
+  return {peakVisible,densityUnit:`${powerUnit} m⁻² ${xUnit}⁻¹`};
+}
+
+function mountPlanckTooltips(model) {
+  const doc = model.ownerDocument;
+  const controls = model.querySelector('.ce-bb-controls');
+  const cleanup = [];
+  let active = null;
+  let closing;
+  const listen = (target,type,listener) => {
+    target.addEventListener(type,listener);
+    cleanup.push(()=>target.removeEventListener(type,listener));
+  };
+  const cancelClosing = () => clearTimeout(closing);
+  const dismiss = () => {
+    cancelClosing();
+    if (!active) return;
+    active.tooltip.hidden = true;
+    active = null;
+  };
+  const place = () => {
+    if (!active) return;
+    const {trigger,tooltip} = active;
+    const frame = model.getBoundingClientRect();
+    const anchor = trigger.getBoundingClientRect();
+    const panel = tooltip.getBoundingClientRect();
+    let left = Math.max(8,Math.min(frame.width-panel.width-8,anchor.right-frame.left-panel.width));
+    const below = anchor.bottom-frame.top;
+    const above = anchor.top-frame.top-panel.height;
+    let top = below+panel.height+8>frame.height && above>=8 ? above : below;
+    if (controls.contains(trigger)) {
+      const side = controls.getBoundingClientRect();
+      const roomLeft = side.left-frame.left-panel.width-7;
+      if (roomLeft >= 8) {
+        left = roomLeft;
+        top = Math.max(8,Math.min(frame.height-panel.height-8,anchor.top-frame.top));
+      } else {
+        top = Math.max(8,side.top-frame.top-panel.height-4);
+      }
+    }
+    tooltip.style.setProperty('--ce-bb-info-left',`${left}px`);
+    tooltip.style.setProperty('--ce-bb-info-top',`${top}px`);
+  };
+  const show = (trigger,tooltip,pinned = false) => {
+    cancelClosing();
+    if (active?.trigger === trigger) {
+      active.pinned ||= pinned;
+    } else {
+      dismiss();
+      active = {trigger,tooltip,pinned};
+      tooltip.hidden = false;
+    }
+    place();
+  };
+  for (const trigger of model.querySelectorAll('button[aria-describedby]')) {
+    const tooltip = model.querySelector(`#${trigger.getAttribute('aria-describedby')}`);
+    if (!tooltip) continue;
+    const stay = target => target && (trigger.contains(target) || tooltip.contains(target));
+    const leave = event => {
+      if (active?.trigger === trigger && !active.pinned && doc.activeElement!==trigger && !stay(event.relatedTarget)) {
+        closing = setTimeout(dismiss,220);
+      }
+    };
+    listen(trigger,'pointerenter',event=>{
+      if (event.pointerType!=='touch' && !active?.pinned) show(trigger,tooltip);
+    });
+    listen(trigger,'pointerleave',leave);
+    listen(tooltip,'pointerenter',cancelClosing);
+    listen(tooltip,'pointerleave',leave);
+    listen(trigger,'focus',()=>show(trigger,tooltip));
+    listen(trigger,'blur',()=>{if (active?.trigger === trigger) dismiss();});
+    listen(trigger,'click',()=>{
+      if (active?.trigger === trigger && active.pinned) dismiss();
+      else {
+        show(trigger,tooltip,true);
+        const view = doc.defaultView;
+        const {top,bottom} = tooltip.getBoundingClientRect();
+        if (view && (top<60 || bottom>view.innerHeight)) tooltip.scrollIntoView({block:'nearest',behavior:'instant'});
+      }
+    });
+  }
+  listen(doc,'pointerdown',event=>{
+    if (active && !active.trigger.contains(event.target) && !active.tooltip.contains(event.target)) dismiss();
+  });
+  listen(doc,'keydown',event=>{if (event.key==='Escape') dismiss();});
+  return {place,destroy(){dismiss();cleanup.forEach(remove=>remove());}};
 }
 
 export function mountBlackbodyLab(root) {
@@ -279,6 +393,8 @@ export function mountBlackbodyLab(root) {
   if (!svg) return;
   const temperatureControl = get('#ce-temperature');
   const temperatureOutput = get('#ce-temperature-value');
+  const graphTemperature = get('#ce-bb-graph-temperature');
+  const densityUnit = get('#ce-bb-density-unit');
   const unitControl = get('#ce-temperature-unit');
   const scale = get('#ce-temperature-scale');
   const scaleRuler = scale.querySelector('.ce-bb-scale-ruler');
@@ -302,13 +418,16 @@ export function mountBlackbodyLab(root) {
   let rulerHeight = 0;
   const frozen = [];
   let automatic = automaticAxes({minX:0,maxX:2,minY:0,maxY:100},temperature);
-  const getPlot = () => ({left:size.width < 420 ? 47 : 54,right:size.width-18,top:89,bottom:size.height-72});
+  const getPlot = () => ({left:size.width < 420 ? 47 : 54,right:size.width-18,top:size.width<300?152:size.width<360?132:112,bottom:size.height-72});
   const render = (domains, manual) => {
     svg.setAttribute('data-viewport',manual ? 'manual' : 'automatic');
     svg.setAttribute('data-frozen-count',frozen.length);
-    peakOutside.hidden = renderGraph(svg,size,getPlot(),domains,temperature,frozen);
+    const rendered = renderGraph(svg,size,getPlot(),domains,temperature,frozen);
+    peakOutside.hidden = rendered.peakVisible;
+    densityUnit.innerHTML = `Spektral utstråling <span>(${rendered.densityUnit})</span>`;
   };
   const viewport = mountBlackbodyViewport(svg,{initial:automatic,getPlot,onChange:render});
+  const tooltips = mountPlanckTooltips(get('#ce-blackbody-model'));
   const temperatureText = value => `${format(unit==='K'?value:Math.round(value-273.15))} ${unit}`;
   const tickPosition = value => 100-temperaturePosition(value);
 
@@ -340,6 +459,7 @@ export function mountBlackbodyLab(root) {
   function updateTemperatureDisplay() {
     const shown = temperatureText(temperature);
     temperatureOutput.textContent = shown;
+    graphTemperature.textContent = shown;
     temperatureControl.setAttribute('aria-valuetext',shown);
     thermometer.style.setProperty('--ce-temperature-fill',`${temperaturePosition(temperature)}%`);
     unitControl.textContent = unit === 'K' ? '°C' : 'K';
@@ -349,7 +469,7 @@ export function mountBlackbodyLab(root) {
       const description = `${button.textContent} · ${temperatureText(value)}`;
       button.setAttribute('aria-pressed',String(value===temperature));
       button.setAttribute('aria-label',description);
-      button.setAttribute('title',description);
+      if (!starInfo[value]) button.setAttribute('title',description);
     }
   }
 
@@ -397,7 +517,7 @@ export function mountBlackbodyLab(root) {
     source.setAttribute('data-brightness', String(brightness));
     const dark = rgb.every(channel => channel < 6);
     sourceStatus.textContent = dark ? 'Ingen synlig glød' : '';
-    source.setAttribute('aria-label',dark ? 'Utsendt synlig lys. Ingen synlig glød.' : 'Utsendt synlig lys. Figuren viser omtrentlig lysstyrke og farge.');
+    source.setAttribute('aria-label',dark ? 'Fargen vi ser. Ingen synlig glød.' : 'Fargen vi ser');
   }
 
   function repaintComparison(keepManual=false) {
@@ -440,11 +560,13 @@ export function mountBlackbodyLab(root) {
   const resize = () => {
     const width = Math.floor(svg.clientWidth || svg.getBoundingClientRect().width);
     if (width > 0 && size.width !== width) {
-      size = {width,height:Math.round(Math.max(316,Math.min(426,width*.64)))};
+      const minimumHeight = width<300 ? 379 : width<360 ? 359 : 339;
+      size = {width,height:Math.round(Math.max(minimumHeight,Math.min(436,width*.67)))};
       layout.style.setProperty('--ce-bb-chart-height',`${size.height}px`);
       render(viewport.domains,viewport.manual);
     }
     drawThermometerRuler();
+    tooltips.place();
   };
   ticks.innerHTML = [minimumTemperature,...Array.from({length:30},(_,index)=>(index+1)*500)].map(value=>`<i style="--ce-bb-tick:${tickPosition(value)}%"${rulerValues.includes(value)?' data-major':''}></i>`).join('');
   temperatureControl.addEventListener('input',sliderInput);
@@ -464,6 +586,7 @@ export function mountBlackbodyLab(root) {
   return () => {
     observer?.disconnect();
     viewport.destroy();
+    tooltips.destroy();
     temperatureControl.removeEventListener('input',sliderInput);
     presetButtons.forEach(button=>button.removeEventListener('click',selectPreset));
     unitControl.removeEventListener('click',toggleUnit);
