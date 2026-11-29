@@ -1,7 +1,7 @@
 import {absorptionSection,mountAbsorption,absorptionQuestion,absorptionTerm} from './absorption.js?v=20261122-spekter2';
 import {lightDualitySection,mountLightDuality} from './light-duality.js?v=20261125-wave-models';
 import {skyScatteringHtml,mountSkyScattering} from './sky-scattering.js?v=20261122-spredning1';
-import {emOrderQuestion} from './em-order-question.js?v=20261127-hvitt-lys';
+import {emOrderQuestion} from './em-order-question.js?v=20261129-atomovinger';
 import {whiteLightSection,mountWhiteLight} from './white-light.js?v=20261127-hvitt-lys';
 import {frac} from './math-presentation.js?v=20261127-lysreisetid';
 // Self-contained teaching models. Physical quantities use SI units internally.

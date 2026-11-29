@@ -181,7 +181,7 @@ export const customAtomSection = {title:'Hva med andre atomer?', body:`
 <div class="model al-model" data-model-layout="custom" id="al-custom-model">
   <div class="al-main">
     <div class="al-custom-stage" id="al-c-stage">
-      <svg id="al-custom-svg" class="al-figure" viewBox="0 0 760 246" role="img" aria-label="Energinivåer som kan flyttes og overganger mellom dem"></svg>
+      <svg id="al-custom-svg" class="al-figure" viewBox="0 0 760 246" role="img" aria-label="Energinivåer som kan flyttes. Overgangene er gruppert i UV, synlig lys og infrarødt."></svg>
       <div id="al-custom-handles"></div>
     </div>
     <svg id="al-custom-spectrum" class="al-figure al-spectrum" viewBox="0 0 760 130" role="img" aria-label="Emisjonsspekter der linjene flytter seg når energinivåene endres"></svg>
@@ -374,21 +374,32 @@ function customHandleYs(levels) {
 }
 function customGraphic(width,levels,transitions,positions) {
   const graphLeft=width<500?37:65, graphRight=width*.77-5;
+  const regions=[['UV','UV'],['Synlig','Synlig lys'],['IR','IR']];
+  const regionWidth=(graphRight-graphLeft)/regions.length;
+  const dividers=regions.slice(1).map((_,index)=>{
+    const x=graphLeft+regionWidth*(index+1);
+    return line(x,customTop,x,customBase,'var(--muted,#71887c)','stroke-dasharray="3 4" opacity=".45"');
+  }).join('');
   const rows=levels.map((energy,n)=>{
     const y=customY(energy), labelY=n===0?y:positions[n];
     return line(graphLeft,y,graphRight,y,'var(--muted,#71887c)','stroke-width="1.4" opacity=".72"')
       + (n===0?'':line(graphRight,y,width*.77,labelY,'var(--muted,#71887c)','opacity=".6"'))
       + text(width*.77+19,labelY+5,customLevelLabel(n),'class="al-small"');
   }).join('');
-  const arrows=transitions.map((t,index)=>{
-    const x=graphLeft+(graphRight-graphLeft)*(index+1)/(transitions.length+1);
-    const from=customY(levels[t.from]), to=customY(levels[t.to]);
-    return `<g><title>${customTransitionLabel(t)}</title>
-      ${arrow(x,from,x,to,customLineColor(t),3,'class="al-custom-arrow"')}</g>`;
+  const columns=regions.map(([region,label],index)=>{
+    const left=graphLeft+regionWidth*index;
+    const group=transitions.filter(t=>t.region===region).sort((a,b)=>a.wavelengthNM-b.wavelengthNM);
+    const arrows=group.map((t,i)=>{
+      const x=left+regionWidth*(i+1)/(group.length+1);
+      const from=customY(levels[t.from]), to=customY(levels[t.to]);
+      return `<g data-custom-transition="${transitionKey(t)}"><title>${customTransitionLabel(t)}</title>
+        ${arrow(x,from,x,to,customLineColor(t),3,'class="al-custom-arrow"')}</g>`;
+    }).join('');
+    return `<g data-custom-region="${region}">${text(left+regionWidth/2,42,label,'font-weight="700" text-anchor="middle"')}${arrows}</g>`;
   }).join('');
-  return `${text(graphLeft,29,'Energinivåer','class="al-title"')}
+  return `${text(graphLeft,22,'Energinivåer','class="al-title"')}
     ${arrow(graphLeft-15,customBase,graphLeft-15,customTop,'var(--muted,#71887c)',1.5)}
-    ${rows}${arrows}${text(graphLeft,237,'Energi øker oppover','class="al-small"')}`;
+    ${dividers}${rows}${columns}${text(graphLeft,237,'Energi øker oppover','class="al-small"')}`;
 }
 
 const fraction = (numerator,denominator) => `<span class="frac"><span class="num">${numerator}</span><span class="den">${denominator}</span></span>`;

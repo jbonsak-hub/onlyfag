@@ -1,7 +1,9 @@
-import {atomDrawing} from './atom-lab.js?v=20261129-gassfarge';
+import {atomDrawing} from './atom-lab.js?v=20261129-atomovinger';
 import {wavelengthColor} from './element-spectra.js?v=20261129-gassfarge';
 import {spectraLabElements} from './spectra-lab-data.js?v=20261126-absorpsjon';
 import {atomTransitionQuestion} from './atom-transition-question.js?v=20261128-hydrogenoppgaver';
+import {balmerMatchQuestion,rankHydrogenQuestion,comparePhotonQuestion} from './atom-practice-questions.js?v=20261129-atomovinger';
+import {atomDiagramQuestion,atomWhiteLightQuestion} from './atom-diagram-question.js?v=20261129-atomovinger';
 
 const {arrow, line, wavePacket}=atomDrawing;
 const ink='var(--ink,#20352e)', exposed='var(--green,#236448)', muted='var(--muted,#52685f)';
@@ -131,54 +133,103 @@ function availableLevels() {
       ${drawingLevels.map(n=>`<button type="button" data-energy-level="${n}" aria-label="Nivå ${n}" aria-pressed="false" style="--level-y:${100*drawingY[n]/drawingHeight}%"></button>`).join('')}
     </div>
     <div class="q-energy-tools">
-      <span id="atom-10-drawing-status" role="status"></span>
+      <span id="atom-10-drawing-status" role="status"><span data-energy-summary></span><span class="sr-only" data-energy-accessible></span></span>
+      <button type="button" data-energy-check>Sjekk svar</button>
       <button type="button" class="secondary" data-energy-undo>Angre</button>
       <button type="button" class="secondary" data-energy-clear>Tøm</button>
     </div>`;
 }
 
-function mountTransitionDrawing(figure) {
+function mountTransitionDrawing(figure,{onCheck}={}) {
   const buttons=[...figure.querySelectorAll('[data-energy-level]')];
   const arrows=figure.querySelector('[data-energy-arrows]');
-  const status=figure.querySelector('#atom-10-drawing-status');
+  const summary=figure.querySelector('[data-energy-summary]');
+  const accessible=figure.querySelector('[data-energy-accessible]');
+  const check=figure.querySelector('[data-energy-check]');
   const undo=figure.querySelector('[data-energy-undo]');
   const clear=figure.querySelector('[data-energy-clear]');
-  const pairs=[];
-  let start=null;
+  const transitions=drawingLevels.flatMap((upper,i)=>drawingLevels.slice(i+1).map(lower=>({upper,lower,key:`${upper}-${lower}`})));
+  const attempts=[];
+  let start=null, checked=false;
 
   function render() {
+    const counts=new Map();
+    for(const key of attempts) counts.set(key,(counts.get(key)||0)+1);
+    const drawn=transitions.filter(({key})=>counts.has(key));
+    const missing=transitions.filter(({key})=>!counts.has(key));
+    const duplicates=attempts.length-drawn.length;
     for(const button of buttons){
       button.setAttribute('aria-pressed',String(Number(button.dataset.energyLevel)===start));
     }
-    arrows.innerHTML=pairs.map(([upper,lower],index)=>{
+    arrows.innerHTML=transitions.map(({upper,lower,key},index)=>{
+      const count=counts.get(key)||0;
+      if(!count&&!checked) return '';
       const x=76+32*index;
-      return arrow(x,drawingY[upper]+1,x,drawingY[lower]-1,exposed,2.8,`data-energy-arrow="${upper}-${lower}"`);
+      const y1=drawingY[upper]+1, y2=drawingY[lower]-1;
+      if(!count) return arrow(x,y1,x,y2,'var(--red,#b13e44)',2.8,
+        `data-energy-missing="${key}" stroke-dasharray="5 3"`);
+      const duplicate=count>1?` data-energy-duplicate="${key}"`:'';
+      return arrow(x,y1,x,y2,duplicate?warm:exposed,2.8,`data-energy-arrow="${key}"${duplicate}`)
+        +(duplicate?label(x,drawingHeight-9,`×${count}`,`${center} ${bold} fill="${warm}" font-size="11"`):'');
     }).join('');
-    status.textContent=`${pairs.length} ${pairs.length===1?'pil':'piler'} tegnet`;
-    undo.disabled=clear.disabled=pairs.length===0;
+
+    const messages=[];
+    const solved=missing.length===0&&duplicates===0;
+    if(checked){
+      messages.push(solved?'Riktig! Alle overgangene er tegnet én gang.':`${drawn.length} av ${transitions.length} ulike overganger tegnet.`);
+      if(missing.length) messages.push('Røde, stiplede piler viser manglende overganger.');
+    }else if(start!==null){
+      messages.push(`Nivå ${start} valgt. Velg et nivå til.`);
+    }else{
+      messages.push(`${drawn.length} ${drawn.length===1?'pil':'piler'} tegnet`);
+    }
+    if(duplicates) messages.push(`${duplicates} ${duplicates===1?'duplikat':'duplikater'} markert med ×.`);
+    summary.textContent=messages.join(' ');
+
+    const details=[];
+    const spoken=({upper,lower})=>`${upper} til ${lower}`;
+    if(drawn.length) details.push(`Tegnede overganger: ${drawn.map(spoken).join(', ')}.`);
+    if(checked&&missing.length) details.push(`Overganger som mangler: ${missing.map(spoken).join(', ')}.`);
+    for(const pair of drawn){
+      const count=counts.get(pair.key);
+      if(count>1) details.push(`Overgang ${spoken(pair)} er tegnet ${count} ganger.`);
+    }
+    accessible.textContent=details.length?' '+details.join(' '):'';
+    undo.disabled=attempts.length===0&&start===null;
+    clear.disabled=undo.disabled&&!checked;
+    return solved;
   }
 
   for(const button of buttons){
     button.addEventListener('click',()=>{
       const level=Number(button.dataset.energyLevel);
+      checked=false;
       if(start===null){
         start=level;
       }else{
         const upper=Math.max(start,level), lower=Math.min(start,level);
-        if(upper!==lower&&!pairs.some(([from,to])=>from===upper&&to===lower))pairs.push([upper,lower]);
+        if(upper!==lower) attempts.push(`${upper}-${lower}`);
         start=null;
       }
       render();
     });
   }
-  undo.addEventListener('click',()=>{
-    pairs.pop();
+  check.addEventListener('click',()=>{
     start=null;
+    checked=true;
+    const solved=render();
+    onCheck?.(solved);
+  });
+  undo.addEventListener('click',()=>{
+    if(start===null) attempts.pop();
+    start=null;
+    checked=false;
     render();
   });
   clear.addEventListener('click',()=>{
-    pairs.length=0;
+    attempts.length=0;
     start=null;
+    checked=false;
     render();
   });
   render();
@@ -199,25 +250,6 @@ function startLevels() {
     energyAxis(127,28,134)+levelRows(levels,142,256)
     +wavePacket(59,72,0,0,warm,49)+label(59,100,'≈ 0,30 aJ',`${center} ${bold}`)
     +point(166,128)+label(178,122,'A',bold)+point(166,88)+label(178,82,'B',bold),150);
-}
-
-function absorptionDepth() {
-  const top=29, zero=122;
-  const y=value=>zero-value*(zero-top)/100;
-  const atA=127, atB=244;
-  const trace=`M53 ${top}H97C112 ${top} 114 ${y(40)} ${atA} ${y(40)}
-    S145 ${top} 160 ${top}H219C232 ${top} 234 ${y(70)} ${atB} ${y(70)}
-    S258 ${top} 274 ${top}H321`;
-  const guides=[0,40,70,100].map(value=>line(50,y(value),321,y(value),grid,'stroke-dasharray="4 4"')
-    +label(43,y(value)+4,String(value),`${end} fill="${muted}" font-size="12"`)).join('');
-  return figure('atom-14','Avlesing av to absorpsjonslinjer',
-    'Relativ lysstyrke før gassen er 100. Kurven etter gassen faller til 40 ved A og til 70 ved B.',
-    label(18,17,'Relativ lysstyrke',bold)+guides
-    +line(50,top,50,zero,muted)+line(50,zero,321,zero,muted)
-    +`<path d="${trace}" fill="none" stroke="${exposed}" stroke-width="2.5"/>`
-    +[atA,atB].map((x,index)=>line(x,y(index?70:40),x,zero,muted,'opacity=".7" stroke-dasharray="3 3"')
-      +label(x,zero+20,index?'B':'A',`${center} ${bold}`)).join('')
-    +label(321,zero+20,'Bølgelengde',`${end} fill="${muted}" font-size="11"`),153);
 }
 
 function viewingDirections() {
@@ -293,15 +325,17 @@ export const atomQuestions=[
   },
   atomTransitionQuestion,
   {
-    id:'atom-10',type:'open',level:'Utfordring',figure:availableLevels(),mountFigure:mountTransitionDrawing,
-    prompt:'I denne modellen kan elektronet falle fra ethvert høyere nivå til et hvilket som helst lavere nivå. Hvor mange ulike overganger nedover er mulige? Må ett atom sende ut alle disse fotonene?',
+    id:'atom-10',type:'diagram',level:'Utfordring',figure:availableLevels(),mountFigure:mountTransitionDrawing,hideExplanation:true,
+    prompt:'Et atom eksiteres til nivå 4. Tegn alle ulike overganger nedover som kan forekomme på veien tilbake til grunntilstanden.',
     answer:'Mulighetene er 4→3, 4→2, 4→1, 3→2, 3→1 og 2→1, altså <strong>seks</strong>. Ett atom følger én vei ned gjennom nivåene. I mange atomer kan ulike veier gi alle de seks fotontypene til sammen.'
   },{
     id:'atom-11',type:'open',level:'Bruk',
     figure:spectrumRows('atom-11','Stjernespekter og spekter fra laboratoriet',
       'I stjernespekteret er det mørke linjer rundt 410, 434, 486, 517, 589 og 656 nm. Lyset fra gassen i laboratoriet har lyse linjer rundt 410, 434, 486 og 656 nm.',
-      [{name:'Lys fra stjerna',lines:[...hydrogen,[517],[589]],dark:true},{name:'Lys fra gass i laboratoriet',lines:hydrogen}]),
-    prompt:'Hvordan kan vi bruke de to spektrene til å finne stoffer i stjerna? Hva kan de andre mørke linjene skyldes?',
+      [{name:'Absorpsjonsspekter fra stjerna',lines:[...hydrogen,[517],[589]],dark:true},{name:'Emisjonsspekter fra kjent gass',lines:hydrogen}]),
+    prompt:`<p>Vi har målt lyset fra en ukjent stjerne. Øverst ser du absorpsjonsspekteret vi fikk. Nederst ser du emisjonsspekteret fra en kjent gass i laboratoriet.</p>
+      <p>Hvert grunnstoff har sitt eget mønster av spektrallinjer. Derfor kan vi undersøke hvilke stoffer som finnes i stjerna ved å sammenligne med mønstre vi kjenner.</p>
+      <p>Hva tyder de to spektrene på om stoffene i stjerna? Hva kan de andre mørke linjene skyldes?</p>`,
     answer:'Vi sammenlikner plasseringen av de mørke linjene i stjernelyset med de lyse linjene fra kjente gasser. <strong>Flere samsvarende linjer</strong> tyder på at det samme grunnstoffet finnes i stjernas ytre lag. De andre mørke linjene kan komme fra andre stoffer.'
   },{
     id:'atom-15',type:'open',level:'Utfordring',figure:viewingDirections(),
@@ -311,9 +345,18 @@ export const atomQuestions=[
     id:'atom-16',type:'open',level:'Utfordring',figure:cascadePaths(),
     prompt:'Figuren viser to mulige veier ned gjennom energinivåene. Hvilken vei gir mest energi til fotonene til sammen? Hvor mange fotoner sendes ut på hver vei?',
     answer:'Begge veier gir <strong>samme totale fotonenergi</strong>. Atomet starter på n = 4 og ender på n = 1 i begge tilfeller. A gir ett foton. B gir to fotoner, og energiene deres summerer seg til den samme forskjellen mellom n = 4 og n = 1.'
-  },{
+  },
+  balmerMatchQuestion,
+  atomDiagramQuestion,
+  atomWhiteLightQuestion,
+  {
     id:'atom-05',course:'Fysikk 1',type:'number',level:'Bruk',figure:levelDifference(),
-    prompt:'Elektronet følger pila i energidiagrammet. Hvor stor energi får fotonet som sendes ut?',
+    prompt:`<div class="q-physics-note">
+      <p><strong>Ekstra regneøving fra Fysikk 1.</strong> I naturfag holder det å kunne forklare hvordan en overgang nedover gir lys.</p>
+      <p>Energiene i diagrammet er oppgitt i <strong>attojoule (aJ)</strong>. Én attojoule er 10<sup>−18</sup> joule.</p>
+      <p>Vi setter energien til null for et fritt elektron i ro langt fra kjernen. Det trengs energi for å frigjøre elektronet fra atomet, så de bundne nivåene ligger under null.</p>
+    </div>
+    <p>Elektronet følger pila i energidiagrammet. Hvor stor energi får fotonet som sendes ut?</p>`,
     value:.30,tolerance:.005,unit:'aJ',hint:'Fotonet får forskjellen mellom atomets energi før og etter.',
     answer:'ΔE = −0,24 aJ − (−0,54 aJ) = <strong>0,30 aJ</strong>. Atomet mister energi, mens fotonet får positiv energi.'
   },{
@@ -326,15 +369,7 @@ export const atomQuestions=[
     prompt:'Hydrogenatomene A og B starter på ulike energinivåer. Hvert atom møter ett foton med energien i figuren. Hvilket atom kan ta opp fotonet og hoppe til et høyere nivå?',
     choices:['Bare A','Bare B','Begge','Ingen av dem'],
     correct:1,answer:'<strong>B</strong> kan gå fra −0,54 aJ til −0,24 aJ. Det krever 0,30 aJ. I A krever selv det korteste hoppet opp omtrent 1,64 aJ.'
-  },{
-    id:'atom-14',course:'Fysikk 1',type:'mcq',level:'Bruk',figure:absorptionDepth(),
-    prompt:'Før lyset går gjennom gassen, er lysstyrken 100 ved både A og B. Figuren viser målingen på den andre siden. Hva stemmer?',
-    choices:[
-      'Lyset svekkes mest ved A. Noe lys slipper gjennom ved begge bølgelengdene.',
-      'Lyset svekkes mest ved A. Ved A slipper det ikke gjennom noe lys.',
-      'Lyset svekkes mest ved B. Noe lys slipper gjennom ved begge bølgelengdene.',
-      'Lyset svekkes like mye ved A og B.'
-    ],
-    correct:0,answer:'Lysstyrken synker fra 100 til 40 ved <strong>A</strong> og fra 100 til 70 ved B. A har størst svekkelse. Begge målingene ligger over null, så noe lys slipper gjennom ved begge bølgelengdene.'
-  }
+  },
+  rankHydrogenQuestion,
+  comparePhotonQuestion
 ];

@@ -4,11 +4,13 @@ const root=path.resolve(__dirname,'..'),shots=path.resolve(root,'../research/bol
 const ids=['bolger','fenomener','em','atomer','universet','kommunikasjon','radioaktivitet','stralevern','atmosfaeren'];
 const moduleNames=['wave-basics','waves','em-spectrum','atom-topic','communication','radioactivity','cosmos-environment'];
 const prototypeIds=ids.filter(id=>id!=='em'&&id!=='atomer');
-const questionTypes=['mcq','number','open','sort','matrix'];
-const physicsOneQuestions=['atom-05','atom-12','atom-13','atom-14'];
+const questionTypes=['mcq','number','open','sort','matrix','diagram'];
+const physicsOneQuestions=['atom-05','atom-12','atom-13','atom-19','atom-20'];
 const matrixQuestions=[
  ['bolger','wv-b17',[0,1,0,0]],
  ['atomer','atom-17',[2,1,2,2,1,0,3,4]],
+ ['atomer','atom-18',[3,0,2,1]],
+ ['atomer','atom-20',[0,1,0]],
 ];
 const {publishedIds,modulePath,moduleUrl,browserModuleUrl,rendererPath}=require('./bolger-straling-paths.cjs');
 const errors=[],failures=[],warnings=[],coverage=[];
@@ -109,12 +111,13 @@ function assertMatrixQuestion(q,correct){
  assert.deepEqual(numeric.get('wv-b13').fields.map(field=>field.value),[10/15,1.5]);
  assert.deepEqual(numeric.get('wv-b14').fields.map(field=>field.value),[2,3,4,.25,.5]);
  const originalIds=[...Array.from({length:12},(_,i)=>'wv-b'+(i+1)),...Array.from({length:14},(_,i)=>'wv-f'+(i+1)),...['em','atom','com'].flatMap(p=>Array.from({length:12},(_,i)=>p+'-'+String(i+1).padStart(2,'0'))),...Array.from({length:16},(_,i)=>'ra-q'+(i+1)),...Array.from({length:17},(_,i)=>'sv-q'+(i+1)),...['ce-u','ce-a'].flatMap(p=>Array.from({length:14},(_,i)=>p+'-'+String(i+1).padStart(2,'0')))];
- assert.deepEqual([...unique].sort(),[...originalIds,'wv-b13','wv-b14','wv-b17','atom-13','atom-14','atom-15','atom-16','atom-17','em-15','em-16','em-17'].sort(),'Keep existing exercises alongside the new classification tasks.');
- assert.equal(unique.size,134);
+ assert.deepEqual([...unique].sort(),[...originalIds,'wv-b13','wv-b14','wv-b17','atom-13','atom-15','atom-16','atom-17','atom-18','atom-19','atom-20','atom-21','atom-22','em-15','em-16','em-17'].sort());
+ assert.equal(unique.size,138);
  const publicTopics=source.filter(t=>publishedIds.includes(t.id));
  assert.deepEqual(publicTopics.map(t=>t.id),publishedIds);
- assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,12,17,17]);
- assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='sort').map(question=>question.id),['em-15']);
+ assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,12,17,21]);
+ assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='sort').map(question=>question.id),['em-15','atom-19']);
+ assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='diagram').map(question=>question.id),['atom-10','atom-21','atom-22']);
  assert.deepEqual(publicTopics.flatMap(topic=>topic.questions).filter(question=>question.type==='matrix').map(question=>question.id),matrixQuestions.map(([,id])=>id));
  for(const [topicId,id,correct] of matrixQuestions)assertMatrixQuestion(publicTopics.find(topic=>topic.id===topicId).questions.find(q=>q.id===id),correct);
  assert.equal(publicTopics.find(topic=>topic.id==='bolger').questions.at(-1).id,'wv-b17');
@@ -138,15 +141,16 @@ function assertMatrixQuestion(q,correct){
  assert.ok(atomTopic.sections.every(section=>!/Nordlyset forteller|Kan ett foton ionisere/.test(section.title)));
  assert.equal(atomTopic.resources.filter(resource=>new URL(resource.url).hostname==='ndla.no').length,3);
  assert.equal(atomTopic.questions[atomTopic.questions.findIndex(question=>question.id==='atom-09')+1].id,'atom-17');
- assert.deepEqual(atomTopic.questions.slice(-4).map(question=>question.id),physicsOneQuestions);
+ assert.deepEqual(atomTopic.questions.slice(-8).map(question=>question.id),['atom-18','atom-21','atom-22',...physicsOneQuestions]);
  assert.deepEqual(atomTopic.questions.filter(question=>question.course==='Fysikk 1').map(question=>question.id),physicsOneQuestions);
- for(const question of atomTopic.questions){
+ for(const question of atomTopic.questions.filter(question=>question.id!=='atom-20')){
   assert.match(question.figure,new RegExp('<svg[^>]*data-atom-figure="'+question.id+'"'));
   assert.match(question.figure,/<desc\b[^>]*>[^<]+<\/desc>|aria-label="[^"]+"/);
  }
  const discharge=atomTopic.questions.find(question=>question.id==='atom-08');
  assert.equal(discharge.type,'open');
  assert.match(discharge.prompt,/gass(?:en)? i røret|gassrør/i);
+ assert.match(atomTopic.questions.find(question=>question.id==='atom-11').prompt,/stjernelys|lys(?:et)? fra (?:ei |en )?(?:ukjent )?stjerne/i);
  assert.deepEqual(sourceModules.communication.topics.map(t=>t.id),['kommunikasjon'],'Only communication remains in this prototype module.');
  const prototypeEntry=fs.readFileSync(path.join(root,'prototyper/bolger-straling/app.js'),'utf8');
  assert.match(prototypeEntry,/naturfag\/bolger-straling\/wave-basics\.js/);assert.match(prototypeEntry,/naturfag\/bolger-straling\/waves\.js/);
@@ -281,7 +285,7 @@ function assertMatrixQuestion(q,correct){
  }finally{comm.destroy();}
  const revisionGroups=await require('./bolger-straling-revision.cjs').runRevisionChecks({modelFixture,topics:source});
  assert.ok(revisionGroups.length>=8);
- console.log('Source/model checks passed: 9 distinct topics, 134 questions; 4 published topics, 60 questions; 27 numeric exercises and 2 classification tables; independent model pause/repaint, Snell constraints, retarded Doppler, swing modes and outcomes, primary/secondary rainbow, atom cascades, isotope decay and absolute Planck units.');
+ console.log('Source/model checks passed: 9 distinct topics, 138 questions; 4 published topics, 64 questions; 27 numeric exercises, 4 classification tables and 3 diagram exercises; independent model pause/repaint, Snell constraints, retarded Doppler, swing modes and outcomes, primary/secondary rainbow, atom cascades, isotope decay and absolute Planck units.');
  if(process.argv.includes('--data-only'))return;
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const base='http://127.0.0.1:'+server.address().port, url=base+'/prototyper/bolger-straling.html';
@@ -520,8 +524,8 @@ function assertMatrixQuestion(q,correct){
   const card=id=>atom.locator('.q-card[data-question="'+id+'"]');
   await card('atom-01').waitFor();
   assert.equal(await atom.locator('.q-card.q-has-figure').count(),questions.length);
-  assert.deepEqual((await atom.locator('.q-card').evaluateAll(cards=>cards.map(card=>card.dataset.question))).slice(-4),physicsOneQuestions);
-  assert.equal(await atom.locator('.q-course').count(),4);
+  assert.deepEqual((await atom.locator('.q-card').evaluateAll(cards=>cards.map(card=>card.dataset.question))).slice(-physicsOneQuestions.length),physicsOneQuestions);
+  assert.equal(await atom.locator('.q-course').count(),physicsOneQuestions.length);
   for(const id of physicsOneQuestions)assert.equal(await card(id).locator('.q-course').innerText(),'(fra Fysikk 1)');
   assert.match(await card('atom-12').locator('.q-prompt').innerText(),/E\s*=\s*h\s*f/);
   for(const {id} of questions){
@@ -546,20 +550,28 @@ function assertMatrixQuestion(q,correct){
   assert.deepEqual(await drawingBounds(multipleChoice,['.q-figure svg']),geometry,'Showing feedback does not move the drawing.');
 
   const numeric=card('atom-05');
+  assert.match(await numeric.locator('.q-physics-note').innerText(),/Fysikk 1/);
+  const numericPrompt=await numeric.locator('.q-prompt').innerText();
+  assert.match(numericPrompt,/aJ/i);
+  assert.match(numericPrompt,/negativ|under null/i);
   await numeric.locator('input').fill('0,30');
   await numeric.getByRole('button',{name:'Sjekk',exact:true}).click();
   assert.equal(await numeric.locator('.feedback').innerText(),'Riktig!');
   assert.equal(await numeric.locator('.solution .calc-lines').isVisible(),true);
 
-  const draw=card('atom-10').locator('.q-figure');
+  const drawing=card('atom-10'),draw=drawing.locator('.q-figure');
   const diagram=draw.locator('.q-energy-diagram');
   const drawStatus=draw.locator('#atom-10-drawing-status');
+  const drawSummary=drawStatus.locator('[data-energy-summary]');
   const level=n=>diagram.locator('[data-energy-level="'+n+'"]');
   const arrows=()=>diagram.locator('path[data-energy-arrow]').evaluateAll(paths=>paths.map(path=>path.dataset.energyArrow));
   const undo=draw.getByRole('button',{name:'Angre',exact:true}),clear=draw.getByRole('button',{name:'Tøm',exact:true});
+  const check=draw.getByRole('button',{name:'Sjekk svar',exact:true});
+  async function arrow(from,to){await level(from).click();await level(to).click();}
+  assert.equal(await drawing.locator('textarea').count(),0);
   assert.match(await draw.locator('#atom-10-drawing-instruction').innerText(),/Velg to nivåer/);
   assert.equal(await drawStatus.getAttribute('role'),'status');
-  assert.equal(await drawStatus.innerText(),'0 piler tegnet');
+  assert.equal(await drawSummary.innerText(),'0 piler tegnet');
   assert.equal(await undo.isDisabled(),true);
   assert.equal(await clear.isDisabled(),true);
   const drawGeometry=await drawingBounds(draw,['svg']);
@@ -567,21 +579,38 @@ function assertMatrixQuestion(q,correct){
   await level(2).press('Enter');
   assert.deepEqual(await arrows(),['4-2']);
   assert.equal(await diagram.locator('path[data-energy-arrow="4-2"]').evaluate(path=>path.getPointAtLength(path.getTotalLength()).y>path.getPointAtLength(0).y),true);
-  assert.equal(await drawStatus.innerText(),'1 pil tegnet');
+  assert.equal(await drawSummary.innerText(),'1 pil tegnet');
   await level(2).click();
   await level(4).click();
   assert.deepEqual(await arrows(),['4-2'],'One pair of levels counts once in either order.');
+  await check.click();
+  assert.equal(await drawing.locator('.q-status').isVisible(),false);
+  assert.equal(await diagram.locator('path[data-energy-duplicate="4-2"]').count(),1);
+  assert.deepEqual(await diagram.locator('path[data-energy-missing]').evaluateAll(paths=>paths.map(path=>path.dataset.energyMissing).sort()),['2-1','3-1','3-2','4-1','4-3']);
+  await undo.click();
+  assert.equal(await diagram.locator('path[data-energy-missing],path[data-energy-duplicate]').count(),0);
+  assert.deepEqual(await arrows(),['4-2']);
   await level(1).click();
   await level(3).click();
   assert.deepEqual((await arrows()).sort(),['3-1','4-2']);
-  assert.equal(await drawStatus.innerText(),'2 piler tegnet');
+  assert.equal(await drawSummary.innerText(),'2 piler tegnet');
   await undo.click();
   assert.deepEqual(await arrows(),['4-2']);
-  assert.equal(await drawStatus.innerText(),'1 pil tegnet');
+  assert.equal(await drawSummary.innerText(),'1 pil tegnet');
   await clear.click();
   assert.deepEqual(await arrows(),[]);
-  assert.equal(await drawStatus.innerText(),'0 piler tegnet');
+  assert.equal(await drawSummary.innerText(),'0 piler tegnet');
   assert.deepEqual(await drawingBounds(draw,['svg']),drawGeometry);
+  for(const [from,to] of [[4,3],[4,2],[4,1],[3,2],[3,1],[2,1]])await arrow(from,to);
+  await arrow(4,3);
+  await check.click();
+  assert.equal(await drawing.locator('.q-status').isVisible(),false);
+  assert.equal(await diagram.locator('path[data-energy-duplicate="4-3"]').count(),1);
+  await undo.click();
+  await check.click();
+  assert.equal(await drawing.locator('.q-status').isVisible(),true);
+  assert.match(await drawSummary.innerText(),/riktig/i);
+  await clear.click();
 
   const open=card('atom-16');
   assert.equal(await open.locator('.solution').isVisible(),false);
@@ -625,10 +654,10 @@ function assertMatrixQuestion(q,correct){
    assert.equal(await form.getByRole('rowheader').count(),correct.length);
    for(let index=0;index<correct.length;index++)assert.equal(await rows.nth(index).getByRole('radio').count(),columns);
    const figure=card.locator('.q-figure svg');
-   assert.equal(await figure.isVisible(),true);
+   if(id!=='atom-20')assert.equal(await figure.isVisible(),true);
    if(topicId==='bolger'){
     assert.ok(await figure.locator('[data-water-region=II] [data-water-crest]').count()>await figure.locator('[data-water-region=I] [data-water-crest]').count());
-   }else{
+   }else if(id==='atom-17'){
     assert.equal(await figure.locator('[data-atom-level="∞"][stroke-dasharray]').count(),1);
    }
    assert.equal(await topic.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,`Classification table fits ${width}px.`);
@@ -663,6 +692,110 @@ function assertMatrixQuestion(q,correct){
    await status.waitFor();
    for(let index=0;index<correct.length;index++)assert.equal(await option(index,correct[index]).isChecked(),true);
   }
+ });
+ await attempt('Fysikk 1 sorts four photon energies and supports retries',async()=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(base+'/naturfag.html#waves/atomer/oppgaver');
+  const topic=page.frameLocator('#waves-module-frame');
+  const card=topic.locator('.q-card[data-question="atom-19"]'),sorter=card.locator('[data-em-order]');
+  const slot=i=>sorter.locator(`[data-em-order-slot="${i}"]`);
+  const chip=key=>sorter.locator(`[data-em-order-item="${key}"]`);
+  const master=card.locator('.q-status'),status=sorter.locator('[data-em-order-status]');
+  const check=sorter.locator('[data-em-order-check]'),reset=sorter.locator('[data-em-order-reset]');
+  const placed=()=>sorter.locator('[data-em-order-slot]').evaluateAll(slots=>slots.map(el=>el.dataset.emOrderValue));
+  await sorter.waitFor();
+  assert.equal(await card.locator('.q-figure svg[data-atom-figure="atom-19"]').isVisible(),true);
+  assert.equal(await sorter.locator('[data-em-order-slot]').count(),4);
+  assert.equal(await sorter.locator('[data-em-order-bank] [data-em-order-item]').count(),4);
+  await check.click();
+  assert.match(await status.innerText(),/Plasser alle/i);
+  for(const [index,key] of ['a','b','c','d'].entries()){
+   await chip(key).click();
+   await slot(index+1).click();
+  }
+  await check.click();
+  assert.equal(await master.isVisible(),false);
+  assert.equal(await sorter.locator('[data-em-order-slot][data-result=wrong]').count(),2);
+  await reset.click();
+  for(const [index,key] of ['c','b','a','d'].entries()){
+   await chip(key).press('Enter');
+   await slot(index+1).press('Enter');
+  }
+  assert.deepEqual(await placed(),['c','b','a','d']);
+  await check.click();
+  assert.equal(await master.isVisible(),true);
+  assert.match(await status.innerText(),/riktig/i);
+ });
+ await attempt('Atom diagram counts distinct visible wavelengths and animates a correct attempt',async()=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(base+'/naturfag.html#waves/atomer/oppgaver');
+  const topic=page.frameLocator('#waves-module-frame');
+  const card=topic.locator('.q-card[data-question="atom-21"]');
+  const model=card.locator('[data-atom-diagram-question]');
+  const check=model.locator('[data-adq-check]'),status=model.locator('[data-adq-status]');
+  const slider=model.locator('[data-adq-slider="1"]');
+  const visible=model.locator('[data-adq-line][data-region="Synlig"]');
+  const mastery=card.locator('.q-status');
+  await model.waitFor();
+  assert.equal(await card.locator('textarea').count(),0);
+  assert.equal(await visible.count(),2);
+  assert.equal(await topic.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+  await check.click();
+  assert.equal(await model.getAttribute('data-adq-state'),'wrong');
+  assert.equal(await mastery.isVisible(),false);
+  assert.match(await status.innerText(),/2 forskjellige synlige bølgelengder/i);
+  for(let step=0;step<2;step++)await slider.press('ArrowRight');
+  assert.equal(await model.getAttribute('data-adq-state'),'idle');
+  assert.equal(await visible.count(),3);
+  assert.equal(await model.getAttribute('data-adq-visible'),'3');
+
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  try{
+   await check.click();
+   assert.equal(await model.getAttribute('data-adq-state'),'checking');
+   await model.locator('[data-adq-electron]').waitFor();
+   await model.locator('[data-adq-photon]').waitFor();
+   await model.and(card.locator('[data-adq-state="correct"]')).waitFor();
+   assert.equal(await visible.and(model.locator('[data-adq-lit]')).count(),3);
+   assert.equal(await mastery.isVisible(),true);
+   assert.match(await status.innerText(),/riktig/i);
+  }finally{await page.emulateMedia({reducedMotion:'reduce'});}
+ });
+ await attempt('White-light diagram mixes colors live and preserves the best score',async()=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(base+'/naturfag.html#waves/atomer/oppgaver');
+  const topic=page.frameLocator('#waves-module-frame');
+  const card=topic.locator('.q-card[data-question="atom-22"]');
+  const model=card.locator('[data-atom-diagram-question][data-adq-mode="white"]');
+  const swatch=model.locator('[data-adq-swatch]');
+  const check=model.getByRole('button',{name:'Sjekk fargen',exact:true});
+  const score=model.locator('[data-adq-score]'),best=model.locator('[data-adq-best]');
+  const slider=index=>model.locator(`[data-adq-slider="${index}"]`);
+  const rgb=async()=>(await swatch.getAttribute('data-rgb')).split(',').map(Number);
+  await model.waitFor();
+  assert.equal(await swatch.isVisible(),true);
+  assert.equal(await best.isVisible(),true);
+  assert.deepEqual(await model.locator('[data-adq-group]').evaluateAll(groups=>groups.map(el=>el.dataset.adqGroup)),['UV','Synlig','IR']);
+  const startingColor=await rgb();
+  for(let step=0;step<2;step++)await slider(4).press('ArrowRight');
+  assert.notDeepEqual(await rgb(),startingColor);
+  assert.equal(Number(await best.innerText()),0,'Changing the live color does not submit a score.');
+  await check.click();
+  const record=Number(await score.innerText());
+  assert.ok(record>0&&record<=100);
+  assert.equal(Number(await best.innerText()),record);
+
+  for(let index=1;index<=4;index++)await slider(index).press('Home');
+  assert.deepEqual(await rgb(),[0,0,0]);
+  assert.equal(Number(await best.innerText()),record);
+  await check.click();
+  assert.equal(Number(await score.innerText()),0);
+  assert.equal(Number(await best.innerText()),record);
+  await page.reload();
+  await best.waitFor();
+  assert.equal(Number(await best.innerText()),record);
+  assert.deepEqual(await rgb(),startingColor);
+  assert.equal(await topic.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
  });
  await attempt('Hydrogen transitions play from the atom, energy diagram and spectrum',async()=>{
   await page.emulateMedia({reducedMotion:'no-preference'});
@@ -1135,12 +1268,16 @@ function assertMatrixQuestion(q,correct){
   const gas=model.locator('#al-custom-gas-color'),gasStatus=model.locator('#al-custom-gas-status');
   const lines=()=>spectrum.locator('[data-custom-line]').evaluateAll(items=>items.map(item=>item.innerHTML));
   const color=()=>gas.evaluate(el=>getComputedStyle(el).backgroundColor);
+  const region=name=>diagram.locator(`[data-custom-region="${name}"]`);
   assert.equal(await topic.getByRole('heading',{name:'Hva med andre atomer?',exact:true}).isVisible(),true);
   assert.equal(await model.locator('select,[data-excite-level],#al-custom-targets').count(),0);
   assert.equal(await gas.isVisible(),true);
   const originalLines=await lines(),originalColor=await color();
   assert.equal(originalLines.length,10);
   assert.equal(await gas.getAttribute('data-visible-lines'),'5');
+  assert.equal(await region('Synlig').locator('[data-custom-transition]').count(),5);
+  assert.equal(await region('UV').locator('[data-custom-transition="3-0"]').count(),1);
+  assert.equal(await region('Synlig').locator('[data-custom-transition="1-0"]').count(),1);
   assert.doesNotMatch(await diagram.textContent(),/\b(?:aJ|eV)\b/);
   await handle.click();
   assert.deepEqual(await lines(),originalLines,'Clicking without moving a level leaves the spectrum unchanged.');
@@ -1163,6 +1300,8 @@ function assertMatrixQuestion(q,correct){
   for(let index=0;index<4;index++)await handles.nth(index).press('Home');
   assert.equal((await lines()).length,10);
   assert.equal(await gas.getAttribute('data-visible-lines'),'0');
+  assert.equal(await region('IR').locator('[data-custom-transition]').count(),10);
+  assert.equal(await region('UV').locator('[data-custom-transition]').count()+await region('Synlig').locator('[data-custom-transition]').count(),0);
   assert.match(await gasStatus.innerText(),/ingen synlige linjer/i);
   assert.notEqual(await color(),originalColor);
   for(const width of [320,390]){
