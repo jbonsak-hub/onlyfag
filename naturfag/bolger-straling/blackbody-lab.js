@@ -1,4 +1,5 @@
 import {blackbodyPhysics, fitComparisonAxes, fitLogComparisonAxes, mountBlackbodyViewport, niceLogTicks, niceTicks} from './blackbody-viewport.js?v=20261130-planck-visning';
+import {mountPlanckColorDialog,planckColorDialogHtml} from './planck-color-dialog.js?v=20261130-cie-forenklet';
 
 const minimumTemperature = 250;
 const maximumTemperature = 15000;
@@ -86,6 +87,8 @@ const styles = `<style>
 .ce-bb-scale-ruler circle{fill:var(--green);stroke:var(--surface);stroke-width:.8}
 .ce-bb-scale button{position:absolute;left:28px;top:var(--ce-bb-label);translate:0 -50%;padding:0 5px;height:27px;max-width:calc(100% - 28px);border:1px solid transparent;border-radius:5px;background:transparent;color:var(--ink);font:inherit;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer}
 .ce-bb-scale button:hover,.ce-bb-scale button[aria-pressed=true]{color:var(--green);border-color:var(--line);background:var(--green-soft)}
+.ce-blackbody-model .ce-bb-color-launcher{min-height:34px;margin:8px 0 0 14px;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--green);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.ce-bb-color-launcher:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .ce-bb-comparison{grid-column:1/-1;min-width:0}
 .ce-bb-toolbar{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center}
 .ce-bb-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
@@ -121,6 +124,7 @@ const styles = `<style>
   .ce-bb-layout{grid-template-columns:minmax(0,1fr);gap:9px}
   .ce-bb-controls{height:325px;padding-left:0;border-left:0}
   .ce-bb-side{grid-row:3;border-top:1px solid var(--line);padding-top:10px}
+  .ce-blackbody-model .ce-bb-color-launcher{margin-inline-start:0}
   .ce-bb-actions{margin-top:0}
   .ce-bb-view-options{flex-basis:100%;padding:4px 0 0;border-inline-start:0;border-top:1px solid var(--line)}
 }
@@ -167,6 +171,7 @@ export const blackbodyLabHtml = `${styles}
           </div>
         </div>
       </div>
+      <button type="button" class="ce-bb-color-launcher" id="ce-bb-open-color" aria-haspopup="dialog" aria-controls="ce-bb-color-dialog" aria-expanded="false">Se glødefargen i RGB-kartet</button>
     </div>
     <div class="ce-bb-comparison">
       <div class="ce-bb-toolbar">
@@ -200,6 +205,7 @@ export const blackbodyLabHtml = `${styles}
     <p>Alle kurvene tegnes langs de samme aksene. En varm kilde kan derfor få en kjølig kilde til å ligge nesten langs bunnen. Les av tallene på aksene for å sammenlikne kurvene.</p>
     <p>Lysfiguren viser en omtrentlig farge og lysstyrke fra den synlige delen av den aktive kurven. Vi tegner alle kildene like store og komprimerer forskjellen i lysstyrke for å vise den på skjermen. Også kalde kilder stråler, hovedsakelig i infrarødt. Kildetemperaturene er omtrentlige.</p>
   </details>
+  ${planckColorDialogHtml({minimum:minimumTemperature,maximum:maximumTemperature,initial:initialTemperature})}
   <div class="ce-bb-tooltip" id="ce-bb-color-info" role="tooltip" hidden><strong>Hvordan får lyset farge?</strong><p>Øyet oppfatter blandingen av alle bølgelengdene gjenstanden sender ut i det synlige området. En bølgelengde bidrar mer når gjenstanden sender ut mer lys ved den bølgelengden. Ultrafiolett og infrarødt lys er usynlig for oss og bidrar derfor ikke til fargen.</p></div>
   <div class="ce-bb-tooltip" id="ce-bb-kelvin-info" role="tooltip" hidden><strong>Kelvin</strong><p>Kelvinskalaen starter ved det absolutte nullpunktet, der 0 K = −273,15 °C. En temperaturøkning på 1 K er like stor som en økning på 1 °C.</p></div>
   ${Object.values(starInfo).map(({id,name,text,map,alt})=>`<div class="ce-bb-tooltip" id="${id}" role="tooltip" hidden><strong>${name}</strong><p>${text}</p>${map?`<img src="${new URL(map,import.meta.url).href}" alt="${alt}" width="240" height="180">`:''}</div>`).join('')}
@@ -485,6 +491,10 @@ export function mountBlackbodyLab(root) {
   const viewport = mountBlackbodyViewport(svg,{initial:automatic,getPlot,onChange:render});
   const tooltips = mountPlanckTooltips(get('#ce-blackbody-model'));
   const temperatureText = value => `${format(unit==='K'?value:Math.round(value-273.15))} ${unit}`;
+  const colorDialog = mountPlanckColorDialog(root,{
+    read:()=>({temperature,label:temperatureText(temperature),glows:source.getAttribute('data-glows')==='true'}),
+    setTemperature
+  });
   const tickPosition = value => 100-temperaturePosition(value);
 
   function drawThermometerRuler() {
@@ -590,8 +600,10 @@ export function mountBlackbodyLab(root) {
     source.setAttribute('data-color', rgb.join(','));
     source.setAttribute('data-brightness', String(brightness));
     const dark = rgb.every(channel => channel < 6);
+    source.setAttribute('data-glows', String(!dark));
     sourceStatus.textContent = dark ? 'Ingen synlig glød' : '';
     source.setAttribute('aria-label',dark ? 'Fargen vi ser. Ingen synlig glød.' : 'Fargen vi ser');
+    colorDialog.update();
   }
 
   function comparisonDomain() {
@@ -637,6 +649,7 @@ export function mountBlackbodyLab(root) {
     updateRulerNumbers();
     updateComparisonDisplay();
     updateExitanceDisplay();
+    colorDialog.update();
   };
   const toggleLogAxes = () => {
     logNote.hidden = !logAxes.checked;
@@ -678,6 +691,7 @@ export function mountBlackbodyLab(root) {
     observer?.disconnect();
     viewport.destroy();
     tooltips.destroy();
+    colorDialog.destroy();
     temperatureControl.removeEventListener('input',sliderInput);
     presetButtons.forEach(button=>button.removeEventListener('click',selectPreset));
     unitControl.removeEventListener('click',toggleUnit);

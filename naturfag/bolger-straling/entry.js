@@ -1,7 +1,7 @@
-import {emTopic} from './em-spectrum.js?v=20261130-cieoppgaver';
+import {emTopic} from './em-spectrum.js?v=20261130-cie-forenklet';
 import {atomTopic} from './atom-topic.js?v=20261130-atomintro';
-import {universeTopic} from './universe-topic.js?v=20261130-cieoppgaver';
-import {startCourse} from './app.js?v=20261130-bolgeintro';
+import {universeTopic} from './universe-topic.js?v=20261130-cie-forenklet';
+import {startCourse} from './app.js?v=20261130-cie-forenklet';
 import {topics as basicTopics} from './wave-basics.js?v=20261130-bolgeintro';
 import {topics as waveTopics} from './waves.js?v=20261130-bolgeintro';
 const params=new URLSearchParams(location.search);

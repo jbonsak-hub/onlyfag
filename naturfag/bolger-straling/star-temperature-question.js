@@ -3,15 +3,15 @@ import {wavelengthColor} from './element-spectra.js?v=20261129-gassfarge';
 import {apparentColor} from './stellar-color.js?v=20261130-stjernefarge';
 
 const stars=[
-  {name:'A',temperature:8000,dash:'',appearance:'blåhvitt lys'},
-  {name:'B',temperature:6400,dash:'7 4',appearance:'nesten hvitt lys'},
-  {name:'C',temperature:5000,dash:'2 3',appearance:'gulhvitt lys'}
+  {name:'A',temperature:7200,dash:'',appearance:'blålig lys'},
+  {name:'B',temperature:5800,dash:'7 4',appearance:'hvitt lys'},
+  {name:'C',temperature:3900,dash:'2 3',appearance:'oransjerødt lys'}
 ];
 const starOrder=[stars[2],stars[0],stars[1]];
-const left=48,right=372,top=45,bottom=211,lastWavelength=1200,maxExitance=450;
+const left=48,right=372,top=45,bottom=211,lastWavelength=1200,maxExitance=300;
 const visibleMin=380,visibleMax=780;
 const x=nm=>left+nm/lastWavelength*(right-left);
-const y=exitance=>bottom-exitance/maxExitance*(bottom-top);
+const y=exitance=>bottom-Math.sqrt(exitance/maxExitance)*(bottom-top);
 // Convert W per square metre per micrometre to kW per square metre per nanometre.
 const exitanceAt=(wavelength,temperature)=>blackbodyPhysics.spectralExitance(wavelength/1000,temperature)/1e6;
 const peaks=stars.map(star=>{
@@ -39,17 +39,17 @@ function temperatureFigure(id){
   }).join('');
   const wavelengthGrid=Array.from({length:7},(_,i)=>i*200).map(nm=>`<path d="M${x(nm)} ${top}V${bottom+4}" stroke="#afbdc7" stroke-opacity=".28"/>
     <text x="${x(nm)}" y="232" text-anchor="middle" data-star-wavelength-tick="${nm}">${nm}</text>`).join('');
-  const intensityGrid=[0,100,200,300,400].map(value=>`<path d="M${left-4} ${y(value)}H${right}" stroke="#afbdc7" stroke-opacity=".33"/>
+  const intensityGrid=[0,25,75,150,300].map(value=>`<path d="M${left-4} ${y(value)}H${right}" stroke="#afbdc7" stroke-opacity=".33"/>
     <text x="${left-8}" y="${y(value)+4}" text-anchor="end" data-star-exitance-tick="${value}">${value}</text>`).join('');
   const descriptions=peaks.map(({name,wavelength,exitance})=>
     `${name} har topp ved ${Math.round(wavelength)} nanometer og ${Math.round(exitance)} kilowatt per kvadratmeter per nanometer.`
   ).join(' ');
-  return `<svg class="aq-svg" viewBox="0 0 392 259" role="img" aria-labelledby="${id}-chart-title" aria-describedby="${id}-chart-desc"
-      data-star-temperature-chart data-star-exitance-max="${maxExitance}">
+  return `<svg class="aq-svg" viewBox="0 0 392 281" role="img" aria-labelledby="${id}-chart-title" aria-describedby="${id}-chart-desc"
+      data-star-temperature-chart data-star-exitance-max="${maxExitance}" data-star-exitance-scale="sqrt">
     <title id="${id}-chart-title">Utstrålingskurver fra tre stjerner</title>
-    <desc id="${id}-chart-desc">Alle kurvene bruker samme skala. ${descriptions} Det fargede feltet går fra 380 til 780 nanometer.</desc>
+    <desc id="${id}-chart-desc">Alle kurvene bruker samme skala, som gir lave verdier mer plass. ${descriptions} Det fargede feltet går fra 380 til 780 nanometer.</desc>
     <defs><linearGradient id="${band}">${colors}</linearGradient></defs>
-    <rect width="392" height="259" rx="9" fill="#14232d"/>
+    <rect width="392" height="281" rx="9" fill="#14232d"/>
     <g fill="#e8f0f3" font-family="system-ui,sans-serif" font-size="13">
       <text x="${left}" y="21" font-size="14" font-weight="650">Utstråling (kW/m² per nm)</text>
       <rect x="289" y="12" width="12" height="10" rx="1.5" fill="url(#${band})"/>
@@ -60,14 +60,23 @@ function temperatureFigure(id){
       <path d="M${left} ${top}V${bottom}H${right}" fill="none" stroke="#aabec8"/>
       ${peaks.map(drawCurve).join('')}
       <text x="${right}" y="251" text-anchor="end" font-size="14">Bølgelengde (nm)</text>
+      <text x="${left}" y="271" fill="#c7d4dc">Skalaen gir lave verdier mer plass.</text>
     </g>
   </svg>`;
+}
+
+const referenceWhite=apparentColor(stars[1].temperature);
+function illustratedColor(temperature){
+  // Use the middle star as the white reference and amplify the modeled differences.
+  const balanced=apparentColor(temperature).map((channel,index)=>channel/referenceWhite[index]);
+  const strongest=Math.max(...balanced);
+  return balanced.map(channel=>Math.round(255*(channel/strongest)**5.2));
 }
 
 function colorFigure(){
   const drawings=starOrder.map(({temperature},index)=>{
     const id=index+1,cx=72+124*index;
-    const rgb=apparentColor(temperature);
+    const rgb=illustratedColor(temperature);
     const color=`rgb(${rgb.join(',')})`;
     return `<g>
       <circle cx="${cx}" cy="37" r="27" fill="${color}" opacity=".16"/>
@@ -76,11 +85,12 @@ function colorFigure(){
     </g>`;
   }).join('');
   const descriptions=starOrder.map(({appearance},index)=>`Stjerne ${index+1} har ${appearance}.`).join(' ');
-  return `<svg viewBox="0 0 392 95" style="margin-top:6px" role="img" aria-labelledby="ce-u-17-color-title" aria-describedby="ce-u-17-color-desc">
+  return `<svg viewBox="0 0 392 117" style="margin-top:6px" role="img" aria-labelledby="ce-u-17-color-title" aria-describedby="ce-u-17-color-desc">
     <title id="ce-u-17-color-title">Tre stjerner med ulike farger</title>
-    <desc id="ce-u-17-color-desc">${descriptions}</desc>
-    <rect width="392" height="95" rx="9" fill="#14232d"/>
+    <desc id="ce-u-17-color-desc">${descriptions} Fargeforskjellene er forsterket.</desc>
+    <rect width="392" height="117" rx="9" fill="#14232d"/>
     <g fill="#e8f0f3" font-family="system-ui,sans-serif" font-size="16" font-weight="650">${drawings}</g>
+    <text x="196" y="106" text-anchor="middle" fill="#c7d4dc" font-family="system-ui,sans-serif" font-size="13">Fargeforskjellene er forsterket.</text>
   </svg>`;
 }
 
@@ -94,14 +104,14 @@ export const starTemperatureQuestion={
 export const starColorQuestion={
   id:'ce-u-17',type:'matrix',level:'Bruk',
   figure:temperatureFigure('ce-u-17')+colorFigure(),
-  prompt:'Hvilken stjerne hører til hver kurve? Se på hvordan utstrålingen er fordelt mellom fargene i det synlige området.',
+  prompt:'Hvilken stjerne hører til hver kurve? Se hvor mye av det synlige lyset fra hver stjerne som ligger mot blått og rødt.',
   columns:['Stjerne 1','Stjerne 2','Stjerne 3'],
   rows:[
     {label:'Kurve A',correct:1},
     {label:'Kurve B',correct:2},
     {label:'Kurve C',correct:0}
   ],
-  answer:'<strong>A → stjerne 2.</strong> En større andel av det synlige lyset ligger ved korte bølgelengder. Det gir en blåhvit farge. <strong>C → stjerne 1.</strong> En større andel ligger ved lange bølgelengder, noe som gir gulhvitt lys. <strong>B → stjerne 3.</strong> B ligger mellom de to og ser nesten hvit ut.'
+  answer:'<strong>A → stjerne 2.</strong> Hos A utgjør de korte bølgelengdene en større del av det synlige lyset. Stjerna ser blålig ut. <strong>C → stjerne 1.</strong> Toppen ligger i den røde delen av spekteret, og lyset har en oransjerød glød. <strong>B → stjerne 3.</strong> Blandingen av synlige bølgelengder får lyset til å se omtrent hvitt ut.'
 };
 
 export const starlightInformationQuestion={

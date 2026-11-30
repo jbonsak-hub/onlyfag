@@ -118,11 +118,11 @@ function assertMatrixQuestion(q,correct){
  assert.deepEqual(numeric.get('wv-b13').fields.map(field=>field.value),[10/15,1.5]);
  assert.deepEqual(numeric.get('wv-b14').fields.map(field=>field.value),[2,3,4,.25,.5]);
  const originalIds=[...Array.from({length:12},(_,i)=>'wv-b'+(i+1)),...Array.from({length:14},(_,i)=>'wv-f'+(i+1)),...['em','atom','com'].flatMap(p=>Array.from({length:12},(_,i)=>p+'-'+String(i+1).padStart(2,'0'))),...Array.from({length:16},(_,i)=>'ra-q'+(i+1)),...Array.from({length:17},(_,i)=>'sv-q'+(i+1)),...['ce-u','ce-a'].flatMap(p=>Array.from({length:14},(_,i)=>p+'-'+String(i+1).padStart(2,'0')))];
- assert.deepEqual([...unique].sort(),[...originalIds.filter(id=>!['atom-09','atom-11','ce-u-06','ce-u-09'].includes(id)),'wv-b13','wv-b14','wv-b17','atom-13','atom-15','atom-16','atom-17','atom-18','atom-19','atom-20','atom-21','atom-22','em-15','em-16','em-17','em-19','em-20','ce-u-15','ce-u-16','ce-u-17','ce-u-18'].sort());
- assert.equal(unique.size,140);
+ assert.deepEqual([...unique].sort(),[...originalIds.filter(id=>!['atom-09','atom-11','ce-u-06','ce-u-09'].includes(id)),'wv-b13','wv-b14','wv-b17','atom-13','atom-15','atom-16','atom-17','atom-18','atom-19','atom-20','atom-21','atom-22','em-15','em-16','em-17','em-19','ce-u-15','ce-u-16','ce-u-17','ce-u-18'].sort());
+ assert.equal(unique.size,139);
  const publicTopics=source.filter(t=>publishedIds.includes(t.id));
  assert.deepEqual(publicTopics.map(t=>t.id),publishedIds);
- assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,12,19,19,17]);
+ assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,12,18,19,17]);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='sort').map(question=>question.id),['em-15','atom-19']);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='diagram').map(question=>question.id),['em-19','atom-10','atom-21','atom-22']);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='matrix').map(question=>question.id),matrixQuestions.map(([,id])=>id));
@@ -132,7 +132,7 @@ function assertMatrixQuestion(q,correct){
  assert.equal(emTopic.sections[2].title,'Hvitt lys');
  assert.equal(emTopic.questions.find(question=>question.id==='em-16').type,'mcq');
  const colorQuestions=emTopic.questions.findIndex(question=>question.id==='em-06')+1;
- assert.deepEqual(emTopic.questions.slice(colorQuestions,colorQuestions+2).map(({id,type})=>[id,type]),[['em-19','diagram'],['em-20','open']]);
+ assert.deepEqual([emTopic.questions[colorQuestions].id,emTopic.questions[colorQuestions].type],['em-19','diagram']);
  assert.equal(emTopic.questions.at(-1).id,'em-17');
  assert.equal(numeric.get('em-17').unit,'s');
  assert.equal(numeric.get('em-17').level,'Utfordring*');
@@ -224,6 +224,7 @@ function assertMatrixQuestion(q,correct){
  assert.match(question('ce-u-15').figure,/data-ce-green-star/);
  assert.equal(universe.questions[universe.questions.findIndex(task=>task.id==='ce-u-11')+1].id,'ce-u-16');
  assert.equal(question('ce-u-16').type,'mcq');
+ assert.equal(question('ce-u-16').orderedChoices,true);
  assert.match(question('ce-u-16').choices[question('ce-u-16').correct],/2\s*700\s*°C/);
  assert.equal(universe.questions.at(-1).id,'ce-u-14');
  assert.match(question('ce-u-14').prompt,/fjerne galakser har kommet lenger fra hverandre.*Blir jorda også større\?/);
@@ -334,7 +335,7 @@ function assertMatrixQuestion(q,correct){
  }finally{comm.destroy();}
  const revisionGroups=await require('./bolger-straling-revision.cjs').runRevisionChecks({modelFixture,topics:source});
  assert.ok(revisionGroups.length>=8);
- console.log('Source/model checks passed: 9 distinct topics, 140 questions; 5 published topics, 81 questions; 25 numeric exercises, 7 classification tables and 4 diagram exercises; independent model pause/repaint, Snell constraints, retarded Doppler, swing modes and outcomes, primary/secondary rainbow, atom cascades, isotope decay and absolute Planck units.');
+ console.log('Source/model checks passed: 9 distinct topics, 139 questions; 5 published topics, 80 questions; 25 numeric exercises, 7 classification tables and 4 diagram exercises; independent model pause/repaint, Snell constraints, retarded Doppler, swing modes and outcomes, primary/secondary rainbow, atom cascades, isotope decay and absolute Planck units.');
  if(process.argv.includes('--data-only'))return;
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const base='http://127.0.0.1:'+server.address().port, url=base+'/prototyper/bolger-straling.html';
@@ -1087,14 +1088,15 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await content.locator('[data-question="ce-u-09"]').count(),0);
   assert.doesNotMatch(await temperature.locator('.q-prompt').innerText(),/\b\d+\s*nm\b/);
   const plotting=temperature.locator('.q-figure svg');
-  const {peaks,axisFactor}=await plotting.evaluate(svg=>{
+  assert.equal(await plotting.getAttribute('data-star-exitance-scale'),'sqrt');
+  const {peaks,axisHeight,maxExitance}=await plotting.evaluate(svg=>{
    const points=[...svg.querySelectorAll('[data-star-peak]')];
    const xTicks=[...svg.querySelectorAll('[data-star-wavelength-tick]')];
    const yTicks=[...svg.querySelectorAll('[data-star-exitance-tick]')];
    const left=Number(xTicks[0].getAttribute('x')),right=Number(xTicks.at(-1).getAttribute('x'));
    const lastWavelength=Number(xTicks.at(-1).dataset.starWavelengthTick);
    const bottom=Number(yTicks[0].getAttribute('y')),top=Number(yTicks.at(-1).getAttribute('y'));
-   const axisFactor=(bottom-top)/Number(yTicks.at(-1).dataset.starExitanceTick);
+   const axisHeight=bottom-top,maxExitance=Number(yTicks.at(-1).dataset.starExitanceTick);
    const peaks=points.map(point=>{
     const name=point.dataset.starPeak, top=Number(point.getAttribute('cy'));
     const curve=svg.querySelector(`[data-star-temperature="${name}"]`);
@@ -1102,18 +1104,19 @@ function assertMatrixQuestion(q,correct){
     const nm=(Number(point.getAttribute('cx'))-left)*lastWavelength/(right-left);
     return {name,top,curveTop:bounds.y,baseline:bounds.y+bounds.height,nm,exitance:Number(point.dataset.exitance)};
    }).sort((a,b)=>a.nm-b.nm);
-   return {peaks,axisFactor};
+   return {peaks,axisHeight,maxExitance};
   });
   assert.deepEqual(peaks.map(({name})=>name),['A','B','C']);
   assert.ok(peaks[0].top<peaks[1].top&&peaks[1].top<peaks[2].top);
   const baseline=peaks[0].baseline;
-  for(const [index,kelvin] of [8000,6400,5000].entries()){
+  for(const [index,kelvin] of [7200,5800,3900].entries()){
    const peak=peaks[index],wavelength=bb.peakWavelength(kelvin),exitance=bb.spectralExitance(wavelength,kelvin)/1e6;
    assert.ok(Math.abs(peak.nm-wavelength*1000)<1);
    assert.ok(Math.abs(peak.exitance/exitance-1)<.01);
    assert.ok(Math.abs(peak.curveTop-peak.top)<1);
    assert.ok(Math.abs(peak.baseline-baseline)<1);
-   assert.ok(Math.abs((baseline-peak.top)/(axisFactor*peak.exitance)-1)<.01);
+   const plottedExitance=maxExitance*((baseline-peak.top)/axisHeight)**2;
+   assert.ok(Math.abs(plottedExitance/peak.exitance-1)<.01);
   }
   assert.equal(await plotting.locator('[data-star-temperature-band]').isVisible(),true);
   assert.match(await plotting.textContent(),/kW\/m² per nm/);
@@ -1121,6 +1124,7 @@ function assertMatrixQuestion(q,correct){
   const curvePaths=figure=>figure.locator('[data-star-temperature]').evaluateAll(paths=>paths.map(path=>path.getAttribute('d')));
   assert.deepEqual(await curvePaths(colorMatching),await curvePaths(temperature));
   assert.equal(await colorMatching.locator('[data-star-color]').count(),3);
+  assert.equal(await colorMatching.locator('[data-star-color="3"]').getAttribute('data-rgb'),'255,255,255');
   const correct=temperature.getByRole('button',{name:/A, B, C/});
   await temperature.getByRole('button',{name:/C, B, A/}).click();
   assert.match(await temperature.locator('.feedback').innerText(),/stemmer ikke/i);
@@ -1223,28 +1227,34 @@ function assertMatrixQuestion(q,correct){
   const model=exercise.locator('[data-ce-green-star]');
   const slider=model.locator('[data-ce-green-temperature]'),unit=model.locator('[data-ce-green-unit]');
   const temperature=model.locator('[data-ce-green-temperature-value]');
-  const curve=model.locator('[data-ce-green-curve]'),peak=model.locator('[data-ce-green-peak]');
+  const curve=model.locator('[data-ce-green-curve]');
   const chart=model.locator('.ce-gs-chart');
+  const choices=exercise.locator('.q-choice');
+  const options=async()=>(await choices.locator('[data-ce-gs-option-unit]:not([hidden])').allTextContents()).map(text=>text.replace(/\s/g,''));
   const backgroundColor=locator=>locator.evaluate(el=>getComputedStyle(el).backgroundColor.match(/\d+/g).map(Number));
-  const colorDifference=(first,second)=>Math.max(...first.map((channel,index)=>Math.abs(channel-second[index])));
   assert.equal(await slider.getAttribute('min'),'2000');
   assert.equal(await slider.getAttribute('max'),'8000');
   assert.match(await temperature.innerText(),/°C/);
+  assert.deepEqual(await choices.locator('.choice-letter').allTextContents(),['A','B','C','D']);
+  assert.deepEqual(await options(),['2700°C','4500°C','6000°C','7500°C']);
+  assert.equal(await model.locator('[data-ce-green-peak],[data-ce-green-guide],[data-ce-green-marker],[data-ce-green-swatch]').count(),0);
+  assert.equal(await chart.locator('[data-ce-green-spectrum]').isVisible(),true);
+  assert.deepEqual(await backgroundColor(chart),[255,255,255]);
   const initialCurve=await curve.getAttribute('d');
   const releaseColor=await backgroundColor(exercise);
-  assert.ok(colorDifference(await backgroundColor(chart),releaseColor)>35);
+  assert.ok(releaseColor[0]>releaseColor[1]&&releaseColor[1]>releaseColor[2]);
   const correct=data.find(topic=>topic.id==='universet').questions.find(question=>question.id==='ce-u-16').correct;
   const choice=exercise.locator(`[data-choice="${correct}"]`);
   assert.match(await choice.innerText(),/2\s*700\s*°C/);
   await slider.fill('2700');
   assert.match(await temperature.innerText(),/2\s*700\s*°C/);
-  assert.match(await peak.innerText(),/975 nm/);
   const recombinationCurve=await curve.getAttribute('d');
   assert.notEqual(recombinationCurve,initialCurve);
-  assert.ok(colorDifference(await backgroundColor(chart),releaseColor)<6);
+  assert.deepEqual(await backgroundColor(chart),[255,255,255]);
   assert.deepEqual(await backgroundColor(exercise),releaseColor);
   await unit.press('Enter');
   assert.match(await temperature.innerText(),/2\s*973\s*K/);
+  assert.deepEqual(await options(),['3000K','4800K','6300K','7800K']);
   assert.equal(await curve.getAttribute('d'),recombinationCurve);
   assert.equal(await model.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
   assert.match(await choice.innerText(),/3\s*000\s*K/);
@@ -2664,10 +2674,11 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await card('em-16').locator('.q-choice[aria-pressed=true]').count(),0);
   assert.equal(await travelTime.locator('input').inputValue(),'');
  });
- await attempt('EM color exercises compare displayed RGB and the Planck chromaticity locus',async()=>{
+ await attempt('RGB triangle shows the three primary colors and grades submitted mixtures',async()=>{
   await page.setViewportSize({width:390,height:844});
   const content=await route('em','oppgaver');
   const rgb=content.locator('[data-question="em-19"]');
+  const chart=rgb.locator('svg[data-cie-figure]');
   const channels=['red','green','blue'];
   const slider=channel=>rgb.locator(`[data-cie-rgb-channel="${channel}"]`);
   const check=rgb.locator('[data-cie-rgb-check]'),result=rgb.locator('[data-cie-rgb-score]');
@@ -2676,6 +2687,11 @@ function assertMatrixQuestion(q,correct){
   async function setChannels(values){
    for(const [index,channel] of channels.entries())await slider(channel).fill(String(values[index]));
   }
+  await chart.waitFor();
+  assert.equal(await content.locator('[data-question="em-20"]').count(),0);
+  assert.equal(await chart.locator('[data-cie-gamut]').isVisible(),true);
+  assert.deepEqual((await chart.locator('[data-cie-primary]').allTextContents()).sort(),['B','G','R']);
+  assert.equal(await chart.locator('[data-cie-spectral-locus],[data-cie-white-point],[data-cie-planck-locus]').count(),0);
   assert.notEqual(await color('target'),await color('user'));
   assert.equal(await targetMarker.isVisible(),true);
   assert.equal(await userMarker.isVisible(),false);
@@ -2697,31 +2713,53 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await result.getAttribute('data-score'),'0');
   assert.equal(await userMarker.isVisible(),false);
   assert.equal(await rgb.locator('.q-status').isVisible(),false);
-
-  const planck=content.locator('[data-question="em-20"]');
-  const chart=planck.locator('[data-cie-figure="em-20"]'),marker=chart.locator('[data-cie-marker="planck"]');
-  const pin=planck.locator('[data-cie-pin]'),fixed=chart.locator('[data-cie-marker="pin"]');
+  await page.setViewportSize({width:320,height:844});
+  assert.equal(await content.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+ });
+ await attempt('Planck color diagram opens by the thermometer and follows temperature in the modal',async()=>{
+  await page.setViewportSize({width:390,height:844});
+  const content=await route('universet');
+  const thermometer=content.locator('#ce-temperature'),launch=content.locator('#ce-bb-open-color');
+  const dialog=content.locator('#ce-bb-color-dialog');
+  const control=dialog.locator('#ce-bb-color-temperature');
+  const chart=dialog.locator('[data-cie-figure="ce-bb-temperature-colors"]');
+  const marker=chart.locator('[data-cie-marker="planck"]');
   const coordinates=point=>point.evaluate(el=>[Number(el.dataset.cieX),Number(el.dataset.cieY)]);
+  await launch.waitFor();
+  const sliderBox=await thermometer.boundingBox(),launcherBox=await launch.boundingBox();
+  assert.ok(sliderBox&&launcherBox&&launcherBox.y>=sliderBox.y+sliderBox.height-1);
+  await thermometer.fill('288');
+  await launch.press('Enter');
+  await dialog.waitFor();
+  assert.equal(await launch.getAttribute('aria-expanded'),'true');
+  assert.equal(await control.inputValue(),'288');
+  assert.equal(await dialog.locator('[data-ce-bb-color-dark]').isVisible(),true);
+  assert.equal(await marker.isVisible(),false);
   assert.equal(await chart.locator('[data-cie-gamut]').isVisible(),true);
   assert.equal(await chart.locator('[data-cie-planck-locus]').isVisible(),true);
+  assert.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
   const positions=[];
   for(const kelvin of [2500,5500,12000,15000]){
-   await planck.locator(`[data-cie-temp-preset="${kelvin}"]`).click();
-   assert.equal(await planck.locator('#em-20-temperature').inputValue(),String(kelvin));
+   await control.fill(String(kelvin));
+   assert.equal(await thermometer.inputValue(),String(kelvin));
+   assert.equal(await marker.isVisible(),true);
    positions.push(await coordinates(marker));
-   if(kelvin===2500)await pin.press('Enter');
   }
   const separation=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
   assert.ok(separation(positions[0],positions[1])>3*separation(positions[2],positions[3]));
   assert.ok(positions[0][0]>positions[1][0]&&positions[2][0]>positions[3][0]);
-  assert.equal(await fixed.isVisible(),true);
-  assert.deepEqual(await coordinates(fixed),positions[0]);
-  await pin.click();
-  assert.equal(await fixed.isVisible(),false);
-  await planck.getByRole('button',{name:'Vis veiledende svar',exact:true}).click();
-  assert.match(await planck.locator('.solution').innerText(),/Fra 2\s*500 K til 5\s*500 K/);
-  await page.setViewportSize({width:320,height:844});
-  assert.equal(await content.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'hidden'});
+  await content.locator('#ce-bb-open-color:focus').waitFor();
+  assert.equal(await launch.getAttribute('aria-expanded'),'false');
+  assert.equal(await thermometer.inputValue(),'15000');
+  await content.locator('#ce-temperature-unit').click();
+  await launch.click();
+  await dialog.waitFor();
+  assert.equal(await control.inputValue(),'15000');
+  assert.match(await dialog.locator('#ce-bb-color-temperature-value').innerText(),/14\s*727\s*°C/);
+  await dialog.locator('#ce-bb-close-color').click();
+  await dialog.waitFor({state:'hidden'});
  });
  await attempt('Sky scattering dialog works on a phone and runs the sunset',async()=>{
   await page.setViewportSize({width:390,height:844});

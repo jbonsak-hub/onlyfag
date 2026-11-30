@@ -22,8 +22,9 @@ const icons={
 const icon=(id)=>`<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[id]||icons.bolger}"/></svg>`;
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function shuffledChoices(q){
-  let seed=2166136261;for(const c of q.id)seed=Math.imul(seed^c.charCodeAt(0),16777619);
   const choices=q.choices.map((choice,index)=>({choice,index}));
+  if(q.orderedChoices)return choices;
+  let seed=2166136261;for(const c of q.id)seed=Math.imul(seed^c.charCodeAt(0),16777619);
   for(let i=choices.length-1;i>0;i--){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const j=seed%(i+1);[choices[i],choices[j]]=[choices[j],choices[i]];}
   return choices;
 }

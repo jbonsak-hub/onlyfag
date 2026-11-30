@@ -1,4 +1,4 @@
-import {chromaticityFigure,setChromaticityMarker,srgbPrimaries,srgbToXy} from './cie-chromaticity.js?v=20261130-cieoppgaver';
+import {chromaticityFigure,setChromaticityMarker,srgbPrimaries,srgbToXy} from './cie-chromaticity.js?v=20261130-cie-forenklet';
 
 const channels = [
   {key:'red',label:'Rød',color:'#c34c62',initial:150},
@@ -9,8 +9,6 @@ const targetRgb = [64,160,240];
 const targetXy = srgbToXy(targetRgb);
 const coordinatesDistance = ([x,y],[otherX,otherY]) => Math.hypot(x-otherX,y-otherY);
 const maximumDistance = Math.max(...Object.values(srgbPrimaries).map(primary=>coordinatesDistance(targetXy,primary)));
-const chromaticityNumber = new Intl.NumberFormat('nb-NO',{maximumFractionDigits:3});
-const describeCoordinates = ([x,y]) => `ved x ${chromaticityNumber.format(x)} og y ${chromaticityNumber.format(y)}`;
 
 export function rgbMatchScore(xy) {
   if (!xy) return 0;
@@ -37,11 +35,6 @@ const styles = `<style>
 .em-rgbq-action button{padding:6px 10px;min-height:34px}
 .em-rgbq-score{color:var(--green);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 .em-rgbq-feedback{margin:0;color:var(--muted);font-size:12px;line-height:1.4}
-.em-rgbq-legend{display:flex;justify-content:center;gap:8px 14px;flex-wrap:wrap;padding:1px 5px 5px;color:var(--muted);font-size:11px}
-.em-rgbq-legend span{display:inline-flex;align-items:center;gap:5px}
-.em-rgbq-legend i{display:inline-block;width:9px;height:9px;border:1px solid var(--ink);border-radius:50%;background:var(--surface)}
-.em-rgbq-legend i.em-rgbq-target-icon{width:11px;height:11px;background:transparent;border:2px solid var(--ink)}
-.em-rgbq-note{margin:0 5px 2px;color:var(--muted);font-size:11px;line-height:1.4}
 @container (min-width:620px){
   .em-rgbq-layout{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);align-items:center;gap:18px}
 }
@@ -61,10 +54,6 @@ const figure = `${styles}<div class="em-rgbq" data-cie-rgb-question>
         {key:'target',label:'Målpunkt',kind:'target',xy:targetXy},
         {key:'user',label:'Ditt svar',kind:'point'}
       ]})}
-      <div class="em-rgbq-legend">
-        <span><i class="em-rgbq-target-icon" aria-hidden="true"></i>Målpunkt<span class="sr-only"> ${describeCoordinates(targetXy)}</span></span>
-        <span data-cie-rgb-user-legend hidden><i aria-hidden="true"></i>Ditt svar<span class="sr-only" data-cie-rgb-user-coordinates></span></span>
-      </div>
     </div>
     <div class="em-rgbq-controls">
       <div class="em-rgbq-swatches">
@@ -82,7 +71,6 @@ const figure = `${styles}<div class="em-rgbq" data-cie-rgb-question>
       <p class="em-rgbq-feedback" data-cie-rgb-feedback aria-live="polite" hidden></p>
     </div>
   </div>
-  <p class="em-rgbq-note">Punktet viser fargen til lyset. Lysstyrken teller ikke i poengsummen.</p>
 </div>`;
 
 function mountFigure(figureRoot,{onCheck}={}) {
@@ -93,8 +81,6 @@ function mountFigure(figureRoot,{onCheck}={}) {
   const check = get('[data-cie-rgb-check]');
   const score = get('[data-cie-rgb-score]');
   const feedback = get('[data-cie-rgb-feedback]');
-  const userLegend = get('[data-cie-rgb-user-legend]');
-  const userCoordinates = get('[data-cie-rgb-user-coordinates]');
   const readRgb = ()=>inputs.map(input=>Number(input.value));
 
   function updateMix() {
@@ -107,18 +93,15 @@ function mountFigure(figureRoot,{onCheck}={}) {
     score.textContent = '';
     feedback.hidden = true;
     feedback.textContent = '';
-    userLegend.hidden = true;
   }
 
   function submit() {
     const xy = srgbToXy(readRgb());
     const points = rgbMatchScore(xy);
     setChromaticityMarker(figureRoot,'user',xy);
-    userLegend.hidden = !xy;
-    userCoordinates.textContent = xy ? ` ${describeCoordinates(xy)}` : '';
     score.setAttribute('data-score',points);
     score.textContent = `${points} av 100 poeng`;
-    feedback.textContent = !xy ? 'Svart har ingen plass i diagrammet fordi blandingen ikke sender ut lys.'
+    feedback.textContent = !xy ? 'Bland inn litt farge for å få et punkt i trekanten.'
       : points===100 ? 'Du traff målfargen.' : '';
     feedback.hidden = !feedback.textContent;
     onCheck?.(points===100);

@@ -1,13 +1,13 @@
 import {universeTimelineHtml, mountUniverseTimeline} from './cosmology-timeline.js?v=20261129-stjerner-univers';
 import {bigBangEvidenceHtml, mountBigBangEvidence} from './bigbang-evidence.js?v=20261130-bolgeintro';
-import {greenStarQuestion,recombinationTemperatureQuestion} from './green-star-question.js?v=20261130-stjernefarge';
+import {greenStarQuestion,recombinationTemperatureQuestion} from './green-star-question.js?v=20261130-cie-forenklet';
 import {starDopplerQuestion} from './star-doppler-question.js?v=20261129-stjerneoppgaver';
 import {starSpectrumQuestion} from './star-spectrum-question.js?v=20261129-stjerneoppgaver';
-import {starColorQuestion,starlightInformationQuestion,starTemperatureQuestion} from './star-temperature-question.js?v=20261130-stjernefarge';
+import {starColorQuestion,starlightInformationQuestion,starTemperatureQuestion} from './star-temperature-question.js?v=20261130-cie-forenklet';
 import {stellarLifecycleHtml, mountStellarLifecycle} from './stellar-lifecycle.js?v=20261129-stjerner-univers';
 import {solarSpectraHtml, stellarMotionHtml, mountSolarSpectra, mountStellarMotion} from './stellar-spectra.js?v=20261129-universet';
 
-import {blackbodyLabHtml as ceBlackbodyModel, mountBlackbodyLab} from './blackbody-lab.js?v=20261130-bolgeintro';
+import {blackbodyLabHtml as ceBlackbodyModel, mountBlackbodyLab} from './blackbody-lab.js?v=20261130-cie-forenklet';
 
 export {blackbodyPhysics} from './blackbody-viewport.js?v=20261129-planck-sammenlikning';
 
@@ -112,4 +112,4 @@ export const universeTopic = {id:'universet',title:'Stjerner og universet',kicke
     {term:'Blåforskyvning',definition:'At et kjent linjemønster observeres ved kortere bølgelengder, for eksempel når en stjerne beveger seg mot oss.'},
     {term:'Rødforskyvning',definition:'At et kjent linjemønster observeres ved lengre bølgelengder. Kan blant annet skyldes bevegelse fra oss eller universets utvidelse.'},
     {term:'Kosmisk bakgrunnsstråling',definition:'Gammelt lys fra da universet ble gjennomsiktig omtrent 380 000 år etter Big Bang. Observeres nå hovedsakelig som mikrobølger.'}
-  ],questions:universeQuestions,resources:[{label:'NASA: stjerner og stjerneliv',url:'https://science.nasa.gov/universe/stars/types/'},{label:'NASA: universets utvikling',url:'https://science.nasa.gov/universe/overview/'},{label:'PhET: utforsk strålingskurver',url:'https://phet.colorado.edu/en/simulations/blackbody-spectrum'},{label:'David Nash: Stjerneposisjoner i Orion (HYG v4.1, CC BY-SA 4.0)',url:'https://github.com/astronexus/HYG-Database'}],mount:mountUniverse};
+  ],questions:universeQuestions,resources:[{label:'NASA: stjerner og stjerneliv',url:'https://science.nasa.gov/universe/stars/types/'},{label:'NASA: universets utvikling',url:'https://science.nasa.gov/universe/overview/'},{label:'PhET: utforsk strålingskurver',url:'https://phet.colorado.edu/en/simulations/blackbody-spectrum'},{label:'CIE 1931-fargedata (CC BY-SA 4.0)',url:'https://doi.org/10.25039/CIE.DS.xvudnb9b'},{label:'David Nash: Stjerneposisjoner i Orion (HYG v4.1, CC BY-SA 4.0)',url:'https://github.com/astronexus/HYG-Database'}],mount:mountUniverse};

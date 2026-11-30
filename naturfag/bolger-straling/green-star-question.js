@@ -40,7 +40,6 @@ const styles = `<style>
 .ce-gs-controls input[type=range]{grid-column:1/-1;width:100%;min-width:0;margin:0}
 .ce-gs-controls .ce-gs-unit{min-width:36px;min-height:32px;padding:4px 8px;font:inherit;color:var(--green);background:var(--surface);border:1px solid var(--line);border-radius:6px}
 .ce-gs-chart{background:transparent}
-.ce-gs[data-ce-planck-preview] .ce-gs-chart{background:var(--ce-gs-light);border:1px solid var(--line);border-radius:7px}
 .ce-gs-chart text{fill:var(--ink,#20352e);font-family:inherit}
 .ce-gs-chart .ce-gs-axis-title{font-size:16px;font-weight:650}
 .ce-gs-chart .ce-gs-tick{font-size:14px;fill:var(--muted,#52685f)}
@@ -68,17 +67,14 @@ const chartLabel = 'Relativ utstråling. Den fargede stripen viser synlige bølg
 const rgbColor = channels => `rgb(${channels.join(',')})`;
 const temperatureText = (celsius,kelvin=false) => kelvin?`${format(celsius+kelvinOffset)} K`:`${format(celsius)} °C`;
 
-function planckFigure(id,{minimum,maximum,initial,preview=false}) {
+function planckFigure(id,{minimum,maximum,initial,showColor=true}) {
   const temperature = initial+kelvinOffset;
   const initialPeak = peakWavelength(temperature);
-  const initialColor = apparentColor(temperature);
   const initialCurve = plotCurve(temperature,initialPeak);
   const controlId = `${id}-planck-temperature`;
   const gradientId = `${id}-planck-spectrum`;
-  const appearance = preview?'':`<span class="ce-gs-appearance">Fargen vi ser
-    <span class="ce-gs-swatch" data-ce-green-swatch data-rgb="${initialColor.join(',')}" style="--ce-gs-star-color:${rgbColor(initialColor)}" role="img" aria-label="${colorDescription(initialColor)}"></span></span>`;
   return `${styles}
-<div class="ce-gs" data-ce-green-star${preview?` data-ce-planck-preview style="--ce-gs-light:${rgbColor(initialColor)}"`:''}>
+<div class="ce-gs" data-ce-green-star>
   <div class="ce-gs-controls">
     <label for="${controlId}">Temperatur</label>
     <output data-ce-green-temperature-value for="${controlId}">${temperatureText(initial)}</output>
@@ -96,23 +92,22 @@ function planckFigure(id,{minimum,maximum,initial,preview=false}) {
     <path d="M${left} ${(peakY+bottom)/2}H${right}M${left} ${top}H${right}" stroke="var(--line,#d0dad4)" stroke-width="1"/>
     <rect x="${wavelengthX(firstVisible)}" y="${top}" width="${wavelengthX(lastVisible)-wavelengthX(firstVisible)}" height="${bottom-top+5}" fill="url(#${gradientId})" data-ce-green-spectrum/>
     <path d="M${left} ${top}V${bottom}H${right}" fill="none" stroke="var(--muted,#52685f)" stroke-width="1"/>
-    <path d="M${wavelengthX(initialPeak)} ${peakY}V${bottom}" stroke="var(--muted,#52685f)" stroke-dasharray="3 4" data-ce-green-guide/>
+    ${showColor?`<path d="M${wavelengthX(initialPeak)} ${peakY}V${bottom}" stroke="var(--muted,#52685f)" stroke-dasharray="3 4" data-ce-green-guide/>`:''}
     <path d="${initialCurve}" fill="none" stroke="var(--surface,#fff)" stroke-width="5.2" stroke-linecap="round" data-ce-green-curve-halo/>
     <path d="${initialCurve}" fill="none" stroke="var(--ink,#20352e)" stroke-width="2.8" stroke-linecap="round" data-ce-green-curve/>
-    <circle cx="${wavelengthX(initialPeak)}" cy="${peakY}" r="4.3" fill="var(--surface,#fff)" stroke="var(--ink,#20352e)" stroke-width="1.7" data-ce-green-marker/>
+    ${showColor?`<circle cx="${wavelengthX(initialPeak)}" cy="${peakY}" r="4.3" fill="var(--surface,#fff)" stroke="var(--ink,#20352e)" stroke-width="1.7" data-ce-green-marker/>`:''}
     ${[400,800,1200,1600,2000,2400].map(value=>`<text x="${wavelengthX(value)}" y="${bottom+23}" text-anchor="middle" class="ce-gs-tick">${value}</text>`).join('')}
     <text x="${(left+right)/2}" y="${bottom+46}" text-anchor="middle" class="ce-gs-axis-title">Bølgelengde (nm)</text>
   </svg>
-  <div class="ce-gs-values">
+  ${showColor?`<div class="ce-gs-values">
     <span>Kurvetopp <output data-ce-green-peak data-wavelength="${initialPeak.toFixed(2)}">${format(initialPeak)} nm</output></span>
-    ${appearance}
-  </div>
+    <span class="ce-gs-appearance">Fargen vi ser <span class="ce-gs-swatch" data-ce-green-swatch role="img"></span></span>
+  </div>`:''}
 </div>`;
 }
 
 function mountFigure(figureRoot) {
   const get = selector => figureRoot.querySelector(selector);
-  const model = get('[data-ce-green-star]');
   const control = get('[data-ce-green-temperature]');
   const value = get('[data-ce-green-temperature-value]');
   const unitButton = get('[data-ce-green-unit]');
@@ -122,8 +117,6 @@ function mountFigure(figureRoot) {
   const guide = get('[data-ce-green-guide]');
   const marker = get('[data-ce-green-marker]');
   const swatch = get('[data-ce-green-swatch]');
-  const preview = model.hasAttribute('data-ce-planck-preview');
-  const chart = get('.ce-gs-chart');
   const choiceTemperatures = figureRoot.closest('.q-card').querySelectorAll('[data-ce-gs-option-unit]');
   let kelvin = false;
 
@@ -148,20 +141,17 @@ function mountFigure(figureRoot) {
   function update() {
     const temperature = Number(control.value)+kelvinOffset;
     const wavelength = peakWavelength(temperature);
-    const x = wavelengthX(wavelength);
-    const color = apparentColor(temperature);
     showTemperature();
-    peak.textContent = `${format(wavelength)} nm`;
-    peak.setAttribute('data-wavelength',wavelength.toFixed(2));
     const path = plotCurve(temperature,wavelength);
     curve.setAttribute('d',path);
     curveHalo.setAttribute('d',path);
-    guide.setAttribute('d',`M${x} ${peakY}V${bottom}`);
-    marker.setAttribute('cx',x);
-    if (preview) {
-      model.style.setProperty('--ce-gs-light',rgbColor(color));
-      chart.setAttribute('aria-label',`${chartLabel} Fargen bak kurven tilsvarer ${colorDescription(color).toLowerCase()}.`);
-    } else {
+    if (peak) {
+      const x = wavelengthX(wavelength);
+      peak.textContent = `${format(wavelength)} nm`;
+      peak.setAttribute('data-wavelength',wavelength.toFixed(2));
+      guide.setAttribute('d',`M${x} ${peakY}V${bottom}`);
+      marker.setAttribute('cx',x);
+      const color = apparentColor(temperature);
       swatch.setAttribute('data-rgb',color.join(','));
       swatch.setAttribute('aria-label',colorDescription(color));
       swatch.style.setProperty('--ce-gs-star-color',rgbColor(color));
@@ -193,16 +183,18 @@ const releaseCardStyle = `<style>
   --surface:#fff8ef;--bg:#fff1df;--line:#a4714c;
   color:var(--ink);background:${rgbColor(releaseColor)};
 }
-.q-card[data-question="ce-u-16"] .q-figure{background:var(--surface)}
+.q-card[data-question="ce-u-16"] :is(.q-figure,.ce-gs-chart){background:#fff}
 </style>`;
 
 export const recombinationTemperatureQuestion = {
   id:'ce-u-16',
   type:'mcq',
   level:'Bruk',
-  prompt:`Da universet ble kaldt nok, bandt elektroner seg til atomkjernene. Færre frie elektroner spredte lyset, og universet ble gjennomsiktig. Oppgavens bakgrunn viser fargen på gløden.<span class="sr-only"> Fargen tilsvarer ${colorDescription(releaseColor).toLowerCase()}.</span> Juster temperaturen slik at fargen bak kurven ligner på gløden. Hvor varmt var universet da?`,
-  figure:releaseCardStyle+planckFigure('ce-u-16',{minimum:2000,maximum:8000,initial:4500,preview:true}),
+  prompt:`Da universet ble kaldt nok, bandt elektroner seg til atomkjernene. Færre frie elektroner spredte lyset, og universet ble gjennomsiktig. Oppgavens bakgrunn viser fargen på gløden.<span class="sr-only"> Fargen tilsvarer ${colorDescription(releaseColor).toLowerCase()}.</span> Prøv temperaturene i figuren. Ved hvilken temperatur passer den synlige delen av kurven best med fargen på gløden?`,
+  hint:'Se på det regnbuefargede feltet. Der kurven ligger høyt, bidrar fargen mer til gløden. Sammenlign hvor mye lys kurven viser i den røde og oransje delen med hvor mye den viser i den blå.',
+  figure:releaseCardStyle+planckFigure('ce-u-16',{minimum:2000,maximum:8000,initial:4500,showColor:false}),
   mountFigure,
+  orderedChoices:true,
   choices:[2700,4500,6000,7500].map(celsius=>{
     const kelvin = Math.round((celsius+kelvinOffset)/100)*100;
     return `<span data-ce-gs-option-unit="celsius">${temperatureText(celsius)}</span><span data-ce-gs-option-unit="kelvin" hidden>${format(kelvin)} K</span>`;
