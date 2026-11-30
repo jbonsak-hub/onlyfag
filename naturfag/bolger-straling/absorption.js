@@ -17,7 +17,7 @@ function ray(x1, y1, x2, y2, color, arrowAt = 1) {
 export const absorptionSection = {
  title:'Absorpsjon: energien tas opp',
  body:`<style>
-.topic-page .model.abs-model{max-width:none;padding:18px}
+.topic-page .model.abs-model{max-width:640px;padding:14px}
 .abs-stage{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto auto;align-items:start;margin:0;padding:clamp(10px,2vw,19px) 0;border:1px solid var(--line);border-radius:12px;background:var(--sidebar)}
 .abs-stage label{display:grid;gap:5px;width:100%;max-width:12rem;min-width:0;font-size:13px;line-height:1.3;font-weight:650}
 .abs-stage select{width:100%;min-width:0;min-height:40px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font:inherit}

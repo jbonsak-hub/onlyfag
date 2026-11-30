@@ -1,7 +1,9 @@
-import {absorptionSection,mountAbsorption,absorptionQuestion,absorptionTerm} from './absorption.js?v=20261122-spekter2';
+import {absorptionSection,mountAbsorption,absorptionQuestion,absorptionTerm} from './absorption.js?v=20261130-fargeoppgaver';
 import {lightDualitySection,mountLightDuality} from './light-duality.js?v=20261125-wave-models';
 import {skyScatteringHtml,mountSkyScattering} from './sky-scattering.js?v=20261122-spredning1';
 import {emOrderQuestion} from './em-order-question.js?v=20261129-atomovinger';
+import {emRgbQuestion} from './em-rgb-question.js?v=20261130-cieoppgaver';
+import {planckChromaticityQuestion} from './em-planck-color-question.js?v=20261130-cieoppgaver';
 import {whiteLightSection,mountWhiteLight} from './white-light.js?v=20261127-hvitt-lys';
 import {frac} from './math-presentation.js?v=20261127-lysreisetid';
 import {waveTopicIntro} from './wave-topic-intro.js?v=20261130-bolgeintro';
@@ -292,7 +294,7 @@ export const emTopic = {
       absorptionQuestion,
       {id:'wv-b8',type:'open',level:'Bruk',prompt:'En film viser en eksplosjon langt ute i verdensrommet. Kan astronauten se den? Kan astronauten høre den gjennom vakuum? Forklar.',answer:'Lys er elektromagnetisk stråling og kan gå gjennom vakuum, så eksplosjonen kan sees. Lyd er en mekanisk bølge og trenger et stoff. Den kan derfor ikke høres gjennom vakuum.'},
       {id:'em-01',type:'mcq',level:'Start',prompt:'Hvilken type stråling har størst energi per foton?',choices:['Radiobølger','Infrarødt','Synlig rødt lys','Gammastråling'],correct:3,answer:'Gammastråling har høyest frekvens av alternativene. Jo høyere frekvens, desto mer energi har hvert foton.<details><summary>Ekstra forklaring</summary><p>Formelen <strong>E = hf</strong> gir energien <em>E</em> til ett foton. Her er <em>f</em> frekvensen og <em>h</em> Plancks konstant, et fast tall.</p></details>'},
-      {id:'em-02',type:'open',level:'Start',prompt:'Sorter fra lengst til kortest bølgelengde: gamma, synlig lys, radio, UV, mikrobølger, røntgen, infrarødt.',answer:'<strong>Radio → mikrobølger → infrarødt → synlig lys → UV → røntgen → gamma.</strong> Mikrobølger er en del av radiobølgeområdet, men skilles ofte ut i denne oversikten.'},
+      {id:'em-02',type:'open',level:'Start',prompt:'Noen bruker huskeregelen GRUS I MIKRO-RADIO for å huske det elektromagnetiske spekteret. Hva står bokstavene for, og hvilken ende har høyest energi?',answer:'<strong>G</strong>ammastråling, <strong>r</strong>øntgenstråling, <strong>u</strong>ltrafiolett, <strong>s</strong>ynlig lys, <strong>i</strong>nfrarød stråling, <strong>mikro</strong>bølger og <strong>radio</strong>bølger. Gammaenden har høyest energi per foton. Radioenden har lavest.'},
       {
         id:'em-03',type:'number',level:'Bruk',
         prompt:`<p>En radiobølge har frekvens 100 MHz. Finn bølgelengden i vakuum. Bruk c = 3,00 · 10⁸ m/s.</p>
@@ -309,6 +311,8 @@ export const emTopic = {
       },
       {id:'em-05',type:'mcq',level:'Start',prompt:'Hvilket utsagn stemmer om stråling i vakuum?',choices:['Gamma går raskere enn radiobølger','Synlig lys går raskest','Alle EM-bølger går like raskt','Kortere bølger går alltid saktere'],correct:2,answer:'Alle EM-bølger går med lysfarten <strong>c</strong> i vakuum, selv om frekvens og bølgelengde er forskjellige.'},
       {id:'em-06',type:'open',level:'Bruk',prompt:'En skjerm viser gult. Hvilke to RGB-lyskilder er da aktive? Hva skjer når du skrur av alle tre?',answer:'<strong>Rødt og grønt lys</strong> kan gi gult. Når alle tre er av, sender pikselen ikke ut lys og framstår svart.'},
+      emRgbQuestion,
+      planckChromaticityQuestion,
       {id:'em-07',type:'mcq',level:'Bruk',prompt:'En lampe gir dobbelt så høy intensitet, men beholder samme farge. Hva kan ha skjedd?',choices:['Hvert foton har nødvendigvis fått dobbelt energi','Det sendes ut flere fotoner per sekund','Lyset har fått dobbelt fart','Bølgelengden må være halvert'],correct:1,answer:'Ved samme farge/frekvens har hvert foton samme energi. Høyere intensitet kan skyldes <strong>flere fotoner per sekund</strong>.'},
       {id:'em-08',type:'open',level:'Bruk',prompt:'Hvorfor kan et varmekamera vise en person i et helt mørkt rom?',answer:'Kroppen sender ut <strong>varmestråling, hovedsakelig infrarødt</strong>, selv når det ikke er synlig lys i rommet. Varmekameraet registrerer denne strålingen.'},
       {id:'em-09',type:'mcq',level:'Bruk',prompt:'Hvilket utsagn om mikrobølger er riktig?',choices:['De er mekaniske bølger','De går bare gjennom luft','De er en del av radiobølgeområdet','Alle mikrobølgefotoner er ioniserende'],correct:2,answer:'Mikrobølger er kortbølgede <strong>radiobølger</strong>. De er elektromagnetiske og kan også bre seg i vakuum.'},

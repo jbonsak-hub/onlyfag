@@ -1,9 +1,9 @@
 import {universeTimelineHtml, mountUniverseTimeline} from './cosmology-timeline.js?v=20261129-stjerner-univers';
 import {bigBangEvidenceHtml, mountBigBangEvidence} from './bigbang-evidence.js?v=20261130-bolgeintro';
-import {greenStarQuestion,recombinationTemperatureQuestion} from './green-star-question.js?v=20261130-bolgeintro';
+import {greenStarQuestion,recombinationTemperatureQuestion} from './green-star-question.js?v=20261130-stjernefarge';
 import {starDopplerQuestion} from './star-doppler-question.js?v=20261129-stjerneoppgaver';
 import {starSpectrumQuestion} from './star-spectrum-question.js?v=20261129-stjerneoppgaver';
-import {starTemperatureQuestion} from './star-temperature-question.js?v=20261129-stjerneoppgaver';
+import {starColorQuestion,starlightInformationQuestion,starTemperatureQuestion} from './star-temperature-question.js?v=20261130-stjernefarge';
 import {stellarLifecycleHtml, mountStellarLifecycle} from './stellar-lifecycle.js?v=20261129-stjerner-univers';
 import {solarSpectraHtml, stellarMotionHtml, mountSolarSpectra, mountStellarMotion} from './stellar-spectra.js?v=20261129-universet';
 
@@ -77,10 +77,12 @@ const universeQuestions = [
   {id:'ce-u-03',type:'mcq',level:'Start',prompt:'Hva er hovedkilden til solas energi nå?',choices:['Forbrenning av hydrogen med oksygen','Kjernespalting av uran','Fusjon der hydrogenkjerner bygger helium','Reflektert lys fra andre stjerner'],correct:2,answer:'Hydrogenkjerner fusjonerer til helium i solas indre. Litt av massen omdannes til energi. Dette er en kjernereaksjon, ikke vanlig forbrenning.'},
   {id:'ce-u-04',type:'open',level:'Bruk',prompt:'En elev sier: «Alle stjerner eksploderer og blir sorte hull.» Rett påstanden og beskriv to ulike hovedforløp.',answer:'Stjerner omtrent som sola blir røde kjemper, støter fra seg ytre lag og etterlater en hvit dverg. Massive stjerner kan ende i supernova og etterlate en nøytronstjerne eller et sort hull. Startmasse og massetap er avgjørende.'},
   starTemperatureQuestion,
+  starColorQuestion,
   greenStarQuestion,
   starSpectrumQuestion,
   starDopplerQuestion,
   {id:'ce-u-10',type:'open',level:'Utfordring',prompt:'«De røde stjernene er på vei bort fra oss, og de blå er på vei mot oss.» Hvorfor kan vi ikke bruke stjernens samlede farge på denne måten?',answer:'Stjernens samlede farge avhenger sterkt av overflatetemperaturen og kan også påvirkes av støv. Bevegelse bestemmes ved å sammenlikne <strong>plasseringen til kjente spektrallinjer</strong> med laboratoriets linjer. En naturlig blå stjerne kan ha et rødforskjøvet linjemønster.'},
+  starlightInformationQuestion,
   {id:'ce-u-11',type:'mcq',level:'Start',prompt:'Hva skjedde omtrent 380 000 år etter Big Bang?',choices:['Solsystemet ble dannet','Universet ble kaldt nok til at nøytrale atomer kunne dannes og lyset kunne reise langt','De første protonene ble til jern','Alle galakser sluttet å bevege seg'],correct:1,answer:'Elektroner ble bundet til atomkjerner. Dermed ble det langt færre frie elektroner som spredte lyset. Universet ble gjennomsiktig; vi observerer den gamle strålingen som kosmisk bakgrunnsstråling.'},
   recombinationTemperatureQuestion,
   {id:'ce-u-12',type:'open',level:'Bruk',prompt:'Nevn tre observasjoner som støtter Big Bang-modellen, og forklar kort hva hver av dem viser.',answer:'<strong>Rødforskyvning:</strong> På store skalaer utvider universet seg. <strong>Kosmisk bakgrunnsstråling:</strong> Gammelt, avkjølt lys passer med et varmt tidlig univers. <strong>Lette grunnstoffer:</strong> Mengdene hydrogen og helium samsvarer med kjernedannelse i den tidlige varme fasen.'},
