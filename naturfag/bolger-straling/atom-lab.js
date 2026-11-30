@@ -151,9 +151,8 @@ export const atomLabSection = {title:'Spekteret til hydrogen', body:`${styles}
     <div class="al-board" id="al-h-stage">
       <svg id="al-hydrogen-svg" class="al-figure" viewBox="0 0 760 ${groundFigureHeight}" role="img" aria-label="Hydrogenatom i grunntilstanden" tabindex="-1"></svg>
       <div class="al-h-ground-intro" id="al-h-ground-intro">
-        <p>Du har kanskje sett hydrogenatomet tegnet slik før, med det ene elektronet i det innerste skallet rundt kjernen. Dette er <strong>grunntilstanden</strong> (n = 1), der atomet har lavest energi.</p>
-        <p>I Bohrs modell kan elektronet også hoppe til et skall med høyere energi. Dette kalles eksitasjon og kan skje ved kollisjoner i en varm gass eller når atomet absorberer et foton med passende energi. Elektronet faller vanligvis raskt til et lavere nivå igjen. Da sender atomet ut lys i form av et foton med energi lik forskjellen mellom de to nivåene.</p>
-        <button type="button" class="al-h-reveal" id="al-h-reveal" aria-controls="al-h-stage" aria-expanded="false">Åpne Bohrs modell av hydrogenatomet for å se hvordan dette foregår</button>
+        <p>Visste du at hydrogen egentlig har flere ubrukte skall? Ved å bruke disse skallene kan hydrogen sende ut lys i forskjellige farger.</p>
+        <button type="button" class="al-h-reveal" id="al-h-reveal" aria-controls="al-h-stage" aria-expanded="false">Åpne Bohrs modell av atomet for å se hvordan hydrogen sender ut lys</button>
       </div>
       <div class="al-spectrum-hits" id="al-h-spectrum-controls" role="group" aria-label="Velg spektrallinje" aria-describedby="al-h-spectrum-guide" hidden></div>
     </div>

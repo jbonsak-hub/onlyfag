@@ -1,5 +1,5 @@
 import {emTopic} from './em-spectrum.js?v=20261130-bolgeintro';
-import {atomTopic} from './atom-topic.js?v=20261129-universet-live';
+import {atomTopic} from './atom-topic.js?v=20261130-atomintro';
 import {universeTopic} from './universe-topic.js?v=20261130-bolgeintro';
 import {startCourse} from './app.js?v=20261130-bolgeintro';
 import {topics as basicTopics} from './wave-basics.js?v=20261130-bolgeintro';

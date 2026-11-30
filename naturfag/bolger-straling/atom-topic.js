@@ -1,10 +1,15 @@
-import {atomLabSection,customAtomSection,mountAtomLab,HYDROGEN_GROUND_AJ} from './atom-lab.js?v=20261129-hydrogenintro';
+import {atomDrawing,atomLabSection,customAtomSection,mountAtomLab,HYDROGEN_GROUND_AJ} from './atom-lab.js?v=20261130-atomintro';
 import {hydrogenSeriesSection,mountHydrogenSeries} from './hydrogen-series.js?v=20261129-hydrogenintro';
 import {spectraLabSection,mountSpectraLab} from './spectra-lab.js?v=20261129-universet-live';
 import {atomQuestions} from './atom-questions.js?v=20261129-stjerner-prototype';
 import {elementSpectraHtml,mountElementSpectra} from './element-spectra.js?v=20261129-gassfarge';
+import {spectraLabElements} from './spectra-lab-data.js?v=20261126-absorpsjon';
+import {waveTopicIntro} from './wave-topic-intro.js?v=20261130-atomintro';
 
 const C = 299792458, H = 6.62607015e-34, AJ = 1e-18;
+const hydrogenSpectrum = spectraLabElements.find(element=>element.symbol==='H').lines.map(([wavelength,intensity])=>({
+  wavelength,intensity,color:atomDrawing.wavelengthInk(wavelength)
+}));
 function mountAtom(root,api){
   const cleanups=[mountAtomLab(root,api),mountHydrogenSeries(root,api),mountElementSpectra(root),mountSpectraLab(root,api)];
   return ()=>{for(const cleanup of cleanups) cleanup?.();};
@@ -19,6 +24,7 @@ export const atomTopic = {
   id:'atomer',title:'Stråling fra atomet',kicker:'Energinivåer og fingeravtrykk',
   animationControls:false,
   summary:'Atomer tar opp og sender ut bestemte fotoner. Det gjør lyset til en nøkkel til stoffenes innhold.',
+  intro:waveTopicIntro('atomer',{spectrum:hydrogenSpectrum}),
   sections:[
     atomLabSection,
     hydrogenSeriesSection,

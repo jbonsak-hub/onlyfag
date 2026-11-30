@@ -414,8 +414,8 @@ function assertMatrixQuestion(q,correct){
  }
  if(count)assert.ok(changed>0,'No control updated model');
  });
- await attempt('Waves, wave phenomena and electromagnetic spectrum introduce the lesson before its sections',async()=>{
-  for(const [id,imageName] of [['bolger','intro-havbolger.webp'],['fenomener','intro-bolgefenomener.webp'],['em','intro-em-spekter.webp']]){
+ await attempt('Illustrated topic introductions appear before the lesson sections',async()=>{
+  for(const [id,imageName] of [['bolger','intro-havbolger.webp'],['fenomener','intro-bolgefenomener.webp'],['em','intro-em-spekter.webp'],['atomer','intro-atomstraaling.webp']]){
    await page.setViewportSize({width:1366,height:850});
    const content=await route(id),introduction=content.locator(`#topic-content > [data-wave-intro="${id}"]`);
    const image=introduction.locator('.wti-visual img');
@@ -424,6 +424,12 @@ function assertMatrixQuestion(q,correct){
    assert.ok((await image.getAttribute('alt')).length>10);
    assert.ok(await image.evaluate(img=>img.decode().then(()=>img.naturalWidth>0)));
    assert.equal(await introduction.evaluate(intro=>intro.nextElementSibling?.classList.contains('content-section')),true);
+   if(id==='atomer'){
+    assert.equal(await introduction.locator('h2').innerText(),'Hvorfor gir ulike gasser ulike spektrallinjer?');
+    const lines=introduction.locator('[data-wti-hydrogen-spectrum] [data-wti-wavelength]');
+    const wavelengths=await lines.evaluateAll(nodes=>nodes.map(line=>Number(line.dataset.wtiWavelength)).sort((a,b)=>a-b));
+    assert.deepEqual(wavelengths,[410.174,434.0462,486.13615,656.28518]);
+   }
    await page.setViewportSize({width:390,height:844});
    assert.equal(await introduction.evaluate(intro=>intro.scrollWidth<=intro.clientWidth+1),true);
    await route(id,'oppgaver');
@@ -1291,12 +1297,10 @@ function assertMatrixQuestion(q,correct){
   await page.waitForURL(/#waves\/atomer\/fagstoff$/);
   const atom=page.frameLocator('#waves-module-frame');
   const firstSection=atom.locator('.content-section').first();
+  await firstSection.getByRole('heading',{name:'Spekteret til hydrogen',exact:true}).waitFor();
   assert.equal(await atom.locator('.content-section').count(),5);
-  assert.equal(await firstSection.getByRole('heading',{name:'Spekteret til hydrogen',exact:true}).isVisible(),true);
   const groundIntro=firstSection.locator('.al-h-ground-intro');
-  assert.match(await groundIntro.innerText(),/grunntilstanden.*lavest energi/);
-  assert.match(await groundIntro.innerText(),/høyere energi.*eksitasjon.*foton med passende energi/);
-  assert.match(await groundIntro.innerText(),/lavere nivå.*foton med energi lik forskjellen mellom de to nivåene/);
+  assert.equal(await groundIntro.locator('p').innerText(),'Visste du at hydrogen egentlig har flere ubrukte skall? Ved å bruke disse skallene kan hydrogen sende ut lys i forskjellige farger.');
   const model=firstSection.locator('#al-hydrogen-model'),stage=firstSection.locator('#al-hydrogen-svg');
   const controls=firstSection.locator('#al-h-spectrum-controls'),reveal=firstSection.locator('#al-h-reveal');
   const rings=stage.locator('circle[fill=none]');
@@ -1319,7 +1323,7 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await controls.isVisible(),false);
   assert.equal(await controls.locator('[data-h-line]').count(),0);
   assert.equal(await firstSection.locator('#al-h-readout').isVisible(),false);
-  assert.match(await reveal.innerText(),/Åpne Bohrs modell av hydrogenatomet/i);
+  assert.equal(await reveal.innerText(),'Åpne Bohrs modell av atomet for å se hvordan hydrogen sender ut lys');
   await reveal.click();
   const revealedBounds=await drawingBounds(firstSection,figures);
   assert.deepEqual(revealedBounds[0].slice(0,3),originalBounds[0].slice(0,3));
