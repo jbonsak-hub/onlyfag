@@ -1,8 +1,6 @@
 import {blackbodyPhysics} from './blackbody-viewport.js?v=20261129-planck-sammenlikning';
 
-const initialTemperature = 3400;
-const minimumTemperature = 3200;
-const maximumTemperature = 8800;
+const kelvinOffset = 273.15;
 const format = value => value.toLocaleString('nb-NO',{maximumFractionDigits:0});
 const chartWidth = 440;
 const chartHeight = 226;
@@ -70,10 +68,12 @@ function plotCurve(temperature,peak) {
 
 const styles = `<style>
 .ce-gs{color:var(--ink);container-type:inline-size}
-.ce-gs-controls{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px;padding:4px 4px 15px;font-size:13px;font-weight:650}
+.ce-gs-controls{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:5px 8px;padding:4px 4px 15px;font-size:13px;font-weight:650}
 .ce-gs-controls output{color:var(--green);font-variant-numeric:tabular-nums}
 .ce-gs-controls input[type=range]{grid-column:1/-1;width:100%;min-width:0;margin:0}
+.ce-gs-controls .ce-gs-unit{min-width:36px;min-height:32px;padding:4px 8px;font:inherit;color:var(--green);background:var(--surface);border:1px solid var(--line);border-radius:6px}
 .ce-gs-chart{background:transparent}
+.ce-gs[data-ce-planck-preview] .ce-gs-chart{background:var(--ce-gs-light);border:1px solid var(--line);border-radius:7px}
 .ce-gs-chart text{fill:var(--ink,#20352e);font-family:inherit}
 .ce-gs-chart .ce-gs-axis-title{font-size:16px;font-weight:650}
 .ce-gs-chart .ce-gs-tick{font-size:14px;fill:var(--muted,#52685f)}
@@ -97,19 +97,29 @@ const styles = `<style>
 </style>`;
 
 const peakWavelength = temperature => blackbodyPhysics.peakWavelength(temperature)*1000;
-const initialPeak = peakWavelength(initialTemperature);
-const initialColor = apparentColor(initialTemperature);
-const initialRgb = initialColor.join(',');
-const initialCurve = plotCurve(initialTemperature,initialPeak);
-const figure = `${styles}
-<div class="ce-gs" data-ce-green-star>
+const chartLabel = 'Relativ utstråling. Den fargede stripen viser synlige bølgelengder.';
+const rgbColor = channels => `rgb(${channels.join(',')})`;
+const temperatureText = (celsius,kelvin=false) => kelvin?`${format(celsius+kelvinOffset)} K`:`${format(celsius)} °C`;
+
+function planckFigure(id,{minimum,maximum,initial,preview=false}) {
+  const temperature = initial+kelvinOffset;
+  const initialPeak = peakWavelength(temperature);
+  const initialColor = apparentColor(temperature);
+  const initialCurve = plotCurve(temperature,initialPeak);
+  const controlId = `${id}-planck-temperature`;
+  const gradientId = `${id}-planck-spectrum`;
+  const appearance = preview?'':`<span class="ce-gs-appearance">Fargen vi ser
+    <span class="ce-gs-swatch" data-ce-green-swatch data-rgb="${initialColor.join(',')}" style="--ce-gs-star-color:${rgbColor(initialColor)}" role="img" aria-label="${colorDescription(initialColor)}"></span></span>`;
+  return `${styles}
+<div class="ce-gs" data-ce-green-star${preview?` data-ce-planck-preview style="--ce-gs-light:${rgbColor(initialColor)}"`:''}>
   <div class="ce-gs-controls">
-    <label for="ce-gs-temperature">Temperatur</label>
-    <output data-ce-green-temperature-value for="ce-gs-temperature">${format(initialTemperature)} K</output>
-    <input id="ce-gs-temperature" data-ce-green-temperature type="range" min="${minimumTemperature}" max="${maximumTemperature}" value="${initialTemperature}" step="50">
+    <label for="${controlId}">Temperatur</label>
+    <output data-ce-green-temperature-value for="${controlId}">${temperatureText(initial)}</output>
+    <button class="ce-gs-unit" type="button" data-ce-green-unit aria-label="Vis temperatur i kelvin" title="Vis temperatur i kelvin">K</button>
+    <input id="${controlId}" data-ce-green-temperature type="range" min="${minimum}" max="${maximum}" value="${initial}" step="50" aria-valuetext="${temperatureText(initial)}">
   </div>
-  <svg class="ce-gs-chart" viewBox="0 0 ${chartWidth} ${chartHeight}" role="img" aria-label="Relativ utstråling fra en stjerne. Den fargede stripen viser synlige bølgelengder.">
-    <defs><linearGradient id="ce-gs-visible-colors">
+  <svg class="ce-gs-chart" viewBox="0 0 ${chartWidth} ${chartHeight}" role="img" aria-label="${chartLabel}">
+    <defs><linearGradient id="${gradientId}">
       <stop stop-color="#8138dc"/><stop offset=".14" stop-color="#4846eb"/><stop offset=".24" stop-color="#168af2"/>
       <stop offset=".30" stop-color="#13bad1"/><stop offset=".37" stop-color="#25bc61"/><stop offset=".47" stop-color="#99d630"/>
       <stop offset=".52" stop-color="#f2db25"/><stop offset=".59" stop-color="#ff9b2e"/><stop offset=".68" stop-color="#f45a35"/>
@@ -117,7 +127,7 @@ const figure = `${styles}
     </linearGradient></defs>
     <text x="${left}" y="20" class="ce-gs-axis-title">Relativ utstråling</text>
     <path d="M${left} ${(peakY+bottom)/2}H${right}M${left} ${top}H${right}" stroke="var(--line,#d0dad4)" stroke-width="1"/>
-    <rect x="${wavelengthX(firstVisible)}" y="${top}" width="${wavelengthX(lastVisible)-wavelengthX(firstVisible)}" height="${bottom-top+5}" fill="url(#ce-gs-visible-colors)" data-ce-green-spectrum/>
+    <rect x="${wavelengthX(firstVisible)}" y="${top}" width="${wavelengthX(lastVisible)-wavelengthX(firstVisible)}" height="${bottom-top+5}" fill="url(#${gradientId})" data-ce-green-spectrum/>
     <path d="M${left} ${top}V${bottom}H${right}" fill="none" stroke="var(--muted,#52685f)" stroke-width="1"/>
     <path d="M${wavelengthX(initialPeak)} ${peakY}V${bottom}" stroke="var(--muted,#52685f)" stroke-dasharray="3 4" data-ce-green-guide/>
     <path d="${initialCurve}" fill="none" stroke="var(--surface,#fff)" stroke-width="5.2" stroke-linecap="round" data-ce-green-curve-halo/>
@@ -128,29 +138,52 @@ const figure = `${styles}
   </svg>
   <div class="ce-gs-values">
     <span>Kurvetopp <output data-ce-green-peak data-wavelength="${initialPeak.toFixed(2)}">${format(initialPeak)} nm</output></span>
-    <span class="ce-gs-appearance">Fargen vi ser <span class="ce-gs-swatch" data-ce-green-swatch data-rgb="${initialRgb}" style="--ce-gs-star-color:rgb(${initialRgb})" role="img" aria-label="${colorDescription(initialColor)}"></span></span>
+    ${appearance}
   </div>
 </div>`;
+}
 
 function mountFigure(figureRoot) {
   const get = selector => figureRoot.querySelector(selector);
+  const model = get('[data-ce-green-star]');
   const control = get('[data-ce-green-temperature]');
   const value = get('[data-ce-green-temperature-value]');
+  const unitButton = get('[data-ce-green-unit]');
   const peak = get('[data-ce-green-peak]');
   const curve = get('[data-ce-green-curve]');
   const curveHalo = get('[data-ce-green-curve-halo]');
   const guide = get('[data-ce-green-guide]');
   const marker = get('[data-ce-green-marker]');
   const swatch = get('[data-ce-green-swatch]');
+  const preview = model.hasAttribute('data-ce-planck-preview');
+  const chart = get('.ce-gs-chart');
+  const choiceTemperatures = figureRoot.closest('.q-card').querySelectorAll('[data-ce-gs-option-unit]');
+  let kelvin = false;
+
+  function showTemperature() {
+    const shown = temperatureText(Number(control.value),kelvin);
+    value.textContent = shown;
+    control.setAttribute('aria-valuetext',shown);
+  }
+
+  function toggleUnit() {
+    kelvin = !kelvin;
+    unitButton.textContent = kelvin?'°C':'K';
+    const nextUnit = kelvin?'Vis temperatur i grader celsius':'Vis temperatur i kelvin';
+    unitButton.setAttribute('aria-label',nextUnit);
+    unitButton.title = nextUnit;
+    for (const choice of choiceTemperatures) {
+      choice.hidden = choice.dataset.ceGsOptionUnit!==(kelvin?'kelvin':'celsius');
+    }
+    showTemperature();
+  }
+
   function update() {
-    const temperature = Number(control.value);
+    const temperature = Number(control.value)+kelvinOffset;
     const wavelength = peakWavelength(temperature);
     const x = wavelengthX(wavelength);
     const color = apparentColor(temperature);
-    const rgb = color.join(',');
-    const shown = `${format(temperature)} K`;
-    value.textContent = shown;
-    control.setAttribute('aria-valuetext',shown);
+    showTemperature();
     peak.textContent = `${format(wavelength)} nm`;
     peak.setAttribute('data-wavelength',wavelength.toFixed(2));
     const path = plotCurve(temperature,wavelength);
@@ -158,13 +191,22 @@ function mountFigure(figureRoot) {
     curveHalo.setAttribute('d',path);
     guide.setAttribute('d',`M${x} ${peakY}V${bottom}`);
     marker.setAttribute('cx',x);
-    swatch.setAttribute('data-rgb',rgb);
-    swatch.setAttribute('aria-label',colorDescription(color));
-    swatch.style.setProperty('--ce-gs-star-color',`rgb(${rgb})`);
+    if (preview) {
+      model.style.setProperty('--ce-gs-light',rgbColor(color));
+      chart.setAttribute('aria-label',`${chartLabel} Fargen bak kurven tilsvarer ${colorDescription(color).toLowerCase()}.`);
+    } else {
+      swatch.setAttribute('data-rgb',color.join(','));
+      swatch.setAttribute('aria-label',colorDescription(color));
+      swatch.style.setProperty('--ce-gs-star-color',rgbColor(color));
+    }
   }
   control.addEventListener('input',update);
+  unitButton.addEventListener('click',toggleUnit);
   update();
-  return () => control.removeEventListener('input',update);
+  return () => {
+    control.removeEventListener('input',update);
+    unitButton.removeEventListener('click',toggleUnit);
+  };
 }
 
 export const greenStarQuestion = {
@@ -172,7 +214,32 @@ export const greenStarQuestion = {
   type:'open',
   level:'Forklar',
   prompt:'Finnes det grønne stjerner? Endre temperaturen i animasjonen til høyre og se utstrålingen ved ulike bølgelengder. Klarer du å lage en grønn stjerne? Hvordan forklarer du det du ser?',
-  figure,
+  figure:planckFigure('ce-u-15',{minimum:2900,maximum:8500,initial:3150}),
   mountFigure,
-  answer:'Ved omtrent 5 300 K ligger toppen rundt 547 nm, i det grønne området. Stjernen sender samtidig ut mye lys i resten av det synlige spekteret, også i det røde og blå området. Øyet oppfatter blandingen av alle disse bølgelengdene som nesten hvitt lys. Derfor ser en vanlig stjerne ikke grønn ut selv når den stråler sterkest ved en grønn bølgelengde.'
+  answer:'Ved omtrent 5 000 °C (5 300 K) ligger toppen rundt 550 nm, i det grønne området. Stjernen sender samtidig ut mye lys i resten av det synlige spekteret, også i det røde og blå området. Øyet oppfatter blandingen av alle disse bølgelengdene som nesten hvitt lys. Derfor ser en vanlig stjerne ikke grønn ut selv når den stråler sterkest ved en grønn bølgelengde.'
+};
+
+const releaseColor = apparentColor(3000);
+const releaseCardStyle = `<style>
+.q-card[data-question="ce-u-16"]{
+  --ink:#2a1b13;--muted:#563725;--green:#224732;--green-soft:#dcebdd;--red:#802937;--orange:#7c420d;
+  --surface:#fff8ef;--bg:#fff1df;--line:#a4714c;
+  color:var(--ink);background:${rgbColor(releaseColor)};
+}
+.q-card[data-question="ce-u-16"] .q-figure{background:var(--surface)}
+</style>`;
+
+export const recombinationTemperatureQuestion = {
+  id:'ce-u-16',
+  type:'mcq',
+  level:'Bruk',
+  prompt:`Da universet ble kaldt nok, bandt elektroner seg til atomkjernene. Færre frie elektroner spredte lyset, og universet ble gjennomsiktig. Oppgavens bakgrunn viser fargen på gløden.<span class="sr-only"> Fargen tilsvarer ${colorDescription(releaseColor).toLowerCase()}.</span> Juster temperaturen slik at fargen bak kurven ligner på gløden. Hvor varmt var universet da?`,
+  figure:releaseCardStyle+planckFigure('ce-u-16',{minimum:2000,maximum:8000,initial:4500,preview:true}),
+  mountFigure,
+  choices:[2700,4500,6000,7500].map(celsius=>{
+    const kelvin = Math.round((celsius+kelvinOffset)/100)*100;
+    return `<span data-ce-gs-option-unit="celsius">${temperatureText(celsius)}</span><span data-ce-gs-option-unit="kelvin" hidden>${format(kelvin)} K</span>`;
+  }),
+  correct:0,
+  answer:'<strong>Omtrent 2 700 °C (3 000 K).</strong> Ved denne temperaturen kunne elektroner binde seg til atomkjernene. Da var det langt færre frie elektroner som spredte lyset, og lyset kunne reise videre. Dette lyset måler vi i dag som kosmisk bakgrunnsstråling.'
 };

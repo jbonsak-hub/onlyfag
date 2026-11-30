@@ -1,8 +1,9 @@
-import {blackbodyPhysics, fitComparisonAxes, mountBlackbodyViewport, niceTicks} from './blackbody-viewport.js?v=20261129-planck-sammenlikning';
+import {blackbodyPhysics, fitComparisonAxes, fitLogComparisonAxes, mountBlackbodyViewport, niceLogTicks, niceTicks} from './blackbody-viewport.js?v=20261130-planck-visning';
 
 const minimumTemperature = 250;
 const maximumTemperature = 15000;
 const initialTemperature = 5800;
+const solarExitance = blackbodyPhysics.totalExitance(initialTemperature);
 const presets = [
   [288, 'Jorda'],
   [310, 'Menneskekroppen'],
@@ -46,7 +47,7 @@ const styles = `<style>
 .ce-blackbody-model #ce-blackbody:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .ce-bb-axis-help{margin:7px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
 .ce-bb-axis-help kbd{font:inherit;font-weight:650}
-.ce-bb-graph-header{position:absolute;inset:14px 13px auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:start;color:#eff5f7;pointer-events:none}
+.ce-bb-graph-header{position:absolute;inset:14px clamp(20px,4.2cqw,46px) auto 13px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:start;color:#eff5f7;pointer-events:none}
 .ce-bb-graph-title{display:block;font-size:15px;font-weight:650;line-height:1.25}
 .ce-bb-graph-title span{white-space:nowrap}
 .ce-bb-density-unit{display:block;margin-top:6px;color:#c1ced8;font-size:11px;line-height:1.25}
@@ -86,9 +87,25 @@ const styles = `<style>
 .ce-bb-scale button{position:absolute;left:28px;top:var(--ce-bb-label);translate:0 -50%;padding:0 5px;height:27px;max-width:calc(100% - 28px);border:1px solid transparent;border-radius:5px;background:transparent;color:var(--ink);font:inherit;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer}
 .ce-bb-scale button:hover,.ce-bb-scale button[aria-pressed=true]{color:var(--green);border-color:var(--line);background:var(--green-soft)}
 .ce-bb-comparison{grid-column:1/-1;min-width:0}
+.ce-bb-toolbar{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center}
 .ce-bb-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 .ce-bb-actions button{padding:5px 9px;min-height:32px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--green);font:inherit;font-size:12px;font-weight:650;cursor:pointer}
 .ce-bb-actions button:disabled{cursor:default;opacity:.64}
+.ce-bb-view-options{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin:0;padding:0 0 0 19px;border:0;border-inline-start:1px solid var(--line)}
+.ce-bb-view-options label{min-height:32px;display:flex;gap:5px;align-items:center;font-size:12px;color:var(--ink);cursor:pointer}
+.ce-bb-view-options input{margin:0;accent-color:var(--green)}
+.ce-bb-view-options label:has(input:checked){font-weight:650}
+.ce-bb-exitance{max-width:520px;margin:9px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}
+.ce-bb-exitance table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums}
+.ce-bb-exitance caption{text-align:start;font-weight:650;margin-bottom:4px}
+.ce-bb-exitance th,.ce-bb-exitance td{text-align:end;padding:4px 0 4px 7px;white-space:nowrap}
+.ce-bb-exitance th:first-child{text-align:start;padding-left:0;white-space:normal;overflow-wrap:anywhere;hyphens:auto}
+.ce-bb-exitance thead{border-bottom:1px solid var(--line);color:var(--muted)}
+.ce-bb-exitance thead th:nth-child(2){width:38%}
+.ce-bb-exitance thead th:nth-child(3){width:30%}
+.ce-bb-exitance tbody tr+tr{border-top:1px solid var(--line)}
+.ce-bb-exitance td{font-weight:650}
+.ce-bb-exitance th small{display:block;color:var(--muted);font-size:11px;font-weight:500;white-space:nowrap}
 .ce-bb-legend{display:flex;flex-wrap:wrap;gap:4px 13px;align-items:center;list-style:none;padding:0;margin:8px 0 0;color:var(--ink);font-size:11px}
 .ce-bb-legend li{display:flex;gap:5px;align-items:center}
 .ce-blackbody-model .ce-bb-legend svg{width:26px;height:9px;max-height:none;flex:none;border-radius:2px;background:#14212c}
@@ -105,6 +122,7 @@ const styles = `<style>
   .ce-bb-controls{height:325px;padding-left:0;border-left:0}
   .ce-bb-side{grid-row:3;border-top:1px solid var(--line);padding-top:10px}
   .ce-bb-actions{margin-top:0}
+  .ce-bb-view-options{flex-basis:100%;padding:4px 0 0;border-inline-start:0;border-top:1px solid var(--line)}
 }
 @container (max-width:375px){
   .ce-bb-graph-header{gap:8px}
@@ -129,7 +147,7 @@ export const blackbodyLabHtml = `${styles}
           </button>
         </div>
       </div>
-      <p id="ce-axes-status" class="ce-bb-axis-help">Hold <kbd>Shift</kbd> og dra i grafen for å flytte utsnittet, eller langs en akse for å endre skalaen.<span class="sr-only"> Bruk piltastene for å flytte utsnittet, Shift sammen med piltastene for å endre skalaen og Home for å tilbakestille aksene.</span> <span id="ce-peak-outside" hidden>Toppen til den aktive kurven er utenfor utsnittet.</span></p>
+      <p id="ce-axes-status" class="ce-bb-axis-help">Hold <kbd>Shift</kbd> og dra i grafen for å flytte utsnittet, eller langs en akse for å endre skalaen.<span class="sr-only"> Bruk piltastene for å flytte utsnittet, Shift sammen med piltastene for å endre skalaen og Home for å tilbakestille aksene.</span> <span id="ce-peak-outside" hidden>Toppen til den aktive kurven er utenfor utsnittet.</span> <span id="ce-bb-log-note" hidden>På logaritmiske akser svarer like avstander til samme faktor.</span></p>
     </div>
     <div class="ce-bb-side">
       <div class="ce-bb-controls">
@@ -151,11 +169,26 @@ export const blackbodyLabHtml = `${styles}
       </div>
     </div>
     <div class="ce-bb-comparison">
-      <div class="ce-bb-actions">
-        <button type="button" id="ce-bb-freeze">Frys graf</button>
-        <button type="button" id="ce-bb-clear-frozen" disabled>Fjern fryste grafer</button>
+      <div class="ce-bb-toolbar">
+        <div class="ce-bb-actions">
+          <button type="button" id="ce-bb-freeze">Frys graf</button>
+          <button type="button" id="ce-bb-clear-frozen" disabled>Fjern fryste grafer</button>
+        </div>
+        <fieldset class="ce-bb-view-options">
+          <legend class="sr-only">Visning av grafen</legend>
+          <label><input type="checkbox" id="ce-bb-log-axes"> Logaritmiske akser</label>
+          <label><input type="checkbox" id="ce-bb-show-peaks" checked> Marker toppene</label>
+          <label><input type="checkbox" id="ce-bb-show-exitance" aria-controls="ce-bb-exitance"> Utstrålingstetthet</label>
+        </fieldset>
       </div>
       <ul class="ce-bb-legend" id="ce-bb-legend" aria-label="Kurver i diagrammet" hidden></ul>
+      <div class="ce-bb-exitance" id="ce-bb-exitance" hidden>
+        <table>
+          <caption>Samlet effekt per kvadratmeter overflate</caption>
+          <thead><tr><th scope="col">Kurve</th><th scope="col">W/m²</th><th scope="col">× Sola</th></tr></thead>
+          <tbody id="ce-bb-exitance-rows"></tbody>
+        </table>
+      </div>
       <span id="ce-bb-comparison-status" class="sr-only" role="status"></span>
     </div>
   </div>
@@ -163,7 +196,7 @@ export const blackbodyLabHtml = `${styles}
     <summary>Se verdier og beregninger (beregninger fra Fysikk 1)</summary>
     <dl id="ce-blackbody-readout"></dl>
     <div id="ce-blackbody-calculation"></div>
-    <p>Kurven viser hvor mye effekt en kvadratmeter av en ideell svart overflate sender ut ved hver bølgelengde. Vi beregner den med Plancks strålingslov, M<sub>λ</sub> = πB<sub>λ</sub>. Arealet under hele kurven gir den samlede utstrålingen per kvadratmeter.</p>
+    <p>Kurven viser hvor mye effekt en kvadratmeter av en ideell svart overflate sender ut ved hver bølgelengde. Vi beregner den med Plancks strålingslov, M<sub>λ</sub> = πB<sub>λ</sub>. På lineære akser gir arealet under hele kurven den samlede utstrålingen per kvadratmeter.</p>
     <p>Alle kurvene tegnes langs de samme aksene. En varm kilde kan derfor få en kjølig kilde til å ligge nesten langs bunnen. Les av tallene på aksene for å sammenlikne kurvene.</p>
     <p>Lysfiguren viser en omtrentlig farge og lysstyrke fra den synlige delen av den aktive kurven. Vi tegner alle kildene like store og komprimerer forskjellen i lysstyrke for å vise den på skjermen. Også kalde kilder stråler, hovedsakelig i infrarødt. Kildetemperaturene er omtrentlige.</p>
   </details>
@@ -176,6 +209,14 @@ const readoutRow = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></d
 const fraction = (num, den) => `<span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
 const calculationRow = (left, sign, right) => `<div class="calc-row"><span class="calc-lhs">${left}</span><span class="calc-eq">${sign}</span><span class="calc-rhs">${right}</span></div>`;
 const axisFormat = new Intl.NumberFormat('nb-NO', {maximumSignificantDigits: 4});
+const superscriptDigits = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+function scientificText(value) {
+  const exponent=Math.floor(Math.log10(value)+1e-12);
+  const mantissa=axisFormat.format(value/10**exponent);
+  const power=String(exponent).replace(/./g,digit=>digit==='-'?'⁻':superscriptDigits[digit]);
+  return `${mantissa==='1'?'':mantissa+' · '}10${power}`;
+}
+const logTickText = value => value<.001||value>=1e5 ? scientificText(value) : axisFormat.format(value);
 const powerPrefix = value => value >= 1e6 ? [1e6, 'MW'] : value >= 1e3 ? [1e3, 'kW'] : [1, 'W'];
 const powerText = (value, extra = '') => {
   const [scale, prefix] = powerPrefix(value);
@@ -202,10 +243,10 @@ function sourceColor(temperature) {
   return lower.map((value, i) => Math.round(value + (upper[i] - value) * fraction));
 }
 
-function curveData(temperature, from, to, x, y) {
+function curveData(temperature, from, to, x, y, logarithmic) {
   const peak = blackbodyPhysics.peakWavelength(temperature);
   const peakDensity = blackbodyPhysics.spectralExitance(peak,temperature)/1e6;
-  const samples = Array.from({length:241}, (_, index) => from+(to-from)*index/240);
+  const samples = Array.from({length:241}, (_, index) => logarithmic ? from*(to/from)**(index/240) : from+(to-from)*index/240);
   for (let index=2; index<=30; index++) {
     const nearPeak = peak*index/10;
     if (nearPeak>from && nearPeak<to) samples.push(nearPeak);
@@ -219,7 +260,7 @@ function curveData(temperature, from, to, x, y) {
   return {path,peak,peakDensity};
 }
 
-function renderGraph(svg, size, plot, axes, temperature, frozen) {
+function renderGraph(svg, size, plot, axes, temperature, frozen, {logarithmic,showPeaks}) {
   const {width, height} = size;
   const {left, right, top, bottom} = plot;
   const {minX,maxX,minY,maxY} = axes;
@@ -230,12 +271,17 @@ function renderGraph(svg, size, plot, axes, temperature, frozen) {
   const densityScale = 1e6 / xScale;
   const [powerScale, powerUnit] = powerPrefix(maxY * densityScale);
   const yScale = densityScale / powerScale;
-  const x = value => left + (value - minX) / (maxX - minX) * (right - left);
-  const y = value => bottom - (value - minY) / (maxY - minY) * (bottom - top);
+  const ratio = logarithmic ?
+    (value,min,max)=>value>0?Math.log10(value/min)/Math.log10(max/min):-5 :
+    (value,min,max)=>(value-min)/(max-min);
+  const x = value => left + ratio(value,minX,maxX) * (right - left);
+  const y = value => bottom - ratio(value,minY,maxY) * (bottom - top);
   const clipX = value => Math.max(left,Math.min(right,x(value)));
-  const xTicks = niceTicks(minX*xScale,maxX*xScale,Math.max(3,Math.floor((right-left)/69)));
-  const yTicks = niceTicks(minY*yScale,maxY*yScale,Math.floor((bottom-top)/44));
-  const {path:curve,peakDensity} = curveData(temperature,minX,maxX,x,y);
+  const ticks = logarithmic ? niceLogTicks : niceTicks;
+  const tickText = logarithmic ? logTickText : value=>axisFormat.format(value);
+  const xTicks = ticks(minX*xScale,maxX*xScale,Math.max(3,Math.floor((right-left)/69)));
+  const yTicks = ticks(minY*yScale,maxY*yScale,Math.max(3,Math.floor((bottom-top)/44)));
+  const {path:curve,peakDensity} = curveData(temperature,minX,maxX,x,y,logarithmic);
   const visible = (wavelength,density) => wavelength >= minX && wavelength <= maxX && density >= minY && density <= maxY;
   const peakVisible = visible(peak,peakDensity);
   const px = x(peak), py = y(peakDensity);
@@ -243,9 +289,9 @@ function renderGraph(svg, size, plot, axes, temperature, frozen) {
   const peakLabelX = Math.max(left+40,Math.min(right-40,px));
   const peakLabelY = py < top+22 ? py+22 : py-11;
   const snapshots = frozen.map(({temperature:kelvin,color,dash})=>{
-    const {path,peak:wavelength,peakDensity:density} = curveData(kelvin,minX,maxX,x,y);
+    const {path,peak:wavelength,peakDensity:density} = curveData(kelvin,minX,maxX,x,y,logarithmic);
     const cx=x(wavelength), cy=y(density);
-    const peakMarker = visible(wavelength,density) ? `<circle cx="${cx}" cy="${cy}" r="${kelvin===temperature?6.4:4.4}" fill="none" stroke="${color}" stroke-width="1.8" data-ce-bb-frozen-peak="${kelvin}"><title>${format(kelvin)} K · ${format(wavelength*xScale,useNanometers?0:2)} ${xUnit}</title></circle>` : '';
+    const peakMarker = showPeaks && visible(wavelength,density) ? `<circle cx="${cx}" cy="${cy}" r="${kelvin===temperature?6.4:4.4}" fill="none" stroke="${color}" stroke-width="1.8" data-ce-bb-frozen-peak="${kelvin}"><title>${format(kelvin)} K · ${format(wavelength*xScale,useNanometers?0:2)} ${xUnit}</title></circle>` : '';
     return {kelvin, markup:`<path d="${path}" fill="none" stroke="${color}" stroke-width="${kelvin===temperature?3:2}" stroke-dasharray="${dash}" stroke-linejoin="round" data-ce-bb-frozen="${kelvin}"/>${peakMarker}`};
   });
   const graphWidth = right-left;
@@ -258,6 +304,12 @@ function renderGraph(svg, size, plot, axes, temperature, frozen) {
     ...xTicks.map(value => `M${x(value/xScale)} ${top}V${bottom}`),
     ...yTicks.map(value => `M${left} ${y(value/yScale)}H${right}`)
   ].join('');
+  const spectralColors = [[0,'#9a57e9'],[.15,'#7179f3'],[.28,'#52c1ec'],[.40,'#64d890'],[.50,'#eeea79'],[.59,'#fca66e'],[.72,'#f16960'],[1,'#cb4d6b']];
+  const colorStops = spectralColors.map(([offset,color])=>{
+    const wavelength=visibleStart+offset*(visibleEnd-visibleStart);
+    return `<stop offset="${ratio(wavelength,visibleStart,visibleEnd)}" stop-color="${color}"/>`;
+  }).join('');
+  const markActivePeak = showPeaks && peakVisible;
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
   svg.setAttribute('data-x-unit', xUnit);
   svg.setAttribute('data-x-min', minX);
@@ -267,9 +319,7 @@ function renderGraph(svg, size, plot, axes, temperature, frozen) {
   svg.innerHTML = `<defs>
     <clipPath id="ce-bb-clip"><rect x="${left}" y="${top}" width="${graphWidth}" height="${bottom-top}"/></clipPath>
     <linearGradient id="ce-bb-colors" gradientUnits="userSpaceOnUse" x1="${x(visibleStart)}" x2="${x(visibleEnd)}" y1="0" y2="0">
-      <stop offset="0" stop-color="#9a57e9"/><stop offset=".15" stop-color="#7179f3"/><stop offset=".28" stop-color="#52c1ec"/>
-      <stop offset=".40" stop-color="#64d890"/><stop offset=".50" stop-color="#eeea79"/><stop offset=".59" stop-color="#fca66e"/>
-      <stop offset=".72" stop-color="#f16960"/><stop offset="1" stop-color="#cb4d6b"/>
+      ${colorStops}
     </linearGradient>
   </defs>
   <g class="ce-bb-spectrum">${spectrum.map(({start,end,fill,label,short}) => {
@@ -281,23 +331,23 @@ function renderGraph(svg, size, plot, axes, temperature, frozen) {
   <g clip-path="url(#ce-bb-clip)">
     ${spectrum.map(({start,end,fill,shade,label}) => `<rect x="${start}" y="${top}" width="${end-start}" height="${bottom-top}" fill="${fill}" opacity="${shade}"${label==='Synlig lys'?' data-ce-bb-visible-band=""':''}/>`).join('')}
     <path d="${gridLines}" stroke="#8ca2b1" stroke-width=".65" opacity=".32"/>
-    <path d="M${left} ${bottom} ${curve.replace(/^M/,'L')} L${right} ${bottom}Z" fill="#f8a66b" opacity=".09"/>
+    ${logarithmic?'':`<path d="M${left} ${bottom} ${curve.replace(/^M/,'L')} L${right} ${bottom}Z" fill="#f8a66b" opacity=".09" data-ce-bb-area=""/>`}
     ${snapshots.filter(({kelvin})=>kelvin!==temperature).map(({markup})=>markup).join('')}
     <path d="${curve}" fill="none" stroke="${activeColor}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" data-ce-bb-curve=""/>
-    ${peakVisible ? `<path d="M${px} ${py}V${bottom}" stroke="#f6d4b0" stroke-dasharray="4 4" opacity=".67"/><circle cx="${px}" cy="${py}" r="4.3" fill="#ffe3b7" stroke="#a4643f" stroke-width="1.3"/>` : ''}
+    ${markActivePeak ? `<path d="M${px} ${py}V${bottom}" stroke="#f6d4b0" stroke-dasharray="4 4" opacity=".67"/><circle cx="${px}" cy="${py}" r="4.3" fill="#ffe3b7" stroke="#a4643f" stroke-width="1.3" data-ce-bb-peak=""/>` : ''}
     ${snapshots.find(({kelvin})=>kelvin===temperature)?.markup || ''}
   </g>
-  ${peakVisible ? `<text x="${peakLabelX}" y="${peakLabelY}" text-anchor="middle" class="ce-bb-peak">${peakTitle}</text>` : ''}
+  ${markActivePeak ? `<text x="${peakLabelX}" y="${peakLabelY}" text-anchor="middle" class="ce-bb-peak">${peakTitle}</text>` : ''}
   <path d="M${left} ${top}V${bottom}H${right}" stroke="#90a3b2" fill="none"/>
   <g data-bb-axis="x">${xTicks.map(value => {
     const tx = x(value/xScale);
-    return `<path d="M${tx} ${bottom}v5" stroke="#90a3b2"/><text x="${tx}" y="${bottom+20}" text-anchor="${tx > right-10 ? 'end' : 'middle'}">${axisFormat.format(value)}</text>`;
+    return `<path d="M${tx} ${bottom}v5" stroke="#90a3b2"/><text x="${tx}" y="${bottom+20}" text-anchor="${tx > right-10 ? 'end' : 'middle'}">${tickText(value)}</text>`;
   }).join('')}
   <text id="ce-wavelength-unit" x="${(left+right)/2}" y="${bottom+42}" text-anchor="middle" class="ce-bb-title">Bølgelengde (${xUnit})</text>
   ${useNanometers ? `<text x="${(left+right)/2}" y="${bottom+59}" text-anchor="middle">1 µm = 1 000 nm</text>` : ''}</g>
   <g data-bb-axis="y">${yTicks.map(value => {
     const ty = y(value/yScale);
-    return `<path d="M${left-5} ${ty}h5" stroke="#90a3b2"/><text x="${left-9}" y="${ty+4}" text-anchor="end">${axisFormat.format(value)}</text>`;
+    return `<path d="M${left-5} ${ty}h5" stroke="#90a3b2"/><text x="${left-9}" y="${ty+4}" text-anchor="end">${tickText(value)}</text>`;
   }).join('')}</g>`;
   return {peakVisible,densityUnit:`${powerUnit} m⁻² ${xUnit}⁻¹`};
 }
@@ -410,6 +460,12 @@ export function mountBlackbodyLab(root) {
   const calculation = get('#ce-blackbody-calculation');
   const freezeButton = get('#ce-bb-freeze');
   const clearButton = get('#ce-bb-clear-frozen');
+  const logAxes = get('#ce-bb-log-axes');
+  const logNote = get('#ce-bb-log-note');
+  const peakControl = get('#ce-bb-show-peaks');
+  const exitanceControl = get('#ce-bb-show-exitance');
+  const exitancePanel = get('#ce-bb-exitance');
+  const exitanceRows = get('#ce-bb-exitance-rows');
   const legend = get('#ce-bb-legend');
   const comparisonStatus = get('#ce-bb-comparison-status');
   let unit = 'K';
@@ -422,8 +478,8 @@ export function mountBlackbodyLab(root) {
   const render = (domains, manual) => {
     svg.setAttribute('data-viewport',manual ? 'manual' : 'automatic');
     svg.setAttribute('data-frozen-count',frozen.length);
-    const rendered = renderGraph(svg,size,getPlot(),domains,temperature,frozen);
-    peakOutside.hidden = rendered.peakVisible;
+    const rendered = renderGraph(svg,size,getPlot(),domains,temperature,frozen,{logarithmic:logAxes.checked,showPeaks:peakControl.checked});
+    peakOutside.hidden = !peakControl.checked || rendered.peakVisible;
     densityUnit.innerHTML = `Spektral utstråling <span>(${rendered.densityUnit})</span>`;
   };
   const viewport = mountBlackbodyViewport(svg,{initial:automatic,getPlot,onChange:render});
@@ -494,6 +550,24 @@ export function mountBlackbodyLab(root) {
     }).join('')}` : '';
   }
 
+  function updateExitanceDisplay() {
+    exitancePanel.hidden = !exitanceControl.checked;
+    if(exitancePanel.hidden)return;
+    const curves = [{temperature,name:'Aktiv'},...frozen
+      .filter(line=>line.temperature!==temperature)
+      .map(({temperature:kelvin})=>({temperature:kelvin,name:presets.find(([value])=>value===kelvin)?.[1]||'Fryst'}))];
+    exitanceRows.innerHTML = curves.map(({temperature:kelvin,name})=>{
+      const watts = blackbodyPhysics.totalExitance(kelvin);
+      const ratio = watts / solarExitance;
+      const multiplied = ratio < .001 ? scientificText(ratio) : axisFormat.format(ratio);
+      return `<tr data-ce-bb-exitance-temperature="${kelvin}">
+        <th scope="row">${name}<small>${temperatureText(kelvin)}</small></th>
+        <td data-ce-bb-exitance-watts="${watts}">${axisFormat.format(watts)}</td>
+        <td data-ce-bb-exitance-ratio="${ratio}">${multiplied}</td>
+      </tr>`;
+    }).join('');
+  }
+
   function updateReadouts() {
     const peak = blackbodyPhysics.peakWavelength(temperature);
     const spectralPeak = blackbodyPhysics.spectralExitance(peak,temperature);
@@ -520,11 +594,17 @@ export function mountBlackbodyLab(root) {
     source.setAttribute('aria-label',dark ? 'Fargen vi ser. Ingen synlig glød.' : 'Fargen vi ser');
   }
 
+  function comparisonDomain() {
+    const temperatures = [temperature,...frozen.map(line=>line.temperature)];
+    return logAxes.checked ? fitLogComparisonAxes(temperatures) : fitComparisonAxes(automatic,temperatures);
+  }
+
   function repaintComparison(keepManual=false) {
-    const domains = fitComparisonAxes(automatic,[temperature,...frozen.map(line=>line.temperature)]);
+    const domains = comparisonDomain();
     viewport.setAutomatic(domains,{keepManual});
     render(viewport.domains,viewport.manual);
     updateComparisonDisplay();
+    updateExitanceDisplay();
   }
 
   function setTemperature(value) {
@@ -556,7 +636,14 @@ export function mountBlackbodyLab(root) {
     updateTemperatureDisplay();
     updateRulerNumbers();
     updateComparisonDisplay();
+    updateExitanceDisplay();
   };
+  const toggleLogAxes = () => {
+    logNote.hidden = !logAxes.checked;
+    viewport.setScale(logAxes.checked ? 'log' : 'linear',comparisonDomain());
+    render(viewport.domains,viewport.manual);
+  };
+  const togglePeakMarkers = () => render(viewport.domains,viewport.manual);
   const resize = () => {
     const width = Math.floor(svg.clientWidth || svg.getBoundingClientRect().width);
     if (width > 0 && size.width !== width) {
@@ -574,12 +661,16 @@ export function mountBlackbodyLab(root) {
   unitControl.addEventListener('click',toggleUnit);
   freezeButton.addEventListener('click',freeze);
   clearButton.addEventListener('click',clearFrozen);
+  logAxes.addEventListener('change',toggleLogAxes);
+  peakControl.addEventListener('change',togglePeakMarkers);
+  exitanceControl.addEventListener('change',updateExitanceDisplay);
   updateTemperatureDisplay();
   updateRulerNumbers();
   updateReadouts();
   updateComparisonDisplay();
+  updateExitanceDisplay();
   resize();
-  render(viewport.domains,viewport.manual);
+  toggleLogAxes();
   const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
   observer?.observe(svg);
   observer?.observe(scale);
@@ -592,5 +683,8 @@ export function mountBlackbodyLab(root) {
     unitControl.removeEventListener('click',toggleUnit);
     freezeButton.removeEventListener('click',freeze);
     clearButton.removeEventListener('click',clearFrozen);
+    logAxes.removeEventListener('change',toggleLogAxes);
+    peakControl.removeEventListener('change',togglePeakMarkers);
+    exitanceControl.removeEventListener('change',updateExitanceDisplay);
   };
 }

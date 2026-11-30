@@ -4,6 +4,7 @@ import {skyScatteringHtml,mountSkyScattering} from './sky-scattering.js?v=202611
 import {emOrderQuestion} from './em-order-question.js?v=20261129-atomovinger';
 import {whiteLightSection,mountWhiteLight} from './white-light.js?v=20261127-hvitt-lys';
 import {frac} from './math-presentation.js?v=20261127-lysreisetid';
+import {waveTopicIntro} from './wave-topic-intro.js?v=20261130-bolgeintro';
 // Self-contained teaching models. Physical quantities use SI units internally.
 const C = 299792458, H = 6.62607015e-34;
 const fmt = (x, digits = 2) => x.toLocaleString('nb-NO', {maximumFractionDigits: digits});
@@ -237,6 +238,7 @@ function mountEM(root, api) {
 export const emTopic = {
     id:'em', title:'Det elektromagnetiske spekteret', kicker:'Fra radio til gamma',
     summary:'Én familie av stråling, mange bølgelengder. Finn sammenhengen mellom frekvens, farge og energi per foton.',
+    intro:waveTopicIntro('em'),
     sections:[
       {title:'Elektromagnetiske bølger',body:sharedStyle+`
 <p>Elektromagnetiske bølger kan bre seg gjennom vakuum. Lyd og vannbølger brer seg i et stoff.</p>

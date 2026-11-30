@@ -5,6 +5,7 @@ import {resonanceSection as swingSection,mountResonance} from './resonance-swing
 import {tuningForkHtml,mountTuningForks} from './resonance-tuning-forks.js?v=20261121-spectrum1';
 import {flightSection,mountFlight} from './flight-doppler.js?v=20261116-naturfag1';
 import {lightDopplerHtml,mountLightDoppler} from './light-doppler.js?v=20261125-wave-models';
+import {waveTopicIntro} from './wave-topic-intro.js?v=20261130-bolgeintro';
 export {buildApertureField,scalarWaveValue,diffractionEnvelope} from './diffraction-lab.js?v=20261122-spredning1';
 export {createSwingState,swingGeometry,swingBackPoint,solveSwingArm,swingDriveAt,stepDrivenSwing,swingArmPose,stepSwingScene} from './resonance-swing.js?v=20261118-resonans1';
 function tabbedSection(id, title, panels) {
@@ -94,6 +95,7 @@ const phenomena={...{
   "title": "Bølgefenomener",
   "kicker": "",
   "summary": "Refleksjon, brytning, interferens, bøyning, resonans og dopplereffekt. Se hva som skjer, og prøv selv.",
+  intro:waveTopicIntro('fenomener'),
   "terms": [
     {
       "term": "Refleksjon",

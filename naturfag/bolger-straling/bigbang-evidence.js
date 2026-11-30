@@ -12,7 +12,6 @@ const bbWave=(left,right,cy,period,phase=0,amplitude=9)=>{
   return path;
 };
 const bbGalaxy=(x,y,color,angle=0)=>'<g transform="translate('+x.toFixed(2)+' '+y.toFixed(2)+') rotate('+angle+')"><ellipse rx="11" ry="4.5" fill="'+color+'" opacity=".38"/><ellipse rx="7" ry="2" fill="'+color+'"/><circle r="2" fill="#fff1cf"/></g>';
-const bbPhoton=(x,y,color='#e4b85c')=>'<g transform="translate('+x.toFixed(2)+' '+y.toFixed(2)+')"><path d="M-10 0l3-4 3 8 3-8 3 8 3-4h4" fill="none" stroke="'+color+'" stroke-width="2.3" stroke-linejoin="round"/></g>';
 export {cmbMapSource};
 export const bigBangEvidencePhysics=Object.freeze({
   redshift(scale,emittedNm=486.13){return {scale,wavelength:emittedNm*scale,z:scale-1};},
@@ -113,6 +112,7 @@ const bbRedshiftHtml=`<div class="model bb-widget" id="bb-redshift-model" data-m
     <figure>
       <figcaption>Galakser</figcaption>
       <div id="bb-redshift-scene" data-model-visual></div>
+      <p id="bb-galaxy-caption">Dra i glideren for å se avstanden mellom galaksene øke. Den lille bølgepakken viser lys på vei mellom dem. Når rommet utvider seg, strekkes lyset og får lengre bølgelengde.</p>
     </figure>
     ${bbDoughHtml}
   </div>
@@ -175,12 +175,12 @@ function redshiftGalaxyView(scale){
     galaxies+=reference?`<g data-bb-reference-galaxy><circle cx="${x}" cy="${y}" r="14" fill="none" stroke="#f4c56b" stroke-width="1.7"/>${glyph}</g>`:glyph;
   }
   const segment=(side,end)=>`<line data-bb-distance="${side}" x1="${referenceX}" y1="${referenceY}" x2="${end}" y2="${referenceY}" stroke="#c3d6dc" stroke-width="1.4" stroke-dasharray="4 4"/>`;
-  const scene=bbSvg('Avstanden fra den markerte galaksen til nabogalaksene øker i begge retninger når rommet utvider seg.',
+  const scene=bbSvg('Avstanden mellom galaksene øker og bølgepakken strekkes når rommet utvider seg.',
     `<defs><clipPath id="bb-galaxy-clip"><rect width="${width}" height="${height}" rx="11"/></clipPath></defs>
     <g clip-path="url(#bb-galaxy-clip)">
       ${segment('left',leftX)}${segment('right',sourceX)}
       ${galaxies}
-      <g id="bb-redshift-photon">${bbPhoton(0,0,'#f3dba1')}</g>
+      <path id="bb-redshift-photon" d="M-10 0l3-4 3 8 3-8 3 8 3-4h4" fill="none" stroke="#f3dba1" stroke-width="2.3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
     </g>`,height,width);
   return {scene,referenceX,referenceY,sourceX};
 }
@@ -202,7 +202,7 @@ function mountRedshift(root,api){
   const draw=t=>{
     if(!photon)return;
     const photonX=bbMix(view.sourceX,view.referenceX,(t*.16)%1);
-    photon.setAttribute('transform',`translate(${photonX} ${view.referenceY})`);
+    photon.setAttribute('transform',`translate(${photonX} ${view.referenceY}) scale(${scale} 1)`);
     wave.setAttribute('d',bbWave(10,490,17,36*scale,t*1.3));
   };
   const updateScale=()=>{

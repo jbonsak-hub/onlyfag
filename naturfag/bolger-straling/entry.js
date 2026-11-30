@@ -1,9 +1,9 @@
-import {emTopic} from './em-spectrum.js?v=20261129-atomovinger';
+import {emTopic} from './em-spectrum.js?v=20261130-bolgeintro';
 import {atomTopic} from './atom-topic.js?v=20261129-universet-live';
-import {universeTopic} from './universe-topic.js?v=20261129-universet';
-import {startCourse} from './app.js?v=20261129-kosmologi';
-import {topics as basicTopics} from './wave-basics.js?v=20261128-hydrogenoppgaver';
-import {topics as waveTopics} from './waves.js?v=20261127-hvitt-lys';
+import {universeTopic} from './universe-topic.js?v=20261130-bolgeintro';
+import {startCourse} from './app.js?v=20261130-bolgeintro';
+import {topics as basicTopics} from './wave-basics.js?v=20261130-bolgeintro';
+import {topics as waveTopics} from './waves.js?v=20261130-bolgeintro';
 const params=new URLSearchParams(location.search);
 const topics=[...basicTopics,...waveTopics,emTopic,atomTopic,universeTopic];
 const topic=topics.some(item=>item.id===params.get('topic'))?params.get('topic'):'bolger';

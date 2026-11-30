@@ -1,13 +1,13 @@
 import {universeTimelineHtml, mountUniverseTimeline} from './cosmology-timeline.js?v=20261129-stjerner-univers';
-import {bigBangEvidenceHtml, mountBigBangEvidence} from './bigbang-evidence.js?v=20261129-stjerner-univers';
-import {greenStarQuestion} from './green-star-question.js?v=20261129-gronn-stjerne';
+import {bigBangEvidenceHtml, mountBigBangEvidence} from './bigbang-evidence.js?v=20261130-bolgeintro';
+import {greenStarQuestion,recombinationTemperatureQuestion} from './green-star-question.js?v=20261130-bolgeintro';
 import {starDopplerQuestion} from './star-doppler-question.js?v=20261129-stjerneoppgaver';
 import {starSpectrumQuestion} from './star-spectrum-question.js?v=20261129-stjerneoppgaver';
 import {starTemperatureQuestion} from './star-temperature-question.js?v=20261129-stjerneoppgaver';
 import {stellarLifecycleHtml, mountStellarLifecycle} from './stellar-lifecycle.js?v=20261129-stjerner-univers';
 import {solarSpectraHtml, stellarMotionHtml, mountSolarSpectra, mountStellarMotion} from './stellar-spectra.js?v=20261129-universet';
 
-import {blackbodyLabHtml as ceBlackbodyModel, mountBlackbodyLab} from './blackbody-lab.js?v=20261129-kosmologi';
+import {blackbodyLabHtml as ceBlackbodyModel, mountBlackbodyLab} from './blackbody-lab.js?v=20261130-bolgeintro';
 
 export {blackbodyPhysics} from './blackbody-viewport.js?v=20261129-planck-sammenlikning';
 
@@ -82,6 +82,7 @@ const universeQuestions = [
   starDopplerQuestion,
   {id:'ce-u-10',type:'open',level:'Utfordring',prompt:'«De røde stjernene er på vei bort fra oss, og de blå er på vei mot oss.» Hvorfor kan vi ikke bruke stjernens samlede farge på denne måten?',answer:'Stjernens samlede farge avhenger sterkt av overflatetemperaturen og kan også påvirkes av støv. Bevegelse bestemmes ved å sammenlikne <strong>plasseringen til kjente spektrallinjer</strong> med laboratoriets linjer. En naturlig blå stjerne kan ha et rødforskjøvet linjemønster.'},
   {id:'ce-u-11',type:'mcq',level:'Start',prompt:'Hva skjedde omtrent 380 000 år etter Big Bang?',choices:['Solsystemet ble dannet','Universet ble kaldt nok til at nøytrale atomer kunne dannes og lyset kunne reise langt','De første protonene ble til jern','Alle galakser sluttet å bevege seg'],correct:1,answer:'Elektroner ble bundet til atomkjerner. Dermed ble det langt færre frie elektroner som spredte lyset. Universet ble gjennomsiktig; vi observerer den gamle strålingen som kosmisk bakgrunnsstråling.'},
+  recombinationTemperatureQuestion,
   {id:'ce-u-12',type:'open',level:'Bruk',prompt:'Nevn tre observasjoner som støtter Big Bang-modellen, og forklar kort hva hver av dem viser.',answer:'<strong>Rødforskyvning:</strong> På store skalaer utvider universet seg. <strong>Kosmisk bakgrunnsstråling:</strong> Gammelt, avkjølt lys passer med et varmt tidlig univers. <strong>Lette grunnstoffer:</strong> Mengdene hydrogen og helium samsvarer med kjernedannelse i den tidlige varme fasen.'},
   {id:'ce-u-13',type:'open',level:'Utfordring',prompt:'Bakgrunnsstrålingen ble sendt ut da universet var omtrent 3000 K. Hvorfor observeres den i dag som kald mikrobølgestråling?',answer:'Universet har utvidet seg mens fotonene har reist. Bølgelengdene er strukket og energien per foton er blitt lavere. Hele strålingsspekteret er rødforskjøvet og svarer i dag til omtrent 2,7 K.'},
   {id:'ce-u-14',type:'open',level:'Bruk',prompt:'Lyset fra en fjern galakse har vært på vei til oss i milliarder av år. På reisen har universet utvidet seg, og fjerne galakser har kommet lenger fra hverandre. Hva skjer da med bølgelengden til lyset? Blir jorda også større?',answer:'Når rommet utvider seg, strekkes bølgene i lyset. Lengre bølgelengde kalles rødforskyvning. Jorda holder omtrent samme størrelse, fordi tyngdekraften og kreftene mellom atomene holder den sammen.'}
