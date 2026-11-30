@@ -3,7 +3,7 @@ import {bigBangEvidenceHtml, mountBigBangEvidence} from './bigbang-evidence.js?v
 import {greenStarQuestion,recombinationTemperatureQuestion} from './green-star-question.js?v=20261130-cie-forenklet';
 import {starDopplerQuestion} from './star-doppler-question.js?v=20261129-stjerneoppgaver';
 import {starSpectrumQuestion} from './star-spectrum-question.js?v=20261129-stjerneoppgaver';
-import {starColorQuestion,starlightInformationQuestion,starTemperatureQuestion} from './star-temperature-question.js?v=20261130-cie-forenklet';
+import {starColorQuestion,starlightInformationQuestion,starTemperatureQuestion} from './star-temperature-question.js?v=20261130-stjernesporsmal';
 import {stellarLifecycleHtml, mountStellarLifecycle} from './stellar-lifecycle.js?v=20261129-stjerner-univers';
 import {solarSpectraHtml, stellarMotionHtml, mountSolarSpectra, mountStellarMotion} from './stellar-spectra.js?v=20261129-universet';
 

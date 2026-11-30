@@ -104,7 +104,7 @@ export const starTemperatureQuestion={
 export const starColorQuestion={
   id:'ce-u-17',type:'matrix',level:'Bruk',
   figure:temperatureFigure('ce-u-17')+colorFigure(),
-  prompt:'Hvilken stjerne hører til hver kurve? Se hvor mye av det synlige lyset fra hver stjerne som ligger mot blått og rødt.',
+  prompt:'Hvilken stjerne hører til hver kurve?',
   columns:['Stjerne 1','Stjerne 2','Stjerne 3'],
   rows:[
     {label:'Kurve A',correct:1},
