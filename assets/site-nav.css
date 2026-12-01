@@ -1,0 +1,173 @@
+/* Shared OnlyFag navigation. Hosts own the layout and state of their menus. */
+body {
+  --of-accent: #22594c;
+  --of-ink: #202e29;
+  --of-muted: #55655e;
+  --of-paper: #fff;
+  --of-line: #d4dfd7;
+  --of-tint: #eaf3ed;
+  --of-ui: "Segoe UI", system-ui, sans-serif;
+}
+body:is([data-subject="matematikk"], [data-subject="fysikk"]) {
+  --of-accent: #613b82;
+  --of-ink: #302b36;
+  --of-muted: #675d70;
+  --of-line: #e0d8e4;
+  --of-tint: #f2ecf6;
+}
+:is(html[data-theme="dark"], html.dark) body, body:is(.dark-mode, .dark, [data-theme="dark"]) {
+  --of-paper: #19221e;
+  --of-ink: #e8f0eb;
+  --of-accent: #a1d9bd;
+  --of-muted: #b4c2b9;
+  --of-line: #35453c;
+  --of-tint: #28382f;
+}
+html[data-theme="dark"] body:is([data-subject="fysikk"], [data-subject="matematikk"]) {
+  --of-paper: #1d1921;
+  --of-ink: #eee9f0;
+  --of-accent: #d4b4ee;
+  --of-muted: #c4b9cc;
+  --of-line: #3e3547;
+  --of-tint: #302737;
+}
+.of-icon {display:block; flex:none; width:18px; height:18px; pointer-events:none}
+body a[data-subject-home] {
+  display:inline-flex; flex:none; align-items:center; gap:8px; width:max-content; max-width:100%;
+  padding:0; margin:0; min-height:32px; border:0; border-radius:4px;
+  background:transparent; color:var(--of-accent); font:700 16px/1.1 var(--of-ui);
+  letter-spacing:-.025em; text-decoration:none;
+}
+body [data-subject-home] .of-icon {width:22px; height:22px}
+body a[data-subject-home]:hover {color:var(--of-ink); text-decoration:none}
+body button[data-info-trigger], body button[data-nav-theme], body a[data-site-back], .of-about button {
+  box-sizing:border-box; align-items:center; justify-content:center; vertical-align:middle;
+  font:600 13px/1 var(--of-ui); letter-spacing:normal; color:var(--of-muted);
+  background:var(--of-paper); border:1px solid var(--of-line); border-radius:8px;
+  text-decoration:none; cursor:pointer; box-shadow:none; margin:0;
+}
+body button[data-info-trigger], body button[data-nav-theme], .of-about button {
+  display:inline-flex; flex:0 0 30px; width:30px; height:30px; min-width:30px; min-height:30px; max-height:none; padding:0;
+}
+body .sidebar button[data-nav-tool] {display:inline-flex;align-items:center;justify-content:center;color:var(--of-muted);background:var(--of-paper);border:1px solid var(--of-line);border-radius:8px;box-shadow:none}
+body .sidebar button[data-nav-tool] .of-icon {width:16px;height:16px}
+body button[data-info-trigger] .of-icon {width:17px; height:17px}
+body button[data-nav-theme] {
+  position:relative; color:var(--of-muted); font-size:0!important;
+}
+body button[data-nav-theme]::before {
+  content:""; width:16px; height:16px; display:block; background:currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M20.8 13A8.8 8.8 0 0 1 11 3.2 9 9 0 1 0 20.8 13Z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+:is(html[data-theme="dark"] body, body.dark-mode, body.dark) button[data-nav-theme]::before {
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5'/%3E%3C/svg%3E");
+}
+body a[data-site-back] {width:max-content; height:32px; min-height:32px; min-width:32px; padding:0 10px; gap:7px; font-size:13px}
+body a[data-site-back] .of-icon {width:15px; height:15px}
+body a.of-compact-back[data-site-back] {padding:0; width:32px; justify-content:center}
+.of-compact-back[data-site-back] span {display:none}
+body :is([data-nav-theme],[data-info-trigger],[data-site-back]):hover, .of-about button:hover {
+  color:var(--of-accent); border-color:var(--of-muted); background:var(--of-tint);
+}
+body :is([data-subject-home],[data-menu-trigger],[data-nav-theme],[data-info-trigger],[data-site-back],[data-nav-collapse],[data-nav-group]):focus-visible,
+.of-about button:focus-visible {
+  outline:2px solid var(--of-accent); outline-offset:2px;
+}
+[data-subject-nav] :is(.menu-header, .submenu-item, summary[data-nav-group]):focus-visible {outline-offset:-3px}
+body .sidebar[data-subject-nav] :is(button.menu-header, .menu-header[data-nav-group], summary[data-nav-group], .submenu-item.direct) {
+  box-sizing:border-box; min-height:39px; padding:9px 14px; line-height:1.3;
+  font-family:var(--of-ui); font-size:13px; font-weight:620; text-align:left; border:0;
+}
+body .sidebar[data-subject-nav] :is(button.menu-header, .menu-header[data-nav-group], summary[data-nav-group]) {
+  display:flex; align-items:center; width:100%; gap:9px; color:var(--of-ink);
+}
+body .sidebar[data-subject-nav] .menu-icon {
+  display:inline-flex; align-items:center; justify-content:center; width:12px; flex:0 0 12px; margin:0;
+  font-size:0!important; color:var(--of-muted);
+}
+body .sidebar[data-subject-nav] .menu-icon::before,
+body .sidebar[data-subject-nav] summary[data-nav-group]::before {
+  content:""; box-sizing:border-box; display:block; width:6px; height:6px; flex:0 0 6px;
+  border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(-45deg);
+}
+body .sidebar[data-subject-nav] summary[data-nav-group]::before {margin-inline:3px}
+body .sidebar[data-subject-nav] :is([aria-expanded="true"], .active)>.menu-icon::before,
+body .sidebar[data-subject-nav] details[open]>summary[data-nav-group]::before {transform:rotate(45deg)}
+body .sidebar[data-subject-nav] :is(.menu-header, summary[data-nav-group], .submenu-item.direct):hover,
+body .sidebar[data-subject-nav] :is(.menu-header.active, .submenu-item.direct.active, summary[data-active="true"]) {
+  background:var(--of-tint); color:var(--of-accent);
+}
+body .sidebar[data-subject-nav] .submenu-item:not(.direct) {font-family:var(--of-ui); font-size:13px; line-height:1.35}
+body .sidebar[data-subject-nav] .submenu-item.active {box-shadow:inset 3px 0 var(--of-accent)}
+body .sidebar[data-subject-nav]>h1, body .nf-sidebar-title-row {gap:6px; justify-content:flex-start}
+body .sidebar[data-subject-nav]>h1>[data-subject-home], body .nf-sidebar-title-row>h1 {margin-inline-end:auto}
+body .sidebar[data-subject-nav]>h1>[data-info-trigger], body .nf-sidebar-title-row>[data-info-trigger] {order:3}
+body [data-menu-trigger] {align-items:center; justify-content:center; gap:6px}
+body [data-menu-trigger] .of-icon {width:15px; height:15px}
+body button[data-nav-collapse] {
+  top:50%; bottom:auto; transform:translateY(-50%); box-sizing:border-box; width:22px; height:40px;
+  border:1px solid var(--of-line); border-radius:0 8px 8px 0; box-shadow:none;
+  color:var(--of-accent); background:var(--of-paper); font-size:0;
+}
+body button[data-nav-collapse]::before {
+  content:""; display:block; width:6px; height:6px; margin:auto; box-sizing:border-box;
+  border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(135deg);
+}
+body:is(.side-collapsed,.sidebar-collapsed) button[data-nav-collapse]::before {transform:rotate(-45deg)}
+@media(min-width:861px) {
+  body:not(.side-collapsed,.sidebar-collapsed)>.sidebar[data-subject-nav] {
+    display:flex!important; flex-direction:column; padding:0 0 12px!important; border-right:1px solid var(--of-line)!important;
+  }
+  body>.sidebar[data-subject-nav]>* {flex-shrink:0}
+  body .sidebar[data-subject-nav]>h1, body .sidebar[data-subject-nav] .nf-sidebar-head {
+    display:flex; align-items:center; margin:0 0 6px; min-height:60px; padding:10px 13px;
+    border-bottom:1px solid var(--of-line); box-sizing:border-box;
+  }
+  body .nf-sidebar-title-row {width:100%}
+  body .nf-sidebar-title-row>h1 {flex:1 1 auto}
+  body :is(#math-nav-links, .nf-menu-panel):has([data-site-back]) {display:flex; flex:1 0 auto; flex-direction:column}
+  body .sidebar[data-subject-nav] a[data-site-back] {
+    position:static; align-self:flex-start; display:inline-flex; margin: auto 0 0 13px; flex:none;
+  }
+  body .sidebar[data-subject-nav] :is(.nf-sidebar-tools, .menu-item:last-of-type) {margin-bottom:12px}
+  body[data-subject="geografi"] #sidebar-collapse-toggle {left:calc(var(--sidebar-w,320px) - 1px)}
+  body[data-subject="naturfag"] #collapseBtn {left:calc(var(--sidebar) - 1px)}
+  body:is(.sidebar-collapsed,.side-collapsed) button[data-nav-collapse] {left:0!important}
+  body:is(.math-home,.solar-home,.geo-home):not(.sidebar-collapsed) button[data-nav-collapse] {
+    left:calc(var(--sidebar-width,var(--sidebar-w, 320px)) - 22px);
+    border-radius:8px 0 0 8px;
+  }
+  body:is(.math-home,.solar-home,.geo-home).sidebar-collapsed {padding-left:22px}
+}
+@media(max-width:860px) {
+  body[data-subject] :is(.sidebar[data-subject-nav], .earth-mobile-nav) button[data-menu-trigger] {
+    display:inline-flex; flex:none; align-items:center; justify-content:center; gap:6px;
+    box-sizing:border-box; width:auto; height:32px; min-height:32px; padding:0 9px; margin-block:0;
+    border:1px solid var(--of-line); border-radius:8px; background:var(--of-paper); color:var(--of-ink);
+    font:600 12px/1 var(--of-ui); letter-spacing:normal; white-space:nowrap;
+  }
+  body .sidebar[data-subject-nav]>h1, body .earth-mobile-nav, body .nf-sidebar-title-row {column-gap:6px}
+}
+@media(max-width:360px) {
+  body .sidebar[data-subject-nav]>h1, body .nf-sidebar-title-row, body .earth-mobile-nav {column-gap:4px}
+  body a[data-subject-home] {font-size:15px; gap:5px}
+  body [data-subject-home] .of-icon {width:18px; height:18px}
+}
+.of-info-fallback {position:fixed; z-index:20; right:12px; bottom:12px}
+dialog.of-about {
+  box-sizing:border-box; position:fixed; inset:auto; margin:0; padding:16px 17px 13px;
+  width:min(300px,calc(100vw - 20px)); max-height:calc(100dvh - 20px); min-width:0;
+  overflow:auto; border:1px solid var(--of-line); border-radius:13px; background:var(--of-paper);
+  color:var(--of-ink); box-shadow:0 14px 45px #0e181c2e; font:14px/1.5 var(--of-ui); text-align:left;
+}
+dialog.of-about::backdrop {background:rgb(12 22 19 / .16)}
+dialog.of-about .of-about-head {display:flex; align-items:center; justify-content:space-between; gap:12px}
+dialog.of-about h2 {margin:0; padding:0; border:0; color:var(--of-ink); font:700 17px/1.18 var(--of-ui); letter-spacing:-.02em}
+dialog.of-about button {width:28px; height:28px; min-width:28px; min-height:28px; flex-basis:28px}
+dialog.of-about button .of-icon {width:14px; height:14px}
+dialog.of-about p {margin:10px 0 14px; padding:0; color:var(--of-ink); font:14px/1.5 var(--of-ui)}
+dialog.of-about footer {position:static; display:block; margin:0; padding:10px 0 0; background:transparent;
+  border:0; border-top:1px solid var(--of-line); color:var(--of-muted); font:12px/1.4 var(--of-ui)}
+@media print {
+  [data-info-trigger], [data-site-back], [data-nav-collapse], [data-menu-trigger], dialog.of-about {display:none!important}
+}

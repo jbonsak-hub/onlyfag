@@ -102,7 +102,7 @@ dialog{width:min(680px,calc(100vw - 24px));max-height:88dvh;border:1px solid var
 .dark .map-target{color:var(--ink)}
 .dark .map-target.filled,.dark .map-target.correct{color:#fff;background:#17664f}
 @media(max-width:860px){
- .nutrition-embedded .topbar{padding-left:58px;gap:10px}
+ .nutrition-embedded .topbar{gap:10px}
  .nutrition-embedded .breadcrumb{flex:1}
  .nutrition-embedded #progress-copy{margin-left:0;font-size:10px;max-width:none}
 }

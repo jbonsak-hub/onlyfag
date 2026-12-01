@@ -9,6 +9,7 @@ const css=fs.readFileSync(path.join(dir,'model.css'),'utf8');
 const scripts=['reference-data.js','reference-renderer.js','model.js'];
 const js=scripts.map(name=>fs.readFileSync(path.join(dir,name),'utf8')).join('\n;\n');
 const html=fs.readFileSync(source,'utf8')
+  .replace(/^  <(?:link|script)\b[^\n]* data-web-only[^\n]*\n/gm, '')
   .replace(/<link rel="stylesheet" href="\.\.\/assets\/geography\/tsunami\/model\.css(?:\?[^"\s]*)?">/,()=>'<style>\n'+css+'\n</style>')
   .replace(/  <script src="\.\.\/assets\/analytics\.js" defer><\/script>\n/,'')
   .replace(/  <script src="\.\.\/assets\/geography\/tsunami\/(?:reference-data|reference-renderer|model)\.js(?:\?[^"\s]*)?" defer><\/script>\n/g,'')

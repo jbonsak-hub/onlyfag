@@ -7,7 +7,7 @@
   const navigation = document.getElementById('geography-navigation');
   const directory = new URL('.', document.currentScript.src);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const narrow = matchMedia('(max-width: 820px)');
+  const narrow = matchMedia('(max-width: 860px)');
   const rad = Math.PI / 180;
   const radiusFraction = .3728;
   const maxZoom = 2.25;
@@ -358,6 +358,15 @@
     }
     event.preventDefault();requestFrame();
   });
+  const themeButton = document.getElementById('dark-mode-toggle');
+  new MutationObserver(() => themeButton.setAttribute('aria-label', themeButton.title))
+    .observe(themeButton, {attributes:true,attributeFilter:['title']});
+  function placeThemeButton() {
+    const toolbar = narrow.matches ? menu.parentElement : navigation.querySelector('h1');
+    toolbar.insertBefore(themeButton, toolbar.querySelector('[data-info-trigger]'));
+  }
+  placeThemeButton();
+  narrow.addEventListener('change', placeThemeButton);
   const menuItems=navigation.querySelectorAll('.menu-header,.submenu-item[onclick]');
   menuItems.forEach(item=>{item.tabIndex=0;item.setAttribute('role','button');});
   navigation.addEventListener('keydown',event=>{
@@ -372,11 +381,14 @@
     else if(restoreFocus)menu.focus();
   }
   menu.addEventListener('click',()=>setMenu(menu.getAttribute('aria-expanded')!=='true'));
+  navigation.addEventListener('click',event=>{
+    if(event.target.closest('.submenu-item')&&menu.getAttribute('aria-expanded')==='true')setMenu(false);
+  });
   document.addEventListener('pointerdown',event=>{
-    if(menu.getAttribute('aria-expanded')==='true'&&!navigation.contains(event.target)&&!menu.contains(event.target))setMenu(false);
+    if(menu.getAttribute('aria-expanded')==='true'&&!navigation.contains(event.target)&&!menu.parentElement.contains(event.target))setMenu(false);
   });
   document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&menu.getAttribute('aria-expanded')==='true')setMenu(false,true);
+    if(event.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'&&!document.querySelector('dialog[open]'))setMenu(false,true);
   });
   narrow.addEventListener('change',()=>setMenu(false));
   function syncLayout(){

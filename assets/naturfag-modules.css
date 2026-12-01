@@ -33,14 +33,28 @@ body:is(.nf-nutrition-active,.nf-waves-active)>.main>.topbar{display:none!import
 body:is(.nf-nutrition-active,.nf-waves-active)>.main>.content{margin:0!important;padding:0!important;max-width:none!important;width:100%;height:100dvh;overflow:hidden}
 #page-nutrition,#page-waves{height:100dvh;width:100%;overflow:hidden}
 #nutrition-module-frame,#waves-module-frame{width:100%;height:100%;display:block;border:0;background:var(--bg)}
+.sidebar-info-wrap .info-btn{font-family:inherit;font-style:normal}
 #nfModulesMenu,#nfModulesBackdrop{display:none}
-@media(max-width:860px){
- #nfModulesMenu{display:flex;align-items:center;justify-content:center;position:fixed;z-index:4500;top:4px;left:8px;width:36px;height:36px;padding:0;border:0;border-radius:4px;background:var(--panel);color:var(--accent2);font-size:20px;cursor:pointer;box-shadow:none}
- body:not(.nf-nutrition-active):not(.nf-waves-active)>.main>.topbar{padding-left:52px!important}
- #nfModulesBackdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:4300;border:0;background:#182e2670}
- body.mobile-open #nfModulesMenu{left:min(calc(88vw - 48px),262px);background:var(--panel2)}
- .sidebar{overflow:auto!important}
- body.mobile-open .sidebar{z-index:4400!important}
+
+@media screen and (max-width:860px){
+ body[data-subject="naturfag"]{--nf-nav-height:46px;padding-top:var(--nf-nav-height)}
+ body[data-subject="naturfag"]>.sidebar{
+  position:fixed!important;inset:0 0 auto!important;z-index:4400;width:100%!important;max-width:none!important;
+  min-width:0!important;height:var(--nf-nav-height)!important;overflow:visible!important;padding:0!important;
+  border:0!important;box-shadow:none;transform:none;background:var(--panel)
+ }
+ .nf-sidebar-head{height:100%;margin:0;padding:0 12px;border-bottom:1px solid var(--line)}
+ .nf-sidebar-title-row{height:100%;gap:8px;justify-content:flex-start}
+ .nf-sidebar-title-row h1{flex:1;min-width:0}
+ #nfModulesMenu{display:inline-flex}
+ #sidebar.nf-menu-panel{position:absolute;left:0;top:100%;width:min(100%,360px);max-height:calc(100dvh - var(--nf-nav-height));overflow:auto;overscroll-behavior:contain;transform:translateX(-100%);border:1px solid var(--line);border-top:none;background:var(--panel)}
+ body.mobile-open #sidebar.nf-menu-panel{transform:none;box-shadow:0 12px 24px #0002}
+ #nfModulesBackdrop:not([hidden]){display:block;position:fixed;inset:var(--nf-nav-height) 0 0;z-index:4300;border:0;background:#182e2670}
+ .nf-menu-panel .onlyfag-back-arrow,body.side-collapsed .nf-menu-panel .onlyfag-back-arrow{position:static;display:flex!important;margin:0 12px 12px}
+ body[data-subject="naturfag"]>.main>.topbar{top:var(--nf-nav-height)!important}
+ body:is(.nf-nutrition-active,.nf-waves-active)>.main,
+ body:is(.nf-nutrition-active,.nf-waves-active)>.main>.content,
+ #page-nutrition,#page-waves{height:calc(100dvh - var(--nf-nav-height))}
  .nf-module-heading{padding-right:24px}
  .nf-module-submenu .nav-btn,.nf-nutrition-topic,.nf-waves-view{min-height:36px}
  .nf-nutrition-action{min-height:34px}
@@ -52,8 +66,6 @@ body:is(.nf-nutrition-active,.nf-waves-active)>.main>.content{margin:0!important
 @media(min-width:861px){body.side-collapsed .sidebar .nf-module-group{display:none!important}}
 
 /* The public entry view presents the subjects before exercise selection. */
-#nfSubjectsHome{color:inherit;text-decoration:none}
-#nfSubjectsHome:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:3px}
 body.nf-subjects-active>.main>.topbar{display:none!important}
 body.nf-subjects-active>.main>.content{max-width:none!important;height:100dvh;padding:30px!important}
 #page-subjects.active{display:flex;align-items:center;justify-content:center;min-height:100%}
@@ -74,11 +86,21 @@ body.nf-subjects-active>.main>.content{max-width:none!important;height:100dvh;pa
 .page .question,.page .quiz-big{font-size:17px!important;font-weight:700!important;line-height:1.45}
 @media(min-width:861px) and (max-width:1120px){.nf-subject-cards{grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px}.nf-subject-card:last-child{grid-column:1/-1;width:calc((100% - 20px)/2);justify-self:center}}
 @media(max-width:860px){
- body.nf-subjects-active>.main>.content{padding:58px 16px 20px!important}
+ body.nf-subjects-active>.main>.content{height:auto;min-height:calc(100dvh - var(--nf-nav-height));display:grid;padding:14px 16px 20px!important}
  .nf-subject-cards{grid-template-columns:1fr;gap:14px;max-width:244px}
  .nf-subject-card img{height:auto;aspect-ratio:16/9}
  .nf-subject-card-label{padding:13px 16px;min-height:60px}
  .nf-subject-card strong{font-size:17px}
+}
+@media screen and (max-width:860px) and (max-height:700px){
+ .nf-subject-cards{max-width:210px;gap:10px}
+ .nf-subject-card-label{min-height:50px;padding:9px 12px}
+}
+@media screen and (max-width:480px) and (max-height:620px){
+ body.nf-subjects-active>.main>.content{padding:8px 12px!important}
+ .nf-subject-cards{max-width:min(200px,32dvh);gap:7px}
+ .nf-subject-card-label{min-height:42px;padding:6px 10px;gap:7px}
+ .nf-subject-card strong{font-size:15px}
 }
 @media(max-width:760px){.page .question,.page .quiz-big{font-size:16px!important;font-weight:700!important}}
 

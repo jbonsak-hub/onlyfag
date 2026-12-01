@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Fysikk 2 – Fagressurser</title>
+<title>Fysikk – Fagressurser</title>
 <script>
   try {
     if (localStorage.getItem('fys2-theme') === 'light') {
@@ -13,10 +13,9 @@
     }
   } catch {}
 </script>
-<link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%235b2d90'/%3E%3Cpath d='M14 14h35M42 7l8 7-8 7' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ctext x='18' y='53' fill='white' font-family='Georgia,serif' font-size='42' font-style='italic' font-weight='700'%3EF%3C/text%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--sidebar-width:220px;font-size:81.25%}
+:root{--sidebar-width:248px;font-size:81.25%}
 body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;display:flex;min-height:100vh;background:var(--onlyfag-page-bg, #e9ede6);color:#26222b}
 .sidebar{width:var(--sidebar-width);min-width:180px;max-width:520px;flex:0 0 auto;background:#fff;border-right:1px solid #e0e0e0;padding:16px 0;overflow-y:auto;position:sticky;top:0;height:100vh;height:100dvh}
 .sidebar h1{font-size:1.15rem;padding:0 16px 12px;color:#5b2d90;border-bottom:1px solid #e0e0e0;margin-bottom:8px}
@@ -31,7 +30,7 @@ body.sidebar-resizing{cursor:col-resize;user-select:none}
 .page-section{display:none;animation:fade .15s ease-in;background:#fff;border-radius:14px;padding:28px;box-shadow:0 2px 10px rgba(0,0,0,.06)}.page-section.active{display:block}@keyframes fade{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
 .placeholder{background:#fff;border:2px dashed #ddd;border-radius:14px;padding:60px 40px;text-align:center;color:#888}.notice{background:#f7f0ff;border-left:5px solid #7d4cc2;border-radius:10px;padding:14px 16px;margin:15px 0 8px;line-height:1.55}
 .formula-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}.formula-card{background:linear-gradient(180deg,#fff,#fbfaff);border:1px solid #e3dbea;border-radius:13px;padding:12px 14px;min-height:120px;box-shadow:0 1px 4px rgba(0,0,0,.035)}.formula-name{font-size:.88rem;font-weight:700;color:#5b2d90;margin-bottom:7px;line-height:1.25}.formula-expr{font-size:1.18rem;color:#16121d;line-height:1.4;text-align:center;overflow-x:auto;padding-top:2px}.formula-expr mjx-container{font-size:115% !important;margin:0 !important}.formula-note{margin-top:7px;color:#6b6570;font-size:.84rem;line-height:1.32}
-table{width:100%;border-collapse:collapse;background:#fff;margin-top:10px}th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;vertical-align:top}th{background:#eee6f6;color:#3d245c}tr:nth-child(even) td{background:#fafafa}code{font-family:'Cambria Math','Times New Roman',serif;font-size:1.02rem}.hero-img{max-width:100%;border:1px solid #ddd;border-radius:12px;margin:8px 0 20px;background:white}.greek-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.greek-grid div{border:1px solid #e6e0ed;border-radius:10px;background:#fbfbfb;text-align:center;padding:12px}.greek-grid span{font-family:Georgia,serif;font-size:2rem;display:block}.greek-grid small{color:#9b3aa7;text-transform:uppercase;font-weight:700}.mc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px}.mc-card{border:1px solid #e2dbe9;border-radius:14px;background:#fcfcfd;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.04)}.mc-title{display:flex;gap:10px;align-items:center;padding:12px 14px 6px;font-weight:700;color:#3d245c}.badge{background:#5b2d90;color:white;border-radius:999px;padding:4px 9px;font-size:.86rem;white-space:nowrap}.mc-card p{color:#5b5660;padding:0 14px 12px;line-height:1.45}.mc-card img{width:100%;display:block;border-top:1px solid #e6e0ed;background:white}.source{margin-top:20px;font-size:.85rem;color:#777}@media(max-width:760px){body{display:block}.sidebar{position:relative;width:100%!important;min-width:0;max-width:none;height:auto}.sidebar-resizer{display:none}.content{padding:18px}.mc-grid{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:10px}th,td{border:1px solid #ddd;padding:8px 10px;text-align:left;vertical-align:top}th{background:#eee6f6;color:#3d245c}tr:nth-child(even) td{background:#fafafa}code{font-family:'Cambria Math','Times New Roman',serif;font-size:1.02rem}.hero-img{max-width:100%;border:1px solid #ddd;border-radius:12px;margin:8px 0 20px;background:white}.greek-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.greek-grid div{border:1px solid #e6e0ed;border-radius:10px;background:#fbfbfb;text-align:center;padding:12px}.greek-grid span{font-family:Georgia,serif;font-size:2rem;display:block}.greek-grid small{color:#9b3aa7;text-transform:uppercase;font-weight:700}.mc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px}.mc-card{border:1px solid #e2dbe9;border-radius:14px;background:#fcfcfd;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.04)}.mc-title{display:flex;gap:10px;align-items:center;padding:12px 14px 6px;font-weight:700;color:#3d245c}.badge{background:#5b2d90;color:white;border-radius:999px;padding:4px 9px;font-size:.86rem;white-space:nowrap}.mc-card p{color:#5b5660;padding:0 14px 12px;line-height:1.45}.mc-card img{width:100%;display:block;border-top:1px solid #e6e0ed;background:white}.source{margin-top:20px;font-size:.85rem;color:#777}@media(max-width:760px){.content{padding:18px}.mc-grid{grid-template-columns:1fr}}
 
 /* Formeltilpasning */
 .formula-expr{overflow:visible !important; white-space:normal; min-height:38px; display:flex; align-items:center; justify-content:center;}
@@ -59,8 +58,8 @@ body.exam-view{height:100vh;height:100dvh;min-height:0;overflow:hidden}
 body.exam-view .content{display:flex;flex-direction:column;align-self:stretch;max-width:none;min-height:0;height:100vh;height:100dvh;padding:20px 24px;overflow:hidden}
 body.exam-view .exam-section.active{display:flex;flex:1;min-width:0;min-height:0;width:100%;margin:0 auto;animation:none}
 body.exam-view .exam-section iframe{flex:1;min-width:0;min-height:0}
-@media(max-width:760px){
-  :root{font-size:100%}
+@media(max-width:760px){:root{font-size:100%}}
+@media(max-width:860px){
   body.exam-view{display:flex;flex-direction:column}
   body.exam-view .sidebar{flex:0 0 auto;max-height:34vh;max-height:34dvh;overflow-y:auto}
   body.exam-view .content{flex:1;width:100%;height:auto;min-height:0;padding:8px}
@@ -235,9 +234,9 @@ html[data-theme="dark"] .quiz-option:hover,html[data-theme="dark"] .trivia-optio
 html[data-theme="dark"] .quiz-option.correct,html[data-theme="dark"] .trivia-option.correct{background:#183728;color:#a9e8c1;border-color:#3f9765}
 html[data-theme="dark"] .quiz-option.wrong,html[data-theme="dark"] .trivia-option.wrong{background:#411f2a;color:#ffc2cf;border-color:#b94d69}
 html[data-theme="dark"] body.nuklide-view #nuklidekart,html[data-theme="dark"] body.nuklide-view #nuklidekart .nuclide-chart-frame{background:#17141b}
-@media(max-width:760px){.sidebar-toggle{display:none}body.nuklide-view{height:auto;overflow:auto}body.nuklide-view .content{height:auto}body.nuklide-view #nuklidekart,body.nuklide-view #nuklidekart .nuclide-chart-frame{height:100dvh;min-height:520px}}
+@media(max-width:860px){body.nuklide-view{height:auto;overflow:auto}body.nuklide-view .content{height:auto}body.nuklide-view #nuklidekart,body.nuklide-view #nuklidekart .nuclide-chart-frame{height:100dvh;min-height:520px}}
 html[data-theme="dark"] #hr-diagram{background:#17141e}
-@media(max-width:760px){
+@media(max-width:860px){
   body.hr-diagram-view{height:auto;overflow:auto}
   body.hr-diagram-view .content{height:auto}
   #hr-diagram,#frame-hr-diagram{height:100vh;height:100dvh;min-height:520px}
@@ -443,10 +442,12 @@ html[data-theme="dark"] #periodesystem .pt-en-scale{background:linear-gradient(9
 #periodesystem .pt-3d-nav button{border:1px solid var(--pt-line);border-radius:5px;background:var(--pt-panel);color:var(--pt-ink);font-size:17px;width:32px;height:30px}
 #periodesystem .pt-3d-footer{position:absolute;left:14px;right:14px;bottom:9px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;line-height:1.5;pointer-events:none;color:var(--pt-muted)}
 #periodesystem .pt-3d-footer output{color:var(--pt-ink);font-weight:600}
-@media(max-width:760px){
+@media(max-width:860px){
  body.periodic-view{display:flex;flex-direction:column}
  body.periodic-view .sidebar{flex:none;max-height:min(22dvh,140px)}
  body.periodic-view .content{flex:1;min-height:0;height:auto}
+}
+@media(max-width:760px){
  #periodesystem .pt-workspace{grid-template-columns:clamp(142px,24vw,190px) minmax(0,1fr)}
  #periodesystem .pt-toolbar{gap:5px;padding:7px 8px;flex-wrap:nowrap}
  #periodesystem .pt-toolbar>strong{font-size:14px}
@@ -643,6 +644,8 @@ body.dark .mc-size-value{color:#c99bea}
 <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
 <link rel="stylesheet" href="data/fysikk2/forside.css">
 <link rel="stylesheet" href="data/fysikk2/saturn/scene.css">
+<link rel="stylesheet" href="/assets/site-nav.css">
+<script defer src="/assets/site-nav.js"></script>
 <script type="module">
   const home = document.getElementById('welcome');
   const homeLink = document.querySelector('.solar-home-link');
@@ -676,57 +679,59 @@ body.dark .mc-size-value{color:#c99bea}
     await import('./data/fysikk2/saturn/scene.js');
   }
 </script>
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 </head>
-<body class="solar-home">
-<nav class="sidebar"><h1><a class="solar-home-link" href="fysikk2.html">📘 Fysikk 2</a><button class="solar-mobile-menu" type="button" aria-expanded="false">Fagmeny</button><button aria-label="Bytt mellom lys og mørk modus" class="global-theme-toggle" id="global-theme-toggle" title="Mørk modus" type="button">◐</button></h1>
-<div class="menu-item"><div class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Formelsamling og ressurser</div><div class="submenu">
-<div class="submenu-item" onclick="showContent('fysikkformler', this)">Fysikkformler</div>
-<div class="submenu-item" onclick="showContent('matematiske-formler', this)">Matematiske formler</div>
-<div class="submenu-item" onclick="showContent('konstanter', this)">Fysiske konstanter</div>
-<div class="submenu-item" onclick="showContent('prefikser', this)">SI-prefikser</div>
-<div class="submenu-item" onclick="showContent('greske', this)">Greske bokstaver</div>
-<div class="submenu-item" onclick="showContent('periodesystem', this)">Periodesystem</div>
-<div class="submenu-item" onclick="showContent('nuklidekart', this)">Nuklidekart</div>
+<body class="solar-home" data-subject="fysikk">
+<nav class="sidebar" id="fysikk-fagmeny" data-subject-nav aria-label="Fagmeny for fysikk"><h1><a class="solar-home-link" href="fysikk2.html" data-subject-home>Fysikk</a><button class="solar-mobile-menu" type="button" data-menu-trigger aria-controls="fysikk-fagmeny" aria-expanded="false">Fagmeny</button><button aria-label="Bytt mellom lys og mørk modus" class="global-theme-toggle" id="global-theme-toggle" data-nav-theme title="Mørk modus" type="button">◐</button><button type="button" data-info-trigger aria-label="Om fysikksiden"></button></h1>
+<div class="menu-item"><button type="button" class="menu-header" onclick="toggleMenu(this)" data-nav-group aria-expanded="false"><span class="menu-icon" aria-hidden="true">▶</span>Formelsamling og ressurser</button><div class="submenu">
+<button type="button" class="submenu-item" onclick="showContent('fysikkformler', this)">Fysikkformler</button>
+<button type="button" class="submenu-item" onclick="showContent('matematiske-formler', this)">Matematiske formler</button>
+<button type="button" class="submenu-item" onclick="showContent('konstanter', this)">Fysiske konstanter</button>
+<button type="button" class="submenu-item" onclick="showContent('prefikser', this)">SI-prefikser</button>
+<button type="button" class="submenu-item" onclick="showContent('greske', this)">Greske bokstaver</button>
+<button type="button" class="submenu-item" onclick="showContent('periodesystem', this)">Periodesystem</button>
+<button type="button" class="submenu-item" onclick="showContent('nuklidekart', this)">Nuklidekart</button>
 <a class="submenu-item hr-diagram-link" id="hr-diagram-link" href="#hr-diagram">HR-diagrammet</a>
 </div></div>
-<div class="menu-item"><div class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Eksamenssett</div><div class="submenu">
-<div class="submenu-item" onclick="openEmbeddedPdf('eksamen-v26','pdf-v26','frame-v26',this)">Våren 2026</div>
-<div class="submenu-item" onclick="openEmbeddedPdf('eksamen-h25','pdf-h25','frame-h25',this)">Høsten 2025</div>
-<div class="submenu-item" onclick="openEmbeddedPdf('eksamen-v25','pdf-v25','frame-v25',this)">Våren 2025</div>
-<div class="submenu-item" onclick="openEmbeddedPdf('eksamen-h24','pdf-h24','frame-h24',this)">Høsten 2024</div>
-<div class="submenu-item" onclick="openEmbeddedPdf('eksamen-v24','pdf-v24','frame-v24',this)">Våren 2024</div>
-<div class="submenu-item" onclick="openEmbeddedPdf('eksamen-h23','pdf-h23','frame-h23',this)">Høsten 2023</div>
-<div class="submenu-item" onclick="openEmbeddedPdf('eksamen-v23','pdf-v23','frame-v23',this)">Våren 2023</div>
-<div class="submenu-item" onclick="openEmbeddedPdf('eksamen-v23-eksempel','pdf-v23-eksempel','frame-v23-eksempel',this)">Våren 2023 - eksempelsett</div>
-<div class="solution-subheader" onclick="toggleSolutionMenu(this)"><span class="menu-icon">▶</span>Løsningsforslag</div>
+<div class="menu-item"><button type="button" class="menu-header" onclick="toggleMenu(this)" data-nav-group aria-expanded="false"><span class="menu-icon" aria-hidden="true">▶</span>Eksamenssett fysikk 2</button><div class="submenu">
+<button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-v26','pdf-v26','frame-v26',this)">Våren 2026</button>
+<button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-h25','pdf-h25','frame-h25',this)">Høsten 2025</button>
+<button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-v25','pdf-v25','frame-v25',this)">Våren 2025</button>
+<button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-h24','pdf-h24','frame-h24',this)">Høsten 2024</button>
+<button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-v24','pdf-v24','frame-v24',this)">Våren 2024</button>
+<button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-h23','pdf-h23','frame-h23',this)">Høsten 2023</button>
+<button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-v23','pdf-v23','frame-v23',this)">Våren 2023</button>
+<button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-v23-eksempel','pdf-v23-eksempel','frame-v23-eksempel',this)">Våren 2023 - eksempelsett</button>
+<button type="button" class="solution-subheader" onclick="toggleMenu(this)" data-nav-group aria-expanded="false"><span class="menu-icon" aria-hidden="true">▶</span>Løsningsforslag</button>
 <div class="solution-submenu">
-<div class="submenu-item" onclick="openEmbeddedPdf('losning-v26','pdf-lf-v26','frame-lf-v26',this)">Våren 2026</div>
-<div class="submenu-item" onclick="openEmbeddedPdf('losning-h25','pdf-lf-h25','frame-lf-h25',this)">Høsten 2025</div>
-<div class="submenu-item" onclick="openEmbeddedPdf('losning-v25','pdf-lf-v25','frame-lf-v25',this)">Våren 2025</div>
-<div class="submenu-item" onclick="openEmbeddedPdf('losning-h24','pdf-lf-h24','frame-lf-h24',this)">Høsten 2024</div>
-<div class="submenu-item" onclick="openEmbeddedPdf('losning-v24','pdf-lf-v24','frame-lf-v24',this)">Våren 2024</div>
-<div class="submenu-item" onclick="openEmbeddedPdf('losning-h23','pdf-lf-h23','frame-lf-h23',this)">Høsten 2023</div>
-<div class="submenu-item" onclick="openEmbeddedPdf('losning-v23','pdf-lf-v23','frame-lf-v23',this)">Våren 2023</div>
-<div class="submenu-item" onclick="openEmbeddedPdf('losning-v23-eksempel','pdf-lf-v23-eksempel','frame-lf-v23-eksempel',this)">Våren 2023 - eksempelsett</div>
+<button type="button" class="submenu-item" onclick="openEmbeddedPdf('losning-v26','pdf-lf-v26','frame-lf-v26',this)">Våren 2026</button>
+<button type="button" class="submenu-item" onclick="openEmbeddedPdf('losning-h25','pdf-lf-h25','frame-lf-h25',this)">Høsten 2025</button>
+<button type="button" class="submenu-item" onclick="openEmbeddedPdf('losning-v25','pdf-lf-v25','frame-lf-v25',this)">Våren 2025</button>
+<button type="button" class="submenu-item" onclick="openEmbeddedPdf('losning-h24','pdf-lf-h24','frame-lf-h24',this)">Høsten 2024</button>
+<button type="button" class="submenu-item" onclick="openEmbeddedPdf('losning-v24','pdf-lf-v24','frame-lf-v24',this)">Våren 2024</button>
+<button type="button" class="submenu-item" onclick="openEmbeddedPdf('losning-h23','pdf-lf-h23','frame-lf-h23',this)">Høsten 2023</button>
+<button type="button" class="submenu-item" onclick="openEmbeddedPdf('losning-v23','pdf-lf-v23','frame-lf-v23',this)">Våren 2023</button>
+<button type="button" class="submenu-item" onclick="openEmbeddedPdf('losning-v23-eksempel','pdf-lf-v23-eksempel','frame-lf-v23-eksempel',this)">Våren 2023 - eksempelsett</button>
 </div>
 </div></div>
-<div class="menu-item"><div class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Flervalgsoppgaver (eksamen)</div><div class="submenu">
-<div class="submenu-item" onclick="showContent('mc-usikkerhet', this)">Usikkerhet</div>
-<div class="submenu-item" onclick="showContent('mc-mekanikk', this)">Mekanikk</div>
-<div class="submenu-item" onclick="showContent('mc-gravitasjon', this)">Gravitasjon</div>
-<div class="submenu-item" onclick="showContent('mc-elektriske-felt', this)">Elektriske felt</div>
-<div class="submenu-item" onclick="showContent('mc-magnetisme', this)">Magnetisme</div>
-<div class="submenu-item" onclick="showContent('mc-induksjon', this)">Induksjon</div>
-<div class="submenu-item" onclick="showContent('mc-relativitet', this)">Relativitet</div>
-<div class="submenu-item" onclick="showContent('mc-kvante', this)">Kvantefysikk</div>
-<div class="solution-subheader quiz-menu-link" onclick="openMultipleChoiceQuiz(this)"><span class="menu-icon">◆</span>Flervalgsquiz</div>
-<div class="submenu-item ne-menu-link" onclick="openNewExamPractice(this)">Ekstraoppgaver</div>
+<div class="menu-item"><button type="button" class="menu-header" onclick="toggleMenu(this)" data-nav-group aria-expanded="false"><span class="menu-icon" aria-hidden="true">▶</span>Flervalgsoppgaver (eksamen)</button><div class="submenu">
+<button type="button" class="submenu-item" onclick="showContent('mc-usikkerhet', this)">Usikkerhet</button>
+<button type="button" class="submenu-item" onclick="showContent('mc-mekanikk', this)">Mekanikk</button>
+<button type="button" class="submenu-item" onclick="showContent('mc-gravitasjon', this)">Gravitasjon</button>
+<button type="button" class="submenu-item" onclick="showContent('mc-elektriske-felt', this)">Elektriske felt</button>
+<button type="button" class="submenu-item" onclick="showContent('mc-magnetisme', this)">Magnetisme</button>
+<button type="button" class="submenu-item" onclick="showContent('mc-induksjon', this)">Induksjon</button>
+<button type="button" class="submenu-item" onclick="showContent('mc-relativitet', this)">Relativitet</button>
+<button type="button" class="submenu-item" onclick="showContent('mc-kvante', this)">Kvantefysikk</button>
+<button type="button" class="solution-subheader quiz-menu-link" onclick="openMultipleChoiceQuiz(this)">Flervalgsquiz</button>
+<button type="button" class="submenu-item ne-menu-link" onclick="openNewExamPractice(this)">Ekstraoppgaver</button>
 </div></div>
-<div class="menu-item"><div class="menu-header trivia-main-link" onclick="openTriviaQuiz(this)"><span class="menu-icon">◆</span>Trivia-quiz</div></div>
-<a class="onlyfag-back-arrow" href="index.html" aria-label="Tilbake til hovedsiden" title="Tilbake til hovedsiden">←</a>
+<div class="menu-item"><button type="button" class="menu-header trivia-main-link" onclick="openTriviaQuiz(this)">Trivia-quiz</button></div>
+<a data-site-back class="onlyfag-back-arrow" href="index.html" aria-label="Tilbake til hovedsiden" title="Tilbake til hovedsiden">←</a>
 </nav>
-<button aria-expanded="true" aria-label="Minimer sidemenyen" class="sidebar-toggle" id="sidebar-toggle" title="Minimer sidemenyen" type="button">‹</button>
-<div aria-label="Endre bredden på sidemenyen" aria-orientation="vertical" aria-valuemax="520" aria-valuemin="180" aria-valuenow="220" class="sidebar-resizer" id="sidebar-resizer" role="separator" tabindex="0" title="Dra for å endre menybredden. Dobbeltklikk for å tilbakestille."></div>
+<button aria-expanded="true" aria-label="Minimer sidemenyen" class="sidebar-toggle" id="sidebar-toggle" data-nav-collapse title="Minimer sidemenyen" type="button">‹</button>
+<div aria-label="Endre bredden på sidemenyen" aria-orientation="vertical" aria-valuemax="520" aria-valuemin="180" aria-valuenow="248" class="sidebar-resizer" id="sidebar-resizer" role="separator" tabindex="0" title="Dra for å endre menybredden. Dobbeltklikk for å tilbakestille."></div>
 <main class="content"><section id="welcome" class="partikkelrom" aria-label="Saturn i partikler"></section>
 <template id="solar-motif">
   <div class="solar-sky" aria-hidden="true"></div>
@@ -1072,8 +1077,13 @@ SOFTWARE.
 
 
 <script>
-function toggleMenu(header){const icon=header.querySelector('.menu-icon');const submenu=header.nextElementSibling;const isOpen=submenu.classList.contains('open');submenu.classList.toggle('open');icon.textContent=isOpen?'▶':'▼';header.classList.toggle('active',!isOpen);}
-function toggleSolutionMenu(header){const icon=header.querySelector('.menu-icon');const submenu=header.nextElementSibling;const isOpen=submenu.classList.contains('open');submenu.classList.toggle('open');icon.textContent=isOpen?'▶':'▼';header.classList.toggle('active',!isOpen);}
+function toggleMenu(header){
+  const open=header.nextElementSibling.classList.toggle('open');
+  header.classList.toggle('active',open);
+  header.setAttribute('aria-expanded',String(open));
+  const icon=header.querySelector('.menu-icon');
+  if(icon)icon.textContent=open?'▼':'▶';
+}
 function syncNuclideTheme(frame=document.getElementById('frame-nuklidekart')){if(!frame||!frame.contentDocument)return;try{const dark=document.documentElement.dataset.theme==='dark';const doc=frame.contentDocument;doc.documentElement.dataset.theme=dark?'dark':'light';const button=doc.getElementById('theme-toggle');if(button){button.textContent=dark?'☀':'◐';button.title=dark?'Bruk lys modus':'Bruk mørk modus'}const meta=doc.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',dark?'#17141b':'#5b2d90');if(typeof frame.contentWindow.draw==='function')frame.contentWindow.draw()}catch(error){}}
 function ensureNuclideChart(){const frame=document.getElementById('frame-nuklidekart');if(!frame||frame.dataset.loaded)return;frame.addEventListener('load',()=>syncNuclideTheme(frame),{once:true});frame.src='data/fysikk2/nuklidekart.html?v=20261201-utsnitt';frame.dataset.loaded='true';}
 function syncHrTheme(frame=document.getElementById('frame-hr-diagram')){
@@ -1206,7 +1216,7 @@ function setupSidebarResizer(){
   const handle = document.getElementById('sidebar-resizer');
   if(!handle) return;
   const root = document.documentElement;
-  const defaultWidth = 220;
+  const defaultWidth = 248;
   const minWidth = 180;
   const maxWidth = 520;
   let preferredWidth = defaultWidth;

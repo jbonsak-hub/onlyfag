@@ -14,7 +14,7 @@ body.embedded{min-width:0}
 }
 @media(max-width:779px){
  .embedded main,.embedded.topic-page main{padding:14px 14px 35px}
- .embedded .page-head{min-height:30px;margin:0 0 26px;padding-left:40px}
+ .embedded .page-head{min-height:30px;margin:0 0 26px}
  .embedded .page-head h1{font-size:23px}
  .embedded .q-prompt{font-size:16px}
 }

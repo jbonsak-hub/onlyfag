@@ -114,6 +114,10 @@ dialog{border:0;border-radius:14px;padding:0;width:min(620px,92vw);max-height:88
 </style>
 <script src="assets/analytics.js" defer></script>
 <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="stylesheet" href="/assets/site-nav.css">
+<script src="/assets/site-nav.js" defer></script>
 </head>
 <body>
 <header class="app-header">
@@ -689,7 +693,16 @@ function deleteRoomPreset(id){commit(()=>{state.roomPresets=(state.roomPresets||
 function serializedHtml(){
   const snapshot=copy(state);snapshot.lastEdited=Date.now();
   const portable={version:1,portableSnapshot:true,currentClassId:snapshot.id,classes:[snapshot]};
-  const clone=document.documentElement.cloneNode(true);clone.querySelector('#app-bundle').textContent=JSON.stringify(portable).replace(/</g,'\u003c');clone.querySelectorAll('dialog').forEach(d=>d.removeAttribute('open'));clone.querySelector('#toast').classList.remove('show');clone.querySelector('#trashDrop').classList.remove('visible','hot');clone.querySelector('#dragGhost').classList.remove('visible');return '<!doctype html>\n'+clone.outerHTML
+  const clone=document.documentElement.cloneNode(true);
+  // The saved class file works on its own, including when opened without OnlyFag.
+  clone.querySelectorAll('.of-tool-links, #onlyfag-sideinfo, link[href^="/favicon."], link[href="/assets/site-nav.css"], link[href="/assets/standalone-nav.css"], script[src="/assets/site-nav.js"]').forEach(node=>node.remove());
+  const brand=clone.querySelector('.brandmark');
+  brand.removeAttribute('data-site-back');
+  brand.classList.remove('of-compact-back');
+  brand.href='https://onlyfag.no';
+  brand.textContent='⌘';
+  clone.querySelector('body').classList.remove('of-standalone-page');
+  clone.querySelector('#app-bundle').textContent=JSON.stringify(portable).replace(/</g,'\u003c');clone.querySelectorAll('dialog').forEach(d=>d.removeAttribute('open'));clone.querySelector('#toast').classList.remove('show');clone.querySelector('#trashDrop').classList.remove('visible','hot');clone.querySelector('#dragGhost').classList.remove('visible');return '<!doctype html>\n'+clone.outerHTML
 }
 function downloadHtml(){syncStateIntoBundle();persist();const blob=new Blob([serializedHtml()],{type:'text/html;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(state.title||'klassekart').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-|-$/g,'').toLowerCase()+'-'+today()+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Klassekartet er lagret i en ny HTML-fil')}
 

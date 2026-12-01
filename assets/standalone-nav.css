@@ -1,0 +1,62 @@
+.of-tool-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.of-tool-links > a, .of-tool-links > button { flex: 0 0 auto; }
+.of-standalone-page a[data-site-back] { display: inline-flex; }
+.of-tool-links [data-subject-home] { white-space: nowrap; }
+.of-standalone-page main > .of-tool-links:first-child,
+.of-standalone-page .wrap > .of-tool-links:first-child { margin-block-end: 12px; }
+.of-standalone-page #of-hr h1 a { color: inherit; font: inherit; text-decoration: none; }
+.of-standalone-page #of-hr h1 a:hover { text-decoration: underline; }
+.of-standalone-page aside.sidebar > .of-tool-links { margin: 3px 12px 8px; }
+.of-standalone-page .prototype-nav { min-width: 0; }
+.of-standalone-page .sidebar > .of-tool-links { padding-inline: 12px; }
+@media (max-width: 760px) {
+  .of-tool-links { gap: 2px; }
+  .of-standalone-page[data-subject] a[data-site-back] { width:32px; padding:0; }
+  .of-standalone-page[data-subject] a[data-site-back] > span { display:none; }
+  .of-standalone-page #of-hr .hr-heading { grid-column:1/-1; grid-row:1; justify-content:space-between; gap:5px; }
+  .of-standalone-page #of-hr h1 { font-size:15px; }
+  .of-tool-links [data-subject-home] { font-size: 14px; gap: 4px; }
+  .of-tool-links [data-subject-home] > svg { width: 19px; height: 19px; }
+  .of-standalone-page #of-hr header { grid-template-columns: minmax(0,1fr) auto; }
+  .of-standalone-page #of-hr .hr-modes { grid-column: 1; grid-row: 2; justify-self: start; }
+  .of-standalone-page #of-hr .hr-actions { grid-column: 2; grid-row: 2; gap:4px; }
+  .of-standalone-page #of-hr .hr-modes button { padding-inline:6px; }
+  .of-standalone-page :is(.page-header, .site-header, .header, .top):has(> .of-tool-links) { flex-wrap:wrap; gap:5px 9px; }
+  .of-standalone-page .page-header:has(> .of-tool-links) .title { margin-inline-end:auto; }
+  .of-standalone-page .site-head:has(.of-tool-links) { flex-wrap: wrap; }
+  .of-standalone-page .site-head .prototype-nav { flex-wrap: wrap; }
+}
+@media print {
+  .of-tool-links, .of-standalone-page [data-info-trigger] { display: none !important; }
+}
+/* This module has its own permanently dark drawing surface. */
+#sifferlab .of-tool-links {
+  --of-accent: #a8d8cf;
+  --of-ink: #eff4fa;
+  --of-muted: #d5dce7;
+  --of-paper: #172234;
+  --of-line: #415064;
+}
+#sifferlab .of-tool-links [data-info-trigger] { padding: 0; color: var(--of-muted); }
+.of-standalone-page .of-tool-section { color:inherit; font-weight:650; }
+.of-standalone-page main.content > .of-tool-links:first-child { display:flex; margin:4px 0 8px; }
+.of-standalone-page .sidebar .of-tool-links .onlyfag-back-arrow { position:static; margin:0; }
+@media (max-width: 760px) {
+  .of-standalone-page .app-header:has(#classPicker) { overflow-x:auto; scrollbar-width:thin; }
+}
+.of-standalone-page .workspace > .of-tool-links:first-child {
+  display:flex;
+  padding:4px 12px;
+  border-bottom:1px solid var(--of-line);
+}
+@media (max-width:350px) {
+  .of-standalone-page #of-hr .hr-modes button { font-size:12px; padding-inline:3px; }
+  .of-standalone-page #of-hr .hr-fold { padding-inline:5px; }
+}
