@@ -102,7 +102,7 @@ button,input,select{font:inherit}button{color:inherit}
 .nav-row{display:flex;gap:3px;margin-top:3px}.nav-row button{height:25px;flex:1;font-size:.8rem}
 
 .axis-label{position:absolute;z-index:7;pointer-events:none;color:var(--canvas-muted);font-size:.62rem;font-weight:800;letter-spacing:.01em;text-shadow:0 1px 0 var(--canvas-bg)}
-.axis-n{left:50%;bottom:7px;transform:translateX(-50%)}
+.axis-n{left:50%;bottom:22px;transform:translateX(-50%)}
 .axis-z{left:5px;top:50%;transform:translateY(-50%) rotate(-90deg)}
 .axis3d{position:absolute;z-index:7;right:8px;bottom:7px;width:154px;color:var(--ink);pointer-events:none;background:var(--overlay);border:1px solid var(--line);border-radius:7px;padding:2px}
 .axis3d svg{width:100%;height:auto;display:block}.axis3d text{font:600 11px system-ui;fill:currentColor}.axis3d .axis-short{font-weight:800;fill:var(--purple)}.axis3d .axis-unit{fill:var(--canvas-muted);font-size:10px}.axis3d path{stroke:var(--purple);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
@@ -720,21 +720,58 @@ function textColorOn(hex){
 function outline(x,color,lineWidth){
   const p=screenPos(x),s=state.scale;ctx.save();ctx.strokeStyle=color;ctx.lineWidth=lineWidth;ctx.strokeRect(p.x+.8,p.y+.8,s-1.6,s-1.6);ctx.restore()
 }
+function cellLabelLayout(size){
+  if(!state.labels||size<10)return null;
+  const padding=Math.max(1,Math.min(4,size*.065)),available=size-2*padding;
+  const spacing=Math.max(1.5,Math.min(3,size*.06));
+  ctx.textBaseline="alphabetic";
+  function row(weight,fontSize,characters){
+    const font=`${weight} ${fontSize}px system-ui`;
+    ctx.font=font;
+    const metrics=ctx.measureText(characters);
+    const ascent=Math.ceil(metrics.actualBoundingBoxAscent),descent=Math.ceil(metrics.actualBoundingBoxDescent);
+    return {font,ascent,descent,height:ascent+descent};
+  }
+  // Measure the ink of our labels once per frame, before assigning a row to each kind.
+  const symbol=row(600,Math.max(8,Math.min(16,Math.floor(size*.43))),"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
+  if(symbol.height>available)return null;
+  const annotationSize=Math.max(8,Math.min(11,Math.floor(size*.18)));
+  const mass=row(500,annotationSize,"0123456789");
+  const detail=row(500,annotationSize,"0123456789,−+e–stabil årdøgnminµp");
+  const showMass=symbol.height+mass.height+spacing<=available;
+  const showDetail=state.property!=="decay"&&showMass&&symbol.height+mass.height+detail.height+2*spacing<=available;
+  const top=padding+(showMass?mass.height+spacing:0);
+  const bottom=size-padding-(showDetail?detail.height+spacing:0);
+  return {
+    padding,available,symbolFont:symbol.font,annotationFont:mass.font,showMass,showDetail,
+    massY:padding+mass.ascent,symbolY:(top+bottom-symbol.height)/2+symbol.ascent,
+    detailY:size-padding-detail.descent
+  };
+}
 function draw2D(){
   ctx.clearRect(0,0,width,height);ctx.fillStyle=cssVar("--canvas-bg");ctx.fillRect(0,0,width,height);drawAxes();drawMagic();
-  const s=state.scale,gap=Math.max(.18,Math.min(.62,s*.028)),showSymbol=state.labels&&s>=7.5,showMass=state.labels&&s>=13,showDetail=state.labels&&s>=23;
+  ctx.save();
+  const s=state.scale,gap=Math.max(.18,Math.min(.62,s*.028)),labels=cellLabelLayout(s);
   for(const x of NUC){
     const p=screenPos(x);if(p.x+s<0||p.y+s<0||p.x>width||p.y>height)continue;
     const enabled=state.enabledTypes.has(x.type);ctx.globalAlpha=enabled?1:.08;ctx.fillStyle=colorFor(x);
     ctx.fillRect(p.x+gap,p.y+gap,Math.max(.5,s-gap*2),Math.max(.5,s-gap*2));
-    if(showSymbol&&enabled){
-      ctx.globalAlpha=1;ctx.fillStyle=textColorOn(colorFor(x));ctx.textAlign="center";ctx.textBaseline="middle";
-      ctx.font=`600 ${Math.max(6.4,Math.min(16,s*.54))}px system-ui`;ctx.fillText(x.symbol,p.x+s*.52,p.y+s*.54);
-      if(showMass){ctx.textAlign="left";ctx.textBaseline="top";ctx.font=`500 ${Math.max(6.1,Math.min(10.5,s*.20))}px system-ui`;ctx.fillText(String(x.a),p.x+2,p.y+1.5)}
-      if(showDetail){ctx.textAlign="center";ctx.textBaseline="bottom";ctx.font=`500 ${Math.max(6.1,Math.min(10,s*.155))}px system-ui`;ctx.fillText(cellDetailText(x),p.x+s*.5,p.y+s-2)}
+    if(labels&&enabled){
+      ctx.fillStyle=textColorOn(colorFor(x));ctx.textAlign="center";ctx.font=labels.symbolFont;
+      ctx.fillText(x.symbol,p.x+s/2,p.y+labels.symbolY,labels.available);
+      if(labels.showMass){
+        ctx.textAlign="left";ctx.font=labels.annotationFont;
+        ctx.fillText(String(x.a),p.x+labels.padding,p.y+labels.massY,labels.available);
+        if(labels.showDetail){
+          const value=cellDetailText(x);
+          if(ctx.measureText(value).width<=labels.available){
+            ctx.textAlign="center";ctx.fillText(value,p.x+s/2,p.y+labels.detailY);
+          }
+        }
+      }
     }
   }
-  ctx.globalAlpha=1;drawChain2D();
+  ctx.restore();drawChain2D();
   if(state.fissile){
     ctx.save();
     for(const x of NUC)if(isFissile(x)){outline(x,cssVar("--fissile"),Math.max(2.4,Math.min(4,state.scale*.16)))}

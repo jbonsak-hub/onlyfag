@@ -1,4 +1,4 @@
-import {chartArtwork, stellarRegion, starAppearance} from './hr-chart-style.js?v=20261201';
+import {chartArtwork, stellarRegion, starAppearance} from './hr-chart-style.js?v=20261201-layout2';
 import {evolutionTrack, starWikipedia, clusterAtAge, clusterEpochs, evolutionSourceLinks} from './hr-evolution.js?v=20261201';
 
 const namedStars = [
@@ -125,7 +125,13 @@ const fmt = (n,d=3) => new Intl.NumberFormat('nb-NO',{maximumSignificantDigits:d
 const temperatureText = n => Math.round(n).toLocaleString('nb-NO');
 const symbols = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 const power = n => '10'+String(n).split('').map(d => d==='-'?'⁻':symbols[Number(d)]).join('');
-const pointColour = star => controls.colour.value==='group' ? groupInfo[star.group][2] : controls.colour.value==='mono' ? '#d9d1fc' : starAppearance(star.t);
+const lightGroupColours = {main:'#445da3',giant:'#a65617',super:'#ae3856',white:'#187497',subgiant:'#78518c',pre:'#925446'};
+const groupColour = (group,light) => light ? lightGroupColours[group] : groupInfo[group][2];
+function pointColour(star,light){
+  if(controls.colour.value==='group')return groupColour(star.group,light);
+  if(controls.colour.value==='mono')return light?'#68538f':'#d9d1fc';
+  return starAppearance(star.t,light);
+}
 const radius = (t,l) => Math.sqrt(l) * (5772/t)**2;
 const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
 const markerRadius = star => 2 + 13 * clamp((Math.log10(radius(star.t,star.l))+2)/5,0,1);
@@ -215,10 +221,37 @@ function syncControls(){
   byId('hr-axisnote').hidden=controls.units.value!=='mag';
   byId('hr-size-legend').hidden=!controls.sizes.checked;
 }
+// The live view and printable SVG use the same artwork, typography and controls.
+function chartStyles(light){
+  const colors=light?{
+    grid:'#cbd2de',axis:'#737f92',ink:'#1c273b',muted:'#46566b',halo:'#f6f7fa',
+    region:'#35465a',radius:'#7e521e',ring:'#9b5310',outline:'#465168',past:'#3a5d9b',next:'#994910'
+  }:{
+    grid:'#334362',axis:'#60708c',ink:'#eff5ff',muted:'#bac9df',halo:'#10182c',
+    region:'#d7def2',radius:'#e9cca0',ring:'#ffe2a3',outline:'#edf5ff',past:'#bad0ff',next:'#ffd99a'
+  };
+  return `<style>
+    .hr-chart[data-theme="${light?'light':'dark'}"]{${Object.entries(colors).map(([key,value])=>'--chart-'+key+':'+value).join(';')}}
+    .hr-chart text{font:12px Inter,system-ui,sans-serif;fill:var(--chart-ink);user-select:none;pointer-events:none}
+    .hr-chart .hr-tick{fill:var(--chart-muted)}
+    .hr-chart .hr-axis{font-weight:650}
+    .hr-chart .hr-sp{fill:#111726;font-weight:750}
+    .hr-chart .hr-annotation{paint-order:stroke fill;stroke:var(--chart-halo);stroke-width:3.5px;stroke-linejoin:round}
+    .hr-chart .hr-regionname{fill:var(--chart-region);font-style:italic;font-weight:650;letter-spacing:.04em}
+    .hr-chart .hr-rlabel{font-size:11px;fill:var(--chart-radius)}
+    .hr-chart .hr-phase-label{font-size:11px;fill:var(--chart-next);font-weight:650}
+    .hr-chart .hr-ring{fill:none;stroke:var(--chart-ring);stroke-width:1.8}
+  </style>`;
+}
 function draw(){
   const bounds=wrap.getBoundingClientRect();
-  const w=Math.max(240,Math.round(bounds.width||660));
-  const h=Math.max(160,Math.round(bounds.height||440));
+  if(!bounds.width||!bounds.height)return;
+  const w=Math.max(240,Math.round(bounds.width)),h=Math.max(160,Math.round(bounds.height));
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  svg.dataset.theme=root.dataset.theme;
+  svg.innerHTML=renderChart(w,h,root.dataset.theme==='light',true);
+}
+function renderChart(w,h,light,live=false){
   let [hot,cool,minL,maxL]=domains[clusterMode?'all':controls.area.value];
   if(track){
     hot=Math.max(hot,...track.points.map(point=>point.t*1.07));
@@ -233,8 +266,7 @@ function draw(){
   // Magnitude is already logarithmic in L, including negative magnitude values.
   // Mapping positive L with a log transform preserves its usual brighter-at-top direction.
   const Y=makeScale([isLog?minL:0,maxL],[bottom,top],isLog);
-  geometry={w,h,left,right,top,bottom,X,Y};
-  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  if(live){geometry={w,h,left,right,top,bottom,X,Y};screenPoints=[];}
   const c = v=>Number(v.toFixed(2));
   const line=(x1,y1,x2,y2,stroke,extra='')=>'<line x1="'+c(x1)+'" y1="'+c(y1)+'" x2="'+c(x2)+'" y2="'+c(y2)+'" stroke="'+stroke+'" '+extra+'/>';
   const rect=(x,y,rw,rh,attrs)=>'<rect x="'+c(x)+'" y="'+c(y)+'" width="'+c(rw)+'" height="'+c(rh)+'" '+attrs+'/>';
@@ -254,10 +286,11 @@ function draw(){
     }
     return false;
   }
-  svg.dataset.xScale=svg.dataset.yScale=isLog?'log':'linear';
+  if(live)svg.dataset.xScale=svg.dataset.yScale=isLog?'log':'linear';
+  chart.push(chartStyles(light));
   chart.push('<title>Hertzsprung–Russell-diagram</title><desc>Temperaturen avtar mot høyre. Luminositeten øker oppover. Velg en kjent stjerne fra listen, eller klikk i diagrammet.</desc>');
-  chart.push(chartArtwork({w,h,left,right,top,bottom}));
-  chart.push('<defs><clipPath id="hr-clip">'+rect(left,top,right-left,bottom-top,'rx="8"')+'</clipPath><clipPath id="hr-spectrum-clip">'+rect(left,17,right-left,19,'rx="4"')+'</clipPath><marker id="hr-track-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="var(--track-next)" stroke-width="1.5"/></marker><radialGradient id="hr-star-shade" cx=".32" cy=".28" r=".78"><stop stop-color="#fff" stop-opacity=".62"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#050915" stop-opacity=".68"/></radialGradient></defs>');
+  chart.push(chartArtwork({w,h,left,right,top,bottom},light));
+  chart.push('<defs><clipPath id="hr-clip">'+rect(left,top,right-left,bottom-top,'rx="8"')+'</clipPath><clipPath id="hr-spectrum-clip">'+rect(left,17,right-left,19,'rx="4"')+'</clipPath><marker id="hr-track-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="var(--chart-next)" stroke-width="1.5"/></marker><radialGradient id="hr-star-shade" cx=".32" cy=".28" r=".78"><stop stop-color="#fff" stop-opacity=".62"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#050915" stop-opacity=".68"/></radialGradient></defs>');
   chart.push(txt(left,12,'Spektralklasse','hr-tick','start'));
   let lastClassX=-Infinity;
   for(const [sp,upper,lower,col] of spectrum){
@@ -314,32 +347,36 @@ function draw(){
   if(controls.regions.checked){
     for(const region of hrRegions){
       if(!inArea(region))continue;
-      regions.push(stellarRegion(region,X,Y));
+      regions.push(stellarRegion(region,X,Y,light));
     }
   }
   const visibleNamed=!clusterMode&&controls.named.checked?namedStars.filter(inArea):[];
   const visibleField=!clusterMode&&controls.field.checked?population.filter(inArea):[];
-  const legend=controls.colour.value==='group'?Object.entries(groupInfo).filter(([key])=>key==='pre'?clusterMode:inArea({group:key})).map(([,v])=>'<span><i style="background:'+v[2]+'"></i>'+v[0]+'</span>').join(''):controls.colour.value==='mono'?'Ensartet farge':'Temperaturfarger · varm → kald';
-  const legendBar=byId('hr-legend');
-  if(legendBar.innerHTML!==legend)legendBar.innerHTML=legend;
-  screenPoints=[];
+  if(live){
+    const legend=controls.colour.value==='group'?Object.keys(groupInfo)
+      .filter(key=>key==='pre'?clusterMode:inArea({group:key}))
+      .map(key=>'<span><i style="background:'+groupColour(key,light)+'"></i>'+groupInfo[key][0]+'</span>').join('')
+      :controls.colour.value==='mono'?'Ensartet farge':'Temperaturfarger · varm → kald';
+    const legendBar=byId('hr-legend');
+    if(legendBar.innerHTML!==legend)legendBar.innerHTML=legend;
+  }
   if(visibleField.length && controls.sizes.checked){
     const representative=visibleField.filter((_,index)=>index%12===0);
     for(const star of representative.sort((a,b)=>markerRadius(b)-markerRadius(a))){
       const x=X(star.t),y=Y(star.l),r=markerRadius(star);
-      if(inFrame(x,y))screenPoints.push({x,y,r,star});
-      fields.push(dot(x,y,r,'data-field="true" fill="'+pointColour(star)+'" opacity=".35"'));
+      if(live&&inFrame(x,y))screenPoints.push({x,y,r,star});
+      fields.push(dot(x,y,r,'data-field="true" fill="'+pointColour(star,light)+'" opacity=".35"'));
     }
   }else if(visibleField.length){
     const grouped=new Map();
     for(const star of visibleField){
       const x=X(star.t),y=Y(star.l);
-      const col=pointColour({...star,t:Math.exp(Math.round(Math.log(star.t)*24)/24)});
+      const col=pointColour({...star,t:Math.exp(Math.round(Math.log(star.t)*24)/24)},light);
       if(!grouped.has(col))grouped.set(col,[]);
       grouped.get(col).push('M'+c(x)+','+c(y)+'h.01');
-      if(inFrame(x,y))screenPoints.push({x,y,r:1.5,star});
+      if(live&&inFrame(x,y))screenPoints.push({x,y,r:1.5,star});
     }
-    for(const [col,path] of grouped)fields.push('<path data-field="true" d="'+path.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="'+(w<450?1.8:2.2)+'" stroke-linecap="round" opacity="'+(track?'.26':'.68')+'"/>');
+    for(const [col,path] of grouped)fields.push('<path data-field="true" d="'+path.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="'+(w<450?1.8:2.2)+'" stroke-linecap="round" opacity="'+(track?'.26':light?'.84':'.68')+'"/>');
   }
   const radii=[];
   if(controls.radii.checked){
@@ -351,7 +388,7 @@ function draw(){
       for(let i=0;i<=55;i++){
         const t=high*(low/high)**(i/55);curve.push(c(X(t))+','+c(Y(r*r*(t/5772)**4)));
       }
-      radii.push('<polyline data-radius="'+r+'" points="'+curve.join(' ')+'" fill="none" stroke="#d4bb83" stroke-opacity=".68" stroke-width="1" stroke-dasharray="4 4"/>');
+      radii.push('<polyline data-radius="'+r+'" points="'+curve.join(' ')+'" fill="none" stroke="var(--chart-radius)" stroke-opacity=".68" stroke-width="1" stroke-dasharray="4 4"/>');
       const rtxt=fmt(r)+' R☉';
       for(const u of [.18,.63,.36,.78]){
         const t=high*(low/high)**u;
@@ -363,10 +400,10 @@ function draw(){
     const x=X(star.t),y=Y(star.l);
     const r=controls.sizes.checked?markerRadius(star):marked?4.1:2.25;
     if(!inFrame(x,y))return;
-    screenPoints.push({x,y,r,star});
+    if(live)screenPoints.push({x,y,r,star});
     const hook=marked?'data-star="'+star.name+'"':'data-cluster-star="'+star.id+'"';
     const opacity=marked?(track&&star!==selected?'.43':'1'):(star.opacity??1);
-    markups.push(dot(x,y,r,hook+' fill="'+pointColour(star)+'" stroke="#edf5ff" stroke-opacity="'+(marked?'.83':'.24')+'" stroke-width=".8" opacity="'+opacity+'"'));
+    markups.push(dot(x,y,r,hook+' fill="'+pointColour(star,light)+'" stroke="var(--chart-outline)" stroke-opacity="'+(marked?'.83':'.24')+'" stroke-width=".8" opacity="'+opacity+'"'));
     if(controls.sizes.checked && r>4)markups.push(dot(x,y,r,'fill="url(#hr-star-shade)" opacity="'+opacity+'"'));
   }
   const starLayer=clusterMode?model.stars:visibleNamed;
@@ -376,12 +413,12 @@ function draw(){
   const trackLines=[];
   if(track){
     const [past,next]=[track.points.slice(0,track.current+1),track.points.slice(track.current)];
-    for(const [points,kind,stroke] of [[past,'past','var(--track-past)'],[next,'future','var(--track-next)']]){
+    for(const [points,kind,stroke] of [[past,'past','var(--chart-past)'],[next,'future','var(--chart-next)']]){
       if(points.length<2)continue;
       const coordinates=points.map(({t,l})=>c(X(t))+','+c(Y(l)));
       const path='M'+coordinates.join(' L');
       const dash=kind==='past'?' stroke-dasharray="5 4"':' marker-end="url(#hr-track-arrow)"';
-      trackLines.push('<path d="'+path+'" fill="none" stroke="#0b1324" stroke-width="5" stroke-linejoin="round"/>');
+      trackLines.push('<path d="'+path+'" fill="none" stroke="var(--chart-halo)" stroke-width="5" stroke-linejoin="round"/>');
       trackLines.push('<path data-track="'+kind+'" d="'+path+'" fill="none" stroke="'+stroke+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"'+dash+'/>');
     }
     let stage=0;
@@ -390,7 +427,7 @@ function draw(){
       if(!phase)return;
       stage++;
       const x=X(t),y=Y(l);
-      trackLines.push(dot(x,y,2.9,'fill="#10182c" stroke="'+(index<track.current?'var(--track-past)':'var(--track-next)')+'" stroke-width="1.4"'));
+      trackLines.push(dot(x,y,2.9,'fill="var(--chart-halo)" stroke="'+(index<track.current?'var(--chart-past)':'var(--chart-next)')+'" stroke-width="1.4"'));
       placeLabel(String(stage),x,y,[[7,-6,'start'],[-7,11,'end'],[7,13,'start']],'hr-phase-label');
     });
   }
@@ -429,8 +466,21 @@ function draw(){
   chart.push('<g clip-path="url(#hr-clip)">'+regions.join('')+grid.join('')+fields.join('')+radii.join('')+markups.join('')+trackLines.join('')+annotations.join('')+'</g>');
   chart.push(rect(left,top,right-left,bottom-top,'data-chart-frame="true" rx="8" fill="none" stroke="var(--chart-axis)"'));
   chart.push(rect(left,top,right-left,bottom-top,'data-chart-hit="true" fill="transparent" style="cursor:crosshair"'));
-  svg.innerHTML=chart.join('');
+  return chart.join('');
 }
+
+// Same-origin formula sheets can embed this string without a live iframe or external styles.
+window.onlyfagHrSnapshot=(width=1056,height=744,theme='light')=>{
+  const w=Math.max(240,Math.round(width)),h=Math.max(160,Math.round(height));
+  const light=theme!=='dark';
+  const content=renderChart(w,h,light).replace(/(id="|url\(#)hr-/g,'$1hr-print-');
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="hr-chart" data-theme="${light?'light':'dark'}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img">${content}</svg>`;
+};
+window.addEventListener('beforeprint',()=>{
+  byId('hr-printout').innerHTML=window.onlyfagHrSnapshot(1080,750,root.dataset.theme);
+});
+window.addEventListener('afterprint',()=>byId('hr-printout').replaceChildren());
+byId('hr-print').addEventListener('click',()=>window.print());
 
 function pointerData(event){
   if(!geometry)return null;
@@ -573,10 +623,7 @@ function setClusterMode(active){
   byId('hr-cluster').hidden=!active;
   byId('hr-field-mode').setAttribute('aria-pressed',String(!active));
   byId('hr-cluster-mode').setAttribute('aria-pressed',String(active));
-  if(compactMode.matches){
-    setMenu(false);
-    byId('hr-fold').focus({preventScroll:true});
-  }
+  if(compactMode.matches)setMenu(false);
   syncControls();
   if(active)updateCluster(clusterAge);
   else{
@@ -641,15 +688,18 @@ function setTheme(theme){
   themeToggle.title=label;
   themeToggle.setAttribute('aria-label',label);
   themeToggle.setAttribute('aria-pressed',String(dark));
+  if(geometry)draw();
 }
 let savedTheme='light';
 try{savedTheme=localStorage.getItem('fys2-theme');}catch(error){}
-setTheme(savedTheme);
+const requestedTheme=new URLSearchParams(location.search).get('theme');
+const fixedTheme=['light','dark'].includes(requestedTheme)?requestedTheme:null;
+setTheme(fixedTheme||savedTheme);
 if(embedded){
   byId('hr-back').hidden=true;
   themeToggle.hidden=true;
   window.addEventListener('message',event=>{
-    if(event.origin===location.origin && event.source===window.parent && event.data?.type==='fys2-theme')setTheme(event.data.theme);
+    if(event.origin===location.origin && event.source===window.parent && event.data?.type==='fys2-theme' && !fixedTheme)setTheme(event.data.theme);
   });
   window.addEventListener('message',event=>{
     if(event.origin===location.origin && event.source===window.parent && event.data?.type==='fys2-hr-deactivate')pauseCluster();
