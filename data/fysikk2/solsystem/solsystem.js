@@ -48,8 +48,8 @@ const rocks=Array.from({length:1030},()=>{
   const a=3.69+(random()+random()+random())*.285,phase=random()*TAU;
   return {a,phase,y:(random()+random()+random()-1.5)*.15,size:.006+random()**4*.028,shade:Math.floor(random()*4),shape:random()*TAU};
 });
-const ceres={a:4.03,phase:1.27,y:.028,size:.077,shade:2,shape:2.1};
-rocks.push(ceres);
+const focusRock={a:4.03,phase:1.27,y:.028,size:.077,shade:2,shape:2.1};
+rocks.push(focusRock);
 function rockPoint(rock,time){
   const phase=rock.phase+time*.012*(4/rock.a)**1.5;
   return [rock.a*Math.cos(phase),rock.y,rock.a*Math.sin(phase)];
@@ -80,7 +80,7 @@ function frameBasis(){
   return {project,basis};
 }
 function position(obj){
-  if(obj.id==='belt')return rockPoint(ceres,elapsed);
+  if(obj.id==='belt')return rockPoint(focusRock,elapsed);
   if(!obj.a)return [0,0,0];
   return orbitPoint(obj,obj.phase+elapsed*.034/obj.period**.55);
 }
@@ -99,6 +99,36 @@ function focusOn(id){
   }
   transition=true;invalidate();
 }
+// Cache small airless, cratered rocks once; only their projected size and
+// illumination direction change as the camera passes through the belt.
+function asteroidSprite(index){
+  const size=80,half=size/2,canvas=document.createElement('canvas');canvas.width=canvas.height=size;
+  const context=canvas.getContext('2d'),pixels=context.createImageData(size,size),phase=index*2.39996;
+  const craters=Array.from({length:11},(_,i)=>({
+    x:.65*Math.cos(i*3.84+phase)*Math.sin(i*1.16+1),
+    y:.64*Math.sin(i*2.37+.9*phase),r:.045+.115*((i*3+index)%11)/10
+  }));
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const u=(x+.5-half)/half,v=(y+.5-half)/(half*(.79+.08*Math.sin(phase)));
+    const angle=Math.atan2(v,u);
+    const edge=.87+.061*Math.cos(3*angle+phase)+.032*Math.sin(5*angle-phase)+.018*Math.cos(9*angle+.3*phase);
+    const dist=Math.hypot(u,v)/edge;if(dist>=1)continue;
+    const z=Math.sqrt(1-dist*dist);
+    let relief=0;
+    for(const c of craters){
+      const dx=u-c.x,dy=v-c.y,q=Math.hypot(dx,dy)/c.r;
+      if(q<1.1)relief+=q<.78 ? -9-16*dx/c.r : 5+8*dx/c.r;
+    }
+    const grain=7*Math.sin(x*13.17+y*28.56+phase)+5*Math.sin(u*11+v*17+phase)*Math.cos(v*23);
+    const light=Math.max(0,u*.77-v*.16+z*.49);
+    const value=41+89*light+12*z+grain+relief;
+    const offset=4*(y*size+x);
+    pixels.data[offset]=value*1.07;pixels.data[offset+1]=value*1.01;pixels.data[offset+2]=value*.94;
+    pixels.data[offset+3]=255*Math.min(1,(1-dist)*half);
+  }
+  context.putImageData(pixels,0,0);return canvas;
+}
+let rockSprites;
 function drawOrbits(project){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
   ctx.lineWidth=.8;
@@ -127,19 +157,15 @@ function drawOrbits(project){
     for(const [x,y,r] of group)ctx.rect(x-r*.65,y-r*.5,r*1.4,r);
     ctx.fillStyle=inks[i];ctx.fill();
   });
+  if(!large.length)return;
+  if(!rockSprites)rockSprites=Array.from({length:8},(_,i)=>asteroidSprite(i));
   large.sort((a,b)=>a.depth-b.depth);
+  const sun=project([0,0,0]);
   for(const {x,y,r,rock} of large){
-    ctx.beginPath();
-    for(let i=0;i<8;i++){
-      const a=i*TAU/8+rock.shape,rr=r*(.87+.13*Math.sin(i*4.15+rock.shape));
-      const px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr*.85;
-      if(i)ctx.lineTo(px,py);else ctx.moveTo(px,py);
-    }
-    ctx.closePath();
-    const g=ctx.createLinearGradient(x-r,y-r,x+r,y+r);g.addColorStop(0,'#ac9f8b');g.addColorStop(.43,'#756d62');g.addColorStop(1,'#2d3036');ctx.fillStyle=g;ctx.fill();
-    if(r>6){
-      ctx.save();ctx.clip();ctx.fillStyle='#d0c1a055';ctx.beginPath();ctx.moveTo(x-r*.87,y-r*.08);ctx.lineTo(x-r*.24,y-r*.72);ctx.lineTo(x+r*.29,y-r*.36);ctx.closePath();ctx.fill();ctx.restore();
-    }
+    const sprite=rockSprites[Math.floor(rock.shape/TAU*rockSprites.length)];
+    ctx.save();ctx.translate(x,y);
+    ctx.rotate(sun?Math.atan2(sun.y-y,sun.x-x):-.8);
+    ctx.drawImage(sprite,-r,-r,r*2,r*2);ctx.restore();
   }
 }
 function render(){
