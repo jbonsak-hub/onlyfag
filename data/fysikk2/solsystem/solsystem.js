@@ -2,8 +2,8 @@ import {createPlanetRenderer} from './planeter.js';
 
 const scene=document.getElementById('welcome');
 const stage=scene.querySelector('.solar-space');
-const orbits=scene.querySelector('.solar-orbits'),bodies=scene.querySelector('.solar-bodies');
-const ctx=orbits.getContext('2d'),sky=scene.querySelector('.solar-sky');
+const beltCanvas=scene.querySelector('.solar-asteroids'),bodies=scene.querySelector('.solar-bodies');
+const ctx=beltCanvas.getContext('2d'),sky=scene.querySelector('.solar-sky');
 const announcement=scene.querySelector('output');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const TAU=Math.PI*2,rad=deg=>deg*Math.PI/180,clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
@@ -38,7 +38,6 @@ function orbitPoint(obj,angle){
   return [x*Math.cos(node)-z*Math.cos(inc)*Math.sin(node),z*Math.sin(inc),x*Math.sin(node)+z*Math.cos(inc)*Math.cos(node)];
 }
 for(const obj of data){
-  obj.orbit=obj.a?Array.from({length:161},(_,i)=>orbitPoint(obj,TAU*i/160)):[];
   obj.north=[Math.sin(obj.tilt)*Math.sin(obj.poleAngle),Math.cos(obj.tilt),Math.sin(obj.tilt)*Math.cos(obj.poleAngle)];
   obj.prime=[Math.cos(obj.poleAngle),0,-Math.sin(obj.poleAngle)];
 }
@@ -129,19 +128,8 @@ function asteroidSprite(index){
   context.putImageData(pixels,0,0);return canvas;
 }
 let rockSprites;
-function drawOrbits(project){
+function drawAsteroids(project){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
-  ctx.lineWidth=.8;
-  for(const obj of data){
-    if(!obj.a)continue;
-    ctx.beginPath();let started=false;
-    for(const world of obj.orbit){
-      const p=project(world);
-      if(!p){started=false;continue}
-      if(started)ctx.lineTo(p.x,p.y);else {ctx.moveTo(p.x,p.y);started=true}
-    }
-    ctx.strokeStyle=selected?(obj.id===selected?'rgba(201,182,151,.21)':'rgba(159,177,194,.095)'):'rgba(165,183,207,.29)';ctx.stroke();
-  }
   beltHits=[];
   const groups=[[],[],[],[]],large=[];
   for(const rock of rocks){
@@ -171,7 +159,7 @@ function drawOrbits(project){
 function render(){
   if(!paintPlanets)paintPlanets=createPlanetRenderer(bodies,new URL('./',import.meta.url),invalidate);
   const {project,basis}=frameBasis();
-  drawOrbits(project);projected=[];
+  drawAsteroids(project);projected=[];
   for(const obj of data){
     const pos=position(obj),p=project(pos);if(!p)continue;
     const r=p.k*obj.r,reach=r*(obj.id==='sol'?3.8:obj.id==='saturn'?2.35:1);
@@ -204,7 +192,7 @@ function resize(){
   const bounds=stage.getBoundingClientRect();width=bounds.width;height=bounds.height;
   if(!width||!height)return;
   dpr=Math.min(devicePixelRatio||1,1.8);
-  orbits.width=Math.round(width*dpr);orbits.height=Math.round(height*dpr);
+  beltCanvas.width=Math.round(width*dpr);beltCanvas.height=Math.round(height*dpr);
   invalidate();
 }
 function setRunning(value){
@@ -278,12 +266,7 @@ stage.addEventListener('keydown',e=>{
     case 'Home':case 'Escape':resetView();break;case ' ':setRunning(!running);break;default:return;
   }e.preventDefault();
 });
-const menu=document.querySelector('.solar-mobile-menu');
-menu.addEventListener('click',()=>menu.setAttribute('aria-expanded',String(document.body.classList.toggle('solar-menu-open'))));
-document.querySelector('.solar-home-link').addEventListener('click',event=>{
-  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-  event.preventDefault();window.showContent('welcome',null);window.scrollTo(0,0);focusOn('');
-});
+scene.addEventListener('return-to-welcome',()=>focusOn(''));
 reduced.addEventListener('change',e=>setRunning(!e.matches));
 function updateVisibility(){
   if(!active()){if(raf)cancelAnimationFrame(raf);raf=0;last=0;return}

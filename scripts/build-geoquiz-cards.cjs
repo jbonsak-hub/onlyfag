@@ -260,7 +260,7 @@ const updated = html.replace(/<button\b[^>]*onclick="location\.href='geografi\/(
     assert(end > opening.index, `Complete preview span for ${route}`);
     replaced.add(route);
     return button.slice(0, opening.index) +
-      `<span class="geoquiz-preview image-preview geoquiz-art"><img alt="" src="${manifest[route]}"/></span>` +
+      `<span class="geoquiz-preview image-preview geoquiz-art"><img loading="lazy" decoding="async" alt="" src="${manifest[route]}"/></span>` +
       button.slice(end);
   });
 assert.equal(replaced.size, Object.keys(cards).length, 'All ten hub previews updated');

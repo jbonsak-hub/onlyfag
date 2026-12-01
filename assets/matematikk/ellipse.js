@@ -41,7 +41,7 @@
     context.lineCap = 'round';
     context.lineJoin = 'round';
     // Keep the major axis fixed as the foci move. Allow room for a nearly circular ellipse.
-    major = Math.max(1, Math.min(w*.40, Math.max(1,h-26)*.475));
+    major = Math.max(1, 0.8 * Math.min(w*.40, Math.max(1,h-26)*.475));
     minor = major * Math.sqrt(1 - eccentricity*eccentricity);
     centerX = w*.5;
     centerY = h*.46;

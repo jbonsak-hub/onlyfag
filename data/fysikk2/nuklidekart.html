@@ -232,7 +232,7 @@ button,input,select{font:inherit}button{color:inherit}
     </div>
 
     <div class="details-wrap">
-      <button class="details-toggle" id="details-toggle" type="button" title="Minimer detaljer">›</button>
+      <button class="details-toggle" id="details-toggle" type="button" title="Minimer detaljer" aria-controls="details" aria-expanded="true">›</button>
       <aside class="details" id="details" aria-live="polite"><div class="empty-details">Klikk på en nuklide for detaljer.</div></aside>
     </div>
   </section>
@@ -295,8 +295,10 @@ const UNIT_LABELS={Y:"år",D:"d",d:"d",H:"t",h:"t",M:"min",m:"min",S:"s",s:"s",m
 const OP_LABELS={LT:"< ",LE:"≤ ",GT:"> ",GE:"≥ ",AP:"≈ "};
 
 let NUC=[],BY_KEY=new Map(),SYMBOL_TO_Z=new Map(),MAX_N=1,MAX_Z=1;
+const DEFAULT_TILT_3D=65*Math.PI/180;
+let minZoom3D=1.2;
 const state={
-  scale:5,panX:40,panY:25,scale3D:4,targetN:0,targetZ:0,targetH:0,angle:-.20,tilt:.405,
+  scale:5,panX:40,panY:25,scale3D:4,targetN:0,targetZ:0,targetH:0,angle:0,tilt:DEFAULT_TILT_3D,home3D:true,
   mode:"2d",labels:true,selected:null,hover:null,gesture:null,
   magic:false,chain:false,fissile:false,property:"decay",heightMode:"mass",previousProperty:"decay",
   matches:new Set(),enabledTypes:new Set(Object.keys(TYPE_LABELS)),initialized:false
@@ -594,6 +596,7 @@ function resize(){
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);canvas.style.width=width+"px";canvas.style.height=height+"px";
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
   if(NUC.length&&!state.initialized){fitAll();reset3D();state.initialized=true}
+  else if(NUC.length&&state.mode==="3d"&&state.home3D)reset3D();
   draw();requestAnimationFrame(positionMiniPanels);
 }
 function fitAll(){
@@ -618,45 +621,47 @@ function project3D(n,z,h=0){
   return {x:width/2+p.x*state.scale3D,y:height/2+p.y*state.scale3D,depth:p.depth};
 }
 function pan3D(dx,dy){
+  state.home3D=false;
   const {c,s,sp,cp}=basis3D(),x=dx/state.scale3D,y=dy/state.scale3D;
   state.targetN-=x*c+y*s*sp;state.targetZ-=(-x*s+y*c*sp);state.targetH+=y*cp;
 }
 function orbit3D(dx,dy){
+  state.home3D=false;
   // Same direct orbit as the reference: one turn per viewport width, no inertia.
   state.angle=(state.angle-dx)%(2*Math.PI);
   state.tilt=Math.max(0,Math.min(Math.PI/2,state.tilt+dy));
 }
 function reset3D(){
-  // Start above the proton-rich flank so the stability valley is visible.
-  state.angle=3.30;
-  state.tilt=.98;
-  state.targetN=0;state.targetZ=0;state.targetH=0;state.scale3D=1;
-
-  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  if(!NUC.length)return;
+  // Keep N horizontal and Z upward, as on the 2D map. The tilt exposes the southern risers.
+  state.angle=0;state.tilt=DEFAULT_TILT_3D;
+  state.targetN=0;state.targetZ=0;state.targetH=0;
+  const {sp,cp}=basis3D();
+  let minN=Infinity,minY=Infinity,maxY=-Infinity;
   for(const x of NUC){
-    for(const h of [0,height3D(x)]){
-      const p=raw3D(x.n,x.z,h);
-      minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);
-      minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);
-    }
+    const baseY=(MAX_Z/2-x.z)*sp;
+    minN=Math.min(minN,x.n);
+    minY=Math.min(minY,baseY-height3D(x)*cp);
+    maxY=Math.max(maxY,baseY);
   }
-
-  // Fyll skjermen godt uten å klippe de høyeste søylene.
-  const sx=(width-72)/Math.max(1,maxX-minX);
-  const sy=(height-62)/Math.max(1,maxY-minY);
-  state.scale3D=Math.max(1.5,Math.min(8,Math.min(sx,sy)*1.02));
-
-  pan3D(-(minX+maxX)*.5*state.scale3D,-(minY+maxY)*.5*state.scale3D+height*.015);
+  const sx=.87*width/(MAX_N-minN+1),sy=.86*height/(maxY-minY+sp);
+  state.scale3D=Math.min(42,sx,sy);
+  minZoom3D=Math.min(1.2,state.scale3D);
+  // Center the complete projected band, leaving slightly more room below the legend on the left.
+  state.targetN=minN/2;
+  pan3D(width*.035,height*.007-(minY+maxY)*.5*state.scale3D);
+  state.home3D=true;
 }
 function screenPos(x){return{x:state.panX+x.n*state.scale,y:state.panY+(MAX_Z-x.z)*state.scale}}
 function zoomAt(factor,x=width/2,y=height/2){
-  if(state.mode==="3d"){state.scale3D=Math.max(1.2,Math.min(42,state.scale3D*factor));scheduleDraw();return}
+  if(state.mode==="3d"){state.home3D=false;state.scale3D=Math.max(minZoom3D,Math.min(42,state.scale3D*factor));scheduleDraw();return}
   const old=state.scale,next=Math.max(2,Math.min(120,old*factor));
   state.panX=x-(x-state.panX)*(next/old);state.panY=y-(y-state.panY)*(next/old);state.scale=next;scheduleDraw();
 }
 function focusNuclides(items){
   if(!items.length)return;
   if(state.mode==="3d"){
+    state.home3D=false;
     const n=items.reduce((s,x)=>s+x.n,0)/items.length,z=items.reduce((s,x)=>s+x.z,0)/items.length;
     state.targetN=n-MAX_N/2;state.targetZ=MAX_Z/2-z;state.targetH=items.length===1?height3D(items[0]):0;
     state.scale3D=items.length===1?16:Math.max(3,Math.min(9,32/Math.sqrt(items.length)));
@@ -1420,9 +1425,20 @@ document.getElementById("search-form").addEventListener("submit",e=>{
   focusNuclides(items);
 });
 document.getElementById("reset-view").addEventListener("click",()=>{if(state.mode==="3d")reset3D();else fitAll();state.matches.clear();draw()});
+let userChoseDetails=false;
+function setDetailsCollapsed(collapsed){
+  const button=document.getElementById("details-toggle");
+  workspace.classList.toggle("details-collapsed",collapsed);
+  button.textContent=collapsed?"‹":"›";
+  button.title=collapsed?"Vis detaljer":"Minimer detaljer";
+  button.setAttribute("aria-expanded",String(!collapsed));
+}
 document.getElementById("view-toggle").addEventListener("click",e=>{
   state.mode=state.mode==="2d"?"3d":"2d";e.currentTarget.textContent=state.mode==="3d"?"2D":"3D";e.currentTarget.setAttribute("aria-pressed",String(state.mode==="3d"));
-  if(state.mode==="3d")reset3D();
+  if(state.mode==="3d"){
+    if(!userChoseDetails&&matchMedia("(max-width:650px)").matches)setDetailsCollapsed(true);
+    reset3D();
+  }
   const hb=document.getElementById("binding3d-toggle");
   hb.setAttribute("aria-pressed",String(state.heightMode==="binding"));
   hb.textContent=state.heightMode==="binding"?"Masse":"Bindingsenergi";
@@ -1460,7 +1476,10 @@ document.querySelectorAll("[data-pan]").forEach(b=>b.addEventListener("click",()
   const p=b.dataset.pan;if(p==="home"){reset3D();draw();return}const s=25;pan3D(p==="left"?s:p==="right"?-s:0,p==="up"?s:p==="down"?-s:0);scheduleDraw()
 }));
 document.querySelectorAll("[data-rot]").forEach(b=>b.addEventListener("click",()=>{orbit3D(b.dataset.rot==="left"?.09:-.09,0);scheduleDraw()}));
-document.getElementById("details-toggle").addEventListener("click",e=>{const c=workspace.classList.toggle("details-collapsed");e.currentTarget.textContent=c?"‹":"›";e.currentTarget.title=c?"Vis detaljer":"Minimer detaljer";setTimeout(resize,0)});
+document.getElementById("details-toggle").addEventListener("click",()=>{
+  userChoseDetails=true;
+  setDetailsCollapsed(!workspace.classList.contains("details-collapsed"));
+});
 document.getElementById("theme-toggle").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
 document.getElementById("about-toggle").addEventListener("click",openAbout);
 document.getElementById("about-close").addEventListener("click",closeAbout);

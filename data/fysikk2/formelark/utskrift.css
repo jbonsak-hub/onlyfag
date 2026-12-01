@@ -13,28 +13,34 @@ h2,h3,p,pre{margin:0}
 h2{font-size:15pt;line-height:1.05;letter-spacing:-.03em;color:#203744;margin:0 0 2.1mm}
 h3{font-size:9pt;line-height:1.15;color:#203744}
 table{border-collapse:collapse;font-variant-numeric:tabular-nums}
-.formula-groups{flex:1;display:flex;flex-direction:column;min-height:0}
-.formula-group{flex:1 0 auto;display:grid;grid-template-columns:32mm minmax(0,1fr);align-items:center;gap:2mm;border-top:.28mm solid #8d9ea6}
-.formula-group h3{overflow-wrap:break-word}
-.equations{height:100%;display:flex;flex-direction:column;justify-content:space-evenly}
-.equation-row{flex:1;display:flex;align-items:center;justify-content:space-around;gap:1mm;min-width:0;padding:.25mm 0}
-.equation-row+.equation-row{border-top:.13mm solid #dce3e6}
+.formula-groups{flex:1;display:flex;flex-direction:column;min-height:0;border:.28mm solid #47535a}
+.formula-group{flex:var(--rows) 0 auto;display:grid;grid-template-columns:31.5mm minmax(0,1fr);min-width:0}
+.formula-group+.formula-group{border-top:.35mm solid #536169}
+.formula-group h3{padding:1.3mm 1.5mm;overflow-wrap:break-word;background:#f3f5f5}
+.equations{display:flex;flex-direction:column;border-left:.23mm solid #66737a}
+.equation-row{flex:1 0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr)}
+.equation-row+.equation-row{border-top:.18mm solid #829096}
+.formula-cell{display:flex;justify-content:center;align-items:center;padding:.22mm .65mm}
+.formula-cell+.formula-cell{border-left:.18mm solid #829096}
 math{font-family:"Cambria Math","Latin Modern Math","STIX Two Math","DejaVu Math TeX Gyre",math;font-size:10.1pt;math-style:compact;color:#101820}
-math mfrac>*{font-size:.86em}
-.trig table{width:100%;font-size:8.7pt}
-.trig th,.trig td{text-align:center;border-bottom:.13mm solid #dce3e6;padding:.3mm .5mm}
-.trig tr:first-child{background:#e8eef1}.trig tr:last-child>*{border-bottom:0}
-.trig math{font-size:9.4pt}
-.constant-columns,.prefix-columns,.panel>.programmering{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:3mm 6mm}
-.constant-columns h3,.programmering article h3{padding:1.4mm 0;border-top:.28mm solid #8d9ea6}
-.constant-columns table+h3{margin-top:2.7mm}
-.constant-columns table,.prefix-columns table{width:100%;font-size:9pt;line-height:1.23}
-.constant-columns th,.constant-columns td,.prefix-columns td,.prefix-columns th{border-bottom:.13mm solid #dce3e6;text-align:left;padding:1.05mm .45mm}
+math mfrac>*{font-size:.9em}
+.trig table{width:100%;height:100%;border-left:.23mm solid #66737a;font-size:8.7pt}
+.trig th,.trig td{text-align:center;border-right:.18mm solid #829096;border-bottom:.18mm solid #829096;padding:.25mm .45mm}
+.trig tr>:last-child{border-right:0}.trig tr:last-child>*{border-bottom:0}.trig th{background:#f3f5f5}
+.trig math{font-size:9.6pt}
+.constant-columns,.prefix-columns,.panel>.programmering{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3mm 5mm}
+.constant-columns,.prefix-columns{flex:1;min-height:0;align-items:stretch}
+.constant-columns table,.prefix-columns table{width:100%;height:100%;font-size:9.5pt;line-height:1.2}
+.constant-columns th,.constant-columns td,.prefix-columns td,.prefix-columns th{border-bottom:.16mm solid #bec7cb;text-align:left;padding:.65mm .7mm}
 .constant-columns th{font-weight:400}.constant-columns td{white-space:nowrap;text-align:right}
+.constant-columns .constant-heading th,.prefix-columns th{border-top:.28mm solid #536169;border-bottom:.17mm solid #98a4aa;background:#f0f3f4;color:#203744}
+.constant-heading h3{padding:.35mm .15mm}
 sup,sub{font-size:.76em;line-height:0}
-.prefix-columns th{background:#edf2f4;color:#243e4c}
-.prefix-columns td,.prefix-columns th{padding:1.8mm 2mm}
+.prefix-columns th,.prefix-columns td{padding:.6mm 2mm}
+.panel>.programmering{flex:1;align-content:space-between}
+.programmering article h3{padding:1.4mm 0;border-top:.28mm solid #8d9ea6}
 .periodic-grid{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:4mm repeat(7,10.6mm) 1.6mm repeat(2,10.6mm);gap:.55mm}
+.sheet:not(.single) .periodic-grid{flex:1;grid-template-rows:4mm repeat(7,minmax(10.1mm,1fr)) 1.6mm repeat(2,minmax(10.1mm,1fr))}
 .pt-group,.pt-placeholder{display:grid;place-items:center;font-size:7.6pt;color:#404e54}
 .pt-placeholder{font-size:7pt;border:.18mm dashed #69777c;border-radius:.8mm}
 .element{display:grid;grid-template-rows:auto 1fr auto;padding:.35mm .55mm;border:.2mm solid #63747b;border-radius:.7mm;line-height:1;color:#101719;background:var(--tile);font-variant-numeric:tabular-nums}
@@ -46,14 +52,22 @@ sup,sub{font-size:.76em;line-height:0}
 .hr-chart{flex:1;min-height:0;display:grid;place-items:center}.hr-chart svg{display:block;width:100%;height:100%;max-height:100%}
 .snapshot-source{position:fixed;left:-1200px;top:0;width:900px;height:650px;border:0;opacity:0;pointer-events:none}
 .programmering article p{font-size:8.9pt;line-height:1.25;margin:0 0 1.1mm}
-.programmering pre{font:8.6pt/1.27 "DejaVu Sans Mono","Consolas",monospace;background:#f1f4f5;border-left:.55mm solid #788e99;padding:1.4mm 1.8mm}
+.programmering pre{font:9pt/1.34 "DejaVu Sans Mono","Consolas",monospace;background:#f1f4f5;border-left:.55mm solid #788e99;padding:1.4mm 1.8mm}
 .programmering code{font-family:inherit}
-.single h2{font-size:19pt;margin-bottom:4mm}.single .formula-group{grid-template-columns:32mm minmax(0,1fr)}.single .formula-group h3{font-size:10.5pt}.single math{font-size:11.3pt}
-.single .trig th,.single .trig td{padding:1.1mm}.single .constant-columns,.single .prefix-columns,.single .panel>.programmering{row-gap:6mm}
-.single .constant-columns table,.single .prefix-columns table,.single .programmering article p{font-size:10pt}
-.single .constant-columns th,.single .constant-columns td,.single .prefix-columns td,.single .prefix-columns th{padding:2.3mm .7mm}
-.single .periodic-grid{grid-template-rows:5mm repeat(7,14.4mm) 2mm repeat(2,14.4mm)}
-.single .element strong{font-size:14pt}.single .programmering pre{font-size:9.1pt}
+.single h2{font-size:19pt;margin-bottom:3mm}
+.single .formula-group h3{font-size:10.3pt;padding:1.8mm}
+.single math{font-size:12pt}.single .matematikk math{font-size:11.2pt}.single .trig math{font-size:11pt}
+.single .constant-columns,.single .prefix-columns{grid-template-columns:1fr;gap:3.5mm}
+.single .constant-columns{grid-template-rows:17fr 15fr}
+.single .constant-columns table,.single .prefix-columns table{font-size:11pt}
+.single .constant-heading h3{font-size:11pt}
+.single .panel>.programmering{display:flex;flex-direction:column;justify-content:space-between;gap:2mm}
+.single .programmering article h3{font-size:11pt}
+.single .programmering article p{font-size:10pt}
+.single .programmering pre{font-size:11pt;line-height:1.38;padding:2mm 3mm}
+.single .periodesystem{justify-content:center}
+.single .periodic-grid{grid-template-rows:5mm repeat(7,16.8mm) 2mm repeat(2,16.8mm)}
+.single .element{padding:.7mm .5mm}.single .element strong{font-size:14.5pt}.single .element span{font-size:7.5pt}
 @media screen{.sheet{zoom:var(--preview-scale,1)}}
 @media(max-width:600px){.toolbar{flex-wrap:wrap;gap:6px 12px}.toolbar span{order:3;flex-basis:100%;font-size:12px}.toolbar button{margin-left:auto}}
 @page{size:A4 portrait;margin:8mm 9mm}

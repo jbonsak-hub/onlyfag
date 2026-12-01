@@ -2,9 +2,11 @@ Kartgrunnlag for den fysiske jordkloden
 
 Landfarger og vegetasjon kommer fra NASAs Blue Marble Next Generation.
 Skyggerelieffet på land er hentet fra Tom Pattersons Shaded Relief og
-NOAAs ETOPO1. Fargene i havet følger det gjengitte dybderelieffet i
-ETOPO1. Finere detaljer i havbunnen kommer fra Natural Earth Ocean
-Bottom. Kystmasken bygger på Natural Earth Land i målestokk 1:10 millioner.
+NOAAs ETOPO1. Dypere hav er fargelagt etter dybderelieffet i ETOPO1.
+De grunneste kystområdene, innsjøene og sjøisen henter også farge fra
+satellittmosaikken. Finere detaljer i havbunnen kommer fra Natural Earth
+Ocean Bottom. Kyster og innsjøer følger Natural Earth i målestokk
+1:10 millioner.
 
 De tre første rasterne er hentet fra kartdatapakken Basemap, henholdsvis
 bmng.jpg, shadedrelief.jpg og etopo1.jpg:
@@ -15,6 +17,7 @@ https://www.ncei.noaa.gov/products/etopo-global-relief-model
 Natural Earth (public domain):
 https://github.com/nvkelso/natural-earth-raster/blob/f04832c819e7a203d159dffe93cd9245332d6b33/10m_rasters/OB_LR/OB_LR.tif
 https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_10m_land.geojson
+https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_10m_lakes.geojson
 https://www.naturalearthdata.com/about/terms-of-use/
 
 Teksturene er bearbeidet for denne globusen. De er i ekvirektangulær

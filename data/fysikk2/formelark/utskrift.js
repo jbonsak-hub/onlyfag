@@ -69,7 +69,7 @@ async function compose() {
   const needsTemplates = keys.some(key => ['fysikk', 'matematikk', 'periodesystem'].includes(key));
   let templates = null;
   if (needsTemplates) {
-    const response = await fetch('grunnlag.html');
+    const response = await fetch('grunnlag.html?v=20261201-ruter');
     if (!response.ok) throw new Error('Kunne ikke laste formelgrunnlaget.');
     templates = new DOMParser().parseFromString(await response.text(), 'text/html');
   }
