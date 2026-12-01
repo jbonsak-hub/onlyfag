@@ -726,16 +726,18 @@
   $('kart-menu-button')?.addEventListener('click',event=>openMenu(event.currentTarget));
   $('geoMenuClose').addEventListener('click', () => menu.close());
   const menuTools=document.createElement('div');menuTools.className='geo-menu-tools';
-  for(const [label,title,action] of [
-    ['↓','Lagre som PDF',()=>window.print()],
-    ['⛶','Fullskjerm',()=>document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.()],
-    ['◐','Lys eller mørk modus',()=>themeButtons[0].click()]
+  for(const [tool,title,action] of [
+    ['print','Lagre som PDF',()=>window.print()],
+    ['fullscreen','Fullskjerm',()=>document.fullscreenElement?document.exitFullscreen?.():document.documentElement.requestFullscreen?.()],
+    ['theme','Lys eller mørk modus',()=>themeButtons[0].click()]
   ]) {
-    const button=document.createElement('button');button.type='button';button.textContent=label;button.title=title;button.setAttribute('aria-label',title);button.addEventListener('click',action);menuTools.append(button);
-    if(label==='◐')button.dataset.languageAnchor='';
+    const button=document.createElement('button');
+    button.type='button';button.title=title;button.setAttribute('aria-label',title);
+    if(tool==='theme'){button.dataset.navTheme='';button.dataset.languageAnchor='';}
+    else {button.dataset.navTool=tool;button.dataset.iconOnly='';}
+    button.addEventListener('click',action);menuTools.append(button);
   }
   menu.append(menuTools);
-  const menuBack=document.createElement('a');menuBack.className='geo-menu-back';menuBack.href='../geografi.html';menuBack.textContent='←';menuBack.setAttribute('aria-label','Tilbake til geografi');menu.append(menuBack);
   menu.addEventListener('close', () => { menuButton.setAttribute('aria-expanded', 'false');$('kart-menu-button')?.setAttribute('aria-expanded','false');menuOpener.focus(); });
   menu.addEventListener('click', event => {
     const box = menu.getBoundingClientRect();

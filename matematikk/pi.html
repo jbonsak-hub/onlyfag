@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="no" data-theme="dark">
+<html lang="no">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7,8 +7,11 @@
     <meta name="description" content="Undersøk desimalene i π som tall, graf og siffervev.">
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
-    <link rel="stylesheet" href="/assets/site-nav.css">
-    <script src="/assets/site-nav.js" defer></script>
+    <link rel="stylesheet" href="/assets/standalone-nav.css">
+<link rel="stylesheet" href="/assets/matematikk/fagmeny.css">
+<link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+<script src="/assets/matematikk/fagmeny.js" defer></script>
+    <script src="/assets/site-nav.js?v=20261201-2" defer></script>
     <style>
       :root{--bg:#09090c;--paper:#121218;--ink:#f5f2f8;--muted:#a89db3;--line:#2d2833;--soft:#2a1c37;--accent:#b884ff}
       *{box-sizing:border-box}
@@ -48,15 +51,13 @@
       .digit-group.first{grid-column:1 / -1;color:var(--accent);font-weight:800}
     }
 
-      .pi-nav{display:flex;align-items:center;gap:8px}
-      .pi-nav a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;color:var(--ink)}
     </style>
 </head>
-<body data-subject="matematikk" data-page-name="π-utforskeren" data-page-description="Undersøk desimalene i π som tall, graf og siffervev.">
-    <header>
-      <nav class="pi-nav" aria-label="Navigasjon">
-        <a data-site-back class="of-compact-back" href="/index.html" aria-label="Tilbake til hovedsiden">←</a>
+<body class="of-standalone-page" data-subject="matematikk" data-page-name="π-utforskeren" data-page-description="Undersøk desimalene i π som tall, graf og siffervev.">
+    <header data-math-toolbar>
+      <nav class="of-tool-links" aria-label="Navigasjon">
         <a data-subject-home href="/matematikk.html">Matematikk</a>
+        <a data-site-back href="/index.html" aria-label="Tilbake til hovedsiden">←</a>
         <button type="button" data-info-trigger></button>
       </nav>
       <a class="mark" href="/matematikk.html#pi-trener" aria-label="Til π-treneren" title="Til π-treneren"><svg viewBox="0 0 100 80" aria-hidden="true"><path d="M14 20 C31 17 68 17 86 20 M35 20 C34 37 32 57 25 69 M67 20 C66 38 66 57 75 69"/></svg></a>

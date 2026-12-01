@@ -146,8 +146,8 @@ const screenshots=process.env.SCREENSHOT_DIR;
     assert.ok(await embedded.locator('#earth').evaluate(el=>{const b=el.getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight;}),'whole animation stays in view');
   }
   await page.setViewportSize({width:1024,height:643});
-  await page.waitForFunction(()=>document.body.classList.contains('sidebar-collapsed'));
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),'tablet landscape also fits after collapsing the geography menu');
+  assert.ok(await page.locator('#geography-navigation').isVisible(),'Tablet landscape keeps the subject navigation');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),'tablet landscape fits alongside the geography menu');
   assert.ok(await embedded.locator('.explanation').evaluate(el=>el.scrollHeight<=el.clientHeight+1),'tablet landscape keeps navigation visible');
   await page.setViewportSize({width:1365,height:643});
   await page.locator('#dark-mode-toggle').click();

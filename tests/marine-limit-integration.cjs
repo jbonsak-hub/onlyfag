@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
       const context=await browser.newContext({viewport,reducedMotion:'reduce'});
       await context.route('**/*',route=>route.request().url().startsWith(base+'/')||/^(data|blob):/.test(route.request().url())?route.continue():route.abort());
       const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
-      const menu=page.locator('#sidebar-collapse-toggle');
+      const menu=page.locator('#earth-menu');
       await page.goto(base+'/geografi.html#ytre-fagstoff');
       const frameElement=page.locator('#marine-limit-frame');
       assert.equal(await frameElement.getAttribute('src'),null,'inactive marine map is lazy loaded');
@@ -34,26 +34,26 @@ const server=http.createServer((req,res)=>{
       await frame.waitForLoadState('domcontentloaded');
       assert.match(await frame.title(),/Marin grense/i);
       const geometry=await frameElement.boundingBox();
-      assert.ok(geometry.height>=viewport.height-2&&geometry.width>0,'the iframe uses the full workspace height');
+      assert.ok(Math.abs(geometry.y+geometry.height-viewport.height)<=2&&geometry.width>0,'the iframe uses the full workspace height');
       await frame.evaluate(()=>{window.__marineHostMessages=[];addEventListener('message',event=>{if(event.origin===location.origin&&event.source===parent)window.__marineHostMessages.push(event.data);});});
       await page.evaluate(()=>document.body.classList.add('dark-mode'));
       await frame.waitForFunction(()=>window.__marineHostMessages.some(message=>message.type==='marine-limit-host'&&message.visible&&message.dark));
       await page.evaluate(()=>document.body.classList.remove('dark-mode'));
       await frame.waitForFunction(()=>window.__marineHostMessages.some(message=>message.type==='marine-limit-host'&&message.visible&&!message.dark));
-      if(viewport.width<1000){
+      if(viewport.width<=860){
         assert.equal(await menu.getAttribute('aria-expanded'),'false');
         const stored=await page.evaluate(()=>localStorage.getItem('geoSidebarCollapsed'));
         await menu.click();
         assert.equal(await menu.getAttribute('aria-expanded'),'true');
-        assert.equal(await page.locator('.marine-limit-menu-backdrop').isVisible(),true);
-        assert.equal(await frameElement.evaluate(frame=>frame.inert),true,'the covered map is not keyboard accessible');
+        assert.equal(await page.locator('#geography-menu-backdrop').isVisible(),true);
+        assert.equal(await frameElement.evaluate(frame=>!!frame.closest('[inert]')),true,'the covered map is not keyboard accessible');
         assert.ok(await page.locator('.submenu-item[tabindex="0"]').count()>0,'mobile menu exposes keyboard controls');
         await menu.focus();await page.keyboard.press('Shift+Tab');
-        assert.notEqual(await page.evaluate(()=>document.activeElement.id),'sidebar-collapse-toggle','keyboard focus wraps into the menu');
+        assert.notEqual(await page.evaluate(()=>document.activeElement.id),'earth-menu','keyboard focus wraps into the menu');
         await page.keyboard.press('Escape');
         assert.equal(await menu.getAttribute('aria-expanded'),'false');
-        assert.equal(await frameElement.evaluate(frame=>frame.inert),false);
-        assert.equal(await page.evaluate(()=>document.activeElement.id),'sidebar-collapse-toggle');
+        assert.equal(await frameElement.evaluate(frame=>!!frame.closest('[inert]')),false);
+        assert.equal(await page.evaluate(()=>document.activeElement.id),'earth-menu');
         await menu.click();
         await page.locator('.submenu-item').filter({hasText:/^Marin grense$/}).focus();await page.keyboard.press('Enter');
         assert.equal(await menu.getAttribute('aria-expanded'),'false','selecting a subject closes the overlay');
@@ -62,7 +62,7 @@ const server=http.createServer((req,res)=>{
       await page.evaluate(()=>{location.hash='ytre-fagstoff';});
       await page.waitForFunction(()=>!document.body.classList.contains('marine-limit-open'));
       await frame.waitForFunction(()=>window.__marineHostMessages.some(message=>message.type==='marine-limit-host'&&!message.visible));
-      assert.equal(await page.locator('.marine-limit-menu-backdrop').isVisible(),false);
+      assert.equal(await page.locator('#geography-menu-backdrop').isVisible(),false);
       await page.evaluate(()=>{location.hash='ytre-marin-grense';});await frameElement.waitFor();
       await page.waitForFunction(()=>document.body.classList.contains('marine-limit-open'));
       assert.equal(await page.locator('#marine-limit-frame').count(),1,'reopening reuses the map');
@@ -70,7 +70,8 @@ const server=http.createServer((req,res)=>{
     }
     for(const filename of fs.readdirSync(path.join(root,'geografi')).filter(name=>name.endsWith('.html'))){
       const source=fs.readFileSync(path.join(root,'geografi',filename),'utf8');
-      if(source.includes('../geografi.html#ytre-fagstoff'))assert.ok(source.includes('../geografi.html#ytre-marin-grense'),filename+' includes the shared map link');
+      const hasGeographyMenu=source.includes('<nav class="sidebar">')||source.includes('id="geoMenu"');
+      if(hasGeographyMenu)assert.ok(source.includes('../geografi.html#ytre-marin-grense'),filename+' includes the shared map link');
     }
     assert.deepEqual(errors,[],'navigation has no browser exceptions');
     console.log('PASS marine map integration: Ytre krefter, direct links, lazy loading, full workspace, theme, desktop/mobile navigation and menu keyboard use.');

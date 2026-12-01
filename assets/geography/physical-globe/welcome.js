@@ -374,8 +374,12 @@
       event.preventDefault();event.target.click();
     }
   });
+  const menuBackdrop=document.getElementById('geography-menu-backdrop');
+  const content=document.querySelector('main.content');
   function setMenu(open,restoreFocus=false){
     document.body.classList.toggle('earth-menu-open',open);
+    content.inert=open;
+    menuBackdrop.hidden=!open;
     menu.setAttribute('aria-expanded',String(open));
     if(open)menuItems[0]?.focus({preventScroll:true});
     else if(restoreFocus)menu.focus();
@@ -393,8 +397,9 @@
   narrow.addEventListener('change',()=>setMenu(false));
   function syncLayout(){
     const onHome=home.style.display!=='none';
+    const wasHome=document.body.classList.contains('geo-home');
     document.body.classList.toggle('geo-home',onHome);
-    if(!onHome){setMenu(false);stopFrame();}
+    if(!onHome){if(wasHome)setMenu(false);stopFrame();}
   }
   new MutationObserver(syncLayout).observe(home,{attributes:true,attributeFilter:['style']});
   syncLayout();

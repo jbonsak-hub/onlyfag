@@ -46,39 +46,39 @@
 
 
 
-<link rel="stylesheet" href="assets/geography/quiz-assets/geography-0e9d21bc12ca.css">
+<link rel="stylesheet" href="assets/geography/quiz-assets/geography-da987888501f.css">
 <script src="assets/geography/quiz-assets/routes-82958073e925.js"></script>
 <script src="assets/geography/quiz-assets/navigation-55f0b19128dc.js" defer></script>
 <script src="assets/analytics.js" defer></script>
 <link rel="stylesheet" href="assets/geography/quiz-assets/quiz-overview-9fb3a4584b89.css">
-<link rel="stylesheet" href="assets/geography/plate-boundaries/embed.css">
+<link rel="stylesheet" href="assets/geography/plate-boundaries/embed.css?v=a364f52682dc">
 <script src="assets/geography/plate-boundaries/embed.js" defer></script>
-<link rel="stylesheet" href="assets/geography/hotspot/embed.css?v=c7e7e8c2b816">
+<link rel="stylesheet" href="assets/geography/hotspot/embed.css?v=dcdf6ddd20a6">
 <script src="assets/geography/hotspot/embed.js?v=8f3d3fafe1ab" defer></script>
-<link rel="stylesheet" href="assets/geography/tsunami/embed.css?v=6b03ba50b558">
-<script src="assets/geography/tsunami/embed.js?v=2e39e5039270" defer></script>
-<link rel="stylesheet" href="assets/geography/marine-limit/embed.css?v=20261101-1">
-<script src="assets/geography/marine-limit/embed.js?v=20261101-3" defer></script>
-<link rel="stylesheet" href="assets/geography/geology/embed.css?v=20261101-1">
-<script src="assets/geography/geology/embed.js?v=20261101-1" defer></script>
+<link rel="stylesheet" href="assets/geography/tsunami/embed.css?v=634d8c2a4e1e">
+<script src="assets/geography/tsunami/embed.js?v=6b8790405a62" defer></script>
+<link rel="stylesheet" href="assets/geography/marine-limit/embed.css?v=54f470af9aac">
+<script src="assets/geography/marine-limit/embed.js?v=405d3d9fe019" defer></script>
+<link rel="stylesheet" href="assets/geography/geology/embed.css?v=e1900aeae66f">
+<script src="assets/geography/geology/embed.js?v=f1e31fe6d184" defer></script>
 <link rel="stylesheet" href="assets/geography/quiz-assets/inner-forces-b7ca636d82aa.css">
 <link rel="stylesheet" href="assets/geography/earth-layers/model.css?v=190bce194b1c">
 <script src="assets/geography/earth-layers/model.js?v=36bf7abadd41" defer></script>
-<link rel="stylesheet" href="assets/geography/global-circulation/embed.css?v=f125fb32c337">
-<link rel="stylesheet" href="assets/geography/drop-prototype/embed.css?v=0d6f24270b30"><script src="assets/geography/drop-prototype/embed.js?v=b4656d49ca6b" defer></script>
-<link rel="stylesheet" href="assets/geography/physical-globe/welcome.css?v=20261201-4">
-<link rel="stylesheet" href="/assets/site-nav.css">
-<script src="/assets/site-nav.js" defer></script>
+<link rel="stylesheet" href="assets/geography/global-circulation/embed.css?v=4f9d123a08b0">
+<link rel="stylesheet" href="assets/geography/drop-prototype/embed.css?v=6861a6f7e237"><script src="assets/geography/drop-prototype/embed.js?v=b4656d49ca6b" defer></script>
+<link rel="stylesheet" href="assets/geography/physical-globe/welcome.css?v=27ad5daa67e0">
+<link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+<script src="/assets/site-nav.js?v=20261201-2" defer></script>
 <link rel="preload" as="image" href="assets/geography/physical-globe/poster.webp?v=20261201-2" fetchpriority="high">
-<link rel="preload" as="script" fetchpriority="high" href="assets/geography/physical-globe/welcome.js?v=20261201-3">
+<link rel="preload" as="script" fetchpriority="high" href="assets/geography/physical-globe/welcome.js?v=acc0c2290e16">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 </head>
 <body data-geography-page data-subject="geografi" class="geo-home">
 <button class="geo-mobile-quiz-back" id="geoMobileQuizBack" type="button" onclick="exitQuizMode()" aria-label="Tilbake til quizoversikten" title="Tilbake til quizoversikten">← Oversikt</button>
-<nav class="sidebar" id="geography-navigation" data-subject-nav aria-label="Geografimeny">
+<nav class="sidebar" id="geography-navigation" data-subject-nav data-nav-drawer aria-label="Geografimeny">
 <h1><a class="geography-home-link" data-subject-home href="geografi.html">🌍 Geografi</a><button aria-label="Mørk modus" class="tool-button" id="dark-mode-toggle" data-nav-theme onclick="toggleDarkMode()" title="Mørk modus" type="button">◐</button><button type="button" data-info-trigger aria-label="Om OnlyFag"></button></h1>
-<div class="menu-item"><div data-nav-group class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Kart</div><div class="submenu">
+<div class="menu-item"><div data-nav-group data-nav-icon="map" class="menu-header" onclick="toggleMenu(this)">Kart</div><div class="submenu">
 <div class="submenu-item maplab-menu-item" onclick="showMapLab('projection', this)">Kartprojeksjoner</div>
 <div class="submenu-item maplab-menu-item" onclick="showMapLab('coordinates', this)">Koordinater</div>
 <div class="submenu-item maplab-menu-item maplab-subitem" onclick="showMapLab('coordinatequiz', this)">↳ Test deg selv</div>
@@ -89,7 +89,7 @@
 <div class="submenu-item maplab-menu-item" onclick="showMapLab('daynight', this)">Hvor er sola?</div>
 <a class="submenu-item globe-source" href="assets/geography/physical-globe/sources.txt?v=20261201-3" target="_blank" rel="noopener">Kartgrunnlag for globusen</a>
 </div></div>
-<div class="menu-item"><div data-nav-group class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Indre krefter og landformer</div><div class="submenu">
+<div class="menu-item"><div data-nav-group data-nav-icon="interior" class="menu-header" onclick="toggleMenu(this)">Indre krefter og landformer</div><div class="submenu">
 <div class="submenu-item" onclick="showContent('indre-fagstoff', this)">Fagstoff</div>
 <div class="submenu-item" onclick="showContent('indre-geologiske-kart', this)">Berggrunn og løsmasser</div>
 <div class="submenu-item" onclick="showContent('indre-plategrenser', this)">Plategrenser</div>
@@ -98,14 +98,14 @@
 <div class="submenu-item" onclick="showContent('indre-begreper', this)">Begrepsliste</div>
 <div class="submenu-item" onclick="showContent('indre-sporsmal', this)">Test deg selv</div>
 </div></div>
-<div class="menu-item"><div data-nav-group class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Ytre krefter og landformer</div><div class="submenu">
+<div class="menu-item"><div data-nav-group data-nav-icon="landforms" class="menu-header" onclick="toggleMenu(this)">Ytre krefter og landformer</div><div class="submenu">
 <div class="submenu-item" onclick="showContent('ytre-fagstoff', this)">Fagstoff</div>
 <div class="submenu-item" onclick="showContent('ytre-vassdrag', this)">Vassdrag og nedbørfelt</div>
 <div class="submenu-item" onclick="showContent('ytre-marin-grense', this)">Marin grense</div>
 <div class="submenu-item" onclick="showContent('ytre-begreper', this)">Begrepsliste</div>
 <div class="submenu-item" onclick="showContent('ytre-sporsmal', this)">Test deg selv</div>
 </div></div>
-<div class="menu-item"><div data-nav-group class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Vær og klima</div><div class="submenu">
+<div class="menu-item"><div data-nav-group data-nav-icon="climate" class="menu-header" onclick="toggleMenu(this)">Vær og klima</div><div class="submenu">
 <div class="submenu-item" onclick="showContent('klima-fagstoff', this)">Fagstoff</div>
 <div class="submenu-item" onclick="showContent('klima-sirkulasjon', this)">Global sirkulasjon</div>
 <div class="submenu-item" onclick="openGeoSpaceLab('system', this)">Jord · måne · sol</div>
@@ -115,31 +115,31 @@
 <div class="submenu-item" onclick="showContent('klima-begreper', this)">Begrepsliste</div>
 <div class="submenu-item" onclick="showContent('klima-sporsmal', this)">Test deg selv</div>
 </div></div>
-<div class="menu-item"><div data-nav-group class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Ressurser, næring, lokalisering og interessekonflikter</div><div class="submenu">
+<div class="menu-item"><div data-nav-group data-nav-icon="industry" class="menu-header" onclick="toggleMenu(this)">Ressurser, næring, lokalisering og interessekonflikter</div><div class="submenu">
 <div class="submenu-item" onclick="showContent('ressurs-fagstoff', this)">Fagstoff</div>
 <div class="submenu-item" onclick="showContent('ressurs-begreper', this)">Begrepsliste</div>
 <div class="submenu-item" onclick="showContent('ressurs-sporsmal', this)">Test deg selv</div>
 </div></div>
-<div class="menu-item"><div data-nav-group class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Demografi</div><div class="submenu">
+<div class="menu-item"><div data-nav-group data-nav-icon="population" class="menu-header" onclick="toggleMenu(this)">Demografi</div><div class="submenu">
 <div class="submenu-item" onclick="showContent('demografi-fagstoff', this)">Fagstoff</div>
 <div class="submenu-item" onclick="showContent('demografi-overgang', this)">Demografisk overgang</div>
 <div class="submenu-item" onclick="showContent('demografi-pyramider', this); initPopulationPyramids()">Befolkningspyramider</div>
 <div class="submenu-item" onclick="showContent('demografi-begreper', this)">Begrepsliste</div>
 <div class="submenu-item" onclick="showContent('demografi-sporsmal', this)">Test deg selv</div>
 </div></div>
-<div class="menu-item"><div data-nav-group class="menu-header world" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Fakta og quiz</div><div class="submenu world-sub">
+<div class="menu-item"><div data-nav-group data-nav-icon="geography-quiz" class="menu-header world" onclick="toggleMenu(this)">Fakta og quiz</div><div class="submenu world-sub">
 <div class="submenu-item" onclick="showContent('verden-land', this)">Verdens land</div>
 <div class="submenu-item" onclick="showContent('verden-quiz', this)">Geo-quiz</div>
 </div></div>
-<div aria-label="Sideverktøy" class="sidebar-tools">
-<button aria-label="Lagre som PDF" class="tool-button" data-nav-tool="print" onclick="saveAsPdf()" title="Lagre som PDF" type="button">⬇</button>
-<button aria-label="Fullskjerm" class="tool-button" data-nav-tool="fullscreen" onclick="toggleFullscreen()" title="Fullskjerm" type="button">⛶</button>
+<div aria-label="Sideverktøy" class="sidebar-tools" data-nav-tools>
+<button aria-label="Skriv ut" class="tool-button" data-nav-tool="print" title="Skriv ut" type="button" data-icon-only></button>
+<button aria-label="Fullskjerm" class="tool-button" data-nav-tool="fullscreen" title="Fullskjerm" type="button" data-icon-only></button>
 </div>
-<div class="sidebar-resizer" id="sidebar-resizer" title="Dra for å endre bredden på menyen"></div>
 <a class="onlyfag-back-arrow" data-site-back href="index.html" aria-label="Tilbake til hovedsiden" title="Tilbake til hovedsiden">←</a>
 </nav>
-<button aria-label="Minimer venstremeny" class="sidebar-collapse-toggle" id="sidebar-collapse-toggle" data-nav-collapse title="Minimer venstremeny" type="button">‹</button>
+<div class="sidebar-resizer" id="sidebar-resizer" data-nav-resizer title="Dra for å endre bredden på menyen"></div>
 <div class="earth-mobile-nav"><a data-subject-home href="/geografi.html">Geografi</a><button type="button" id="earth-menu" data-menu-trigger aria-controls="geography-navigation" aria-expanded="false"><span aria-hidden="true">☰</span> Fagmeny</button><button type="button" data-info-trigger aria-label="Om OnlyFag"></button></div>
+<div id="geography-menu-backdrop" hidden aria-hidden="true"></div>
 <main class="content">
 <section id="welcome" class="earth-home" aria-label="Interaktiv jordklode">
   <div class="earth-view">
@@ -147,7 +147,7 @@
     <canvas id="earth-canvas" tabindex="0" role="group" aria-label="Fysisk jordklode" aria-description="Dra for å rotere, og rull eller klyp for å zoome. Trykk på et sted for å gå nærmere. Dobbelttrykk viser hele jorda. Klikk utenfor kloden for å pause eller fortsette rotasjonen. Bruk piltastene, pluss og minus med tastatur. Mellomrom starter eller pauser rotasjonen."></canvas>
   </div>
 </section>
-<script src="assets/geography/physical-globe/welcome.js?v=20261201-3"></script>
+<script src="assets/geography/physical-globe/welcome.js?v=acc0c2290e16"></script>
 <section class="page-section" id="kart-fagstoff"><span class="topic-label">Fagstoff</span><h2>Kart</h2><p class="lead">Kart handler om å gjøre jordas runde overflate om til noe vi kan lese på papir eller skjerm. Det høres uskyldig ut, men her starter mye av geografien: målestokk, retning, høyde, koordinater og hva kartet velger å vise eller skjule.</p><div class="card-grid"><article class="info-card"><strong>Kartprojeksjoner</strong><p>Alle verdenskart forvrenger noe, fordi en kule ikke kan brettes helt flatt uten at noe strekkes eller klemmes. Mercatorprojeksjonen bevarer retninger, men gjør områder nær polene altfor store.</p></article><article class="info-card"><strong>Koordinater</strong><p>Breddegrader sier hvor langt nord eller sør man er fra ekvator. Lengdegrader sier hvor langt øst eller vest man er fra nullmeridianen i Greenwich.</p></article><article class="info-card"><strong>Høydekurver</strong><p>Høydekurver viser punkter med samme høyde over havet. Tette høydekurver betyr bratt terreng, mens stor avstand mellom kurvene betyr slakere terreng.</p></article><article class="info-card"><strong>Temakart</strong><p>Temakart viser ett bestemt tema, for eksempel befolkningstetthet, nedbør, jordbruk, olje, naturfare eller konfliktområder.</p></article></div><div class="notice"><strong>Kjerneidé:</strong> Kart er en forenklet modell av virkeligheten. Derfor må kart leses kritisk: målestokk, projeksjon, symbolbruk og utvalg påvirker hvordan vi tolker verden.</div>
 <div class="ww-method geo-source-note">
 <strong>Kilder:</strong>
@@ -166,7 +166,7 @@
 <section class="page-section" id="indre-plategrenser" aria-label="Plategrenser – interaktive modeller">
 <iframe id="plate-model-frame" class="plate-model-frame" title="Plategrenser – fem interaktive modeller" data-src="geografi/plategrenser.html?embedded=1&amp;v=dce81ace4133" allow="fullscreen"></iframe>
 </section>
-<section class="page-section" id="ytre-vassdrag" aria-label="Vassdrag og nedbørfelt"><iframe id="watershed-model-frame" class="watershed-model-frame" title="Vassdrag og nedbørfelt" data-src="geografi/vassdrag.html?embedded=1&amp;v=2bcab0cc5341" allow="fullscreen"></iframe></section>
+<section class="page-section" id="ytre-vassdrag" aria-label="Vassdrag og nedbørfelt"><iframe id="watershed-model-frame" class="watershed-model-frame" title="Vassdrag og nedbørfelt" data-src="geografi/vassdrag.html?embedded=1&amp;v=67f0de2cd90c" allow="fullscreen"></iframe></section>
 <section class="page-section" id="indre-hotspot" aria-label="Hotspot-vulkanisme – Hawaii, interaktiv prototype">
 <iframe id="hotspot-model-frame" class="hotspot-model-frame" title="Hotspot-vulkanisme – Hawaii" data-src="geografi/hotspot.html?embedded=1&amp;v=4132e76478c7" allow="fullscreen"></iframe>
 </section>
@@ -856,7 +856,7 @@
 </div>
 </section>
 <section class="page-section" id="klima-sirkulasjon">
-<iframe id="global-circulation-frame" class="global-circulation-frame" data-src="geografi/global-sirkulasjon.html?v=348ad8c98e40" title="Global sirkulasjon – interaktiv modell" loading="lazy"></iframe>
+<iframe id="global-circulation-frame" class="global-circulation-frame" data-src="geografi/global-sirkulasjon.html?v=193ef2d08365" title="Global sirkulasjon – interaktiv modell" loading="lazy"></iframe>
 </section>
 
 <section class="page-section geo-space-lab-page" id="klima-romlab">
@@ -1786,7 +1786,7 @@
 <iframe class="maplab-frame" id="maplab-frame" title="Interaktivt kartlaboratorium"></iframe>
 </section>
 
-<script src="assets/geography/quiz-assets/core-5c9be5d4214d.js"></script>
+<script src="assets/geography/quiz-assets/core-0bc0a66995cd.js"></script>
 <script>
 
 let mapLabPendingTab='projection';
@@ -1947,22 +1947,6 @@ applyDarkMode=function(isDark){
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
   window.addEventListener('resize',()=>{if(document.getElementById('demografi-overgang')?.classList.contains('active'))draw()});
-})();
-</script>
-<script>
-(function(){
-  const btn=document.getElementById('sidebar-collapse-toggle');
-  if(!btn)return;
-  function apply(collapsed){
-    document.body.classList.toggle('sidebar-collapsed',collapsed);
-    btn.textContent=collapsed?'☰':'‹';
-    btn.title=collapsed?'Vis venstremeny':'Minimer venstremeny';
-    btn.setAttribute('aria-label',btn.title);
-    try{localStorage.setItem('geoSidebarCollapsed',collapsed?'1':'0')}catch(e){}
-    window.dispatchEvent(new Event('resize'));
-  }
-  btn.addEventListener('click',()=>apply(!document.body.classList.contains('sidebar-collapsed')));
-  try{if(localStorage.getItem('geoSidebarCollapsed')==='1')apply(true)}catch(e){}
 })();
 </script>
 
@@ -2426,6 +2410,6 @@ function toggleExtendedGlossary(sectionId, button){
 
 
 
-<script fetchpriority="low" src="assets/geography/quiz-assets/quiz-language-a80e3bdd6cc1.js"></script><script src="assets/geography/global-circulation/embed.js?v=4c84a020a39f"></script>
+<script fetchpriority="low" src="assets/geography/quiz-assets/quiz-language-a80e3bdd6cc1.js"></script><script src="assets/geography/global-circulation/embed.js?v=9768c2adda30"></script>
 </body>
 </html>

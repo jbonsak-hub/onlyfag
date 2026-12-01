@@ -27,7 +27,7 @@
     frame = 0;
     const w = sheet.clientWidth, h = sheet.clientHeight;
     if (!w || !h) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = home.classList.contains('ellipse-printing') ? 2 : Math.min(window.devicePixelRatio || 1, 2);
     const width = Math.round(w*dpr), height = Math.round(h*dpr);
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
@@ -157,6 +157,14 @@
       redraw();
     });
   }
+  window.addEventListener('beforeprint', () => {
+    home.classList.add('ellipse-printing');
+    render();
+  });
+  window.addEventListener('afterprint', () => {
+    home.classList.remove('ellipse-printing');
+    redraw();
+  });
   new ResizeObserver(redraw).observe(sheet);
   new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   redraw();

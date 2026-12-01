@@ -116,8 +116,8 @@ dialog{border:0;border-radius:14px;padding:0;width:min(620px,92vw);max-height:88
 <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
-<link rel="stylesheet" href="/assets/site-nav.css">
-<script src="/assets/site-nav.js" defer></script>
+<link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+<script src="/assets/site-nav.js?v=20261201-2" defer></script>
 </head>
 <body>
 <header class="app-header">
@@ -127,8 +127,8 @@ dialog{border:0;border-radius:14px;padding:0;width:min(620px,92vw);max-height:88
   <div class="save-inline"><button id="undoBtn" class="icon" title="Angre">↶</button><div id="saveStatus" class="save-status">All informasjon lagres i denne nettleseren. For å lagre i filen --&gt;</div></div>
   <div class="header-actions">
     <button id="downloadBtn" class="primary" title="Lagrer en ny, selvstendig HTML-fil med bare den valgte klassen.">Lagre i HTML-fil</button>
-    <button id="printBtn" title="Skriv ut">Print</button>
-    <button id="fullscreenBtn" class="icon" title="Fullskjerm">⛶</button>
+    <button id="printBtn" data-nav-tool="print" title="Skriv ut">Print</button>
+    <button id="fullscreenBtn" class="icon" data-nav-tool="fullscreen" data-icon-only aria-label="Fullskjerm" aria-pressed="false" title="Fullskjerm"></button>
   </div>
 </header>
 <div class="app">
@@ -695,7 +695,24 @@ function serializedHtml(){
   const portable={version:1,portableSnapshot:true,currentClassId:snapshot.id,classes:[snapshot]};
   const clone=document.documentElement.cloneNode(true);
   // The saved class file works on its own, including when opened without OnlyFag.
-  clone.querySelectorAll('.of-tool-links, #onlyfag-sideinfo, link[href^="/favicon."], link[href="/assets/site-nav.css"], link[href="/assets/standalone-nav.css"], script[src="/assets/site-nav.js"]').forEach(node=>node.remove());
+  clone.querySelectorAll('.of-tool-links, #onlyfag-sideinfo, link[href^="/assets/page-theme.css"], link[href^="/favicon."], link[href^="/assets/site-nav.css"], link[href^="/assets/standalone-nav.css"], script[src^="/assets/site-nav.js"]').forEach(node=>node.remove());
+  const savedFullscreen=clone.querySelector('#fullscreenBtn');
+  savedFullscreen.setAttribute('aria-pressed','false');
+  savedFullscreen.title='Fullskjerm';
+  // Keep the same toolbar icons in offline copies, without external stylesheets.
+  if (!clone.querySelector('#portable-tool-icons')) {
+    const icons=document.createElement('style');
+    icons.id='portable-tool-icons';
+    for (const button of document.querySelectorAll('button[data-nav-tool]')) {
+      const mask=getComputedStyle(button,'::before').maskImage;
+      if (mask && mask!=='none') icons.textContent+='#'+button.id+'::before{content:"";display:inline-block;width:16px;height:16px;background:currentColor;mask:'+mask+' center/contain no-repeat}\n';
+    }
+    if (icons.textContent) clone.querySelector('head').append(icons);
+    else {
+      savedFullscreen.textContent='Fullskjerm';
+      savedFullscreen.classList.remove('icon');
+    }
+  }
   const brand=clone.querySelector('.brandmark');
   brand.removeAttribute('data-site-back');
   brand.classList.remove('of-compact-back');
@@ -726,6 +743,10 @@ $('undoBtn').onclick=()=>{if(!undoStack.length)return;state=undoStack.pop();rend
 $('saveHistoryBtn').onclick=saveHistory;
 $('downloadBtn').onclick=downloadHtml;$('printBtn').onclick=()=>{updatePrintMeta();window.print()};
 $('fullscreenBtn').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
+document.addEventListener('fullscreenchange',()=>{
+  $('fullscreenBtn').setAttribute('aria-pressed',String(Boolean(document.fullscreenElement)));
+  $('fullscreenBtn').title=document.fullscreenElement?'Avslutt fullskjerm':'Fullskjerm';
+});
 $('newMapBtn').onclick=()=>distribute();
 // View toggles
 $('teacherViewBtn').onclick=()=>commit(()=>state.view='teacher');

@@ -1,7 +1,7 @@
 .math-home-link{color:inherit;text-decoration:none}
 .math-home .content{height:100dvh;padding:0!important;max-width:none;min-height:0}
 .ellipse-home{
-  --sheet:#fbfaf6;--graphite:#3d413d;--sketch:#737d78;
+  --sheet:var(--onlyfag-page-bg,#e9ede6);--graphite:#3d413d;--sketch:#737d78;
   --rust:#a44d35;--blue:#436a7e;
   height:100%;
   background:var(--sheet) url("paper-grain.png");color:var(--graphite);overflow:hidden;
@@ -26,8 +26,11 @@
   .math-home .content{flex:1;min-height:0;height:auto;width:100%}
   .math-home .sidebar{flex:none}
 }
-
-@media(min-width:861px){
-  body.math-home:not(.sidebar-collapsed) .sidebar-toggle{left:calc(var(--sidebar-width) - 27px);border-radius:8px 0 0 8px}
-  body.math-home.sidebar-collapsed{padding-left:27px}
+.ellipse-home.ellipse-printing {
+  --sheet:white;--graphite:#3d413d;--sketch:#737d78;--rust:#a44d35;--blue:#436a7e;
+  background:white;
+}
+@media print {
+  .ellipse-sheet canvas {object-fit:contain}
+  .ellipse-handle {display:none}
 }

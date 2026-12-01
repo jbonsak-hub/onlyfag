@@ -31,8 +31,9 @@ async function checkInfo(page, name) {
         return url.origin === base.origin || ['data:', 'blob:'].includes(url.protocol) ? route.continue() : route.abort();
       });
       const page = await context.newPage();
+      let desktopTools;
+      await page.goto(new URL('/', base).href);
       for (const [route, subject] of Object.entries(hubs)) {
-        await page.goto(new URL('/', base).href);
         await page.getByRole('link', {name: subject, exact: true}).click();
         await page.waitForURL('**/' + route + '.html');
         await page.locator('[data-info-trigger] .of-icon').first().waitFor({state: 'attached'});
@@ -49,10 +50,45 @@ async function checkInfo(page, name) {
         } else {
           assert.equal(Math.round((await page.locator('[data-subject-nav]').boundingBox()).width), 248);
         }
+        // Inspect the actual line boxes. Long topic names must clear their icon
+        // on every wrapped line, even when a subject loads additional styles.
+        const rows = await page.locator('[data-subject-nav] [data-nav-icon]').evaluateAll(items => items.map(row => {
+          const icon = row.querySelector('.of-topic-icon').getBoundingClientRect();
+          const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+          const gaps = [];
+          while (walker.nextNode()) {
+            const node = walker.currentNode;
+            if (!node.textContent.trim() || node.parentElement.closest('svg')) continue;
+            const range = new Range();
+            range.selectNodeContents(node);
+            for (const line of range.getClientRects()) {
+              if (line.width) gaps.push(line.left - icon.right);
+            }
+          }
+          return {name: row.innerText.trim(), width: icon.width, gaps};
+        }));
+        assert.equal(rows.length, {fysikk2: 4, matematikk: 4, geografi: 7, naturfag: 3}[route]);
+        for (const row of rows) {
+          assert.equal(row.width, 17);
+          assert(row.gaps.length && row.gaps.every(gap => gap >= 10), route + ' overlaps ' + row.name);
+        }
+        const menuSurface = page.locator('[data-subject-nav]');
+        const expectedTheme = route === 'fysikk2' ? 'rgb(25, 34, 30)' : 'rgb(233, 237, 230)';
+        assert.equal(await menuSurface.evaluate(el => getComputedStyle(el).backgroundColor), expectedTheme);
+        const toolbar = menuSurface.getByRole('group', {name: 'Sideverktøy', exact: true});
+        const print = toolbar.getByRole('button', {name: 'Skriv ut', exact: true});
+        const full = toolbar.getByRole('button', {name: 'Fullskjerm', exact: true});
+        assert.ok(await print.isVisible() && await full.isVisible());
+        if (width > 860) {
+          const rects = [await print.boundingBox(), await full.boundingBox()];
+          if (desktopTools) assert.deepEqual(rects, desktopTools, 'Toolbar moved on ' + route);
+          else desktopTools = rects;
+        }
         const back = page.getByRole('link', {name: 'Til hovedsiden for OnlyFag'}).first();
         await back.click();
+        await page.waitForURL(url => url.pathname === '/');
         await page.getByRole('navigation', {name: 'Fag', exact: true}).waitFor();
-        await checkInfo(page, 'OnlyFag');
+        assert.equal(await page.locator('h1 img, [data-info-trigger]').count(), 0);
       }
       await context.close();
       console.log('Navigation and side information passed at', width, '×', height);

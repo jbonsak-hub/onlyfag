@@ -23,25 +23,23 @@ body.geo-home.dark-mode .earth-home{
   body[data-geography-page]{display:flex;flex-direction:column}
   body[data-geography-page]>.content{width:100%;min-width:0}
   body.geo-home>.content{flex:1;width:100%;height:auto}
+  body:is(.plate-model-open,.hotspot-model-open,.watershed-model-open,.tsunami-model-open,.geology-map-open,.marine-limit-open)>.content,
+  :is(#indre-plategrenser,#indre-hotspot,#ytre-vassdrag,#indre-tsunami,#indre-geologiske-kart,#ytre-marin-grense).active{height:calc(100dvh - 46px)}
   body[data-geography-page] .earth-mobile-nav{
-    position:sticky;top:0;z-index:1000;display:flex;flex:none;align-items:center;gap:6px;height:46px;padding:0 12px;background:white;color:#20533a;border-bottom:1px solid #d5e2d9
+    position:sticky;top:0;z-index:1000;display:flex;flex:none;align-items:center;gap:6px;height:46px;padding:0 12px;background:var(--onlyfag-page-bg,#e9ede6);color:var(--of-ink);border-bottom:1px solid var(--of-line)
   }
   body[data-geography-page].dark-mode .earth-mobile-nav{background:#19231e;color:#c0e0ca;border-color:#37443b}
   body .earth-mobile-nav>[data-subject-home]{margin-right:auto}
   #earth-menu{display:inline-flex;align-items:center;margin:0;cursor:pointer}
   #earth-menu span{margin-right:4px}
-  body[data-geography-page]:not(.sidebar-open) .sidebar,body[data-geography-page] .sidebar-collapse-toggle{display:none!important}
+  body[data-geography-page]:not(.sidebar-open) .sidebar{display:none!important}
+  #geography-menu-backdrop:not([hidden]){position:fixed;inset:46px 0 0;z-index:999}
   body[data-geography-page].earth-menu-open .sidebar{
     display:block!important;position:fixed;inset:46px auto auto 0;z-index:1000;
-    width:min(330px,calc(100% - 16px))!important;min-width:0;max-width:none;max-height:calc(100dvh - 49px);
+    width:min(360px,100vw);min-width:0;max-width:none;max-height:calc(100dvh - 49px);
     height:auto;padding:13px 0 8px;border:1px solid #738383;border-radius:0 0 12px 0;box-shadow:0 14px 50px #0006;overflow:auto
   }
   body[data-geography-page].earth-menu-open:not(.sidebar-open) .sidebar>h1{display:none}
   body[data-geography-page] .sidebar-resizer{display:none}
   body[data-geography-page] .sidebar .onlyfag-back-arrow{position:static;display:inline-flex;align-items:center;justify-content:center;margin:5px 16px}
-}
-
-@media(min-width:861px){
-  body.geo-home:not(.sidebar-collapsed) .sidebar-collapse-toggle{left:calc(var(--sidebar-w,320px) - 39px)}
-  body.geo-home.sidebar-collapsed{padding-left:49px}
 }

@@ -1727,7 +1727,7 @@ function exitJeopardyFullscreen(){
 function initSidebarResizer(){
   const handle = document.getElementById('sidebar-resizer');
   const sidebar = document.querySelector('.sidebar');
-  if(!handle || !sidebar || handle.dataset.ready === '1') return;
+  if(!handle || !sidebar || handle.hasAttribute('data-nav-resizer') || handle.dataset.ready === '1') return;
   handle.dataset.ready = '1';
   const setWidth = (w) => {
     const clamped = Math.max(240, Math.min(680, w));

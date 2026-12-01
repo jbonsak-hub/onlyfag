@@ -1,3 +1,22 @@
+const topics = [
+  ['Kart', 'projection', 'map'], ['Indre krefter', 'indre-fagstoff', 'interior'],
+  ['Ytre krefter', 'ytre-fagstoff', 'landforms'], ['Vær og klima', 'klima-fagstoff', 'climate'],
+  ['Ressurser og næring', 'ressurs-fagstoff', 'industry'], ['Demografi', 'demografi-fagstoff', 'population'],
+  ['Fakta og quiz', 'verden-quiz', 'geography-quiz']
+];
+
+function markTopicGroups(groups) {
+  for (const group of groups) {
+    const topic = topics.find(([, section]) => group.parentElement.querySelector(
+      `a[href$="#${section}"], [onclick*="#${section}'"]`
+    ));
+    if (!topic) continue;
+    group.setAttribute('data-nav-group', '');
+    group.dataset.navIcon = topic[2];
+    group.querySelector('.menu-icon')?.remove();
+  }
+}
+
 function subjectLink() {
   const link = document.createElement('a');
   link.href = '/geografi.html';
@@ -34,22 +53,18 @@ function lessonNavigation(header) {
   links.setAttribute('popover', 'auto');
   menu.setAttribute('popovertarget', links.id);
   menu.setAttribute('aria-controls', links.id);
-  const sections = [
-    ['Kart', 'projection'], ['Indre krefter', 'indre-fagstoff'], ['Ytre krefter', 'ytre-fagstoff'],
-    ['Vær og klima', 'klima-fagstoff'], ['Ressurser og næring', 'ressurs-fagstoff'],
-    ['Demografi', 'demografi-fagstoff'], ['Fakta og quiz', 'verden-quiz']
-  ];
   const context = header.querySelector('a[href]');
   if (context) {
-    const section = sections.find(([, id]) => '#' + id === context.hash);
+    const section = topics.find(([, id]) => '#' + id === context.hash);
     const mapName = {'#indre-geologiske-kart': 'Geologiske kart', '#ytre-marin-grense': 'Marin grense'}[context.hash];
     if (section || mapName) context.textContent = '← ' + (section?.[0] || mapName);
     links.append(context);
   }
-  for (const [name, section] of sections) {
+  for (const [name, section, icon] of topics) {
     const anchor = document.createElement('a');
     anchor.href = '/geografi.html#' + section;
     anchor.textContent = name;
+    anchor.dataset.navIcon = icon;
     if (anchor.href !== context?.href) links.append(anchor);
   }
   links.append(siteLink());
@@ -74,9 +89,12 @@ export function prepareGeographyNavigation() {
   if (window.self !== window.top || !location.pathname.startsWith('/geografi/') ||
       document.querySelector('meta[http-equiv="refresh" i], [data-info-trigger]')) return;
   document.body.dataset.subject = 'geografi';
+  for (const theme of document.querySelectorAll('.quiz-page-theme, #dark-mode-toggle, .map-theme-toggle')) {
+    theme.setAttribute('data-nav-theme', '');
+  }
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = '/assets/geography/site-nav.css';
+  css.href = '/assets/geography/site-nav.css?v=20261201-2';
   document.head.append(css);
 
   const drawer = document.querySelector('body[data-quiz] nav.sidebar');
@@ -90,7 +108,7 @@ export function prepareGeographyNavigation() {
       header.append(document.querySelector('.quiz-external-overview'));
     }
     header.querySelector('.quiz-page-menu').setAttribute('data-menu-trigger', '');
-    drawer.querySelectorAll('.menu-header').forEach(group => group.setAttribute('data-nav-group', ''));
+    markTopicGroups(drawer.querySelectorAll('.menu-header'));
     // Globle, Geogrid, Travle and Tradle place the quiz's native menu inside its map frame.
     const frame = document.querySelector('.quiz-frame-host #maplab-frame');
     if (frame) {
@@ -101,6 +119,11 @@ export function prepareGeographyNavigation() {
         const link = home.cloneNode(true);
         link.target = '_top';
         nav.prepend(link);
+        const menu = nav.querySelector('.quiz-page-menu');
+        menu.setAttribute('data-menu-trigger', '');
+        const original = header.querySelector('[data-menu-trigger]');
+        menu.replaceChildren(...Array.from(original.childNodes, node => node.cloneNode(true)));
+        nav.querySelector('.quiz-page-theme').setAttribute('data-nav-theme', '');
         doc.head.append(css.cloneNode());
       };
       frame.addEventListener('load', showFrameHome);
@@ -111,6 +134,7 @@ export function prepareGeographyNavigation() {
 
   const mapMenu = document.querySelector('dialog#geoMenu .geo-menu-head');
   if (mapMenu) {
+    markTopicGroups(mapMenu.parentElement.querySelectorAll('nav summary'));
     const home = mapMenu.querySelector('a');
     home.setAttribute('data-subject-home', '');
     const row = document.createElement('span');

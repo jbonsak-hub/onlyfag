@@ -1,0 +1,51 @@
+.sidebar{width:var(--sidebar-width);min-width:220px;max-width:520px;flex:0 0 auto;background:var(--paper);border-right:1px solid var(--line);padding:20px 0;overflow-y:auto;position:sticky;top:0;height:100vh}
+.sidebar [data-menu-trigger]{display:none}
+.sidebar h1{font-size:1.15rem;padding:0 20px 15px;color:var(--purple);border-bottom:1px solid var(--line);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.global-theme-toggle{width:30px;height:30px;flex:0 0 30px;border:1px solid #d9cce6;border-radius:8px;background:var(--soft);color:var(--purple);font:700 1rem/1 inherit;cursor:pointer}
+.submenu-item.direct{display:flex;align-items:center;min-height:40px;padding:9px 20px;text-decoration:none;color:var(--ink);font-size:.98rem}
+.submenu-item.direct:hover,.submenu-item.direct:focus-visible,.submenu-item.direct.active{background:var(--soft);color:var(--purple)}
+.onlyfag-back-arrow{position:fixed;left:16px;bottom:16px;z-index:120;display:flex;width:42px;height:42px;margin:0;align-items:center;justify-content:center;border-radius:12px;color:var(--purple);text-decoration:none;font-size:1.35rem;border:1px solid var(--line);background:var(--paper);box-shadow:0 4px 14px rgba(35,20,48,.08)}
+.onlyfag-back-arrow:hover{background:var(--soft)}
+
+@media(max-width:860px){
+  body{display:block;min-height:100svh}
+  .sidebar{position:sticky;top:0;z-index:160;display:block;width:100%!important;min-width:0;max-width:none;height:auto;padding:0;border:0;border-bottom:1px solid var(--line);overflow:visible}
+  .sidebar h1{margin:0;min-height:46px;padding:5px 12px;border:0;font-size:1rem}
+  .global-theme-toggle{width:32px;height:32px;flex-basis:32px}
+  .sidebar [data-menu-trigger]{display:inline-flex;align-items:center;justify-content:center;margin-inline-start:auto;min-height:34px;padding:5px 10px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);font:inherit;font-size:.85rem;font-weight:600}
+  #math-nav-links{position:absolute;top:100%;inset-inline:0;max-height:calc(100dvh - 48px);overflow-y:auto;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 8px 16px #0002}
+  .sidebar:not(.math-nav-open) #math-nav-links{display:none}
+  .sidebar .onlyfag-back-arrow{position:static;margin:5px 12px 8px}
+}
+
+/* Let the page header follow the subject theme independently of the model. */
+body [data-math-toolbar] {
+  color-scheme:light;
+  background:var(--of-canvas,var(--onlyfag-page-bg,#e9ede6));
+  color:var(--of-ink);
+}
+html[data-theme="dark"] [data-math-toolbar] {
+  color-scheme:dark;
+  background:var(--of-canvas,var(--of-paper));
+}
+body [data-math-toolbar] :is(.title,.range,.range strong) {color:inherit}
+body [data-math-toolbar] .mark path {stroke:var(--of-accent)}
+body>[data-math-toolbar]:has(+ #sifferlab) {padding:8px 12px}
+body [data-math-toolbar] label {color:var(--of-muted)}
+body [data-math-toolbar] .range input {accent-color:var(--of-accent)}
+body [data-math-toolbar] :is(select,.btn,.reset-button,.tabs button) {
+  color:var(--of-ink);
+  border-color:var(--of-line);
+  background:var(--of-paper);
+}
+body [data-math-toolbar] .tabs button.active {
+  color:var(--of-accent);
+  border-color:var(--of-accent);
+  background:var(--of-tint);
+  box-shadow:none;
+}
+body [data-math-toolbar] .btn.primary {
+  color:var(--of-paper);
+  border-color:var(--of-accent);
+  background:var(--of-accent);
+}

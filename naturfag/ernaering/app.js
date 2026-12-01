@@ -272,7 +272,7 @@ $('#topics').addEventListener('click',e=>{const b=e.target.closest('[data-topic]
 for(const v of ['practice','bank','concepts'])$('#'+v+'-tab').onclick=()=>{const fromConcepts=state.view==='concepts';if(v==='concepts'||state.topic==='flashcards'&&v==='bank'){state.topic='all';rebuildQueue();}state.view=v;if(v==='concepts'||fromConcepts||v==='practice'&&!current())resetSelection();else renderShell();closeMenu();};
 const dialog=$('#about-dialog');
 function showAbout(){dialog.showModal();$('#reset-confirm').hidden=true;}
-$('#about-button').onclick=showAbout;$('#sources-button').onclick=showAbout;$('#close-dialog').onclick=()=>dialog.close();
+$('#about-button').onclick=showAbout;$('#close-dialog').onclick=()=>dialog.close();
 $('#reset-progress').onclick=()=>{$('#reset-confirm').hidden=false;$('#cancel-reset').focus();};
 $('#cancel-reset').onclick=()=>{$('#reset-confirm').hidden=true;$('#reset-progress').focus();};
 $('#confirm-reset').onclick=()=>{data={version:1,records:{},lastId:questions[0].id,rotation:{seen:[],recent:[]},recentResults:{}};sessions.clear();flashcardView.reset();save();dialog.close();Object.assign(state,{topic:'all',view:'practice'});resetSelection();announce('Øvingshistorikken for ernæring og helse er nullstilt.');};

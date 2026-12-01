@@ -23,9 +23,26 @@
     naturfag: '<path d="M5 18C.9 9.1 8.1 3.6 20.5 3.5c0 12.8-5.7 18.3-13.1 15.1M3.7 21l11-11"/>',
     back: '<path d="M19 12H5m6-6-6 6 6 6"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11.3V16"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/>',
-    print: '<path d="M7 9V4h10v5M7 17H4v-7h16v7h-3"/><path d="M7 14h10v6H7zM16.8 12h.5"/>',
-    fullscreen: '<path d="M8.5 4H4v4.5M15.5 4H20v4.5M20 15.5V20h-4.5M8.5 20H4v-4.5"/>',
     close: '<path d="m6.5 6.5 11 11m0-11-11 11"/>',
+    reference: '<path d="M3 5.5c3.2-.8 6.5-.2 9 1.6 2.5-1.8 5.8-2.4 9-1.6V18c-3.2-.8-6.5-.2-9 1.6-2.5-1.8-5.8-2.4-9-1.6zM12 7.1v12.5"/>',
+    exam: '<path d="M6.5 3.5H15l3.5 3.6v13.4h-12zM14.5 4v4h4M9.5 12h6M9.5 15.5h4"/>',
+    choices: '<rect x="3.5" y="4" width="7" height="7" rx="1.2"/><path d="m5.2 7.5 1.4 1.4 2.5-3M14 7.5h6.5M14 16.5h6.5"/><rect x="3.5" y="13" width="7" height="7" rx="1.2"/>',
+    trivia: '<path d="M8 4h8v5c0 3.3-1.8 5.4-4 5.4S8 12.3 8 9zM8 6H4.5v2.2c0 2 1.7 3.4 4 3.4m7-5.6h4v2.2c0 2-1.7 3.4-4 3.4M12 14.5v4.8m-3.6.7h7.2"/>',
+    map: '<path d="m3.5 6.3 5.6-2.6 5.8 2.6 5.6-2.6v14l-5.6 2.6-5.8-2.6-5.6 2.6zm5.6-2.6v14m5.8-11.4v14"/>',
+    interior: '<path d="m3 15 5-3 3 .8 3.5-2L21 13M3 18.4l5-3 3 .8 3.5-2L21 16.4M6 10l4.8-6 4.5 5.1"/>',
+    landforms: '<path d="m2.8 12.5 5-7 4.2 5.3 3.3-4.2 5.8 7.2M3 18.8c4.9 2.9 10.6.8 7.6-1.5-2.3-1.8.2-3.9 4.6-3.6"/>',
+    climate: '<path d="M6.2 12a3.8 3.8 0 1 1 7.4-1.6M4 5.7 2.8 4.5M9.7 3.6V2m5.5 3.9 1.2-1.2M3.8 10.2H2"/><path d="M7 19.5a3.8 3.8 0 0 1-.4-7.5 5.1 5.1 0 0 1 9.8 1.1 3.2 3.2 0 1 1 .8 6.4z"/>',
+    industry: '<path d="M3.5 20V10.7l6.2-3.5v4l6.1-3.5v5l2.3-.4.5-7.8h2l.6 15.5zM7 16h1m3 0h1m4 0h1"/>',
+    population: '<circle cx="9" cy="8" r="3"/><path d="M3 19v-1.4c0-3.2 2.7-5.2 6-5.2s6 2 6 5.2V19m.5-13.7a2.7 2.7 0 0 1 0 5.3m1.6 2.5c2.2.5 3.9 2 3.9 4.5V19"/>',
+    'geography-quiz': '<circle cx="12" cy="12" r="9"/><path d="m15.6 8.4-1.9 5.3-5.3 1.9 1.9-5.3z"/>',
+    chemistry: '<path d="M9 3h6m-5.1 0v6.5L4.5 18a1.7 1.7 0 0 0 1.4 2.5h12.2a1.7 1.7 0 0 0 1.4-2.5l-5.4-8.5V3M7 14.7h10"/>',
+    nutrition: '<path d="M12 7c1-2.6 3.1-4.1 5.5-4.1-.4 2-1.7 3.5-3.9 4.2M11.8 7.1c-.2-1.7-1.3-2.7-2.8-3.4M12 8.7c-2.4-1.5-5.3-1.4-6.8.6-2.2 3.1-.2 9.6 3.2 10.9 1.2.4 2.3-.1 3.6-.5 1.3.4 2.4.9 3.6.5 3.4-1.3 5.4-7.8 3.2-10.9-1.5-2-4.4-2.1-6.8-.6z"/>',
+    waves: '<path d="M2 12c1.6 0 2.4-6.5 5-6.5 3.2 0 3.4 13 7 13 3.1 0 3.7-10.5 5.9-10.5 1.1 0 1.5 2.1 2.1 3.7"/>',
+    factor: '<rect x="9.5" y="3" width="5" height="5" rx="1"/><path d="M12 8v3.6m-6 4.3v-4.3h12v4.3"/><rect x="3.5" y="16" width="5" height="5" rx="1"/><rect x="15.5" y="16" width="5" height="5" rx="1"/>',
+    fractal: '<path d="M8 12.3c-2.4 1.4-4.7-.1-4.6-2.2.2-2.3 2.6-3.4 4.4-1.8.8-3.8 4.6-5.5 7.5-4.4 3.5 1.3 4.7 5 3.1 7.7 1.9.3 3 1.9 2.5 3.4-.5 1.6-2.1 2.3-3.6 1.6-.5 2.6-2.5 4.3-4.9 4-3.4-.4-4.1-3.6-2.2-5.6-1.2-.5-1.9-1.5-2.2-2.7z"/>',
+    circle: '<circle cx="12" cy="12" r="8.5"/><path d="m4.6 16.2 14.8-8.4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+    game: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.4"/><path d="M9 4v16M15 4v16M4 9h16M4 15h16"/>',
+    spiral: '<path d="M20.8 11.4c.6 5.7-3.6 9.5-8.7 9.1-5.3-.3-9-4.6-8.6-9.6.4-4.6 4.3-7.8 8.6-7.5 4.1.3 6.8 3.6 6.5 7.1-.3 3.4-2.9 5.7-5.9 5.4-2.7-.3-4.7-2.2-4.4-4.7.2-2.2 1.9-3.7 3.8-3.4 1.8.2 2.9 1.5 2.6 3-.2 1.1-1.1 1.9-2.2 1.7"/>',
     menu: '<path d="M4 7h16M4 12h16M4 17h16"/>'
   };
 
@@ -54,7 +71,7 @@
     konstanter: ['Fysiske konstanter', 'Slå opp verdier og enheter for fysiske konstanter.'],
     prefikser: ['SI-prefikser', 'Se hvilket symbol og hvilken tierpotens som hører til hvert prefiks.'],
     greske: ['Greske bokstaver', 'Slå opp navnet og se stor og liten form av hver bokstav.'],
-    'pi-trener': ['π-treneren', 'Øv på desimalene i π og følg din egen rekord.'],
+    'pi-trener': ['π', 'Øv på desimalene i π og følg din egen rekord.'],
     hurtigfaktorisering: ['Hurtigfaktorisering', 'Øv på å skrive andregradsuttrykk som et produkt av faktorer.'],
     'juniper-green': ['Juniper Green', 'Velg et ubrukt tall som er en faktor eller et multiplum av forrige trekk. Spill mot datamaskinen eller en annen spiller.'],
     ellipse: ['Ellipser', 'Undersøk hvordan brennpunktene og aksene bestemmer ellipsens form.'],
@@ -207,15 +224,137 @@
     }
   }
 
+  function setupSubjectTools(toolbar) {
+    const fullscreen = toolbar.querySelector('[data-nav-tool="fullscreen"]');
+    const print = toolbar.querySelector('[data-nav-tool="print"]');
+    toolbar.setAttribute('role', 'group');
+    toolbar.setAttribute('aria-label', 'Sideverktøy');
+    function updateFullscreen() {
+      const active = Boolean(document.fullscreenElement);
+      fullscreen.setAttribute('aria-pressed', String(active));
+      fullscreen.title = active ? 'Avslutt fullskjerm' : 'Fullskjerm';
+    }
+    updateFullscreen();
+    document.addEventListener('fullscreenchange', updateFullscreen);
+    fullscreen.addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen?.();
+    });
+    print.addEventListener('click', () => {
+      if (document.body.dataset.subject === 'geografi' && typeof window.saveAsPdf === 'function') {
+        window.saveAsPdf();
+        return;
+      }
+      // Embedded subject tools prepare their own chart or worksheet for print.
+      const frame = document.querySelector('.page-section.active iframe[src], .page.active iframe[src]');
+      if (frame?.contentDocument?.body && frame.contentWindow) {
+        frame.contentWindow.print();
+        return;
+      }
+      window.print();
+    });
+  }
+
+  function setupMenuWidth(separator) {
+    const root = document.documentElement;
+    const min = 240;
+    const limit = 680;
+    const key = 'onlyfag-menu-width';
+    const oldKeys = {
+      fysikk: 'fys2-sidebar-width', geografi: 'geoSidebarWidth',
+      naturfag: 'naturfagSidebarWidthV40', matematikk: 'onlyfag-math-sidebar'
+    };
+    const desktop = matchMedia('(min-width:861px)');
+    const max = () => Math.max(min, Math.min(limit, Math.floor(innerWidth / 2)));
+    let preferred = 248;
+    let current = preferred;
+    let drag;
+    function save() {
+      try { localStorage.setItem(key, String(preferred)); } catch {}
+    }
+    try {
+      // Pick one existing preference when upgrading. Later subjects use the same value.
+      const keys = [key, oldKeys[document.body.dataset.subject], ...Object.values(oldKeys)];
+      for (const oldKey of keys) {
+        const value = Number(localStorage.getItem(oldKey));
+        if (Number.isFinite(value) && value > 0) {
+          preferred = Math.round(Math.max(min, Math.min(limit, value)));
+          if (oldKey !== key) save();
+          break;
+        }
+      }
+    } catch {}
+    separator.setAttribute('role', 'separator');
+    separator.setAttribute('aria-orientation', 'vertical');
+    separator.setAttribute('aria-label', 'Endre bredden på fagmenyen');
+    separator.title = 'Endre menybredden ved å dra eller bruke piltastene';
+    separator.setAttribute('aria-valuemin', min);
+    separator.tabIndex = 0;
+    const nav = document.querySelector('[data-subject-nav]');
+    if (!nav.id) nav.id = 'onlyfag-subject-navigation';
+    separator.setAttribute('aria-controls', nav.id);
+    function apply() {
+      if (!desktop.matches) return;
+      current = Math.max(min, Math.min(max(), preferred));
+      root.style.setProperty('--of-nav-width', current + 'px');
+      separator.setAttribute('aria-valuenow', current);
+      separator.setAttribute('aria-valuemax', max());
+    }
+    function setWidth(value) {
+      preferred = Math.round(Math.max(min, Math.min(max(), value)));
+      apply();
+    }
+    function finish() {
+      save();
+      // Existing full-width diagrams and formulae respond to resize notifications.
+      window.dispatchEvent(new Event('resize'));
+    }
+    apply();
+    window.addEventListener('resize', apply);
+    separator.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || !desktop.matches) return;
+      event.preventDefault();
+      drag = {id: event.pointerId, x: event.clientX, width: current};
+      separator.setPointerCapture(event.pointerId);
+      document.body.classList.add('of-resizing');
+    });
+    separator.addEventListener('pointermove', event => {
+      if (drag?.id === event.pointerId) setWidth(drag.width + event.clientX - drag.x);
+    });
+    separator.addEventListener('lostpointercapture', () => {
+      if (!drag) return;
+      drag = undefined;
+      document.body.classList.remove('of-resizing');
+      finish();
+    });
+    separator.addEventListener('keydown', event => {
+      const step = event.shiftKey ? 32 : 8;
+      const values = {ArrowLeft: current - step, ArrowRight: current + step, Home: min, End: max()};
+      if (!Object.hasOwn(values, event.key)) return;
+      event.preventDefault();
+      setWidth(values[event.key]);
+      finish();
+    });
+    window.addEventListener('storage', event => {
+      if (event.key !== key) return;
+      preferred = Number(event.newValue) || 248;
+      apply();
+    });
+  }
+
   async function prepare() {
     const hub = /^\/(fysikk2|matematikk|naturfag|geografi)\.html$/.test(path);
     if (path.startsWith('/geografi/') && !hub) {
-      const {prepareGeographyNavigation} = await import('./geography/site-nav.js');
+      const {prepareGeographyNavigation} = await import('./geography/site-nav.js?v=20261201-2');
       prepareGeographyNavigation();
     } else if (!hub && !['/', '/index.html'].includes(path)) {
-      const {prepareStandaloneNavigation} = await import('./standalone-nav.js');
+      const {prepareStandaloneNavigation} = await import('./standalone-nav.js?v=20261201-2');
       prepareStandaloneNavigation();
     }
+    const toolbar = document.querySelector('[data-nav-tools]');
+    if (toolbar) setupSubjectTools(toolbar);
+    const separator = document.querySelector('[data-nav-resizer]');
+    if (separator) setupMenuWidth(separator);
     const subject = document.body.dataset.subject;
     if (subjects[subject]) {
       for (const link of document.querySelectorAll('[data-subject-home]')) {
@@ -233,11 +372,13 @@
     for (const button of document.querySelectorAll('[data-menu-trigger]')) {
       button.replaceChildren(icon('menu'), document.createTextNode('Fagmeny'));
     }
-    for (const button of document.querySelectorAll('[data-nav-tool]')) {
-      button.replaceChildren(icon(button.dataset.navTool));
+    for (const row of document.querySelectorAll('[data-nav-icon]')) {
+      const mark = icon(row.dataset.navIcon);
+      mark.classList.add('of-topic-icon');
+      row.prepend(mark);
     }
     let buttons = document.querySelectorAll('[data-info-trigger]');
-    if (!buttons.length) {
+    if (!buttons.length && !document.querySelector('[data-info-native]')) {
       const fallback = document.createElement('button');
       fallback.type = 'button';
       fallback.dataset.infoTrigger = '';
@@ -245,7 +386,7 @@
       document.body.append(fallback);
       buttons = [fallback];
     }
-    wireInfo(buttons);
+    if (buttons.length) wireInfo(buttons);
   }
   // Some hosts build their menu in their own DOMContentLoaded listener.
   if (document.readyState === 'complete') prepare();

@@ -158,10 +158,10 @@ if(artifactDir)fs.mkdirSync(artifactDir,{recursive:true});
       const before=await saved(page);await page.reload();await frame.locator('[data-flashcard]').waitFor();
       assert.ok(![first,second].includes(await id(frame)),'reload continues the partly completed deck');
       assert.equal((await saved(page)).flashcardRotation.seen.length,before.flashcardRotation.seen.length+1);
-      await frame.locator('#menu-button').click();await frame.locator('#sources-button').click();await frame.locator('#reset-progress').click();await frame.locator('#confirm-reset').click();
+      await frame.locator('#about-button').click();await frame.locator('#reset-progress').click();await frame.locator('#confirm-reset').click();
       await frame.locator('[data-question]').waitFor();
       assert.equal((await saved(page)).flashcardRotation,undefined,'reset clears the separate concept rotation');
-      await frame.locator('[data-topic="flashcards"]').click();await frame.locator('[data-flashcard]').waitFor();
+      await frame.locator('#menu-button').click();await frame.locator('[data-topic="flashcards"]').click();await frame.locator('[data-flashcard]').waitFor();
       assert.match(await frame.locator('.task-number').innerText(),/^1\s*\/\s*64$/,'returning after reset starts a new concept cycle');
       await context.close();
     }

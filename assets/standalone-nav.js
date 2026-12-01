@@ -13,7 +13,7 @@ const pages = {
   '/data/fysikk2/hr-diagram.html': {subject: 'fysikk', bar: '.hr-heading', before: '.hr-heading h1', context: '#hr-back'},
   '/data/fysikk2/nuklidekart.html': {subject: 'fysikk', bar: '.topbar', before: '.topbar .brand'},
   '/fysikk1.html': {subject: 'fysikk', bar: 'body > header', before: 'header > span', home: 'header .brand'},
-  '/irrasjonal.html': {subject: 'matematikk', bar: '.wrap', before: '.wrap > .eyebrow'},
+  '/irrasjonal.html': {subject: 'matematikk', bar: '[data-math-toolbar]'},
   '/matte/derivert/index.html': {subject: 'matematikk', bar: '.page-header', before: '.page-header .title'},
   '/prototyper/arstider-solbane.html': {subject: 'geografi', bar: '.site-head', before: '.site-head .brand'},
   '/prototyper/jord-mane-sol.html': {subject: 'geografi', bar: '.site-head', subjectLink: '.site-head .brand', before: '.prototype-nav'},
@@ -63,7 +63,7 @@ function links(subject, existingHome, existingSubject) {
       group.prepend(element('a', 'data-subject-home', subjectURLs[subject]));
     }
   }
-  group.append(element('button', 'data-info-trigger'));
+  if (!document.querySelector('[data-info-native]')) group.append(element('button', 'data-info-trigger'));
   return group;
 }
 
@@ -73,24 +73,14 @@ function sidebarNavigation(path) {
     document.querySelector('main.content').prepend(links('geografi'));
     return true;
   }
-  if (path === '/matematikk_phi.html') {
-    const subject = 'matematikk';
-    const nav = document.querySelector('nav.sidebar');
-    nav.setAttribute('data-subject-nav', '');
-    const title = nav.querySelector('h1');
-    const subjectLink = element('a', 'data-subject-home', subjectURLs[subject]);
-    title.querySelector('span').replaceWith(subjectLink);
-    const footer = links(subject, nav.querySelector('.onlyfag-back-arrow'), subjectLink);
-    footer.prepend(nav.querySelector('.onlyfag-back-arrow'));
-    nav.append(footer);
-    return true;
-  }
   if (['/naturfag/ernaering.html', '/naturfag/bolger-straling.html', '/prototyper/bolger-straling.html'].includes(path)) {
     const sidebar = document.querySelector('aside.sidebar');
+    const info = document.querySelector('[data-info-native]');
     if (document.body.classList.contains('embedded')) {
       // Published waves lessons normally redirect direct visits into Naturfag.
       // A directly opened ?embedded=1 URL still needs a usable exit.
       const block = links('naturfag');
+      if (info) block.append(info);
       document.querySelector('.workspace').prepend(block);
     } else {
       const brand = sidebar.querySelector('.brand');
@@ -98,6 +88,7 @@ function sidebarNavigation(path) {
       brand.before(slot);
       const group = links('naturfag', null, brand);
       group.prepend(brand);
+      if (info) group.append(info);
       const narrow = matchMedia(path.includes('ernaering') ? '(max-width:760px)' : '(max-width:800px)');
       function positionLinks() {
         if (narrow.matches) document.querySelector('.workspace').prepend(group);
@@ -122,7 +113,7 @@ export function prepareStandaloneNavigation() {
 
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = '/assets/standalone-nav.css';
+  css.href = '/assets/standalone-nav.css?v=20261201-2';
   document.head.append(css);
   document.body.classList.add('of-standalone-page');
   if (handledSidebar) return;

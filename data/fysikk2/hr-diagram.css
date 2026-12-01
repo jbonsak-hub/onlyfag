@@ -31,11 +31,11 @@ html[data-theme=dark]{background:#15121a;color-scheme:dark}
 #of-hr h1{margin:0;color:var(--brand);font:700 19px/1.18 Inter,system-ui,sans-serif;letter-spacing:-.025em}
 #of-hr .hr-title-short{display:none}
 #of-hr .hr-back{font-size:12px;white-space:nowrap}
-#of-hr button,#of-hr select{
+#of-hr button:not([data-nav-tool]),#of-hr select{
   font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--border);border-radius:7px;min-height:33px;
 }
-#of-hr button{cursor:pointer;padding:5px 10px}
-#of-hr button:hover{background:var(--wash)}
+#of-hr button:not([data-nav-tool]){cursor:pointer;padding:5px 10px}
+#of-hr button:not([data-nav-tool]):hover{background:var(--wash)}
 #of-hr :is(button,select,input,summary,a):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 #of-hr .global-theme-toggle{min-height:30px;width:30px;padding:0;background:var(--wash);color:var(--brand);font-weight:700}
 #of-hr .hr-fold{display:inline-flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}
@@ -63,7 +63,7 @@ html[data-theme=dark]{background:#15121a;color-scheme:dark}
 #of-hr input[type=checkbox]{width:15px;height:15px;flex:none;margin:0;accent-color:var(--brand)}
 #of-hr .hr-check:has(:disabled){opacity:.5}
 #of-hr .hr-side-actions{display:flex;gap:7px}
-#of-hr .hr-side-actions button{font-size:13px}
+#of-hr .hr-side-actions button:not([data-nav-tool]){font-size:13px}
 #of-hr .hr-side details{padding-top:8px;border-top:1px solid var(--border);font-size:12px}
 #of-hr .hr-side details p{margin:8px 0 0;color:var(--muted)}
 #of-hr summary{cursor:pointer;color:var(--brand);font-size:12px;font-weight:650}
@@ -160,7 +160,7 @@ html[data-theme=dark]{background:#15121a;color-scheme:dark}
   #of-hr .hr-cluster-scrub{margin:2px 0 4px}
 }
 @media(pointer:coarse){
-  #of-hr :is(.hr-check,button,select){min-height:38px}
+  #of-hr :is(.hr-check,button:not([data-nav-tool]),select){min-height:38px}
   #of-hr .hr-cluster-scrub input{min-height:38px}
 }
 

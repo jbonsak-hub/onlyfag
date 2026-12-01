@@ -7,31 +7,12 @@
 <meta name="description" content="Interaktive matematikkressurser og hurtigøving på OnlyFag.">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--sidebar-width:300px;--purple:#5b2d90;--purple-dark:#472270;--paper:#fff;--bg:var(--onlyfag-page-bg, #e9ede6);--ink:#26222b;--muted:#6b6570;--line:#e0e0e0;--soft:#f7f0ff;--soft2:#eee6f6;--ok:#247349;--bad:#ac2948}
+:root{--sidebar-width:248px;--purple:#5b2d90;--purple-dark:#472270;--paper:#fff;--bg:var(--onlyfag-page-bg, #e9ede6);--ink:#26222b;--muted:#6b6570;--line:#e0e0e0;--soft:#f7f0ff;--soft2:#eee6f6;--ok:#247349;--bad:#ac2948}
 html[data-theme="dark"]{--paper:#1b181f;--bg:#121016;--ink:#eeeaf3;--muted:#bfb6c5;--line:#42394a;--soft:#2b2136;--soft2:#33283e;--purple:#c58df0;--purple-dark:#d7b0f5;--ok:#87d7a9;--bad:#ffa1b1;color-scheme:dark}
 body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;display:flex;min-height:100vh;background:var(--bg);color:var(--ink)}
 button,input{font:inherit}
 button{cursor:pointer}
-.sidebar{width:var(--sidebar-width);min-width:220px;max-width:520px;flex:0 0 auto;background:var(--paper);border-right:1px solid var(--line);padding:20px 0;overflow-y:auto;position:sticky;top:0;height:100vh;transition:width .18s,min-width .18s,max-width .18s,padding .18s,border-color .18s}
-.sidebar h1{font-size:1.15rem;padding:0 20px 15px;color:var(--purple);border-bottom:1px solid var(--line);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.global-theme-toggle{width:30px;height:30px;flex:0 0 30px;border:1px solid #d9cce6;border-radius:8px;background:var(--soft);color:var(--purple);font:700 1rem/1 inherit;cursor:pointer}
-.menu-header{display:flex;align-items:center;padding:10px 20px;color:var(--ink);font-weight:650;cursor:pointer;transition:.15s}
-.menu-header:hover,.menu-header.active{background:var(--soft);color:var(--purple)}
-.menu-icon{width:20px;margin-right:10px;font-size:.75rem;color:var(--muted);text-align:center}
-.submenu{display:none;background:color-mix(in srgb,var(--paper) 92%,var(--bg))}.submenu.open{display:block}
-.submenu-item{padding:9px 20px 9px 50px;color:var(--muted);cursor:pointer;transition:.15s;font-size:.92rem}
-.submenu-item:hover,.submenu-item.active{background:var(--soft2);color:var(--purple);font-weight:650}
-.submenu-item.direct{padding:11px 20px;font-size:.98rem}
-.submenu-item.direct-link{display:block;text-decoration:none}
 .pi-nav-glyph{font-family:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;font-size:1.22em;font-weight:400;line-height:1;display:inline-block;vertical-align:-.04em}
-.onlyfag-back-arrow{position:fixed;left:16px;bottom:16px;z-index:120;display:flex;width:42px;height:42px;margin:0;align-items:center;justify-content:center;border-radius:12px;color:var(--purple);text-decoration:none;font-size:1.35rem;border:1px solid var(--line);background:var(--paper);box-shadow:0 4px 14px rgba(35,20,48,.08)}
-.onlyfag-back-arrow:hover{background:var(--soft)}
-.sidebar-resizer{position:sticky;top:0;width:8px;height:100vh;flex:0 0 8px;cursor:col-resize;touch-action:none;background:transparent}
-.sidebar-resizer::before{content:"";position:absolute;inset:0 3px;background:transparent;transition:.15s}
-.sidebar-resizer:hover::before,body.sidebar-resizing .sidebar-resizer::before{background:#7d4cc2}
-.sidebar-toggle{position:fixed;z-index:1000;left:calc(var(--sidebar-width) - 1px);top:50%;transform:translateY(-50%);width:25px;height:44px;border:0;border-radius:0 8px 8px 0;background:#6b329e;color:#fff;font:700 1.18rem/1 inherit;box-shadow:0 2px 8px rgba(35,20,48,.2);transition:left .18s}
-body.sidebar-collapsed .sidebar{width:0!important;min-width:0;max-width:0;padding:0;border-right:0;overflow:hidden}
-body.sidebar-collapsed .sidebar-resizer{display:none}body.sidebar-collapsed .sidebar-toggle{left:0}
 .content{flex:1;min-width:0;padding:30px 40px;max-width:1250px}
 @media(min-width:861px){html{font-size:90%}.content{max-width:1125px;padding:27px 36px}#hurtigfaktorisering{max-width:980px}#pi-trener{max-width:860px}.pi-shell{max-width:660px}}
 .page-section{display:none;animation:fade .15s ease-in;background:var(--paper);border-radius:14px;padding:28px;box-shadow:0 2px 10px rgba(0,0,0,.06)}.page-section.active{display:block}
@@ -137,13 +118,6 @@ body.sidebar-collapsed .sidebar-resizer{display:none}body.sidebar-collapsed .sid
 .pi-explore-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;text-decoration:none;position:absolute;top:14px;right:14px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--purple);padding:7px 10px;font-weight:750;font-size:.82rem;cursor:pointer}.pi-explore-btn:hover{background:var(--soft);border-color:#b99bd6}
 
 @media(max-width:760px){
-  body{display:block;min-height:100svh}
-  .sidebar{position:relative;width:100%!important;min-width:0;max-width:none;height:auto;padding:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;overflow:visible;border-right:0;border-bottom:1px solid var(--line)}
-  .sidebar h1{grid-column:1 / -1;margin:0;padding:11px 14px 10px;font-size:1.05rem;border-bottom:1px solid var(--line)}
-  .global-theme-toggle{width:32px;height:32px;flex-basis:32px}
-  .submenu-item.direct{padding:10px 12px;text-align:center;font-size:.94rem;border-radius:0}
-  .submenu-item.direct+ .submenu-item.direct{border-left:1px solid var(--line)}
-  .sidebar-resizer,.sidebar-toggle,.menu-header,.menu-icon,.submenu{display:none}
   .content{padding:0 12px 76px;max-width:none}
   .page-section{padding:18px 14px;border-radius:12px}.placeholder{margin-top:12px;padding:26px 20px}
   .hf-examples,.hf-feedback-grid{grid-template-columns:1fr}.hf-options{grid-template-columns:1fr;gap:12px}.hf-options-title{padding-top:0}.hf-options-stack{gap:8px}.hf-startwrap .btn{width:100%}.hf-mode-error{grid-column:auto}.hf-answer-row{flex-direction:column}.hf-problem{font-size:1.7rem}
@@ -162,11 +136,9 @@ body.sidebar-collapsed .sidebar-resizer{display:none}body.sidebar-collapsed .sid
   .pi-input:focus{border-color:#8f62bd;box-shadow:0 0 0 2px color-mix(in srgb,#7d4cc2 13%,transparent)}
   .pi-actions{margin-top:9px}.pi-actions .btn{min-height:43px;padding:9px 15px}
   .pi-explore-btn{top:7px;right:1px;width:36px;height:36px;padding:0;border:0;background:transparent;border-radius:10px;font-size:.82rem;box-shadow:none}.pi-explore-btn:hover{background:var(--soft)}
-  .onlyfag-back-arrow{left:12px;bottom:12px;width:44px;height:44px;border-radius:13px}
 }
 
 @media(max-width:430px){
-  .sidebar h1{padding:9px 12px;font-size:1rem}.submenu-item.direct{padding:9px 8px;font-size:.9rem}
   .content{padding-inline:10px}.pi-symbol{font-size:4.2rem}.pi-display{min-height:96px;padding:18px 0}.pi-digits{font-size:1.38rem}.pi-input{min-height:47px}
 }
 </style>
@@ -174,20 +146,32 @@ body.sidebar-collapsed .sidebar-resizer{display:none}body.sidebar-collapsed .sid
 <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
-<link rel="stylesheet" href="/assets/site-nav.css">
-<script src="/assets/site-nav.js" defer></script>
+<link rel="stylesheet" href="/assets/matematikk/fagmeny.css">
+<link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+<script src="/assets/matematikk/fagmeny.js" defer></script>
+<script src="/assets/site-nav.js?v=20261201-2" defer></script>
 </head>
-<body>
-<nav class="sidebar">
-  <h1><span>∑ Matematikk</span><button aria-label="Bytt mellom lys og mørk modus" class="global-theme-toggle" id="themeToggle" title="Mørk modus" type="button">◐</button></h1>
-  <div class="submenu-item direct" data-section="hurtigfaktorisering" onclick="showContent('hurtigfaktorisering',this)">Hurtigfaktorisering</div>
-  <a class="submenu-item direct direct-link" href="mandelbrot.html">Mandelbrot</a>
-  <div class="submenu-item direct" data-section="phi-lab" onclick="showContent('phi-lab',this)"><span class="phi-nav-glyph">φ</span></div>
-  <div class="submenu-item direct" data-section="pi-trener" onclick="showContent('pi-trener',this)"><span class="pi-nav-glyph">π</span></div>
-  <a class="onlyfag-back-arrow" href="index.html" aria-label="Tilbake til hovedsiden" title="Tilbake til hovedsiden">←</a>
+<body data-subject="matematikk">
+<nav class="sidebar" data-subject-nav aria-label="Fagmeny for matematikk">
+  <h1>
+    <a class="math-home-link" data-subject-home href="matematikk.html">Matematikk</a>
+    <button type="button" data-menu-trigger aria-controls="math-nav-links" aria-expanded="false">Fagmeny</button>
+    <button type="button" data-info-trigger></button>
+    <button type="button" data-nav-theme class="global-theme-toggle" id="themeToggle" aria-label="Bytt mellom lys og mørk modus" title="Mørk modus">◐</button>
+  </h1>
+  <div id="math-nav-links" data-nav-drawer>
+    <a class="submenu-item direct" data-nav-icon="factor" data-section="hurtigfaktorisering" href="#hurtigfaktorisering">Hurtigfaktorisering</a>
+    <a class="submenu-item direct" data-nav-icon="fractal" href="mandelbrot.html">Mandelbrot</a>
+    <a class="submenu-item direct" data-nav-icon="spiral" data-section="phi-lab" href="#phi-lab">φ</a>
+    <a class="submenu-item direct" data-nav-icon="circle" data-section="pi-trener" href="#pi-trener">π</a>
+    <div data-nav-tools>
+      <button type="button" data-nav-tool="print" data-icon-only aria-label="Skriv ut" title="Skriv ut"></button>
+      <button type="button" data-nav-tool="fullscreen" data-icon-only aria-label="Fullskjerm" title="Fullskjerm"></button>
+    </div>
+    <a class="onlyfag-back-arrow" data-site-back href="index.html" aria-label="Tilbake til hovedsiden" title="Tilbake til hovedsiden">←</a>
+  </div>
 </nav>
-<button aria-expanded="true" aria-label="Minimer sidemenyen" class="sidebar-toggle" id="sidebarToggle" title="Minimer sidemenyen" type="button">‹</button>
-<div class="sidebar-resizer" id="sidebarResizer" role="separator" aria-orientation="vertical" aria-valuemin="220" aria-valuemax="520" aria-valuenow="300" tabindex="0"></div>
+<div class="sidebar-resizer" data-nav-resizer id="sidebarResizer" role="separator" aria-label="Endre bredden på sidemenyen" aria-orientation="vertical" aria-valuemin="220" aria-valuemax="520" aria-valuenow="248" tabindex="0"></div>
 
 <main class="content">
   <div class="placeholder" id="welcome">
@@ -371,35 +355,16 @@ body.sidebar-collapsed .sidebar-resizer{display:none}body.sidebar-collapsed .sid
 </main>
 
 <script>
-function toggleMenu(header){
-  const submenu=header.nextElementSibling,icon=header.querySelector('.menu-icon');
-  const open=submenu.classList.toggle('open'); if(icon)icon.textContent=open?'▼':'▶';
-}
 function showContent(id,el){
   document.getElementById('welcome').style.display='none';
   document.querySelectorAll('.page-section').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.submenu-item').forEach(i=>i.classList.remove('active'));
   const sec=document.getElementById(id); if(sec)sec.classList.add('active'); if(el)el.classList.add('active');
-  history.replaceState(null,'','#'+id);
   if(id==='hurtigfaktorisering')ensureQuickFactorization();
   if(id==='pi-trener')setTimeout(()=>document.getElementById('pi-input')?.focus({preventScroll:true}),60);
   if(id==='phi-lab')setTimeout(()=>window.renderPhiLab?.(),30);
 }
-(function setupChrome(){
-  const root=document.documentElement,theme=document.getElementById('themeToggle'),toggle=document.getElementById('sidebarToggle'),handle=document.getElementById('sidebarResizer');
-  let saved='light';try{saved=localStorage.getItem('onlyfag-math-theme')||'light'}catch(e){}
-  root.dataset.theme=saved;
-  const syncTheme=()=>{theme.textContent=root.dataset.theme==='dark'?'☀':'◐';theme.title=root.dataset.theme==='dark'?'Lys modus':'Mørk modus';};syncTheme();
-  theme.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('onlyfag-math-theme',root.dataset.theme)}catch(e){}syncTheme();});
-  toggle.addEventListener('click',()=>{const c=document.body.classList.toggle('sidebar-collapsed');toggle.textContent=c?'›':'‹';toggle.setAttribute('aria-expanded',String(!c));});
-  let drag=false;
-  const setW=x=>{const w=Math.max(220,Math.min(520,x));root.style.setProperty('--sidebar-width',w+'px');handle.setAttribute('aria-valuenow',String(Math.round(w)));return w;};
-  try{const w=Number(localStorage.getItem('onlyfag-math-sidebar'));if(w)setW(w)}catch(e){}
-  handle.addEventListener('pointerdown',e=>{drag=true;document.body.classList.add('sidebar-resizing');handle.setPointerCapture?.(e.pointerId)});
-  handle.addEventListener('pointermove',e=>{if(drag)setW(e.clientX)});
-  const stop=e=>{if(!drag)return;drag=false;document.body.classList.remove('sidebar-resizing');const w=parseFloat(getComputedStyle(root).getPropertyValue('--sidebar-width'));try{localStorage.setItem('onlyfag-math-sidebar',String(w))}catch(x){}};
-  handle.addEventListener('pointerup',stop);handle.addEventListener('pointercancel',stop);
-})();
+
 </script>
 
 <script id="quick-factor-core">
@@ -995,7 +960,18 @@ if(typeof module!=='undefined'&&module.exports)module.exports=QuickFactorCore;
 
 <script>
 (function directLink(){
-  const open=()=>{const id=location.hash.slice(1);if(['hurtigfaktorisering','phi-lab','pi-trener'].includes(id))showContent(id,document.querySelector('[data-section="'+id+'"]'))};
+  const open=()=>{
+    const id=location.hash.slice(1);
+    const link=[...document.querySelectorAll('[data-section]')].find(item=>item.dataset.section===id);
+    document.querySelector('[data-subject-nav] [aria-current]')?.removeAttribute('aria-current');
+    if(link){
+      link.setAttribute('aria-current','page');
+      showContent(id,link);
+    }else{
+      document.querySelectorAll('.page-section.active,.submenu-item.active').forEach(item=>item.classList.remove('active'));
+      document.getElementById('welcome').style.display='';
+    }
+  };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',open,{once:true});else open();window.addEventListener('hashchange',open);
 })();
 </script>

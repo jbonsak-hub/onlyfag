@@ -36,15 +36,6 @@
 @media print {
   .of-tool-links, .of-standalone-page [data-info-trigger] { display: none !important; }
 }
-/* This module has its own permanently dark drawing surface. */
-#sifferlab .of-tool-links {
-  --of-accent: #a8d8cf;
-  --of-ink: #eff4fa;
-  --of-muted: #d5dce7;
-  --of-paper: #172234;
-  --of-line: #415064;
-}
-#sifferlab .of-tool-links [data-info-trigger] { padding: 0; color: var(--of-muted); }
 .of-standalone-page .of-tool-section { color:inherit; font-weight:650; }
 .of-standalone-page main.content > .of-tool-links:first-child { display:flex; margin:4px 0 8px; }
 .of-standalone-page .sidebar .of-tool-links .onlyfag-back-arrow { position:static; margin:0; }

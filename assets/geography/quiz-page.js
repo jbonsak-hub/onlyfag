@@ -11,6 +11,13 @@
   if (mapModes.includes(mode)) {
     document.body.classList.add('maplab-open', 'standalone-map-quiz');
     try { document.body.classList.toggle('dark-mode', localStorage.getItem('geoDarkMode') === '1'); } catch (_) {}
+    const tools = document.querySelector('.sidebar-tools');
+    tools.querySelector('[data-nav-tool="print"]').addEventListener('click', () => window.print());
+    tools.querySelector('[data-nav-tool="fullscreen"]').addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen?.();
+      else document.documentElement.requestFullscreen?.();
+    });
+    tools.querySelector('#dark-mode-toggle').addEventListener('click', () => document.querySelector('.quiz-page-theme').click());
     const frame = document.getElementById('maplab-frame');
     frame.addEventListener('load', () => frame.contentWindow.postMessage({type:'maplab-control', tab:mode, dark:document.body.classList.contains('dark-mode')}, location.origin));
     return;

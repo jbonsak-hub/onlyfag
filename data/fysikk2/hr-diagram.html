@@ -10,8 +10,8 @@
 
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
-<link rel="stylesheet" href="/assets/site-nav.css">
-<script src="/assets/site-nav.js" defer></script>
+<link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+<script src="/assets/site-nav.js?v=20261201-2" defer></script>
 </head>
 <body>
 <div id="of-hr" data-theme="light">
@@ -22,7 +22,7 @@
       <button type="button" id="hr-cluster-mode" aria-pressed="false">Stjernehop</button>
     </div>
     <div class="hr-actions">
-      <button type="button" class="hr-fullscreen" id="hr-fullscreen" aria-pressed="false">Fullskjerm</button>
+      <button type="button" class="hr-fullscreen" id="hr-fullscreen" data-nav-tool="fullscreen" aria-pressed="false">Fullskjerm</button>
       <button type="button" class="global-theme-toggle" id="hr-theme-toggle" title="Bruk mørk modus" aria-label="Bruk mørk modus" aria-pressed="false">◐</button>
       <button type="button" class="hr-fold" id="hr-fold" aria-expanded="true" aria-controls="hr-side">Visningsvalg <b aria-hidden="true" id="hr-foldsign">−</b></button>
     </div>
@@ -92,7 +92,7 @@
       <label class="hr-field"><span>Fargelegging</span><select id="hr-colour"><option value="temperature">Etter temperatur</option><option value="group">Etter stjernegruppe</option><option value="mono">Ensartet farge</option></select></label>
       <div class="hr-side-actions">
         <button type="button" id="hr-reset" aria-label="Tilbakestill visningen">Tilbakestill</button>
-        <button type="button" id="hr-print" aria-label="Print HR-diagrammet">Print</button>
+        <button type="button" id="hr-print" data-nav-tool="print" aria-label="Print HR-diagrammet">Print</button>
       </div>
       <details><summary>Om punktene og kildene</summary>
         <p>Stjernefeltet er simulert. Antallet punkter i hver gruppe er valgt for lesbarhet. Kjente stjerner har avrundede verdier. Klikk på en stjerne for å lese av data, eller på et tomt sted for å undersøke en tenkt stjerne.</p>

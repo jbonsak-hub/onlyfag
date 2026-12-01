@@ -17,15 +17,17 @@
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--sidebar-width:248px;font-size:81.25%}
 body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;display:flex;min-height:100vh;background:var(--onlyfag-page-bg, #e9ede6);color:#26222b}
-.sidebar{width:var(--sidebar-width);min-width:180px;max-width:520px;flex:0 0 auto;background:#fff;border-right:1px solid #e0e0e0;padding:16px 0;overflow-y:auto;position:sticky;top:0;height:100vh;height:100dvh}
+.sidebar{width:var(--sidebar-width);min-width:180px;max-width:520px;flex:0 0 auto;background:var(--of-paper,Canvas);border-right:1px solid #e0e0e0;padding:16px 0;overflow-y:auto;position:sticky;top:0;height:100vh;height:100dvh}
 .sidebar h1{font-size:1.15rem;padding:0 16px 12px;color:#5b2d90;border-bottom:1px solid #e0e0e0;margin-bottom:8px}
-.sidebar-resizer{position:sticky;top:0;width:8px;height:100vh;flex:0 0 8px;cursor:col-resize;touch-action:none;outline:none;background:transparent}
-.sidebar-resizer::before{content:"";position:absolute;inset:0 3px;background:transparent;transition:background .15s}
-.sidebar-resizer:hover::before,.sidebar-resizer:focus-visible::before,body.sidebar-resizing .sidebar-resizer::before{background:#7d4cc2}
-body.sidebar-resizing{cursor:col-resize;user-select:none}
-.menu-header{display:flex;align-items:center;padding:8px 16px;color:#333;font-weight:600;cursor:pointer;transition:.15s}
-.menu-header:hover,.menu-header.active{background:#f0e6fa;color:#5b2d90}.menu-icon{width:20px;margin-right:10px;font-size:.75rem;color:#666;text-align:center}
-.submenu{display:none;background:#fafafa}.submenu.open{display:block}.submenu-item{padding:7px 16px 7px 40px;color:#555;cursor:pointer;transition:.15s;font-size:.95rem}.submenu-item:hover,.submenu-item.active{background:#e8d4f8;color:#5b2d90;font-weight:600}
+.sidebar :is(.menu-header,.submenu-item,.solution-subheader){appearance:none;display:flex;align-items:center;width:100%;min-height:32px;border:0;border-radius:0;background:transparent;color:var(--of-ink,CanvasText);font:inherit;text-align:start;text-decoration:none;cursor:pointer}
+.menu-header{padding:8px 16px;font-weight:600}
+.submenu,.solution-submenu{display:none;background:var(--of-canvas,Canvas)}
+.submenu.open,.solution-submenu.open{display:block}
+.sidebar .submenu-item{padding:7px 14px 7px 28px;color:var(--of-muted,CanvasText)}
+.sidebar .solution-subheader{gap:8px;padding:8px 14px 8px 28px;font-weight:600}
+.solution-submenu .submenu-item{padding-inline-start:43px}
+.sidebar :is(.menu-header,.submenu-item,.solution-subheader):is(:hover,.active,[aria-expanded="true"]){background:var(--of-tint,ButtonFace);color:var(--of-accent,CanvasText)}
+.sidebar :is(.menu-header,.submenu-item,.solution-subheader):focus-visible{outline:2px solid var(--of-accent,Highlight);outline-offset:-3px}
 .content{flex:1;min-width:0;padding:30px 40px;max-width:1250px} h2{color:#5b2d90;margin-bottom:18px;font-weight:650} h3{margin:28px 0 12px;color:#3d2a51;border-bottom:1px solid #eee;padding-bottom:6px}.lead{color:#666;line-height:1.55;margin-bottom:16px;max-width:900px}
 .page-section{display:none;animation:fade .15s ease-in;background:#fff;border-radius:14px;padding:28px;box-shadow:0 2px 10px rgba(0,0,0,.06)}.page-section.active{display:block}@keyframes fade{from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:none}}
 .placeholder{background:#fff;border:2px dashed #ddd;border-radius:14px;padding:60px 40px;text-align:center;color:#888}.notice{background:#f7f0ff;border-left:5px solid #7d4cc2;border-radius:10px;padding:14px 16px;margin:15px 0 8px;line-height:1.55}
@@ -52,7 +54,7 @@ table{width:100%;border-collapse:collapse;background:#fff;margin-top:10px}th,td{
 .answer-toggle:hover{background:#472270}.answer-box{margin:0 16px 72px;padding:12px 14px;border-radius:10px;background:#f3ecfb;border:1px solid #dfd1ef;color:#2f1d43;font-weight:700}.empty-note{color:#777;background:#fff;border:1px dashed #ddd;border-radius:12px;padding:22px}
 
 /* Eksamenssett */
-.exam-section{padding:0;overflow:hidden;border-radius:8px}.exam-section iframe{display:block;width:100%;height:100%;min-height:0;border:0;background:#fff}.solution-subheader{display:flex;align-items:center;gap:8px;padding:8px 16px 6px 40px;color:#5b2d90;font-size:.9rem;font-weight:700;cursor:pointer;border-top:1px solid #eadff2;margin-top:4px}.solution-subheader:hover,.solution-subheader.active{background:#f0e6fa}.solution-subheader .menu-icon{width:12px;margin-right:0;font-size:.65rem}.solution-submenu{display:none;background:#f7f2fb}.solution-submenu.open{display:block}.solution-submenu .submenu-item{padding-left:54px;font-size:.95rem}
+.exam-section{padding:0;overflow:hidden;border-radius:8px}.exam-section iframe{display:block;width:100%;height:100%;min-height:0;border:0;background:#fff}
 /* PDF-en ruller inne i leseren; rammen følger tilgjengelig skjermhøyde og -bredde. */
 body.exam-view{height:100vh;height:100dvh;min-height:0;overflow:hidden}
 body.exam-view .content{display:flex;flex-direction:column;align-self:stretch;max-width:none;min-height:0;height:100vh;height:100dvh;padding:20px 24px;overflow:hidden}
@@ -165,24 +167,13 @@ body.exam-view .exam-section iframe{flex:1;min-width:0;min-height:0}
 .trivia-result-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
 @media(max-width:760px){.trivia-start{margin:1vh auto;padding:23px}.trivia-category-grid,.trivia-options{grid-template-columns:1fr}.trivia-topbar{grid-template-columns:1fr auto}.trivia-abort{grid-column:1/-1;justify-self:end}.trivia-question{min-height:165px;padding:23px 16px}.trivia-prompt{font-size:1.17rem}.trivia-result{margin:2vh auto;padding:23px}.trivia-result-grid{grid-template-columns:1fr}}
 
-/* Global visning, mørk modus og sammenleggbar sidemeny */
+/* Sidemeny og mørk visning */
 .sidebar h1{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.global-theme-toggle{width:30px;height:30px;flex:0 0 30px;border:1px solid #d9cce6;border-radius:8px;background:#f7f0ff;color:#5b2d90;font:700 1rem/1 inherit;cursor:pointer}
-.global-theme-toggle:hover,.global-theme-toggle:focus-visible{background:#eadcf7;outline:2px solid #9a6bc6;outline-offset:1px}
-.sidebar-toggle{position:fixed;z-index:1000;left:calc(var(--sidebar-width) - 1px);top:50%;transform:translateY(-50%);width:25px;height:44px;border:0;border-radius:0 8px 8px 0;background:#6b329e;color:#fff;font:700 1.18rem/1 inherit;cursor:pointer;box-shadow:0 2px 8px rgba(35,20,48,.2);transition:left .18s,background .15s}
-.sidebar-toggle:hover,.sidebar-toggle:focus-visible{background:#8145b5;outline:2px solid #cba9e8;outline-offset:1px}
-.sidebar{transition:width .18s,min-width .18s,max-width .18s,padding .18s,border-color .18s}
-body.sidebar-resizing .sidebar{transition:none}
-body.sidebar-collapsed .sidebar{width:0!important;min-width:0;max-width:0;padding:0;border-right:0;overflow:hidden}
-body.sidebar-collapsed .sidebar-resizer{display:none}
-body.sidebar-collapsed .sidebar-toggle{left:0}
 
 body.nuklide-view{height:100vh;min-height:0;overflow:hidden}
 body.nuklide-view .content{width:auto;max-width:none;height:100vh;min-height:0;padding:0;overflow:hidden}
 body.nuklide-view #nuklidekart{height:100vh;min-height:0;padding:0;border:0;border-radius:0;box-shadow:none;animation:none;background:var(--onlyfag-page-bg, #e9ede6)}
 body.nuklide-view #nuklidekart .nuclide-chart-frame{height:100vh;min-height:0;border:0;border-radius:0;background:var(--onlyfag-page-bg, #e9ede6)}
-.hr-diagram-link{display:block;text-decoration:none}
-.hr-diagram-link:focus-visible{outline:2px solid #9a6bc6;outline-offset:-2px}
 body.hr-diagram-view{height:100vh;height:100dvh;min-height:0;overflow:hidden}
 body.hr-diagram-view .content{width:auto;max-width:none;height:100%;min-height:0;padding:0;overflow:hidden}
 #hr-diagram{height:100%;padding:0;border:0;border-radius:0;box-shadow:none;animation:none;background:var(--onlyfag-page-bg,#e9ede6)}
@@ -190,15 +181,7 @@ body.hr-diagram-view .content{width:auto;max-width:none;height:100%;min-height:0
 
 html[data-theme="dark"]{color-scheme:dark}
 html[data-theme="dark"] body,html[data-theme="dark"] .content{background:#121016;color:#eeeaf3}
-html[data-theme="dark"] .sidebar{background:#19161d;border-color:#38313e}
-html[data-theme="dark"] .sidebar h1{color:#c995f4;border-color:#38313e}
-html[data-theme="dark"] .global-theme-toggle{background:#2a2231;border-color:#51425e;color:#f0dcff}
-html[data-theme="dark"] .menu-header{color:#e3dce8}
-html[data-theme="dark"] .menu-header:hover,html[data-theme="dark"] .menu-header.active{background:#2c2138;color:#d6a8fa}
-html[data-theme="dark"] .menu-icon{color:#aaa1b1}
-html[data-theme="dark"] .submenu{background:#141117}
-html[data-theme="dark"] .submenu-item{color:#c9c0ce}
-html[data-theme="dark"] .submenu-item:hover,html[data-theme="dark"] .submenu-item.active{background:#352343;color:#e2bdff}
+html[data-theme="dark"] .sidebar{border-color:var(--of-line,ButtonBorder)}
 html[data-theme="dark"] .page-section,html[data-theme="dark"] .placeholder{background:#1b181f;color:#eeeaf3;border-color:#42394a;box-shadow:0 2px 12px rgba(0,0,0,.28)}
 html[data-theme="dark"] h2,html[data-theme="dark"] .formula-name{color:#c58df0}
 html[data-theme="dark"] h3{color:#d5bee6;border-color:#3d3543}
@@ -214,7 +197,7 @@ html[data-theme="dark"] h3{color:#d5bee6;border-color:#3d3543}
 .formula-sheet-options legend{font-weight:700;margin-bottom:5px;padding:0}
 .formula-sheet-options label{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer}
 .formula-sheet-options input{margin:0;accent-color:#794bb1}
-.formula-sheet-options button{width:100%;margin-top:8px}
+.formula-sheet-options button[type="submit"]{width:100%;margin-top:8px}
 .formula-sheet-options button:disabled{opacity:.5;cursor:default}
 html[data-theme="dark"] .formula-sheet-options{background:#24202b;color:#eeeaf3;border-color:#574763}
 html[data-theme="dark"] .greek-grid div{background:#28222f;border-color:#4c4057;color:#f4edf9}
@@ -241,6 +224,13 @@ html[data-theme="dark"] #hr-diagram{background:#17141e}
   body.hr-diagram-view .content{height:auto}
   #hr-diagram,#frame-hr-diagram{height:100vh;height:100dvh;min-height:520px}
 }
+@media print{
+  html[data-theme] :is(#fysikkformler,#matematiske-formler,#konstanter,#prefikser,#greske){background:#fff;color:#171c19;box-shadow:none;border:0;padding:0}
+  html[data-theme] :is(#fysikkformler,#matematiske-formler,#konstanter,#prefikser,#greske) :is(h2,h3,th,td,.formula-card,.formula-name,.formula-expr,.formula-note,.greek-grid div,.greek-grid span,.greek-grid small){background:#fff;color:#171c19;box-shadow:none;border-color:#a7aea9}
+  .formula-card,.greek-grid div{break-inside:avoid}
+  .formula-sheet-menu{display:none}
+}
+
 </style>
 <script>window.MathJax = {
   tex: {inlineMath: [['\\(','\\)'], ['$', '$']]},
@@ -276,16 +266,16 @@ html[data-theme="dark"] #periodesystem [data-cat="actinide"]{--pt-tile:#5c354b;-
 #periodesystem *{box-sizing:border-box}
 #periodesystem [hidden]{display:none!important}
 #periodesystem .pt-app{height:100%;display:flex;flex-direction:column;background:var(--pt-paper);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--pt-ink)}
-#periodesystem button,#periodesystem input,#periodesystem select{font:inherit;color:inherit}
+#periodesystem button:not([data-info-native]),#periodesystem input,#periodesystem select{font:inherit;color:inherit}
 #periodesystem button,#periodesystem select{cursor:pointer}
 #periodesystem button:focus-visible,#periodesystem input:focus-visible,#periodesystem select:focus-visible,#periodesystem a:focus-visible{outline:3px solid var(--pt-accent);outline-offset:2px}
 #periodesystem .pt-toolbar{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;padding:8px 12px;min-height:48px;border-bottom:1px solid var(--pt-line);background:var(--pt-panel);flex:none;overflow-x:auto;scrollbar-width:thin;white-space:nowrap}
+#periodesystem #pt-about-open{position:sticky;inset-inline-end:0;flex:none;z-index:1;box-shadow:0 0 0 3px var(--pt-panel)}
 #periodesystem .pt-toolbar>strong{font-size:17px;color:var(--pt-accent);white-space:nowrap;margin-right:5px}
 #periodesystem .pt-toolbar form{display:flex;max-width:250px;flex:1 1 220px;min-width:150px;gap:0}
 #periodesystem .pt-toolbar input{width:100%;min-width:0;border:1px solid var(--pt-line);background:var(--pt-paper);border-radius:6px 0 0 6px;padding:7px 9px;font-size:12px}
-#periodesystem .pt-toolbar button{border:1px solid var(--pt-line);border-radius:6px;background:var(--pt-paper);padding:7px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+#periodesystem .pt-toolbar button:not([data-info-native]){border:1px solid var(--pt-line);border-radius:6px;background:var(--pt-paper);padding:7px 10px;font-size:12px;font-weight:600;white-space:nowrap}
 #periodesystem .pt-toolbar form button{border-radius:0 6px 6px 0;background:var(--pt-soft);color:var(--pt-accent);border-left:0}
-#periodesystem .pt-toolbar .pt-icon{width:31px;flex:0 0 31px;padding:7px 0}
 #periodesystem .pt-search-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #periodesystem .pt-view-controls{display:flex;flex:1 0 auto;justify-content:center;gap:4px;flex-wrap:nowrap;padding-inline:12px}
 #periodesystem .pt-view-controls button{padding:7px 8px}
@@ -473,7 +463,6 @@ html[data-theme="dark"] #periodesystem .pt-en-scale{background:linear-gradient(9
 }
 </style>
 <style id="new-exam-practice-styles">
-.submenu-item.ne-menu-link{padding-left:66px;font-size:.87rem}
 #new-exam-practice{--ne-ink:#242034;--ne-muted:#6c6377;--ne-panel:#fff;--ne-paper:#faf8fd;--ne-accent:#7542a8;--ne-soft:#f0e8f8;--ne-border:#d9cce5;--ne-good:#176346;--ne-good-bg:#edf7f0;--ne-bad:#a6273a;--ne-bad-bg:#fff0f1;color:var(--ne-ink)}
 html[data-theme="dark"] #new-exam-practice{--ne-ink:#f0ecf3;--ne-muted:#c0b7cb;--ne-panel:#211d25;--ne-paper:#1a171f;--ne-accent:#c599fa;--ne-soft:#332540;--ne-border:#453a4e;--ne-good:#92deb0;--ne-good-bg:#153126;--ne-bad:#ffabb9;--ne-bad-bg:#392029}
 #new-exam-practice [hidden]{display:none!important}
@@ -537,35 +526,7 @@ html[data-theme="dark"] .hf-abc-link{background:#7040a4;color:#fff}
 </style>
 
 <style id="onlyfag-back-arrow-style">
-.onlyfag-back-arrow{
-  position:fixed;
-  left:12px;
-  bottom:12px;
-  z-index:1200;
-  width:40px;
-  height:40px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  border:1px solid #d9cce6;
-  border-radius:10px;
-  background:#f7f0ff;
-  color:#5b2d90;
-  text-decoration:none;
-  font:800 1.55rem/1 system-ui,-apple-system,"Segoe UI",sans-serif;
-  box-shadow:0 2px 8px rgba(0,0,0,.08);
-  transition:.15s;
-}
-.onlyfag-back-arrow:hover{
-  background:#eadcf7;
-  transform:translateX(-2px);
-}
-body.sidebar-collapsed .onlyfag-back-arrow{display:none}
-
-
-html[data-theme="dark"] .onlyfag-back-arrow{background:#2a2231;color:#f0dcff;border-color:#51425e}
-html[data-theme="dark"] .onlyfag-back-arrow:hover{background:#352343}
-
+.onlyfag-back-arrow{position:fixed;left:12px;bottom:12px;display:flex;align-items:center;justify-content:center}
 </style>
 
 
@@ -644,15 +605,28 @@ body.dark .mc-size-value{color:#c99bea}
 <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
 <link rel="stylesheet" href="data/fysikk2/forside.css">
 <link rel="stylesheet" href="data/fysikk2/saturn/scene.css">
-<link rel="stylesheet" href="/assets/site-nav.css">
-<script defer src="/assets/site-nav.js"></script>
+<link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+<script defer src="/assets/site-nav.js?v=20261201-2"></script>
 <script type="module">
   const home = document.getElementById('welcome');
   const homeLink = document.querySelector('.solar-home-link');
-  const menu = document.querySelector('.solar-mobile-menu');
-  menu.addEventListener('click', () => {
-    menu.setAttribute('aria-expanded', String(document.body.classList.toggle('solar-menu-open')));
+  const nav = document.querySelector('[data-subject-nav]');
+  const menu = nav.querySelector('[data-menu-trigger]');
+  const isMenuOpen = () => menu.getAttribute('aria-expanded') === 'true';
+  menu.addEventListener('click', () => setPhysicsMenu(!isMenuOpen()));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && isMenuOpen() && !document.querySelector('dialog[open]')) {
+      setPhysicsMenu(false);
+      menu.focus();
+    }
   });
+  document.addEventListener('pointerdown', event => {
+    if (isMenuOpen() && (event.target === nav || !nav.contains(event.target))) setPhysicsMenu(false);
+  });
+  nav.addEventListener('focusout', event => {
+    if (event.relatedTarget && !nav.contains(event.relatedTarget)) setPhysicsMenu(false);
+  });
+  matchMedia('(max-width:860px)').addEventListener('change', () => setPhysicsMenu(false));
   homeLink.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -683,8 +657,9 @@ body.dark .mc-size-value{color:#c99bea}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 </head>
 <body class="solar-home" data-subject="fysikk">
-<nav class="sidebar" id="fysikk-fagmeny" data-subject-nav aria-label="Fagmeny for fysikk"><h1><a class="solar-home-link" href="fysikk2.html" data-subject-home>Fysikk</a><button class="solar-mobile-menu" type="button" data-menu-trigger aria-controls="fysikk-fagmeny" aria-expanded="false">Fagmeny</button><button aria-label="Bytt mellom lys og mørk modus" class="global-theme-toggle" id="global-theme-toggle" data-nav-theme title="Mørk modus" type="button">◐</button><button type="button" data-info-trigger aria-label="Om fysikksiden"></button></h1>
-<div class="menu-item"><button type="button" class="menu-header" onclick="toggleMenu(this)" data-nav-group aria-expanded="false"><span class="menu-icon" aria-hidden="true">▶</span>Formelsamling og ressurser</button><div class="submenu">
+<nav class="sidebar" id="fysikk-fagmeny" data-subject-nav aria-label="Fagmeny for fysikk"><h1><a class="solar-home-link" href="fysikk2.html" data-subject-home>Fysikk</a><button class="solar-mobile-menu" type="button" data-menu-trigger aria-controls="fysikk-menypanel" aria-expanded="false">Fagmeny</button><button aria-label="Bytt mellom lys og mørk modus" class="global-theme-toggle" id="global-theme-toggle" data-nav-theme title="Mørk modus" type="button">◐</button><button type="button" data-info-trigger aria-label="Om fysikksiden"></button></h1>
+<div id="fysikk-menypanel" data-nav-drawer>
+<div class="menu-item"><button type="button" class="menu-header" onclick="toggleMenu(this)" data-nav-group data-nav-icon="reference" aria-expanded="false">Formelsamling og ressurser</button><div class="submenu">
 <button type="button" class="submenu-item" onclick="showContent('fysikkformler', this)">Fysikkformler</button>
 <button type="button" class="submenu-item" onclick="showContent('matematiske-formler', this)">Matematiske formler</button>
 <button type="button" class="submenu-item" onclick="showContent('konstanter', this)">Fysiske konstanter</button>
@@ -694,7 +669,7 @@ body.dark .mc-size-value{color:#c99bea}
 <button type="button" class="submenu-item" onclick="showContent('nuklidekart', this)">Nuklidekart</button>
 <a class="submenu-item hr-diagram-link" id="hr-diagram-link" href="#hr-diagram">HR-diagrammet</a>
 </div></div>
-<div class="menu-item"><button type="button" class="menu-header" onclick="toggleMenu(this)" data-nav-group aria-expanded="false"><span class="menu-icon" aria-hidden="true">▶</span>Eksamenssett fysikk 2</button><div class="submenu">
+<div class="menu-item"><button type="button" class="menu-header" onclick="toggleMenu(this)" data-nav-group data-nav-icon="exam" aria-expanded="false">Eksamenssett fysikk 2</button><div class="submenu">
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-v26','pdf-v26','frame-v26',this)">Våren 2026</button>
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-h25','pdf-h25','frame-h25',this)">Høsten 2025</button>
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-v25','pdf-v25','frame-v25',this)">Våren 2025</button>
@@ -703,7 +678,7 @@ body.dark .mc-size-value{color:#c99bea}
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-h23','pdf-h23','frame-h23',this)">Høsten 2023</button>
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-v23','pdf-v23','frame-v23',this)">Våren 2023</button>
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-v23-eksempel','pdf-v23-eksempel','frame-v23-eksempel',this)">Våren 2023 - eksempelsett</button>
-<button type="button" class="solution-subheader" onclick="toggleMenu(this)" data-nav-group aria-expanded="false"><span class="menu-icon" aria-hidden="true">▶</span>Løsningsforslag</button>
+<button type="button" class="solution-subheader" onclick="toggleMenu(this)" data-nav-group aria-expanded="false">Løsningsforslag</button>
 <div class="solution-submenu">
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('losning-v26','pdf-lf-v26','frame-lf-v26',this)">Våren 2026</button>
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('losning-h25','pdf-lf-h25','frame-lf-h25',this)">Høsten 2025</button>
@@ -715,7 +690,7 @@ body.dark .mc-size-value{color:#c99bea}
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('losning-v23-eksempel','pdf-lf-v23-eksempel','frame-lf-v23-eksempel',this)">Våren 2023 - eksempelsett</button>
 </div>
 </div></div>
-<div class="menu-item"><button type="button" class="menu-header" onclick="toggleMenu(this)" data-nav-group aria-expanded="false"><span class="menu-icon" aria-hidden="true">▶</span>Flervalgsoppgaver (eksamen)</button><div class="submenu">
+<div class="menu-item"><button type="button" class="menu-header" onclick="toggleMenu(this)" data-nav-group data-nav-icon="choices" aria-expanded="false">Flervalgsoppgaver (eksamen)</button><div class="submenu">
 <button type="button" class="submenu-item" onclick="showContent('mc-usikkerhet', this)">Usikkerhet</button>
 <button type="button" class="submenu-item" onclick="showContent('mc-mekanikk', this)">Mekanikk</button>
 <button type="button" class="submenu-item" onclick="showContent('mc-gravitasjon', this)">Gravitasjon</button>
@@ -727,11 +702,15 @@ body.dark .mc-size-value{color:#c99bea}
 <button type="button" class="solution-subheader quiz-menu-link" onclick="openMultipleChoiceQuiz(this)">Flervalgsquiz</button>
 <button type="button" class="submenu-item ne-menu-link" onclick="openNewExamPractice(this)">Ekstraoppgaver</button>
 </div></div>
-<div class="menu-item"><button type="button" class="menu-header trivia-main-link" onclick="openTriviaQuiz(this)">Trivia-quiz</button></div>
+<div class="menu-item"><button type="button" class="menu-header trivia-main-link" data-nav-icon="trivia" onclick="openTriviaQuiz(this)">Trivia-quiz</button></div>
+<div data-nav-tools>
+  <button type="button" data-nav-tool="print" data-icon-only aria-label="Skriv ut" title="Skriv ut"></button>
+  <button type="button" data-nav-tool="fullscreen" data-icon-only aria-label="Fullskjerm" title="Fullskjerm"></button>
+</div>
 <a data-site-back class="onlyfag-back-arrow" href="index.html" aria-label="Tilbake til hovedsiden" title="Tilbake til hovedsiden">←</a>
+</div>
 </nav>
-<button aria-expanded="true" aria-label="Minimer sidemenyen" class="sidebar-toggle" id="sidebar-toggle" data-nav-collapse title="Minimer sidemenyen" type="button">‹</button>
-<div aria-label="Endre bredden på sidemenyen" aria-orientation="vertical" aria-valuemax="520" aria-valuemin="180" aria-valuenow="248" class="sidebar-resizer" id="sidebar-resizer" role="separator" tabindex="0" title="Dra for å endre menybredden. Dobbeltklikk for å tilbakestille."></div>
+<div aria-label="Endre bredden på sidemenyen" aria-orientation="vertical" aria-valuemax="680" aria-valuemin="240" aria-valuenow="248" class="sidebar-resizer" id="sidebar-resizer" data-nav-resizer aria-controls="fysikk-fagmeny" role="separator" tabindex="0" title="Endre menybredden med drahåndtaket eller piltastene"></div>
 <main class="content"><section id="welcome" class="partikkelrom" aria-label="Saturn i partikler"></section>
 <template id="solar-motif">
   <div class="solar-sky" aria-hidden="true"></div>
@@ -746,7 +725,7 @@ body.dark .mc-size-value{color:#c99bea}
   <div class="formula-sheet-heading">
     <h2>Fysikkformler</h2>
     <details class="formula-sheet-menu" id="formula-sheet-menu">
-      <summary>Print formelark</summary>
+      <summary data-nav-tool="print">Print formelark</summary>
       <form class="formula-sheet-options" action="data/fysikk2/formelark/utskrift.html" target="_blank" rel="noopener">
         <fieldset>
           <legend>Ta med på arket</legend>
@@ -760,7 +739,7 @@ body.dark .mc-size-value{color:#c99bea}
         </fieldset>
         <input type="hidden" name="deler">
         <input type="hidden" name="print" value="1">
-        <button type="submit">Print</button>
+        <button type="submit" data-nav-tool="print">Print</button>
       </form>
     </details>
   </div>
@@ -847,7 +826,7 @@ body.dark .mc-size-value{color:#c99bea}
     </div>
     <span class="pt-search-status" id="pt-search-status" role="status" aria-live="polite"></span>
     <button type="button" id="pt-toggle-3d" aria-pressed="false" title="Vis atomradius eller elektronegativitet som søyler">3D</button>
-    <button type="button" id="pt-about-open" class="pt-icon" aria-label="Om dataene i periodesystemet" title="Data og kilder">i</button>
+    <button type="button" id="pt-about-open" data-info-native aria-haspopup="dialog" aria-controls="pt-about" aria-label="Om dataene i periodesystemet" title="Data og kilder">i</button>
   </header>
   <div class="pt-workspace">
     <aside class="pt-details" aria-label="Valgt grunnstoff">
@@ -926,6 +905,7 @@ body.dark .mc-size-value{color:#c99bea}
       <li><a href="https://github.com/sweaver2112/periodic-table-data-complete" target="_blank" rel="noopener noreferrer">Scott Weaver: periodic-table-data-complete (MIT)</a> – supplerende materialegenskaper og elektronstruktur; sammenstilt fra blant annet Ptable og Wikipedia.</li>
     </ul>
     <p class="pt-source-date">Datakopi hentet 1. september 2026. Norske navn, utvalg, enhetsvisning og grensesnitt er tilpasset fagsiden.</p>
+    <p>Jack Bonsak, Elvebakken vgs</p>
   </dialog>
 </div>
 <!-- Supplementary factual data: periodic-table-data-complete.
@@ -1081,8 +1061,6 @@ function toggleMenu(header){
   const open=header.nextElementSibling.classList.toggle('open');
   header.classList.toggle('active',open);
   header.setAttribute('aria-expanded',String(open));
-  const icon=header.querySelector('.menu-icon');
-  if(icon)icon.textContent=open?'▼':'▶';
 }
 function syncNuclideTheme(frame=document.getElementById('frame-nuklidekart')){if(!frame||!frame.contentDocument)return;try{const dark=document.documentElement.dataset.theme==='dark';const doc=frame.contentDocument;doc.documentElement.dataset.theme=dark?'dark':'light';const button=doc.getElementById('theme-toggle');if(button){button.textContent=dark?'☀':'◐';button.title=dark?'Bruk lys modus':'Bruk mørk modus'}const meta=doc.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',dark?'#17141b':'#5b2d90');if(typeof frame.contentWindow.draw==='function')frame.contentWindow.draw()}catch(error){}}
 function ensureNuclideChart(){const frame=document.getElementById('frame-nuklidekart');if(!frame||frame.dataset.loaded)return;frame.addEventListener('load',()=>syncNuclideTheme(frame),{once:true});frame.src='data/fysikk2/nuklidekart.html?v=20261201-utsnitt';frame.dataset.loaded='true';}
@@ -1100,6 +1078,11 @@ function ensureHrDiagram(){
   frame.src='data/fysikk2/hr-diagram.html?embed=1&v=20261201-layout2';
 }
 
+function setPhysicsMenu(open){
+  document.body.classList.toggle('solar-menu-open',open);
+  document.querySelector('[data-menu-trigger]').setAttribute('aria-expanded',String(open));
+}
+
 function showContent(id,el){
   const sec=document.getElementById(id);
   const wasHrView=document.body.classList.contains('hr-diagram-view');
@@ -1110,20 +1093,19 @@ function showContent(id,el){
   document.body.classList.toggle('mc-exam-view',/^mc-/.test(id));
   if(id==='periodesystem')ensurePeriodicTable();
   document.body.classList.toggle('solar-home',id==='welcome');
-  document.body.classList.remove('solar-menu-open');
-  document.querySelector('.solar-mobile-menu').setAttribute('aria-expanded','false');
+  setPhysicsMenu(false);
   document.getElementById('welcome').style.display=id==='welcome'?'':'none';
   document.querySelectorAll('.page-section').forEach(s=>s.classList.remove('active'));
-  document.querySelectorAll('.submenu-item,.quiz-menu-link,.trivia-main-link').forEach(i=>i.classList.remove('active'));
+  document.querySelectorAll('.submenu-item.active,.quiz-menu-link.active,.trivia-main-link.active').forEach(item=>{
+    item.classList.remove('active');
+    item.removeAttribute('aria-current');
+  });
   if(sec&&id!=='welcome')sec.classList.add('active');
-  if(el)el.classList.add('active');
+  if(el){el.classList.add('active');el.setAttribute('aria-current','page')}
   if(id==='nuklidekart')ensureNuclideChart();
-  const hrLink=document.getElementById('hr-diagram-link');
   if(id==='hr-diagram'){
     ensureHrDiagram();
-    hrLink.setAttribute('aria-current','page');
   }else{
-    hrLink.removeAttribute('aria-current');
     if(wasHrView){
       const frame=document.getElementById('frame-hr-diagram');
       if(frame.dataset.loaded)frame.contentWindow?.postMessage({type:'fys2-hr-deactivate'},location.origin);
@@ -1194,90 +1176,8 @@ function setupGlobalTheme(){
   if(button)button.addEventListener('click',()=>applyGlobalTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 }
 
-function setupSidebarToggle(){
-  const button=document.getElementById('sidebar-toggle');
-  if(!button)return;
-  let collapsed=false;
-  // Always open on a fresh visit; collapsing is a choice for this visit only.
-  const setCollapsed=value=>{
-    collapsed=Boolean(value);
-    document.body.classList.toggle('sidebar-collapsed',collapsed);
-    button.textContent=collapsed?'›':'‹';
-    button.title=collapsed?'Vis sidemenyen':'Minimer sidemenyen';
-    button.setAttribute('aria-label',button.title);
-    button.setAttribute('aria-expanded',String(!collapsed));
-    setTimeout(()=>{if(window.fitFormulae)window.fitFormulae();window.dispatchEvent(new Event('resize'))},190);
-  };
-  setCollapsed(false);
-  button.addEventListener('click',()=>setCollapsed(!collapsed));
-}
-
-function setupSidebarResizer(){
-  const handle = document.getElementById('sidebar-resizer');
-  if(!handle) return;
-  const root = document.documentElement;
-  const defaultWidth = 248;
-  const minWidth = 180;
-  const maxWidth = 520;
-  let preferredWidth = defaultWidth;
-
-  try {
-    const savedWidth = Number(localStorage.getItem('fys2-sidebar-width'));
-    if(Number.isFinite(savedWidth) && savedWidth > 0) preferredWidth = savedWidth;
-  } catch(error) {}
-
-  const setWidth = (width, save = true) => {
-    preferredWidth = Math.min(maxWidth, Math.max(minWidth, Math.round(width)));
-    root.style.setProperty('--sidebar-width', preferredWidth + 'px');
-    handle.setAttribute('aria-valuenow', String(preferredWidth));
-    if(save){
-      try { localStorage.setItem('fys2-sidebar-width', String(preferredWidth)); } catch(error) {}
-    }
-    if(window.fitFormulae) window.fitFormulae();
-  };
-
-  setWidth(preferredWidth, false);
-
-  handle.addEventListener('pointerdown', event => {
-    if(event.button !== 0) return;
-    event.preventDefault();
-    const startX = event.clientX;
-    const startWidth = document.querySelector('.sidebar').getBoundingClientRect().width;
-    handle.setPointerCapture(event.pointerId);
-    document.body.classList.add('sidebar-resizing');
-
-    const onMove = moveEvent => setWidth(startWidth + moveEvent.clientX - startX);
-    const onEnd = endEvent => {
-      handle.removeEventListener('pointermove', onMove);
-      handle.removeEventListener('pointerup', onEnd);
-      handle.removeEventListener('pointercancel', onEnd);
-      if(handle.hasPointerCapture(endEvent.pointerId)) handle.releasePointerCapture(endEvent.pointerId);
-      document.body.classList.remove('sidebar-resizing');
-    };
-
-    handle.addEventListener('pointermove', onMove);
-    handle.addEventListener('pointerup', onEnd);
-    handle.addEventListener('pointercancel', onEnd);
-  });
-
-  handle.addEventListener('keydown', event => {
-    let nextWidth = preferredWidth;
-    if(event.key === 'ArrowLeft') nextWidth -= 16;
-    else if(event.key === 'ArrowRight') nextWidth += 16;
-    else if(event.key === 'Home') nextWidth = minWidth;
-    else if(event.key === 'End') nextWidth = maxWidth;
-    else return;
-    event.preventDefault();
-    setWidth(nextWidth);
-  });
-
-  handle.addEventListener('dblclick', () => setWidth(defaultWidth));
-}
-
 sortMultipleChoiceCards();
 setupGlobalTheme();
-setupSidebarToggle();
-setupSidebarResizer();
 </script>
 <script>
 window.fitFormulae = function fitFormulae(){

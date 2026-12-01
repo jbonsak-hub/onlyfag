@@ -1,15 +1,10 @@
 /* Subject modules share the original Naturfag sidebar. */
 .nf-module-group{border:0;margin:0;padding:0}
 .nf-module-heading{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:14px;font-weight:750;line-height:1.3;color:var(--text);border-bottom:1px solid var(--line);min-height:38px}
-.nf-module-icon{display:block;width:20px;height:20px;flex:0 0 20px;color:var(--accent2)}
-.nf-module-label{min-width:0;overflow-wrap:normal}
 .nf-module-heading::-webkit-details-marker{display:none}
-.nf-module-heading::before{content:'›';width:10px;flex:none;color:var(--muted);transform:rotate(0deg);font-size:17px;line-height:1}
-.nf-module-group[open]>.nf-module-heading::before{transform:rotate(90deg)}
 .nf-module-heading:hover,.nf-module-heading[data-active="true"]{color:var(--accent2);background:var(--panel2)}
 .nf-module-submenu{padding:4px 0 8px}
 .nf-module-submenu .nav-btn{padding:6px 18px 6px 30px!important;font-size:12px!important;line-height:1.25!important;min-height:31px}
-.nf-module-submenu .nav-icon{font-size:12px!important}
 .nf-module-submenu .nf-menu-divider{margin:7px 18px 6px 30px}
 .nf-nutrition-topic{width:100%;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 30px;min-height:34px;text-align:left;border:0;background:transparent;color:var(--text);font:inherit;font-size:12px;line-height:1.3;cursor:pointer}
 .nf-nutrition-topic>span:first-child{min-width:0}
@@ -33,7 +28,6 @@ body:is(.nf-nutrition-active,.nf-waves-active)>.main>.topbar{display:none!import
 body:is(.nf-nutrition-active,.nf-waves-active)>.main>.content{margin:0!important;padding:0!important;max-width:none!important;width:100%;height:100dvh;overflow:hidden}
 #page-nutrition,#page-waves{height:100dvh;width:100%;overflow:hidden}
 #nutrition-module-frame,#waves-module-frame{width:100%;height:100%;display:block;border:0;background:var(--bg)}
-.sidebar-info-wrap .info-btn{font-family:inherit;font-style:normal}
 #nfModulesMenu,#nfModulesBackdrop{display:none}
 
 @media screen and (max-width:860px){
@@ -49,8 +43,8 @@ body:is(.nf-nutrition-active,.nf-waves-active)>.main>.content{margin:0!important
  #nfModulesMenu{display:inline-flex}
  #sidebar.nf-menu-panel{position:absolute;left:0;top:100%;width:min(100%,360px);max-height:calc(100dvh - var(--nf-nav-height));overflow:auto;overscroll-behavior:contain;transform:translateX(-100%);border:1px solid var(--line);border-top:none;background:var(--panel)}
  body.mobile-open #sidebar.nf-menu-panel{transform:none;box-shadow:0 12px 24px #0002}
- #nfModulesBackdrop:not([hidden]){display:block;position:fixed;inset:var(--nf-nav-height) 0 0;z-index:4300;border:0;background:#182e2670}
- .nf-menu-panel .onlyfag-back-arrow,body.side-collapsed .nf-menu-panel .onlyfag-back-arrow{position:static;display:flex!important;margin:0 12px 12px}
+ #nfModulesBackdrop:not([hidden]){display:block;position:fixed;inset:var(--nf-nav-height) 0 0;z-index:4300;border:0;background:transparent}
+ .nf-menu-panel .onlyfag-back-arrow{position:static;display:flex!important;margin:0 12px 12px}
  body[data-subject="naturfag"]>.main>.topbar{top:var(--nf-nav-height)!important}
  body:is(.nf-nutrition-active,.nf-waves-active)>.main,
  body:is(.nf-nutrition-active,.nf-waves-active)>.main>.content,
@@ -60,10 +54,6 @@ body:is(.nf-nutrition-active,.nf-waves-active)>.main>.content{margin:0!important
  .nf-nutrition-action{min-height:34px}
 }
 @media print{#nfModulesMenu,#nfModulesBackdrop{display:none!important}body:is(.nf-nutrition-active,.nf-waves-active){height:auto;overflow:visible}body:is(.nf-nutrition-active,.nf-waves-active)>.main,body:is(.nf-nutrition-active,.nf-waves-active)>.main>.content,#page-nutrition,#page-waves{height:auto;overflow:visible}#nutrition-module-frame,#waves-module-frame{min-height:95vh}}
-
-/* The established desktop collapse hides the sidebar completely. Hidden menus
-   should not expose overflowing labels or keyboard stops. */
-@media(min-width:861px){body.side-collapsed .sidebar .nf-module-group{display:none!important}}
 
 /* The public entry view presents the subjects before exercise selection. */
 body.nf-subjects-active>.main>.topbar{display:none!important}

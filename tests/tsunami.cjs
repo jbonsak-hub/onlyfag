@@ -224,7 +224,7 @@ const server = http.createServer((req,res) => {
     // Removing the model's back link must not strand mobile users. Reuse the
     // page's menu control without changing its saved desktop-collapse setting.
     await page.setViewportSize({width:390,height:844});
-    const menuButton=page.locator('#sidebar-collapse-toggle');
+    const menuButton=page.locator('#earth-menu');
     const preference=await page.evaluate(()=>localStorage.getItem('geoSidebarCollapsed'));
     assert.ok(await menuButton.isVisible());
     assert.equal(await page.locator('.sidebar').isVisible(),false);
@@ -238,10 +238,9 @@ const server = http.createServer((req,res) => {
     assert.equal(await page.locator('.sidebar').isVisible(),false);
     assert.equal(await menuButton.getAttribute('aria-expanded'),'false');
     await menuButton.click();
-    await page.locator('.tsunami-menu-backdrop').click({position:{x:380,y:100}});
+    await page.locator('#geography-menu-backdrop').click({position:{x:380,y:100}});
     assert.equal(await menuButton.getAttribute('aria-expanded'),'false');
     await page.evaluate(()=>{
-      document.body.classList.add('sidebar-collapsed');
       localStorage.setItem('geoSidebarCollapsed','1');
     });
     await menuButton.click();
@@ -251,12 +250,12 @@ const server = http.createServer((req,res) => {
     await page.locator('.submenu-item[onclick*="indre-fagstoff"]').click();
     await page.waitForFunction(()=>document.querySelector('#indre-fagstoff').classList.contains('active'));
     assert.equal(await page.locator('#indre-fagstoff.active').count(),1);
-    assert.equal(await page.evaluate(()=>document.body.classList.contains('tsunami-menu-open')),false);
-    assert.equal(await page.evaluate(()=>document.body.classList.contains('sidebar-collapsed')),true);
+    assert.equal(await page.evaluate(()=>document.body.classList.contains('earth-menu-open')),false);
+    await page.setViewportSize({width:1024,height:768});
+    assert.ok(await page.locator('#geography-navigation').isVisible(),'Legacy preferences cannot hide the desktop menu');
     assert.equal(await page.evaluate(()=>localStorage.getItem('geoSidebarCollapsed')),'1');
-    assert.equal(await menuButton.textContent(),'☰');
-    assert.equal(await menuButton.getAttribute('aria-label'),'Vis venstremeny');
-    assert.equal(await menuButton.getAttribute('aria-expanded'),null);
+    assert.equal(await menuButton.isVisible(),false);
+    assert.equal(await menuButton.getAttribute('aria-expanded'),'false');
     console.log('PASS geography entry, parent dark/light mode, mobile menu, embedded viewport fit, hide/pause and reopen/reset');
 
     // Export remains one document: no reference JSON, stylesheet or player script is fetched.

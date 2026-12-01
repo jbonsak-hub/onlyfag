@@ -17,11 +17,11 @@
   <link rel="stylesheet" href="ernaering/style.css?v=20261201-fagmeny">
   <link rel="stylesheet" href="ernaering/placement.css?v=20261105-theme">
   <script src="../assets/analytics.js" defer></script>
-  <script type="module" src="ernaering/app.js?v=20261105-theme"></script>
+  <script type="module" src="ernaering/app.js?v=20261201-verktoy"></script>
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="/assets/site-nav.css">
-  <script src="/assets/site-nav.js" defer></script>
+  <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+  <script src="/assets/site-nav.js?v=20261201-2" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Hopp til oppgaven</a>
@@ -30,7 +30,6 @@
     <nav id="topics" aria-label="Velg tema"></nav>
     <div class="side-bottom">
       <div class="view-tabs" aria-label="Visning"><button id="practice-tab" class="active" aria-pressed="true">Øving</button><button id="bank-tab" aria-pressed="false">Oppgavebank</button><button id="concepts-tab" aria-pressed="false">Begreper</button></div>
-      <button class="text-button" id="sources-button">Kilder og hjelp</button>
       <p class="storage-note" role="status"></p>
       <a href="./">← Alle prototyper</a>
     </div>
@@ -40,7 +39,7 @@
       <button class="menu-button" id="menu-button" aria-label="Åpne temamenyen" aria-controls="sidebar" aria-expanded="false">☰</button>
       <span class="breadcrumb" id="active-topic">Blandet øving</span>
       <span class="progress-copy" id="progress-copy"></span>
-      <button class="text-button about-button" id="about-button">Hjelp</button>
+      <button id="about-button" type="button" data-info-native aria-controls="about-dialog" aria-haspopup="dialog" aria-label="Om næringsstoffer og fordøyelsen" title="Om næringsstoffer og fordøyelsen"></button>
     </header>
     <main id="main">
       <h1 class="sr-only">Næringsstoffer og fordøyelsen</h1>
@@ -53,7 +52,7 @@
     <h3>Fagkilder</h3><ul><li><a href="https://ndla.no/r/naturfag-sf/karbohydrater/27d0d79021" target="_blank" rel="noopener">NDLA: Næringsstoffer</a></li><li><a href="https://ndla.no/r/naturfag-sf/fordoyelsen/28986e1269" target="_blank" rel="noopener">NDLA: Fordøyelsen</a></li><li><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/23-7-chemical-digestion-and-absorption-a-closer-look" target="_blank" rel="noopener">OpenStax: Fordøyelse og næringsopptak</a></li><li><a href="https://openstax.org/books/biology-2e/pages/37-3-regulation-of-body-processes" target="_blank" rel="noopener">OpenStax: Blodsukker og hormonregulering</a></li></ul>
     <p>Prosenten viser riktige førsteforsøk uten hint eller fasit blant de siste 20 besvarte oppgavene i hvert tema. Skriveoppgaver teller ikke med.</p>
     <button class="text-button reset-button" id="reset-progress">Nullstill min øvingshistorikk</button><div id="reset-confirm" hidden><p>Vil du fjerne øvingshistorikken for denne modulen i denne nettleseren?</p><button class="secondary" id="confirm-reset">Ja, nullstill</button> <button class="text-button" id="cancel-reset">Avbryt</button></div>
-  </dialog>
+  <footer class="of-info-credit">Jack Bonsak, Elvebakken vgs</footer></dialog>
   <div class="sr-only" id="announcer" aria-live="polite"></div>
   <noscript><p class="noscript">Du må aktivere JavaScript for å bruke øvingsoppgavene.</p></noscript>
 </body>

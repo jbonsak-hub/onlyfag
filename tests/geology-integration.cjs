@@ -24,7 +24,7 @@ const settle=frame=>frame.evaluate(()=>new Promise(resolve=>requestAnimationFram
       const context=await browser.newContext({viewport,reducedMotion:'reduce'});
       await context.route('**/*',route=>route.request().url().startsWith(base+'/')||/^(data|blob):/.test(route.request().url())?route.continue():route.abort());
       const page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
-      const menu=page.locator('#sidebar-collapse-toggle');
+      const menu=page.locator('#earth-menu');
       await page.goto(base+'/geografi.html#indre-fagstoff');
       const frameElement=page.locator('#geology-map-frame');
       assert.equal(await frameElement.getAttribute('src'),null,'inactive geology map is lazy loaded');
@@ -44,7 +44,7 @@ const settle=frame=>frame.evaluate(()=>new Promise(resolve=>requestAnimationFram
       assert.equal(await frame.locator('.back').isVisible(),false,'embedded map shares the site navigation');
       assert.equal(await frame.locator('#theme').isVisible(),false,'embedded map shares the site theme control');
       const geometry=await frameElement.boundingBox();
-      assert.ok(geometry.height>=viewport.height-2&&geometry.width>0,'iframe fills the workspace');
+      assert.ok(Math.abs(geometry.y+geometry.height-viewport.height)<=2&&geometry.width>0,'iframe fills the workspace');
       const sizes=await frame.evaluate(()=>({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight,mapHeight:document.getElementById('map').getBoundingClientRect().height}));
       assert.ok(sizes.scrollWidth<=sizes.width+1&&sizes.scrollHeight<=sizes.height+1,JSON.stringify(sizes));
       assert.ok(sizes.mapHeight>viewport.height*.8,'map dominates the available screen');
@@ -84,17 +84,17 @@ const settle=frame=>frame.evaluate(()=>new Promise(resolve=>requestAnimationFram
       await page.evaluate(()=>document.body.classList.remove('dark-mode'));await frame.waitForFunction(()=>!document.body.classList.contains('dark'));
       await frame.evaluate(()=>window.dispatchEvent(new MessageEvent('message',{origin:'https://other.invalid',source:parent,data:{type:'geology-map-host',dark:true,visible:false}})));
       assert.equal(await frame.locator('body').evaluate(element=>element.classList.contains('dark')),false,'host messages require matching origin');
-      if(viewport.width<1000){
+      if(viewport.width<=860){
         assert.equal(await menu.getAttribute('aria-expanded'),'false');
         const stored=await page.evaluate(()=>localStorage.getItem('geoSidebarCollapsed'));
         await menu.click();assert.equal(await menu.getAttribute('aria-expanded'),'true');
-        assert.equal(await page.locator('.geology-map-menu-backdrop').isVisible(),true);
-        assert.equal(await frameElement.evaluate(element=>element.inert),true,'covered map is not keyboard accessible');
+        assert.equal(await page.locator('#geography-menu-backdrop').isVisible(),true);
+        assert.equal(await frameElement.evaluate(element=>!!element.closest('[inert]')),true,'covered map is not keyboard accessible');
         await menu.focus();await page.keyboard.press('Shift+Tab');
-        assert.notEqual(await page.evaluate(()=>document.activeElement.id),'sidebar-collapse-toggle','focus wraps into the subject menu');
+        assert.notEqual(await page.evaluate(()=>document.activeElement.id),'earth-menu','focus wraps into the subject menu');
         await page.keyboard.press('Escape');assert.equal(await menu.getAttribute('aria-expanded'),'false');
-        assert.equal(await frameElement.evaluate(element=>element.inert),false);
-        assert.equal(await page.evaluate(()=>document.activeElement.id),'sidebar-collapse-toggle');
+        assert.equal(await frameElement.evaluate(element=>!!element.closest('[inert]')),false);
+        assert.equal(await page.evaluate(()=>document.activeElement.id),'earth-menu');
         await menu.click();await item.focus();await page.keyboard.press('Enter');
         assert.equal(await menu.getAttribute('aria-expanded'),'false','selecting the subject closes the overlay menu');
         assert.equal(await page.evaluate(()=>localStorage.getItem('geoSidebarCollapsed')),stored,'mobile menu preserves the desktop preference');
@@ -104,14 +104,14 @@ const settle=frame=>frame.evaluate(()=>new Promise(resolve=>requestAnimationFram
       await page.evaluate(()=>location.hash='indre-fagstoff');
       await page.waitForFunction(()=>!document.body.classList.contains('geology-map-open'));
       await frame.waitForFunction(()=>window.__geologyHostMessages.some(message=>message.type==='geology-map-host'&&!message.visible));
-      assert.equal(await page.locator('.geology-map-menu-backdrop').isVisible(),false);
+      assert.equal(await page.locator('#geography-menu-backdrop').isVisible(),false);
       await page.evaluate(()=>location.hash='ytre-marin-grense');
       await page.waitForFunction(()=>document.body.classList.contains('marine-limit-open'));
       assert.equal(await page.locator('body').evaluate(element=>element.classList.contains('geology-map-open')),false,'the two map layouts do not remain active together');
-      if(viewport.width<1000){assert.equal(await menu.getAttribute('aria-expanded'),'false');assert.equal(await menu.innerText(),'☰','marine menu keeps its mobile icon after switching maps');}
+      if(viewport.width<=860){assert.equal(await menu.getAttribute('aria-expanded'),'false');assert.equal(await menu.innerText(),'Fagmeny','marine menu keeps its mobile icon after switching maps');}
       await page.evaluate(()=>location.hash='indre-geologiske-kart');
       await page.waitForFunction(()=>document.body.classList.contains('geology-map-open'));
-      if(viewport.width<1000){assert.equal(await menu.getAttribute('aria-expanded'),'false');assert.equal(await menu.innerText(),'☰','geology menu keeps its mobile icon after switching back');}
+      if(viewport.width<=860){assert.equal(await menu.getAttribute('aria-expanded'),'false');assert.equal(await menu.innerText(),'Fagmeny','geology menu keeps its mobile icon after switching back');}
       assert.equal(await page.locator('#geology-map-frame').count(),1,'reopening reuses the map');
       await frame.waitForFunction(()=>Object.values(geologyMap.getOverlayState()).every(layer=>layer.shown));
       assert.deepEqual(await frame.evaluate(()=>geologyMap.getView()),before,'reopening preserves the camera');

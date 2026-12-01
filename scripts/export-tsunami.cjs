@@ -5,7 +5,8 @@ if(!output)throw new Error('Usage: node scripts/export-tsunami.cjs /path/to/Tsun
 const source=path.join(root,'geografi/tsunami.html'),target=path.resolve(output);
 if(target===source)throw new Error('Choose an output path other than the website source.');
 const dir=path.join(root,'assets/geography/tsunami');
-const css=fs.readFileSync(path.join(dir,'model.css'),'utf8');
+const css=fs.readFileSync(path.join(dir,'model.css'),'utf8')
+  .replace(/@import url\("\/assets\/page-theme\.css[^"]*"\);/, () => fs.readFileSync(path.join(root, 'assets/page-theme.css'), 'utf8'));
 const scripts=['reference-data.js','reference-renderer.js','model.js'];
 const js=scripts.map(name=>fs.readFileSync(path.join(dir,name),'utf8')).join('\n;\n');
 const html=fs.readFileSync(source,'utf8')
