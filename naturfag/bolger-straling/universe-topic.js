@@ -12,25 +12,25 @@ import {blackbodyLabHtml as ceBlackbodyModel, mountBlackbodyLab} from './blackbo
 export {blackbodyPhysics} from './blackbody-viewport.js?v=20261129-planck-sammenlikning';
 
 const ceStyles = `<style>
-#section-universet-0{--ce-intro-pad:clamp(16px,2.6vw,30px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto auto}
+#section-universet-0{--ce-intro-pad:clamp(12px,2.2vw,26px);--ce-intro-block:clamp(10px,1.3vw,17px);display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);grid-template-rows:auto auto auto}
 #section-universet-0::before{content:"";grid-area:1/1/3/-1;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:var(--shadow)}
-#section-universet-0>h2{grid-area:1/1;z-index:1;display:block;margin:0;padding:var(--ce-intro-pad) var(--ce-intro-pad) 0;font-size:clamp(20px,2.1vw,29px);line-height:1.16;letter-spacing:-.025em;text-wrap:balance}
+#section-universet-0>h2{grid-area:1/1;z-index:1;display:block;margin:0;padding:var(--ce-intro-block) var(--ce-intro-pad) 0;font-size:clamp(19px,2.15vw,27px);line-height:1.15;letter-spacing:-.025em;text-wrap:balance}
 #section-universet-0>h2 .section-index{display:none}
-#section-universet-0>.ce-planck-intro{grid-area:2/1;z-index:1;min-width:0;padding:12px var(--ce-intro-pad) var(--ce-intro-pad);color:var(--muted);line-height:1.56}
-.ce-planck-intro p{margin:0 0 9px;font-size:clamp(13px,1.06vw,15px)}
-.ce-planck-intro p:last-of-type{margin-bottom:14px}
-.ce-vision-band{display:grid;grid-template-columns:1fr auto 1fr;gap:5px 8px;width:min(100%,390px);max-width:100%;margin:0;color:var(--muted);font-size:clamp(10px,1vw,12px);font-variant-numeric:tabular-nums}
-.ce-vision-band::before{content:"";grid-column:1/-1;height:8px;border-radius:5px;background:linear-gradient(90deg,#692190 0%,#504beb 13%,#2e8cea 22%,#35c3d1 28%,#51b63b 40%,#efdc45 49%,#ff8c31 60%,#d3323b 77%,#86132e 100%)}
+#section-universet-0>.ce-planck-intro{grid-area:2/1;z-index:1;min-width:0;padding:7px var(--ce-intro-pad) var(--ce-intro-block);color:var(--muted);line-height:1.46}
+.ce-planck-intro p{margin:0 0 5px;font-size:clamp(13px,1.06vw,15px)}
+.ce-planck-intro p:last-of-type{margin-bottom:8px}
+.ce-vision-band{display:grid;grid-template-columns:1fr auto 1fr;gap:3px 8px;width:min(100%,390px);max-width:100%;margin:0;color:var(--muted);font-size:clamp(10px,1vw,12px);font-variant-numeric:tabular-nums}
+.ce-vision-band::before{content:"";grid-column:1/-1;height:6px;border-radius:5px;background:linear-gradient(90deg,#692190 0%,#504beb 13%,#2e8cea 22%,#35c3d1 28%,#51b63b 40%,#efdc45 49%,#ff8c31 60%,#d3323b 77%,#86132e 100%)}
 .ce-vision-band figcaption{grid-column:2;grid-row:2;color:var(--ink);font-weight:650}
 .ce-vision-band span:last-child{text-align:right}
-#section-universet-0>.ce-vision-figure{grid-area:1/2/3;z-index:1;position:relative;min-height:230px;margin:0;border-radius:0 15px 15px 0;overflow:hidden;background:#121d32}
+#section-universet-0>.ce-vision-figure{grid-area:1/2/3;z-index:1;position:relative;min-height:clamp(140px,16vw,186px);margin:0;border-radius:0 15px 15px 0;overflow:hidden;background:#121d32}
 .ce-vision-figure img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:24% 50%}
 #section-universet-0>#ce-blackbody-model{grid-area:3/1/4/-1}
-@media(max-width:1030px){
+@media(max-width:680px){
  #section-universet-0{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto}
  #section-universet-0::before{grid-area:1/1/4/-1}
  #section-universet-0>h2{text-wrap:pretty}
- #section-universet-0>.ce-vision-figure{grid-area:3/1;min-height:0;aspect-ratio:2.15;max-height:290px;border-radius:0 0 15px 15px}
+ #section-universet-0>.ce-vision-figure{grid-area:3/1;min-height:0;height:clamp(80px,25vw,130px);border-radius:0 0 15px 15px}
  #section-universet-0>#ce-blackbody-model{grid-area:4/1}
 }
 </style>`;

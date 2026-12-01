@@ -1,6 +1,6 @@
 import { drawSpatialWave, mountSoundExample, soundMarkup, spatialMarkup, waveVisualStyle } from './wave-visuals.js?v=20261125-wave-views';
 import {waterDepthQuestion} from './wave-water-depth-question.js?v=20261128-hydrogenoppgaver';
-import {waveTopicIntro} from './wave-topic-intro.js?v=20261130-bolgeintro';
+import {waveTopicIntro} from './wave-topic-intro.js?v=20261201-kompakte-introer';
 
 const C={wave:'#16879b',amber:'#d28a16',purple:'#8260b4',grid:'#d6e1e6',muted:'#78929e'};
 const fmt=(n,d=2)=>n.toLocaleString('nb-NO',{maximumFractionDigits:d});

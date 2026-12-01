@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Utforsk HR-diagrammet med temperatur, luminositet, spektralklasser, kjente stjerner og radiuslinjer.">
+<title>HR-diagrammet · OnlyFag</title>
+<script src="/assets/analytics.js" defer></script>
+<link rel="stylesheet" href="hr-diagram.css?v=20261201">
+
+</head>
+<body>
+<div id="of-hr" data-theme="light">
+  <header>
+    <div class="hr-heading"><a class="hr-back" id="hr-back" href="/fysikk2.html#hr-diagram" aria-label="Til Fysikk 2">← Fysikk 2</a><h1><span class="hr-title-full">Hertzsprung–Russell-diagrammet</span><span class="hr-title-short">HR-diagrammet</span></h1></div>
+    <div class="hr-actions">
+      <button type="button" class="hr-fullscreen" id="hr-fullscreen" aria-pressed="false">Fullskjerm</button>
+      <button type="button" class="global-theme-toggle" id="hr-theme-toggle" title="Bruk mørk modus" aria-label="Bruk mørk modus" aria-pressed="false">◐</button>
+      <button type="button" class="hr-fold" id="hr-fold" aria-expanded="true" aria-controls="hr-side">Visningsvalg <b aria-hidden="true" id="hr-foldsign">−</b></button>
+    </div>
+  </header>
+  <div id="hr-layout" class="hr-layout">
+    <main class="hr-main">
+      <div class="hr-chartbar">
+        <div class="hr-legend" id="hr-legend"></div>
+        <div class="hr-size-legend" id="hr-size-legend" hidden aria-label="Størrelsen på symbolene bruker en komprimert skala">
+          <span><i style="--dot:4px"></i>0,01</span><span><i style="--dot:15px"></i>1</span><span><i style="--dot:30px"></i>1 000 R☉</span>
+        </div>
+      </div>
+      <div class="hr-plotwrap" id="hr-plotwrap">
+        <svg class="hr-chart" id="hr-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HR-diagram. Varmere stjerner til venstre og mer lyssterke stjerner øverst."></svg>
+        <div class="hr-tip" id="hr-tip" role="tooltip" hidden></div>
+      </div>
+      <div class="hr-readout" id="hr-readout">
+        <div class="hr-id" aria-live="polite"><strong id="hr-selected">Solen</strong><small id="hr-type">Hovedseriestjerne · G2 V</small></div>
+        <div class="hr-metric"><small>Temperatur</small><b id="hr-temperature">5 772 K</b></div>
+        <div class="hr-metric"><small>Luminositet</small><b id="hr-luminosity">1 L☉</b></div>
+        <div class="hr-metric"><small>Beregnet radius</small><b id="hr-radius">1 R☉</b></div>
+        <div class="hr-star-actions" id="hr-star-actions">
+          <button type="button" id="hr-evolution" aria-expanded="false" aria-controls="hr-track-info">Vis utvikling</button>
+          <a id="hr-wikipedia" href="https://no.wikipedia.org/wiki/Solen" target="_blank" rel="noopener noreferrer">Wikipedia</a>
+        </div>
+      </div>
+      <div class="hr-track-info" id="hr-track-info" hidden>
+        <div class="hr-track-key"><span><i></i>Tidligere</span><span><i></i>Nå</span><span><i></i>Videre</span></div>
+        <ol class="hr-stages" id="hr-stages" aria-label="Stjernens utviklingsstadier"></ol>
+        <p id="hr-track-note"></p>
+      </div>
+      <section class="hr-cluster" id="hr-cluster" hidden aria-label="Utviklingen i en stjernehop">
+        <label class="hr-cluster-age" for="hr-cluster-age">Alder <output id="hr-cluster-time" for="hr-cluster-age" aria-live="off"></output></label>
+        <div class="hr-cluster-scrub">
+          <button type="button" id="hr-cluster-play">Spill av</button>
+          <input type="range" id="hr-cluster-age" min="0" max="1000" value="0">
+        </div>
+        <div class="hr-epochs" id="hr-epochs"></div>
+        <p id="hr-cluster-note"></p>
+      </section>
+    </main>
+    <aside id="hr-side" class="hr-side" aria-label="Visningsvalg">
+      <div class="hr-modes" role="group" aria-label="Diagrammodus">
+        <button type="button" id="hr-field-mode" aria-pressed="true">Stjernefelt</button>
+        <button type="button" id="hr-cluster-mode" aria-pressed="false">Stjernehop</button>
+      </div>
+      <div class="hr-field-options" id="hr-field-options">
+      <label class="hr-field"><span>Finn en stjerne</span><select id="hr-picker"><option value="">Velg stjerne …</option></select></label>
+      <label class="hr-field"><span>Stjerneutvalg</span><select id="hr-area">
+        <option value="all">Alle områder</option><option value="main">Hovedserien</option><option value="giant">Kjemper</option><option value="super">Superkjemper</option><option value="white">Hvite dverger</option><option value="subgiant">Underkjemper</option>
+      </select></label>
+      <fieldset><legend>Datakilder</legend>
+        <label class="hr-check"><input id="hr-field" type="checkbox" checked>Simulert stjernefelt</label>
+        <label class="hr-check"><input id="hr-named" type="checkbox" checked>Kjente stjerner</label>
+      </fieldset>
+      </div>
+      <fieldset><legend>Markeringer</legend>
+        <label class="hr-check"><input id="hr-sizes" type="checkbox">Relative stjernestørrelser</label>
+        <label class="hr-check"><input id="hr-regions" type="checkbox" checked>Stjerneområder</label>
+        <label class="hr-check"><input id="hr-radii" type="checkbox">Linjer for lik radius</label>
+        <label class="hr-check"><input id="hr-labels" type="checkbox" checked>Stjernenavn</label>
+        <label class="hr-check"><input id="hr-grid" type="checkbox" checked>Rutenett</label>
+      </fieldset>
+      <fieldset><legend>Akser</legend>
+        <label class="hr-check"><input id="hr-scale" type="checkbox" checked>Logaritmiske akser</label>
+        <label class="hr-field"><span>Y-akse</span><select id="hr-units"><option value="solar">Luminositet (L☉)</option><option value="watts">Utstrålt effekt (W)</option><option value="mag">Bolometrisk magnitude</option></select></label>
+        <p id="hr-axisnote" class="hr-axisnote" hidden>Absolutt bolometrisk magnitude måler lysstyrken på tvers av alle bølgelengder. Lavere tall betyr større utstrålt effekt.</p>
+      </fieldset>
+      <label class="hr-field"><span>Fargelegging</span><select id="hr-colour"><option value="temperature">Etter temperatur</option><option value="group">Etter stjernegruppe</option><option value="mono">Ensartet farge</option></select></label>
+      <button type="button" class="hr-reset" id="hr-reset">Tilbakestill visningen</button>
+      <details><summary>Om punktene og kildene</summary>
+        <p>Stjernefeltet er simulert. Antallet punkter i hver gruppe er valgt for lesbarhet. Kjente stjerner har avrundede verdier. Klikk på en stjerne for å lese av data, eller på et tomt sted for å undersøke en tenkt stjerne.</p>
+        <p>Temperaturen avtar mot høyre. Lineær luminositetsskala starter på null, og lyssvake stjerner samles da nær bunnen. Velg et stjerneområde for å undersøke det nærmere.</p>
+        <p>Fargebåndet viser omtrentlige temperaturintervaller for O–M. Hvite dverger har egne spektraltyper. Luminositeten omfatter alle bølgelengder. Beregnet radius følger Stefan–Boltzmanns lov, R/R☉ = √(L/L☉) · (5 772 K/T)². Størrelsesvisningen bruker en komprimert skala og viser et mindre utvalg av de simulerte stjernene.</p>
+        <p><a href="https://snl.no/Hertzsprung-Russell-diagrammet" target="_blank" rel="noopener noreferrer">HR-diagrammet (SNL)</a> · <a href="https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt" target="_blank" rel="noopener noreferrer">Hovedserien (Pecaut og Mamajek)</a> · <a href="https://openstax.org/books/astronomy-2e/pages/17-3-the-spectra-of-stars-and-brown-dwarfs" target="_blank" rel="noopener noreferrer">Spektralklasser (OpenStax)</a><span id="hr-sourcewrap"> · <a id="hr-source" href="https://www.iau.org/common/Uploaded%20files/IAUGA2015-Resolution-B3-recommended-nominal-conversion.pdf" target="_blank" rel="noopener noreferrer">Stjernedata for Solen</a></span></p>
+        <p id="hr-model-sources"></p>
+      </details>
+    </aside>
+  </div>
+</div>
+
+<script type="module" src="hr-diagram.js?v=20261201"></script>
+</body>
+</html>

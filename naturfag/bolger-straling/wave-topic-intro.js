@@ -30,12 +30,12 @@ const introductions = {
 };
 
 const styles = `<style>
-.wave-topic-intro{margin:0 0 clamp(24px,4vw,38px);container-type:inline-size}
-.wti-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);overflow:hidden;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:var(--shadow)}
-.wti-copy{min-width:0;display:grid;align-content:center;gap:12px;padding:clamp(16px,3.1cqw,34px)}
-.wave-topic-intro .wti-copy h2{margin:0;color:var(--ink);font-size:clamp(21px,3.1cqw,33px);font-weight:750;line-height:1.15;letter-spacing:-.025em;text-wrap:balance}
-.wti-copy p{margin:0;max-width:48ch;color:var(--muted);font-size:clamp(13px,1.6cqw,15px);line-height:1.55}
-.wti-visual{position:relative;min-width:0;min-height:clamp(206px,25cqw,280px);margin:0;background:#12262d}
+.wave-topic-intro{margin:0 0 clamp(16px,2.1vw,26px);container-type:inline-size}
+.wti-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);overflow:hidden;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:var(--shadow)}
+.wti-copy{min-width:0;display:grid;align-content:center;gap:7px;padding:clamp(12px,1.6cqw,21px) clamp(12px,2.5cqw,29px)}
+.wave-topic-intro .wti-copy h2{margin:0;color:var(--ink);font-size:clamp(19px,2.45cqw,28px);font-weight:750;line-height:1.15;letter-spacing:-.025em;text-wrap:balance}
+.wti-copy p{margin:0;max-width:64ch;color:var(--muted);font-size:clamp(13px,1.6cqw,15px);line-height:1.48}
+.wti-visual{position:relative;min-width:0;min-height:clamp(132px,16.5cqw,186px);margin:0;background:#12262d}
 .wti-visual img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:var(--wti-position,center)}
 .wti-hydrogen-spectrum{position:absolute;inset:21% 5% 20% 53%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;min-width:0;color:#e9e1ed;text-align:center}
 .wti-spectrum-lines{position:relative;min-height:0;border-bottom:1px solid #93869b66}
@@ -43,8 +43,11 @@ const styles = `<style>
 .wti-spectrum-label{font-size:clamp(10px,1.5cqw,12px);font-weight:650;line-height:1.2}
 @container (max-width:620px){
  .wti-layout{grid-template-columns:1fr}
- .wti-copy{gap:8px}
- .wti-visual{min-height:0;aspect-ratio:1.93;max-height:230px}
+ .wti-copy{gap:5px;padding:11px 12px}
+ .wti-visual{min-height:0;height:clamp(80px,26cqw,128px)}
+ .wti-hydrogen-spectrum{inset-block:13%;gap:4px}
+ [data-wave-intro=fenomener] .wti-visual img{object-position:50% 48%}
+ [data-wave-intro=atomer] .wti-visual img{object-position:50% 42%}
 }
 </style>`;
 
