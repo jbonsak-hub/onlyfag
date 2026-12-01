@@ -104,11 +104,11 @@ button,input,select{font:inherit}button{color:inherit}
 .axis-label{position:absolute;z-index:7;pointer-events:none;color:var(--canvas-muted);font-size:.62rem;font-weight:800;letter-spacing:.01em;text-shadow:0 1px 0 var(--canvas-bg)}
 .axis-n{left:50%;bottom:7px;transform:translateX(-50%)}
 .axis-z{left:5px;top:50%;transform:translateY(-50%) rotate(-90deg)}
-.axis3d{position:absolute;z-index:7;right:8px;bottom:7px;width:154px;height:92px;color:var(--canvas-muted);pointer-events:none;background:color-mix(in srgb,var(--canvas-bg) 75%,transparent);border-radius:6px;padding:2px}
-.axis3d svg{width:100%;height:100%;overflow:visible}.axis3d text{font:700 9px system-ui;fill:currentColor}.axis3d .mass-title{font:800 9px system-ui;letter-spacing:.01em}.axis3d .axis-short{font:800 10px system-ui}.axis3d line{stroke:currentColor;stroke-width:1.7}
+.axis3d{position:absolute;z-index:7;right:8px;bottom:7px;width:154px;color:var(--ink);pointer-events:none;background:var(--overlay);border:1px solid var(--line);border-radius:7px;padding:2px}
+.axis3d svg{width:100%;height:auto;display:block}.axis3d text{font:600 11px system-ui;fill:currentColor}.axis3d .axis-short{font-weight:800;fill:var(--purple)}.axis3d .axis-unit{fill:var(--canvas-muted);font-size:10px}.axis3d path{stroke:var(--purple);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
 
 .binding-peak-note{
-  position:absolute;z-index:8;right:10px;top:10px;display:none;
+  position:absolute;z-index:8;right:8px;bottom:96px;display:none;
   max-width:220px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;
   background:var(--overlay);color:var(--ink);box-shadow:var(--shadow);
   font-size:.61rem;line-height:1.28;pointer-events:none
@@ -132,7 +132,6 @@ button,input,select{font:inherit}button{color:inherit}
 .about-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}.about-actions button{height:31px;border:1px solid var(--line);border-radius:7px;background:var(--panel-2);font-weight:750;font-size:.67rem;cursor:pointer;padding:0 9px}.about-actions button.primary{background:#5b2d90;color:#fff;border-color:#5b2d90}
 .about-links{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:.64rem;line-height:1.55}.about-links a{color:var(--purple)}
 
-.c-stable{background:#263b8f}.c-betaMinus{background:#35ad65}.c-betaPlus{background:#348fd0}.c-alpha{background:#e4bb32}.c-neutron{background:#db5d91}.c-proton{background:#e87332}.c-fission{background:#7d4cc2}.c-unknown{background:#8f949b}
 @media(max-width:1050px){
   .brand{width:auto;min-width:125px}.search{max-width:none}.tool-button{padding:0 7px}.tool-button .long{display:none}
 }
@@ -209,23 +208,17 @@ button,input,select{font:inherit}button{color:inherit}
 
       <div class="axis-label axis-n" id="axis-n">N · nøytrontall</div>
       <div class="axis-label axis-z" id="axis-z">Z · protontall</div>
-      <div class="axis3d" id="axis3d" hidden aria-hidden="true">
-        <svg viewBox="0 0 154 92">
-          <defs>
-            <marker id="ah" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto">
-              <path d="M0,0 L5,2.5 L0,5 Z" fill="currentColor"/>
-            </marker>
-          </defs>
-          <line x1="46" y1="70" x2="104" y2="70" marker-end="url(#ah)"/>
-          <line x1="46" y1="70" x2="18" y2="43" marker-end="url(#ah)"/>
-          <line x1="46" y1="70" x2="46" y2="12" marker-end="url(#ah)"/>
-          <text class="axis-short" x="108" y="74">N</text>
-          <text class="axis-short" x="8" y="41">Z</text>
-          <text class="axis-short" id="axis3d-symbol" x="51" y="14">m/A</text>
-          <text class="mass-title" id="axis3d-title1" x="58" y="28">MASSE PER</text>
-          <text class="mass-title" id="axis3d-title2" x="58" y="39">NUKLEON</text>
-          <text id="axis3d-unit" x="58" y="49" style="font-size:8px;font-weight:600">vertikal akse · u</text>
-          <text x="74" y="88" style="font-size:7px;font-weight:600">N = nøytrontall</text>
+      <div class="axis3d" id="axis3d" hidden>
+        <svg viewBox="0 0 148 75" role="img" aria-labelledby="axis3d-caption">
+          <title id="axis3d-caption">Positive retninger for nøytrontall, protontall og masse per nukleon</title>
+          <g transform="translate(15 12)"><path id="axis3d-n"/></g>
+          <text class="axis-short" x="31" y="16">N</text><text x="56" y="16">Nøytrontall</text>
+          <g transform="translate(15 33)"><path id="axis3d-z"/></g>
+          <text class="axis-short" x="31" y="37">Z</text><text x="56" y="37">Protontall</text>
+          <g transform="translate(15 54)"><path id="axis3d-h"/></g>
+          <text class="axis-short" id="axis3d-symbol" x="31" y="58">m/A</text>
+          <text id="axis3d-height" x="56" y="58">Masse/nukleon</text>
+          <text class="axis-unit" id="axis3d-unit" x="56" y="71">u</text>
         </svg>
       </div>
 
@@ -296,7 +289,7 @@ const LEGACY_EXTRA=(()=>{
 
 const ELEMENT_NAMES=["nøytron","hydrogen","helium","litium","beryllium","bor","karbon","nitrogen","oksygen","fluor","neon","natrium","magnesium","aluminium","silisium","fosfor","svovel","klor","argon","kalium","kalsium","scandium","titan","vanadium","krom","mangan","jern","kobolt","nikkel","kobber","sink","gallium","germanium","arsen","selen","brom","krypton","rubidium","strontium","yttrium","zirkonium","niob","molybden","technetium","ruthenium","rhodium","palladium","sølv","kadmium","indium","tinn","antimon","tellur","jod","xenon","cesium","barium","lantan","cerium","praseodym","neodym","promethium","samarium","europium","gadolinium","terbium","dysprosium","holmium","erbium","thulium","ytterbium","lutetium","hafnium","tantal","wolfram","rhenium","osmium","iridium","platina","gull","kvikksølv","thallium","bly","vismut","polonium","astat","radon","francium","radium","actinium","thorium","protactinium","uran","neptunium","plutonium","americium","curium","berkelium","californium","einsteinium","fermium","mendelevium","nobelium","lawrencium","rutherfordium","dubnium","seaborgium","bohrium","hassium","meitnerium","darmstadtium","røntgenium","copernicium","nihonium","flerovium","moscovium","livermorium","tenness","oganesson"];
 
-const COLORS={stable:"#263b8f",betaMinus:"#35ad65",betaPlus:"#348fd0",alpha:"#e4bb32",neutron:"#db5d91",proton:"#e87332",fission:"#7d4cc2",unknown:"#8f949b"};
+const COLORS={stable:"#32468d",betaMinus:"#38c875",betaPlus:"#38b8e5",alpha:"#f3c743",neutron:"#e073ab",proton:"#f38242",fission:"#9366ce",unknown:"#979eaa"};
 const TYPE_LABELS={stable:"Stabil",betaMinus:"β⁻-henfall",betaPlus:"β⁺ / elektroninnfanging",alpha:"α-henfall",neutron:"Nøytronemisjon",proton:"Protonemisjon",fission:"Spontan fisjon",unknown:"Annet / mangler data"};
 const UNIT_LABELS={Y:"år",D:"d",d:"d",H:"t",h:"t",M:"min",m:"min",S:"s",s:"s",ms:"ms",us:"µs",ns:"ns",ps:"ps",fs:"fs",as:"as",eV:"eV",keV:"keV",MeV:"MeV"};
 const OP_LABELS={LT:"< ",LE:"≤ ",GT:"> ",GE:"≥ ",AP:"≈ "};
@@ -634,10 +627,9 @@ function orbit3D(dx,dy){
   state.tilt=Math.max(0,Math.min(Math.PI/2,state.tilt+dy));
 }
 function reset3D(){
-  // Bred diagonal standardvisning langs nuklidebåndet.
-  // Etter at 3D-rotasjonen ble gjort fysisk korrekt, tilsvarer dette ca. -0,20 rad.
-  state.angle=-.20;
-  state.tilt=.405;
+  // Start above the proton-rich flank so the stability valley is visible.
+  state.angle=3.30;
+  state.tilt=.98;
   state.targetN=0;state.targetZ=0;state.targetH=0;state.scale3D=1;
 
   let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
@@ -666,7 +658,7 @@ function focusNuclides(items){
   if(!items.length)return;
   if(state.mode==="3d"){
     const n=items.reduce((s,x)=>s+x.n,0)/items.length,z=items.reduce((s,x)=>s+x.z,0)/items.length;
-    state.targetN=n-MAX_N/2;state.targetZ=MAX_Z/2-z;state.targetH=items.length===1?height3D(items[0])*.5:0;
+    state.targetN=n-MAX_N/2;state.targetZ=MAX_Z/2-z;state.targetH=items.length===1?height3D(items[0]):0;
     state.scale3D=items.length===1?16:Math.max(3,Math.min(9,32/Math.sqrt(items.length)));
     draw();return
   }
@@ -713,13 +705,17 @@ function cellDetailText(x){
   if(state.property==="halfLife")return x.type==="stable"?"stabil":formatSeconds(x.halfLifeSec);
   return "";
 }
-function cellTextColor(x){
-  if(state.property==="binding"){
-    const rgb=bindingColor(x).slice(1).match(/../g).map(v=>parseInt(v,16)/255);
-    const linear=rgb.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
-    if(.2126*linear[0]+.7152*linear[1]+.0722*linear[2]<.20)return "#ffffff";
+const textColorCache=new Map();
+function textColorOn(hex){
+  if(!textColorCache.has(hex)){
+    const linear=rgb3D(hex).map(channel=>{
+      const v=channel/255;
+      return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
+    });
+    const luminance=.2126*linear[0]+.7152*linear[1]+.0722*linear[2];
+    textColorCache.set(hex,luminance<.18?"#fff":"#07090c");
   }
-  return "#111111";
+  return textColorCache.get(hex);
 }
 function outline(x,color,lineWidth){
   const p=screenPos(x),s=state.scale;ctx.save();ctx.strokeStyle=color;ctx.lineWidth=lineWidth;ctx.strokeRect(p.x+.8,p.y+.8,s-1.6,s-1.6);ctx.restore()
@@ -732,7 +728,7 @@ function draw2D(){
     const enabled=state.enabledTypes.has(x.type);ctx.globalAlpha=enabled?1:.08;ctx.fillStyle=colorFor(x);
     ctx.fillRect(p.x+gap,p.y+gap,Math.max(.5,s-gap*2),Math.max(.5,s-gap*2));
     if(showSymbol&&enabled){
-      ctx.globalAlpha=1;ctx.fillStyle=cellTextColor(x);ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.globalAlpha=1;ctx.fillStyle=textColorOn(colorFor(x));ctx.textAlign="center";ctx.textBaseline="middle";
       ctx.font=`600 ${Math.max(6.4,Math.min(16,s*.54))}px system-ui`;ctx.fillText(x.symbol,p.x+s*.52,p.y+s*.54);
       if(showMass){ctx.textAlign="left";ctx.textBaseline="top";ctx.font=`500 ${Math.max(6.1,Math.min(10.5,s*.20))}px system-ui`;ctx.fillText(String(x.a),p.x+2,p.y+1.5)}
       if(showDetail){ctx.textAlign="center";ctx.textBaseline="bottom";ctx.font=`500 ${Math.max(6.1,Math.min(10,s*.155))}px system-ui`;ctx.fillText(cellDetailText(x),p.x+s*.5,p.y+s-2)}
@@ -752,16 +748,20 @@ function polygon(points,fill,stroke=null,lineWidth=1){
   ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y);ctx.closePath();
   if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lineWidth;ctx.stroke()}
 }
-// One static vertex buffer per height mode. Only camera uniforms change during drag.
-const BAR_HALF=.46;
-const CORNERS3D=[[-1,1],[1,1],[1,-1],[-1,-1],[-1,1],[1,1],[1,-1],[-1,-1]];
-const FACES3D=[[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[3,2,1,0]];
-const SHADE3D=[1,.76,.76,.62,.62,.62],TRI=[0,1,2,0,2,3],UV=[[0,0],[1,0],[1,1],[0,1]];
-const VERTS_PER_BAR=FACES3D.length*6;
+// Contiguous unit cells. Each terrace owns its cap and the exposed drop to its neighbour.
+const BAR_HALF=.5;
+const CORNERS3D=[[-1,1],[1,1],[1,-1],[-1,-1]];
+const WALL_NEIGHBORS=[null,[0,-1],[1,0],[0,1],[-1,0]];
+const SHADE3D=[1,.78,.89,.65,.72];
+const TRI=[0,1,2,0,2,3],UV=[[0,0],[1,0],[1,1],[0,1]];
+function surfaceBase3D(x,face){
+  const [dn,dz]=WALL_NEIGHBORS[face],neighbor=BY_KEY.get((x.z+dz)+"-"+(x.n+dn));
+  if(!neighbor||state.enabledTypes.has(x.type)!==state.enabledTypes.has(neighbor.type))return 0;
+  return height3D(neighbor);
+}
 function makeGL3D(){
-  const gl=glCanvas.getContext("webgl",{alpha:true,antialias:false,powerPreference:"high-performance"});
+  const gl=glCanvas.getContext("webgl",{alpha:true,antialias:true,powerPreference:"high-performance"});
   if(!gl)return null;
-  const derivatives=!!gl.getExtension("OES_standard_derivatives");
   const program=gl.createProgram();
   const compile=(type,source)=>{
     const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);
@@ -769,83 +769,115 @@ function makeGL3D(){
     gl.attachShader(program,shader);gl.deleteShader(shader);
   };
   compile(gl.VERTEX_SHADER,`
-    attribute vec3 position; attribute vec2 uv; attribute vec4 color; attribute float mark;
+    attribute vec3 position; attribute vec2 uv; attribute vec4 contact,color; attribute float surface;
     uniform vec3 right,down,nearer,target;
     uniform vec2 scale;
-    varying mediump vec2 vUv; varying lowp vec4 vColor; varying mediump float vMark;
-    void main(){vec3 p=position-target;
-      gl_Position=vec4(dot(p,right)*scale.x,-dot(p,down)*scale.y,-dot(position,nearer)/512.,1.);
-      vUv=uv;vColor=color;vMark=mark;
-    }`);
-  compile(gl.FRAGMENT_SHADER,`${derivatives?"#extension GL_OES_standard_derivatives : enable\n":""}
-    precision mediump float;
-    varying vec2 vUv; varying lowp vec4 vColor; varying float vMark;
-    uniform vec3 edge,fissile; uniform float faded,pixelRatio;
+    varying mediump vec2 vUv; varying lowp vec4 vColor,vContact; varying mediump float vSurface;
     void main(){
-      if((vColor.a<.5)!=(faded>.5)) discard;
+      vec3 p=position-target;
+      gl_Position=vec4(dot(p,right)*scale.x,-dot(p,down)*scale.y,-dot(position,nearer)/512.,1.);
+      vUv=uv; vColor=color; vContact=contact; vSurface=surface;
+    }`);
+  compile(gl.FRAGMENT_SHADER,`
+    precision mediump float;
+    varying vec2 vUv; varying lowp vec4 vColor,vContact; varying float vSurface;
+    uniform vec2 capSpan; uniform vec3 fissile;
+    void main(){
       vec3 color=vColor.rgb;
-      ${derivatives?`vec2 distanceToEdge=min(vUv,1.-vUv)/max(fwidth(vUv),vec2(.0001));
-      float px=min(distanceToEdge.x,distanceToEdge.y)/pixelRatio;
-      vec3 border=edge;
-      if(vMark>2.5)border=vec3(.878,.125,.384);
-      else if(vMark>1.5)border=fissile;
-      else if(vMark>.5)border=vec3(.96);
-      float line=vMark>1.5?1.25:vMark>.5?.85:.32;
-      color=mix(border,color,smoothstep(0.,vMark>.5?line:line+.65,px));`:""}
+      if(vSurface<0.5){
+        // Directional face colour with gentle shading towards the foot of the riser.
+        color*=mix(.89,1.,vUv.y);
+      }else{
+        // Soft contact shadows sit on the lower tile along the foot of an actual step.
+        vec4 toWall=vec4(vUv.y,1.-vUv.x,1.-vUv.y,vUv.x);
+        vec4 shadow=vContact*(1.-smoothstep(vec4(0.),vec4(.24),toWall));
+        color*=1.-.21*max(max(shadow.x,shadow.y),max(shadow.z,shadow.w));
+        vec2 px=min(vUv,1.-vUv)*capSpan;
+        vec2 grid=(1.-smoothstep(vec2(.05),vec2(.9),px))*smoothstep(vec2(1.5),vec2(6.),capSpan);
+        color*=1.-.54*max(grid.x,grid.y);
+        // Fine highlight on the two light-facing lips, only when the tile is large enough.
+        vec2 lipPx=vec2(1.-vUv.x,vUv.y)*capSpan;
+        vec2 lip=(1.-smoothstep(vec2(0.),vec2(.85),abs(lipPx-1.1)))*smoothstep(vec2(8.),vec2(16.),capSpan);
+        color=mix(color,vec3(1.),.15*max(lip.x,lip.y));
+        if(vSurface>1.5){
+          vec3 mark=vSurface>3.5?vec3(.98,.15,.43):vSurface>2.5?fissile:vec3(.98);
+          float width=vSurface>3.5?1.6:1.05;
+          float edge=1.-smoothstep(width-.55,width+.55,min(px.x,px.y));
+          color=mix(color,mark,edge);
+        }
+      }
       gl_FragColor=vec4(color,vColor.a);
     }`);
   gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
-  // The shared box faces are wound clockwise from outside.
-  gl.frontFace(gl.CW);gl.enable(gl.CULL_FACE);
+  // Projection flips screen Y. Cap corners 0,1,2 are CCW when seen from above.
+  gl.frontFace(gl.CCW);gl.enable(gl.CULL_FACE);
   gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  const attr=name=>gl.getAttribLocation(program,name),uni=name=>gl.getUniformLocation(program,name);
-  const attrs={position:attr("position"),uv:attr("uv"),color:attr("color"),mark:attr("mark")};
-  const uniforms=Object.fromEntries(["right","down","nearer","target","scale","edge","fissile","faded","pixelRatio"].map(name=>[name,uni(name)]));
-  const position=gl.createBuffer(),material=gl.createBuffer();
-  return {gl,attrs,uniforms,position,material};
+  const attrs=Object.fromEntries(["position","uv","contact","color","surface"].map(name=>[name,gl.getAttribLocation(program,name)]));
+  const uniforms=Object.fromEntries(["right","down","nearer","target","scale","capSpan","fissile"].map(name=>[name,gl.getUniformLocation(program,name)]));
+  return {gl,attrs,uniforms,position:gl.createBuffer(),material:gl.createBuffer()};
 }
 function rgb3D(hex){const v=parseInt(hex.slice(1),16);return [v>>16,(v>>8)&255,v&255]}
-function buildMesh3D(drawer){
-  const {gl,attrs,position}=drawer,vertices=new Float32Array(NUC.length*VERTS_PER_BAR*5);
-  let t=0;
+function buildMesh3D(drawer,geometryKey){
+  const {gl,attrs,position}=drawer,solid=[],muted=[];
   for(const x of NUC){
+    const faces=state.enabledTypes.has(x.type)?solid:muted,h=height3D(x);
+    const contact=new Uint8Array(4);
+    faces.push({x,face:0,base:h,contact});
+    for(let face=1;face<=4;face++){
+      const base=surfaceBase3D(x,face);
+      if(base>h)contact[face-1]=Math.min(1,(base-h)*1.5)*255;
+      if(base<h)faces.push({x,face,base});
+    }
+  }
+  const faces=solid.concat(muted),count=faces.length*6,vertices=new Float32Array(count*6);
+  const bytes=new Uint8Array(vertices.buffer);
+  let t=0;
+  for(const {x,face,base,contact} of faces){
     const n=x.n-MAX_N/2,z=MAX_Z/2-x.z,h=height3D(x);
-    for(const face of FACES3D)for(const vertex of TRI){
-      const k=face[vertex],ij=CORNERS3D[k];
-      vertices[t++]=n+ij[0]*BAR_HALF;vertices[t++]=z+ij[1]*BAR_HALF;vertices[t++]=k<4?0:h;
-      vertices[t++]=UV[vertex][0];vertices[t++]=UV[vertex][1];
+    // A wall runs from corner (face-1) to (face%4), bottom first and top last.
+    const first=face-1,next=face%4;
+    for(const k of TRI){
+      const corner=face===0?k:(k===0||k===3?first:next);
+      const [dn,dz]=CORNERS3D[corner];
+      vertices[t++]=n+dn*BAR_HALF;vertices[t++]=z+dz*BAR_HALF;vertices[t++]=k<2?base:h;
+      vertices[t++]=UV[k][0];vertices[t++]=UV[k][1];
+      if(contact)bytes.set(contact,t*4);
+      t++;
     }
   }
   gl.bindBuffer(gl.ARRAY_BUFFER,position);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(attrs.position);gl.vertexAttribPointer(attrs.position,3,gl.FLOAT,false,20,0);
-  if(attrs.uv>=0){gl.enableVertexAttribArray(attrs.uv);gl.vertexAttribPointer(attrs.uv,2,gl.FLOAT,false,20,12)}
-  return {mode:state.heightMode,materialKey:"",count:t/5,rgba:new Uint8Array(t/5*8)};
+  gl.enableVertexAttribArray(attrs.position);gl.vertexAttribPointer(attrs.position,3,gl.FLOAT,false,24,0);
+  gl.enableVertexAttribArray(attrs.uv);gl.vertexAttribPointer(attrs.uv,2,gl.FLOAT,false,24,12);
+  gl.enableVertexAttribArray(attrs.contact);gl.vertexAttribPointer(attrs.contact,4,gl.UNSIGNED_BYTE,true,24,20);
+  return {faces,count,solidCount:solid.length*6,geometryKey,materialKey:"",material:new Uint8Array(count*5)};
 }
 function updateMeshColors3D(drawer,mesh){
-  const {gl,attrs,material}=drawer;
-  const signature=[state.property,state.magic,state.fissile,state.selected?.key,...state.enabledTypes].join("|");
+  const signature=[state.property,state.magic,state.fissile,state.selected?.key].join("|");
   if(signature===mesh.materialKey)return;
+  const {gl,attrs,material}=drawer;
   mesh.materialKey=signature;
-  let index=0;
-  for(const x of NUC){
-    const color=rgb3D(colorFor(x)),opacity=state.enabledTypes.has(x.type)?255:20;
-    const marker=x===state.selected?3:state.fissile&&isFissile(x)?2:state.magic&&(MAGIC.includes(x.n)||MAGIC.includes(x.z))?1:0;
-    for(let face=0;face<FACES3D.length;face++){
-      const shade=SHADE3D[face],r=color[0]*shade,g=color[1]*shade,b=color[2]*shade;
-      for(let j=0;j<6;j++,index+=8){mesh.rgba[index]=r;mesh.rgba[index+1]=g;mesh.rgba[index+2]=b;mesh.rgba[index+3]=opacity;mesh.rgba[index+4]=face===0?marker:0}
+  let i=0;
+  for(const {x,face} of mesh.faces){
+    const color=rgb3D(colorFor(x)),shade=SHADE3D[face];
+    const r=color[0]*shade,g=color[1]*shade,b=color[2]*shade,alpha=state.enabledTypes.has(x.type)?255:26;
+    let surface=0;
+    if(face===0)surface=x===state.selected?4:state.fissile&&isFissile(x)?3:state.magic&&(MAGIC.includes(x.n)||MAGIC.includes(x.z))?2:1;
+    for(let k=0;k<6;k++){
+      mesh.material[i++]=r;mesh.material[i++]=g;mesh.material[i++]=b;mesh.material[i++]=alpha;mesh.material[i++]=surface;
     }
   }
-  gl.bindBuffer(gl.ARRAY_BUFFER,material);gl.bufferData(gl.ARRAY_BUFFER,mesh.rgba,gl.DYNAMIC_DRAW);
-  gl.enableVertexAttribArray(attrs.color);gl.vertexAttribPointer(attrs.color,4,gl.UNSIGNED_BYTE,true,8,0);
-  if(attrs.mark>=0){gl.enableVertexAttribArray(attrs.mark);gl.vertexAttribPointer(attrs.mark,1,gl.UNSIGNED_BYTE,false,8,4)}
+  gl.bindBuffer(gl.ARRAY_BUFFER,material);gl.bufferData(gl.ARRAY_BUFFER,mesh.material,gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(attrs.color);gl.vertexAttribPointer(attrs.color,4,gl.UNSIGNED_BYTE,true,5,0);
+  gl.enableVertexAttribArray(attrs.surface);gl.vertexAttribPointer(attrs.surface,1,gl.UNSIGNED_BYTE,false,5,4);
 }
 function drawMesh3D(){
   if(!glTried){glTried=true;try{gl3D=makeGL3D()}catch(error){console.warn("WebGL utilgjengelig for nuklidekartet",error)}}
   if(!gl3D||gl3D.gl.isContextLost())return false;
   const {gl,uniforms:u}=gl3D;
-  if(!mesh3D||mesh3D.mode!==state.heightMode)mesh3D=buildMesh3D(gl3D);
+  const geometryKey=[state.heightMode,...state.enabledTypes].join("|");
+  if(mesh3D?.geometryKey!==geometryKey)mesh3D=buildMesh3D(gl3D,geometryKey);
   updateMeshColors3D(gl3D,mesh3D);
   if(glCanvas.width!==canvas.width||glCanvas.height!==canvas.height){glCanvas.width=canvas.width;glCanvas.height=canvas.height}
   glCanvas.hidden=false;
@@ -854,51 +886,83 @@ function drawMesh3D(){
   gl.uniform3f(u.right,c,-s,0);gl.uniform3f(u.down,s*sp,c*sp,-cp);gl.uniform3f(u.nearer,s*cp,c*cp,sp);
   gl.uniform3f(u.target,state.targetN,state.targetZ,state.targetH);
   gl.uniform2f(u.scale,2*state.scale3D/width,2*state.scale3D/height);
-  gl.uniform1f(u.pixelRatio,dpr);
+  // Projected spacing perpendicular to each pair of cap edges in CSS pixels.
+  const area=state.scale3D*sp;
+  gl.uniform2f(u.capSpan,area/Math.max(.0001,Math.hypot(s,c*sp)),area/Math.max(.0001,Math.hypot(c,s*sp)));
   const dark=document.documentElement.dataset.theme==="dark";
-  gl.uniform3f(u.edge,dark?.045:.18,dark?.035:.15,dark?.055:.19);
   gl.uniform3f(u.fissile,dark?1:.929,dark?.365:.09,dark?.624:.435);
-  gl.disable(gl.BLEND);gl.uniform1f(u.faded,0);gl.drawArrays(gl.TRIANGLES,0,mesh3D.count);
-  if(state.enabledTypes.size<Object.keys(TYPE_LABELS).length){
-    gl.enable(gl.BLEND);gl.depthMask(false);gl.uniform1f(u.faded,1);gl.drawArrays(gl.TRIANGLES,0,mesh3D.count);gl.depthMask(true);
+  const {count,solidCount}=mesh3D;
+  gl.disable(gl.BLEND);gl.drawArrays(gl.TRIANGLES,0,solidCount);
+  if(solidCount<count){
+    // Blend only the nearest muted surface, including where terraces overlap on screen.
+    gl.colorMask(false,false,false,false);gl.drawArrays(gl.TRIANGLES,solidCount,count-solidCount);
+    gl.colorMask(true,true,true,true);gl.enable(gl.BLEND);gl.depthFunc(gl.EQUAL);
+    gl.drawArrays(gl.TRIANGLES,solidCount,count-solidCount);gl.depthFunc(gl.LEQUAL);
   }
   return true;
 }
 function drawBarsFallback3D(){
-  const {s,c,sp,cp}=basis3D(),edge=cssVar("--bar-edge"),fissile=cssVar("--fissile");
-  if(!fallback3D||fallback3D.heightMode!==state.heightMode||fallback3D.property!==state.property){
+  const {s,c,sp,cp}=basis3D();
+  const signature=[state.heightMode,state.property,...state.enabledTypes].join("|");
+  if(!fallback3D||fallback3D.signature!==signature){
     const shaded=new Map();
     const bars=NUC.map(x=>{
       const color=colorFor(x);let palette=shaded.get(color);
-      if(!palette){const rgb=rgb3D(color),shade=f=>`rgb(${rgb.map(v=>Math.round(v*f)).join(",")})`;palette=[color,shade(.76),shade(.62)];shaded.set(color,palette)}
-      return {x,n:x.n-MAX_N/2,z:MAX_Z/2-x.z,h:height3D(x),palette,depth:0};
+      if(!palette){
+        const rgb=rgb3D(color),shade=f=>`rgb(${rgb.map(v=>Math.round(v*f)).join(",")})`;
+        palette={faces:SHADE3D.map(shade),rim:shade(.67)};
+        shaded.set(color,palette);
+      }
+      const floors=[0,...[1,2,3,4].map(face=>surfaceBase3D(x,face))];
+      return {x,n:x.n-MAX_N/2,z:MAX_Z/2-x.z,h:height3D(x),floors,palette,
+        alpha:state.enabledTypes.has(x.type)?1:.08,depth:0};
     });
-    fallback3D={bars,heightMode:state.heightMode,property:state.property,angle:NaN,tilt:NaN};
+    fallback3D={bars,signature,angle:NaN};
   }
   const cache=fallback3D;
-  if(cache.angle!==state.angle||cache.tilt!==state.tilt){
-    for(const bar of cache.bars)bar.depth=(bar.n*s+bar.z*c)*cp+bar.h*sp*.5;
-    cache.bars.sort((a,b)=>a.depth-b.depth);cache.angle=state.angle;cache.tilt=state.tilt;
+  if(cache.angle!==state.angle){
+    // On a regular grid the ray crosses footprints in ground-depth order, even beside a tall cliff.
+    for(const bar of cache.bars)bar.depth=bar.n*s+bar.z*c;
+    cache.bars.sort((a,b)=>a.depth-b.depth);cache.angle=state.angle;
   }
-  const ai=s>=0?1:3,aj=(ai+1)%4,bi=c>=0?0:2,bj=(bi+1)%4;
+  const visibleFaces=[s>=0?2:4,c>=0?1:3];
   const scale=state.scale3D,d=BAR_HALF*scale,dx=width/2+(-state.targetN*c+state.targetZ*s)*scale;
   const dy=height/2+((-state.targetN*s-state.targetZ*c)*sp+state.targetH*cp)*scale;
-  const offsets=CORNERS3D.slice(0,4).map(([n,z])=>[(n*c-z*s)*d,(n*s+z*c)*sp*d]);
-  const crisp=!state.gesture?.moved,base=offsets.map(()=>({x:0,y:0})),top=offsets.map(()=>({x:0,y:0}));
-  const faceA=[base[ai],base[aj],top[aj],top[ai]],faceB=[base[bi],base[bj],top[bj],top[bi]];
+  // Adjacent antialiased Canvas paths leave translucent seams even when their coordinates match.
+  // Overlap them by a fraction of a device pixel, limited at shallow angles and distant zoom.
+  const spanN=Math.hypot(s,c*sp),spanZ=Math.hypot(c,s*sp);
+  const cover=.6/dpr,denom=Math.max(.12,sp);
+  const dn=d+Math.min(d*.15,cover*spanN/denom),dz=d+Math.min(d*.15,cover*spanZ/denom);
+  const offsets=CORNERS3D.map(([n,z])=>[n*c*dn-z*s*dz,(n*s*dn+z*c*dz)*sp]);
+  const top=offsets.map(()=>({x:0,y:0})),wall=offsets.map(()=>({x:0,y:0}));
+  const capSpacing=scale*sp/Math.max(spanN,spanZ);
+  const rimWidth=Math.min(.8,Math.max(0,(capSpacing-2)*.12));
+  const fissile=state.fissile?cssVar("--fissile"):null;
   let alpha=1;
-  for(const {x,n,z,h,palette} of cache.bars){
+  for(const {x,n,z,h,floors,palette,alpha:barAlpha} of cache.bars){
     const px=dx+(n*c-z*s)*scale,py=dy+(n*s+z*c)*sp*scale,rise=h*cp*scale;
     if(px+d*2<0||px-d*2>width||py+d*2<0||py-rise-d*2>height)continue;
-    for(let i=0;i<4;i++){base[i].x=top[i].x=px+offsets[i][0];base[i].y=py+offsets[i][1];top[i].y=base[i].y-rise}
-    const nextAlpha=state.enabledTypes.has(x.type)?1:.08;
-    if(alpha!==nextAlpha){alpha=nextAlpha;ctx.globalAlpha=alpha}
-    if(rise>=.2){polygon(faceA,palette[1],crisp?edge:null,.55);polygon(faceB,palette[2],crisp?edge:null,.55)}
-    polygon(top,palette[0],x===state.selected?"#e02062":state.fissile&&isFissile(x)?fissile:state.magic&&(MAGIC.includes(x.n)||MAGIC.includes(x.z))?"rgba(255,255,255,.82)":crisp?edge:null,x===state.selected?2.5:.75);
+    if(alpha!==barAlpha){alpha=barAlpha;ctx.globalAlpha=alpha}
+    for(let i=0;i<4;i++){top[i].x=px+offsets[i][0];top[i].y=py+offsets[i][1]-rise}
+    for(const face of visibleFaces){
+      const drop=(h-floors[face])*cp*scale;
+      if(drop<=.01)continue;
+      const i=face-1,j=face%4;
+      wall[0].x=top[i].x;wall[0].y=top[i].y+drop+cover;
+      wall[1].x=top[j].x;wall[1].y=top[j].y+drop+cover;
+      wall[2].x=top[j].x;wall[2].y=top[j].y-cover*1.5;
+      wall[3].x=top[i].x;wall[3].y=top[i].y-cover*1.5;
+      polygon(wall,palette.faces[face]);
+    }
+    const mark=x===state.selected?"#e02062":state.fissile&&isFissile(x)?fissile:
+      state.magic&&(MAGIC.includes(x.n)||MAGIC.includes(x.z))?"rgba(255,255,255,.82)":null;
+    if(mark)polygon(top,palette.faces[0],mark,x===state.selected?2.4:1.6);
+    else polygon(top,palette.faces[0],rimWidth?palette.rim:null,rimWidth);
   }
   ctx.globalAlpha=1;
 }
 function draw3D(){
+  updateAxisOrientation3D();
   ctx.clearRect(0,0,width,height);
   if(!drawMesh3D()){
     glCanvas.hidden=true;
@@ -911,38 +975,43 @@ function draw3D(){
 function findNuclideZA(z,a){return NUC.find(x=>x.z===z&&x.a===a)||null}
 function drawBindingPeakMarkers(){
   if(state.heightMode!=="binding")return;
-  const ni62=findNuclideZA(28,62),fe56=findNuclideZA(26,56);
-  const items=[
-    {x:ni62,label:"Ni-62 · høyest B/A",strong:true},
-    {x:fe56,label:"Fe-56 · jern-gruppen",strong:false}
-  ].filter(o=>o.x);
-  if(!items.length)return;
-
-  ctx.save();
-  ctx.textAlign="left";ctx.textBaseline="middle";
-  ctx.font="700 11px system-ui";
-
-  for(const item of items){
-    const p=topCenter3D(item.x);
-    const r=item.strong?7:5.5;
-
-    // Dobbel ring som holder seg synlig over alle farger.
-    ctx.beginPath();ctx.arc(p.x,p.y,r+2.5,0,Math.PI*2);
-    ctx.strokeStyle="rgba(0,0,0,.90)";ctx.lineWidth=4;ctx.stroke();
-    ctx.beginPath();ctx.arc(p.x,p.y,r+1,0,Math.PI*2);
-    ctx.strokeStyle=item.strong?"#ffffff":"#ffd36a";ctx.lineWidth=2.4;ctx.stroke();
-
-    // Kort leder og etikett.
-    const lx=p.x+12,ly=p.y-(item.strong?18:6);
-    ctx.beginPath();ctx.moveTo(p.x+r,p.y-r*.35);ctx.lineTo(lx-3,ly);
-    ctx.strokeStyle="rgba(0,0,0,.88)";ctx.lineWidth=4;ctx.stroke();
-    ctx.strokeStyle=item.strong?"#ffffff":"#ffd36a";ctx.lineWidth=2;ctx.stroke();
-
-    const w=ctx.measureText(item.label).width+12;
-    ctx.fillStyle="rgba(18,15,21,.90)";
-    ctx.fillRect(lx-3,ly-9,w,18);
-    ctx.fillStyle=item.strong?"#ffffff":"#ffd36a";
-    ctx.fillText(item.label,lx+3,ly);
+  const peaks=[
+    {nuclide:findNuclideZA(28,62),label:"Ni-62 · høyest B/A",color:"#ffffff"},
+    {nuclide:findNuclideZA(26,56),label:"Fe-56 · jern-gruppen",color:"#ffd36a"}
+  ];
+  const visible=[];
+  for(const peak of peaks){
+    if(!peak.nuclide)continue;
+    const p=topCenter3D(peak.nuclide);
+    if(p.x>=0&&p.x<=width&&p.y>=0&&p.y<=height)visible.push({...peak,p});
+  }
+  if(!visible.length)return;
+  visible.sort((a,b)=>a.p.x-b.p.x);
+  ctx.save();ctx.font="700 11px system-ui";ctx.textAlign="left";ctx.textBaseline="middle";
+  const margin=4,boxHeight=20,gap=6,radius=Math.min(6,Math.max(3,state.scale3D*.3));
+  const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+  let previous=null;
+  for(const [i,peak] of visible.entries()){
+    const {p,label,color}=peak,w=ctx.measureText(label).width+14;
+    const left=visible.length===2?i===0:p.x>width/2;
+    const x=clamp(left?p.x-w-15:p.x+15,margin,width-w-margin);
+    // Place the label above the peak if there is room, then separate any
+    // boxes pushed together by the viewport edge.
+    let y=clamp(p.y<32?p.y+14:p.y-boxHeight-12,margin,height-boxHeight-margin);
+    if(previous&&x<previous.right+gap&&previous.x<x+w+gap&&Math.abs(previous.y-y)<boxHeight+gap){
+      const below=previous.y+boxHeight+gap;
+      y=below+boxHeight<=height-margin?below:previous.y-boxHeight-gap;
+    }
+    previous={x,y,right:x+w};
+    const endX=clamp(p.x,x,x+w),endY=clamp(p.y,y,y+boxHeight);
+    ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(endX,endY);
+    ctx.strokeStyle="rgba(16,13,20,.94)";ctx.lineWidth=3.5;ctx.stroke();
+    ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.stroke();
+    ctx.beginPath();ctx.arc(p.x,p.y,radius,0,Math.PI*2);
+    ctx.strokeStyle="rgba(16,13,20,.94)";ctx.lineWidth=4;ctx.stroke();
+    ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle="rgba(24,20,28,.95)";ctx.fillRect(x,y,w,boxHeight);
+    ctx.fillStyle=color;ctx.fillText(label,x+7,y+boxHeight/2);
   }
   ctx.restore();
 }
@@ -1094,7 +1163,7 @@ function renderDetails(){
   details.innerHTML=`
     <div class="nuclide-head">
       <div><div class="nuclide-symbol"><sup>${x.a}</sup>${esc(x.symbol)}</div><div class="nuclide-name">${esc(elementName(x))}-${x.a}</div></div>
-      <span class="status" style="background:${COLORS[x.type]}">${esc(status)}</span>
+      <span class="status" style="background:${COLORS[x.type]};color:${textColorOn(COLORS[x.type])}">${esc(status)}</span>
     </div>
     <div class="data-grid">
       <div class="datum"><strong>${x.z}</strong><span>protoner, Z</span></div>
@@ -1165,12 +1234,34 @@ function positionMiniPanels(){
   if(!legend||!nav||nav.hidden)return;
   nav.style.top=(legend.offsetTop+legend.offsetHeight+7)+"px";
 }
+const axisGlyphs3D=["n","z","h"].map(axis=>document.getElementById("axis3d-"+axis));
+let axisAngle3D=NaN,axisTilt3D=NaN;
+function updateAxisOrientation3D(){
+  if(state.angle===axisAngle3D&&state.tilt===axisTilt3D)return;
+  axisAngle3D=state.angle;axisTilt3D=state.tilt;
+  const {c,s,sp,cp}=basis3D();
+  // Positive proton number runs opposite to world z. Each row keeps its
+  // own origin so even parallel projected axes have distinct labels.
+  const directions=[[c,s*sp,s*cp],[s,-c*sp,-c*cp],[0,-cp,sp]];
+  directions.forEach(([x,y,toward],index)=>{
+    const glyph=axisGlyphs3D[index],length=Math.hypot(x,y);
+    if(length<.22){
+      const center=toward>0?"M0 0h.1":"M-1.6 -1.6l3.2 3.2m0 -3.2l-3.2 3.2";
+      glyph.setAttribute("d","M-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"+center);
+      glyph.removeAttribute("transform");
+      return;
+    }
+    const extent=10*length;
+    glyph.setAttribute("d",`M${-extent} 0H${extent}m-3 -2.5l3 2.5l-3 2.5`);
+    glyph.setAttribute("transform",`rotate(${Math.atan2(y,x)*180/Math.PI})`);
+  });
+}
 function update3DAxis(){
   const binding=state.heightMode==="binding";
   document.getElementById("axis3d-symbol").textContent=binding?"B/A":"m/A";
-  document.getElementById("axis3d-title1").textContent=binding?"BINDINGSENERGI":"MASSE PER";
-  document.getElementById("axis3d-title2").textContent=binding?"PER NUKLEON":"NUKLEON";
-  document.getElementById("axis3d-unit").textContent=binding?"vertikal akse · MeV/nukleon":"vertikal akse · u";
+  document.getElementById("axis3d-height").textContent=binding?"Bindingsenergi":"Masse/nukleon";
+  document.getElementById("axis3d-unit").textContent=binding?"MeV/nukleon":"u";
+  document.getElementById("axis3d-caption").textContent="Positive retninger for nøytrontall, protontall og "+heightModeLabel();
   document.getElementById("binding-peak-note").classList.toggle("show",state.mode==="3d"&&binding);
 }
 function updateViewUI(){
