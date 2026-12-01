@@ -24,6 +24,13 @@ Teksturene er bearbeidet for denne globusen. De er i ekvirektangulær
 projeksjon med nord øverst. Farge og kontrast er tilpasset for å gjøre
 fjell og havbunn leselige. Bildet viser flere typer kartdata satt sammen.
 
+Stjernehimmelen i mørk modus er fotografert av Axel Mellinger,
+Universitetet i Potsdam. Melkeveipanoramaet fra Stellarium er omkodet
+til WebP. Fotografens tillatelse til bearbeiding og videre distribusjon
+ved kreditering er gjengitt i punkt 4.4 i Stellariums krediteringsliste.
+https://github.com/Stellarium/stellarium/blob/master/textures/milkyway.png
+https://github.com/Stellarium/stellarium/blob/master/CREDITS.md
+
 Basemap raster data license
 
 Copyright (c) 2011 Jeffrey Whitaker

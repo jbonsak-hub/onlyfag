@@ -316,7 +316,7 @@ function mount(section){
     const portrait=w/h<.9,roll=portrait?.69:.31;
     const halfWidth=2.40*Math.hypot(Math.cos(roll),.46*Math.sin(roll));
     const halfHeight=Math.max(1,2.40*Math.hypot(Math.sin(roll),.46*Math.cos(roll)));
-    scale=Math.min(.45*w/halfWidth,.43*h/halfHeight);
+    scale=.8*Math.min(.45*w/halfWidth,.43*h/halfHeight);
     for(const target of [canvas,fallback])if(target){target.width=Math.round(w*dpr);target.height=Math.round(h*dpr)}
     field.resize(w,h);request();
   }

@@ -1,11 +1,18 @@
 <!DOCTYPE html>
 <!DOCTYPE html>
 
-<html lang="no">
+<html lang="no" data-theme="dark">
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Fysikk 2 – Fagressurser</title>
+<script>
+  try {
+    if (localStorage.getItem('fys2-theme') === 'light') {
+      document.documentElement.dataset.theme = 'light';
+    }
+  } catch {}
+</script>
 <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%235b2d90'/%3E%3Cpath d='M14 14h35M42 7l8 7-8 7' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ctext x='18' y='53' fill='white' font-family='Georgia,serif' font-size='42' font-style='italic' font-weight='700'%3EF%3C/text%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -634,8 +641,8 @@ body.dark .mc-size-value{color:#c99bea}
 
 <script src="assets/analytics.js" defer></script>
 <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
-<link rel="stylesheet" href="data/fysikk2/solsystem/solsystem.css?v=20261201-baner">
-<link rel="copyright" href="data/fysikk2/solsystem/kilder.html" title="Bildekilder og lisenser for solsystemet">
+<link rel="stylesheet" href="data/fysikk2/forside.css">
+<link rel="stylesheet" href="data/fysikk2/saturn/scene.css">
 <script type="module">
   const home = document.getElementById('welcome');
   const homeLink = document.querySelector('.solar-home-link');
@@ -650,19 +657,23 @@ body.dark .mc-size-value{color:#c99bea}
     window.scrollTo(0, 0);
     home.dispatchEvent(new Event('return-to-welcome'));
   });
-  if (new URLSearchParams(location.search).get('forside') === 'partikkelrom') {
-    home.classList.add('partikkelrom');
-    home.setAttribute('aria-label', 'Saturn i partikler');
+  if (new URLSearchParams(location.search).get('forside') === 'solsystem') {
+    home.classList.replace('partikkelrom', 'solsystem');
+    home.setAttribute('aria-label', 'Solsystemet');
     homeLink.href = location.pathname + location.search;
     document.querySelector('.onlyfag-back-arrow').target = '_top';
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = 'prototyper/partikkelrom/scene.css';
-    document.head.append(css);
-    await import('./prototyper/partikkelrom/scene.js');
-  } else {
+    css.href = 'prototyper/solsystem/solsystem.css';
+    const credits = document.createElement('link');
+    credits.rel = 'license';
+    credits.href = 'prototyper/solsystem/kilder.html';
+    credits.title = 'Bildekilder og lisenser for solsystemet';
+    document.head.append(css, credits);
     home.append(document.getElementById('solar-motif').content.cloneNode(true));
-    await import('./data/fysikk2/solsystem/solsystem.js?v=20261201-baner');
+    await import('./prototyper/solsystem/solsystem.js');
+  } else {
+    await import('./data/fysikk2/saturn/scene.js');
   }
 </script>
 </head>
@@ -716,7 +727,7 @@ body.dark .mc-size-value{color:#c99bea}
 </nav>
 <button aria-expanded="true" aria-label="Minimer sidemenyen" class="sidebar-toggle" id="sidebar-toggle" title="Minimer sidemenyen" type="button">‹</button>
 <div aria-label="Endre bredden på sidemenyen" aria-orientation="vertical" aria-valuemax="520" aria-valuemin="180" aria-valuenow="220" class="sidebar-resizer" id="sidebar-resizer" role="separator" tabindex="0" title="Dra for å endre menybredden. Dobbeltklikk for å tilbakestille."></div>
-<main class="content"><section id="welcome" aria-label="Solsystemet"></section>
+<main class="content"><section id="welcome" class="partikkelrom" aria-label="Saturn i partikler"></section>
 <template id="solar-motif">
   <div class="solar-sky" aria-hidden="true"></div>
   <div class="solar-space" tabindex="0" aria-label="Interaktivt solsystem" aria-describedby="solar-instructions">
@@ -1168,9 +1179,7 @@ function applyGlobalTheme(theme, save=true){
 }
 
 function setupGlobalTheme(){
-  let theme = 'light';
-  try{const saved=localStorage.getItem('fys2-theme');if(saved==='dark'||saved==='light')theme=saved}catch(error){}
-  applyGlobalTheme(theme,false);
+  applyGlobalTheme(document.documentElement.dataset.theme,false);
   const button=document.getElementById('global-theme-toggle');
   if(button)button.addEventListener('click',()=>applyGlobalTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 }
