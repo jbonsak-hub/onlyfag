@@ -4,7 +4,8 @@
 .toolbar strong{white-space:nowrap}.toolbar span{flex:1;color:#475761}
 .toolbar button{border:0;border-radius:5px;background:#563181;color:white;font:inherit;font-weight:700;padding:8px 14px;white-space:nowrap;cursor:pointer}
 .toolbar button:disabled{opacity:.5}
-#sheets{display:grid;justify-content:safe center;gap:8mm;padding:7mm 3mm;overflow-x:auto}
+#sheets{display:grid;justify-items:center;gap:8mm;padding:7mm 12px}
+.sheet{-webkit-text-size-adjust:none;text-size-adjust:none}
 .sheet{width:210mm;height:297mm;padding:8mm 9mm;display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:6mm;background:white;box-shadow:0 2px 15px #27343c24;color:#152027}
 .sheet.single{grid-template-rows:minmax(0,1fr)}
 .panel{min-width:0;min-height:0;display:flex;flex-direction:column}
@@ -20,7 +21,7 @@ table{border-collapse:collapse;font-variant-numeric:tabular-nums}
 .equations{display:flex;flex-direction:column;border-left:.23mm solid #66737a}
 .equation-row{flex:1 0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr)}
 .equation-row+.equation-row{border-top:.18mm solid #829096}
-.formula-cell{display:flex;justify-content:center;align-items:center;padding:.22mm .65mm}
+.formula-cell{display:flex;justify-content:center;align-items:center;padding:.1mm .65mm}
 .formula-cell+.formula-cell{border-left:.18mm solid #829096}
 math{font-family:"Cambria Math","Latin Modern Math","STIX Two Math","DejaVu Math TeX Gyre",math;font-size:10.1pt;math-style:compact;color:#101820}
 math mfrac>*{font-size:.9em}
@@ -68,7 +69,12 @@ sup,sub{font-size:.76em;line-height:0}
 .single .periodesystem{justify-content:center}
 .single .periodic-grid{grid-template-rows:5mm repeat(7,16.8mm) 2mm repeat(2,16.8mm)}
 .single .element{padding:.7mm .5mm}.single .element strong{font-size:14.5pt}.single .element span{font-size:7.5pt}
-@media screen{.sheet{zoom:var(--preview-scale,1)}}
+/* Typeset at the paper size first. Only scale the finished page for the screen. */
+@media screen{
+  .paper-preview{width:calc(210mm * var(--preview-scale,1));height:calc(297mm * var(--preview-scale,1));position:relative}
+  .sheet{position:absolute;top:0;left:0;transform:scale(var(--preview-scale,1));transform-origin:top left}
+  #sheets{overflow-x:clip}
+}
 @media(max-width:600px){.toolbar{flex-wrap:wrap;gap:6px 12px}.toolbar span{order:3;flex-basis:100%;font-size:12px}.toolbar button{margin-left:auto}}
 @page{size:A4 portrait;margin:8mm 9mm}
 @media print{
@@ -76,6 +82,8 @@ sup,sub{font-size:.76em;line-height:0}
   *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
   .toolbar,.snapshot-source{display:none}
   #sheets{display:block;overflow:visible;padding:0}
-  .sheet{width:100%;height:280.5mm;padding:0;box-shadow:none;break-after:page;break-inside:avoid}
-  .sheet:last-child{break-after:auto}
+  .paper-preview{width:100%;break-after:page;break-inside:avoid}
+  .paper-preview:last-child{break-after:auto}
+  /* Printers can reserve their own margins. Fit the sheet to the printable width. */
+  .sheet{width:100%;height:auto;aspect-ratio:192/274;gap:5mm;padding:0;box-shadow:none}
 }

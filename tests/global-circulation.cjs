@@ -102,13 +102,22 @@ const screenshots=process.env.SCREENSHOT_DIR;
   await page.keyboard.press('End');
   assert.equal(await page.locator('#step-4').getAttribute('aria-selected'),'true');
   await capture('circulation-winds');
+  async function assertSurfaceAlignment(){
+    const surface=page.locator('#globe-surface');
+    assert.equal(await surface.evaluate(canvas=>canvas.closest('svg')),null,'the map uses an HTML layer');
+    const map=await surface.boundingBox(),outline=await page.locator('.earth-outline').boundingBox();
+    for(const key of ['x','y','width','height']){
+      assert.ok(Math.abs(map[key]-outline[key])<=1,'the map and wind overlay share their '+key);
+    }
+  }
   for(const width of [320,390,768]){
     await page.setViewportSize({width,height:844});
     for(const id of [0,1,2,3,4]){
       await page.locator('#step-'+id).click();
       assert.ok(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1),`no horizontal scrolling at ${width}px, step ${id+1}`);
       assert.ok(await page.locator('#earth').isVisible());
-      if(id===4){await page.locator('#projection-toggle').click();assert.equal(await page.locator('body').getAttribute('data-projection'),'flat');await capture('circulation-world-'+width);await page.locator('#projection-toggle').click();}
+      await assertSurfaceAlignment();
+      if(id===4){await page.locator('#projection-toggle').click();assert.equal(await page.locator('body').getAttribute('data-projection'),'flat');await assertSurfaceAlignment();await capture('circulation-world-'+width);await page.locator('#projection-toggle').click();}
       await page.locator('#next').scrollIntoViewIfNeeded();
       assert.ok(await page.locator('#next').isVisible());
       if(width===390&&(id===1||id===2))await capture('circulation-mobile-step-'+(id+1));

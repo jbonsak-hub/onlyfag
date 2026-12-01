@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Bygg en modell av den globale atmosfæriske sirkulasjonen, fra soloppvarming til celler, trykkbelter og vind.">
   <title>Global sirkulasjon | OnlyFag</title>
-  <link rel="stylesheet" href="../assets/geography/global-circulation/model.css?v=c71e6aeecd21">
+  <link rel="stylesheet" href="../assets/geography/global-circulation/model.css?v=7f5be529bad8">
   <script src="../assets/analytics.js" defer></script>
   <script src="../assets/geography/global-circulation/earth-land.js?v=effe2d1698fe" defer></script>
-  <script src="../assets/geography/global-circulation/globe-surface.js?v=3a295535d97e" defer></script>
-  <script src="../assets/geography/global-circulation/model.js?v=97173d960f66" defer></script>
+  <script src="../assets/geography/global-circulation/globe-surface.js?v=7fd05f249ff0" defer></script>
+  <script src="../assets/geography/global-circulation/model.js?v=2dda427a8e70" defer></script>
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
@@ -32,7 +32,12 @@
       <section class="figure" aria-label="Modell av atmosfæren">
         <div class="figure-controls"><button id="surface-toggle" type="button" aria-pressed="false" hidden>Fysisk kart</button><button id="projection-toggle" type="button" aria-pressed="false" hidden>Vis 2D-kart</button></div>
         <div class="figure-top"><span id="figure-label">Solenergi ved jordoverflaten</span><span id="model-badge" hidden>Ulik innstrålingsvinkel</span></div>
-        <svg id="earth" viewBox="0 0 760 660" role="img" aria-labelledby="earth-title earth-description"><title id="earth-title">Ulik soloppvarming</title><desc id="earth-description"></desc></svg>
+        <div id="earth-stage">
+          <div id="earth-plane">
+            <canvas id="globe-surface" width="640" height="640" tabindex="0"></canvas>
+            <svg id="earth" viewBox="0 30 760 600" role="img" aria-labelledby="earth-title earth-description"><title id="earth-title">Ulik soloppvarming</title><desc id="earth-description"></desc></svg>
+          </div>
+        </div>
         <div id="figure-legend" class="figure-legend" aria-hidden="true"></div>
         <div class="globe-controls" role="group" aria-label="Roter jordkloden"><button id="rotate-left" type="button" aria-label="Vis lenger vest">←</button><input id="longitude" type="range" min="-180" max="180" value="10" step="1" aria-label="Lengdegrad midt i visningen"><button id="rotate-right" type="button" aria-label="Vis lenger øst">→</button><output id="longitude-value">10° Ø</output></div><p id="surface-status" role="status"></p>
         <a class="live-wind-card" href="https://earth.nullschool.net/#current/wind/surface/level/orthographic=-20.28,18.44,300" target="_blank" rel="noopener"><strong>Live vindkart ↗</strong><span>Se dagens vind på earth.nullschool.net</span></a>

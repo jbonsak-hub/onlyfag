@@ -81,6 +81,8 @@ async function compose() {
   while (pending.length) pages.push(pending.splice(0, 2));
   const sheets = document.getElementById('sheets');
   for (const page of pages) {
+    const preview = document.createElement('div');
+    preview.className = 'paper-preview';
     const sheet = document.createElement('article');
     sheet.className = page.length === 1 ? 'sheet single' : 'sheet';
     sheet.setAttribute('aria-label', 'Side ' + (sheets.children.length + 1));
@@ -99,7 +101,8 @@ async function compose() {
       }
       sheet.append(section);
     }
-    sheets.append(sheet);
+    preview.append(sheet);
+    sheets.append(preview);
   }
   await document.fonts.ready;
   status.textContent = pages.length + (pages.length === 1 ? ' A4-side' : ' A4-sider') +
@@ -110,11 +113,11 @@ async function compose() {
 
 function fitPreview() {
   const paperWidth = 210 * 96 / 25.4;
-  const scale = Math.min(1, (document.documentElement.clientWidth - 24) / paperWidth);
+  const scale = Math.min(1, (document.getElementById('sheets').clientWidth - 24) / paperWidth);
   document.documentElement.style.setProperty('--preview-scale', scale);
 }
 fitPreview();
-window.addEventListener('resize', fitPreview);
+new ResizeObserver(fitPreview).observe(document.getElementById('sheets'));
 printButton.addEventListener('click', () => window.print());
 compose().catch(error => {
   status.textContent = error.message || 'Kunne ikke klargjøre formelarket.';

@@ -169,6 +169,15 @@ body.dark{color-scheme:dark;--bg:#12251f;--surface:#1a3028;--sidebar:#152a22;--i
 .topic-page .animation-toggle[aria-pressed=true]{background:var(--green-soft);border-color:var(--green)}.animation-toggle:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 .topic-page .model--split .model-header{grid-column:1/-1;min-width:0}
 @media(max-width:600px){.topic-page .page-head{margin-bottom:24px}.topic-page .content-section{margin-bottom:38px}.topic-page .wb-concept-layout{gap:16px}.topic-page .wb-relations{padding:13px 15px}.topic-page .wb-equations{font-size:18px}.wb-worked-columns{gap:14px}.wb-worked-columns>.calc-lines{font-size:11px}.topic-page .wb-definitions>div{grid-template-columns:120px minmax(0,1fr)}}
+/* Keep each lesson introduction and the numbered sections visually distinct. */
+@media screen{
+  #topic-content{--reading-gap:clamp(54px,7vw,84px)}
+  #topic-content>.wave-topic-intro+.content-section,
+  #topic-content>.content-section+.content-section{margin-block-start:var(--reading-gap)}
+  #topic-content>.content-section>#ce-blackbody-model{margin-block-start:var(--reading-gap)}
+  .topic-page .content-section>h2{margin-bottom:14px}
+  .topic-page .content-section>p+p{margin-block-start:16px}
+}
 @media print{.animation-toolbar{display:none!important}}
 
 /* Pause sits on the drawing and adds no row to its layout. */
