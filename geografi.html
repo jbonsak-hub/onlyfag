@@ -68,11 +68,13 @@
 <script src="assets/geography/earth-layers/model.js?v=36bf7abadd41" defer></script>
 <link rel="stylesheet" href="assets/geography/global-circulation/embed.css?v=f125fb32c337">
 <link rel="stylesheet" href="assets/geography/drop-prototype/embed.css?v=0d6f24270b30"><script src="assets/geography/drop-prototype/embed.js?v=b4656d49ca6b" defer></script>
+<link rel="stylesheet" href="assets/geography/physical-globe/welcome.css">
+<script src="assets/geography/physical-globe/welcome.js" defer></script>
 </head>
-<body data-geography-page>
+<body data-geography-page class="geo-home">
 <button class="geo-mobile-quiz-back" id="geoMobileQuizBack" type="button" onclick="exitQuizMode()" aria-label="Tilbake til quizoversikten" title="Tilbake til quizoversikten">← Oversikt</button>
-<nav class="sidebar">
-<h1>🌍 Geografi</h1>
+<nav class="sidebar" id="geography-navigation">
+<h1><a class="geography-home-link" href="geografi.html">🌍 Geografi</a></h1>
 <div class="menu-item"><div class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Kart</div><div class="submenu">
 <div class="submenu-item maplab-menu-item" onclick="showMapLab('projection', this)">Kartprojeksjoner</div>
 <div class="submenu-item maplab-menu-item" onclick="showMapLab('coordinates', this)">Koordinater</div>
@@ -82,6 +84,7 @@
 <div class="submenu-item maplab-menu-item" onclick="showMapLab('scale', this)">Målestokk</div>
 <div class="submenu-item maplab-menu-item" onclick="showMapLab('terrain', this)">Høydekurver og terreng</div>
 <div class="submenu-item maplab-menu-item" onclick="showMapLab('daynight', this)">Hvor er sola?</div>
+<a class="submenu-item globe-source" href="assets/geography/physical-globe/sources.txt" target="_blank" rel="noopener">Kartgrunnlag for globusen</a>
 </div></div>
 <div class="menu-item"><div class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Indre krefter og landformer</div><div class="submenu">
 <div class="submenu-item" onclick="showContent('indre-fagstoff', this)">Fagstoff</div>
@@ -134,8 +137,14 @@
 <a class="onlyfag-back-arrow" href="index.html" aria-label="Tilbake til hovedsiden" title="Tilbake til hovedsiden">←</a>
 </nav>
 <button aria-label="Minimer venstremeny" class="sidebar-collapse-toggle" id="sidebar-collapse-toggle" title="Minimer venstremeny" type="button">‹</button>
+<div class="earth-mobile-nav"><button type="button" id="earth-menu" aria-controls="geography-navigation" aria-expanded="false"><span aria-hidden="true">☰</span> Fagmeny</button></div>
 <main class="content">
-<div class="placeholder" id="welcome"><h2>Fagside for geografi</h2><div class="welcome-globe-wrap" aria-label="Sakte roterende globus"><canvas id="welcome-globe-canvas"></canvas></div></div>
+<section id="welcome" class="earth-home" aria-label="Interaktiv jordklode">
+  <div class="earth-view">
+    <img class="earth-poster" src="assets/geography/physical-globe/poster.webp" alt="" fetchpriority="high">
+    <canvas id="earth-canvas" tabindex="0" role="group" aria-label="Fysisk jordklode" aria-description="Dra for å rotere, og rull eller klyp for å zoome. Trykk på et sted for å gå nærmere. Dobbelttrykk viser hele jorda. Bruk piltastene, pluss og minus med tastatur. Mellomrom starter eller pauser rotasjonen."></canvas>
+  </div>
+</section>
 <section class="page-section" id="kart-fagstoff"><span class="topic-label">Fagstoff</span><h2>Kart</h2><p class="lead">Kart handler om å gjøre jordas runde overflate om til noe vi kan lese på papir eller skjerm. Det høres uskyldig ut, men her starter mye av geografien: målestokk, retning, høyde, koordinater og hva kartet velger å vise eller skjule.</p><div class="card-grid"><article class="info-card"><strong>Kartprojeksjoner</strong><p>Alle verdenskart forvrenger noe, fordi en kule ikke kan brettes helt flatt uten at noe strekkes eller klemmes. Mercatorprojeksjonen bevarer retninger, men gjør områder nær polene altfor store.</p></article><article class="info-card"><strong>Koordinater</strong><p>Breddegrader sier hvor langt nord eller sør man er fra ekvator. Lengdegrader sier hvor langt øst eller vest man er fra nullmeridianen i Greenwich.</p></article><article class="info-card"><strong>Høydekurver</strong><p>Høydekurver viser punkter med samme høyde over havet. Tette høydekurver betyr bratt terreng, mens stor avstand mellom kurvene betyr slakere terreng.</p></article><article class="info-card"><strong>Temakart</strong><p>Temakart viser ett bestemt tema, for eksempel befolkningstetthet, nedbør, jordbruk, olje, naturfare eller konfliktområder.</p></article></div><div class="notice"><strong>Kjerneidé:</strong> Kart er en forenklet modell av virkeligheten. Derfor må kart leses kritisk: målestokk, projeksjon, symbolbruk og utvalg påvirker hvordan vi tolker verden.</div>
 <div class="ww-method geo-source-note">
 <strong>Kilder:</strong>
@@ -2372,75 +2381,7 @@ function toggleExtendedGlossary(sectionId, button){
 
 
 <script src="assets/geography/quiz-assets/geowiz-keyboard-dbeac3d55ba6.js"></script>
-<script id="welcome-globe-script">
-(function(){
-  const canvas=document.getElementById('welcome-globe-canvas');
-  if(!canvas)return;
-  let texture=null,textureDark=null,last=0,lon=15,mapCache=null,cacheW=0,cacheH=0;
-  const TW=900,TH=450,lat0=18*Math.PI/180;
-  function theme(){return document.body.classList.contains('dark-mode')}
-  function colors(dark){
-    /* Same visual language as the transparent globe in Antipoder. */
-    return dark
-      ? {ocean:'rgba(218,236,242,.24)',land:'rgba(73,99,83,.38)',grid:'rgba(109,141,124,.32)',edge:'rgba(145,170,153,.74)',rim:'#7b9ba7'}
-      : {ocean:'rgba(218,236,242,.24)',land:'rgba(201,216,203,.38)',grid:'rgba(118,148,135,.32)',edge:'rgba(111,136,121,.74)',rim:'#7b9ba7'};
-  }
-  function polysOf(g){return !g?[]:g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[]}
-  function drawFeature(c,geom,shift,col){
-    for(const poly of polysOf(geom)){
-      c.beginPath();
-      for(const ring of poly){
-        if(!ring||!ring.length)continue;
-        let prev=ring[0][0],u=prev,first=true;
-        for(const pt of ring){
-          let xlon=pt[0];while(xlon-prev>180)xlon-=360;while(xlon-prev<-180)xlon+=360;prev=xlon;u=xlon;
-          const x=(u+180)/360*TW+shift,y=(90-pt[1])/180*TH;
-          if(first){c.moveTo(x,y);first=false}else c.lineTo(x,y);
-        }
-        c.closePath();
-      }
-      c.fillStyle=col.land;c.fill('evenodd');
-      c.strokeStyle=col.edge;c.lineWidth=.62;c.stroke();
-    }
-  }
-  function buildTexture(dark){
-    const off=document.createElement('canvas');off.width=TW;off.height=TH;const c=off.getContext('2d'),col=colors(dark);
-    c.clearRect(0,0,TW,TH);c.fillStyle=col.ocean;c.fillRect(0,0,TW,TH);
-    const fc=typeof countryMapFillData==='function'?countryMapFillData():null;
-    const features=fc&&Array.isArray(fc.features)?fc.features:[];
-    for(const feature of features)for(const shift of [-TW,0,TW])drawFeature(c,feature.geometry,shift,col);
-    c.strokeStyle=col.grid;c.lineWidth=.58;
-    for(let la=-60;la<=60;la+=30){const y=(90-la)/180*TH;c.beginPath();c.moveTo(0,y);c.lineTo(TW,y);c.stroke()}
-    for(let lo=-150;lo<=180;lo+=30){const x=(lo+180)/360*TW;c.beginPath();c.moveTo(x,0);c.lineTo(x,TH);c.stroke()}
-    return {data:c.getImageData(0,0,TW,TH).data,dark};
-  }
-  function ensureMap(w,h){
-    if(mapCache&&cacheW===w&&cacheH===h)return;cacheW=w;cacheH=h;
-    const cx=w/2,cy=h/2,R=Math.min(w,h)*.44,cos0=Math.cos(lat0),sin0=Math.sin(lat0),dst=[],rel=[],sy=[];
-    for(let y=Math.max(0,Math.floor(cy-R-1));y<Math.min(h,Math.ceil(cy+R+1));y++)for(let x=Math.max(0,Math.floor(cx-R-1));x<Math.min(w,Math.ceil(cx+R+1));x++){
-      const nx=(x+.5-cx)/R,ny=(cy-(y+.5))/R,r2=nx*nx+ny*ny;if(r2>1)continue;const z=Math.sqrt(Math.max(0,1-r2));
-      const sinphi=Math.max(-1,Math.min(1,ny*cos0+z*sin0)),phi=Math.asin(sinphi),lam=Math.atan2(nx,z*cos0-ny*sin0);
-      dst.push((y*w+x)*4);rel.push(lam*180/Math.PI);sy.push(Math.max(0,Math.min(TH-1,Math.floor((90-phi*180/Math.PI)/180*TH))));
-    }
-    mapCache={dst:Int32Array.from(dst),rel:Float32Array.from(rel),sy:Int16Array.from(sy),cx,cy,R};
-  }
-  function draw(now){
-    requestAnimationFrame(draw);if(document.hidden||canvas.offsetParent===null)return;if(now-last<42)return;
-    const dt=last?Math.min(100,now-last):42;last=now;
-    const rect=canvas.getBoundingClientRect(),size=Math.max(240,Math.round(Math.min(rect.width,rect.height)));if(canvas.width!==size||canvas.height!==size){canvas.width=size;canvas.height=size;mapCache=null}
-    const w=canvas.width,h=canvas.height;ensureMap(w,h);const dark=theme();if(!texture||textureDark!==dark){texture=buildTexture(dark);textureDark=dark}
-    lon=(lon+dt*.0015)%360;const out=new ImageData(w,h),od=out.data,td=texture.data,m=mapCache;
-    for(let i=0;i<m.dst.length;i++){
-      let slon=m.rel[i]+lon;slon=((slon+180)%360+360)%360-180;
-      const sx=Math.max(0,Math.min(TW-1,Math.floor((slon+180)/360*TW))),si=(m.sy[i]*TW+sx)*4,di=m.dst[i];
-      od[di]=td[si];od[di+1]=td[si+1];od[di+2]=td[si+2];od[di+3]=td[si+3];
-    }
-    const c=canvas.getContext('2d');c.clearRect(0,0,w,h);c.putImageData(out,0,0);const col=colors(dark);
-    c.beginPath();c.arc(m.cx,m.cy,m.R,0,Math.PI*2);c.strokeStyle=col.rim;c.lineWidth=1.15;c.stroke();
-  }
-  requestAnimationFrame(draw);
-})();
-</script>
+
 <script src="assets/geography/quiz-assets/worldle-statle-03e2715d37bc.js"></script>
 
 <script id="geo-space-lab-bridge">

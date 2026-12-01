@@ -634,9 +634,11 @@ body.dark .mc-size-value{color:#c99bea}
 
 <script src="assets/analytics.js" defer></script>
 <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
+<link rel="stylesheet" href="data/fysikk2/solsystem/solsystem.css">
+<script type="module" src="data/fysikk2/solsystem/solsystem.js"></script>
 </head>
-<body>
-<nav class="sidebar"><h1><span>📘 Fysikk 2</span><button aria-label="Bytt mellom lys og mørk modus" class="global-theme-toggle" id="global-theme-toggle" title="Mørk modus" type="button">◐</button></h1>
+<body class="solar-home">
+<nav class="sidebar"><h1><a class="solar-home-link" href="fysikk2.html">📘 Fysikk 2</a><button class="solar-mobile-menu" type="button" aria-expanded="false">Fagmeny</button><button aria-label="Bytt mellom lys og mørk modus" class="global-theme-toggle" id="global-theme-toggle" title="Mørk modus" type="button">◐</button></h1>
 <div class="menu-item"><div class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Formelsamling og ressurser</div><div class="submenu">
 <div class="submenu-item" onclick="showContent('fysikkformler', this)">Fysikkformler</div>
 <div class="submenu-item" onclick="showContent('matematiske-formler', this)">Matematiske formler</div>
@@ -646,6 +648,7 @@ body.dark .mc-size-value{color:#c99bea}
 <div class="submenu-item" onclick="showContent('periodesystem', this)">Periodesystem</div>
 <div class="submenu-item" onclick="showContent('nuklidekart', this)">Nuklidekart</div>
 <a class="submenu-item hr-diagram-link" id="hr-diagram-link" href="#hr-diagram">HR-diagrammet</a>
+<a class="submenu-item hr-diagram-link" href="data/fysikk2/solsystem/kilder.html">Bildekilder til solsystemet</a>
 </div></div>
 <div class="menu-item"><div class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Eksamenssett</div><div class="submenu">
 <div class="submenu-item" onclick="openEmbeddedPdf('eksamen-v26','pdf-v26','frame-v26',this)">Våren 2026</div>
@@ -685,7 +688,15 @@ body.dark .mc-size-value{color:#c99bea}
 </nav>
 <button aria-expanded="true" aria-label="Minimer sidemenyen" class="sidebar-toggle" id="sidebar-toggle" title="Minimer sidemenyen" type="button">‹</button>
 <div aria-label="Endre bredden på sidemenyen" aria-orientation="vertical" aria-valuemax="520" aria-valuemin="180" aria-valuenow="220" class="sidebar-resizer" id="sidebar-resizer" role="separator" tabindex="0" title="Dra for å endre menybredden. Dobbeltklikk for å tilbakestille."></div>
-<main class="content"><div class="placeholder" id="welcome"><h2>Velkommen til Fysikk 2</h2><p>Velg et tema fra menyen til venstre.</p></div>
+<main class="content"><section id="welcome" aria-label="Solsystemet">
+  <div class="solar-sky" aria-hidden="true"></div>
+  <div class="solar-space" tabindex="0" aria-label="Interaktivt solsystem" aria-describedby="solar-instructions">
+    <canvas class="solar-orbits" aria-hidden="true"></canvas>
+    <canvas class="solar-bodies" aria-hidden="true"></canvas>
+  </div>
+  <p id="solar-instructions" class="solar-sr">Dra for å rotere, og zoom med mushjulet eller to fingre. Klikk på et himmellegeme for å komme nærmere og i tomrommet for å gå tilbake. I oversikten kan du klikke i tomrommet for å sette bevegelsen på pause. Med tastaturet kan du bruke piltastene, pluss og minus, 1–8 for planetene, 0 for solen og B for beltet. Escape gir oversikt og mellomrom setter bevegelsen på pause.</p>
+  <output class="solar-sr" aria-live="polite"></output>
+</section>
 <section class="page-section" id="fysikkformler">
   <div class="formula-sheet-heading">
     <h2>Fysikkformler</h2>
@@ -1048,6 +1059,9 @@ function showContent(id,el){
   document.body.classList.toggle('periodic-view',id==='periodesystem');
   document.body.classList.toggle('mc-exam-view',/^mc-/.test(id));
   if(id==='periodesystem')ensurePeriodicTable();
+  document.body.classList.toggle('solar-home',id==='welcome');
+  document.body.classList.remove('solar-menu-open');
+  document.querySelector('.solar-mobile-menu').setAttribute('aria-expanded','false');
   document.getElementById('welcome').style.display=id==='welcome'?'':'none';
   document.querySelectorAll('.page-section').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.submenu-item,.quiz-menu-link,.trivia-main-link').forEach(i=>i.classList.remove('active'));

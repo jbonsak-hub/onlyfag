@@ -726,23 +726,30 @@ html[data-theme="dark"] #juniper-green .jg-player-overlay::before{
 
 <script src="assets/analytics.js" defer></script>
 <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
+<link rel="stylesheet" href="assets/matematikk/ellipse.css">
+<script src="assets/matematikk/ellipse.js" defer></script>
 </head>
-<body>
+<body class="math-home">
 <nav class="sidebar">
-  <h1><span>∑ Matematikk</span><button aria-label="Bytt mellom lys og mørk modus" class="global-theme-toggle" id="themeToggle" title="Mørk modus" type="button">◐</button></h1>
-  <div class="submenu-item direct math-mobile-item math-hf" data-section="hurtigfaktorisering" onclick="showContent('hurtigfaktorisering',this)"><span class="math-nav-icon" aria-hidden="true">▶</span><span>Hurtigfaktorisering</span></div>
-  <a class="submenu-item direct math-mobile-item math-mandelbrot" href="mandelbrot.html"><span class="math-nav-icon" aria-hidden="true">▶</span><span>Mandelbrot</span></a>
-  <div class="submenu-item direct math-mobile-item math-pi" data-section="pi-trener" onclick="showContent('pi-trener',this)"><span class="math-nav-icon" aria-hidden="true">▶</span><span class="pi-nav-glyph">π</span></div>
-  <div class="submenu-item direct math-mobile-item math-juniper" data-section="juniper-green" onclick="showContent('juniper-green',this)"><span class="math-nav-icon" aria-hidden="true">▶</span><span>Juniper Green</span></div>
+  <h1><a class="math-home-link" href="matematikk.html">∑ Matematikk</a><button aria-label="Bytt mellom lys og mørk modus" class="global-theme-toggle" id="themeToggle" title="Mørk modus" type="button">◐</button></h1>
+  <a class="submenu-item direct math-mobile-item math-hf" data-section="hurtigfaktorisering" href="#hurtigfaktorisering"><span class="math-nav-icon" aria-hidden="true">▸</span><span>Hurtigfaktorisering</span></a>
+  <a class="submenu-item direct math-mobile-item math-mandelbrot" href="mandelbrot.html"><span class="math-nav-icon" aria-hidden="true">▸</span><span>Mandelbrot</span></a>
+  <a class="submenu-item direct math-mobile-item math-pi" data-section="pi-trener" href="#pi-trener"><span class="math-nav-icon" aria-hidden="true">▸</span><span class="pi-nav-glyph">π</span></a>
+  <a class="submenu-item direct math-mobile-item math-juniper" data-section="juniper-green" href="#juniper-green"><span class="math-nav-icon" aria-hidden="true">▸</span><span>Juniper Green</span></a>
   <a class="onlyfag-back-arrow" href="index.html" aria-label="Tilbake til hovedsiden" title="Tilbake til hovedsiden">←</a>
 </nav>
 <button aria-expanded="true" aria-label="Minimer sidemenyen" class="sidebar-toggle" id="sidebarToggle" title="Minimer sidemenyen" type="button">‹</button>
 <div class="sidebar-resizer" id="sidebarResizer" role="separator" aria-orientation="vertical" aria-valuemin="220" aria-valuemax="520" aria-valuenow="300" tabindex="0"></div>
 
 <main class="content">
-  <div class="placeholder" id="welcome">
-    <h2>Matematikk</h2>
-  </div>
+  <section id="welcome" class="ellipse-home" aria-label="Ellipsekonstruksjon. Punktet på kurven har konstant samlet avstand til de to brennpunktene.">
+    <div id="ellipse-sheet" class="ellipse-sheet">
+      <canvas id="ellipse-canvas" aria-hidden="true"></canvas>
+      <button type="button" class="ellipse-handle" data-ellipse-handle="left" aria-label="Flytt det venstre brennpunktet med piltastene"></button>
+      <button type="button" class="ellipse-handle" data-ellipse-handle="right" aria-label="Flytt det høyre brennpunktet med piltastene"></button>
+      <button type="button" class="ellipse-handle" data-ellipse-handle="p" aria-label="Flytt punktet langs ellipsen med piltastene"></button>
+    </div>
+  </section>
 
   <section class="page-section" id="hurtigfaktorisering">
     <h2>Hurtigfaktorisering</h2>
@@ -942,7 +949,8 @@ function toggleMenu(header){
   const open=submenu.classList.toggle('open'); if(icon)icon.textContent=open?'▼':'▶';
 }
 function showContent(id,el){
-  document.getElementById('welcome').style.display='none';
+  document.body.classList.remove('math-home');
+  document.getElementById('welcome').hidden=true;
   document.querySelectorAll('.page-section').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.submenu-item').forEach(i=>i.classList.remove('active'));
   const sec=document.getElementById(id); if(sec)sec.classList.add('active'); if(el)el.classList.add('active');
@@ -1731,7 +1739,17 @@ window.JuniperGreen=(()=>{
 
 <script>
 (function directLink(){
-  const open=()=>{const id=location.hash.slice(1);if(['hurtigfaktorisering','pi-trener','juniper-green'].includes(id))showContent(id,document.querySelector('[data-section="'+id+'"]'))};
+  const open=()=>{
+    const id=location.hash.slice(1);
+    if(['hurtigfaktorisering','pi-trener','juniper-green'].includes(id)){
+      showContent(id,document.querySelector('[data-section="'+id+'"]'));
+    }else{
+      document.querySelectorAll('.page-section.active,.submenu-item.active').forEach(el=>el.classList.remove('active'));
+      document.body.classList.add('math-home');
+      document.getElementById('welcome').hidden=false;
+      window.JuniperGreen?.leave();
+    }
+  };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',open,{once:true});else open();window.addEventListener('hashchange',open);
 })();
 </script>

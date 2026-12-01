@@ -1,0 +1,45 @@
+Kartgrunnlag for den fysiske jordkloden
+
+Landfarger og vegetasjon kommer fra NASAs Blue Marble Next Generation.
+Skyggerelieffet på land er hentet fra Tom Pattersons Shaded Relief og
+NOAAs ETOPO1. Fargene i havet følger det gjengitte dybderelieffet i
+ETOPO1. Finere detaljer i havbunnen kommer fra Natural Earth Ocean
+Bottom. Kystmasken bygger på Natural Earth Land i målestokk 1:10 millioner.
+
+De tre første rasterne er hentet fra kartdatapakken Basemap, henholdsvis
+bmng.jpg, shadedrelief.jpg og etopo1.jpg:
+https://github.com/matplotlib/basemap/tree/912b90bdf9245a84db5e523fef57b491b4b958e1/data/basemap_data/src/mpl_toolkits/basemap_data
+https://www.shadedrelief.com/
+https://www.ncei.noaa.gov/products/etopo-global-relief-model
+
+Natural Earth (public domain):
+https://github.com/nvkelso/natural-earth-raster/blob/f04832c819e7a203d159dffe93cd9245332d6b33/10m_rasters/OB_LR/OB_LR.tif
+https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_10m_land.geojson
+https://www.naturalearthdata.com/about/terms-of-use/
+
+Teksturene er bearbeidet for denne globusen. De er i ekvirektangulær
+projeksjon med nord øverst. Farge og kontrast er tilpasset for å gjøre
+fjell og havbunn leselige. Bildet viser flere typer kartdata satt sammen.
+
+Basemap raster data license
+
+Copyright (c) 2011 Jeffrey Whitaker
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
