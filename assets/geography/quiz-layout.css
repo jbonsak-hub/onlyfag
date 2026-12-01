@@ -24,6 +24,10 @@ body[data-quiz].quiz-integrated-nav main.content,body[data-quiz].quiz-frame-host
 body[data-quiz] #verden-quiz.page-section,body[data-quiz] .quiz-fullscreen-stage,body[data-quiz] #quiz-geoguessr.active,body[data-quiz] .geo-guessr-shell{height:100%!important;min-height:0!important;background:var(--q-bg)!important;color:var(--q-ink)!important}
 body[data-quiz] .quiz-fullscreen-body{padding:12px!important;min-height:0!important;align-items:safe start!important;justify-content:safe center!important;overflow:auto!important;background:var(--q-bg)!important}
 body[data-quiz].quiz-integrated-nav .quiz-fullscreen-body{padding:0!important}.quiz-frame-host .quiz-control-rail{display:none!important}.quiz-frame-host .maplab-frame{height:100dvh!important;min-height:0!important;border:0}
+/* The active stage can be taller than a phone's visible viewport. Keep its
+   outer section scrollable; overflowing children otherwise get clipped before
+   their own auto-sized scrollers can receive a swipe (also after rotation). */
+body[data-quiz] #verden-quiz.page-section{overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;scroll-padding-bottom:max(16px,env(safe-area-inset-bottom))}
 /* Setup forms, streak quizzes and answer cards. Do not recolor flag graphics. */
 body[data-quiz] :is(.world-setup,.world-game,.world-card,.world-end,.country-region-setup,.jeopardy-shell,.jeopardy-setup,.jeopardy-card,.geo-guessr-setup,.geo-summary-hud){background:var(--q-paper)!important;color:var(--q-ink)!important;border-color:var(--q-line)!important;box-shadow:none!important;border-radius:9px}
 body[data-quiz] :is(.world-setup h3,.world-game h3,.world-prompt,.country-region-setup h2,.jeopardy-title,.jeopardy-setup h3,.geo-guessr-setup h3,.geo-target-label){color:var(--q-ink)!important}
@@ -492,6 +496,11 @@ body[data-quiz] #verden-quiz .capital-country img.quiz-flag-img{max-width:150px!
  body[data-quiz] #verden-quiz .capital-country img.quiz-flag-img{max-width:110px!important;max-height:72px!important}
 }
 
+/* The framed mobile answer view also applies on short landscape screens,
+   where the desktop frame's overflow lock would hide answer rows and Back. */
+body[data-quiz-layout].quiz-mobile-streak main.content{overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;scroll-padding-bottom:max(16px,env(safe-area-inset-bottom))}
+/* This cloned chart is a static preview, not a draggable map. */
+body[data-quiz-layout].quiz-mobile-streak .mobile-streak-visual svg{touch-action:pan-y pinch-zoom}
 /* Region and question direction are separate, visual choices for these quizzes. */
 .quiz-in-game-top-ten[hidden]{display:none!important}
 @media(min-width:701px){
