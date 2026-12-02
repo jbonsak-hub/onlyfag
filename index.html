@@ -5,12 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Ressurser og oppgaver i fysikk, matematikk, geografi og naturfag.">
   <title>OnlyFag</title>
+  <script>
+    try {
+      if (localStorage.getItem('onlyfag-home-theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch {}
+  </script>
   <style>
     :root {
       color-scheme: light;
       color: #192724;
       background: var(--onlyfag-page-bg, #e9ede6);
       font-family: Inter, "Segoe UI", system-ui, sans-serif;
+      --tile-edge: #23342b12;
+      --tile-edge-hover: #23342b26;
+      --tile-shadow: #23342b14;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      color: #e6eee8;
+      background: #161d1b;
+      --tile-edge: #e1eee318;
+      --tile-edge-hover: #e1eee33b;
+      --tile-shadow: #0004;
     }
 
     * { box-sizing: border-box; }
@@ -33,6 +52,24 @@
       letter-spacing: -.065em;
     }
 
+    .theme-letter {
+      appearance: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      color: inherit;
+      background: transparent;
+      font: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
+    }
+
+    .theme-letter:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
     .subjects {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -50,7 +87,7 @@
       overflow: hidden;
       color: var(--label);
       background: var(--tile);
-      box-shadow: inset 0 0 0 1px #23342b12;
+      box-shadow: inset 0 0 0 1px var(--tile-edge);
       text-decoration: none;
       transition: transform .22s ease, box-shadow .22s ease;
     }
@@ -59,6 +96,11 @@
     .subject--geography { --tile: #f2e6c4; --label: #433820; }
     .subject--science { --tile: #d5ebf4; --label: #16394d; }
     .subject--math { --tile: #eae0f2; --label: #3d2c50; }
+
+    [data-theme="dark"] .subject--physics { --tile: #1d3932; --label: #d7f1e3; }
+    [data-theme="dark"] .subject--geography { --tile: #393024; --label: #f8e8ca; }
+    [data-theme="dark"] .subject--science { --tile: #1e3540; --label: #d8eef8; }
+    [data-theme="dark"] .subject--math { --tile: #352d40; --label: #eee1f7; }
 
     .subject h2 {
       position: relative;
@@ -90,7 +132,7 @@
     @media (hover: hover) {
       .subject:hover {
         transform: translateY(-3px);
-        box-shadow: inset 0 0 0 1px #23342b26, 0 10px 20px #23342b14;
+        box-shadow: inset 0 0 0 1px var(--tile-edge-hover), 0 10px 20px var(--tile-shadow);
       }
 
       .subject:hover img { transform: scale(1.035); }
@@ -145,7 +187,7 @@
 </head>
 <body>
   <main>
-    <h1>OnlyFag</h1>
+    <h1 aria-label="OnlyFag"><button class="theme-letter" type="button" aria-label="Mørk modus" aria-pressed="false">O</button>nlyFag</h1>
     <nav class="subjects" aria-label="Fag">
       <a class="subject subject--science" href="naturfag.html">
         <h2>Naturfag</h2>
@@ -165,5 +207,17 @@
       </a>
     </nav>
   </main>
+  <script>
+    const root = document.documentElement;
+    const themeLetter = document.querySelector('.theme-letter');
+    themeLetter.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+    themeLetter.addEventListener('click', () => {
+      const dark = root.dataset.theme !== 'dark';
+      const theme = dark ? 'dark' : 'light';
+      root.dataset.theme = theme;
+      themeLetter.setAttribute('aria-pressed', String(dark));
+      try { localStorage.setItem('onlyfag-home-theme', theme); } catch {}
+    });
+  </script>
 </body>
 </html>
