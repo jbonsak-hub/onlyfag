@@ -2,7 +2,7 @@ import { steps, coreLines, lineCount } from './geometry.js';
 
 // Depth-ordered, pen-plotted rendering for browsers without GPU acceleration.
 export function createCanvasRenderer(canvas, patchLength) {
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   let px, py, facing, left, right, elapsed;
   const clamp = (x, low, high) => Math.max(low, Math.min(high, x));
 

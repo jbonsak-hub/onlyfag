@@ -17,13 +17,15 @@ const left = new Uint16Array(steps), right = new Uint16Array(steps);
 const offset = new Float64Array(2);
 const patchLength = 4;
 const gpu = createInkRenderer(canvas, invalidate);
-if (!gpu && !canvas.getContext('2d')) {
-  // A GPU context can be allocated even when its shader initialization fails.
-  const freshCanvas = canvas.cloneNode(false);
-  canvas.replaceWith(freshCanvas);
-  canvas = freshCanvas;
+let renderer = gpu;
+if (!gpu) {
+  // A rejected GL context still owns its canvas. Use a fresh, CPU-backed
+  // surface so the fallback doesn't send every pen stroke through software GL.
+  const paperCanvas = canvas.cloneNode(false);
+  canvas.replaceWith(paperCanvas);
+  canvas = paperCanvas;
+  renderer = createCanvasRenderer(canvas, patchLength);
 }
-const renderer = gpu || createCanvasRenderer(canvas, patchLength);
 const patches = Array.from({ length: steps / patchLength }, (_, k) => ({ start: k * patchLength, depth: 0 }));
 const clamp = (x, low, high) => Math.max(low, Math.min(high, x));
 
