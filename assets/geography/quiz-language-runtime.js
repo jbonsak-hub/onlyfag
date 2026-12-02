@@ -78,6 +78,12 @@
     else if(c.id==='longname')c.test=m=>name(m).replace(/[^\p{L}]/gu,'').length>=10;
     else if(c.id==='shortname')c.test=m=>name(m).replace(/[^\p{L}]/gu,'').length<=6;
     else if(c.id==='longcap')c.test=m=>capital(m).replace(/[^\p{L}]/gu,'').length>=9;
+    else if(c.id==='capsameends')c.test=m=>{const letters=normalize(capital(m)).replace(/[^\p{L}]/gu,'');return letters.length>1&&letters[0]===letters.at(-1);};
+    else if(c.id==='sameending')c.test=m=>{
+     const letters=text=>normalize(text).replace(/[^\p{L}]/gu,'');
+     const country=letters(name(m)),city=letters(capital(m));
+     return city.length>=3&&country!==city&&country.slice(-3)===city.slice(-3);
+    };
     else if(c.id==='sameinitial')c.test=m=>!!capital(m)&&normalize(name(m))[0]===normalize(capital(m))[0];
    }return c;
   });};}

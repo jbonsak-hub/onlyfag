@@ -178,7 +178,7 @@ button,input,select{font:inherit}button{color:inherit}
 
   <div class="search-note" id="search-note" aria-live="polite"></div>
 
-  <section class="workspace" id="workspace">
+  <section class="workspace details-collapsed" id="workspace">
     <div class="chart-card" id="chart-card">
       <canvas id="chart-gl" aria-hidden="true" hidden></canvas>
       <canvas id="chart" tabindex="0" aria-label="Interaktivt nuklidekart"></canvas>
@@ -238,7 +238,7 @@ button,input,select{font:inherit}button{color:inherit}
     </div>
 
     <div class="details-wrap">
-      <button class="details-toggle" id="details-toggle" type="button" title="Minimer detaljer" aria-controls="details" aria-expanded="true">›</button>
+      <button class="details-toggle" id="details-toggle" type="button" title="Vis detaljer" aria-controls="details" aria-expanded="false">‹</button>
       <aside class="details" id="details" aria-live="polite"><div class="empty-details">Klikk på en nuklide for detaljer.</div></aside>
     </div>
   </section>
@@ -1490,7 +1490,6 @@ document.getElementById("search-form").addEventListener("submit",e=>{
   focusNuclides(items);
 });
 document.getElementById("reset-view").addEventListener("click",()=>{if(state.mode==="3d")reset3D();else fitAll();state.matches.clear();draw()});
-let userChoseDetails=false;
 function setDetailsCollapsed(collapsed){
   const button=document.getElementById("details-toggle");
   workspace.classList.toggle("details-collapsed",collapsed);
@@ -1501,7 +1500,6 @@ function setDetailsCollapsed(collapsed){
 document.getElementById("view-toggle").addEventListener("click",e=>{
   state.mode=state.mode==="2d"?"3d":"2d";e.currentTarget.textContent=state.mode==="3d"?"2D":"3D";e.currentTarget.setAttribute("aria-pressed",String(state.mode==="3d"));
   if(state.mode==="3d"){
-    if(!userChoseDetails&&matchMedia("(max-width:650px)").matches)setDetailsCollapsed(true);
     reset3D();
   }
   const hb=document.getElementById("binding3d-toggle");
@@ -1542,7 +1540,6 @@ document.querySelectorAll("[data-pan]").forEach(b=>b.addEventListener("click",()
 }));
 document.querySelectorAll("[data-rot]").forEach(b=>b.addEventListener("click",()=>{orbit3D(b.dataset.rot==="left"?.09:-.09,0);scheduleDraw()}));
 document.getElementById("details-toggle").addEventListener("click",()=>{
-  userChoseDetails=true;
   setDetailsCollapsed(!workspace.classList.contains("details-collapsed"));
 });
 document.getElementById("theme-toggle").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));

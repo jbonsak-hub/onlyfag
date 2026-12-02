@@ -10,12 +10,18 @@
  const sidebar=$('[data-subject-nav]'),panel=$('#sidebar'),main=$('main.main'),content=main?.querySelector(':scope > .content');
  if(!sidebar||!panel||!content||typeof openPage!=='function')return;
  const originalOpenPage=openPage;
- const fillFrame=$('#periodic-fill-frame');
- function sendFillTheme() {
-  if(fillFrame.hasAttribute('src')) fillFrame.contentWindow.postMessage({type:'periodic-fill-theme',dark:document.body.classList.contains('dark')},location.origin);
+ const quizMount=$('#page-shared-quiz'), periodicGroup=$('#nf-periodic-quizzes');
+ const quizModes=new Map([...periodicGroup.querySelectorAll('[data-quiz-src]')].map(button=>[button.dataset.page,button]));
+ const isQuizEmbed=document.documentElement.hasAttribute('data-element-quiz-embed');
+ for(const [mode,button] of quizModes){
+  const link=document.createElement('a');
+  link.href='#chemistry/'+mode;
+  link.textContent=button.textContent;
+  $('#periodic-quiz-options').append(link);
  }
- fillFrame.addEventListener('load',sendFillTheme);
  const chemistryPages=new Set([...content.querySelectorAll('.page[id]:not(#page-subjects)')].map(page=>page.id.slice(5)));
+ chemistryPages.delete('shared-quiz');
+ for(const mode of quizModes.keys())chemistryPages.add(mode);
  const chemistryGroup=$('#nf-chemistry-group');
  const nutritionGroup=$('#nf-nutrition-group');
  const wavesGroup=$('#nf-waves-group');
@@ -82,6 +88,7 @@
   wavesGroup.querySelectorAll('[data-waves-view]').forEach(button=>{const active=document.body.classList.contains('nf-waves-active')&&button.dataset.wavesTopic===wavesDesired.topic&&button.dataset.wavesView===wavesDesired.view;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});
  }
  function showSubjects({route=true,replace=false}={}){
+  quizMount.replaceChildren();
   document.body.classList.remove('nf-nutrition-active','nf-waves-active');document.body.classList.add('nf-subjects-active');sendWavesVisibility();updateWavesButtons();
   document.querySelectorAll('.page').forEach(item=>item.classList.toggle('active',item===subjectsPage));
   document.querySelectorAll('.nav-btn,.nf-nutrition-topic,.nf-nutrition-action').forEach(button=>{button.classList.remove('active');if(button.hasAttribute('aria-pressed'))button.setAttribute('aria-pressed','false');});
@@ -91,6 +98,7 @@
  }
  subjectsHome.addEventListener('click',event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();showSubjects();});
  function showNutrition(topic='all',view='practice',{route=true,replace=false}={}){
+  quizMount.replaceChildren();
   document.body.classList.remove('nf-subjects-active','nf-waves-active');sendWavesVisibility();updateWavesButtons();
   desired={topic:validTopics.has(topic)?topic:'all',view:view==='concepts'?'concepts':view==='bank'&&topic!=='flashcards'?'bank':'practice'};
   if(!document.body.classList.contains('nf-nutrition-active')){
@@ -102,6 +110,7 @@
   setGroup('nutrition');updateGroupState();updateNutritionButtons();closeMenu();ensureFrame();if(route)writeRoute(routeHash(),replace);window.scrollTo({top:0,behavior:'instant'});
  }
  function showWaves(topic='bolger',view='fagstoff',{route=true,replace=false,section}={}){
+  quizMount.replaceChildren();
   const anchor=waveAnchor(topic,view,section);
   wavesDesired={topic:validWaveTopics.has(topic)?topic:'bolger',view:validWaveViews.has(view)?view:'fagstoff',...(anchor&&{section:anchor})};
   const active=$('.page.active');if(active?.id==='page-elementnames')originalOpenPage('home');
@@ -111,10 +120,22 @@
   setGroup('waves');updateGroupState();updateWavesButtons();closeMenu();ensureWavesFrame();if(route)writeRoute(wavesRouteHash(),replace);window.scrollTo({top:0,behavior:'instant'});
  }
  openPage=function(name){
-  if(name==='periodic-fill'&&!fillFrame.hasAttribute('src')) fillFrame.src=fillFrame.dataset.src;
   if(name==='nutrition'){showNutrition(desired.topic,desired.view);return;}
   if(name==='waves'){showWaves(wavesDesired.topic,wavesDesired.view);return;}
-  document.body.classList.remove('nf-nutrition-active','nf-subjects-active','nf-waves-active');sendWavesVisibility();updateWavesButtons();setGroup('chemistry');originalOpenPage(name);updateGroupState();closeMenu();writeRoute('#chemistry/'+name);
+  const quiz=!isQuizEmbed&&quizModes.get(name);
+  if(!quiz)quizMount.replaceChildren();
+  if(quiz){
+   originalOpenPage('shared-quiz');
+   periodicGroup.open=true;
+   quiz.classList.add('active');
+   if(quizMount.firstElementChild?.getAttribute('src')!==quiz.dataset.quizSrc){
+    const game=document.createElement('iframe');
+    game.title=quiz.textContent;
+    game.src=quiz.dataset.quizSrc;
+    quizMount.replaceChildren(game);
+   }
+  }
+  document.body.classList.remove('nf-nutrition-active','nf-subjects-active','nf-waves-active');sendWavesVisibility();updateWavesButtons();setGroup('chemistry');if(!quiz)originalOpenPage(name);updateGroupState();closeMenu();writeRoute('#chemistry/'+name);
  };
  nutritionGroup.addEventListener('click',event=>{
   const topic=event.target.closest('[data-nutrition-topic]');if(topic){showNutrition(topic.dataset.nutritionTopic);return;}
@@ -153,7 +174,7 @@
  let lastDark=document.body.classList.contains('dark');
  new MutationObserver(()=>{
   const dark=document.body.classList.contains('dark');if(lastDark===dark)return;
-  lastDark=dark;sendTheme();sendFillTheme();
+  lastDark=dark;sendTheme();
  }).observe(document.body,{attributes:true,attributeFilter:['class']});
  function readRoute(){
   const parts=location.hash.slice(1).split('/');routing=true;
@@ -177,23 +198,13 @@
  if(document.documentElement.hasAttribute('data-element-quiz-embed')){
   const root=document.documentElement;
   const syncHostTheme=()=>{
-   const dark=parent.document.documentElement.dataset.theme==='dark';
+   const dark=parent.document.documentElement.dataset.theme==='dark'||parent.document.body.classList.contains('dark');
    root.classList.toggle('dark',dark);
    document.body.classList.toggle('dark',dark);
   };
   syncHostTheme();
   new MutationObserver(syncHostTheme).observe(parent.document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-  addEventListener('message',event=>{
-   if(event.source!==parent||event.origin!==location.origin||event.data?.type!=='onlyfag:element-quiz:viewport')return;
-   const height=event.data.height;
-   if(Number.isFinite(height)&&height>0)root.style.setProperty('--quiz-viewport',Math.ceil(height)+'px');
-  });
-  const reportSize=()=>{
-   const height=Math.ceil(content.getBoundingClientRect().height);
-   if(height)parent.postMessage({type:'onlyfag:element-quiz:size',height},location.origin);
-  };
-  new ResizeObserver(reportSize).observe(content);
-  reportSize();
+  new MutationObserver(syncHostTheme).observe(parent.document.body,{attributes:true,attributeFilter:['class']});
  }
  // A stable host hook is useful for direct links and keyboard/assistive navigation.
  window.onlyfagNaturfag={openSubjects:showSubjects,openNutrition:showNutrition,openWaves:showWaves,openChemistry:name=>openPage(name),getNutritionState:()=>reported,getWavesState:()=>wavesReported};

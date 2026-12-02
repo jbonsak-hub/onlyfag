@@ -47,6 +47,17 @@ const server=http.createServer((req,res)=>{try{const file=path.join(root,new URL
    }
   }
   await page.goto(base+'geografi/jeopardy.html');const bank=await page.evaluate(()=>jeopardyCategories.map(cat=>({id:cat.id,questions:makeJeopardyQuestions(cat).map(q=>[QuizLanguage.translate(q.q||q.html.match(/<div>(.*?)<\/div>/)[1]),QuizLanguage.translate(q.a)])})));assert.ok(bank.every(c=>c.questions.length===5));for(const c of bank)for(const [q,a]of c.questions){assert.doesNotMatch(QuizEnglish(q),/\b(Hva|Hvilke[nt]?|Hvor|Forklar|Hvorfor|Hva heter)\b/,c.id);}
+  const addedJeopardy = await page.evaluate(()=>{
+   const borders=jeopardyCategories.find(category=>category.id==='grenser');
+   const flags=jeopardyCategories.find(category=>category.id==='flaggtrivia');
+   return {values:makeJeopardyQuestions(borders).map(question=>question.value),
+    first:makeJeopardyQuestions(borders)[0].q, maps:(makeJeopardyQuestions(flags)[3].html.match(/<img /g)||[]).length};
+  });
+  assert.deepEqual(addedJeopardy.values,[100,200,300,400,500]);
+  assert.match(addedJeopardy.first,/second largest/);
+  assert.equal(addedJeopardy.maps,4);
+  for(const value of ['grenser','like-ord','flaggtrivia'])assert.equal(await page.locator('#jeopardy-category-picker input[value="'+value+'"]').count(),1);
+  const placeCount=await page.evaluate(()=>GEO_QUIZ_DATA.places.length);
   function QuizEnglish(text){return text;}
   assert.equal(await page.evaluate(()=>GEO_QUIZ_EN.academic.klima.length),15);
   await page.locator('.team-name').first().fill('Norge');for(let i=0;i<3;i++)await page.locator('#jeopardy-category-picker input').nth(i).check();await page.locator('[onclick="startJeopardyGame()"]').click();assert.equal(await page.locator('.score-card strong').first().innerText(),'Norge','Custom team names stay unchanged');assert.equal(await page.locator('.score-card strong').nth(1).innerText(),'Team 2');await page.locator('.jeopardy-value').first().click();await page.getByRole('button',{name:'Show answer',exact:true}).click();assert.match(await page.locator('.jeopardy-value.done').first().evaluate(e=>getComputedStyle(e,'::after').content),/Used/);assert.match(await page.locator('#jeopardy-answer').evaluate(e=>getComputedStyle(e,'::before').content),/Answer/);
@@ -76,6 +87,6 @@ const server=http.createServer((req,res)=>{try{const file=path.join(root,new URL
    }await shot('flag-mobile-'+viewport.width);
   }
   await page.goto(base+'geografi.html#verden-quiz');await checkLanguageButton('no');await page.getByRole('button',{name:'Norsk',exact:true}).click();await page.waitForFunction(()=>QuizLanguage.language==='no'&&document.querySelector('.geoquiz-copy strong').textContent==='Flagg');await checkLanguageButton('en');await page.reload();assert.equal(await page.evaluate(()=>QuizLanguage.language),'no');assert.equal(await page.evaluate(()=>localStorage.getItem('onlyfag-geo-language')),'no');await checkLanguageButton('en');await page.goto(base+'geografi/hovedstadsquiz.html');assert.equal(await page.evaluate(()=>QuizLanguage.language),'no');assert.equal(await page.locator('.world-setup h3').innerText(),'Hovedsteder');assert.equal(await page.evaluate(()=>localStorage.getItem('geoHighscoresV1')),saved,'Language does not modify highscore storage');
-  assert.deepEqual(errors,[]);assert.ok(external.every(u=>!u.includes('translate')));console.log(JSON.stringify({languages:2,singleDestinationFlag:true,keyboardToggle:true,persistedReturnNavigation:true,places:398,academicEnglish:84,englishAnswers:true,gridLanguageRules:true,mobileStart:true,naturalFlagRatio:true,errors}));
+  assert.deepEqual(errors,[]);assert.ok(external.every(u=>!u.includes('translate')));console.log(JSON.stringify({languages:2,singleDestinationFlag:true,keyboardToggle:true,persistedReturnNavigation:true,places:placeCount,academicEnglish:84,englishAnswers:true,gridLanguageRules:true,mobileStart:true,naturalFlagRatio:true,errors}));
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});

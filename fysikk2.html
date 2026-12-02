@@ -180,14 +180,12 @@ body.exam-view .exam-section iframe{flex:1;min-width:0;min-height:0}
   #trivia-quiz:has(#trivia-chooser:not([hidden])){padding:16px}
   .trivia-related-links a{padding:14px}
 }
-body[data-subject].trivia-tool-view .content{max-width:none;min-height:100dvh;padding:6px clamp(8px,1.5vw,24px);background:var(--of-canvas)}
-@media(max-width:860px){body[data-subject].trivia-tool-view .content{min-height:calc(100dvh - 46px)}}
+body[data-subject].trivia-tool-view .content{max-width:none;height:100dvh;min-height:0;padding:0;background:var(--of-canvas)}
 body.trivia-tool-view #trivia-quiz{max-width:none;padding:0;background:transparent;box-shadow:none;animation:none}
 .trivia-tool-view .trivia-shell{min-height:0}
-#trivia-linked-screen iframe{display:block;width:100%;height:var(--quiz-height,75vh);border:0;background:transparent}
-body[data-subject].trivia-fill-view .content{height:100dvh;min-height:0;padding:0}
-.trivia-fill-view :is(#trivia-quiz,.trivia-shell,#trivia-linked-screen,#trivia-frame-mount),.trivia-fill-view #trivia-linked-screen iframe{height:100%}
-@media(max-width:860px){body[data-subject].trivia-fill-view .content{height:calc(100dvh - 46px)}}
+.trivia-tool-view :is(#trivia-quiz,.trivia-shell,#trivia-linked-screen,#trivia-frame-mount){height:100%}
+#trivia-linked-screen iframe{display:block;width:100%;height:100%;border:0;background:transparent}
+@media(max-width:860px){body[data-subject].trivia-tool-view .content{height:calc(100dvh - 46px)}}
 @media(max-width:760px){.trivia-start{margin:1vh auto;padding:23px}.trivia-category-grid,.trivia-options{grid-template-columns:1fr}.trivia-topbar{grid-template-columns:1fr auto}.trivia-abort{grid-column:1/-1;justify-self:end}.trivia-question{min-height:165px;padding:23px 16px}.trivia-prompt{font-size:1.17rem}.trivia-result{margin:2vh auto;padding:23px}.trivia-result-grid{grid-template-columns:1fr}}
 
 /* Sidemeny og mørk visning */
@@ -338,15 +336,17 @@ html[data-theme="dark"] #periodesystem [data-cat="actinide"]{--pt-tile:#5c354b;-
   grid-template-rows:var(--pt-axis-h) repeat(7,minmax(0,1fr)) var(--pt-series-gap) repeat(2,minmax(0,1fr));
   gap:var(--pt-gap)
 }
-#periodesystem .pt-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;overflow:hidden;gap:0;border:1px solid var(--pt-border);border-radius:2px;background:var(--pt-tile);color:var(--pt-ink);padding:2px 3px;text-align:left;transition:opacity .12s,box-shadow .12s;font-weight:400;box-shadow:none}
+#periodesystem .pt-tile{position:relative;container-type:inline-size;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;overflow:hidden;gap:0;border:1px solid var(--pt-border);border-radius:2px;background:var(--pt-tile);color:var(--pt-ink);padding:2px 3px;text-align:left;transition:opacity .12s,box-shadow .12s;font-weight:400;box-shadow:none}
 #periodesystem .pt-tile:hover{box-shadow:inset 0 0 0 2px var(--pt-accent);z-index:1}
 #periodesystem .pt-tile[aria-pressed="true"]{outline:2px solid var(--pt-accent);outline-offset:1px;z-index:2;box-shadow:inset 0 0 0 1px var(--pt-panel)}
 #periodesystem .pt-tile.pt-dim{opacity:.23}
 #periodesystem .pt-tile>span{flex-shrink:0}
 #periodesystem .pt-tile .pt-z{font-size:9px;line-height:11px}
 #periodesystem .pt-tile .pt-symbol{font-size:min(clamp(12px,2.6cqw,30px),calc(var(--pt-cell-h)*.38));font-weight:600;line-height:1.05}
-#periodesystem .pt-tile .pt-name{font-size:min(clamp(8px,.97cqw,11px),calc(var(--pt-cell-h)*.15));line-height:1.3;min-height:1.3em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-#periodesystem .pt-tile .pt-mass{font-size:min(clamp(8px,1.05cqw,11px),calc(var(--pt-cell-h)*.15));line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+#periodesystem .pt-tile .pt-name{font-family:system-ui,sans-serif;font-size:clamp(8px,min(12px,calc(var(--pt-cell-h)*.24),calc(97cqi / var(--pt-name-width,4))),12px);line-height:1.05;max-width:100%;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#periodesystem .pt-tile .pt-mass{position:absolute;inset:3px 2px auto auto;max-width:calc(100% - 17px);font-size:clamp(6px,15cqi,10px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#periodesystem .pt-app[data-view="standard"] .pt-tile:has(.pt-mass:not(:empty)){padding-top:12px}
+#periodesystem .pt-app[data-view="standard"] .pt-tile .pt-z{position:absolute;inset:3px auto auto 2px;line-height:1.1}
 #periodesystem .pt-orb-slot,#periodesystem .pt-metric,#periodesystem .pt-shell-stack{display:none}
 #periodesystem .pt-app:not([data-view="standard"]) .pt-tile .pt-symbol{color:var(--pt-ink)}
 #periodesystem .pt-app[data-view="radius"] .pt-tile .pt-name,#periodesystem .pt-app[data-view="radius"] .pt-tile .pt-mass,
@@ -379,7 +379,7 @@ html[data-theme="dark"] #periodesystem .pt-app[data-view="phase"] .pt-tile,html[
 #periodesystem .pt-series-marker{display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1.35;text-align:center;border:1px solid var(--pt-border);background:var(--pt-tile);color:var(--pt-ink);border-radius:2px}
 #periodesystem .pt-series-label{display:flex;align-items:center;justify-content:flex-end;padding-right:7px;font-size:11px;color:var(--pt-muted)}
 #periodesystem .pt-key{grid-column:4/14;grid-row:2/5;align-self:center;padding:3px 5px;min-width:0;max-height:100%;overflow:auto;scrollbar-width:thin}
-#periodesystem .pt-category-key{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#periodesystem .pt-category-key{width:min(100%,395px);margin-inline:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 #periodesystem .pt-category-key button{background:var(--pt-tile);border:1px solid var(--pt-border);border-radius:3px;padding:5px 2px;color:var(--pt-ink);font-size:clamp(9px,1.2cqw,12px);font-weight:500;line-height:1.25;min-height:34px;overflow-wrap:normal}
 #periodesystem .pt-category-key button[aria-pressed="true"]{outline:2px solid var(--pt-accent);outline-offset:1px}
 #periodesystem .pt-state-key{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 10px;margin-top:11px;font-size:10px;color:var(--pt-muted)}
@@ -1021,13 +1021,19 @@ SOFTWARE.
 <h2 id="trivia-related-title">Velg quiz</h2>
 <div class="trivia-related-links">
 <a href="#trivia-quiz/fysikktrivia" aria-labelledby="quiz-title-fysikk"><strong id="quiz-title-fysikk">Fysikktrivia</strong><span>Velg fysikkategorier og se hvor mange riktige svar du får på rad.</span></a>
-<a href="#trivia-quiz/grunnstoffquiz" data-quiz-src="naturfag.html?quizembed=1#chemistry/elementnames" aria-labelledby="quiz-title-symbol"><strong id="quiz-title-symbol">Grunnstoffquiz</strong><span>Skriv grunnstoffsymbolene i atomnummerrekkefølge.</span></a>
-<a href="#trivia-quiz/periodesystemquiz" data-quiz-src="naturfag.html?quizembed=1#chemistry/elementquiz" aria-labelledby="quiz-title-plass"><strong id="quiz-title-plass">Periodesystemquiz</strong><span>Pek ut hvor grunnstoffene ligger i tabellen.</span></a>
-<a href="#trivia-quiz/fyll-ut-periodesystemet" data-quiz-src="naturfag/fyll-ut-periodesystemet.html?embedded=1&amp;v=20261202-helvisning" data-quiz-layout="viewport" aria-labelledby="quiz-title-navn"><strong id="quiz-title-navn">Fyll ut periodesystemet</strong><span>Fyll inn de 118 grunnstoffene med norske eller engelske navn.</span></a>
+<a href="#trivia-quiz/periodesystem" aria-labelledby="quiz-title-periodesystem"><strong id="quiz-title-periodesystem">Periodesystemet</strong><span>Øv på symboler, navn og plassering.</span></a>
+</div>
+</nav>
+<nav class="trivia-screen trivia-related" id="trivia-periodic-chooser" aria-labelledby="trivia-periodic-title" hidden>
+<h2 id="trivia-periodic-title">Periodesystemet</h2>
+<div class="trivia-related-links">
+<a href="#trivia-quiz/grunnstoffquiz" data-quiz-src="naturfag.html?quizembed=1&amp;v=20261202-periodespill#chemistry/elementnames" aria-labelledby="quiz-title-symbol"><strong id="quiz-title-symbol">Grunnstoffsymbolene i rekkefølge</strong></a>
+<a href="#trivia-quiz/fyll-ut-periodesystemet" data-quiz-src="naturfag/fyll-ut-periodesystemet.html?embedded=1&amp;v=20261202-helvisning" aria-labelledby="quiz-title-navn"><strong id="quiz-title-navn">Fyll ut periodesystemet</strong></a>
+<a href="#trivia-quiz/periodesystemquiz" data-quiz-src="naturfag.html?quizembed=1&amp;v=20261202-periodespill#chemistry/elementquiz" aria-labelledby="quiz-title-plass"><strong id="quiz-title-plass">Finn grunnstoffenes plassering i periodesystemet</strong></a>
 </div>
 </nav>
 <div class="trivia-screen trivia-start" id="trivia-start-screen" hidden>
-<h2>Trivia-quiz</h2>
+<h2>Fysikktrivia</h2>
 <p class="trivia-lead">Velg kategorier. Quizen fortsetter til du svarer feil eller avbryter.</p>
 <fieldset class="trivia-categories">
 <legend>Kategorier</legend>
@@ -1113,7 +1119,7 @@ function toggleMenu(header){
   header.setAttribute('aria-expanded',String(open));
 }
 function syncNuclideTheme(frame=document.getElementById('frame-nuklidekart')){if(!frame||!frame.contentDocument)return;try{const dark=document.documentElement.dataset.theme==='dark';const doc=frame.contentDocument;doc.documentElement.dataset.theme=dark?'dark':'light';const button=doc.getElementById('theme-toggle');if(button){button.textContent=dark?'☀':'◐';button.title=dark?'Bruk lys modus':'Bruk mørk modus'}const meta=doc.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',dark?'#17141b':'#5b2d90');if(typeof frame.contentWindow.draw==='function')frame.contentWindow.draw()}catch(error){}}
-function ensureNuclideChart(){const frame=document.getElementById('frame-nuklidekart');if(!frame||frame.dataset.loaded)return;frame.addEventListener('load',()=>syncNuclideTheme(frame),{once:true});frame.src='data/fysikk2/nuklidekart.html?v=20261202-tofingerzoom';frame.dataset.loaded='true';}
+function ensureNuclideChart(){const frame=document.getElementById('frame-nuklidekart');if(!frame||frame.dataset.loaded)return;frame.addEventListener('load',()=>syncNuclideTheme(frame),{once:true});frame.src='data/fysikk2/nuklidekart.html?v=20261202-detaljer';frame.dataset.loaded='true';}
 function syncHrTheme(frame=document.getElementById('frame-hr-diagram')){
   if(!frame?.dataset.loaded || !frame.contentWindow)return;
   const theme=document.documentElement.dataset.theme==='dark'?'dark':'light';
@@ -1190,10 +1196,10 @@ function showPhysicsRoute(){
     showContent(route,document.querySelector('.trivia-main-link'));
     const link=linkedTrivia.get(location.hash);
     if(link?.dataset.quizSrc)openLinkedTrivia(link);
-    else if(link)showTriviaStart();
+    else if(location.hash==='#trivia-quiz/fysikktrivia')showTriviaStart();
     else{
       stopTriviaRuntime();
-      showTriviaScreen('trivia-chooser');
+      showTriviaScreen(link?'trivia-periodic-chooser':'trivia-chooser');
     }
   }else{
     const id=history.state?.physicsTopic;
@@ -1960,34 +1966,19 @@ let linkedFrame=null;
 function closeLinkedTrivia(){
   if(linkedFrame)linkedFrame.remove();
   linkedFrame=null;
-  document.body.classList.remove('trivia-tool-view','trivia-fill-view');
-}
-function syncLinkedTrivia(){
-  if(!linkedFrame?.contentWindow||document.body.classList.contains('trivia-fill-view'))return;
-  const height=Math.max(200,Math.floor(innerHeight-Math.max(0,linkedFrame.getBoundingClientRect().top+scrollY)-8));
-  linkedFrame.contentWindow.postMessage({type:'onlyfag:element-quiz:viewport',height},location.origin);
+  document.body.classList.remove('trivia-tool-view');
 }
 function openLinkedTrivia(link){
   stopTriviaRuntime();
   if(linkedFrame?.getAttribute('src')===link.dataset.quizSrc)return;
   closeLinkedTrivia();
   document.body.classList.add('trivia-tool-view');
-  document.body.classList.toggle('trivia-fill-view',link.dataset.quizLayout==='viewport');
   showTriviaScreen('trivia-linked-screen');
   linkedFrame=document.createElement('iframe');
   linkedFrame.title=document.getElementById(link.getAttribute('aria-labelledby')).textContent;
   linkedFrame.src=link.dataset.quizSrc;
-  linkedFrame.addEventListener('load',syncLinkedTrivia);
   document.getElementById('trivia-frame-mount').append(linkedFrame);
 }
-window.addEventListener('message',event=>{
-  if(!linkedFrame||event.origin!==location.origin||event.source!==linkedFrame.contentWindow||document.body.classList.contains('trivia-fill-view'))return;
-  if(event.data?.type==='onlyfag:element-quiz:size'&&Number.isFinite(event.data.height)&&event.data.height>0){
-    linkedFrame.style.setProperty('--quiz-height',Math.ceil(event.data.height)+'px');
-  }
-});
-window.addEventListener('resize',syncLinkedTrivia);
-
 function stopTriviaRuntime(){
   if(triviaState.timerId) clearInterval(triviaState.timerId);
   if(triviaState.nextId) clearTimeout(triviaState.nextId);
@@ -2143,7 +2134,7 @@ function ensurePeriodicTable(){
   const root=document.getElementById('pt-app');
   if(!root||root.dataset.ready)return;
   const data=JSON.parse(document.getElementById('periodic-elements-data').textContent);
-  const categories={alkali:'Alkalimetaller',alkaline:'Jordalkalimetaller',transition:'Overgangsmetaller',post:'Andre metaller',metalloid:'Halvmetaller',nonmetal:'Andre ikke-metaller',halogen:'Halogener',noble:'Edelgasser',lanthanide:'Lantanoider',actinide:'Aktinoider'};
+  const categories={alkali:'Alkalimetaller',alkaline:'Jordalkalimetaller',transition:'Innskuddsmetaller',post:'Andre metaller',metalloid:'Halvmetaller',nonmetal:'Andre ikke-metaller',halogen:'Halogener',noble:'Edelgasser',lanthanide:'Lantanoider',actinide:'Aktinoider'};
   const phaseNames={solid:'Fast stoff',liquid:'Væske',gas:'Gass',unknown:'Ukjent'};
   const $=id=>document.getElementById('pt-'+id);
   const grid=$('grid'),tiles=new Map();
@@ -2182,11 +2173,15 @@ function ensurePeriodicTable(){
     const marker=make('div','pt-series-marker',label);marker.dataset.cat=cat;marker.title=categories[cat]+' vises på egen rad nedenfor';place(marker,4,row);
   }
   for(const [cat,label] of Object.entries(categories)){
-    const button=make('button','',label.replace('Jordalkalimetaller','Jordalkali\u00admetaller').replace('Overgangsmetaller','Overgangs\u00admetaller'));button.type='button';button.dataset.cat=cat;button.setAttribute('aria-pressed','false');
+    const button=make('button','',label.replace('Jordalkalimetaller','Jordalkali\u00admetaller').replace('Innskuddsmetaller','Innskudds\u00admetaller'));button.type='button';button.dataset.cat=cat;button.setAttribute('aria-pressed','false');
     button.addEventListener('click',()=>{categoryFilter=categoryFilter===cat?'':cat;filter();});$('category-key').append(button);
   }
+  const nameMeasure=document.createElement('canvas').getContext('2d');
+  if(nameMeasure)nameMeasure.font='100px system-ui, sans-serif';
   for(const e of data){
-    const button=make('button','pt-tile','');button.type='button';button.dataset.z=e.z;button.dataset.cat=e.category;
+    const button=make('button','pt-tile','');
+    if(nameMeasure)button.style.setProperty('--pt-name-width',Math.max(1,nameMeasure.measureText(e.name).width/100));
+    button.type='button';button.dataset.z=e.z;button.dataset.cat=e.category;
     button.setAttribute('aria-label',e.z+'. '+e.name+', '+e.symbol+', '+(e.massNumber?'massetall ':'atommasse ')+mass(e)+(e.massNumber?'':' u'));
     button.title=e.name+' ('+e.symbol+') · Z = '+e.z+' · '+mass(e)+(e.massNumber?'':' u');
     button.dataset.phase=e.phase;

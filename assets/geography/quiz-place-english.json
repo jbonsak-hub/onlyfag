@@ -18,12 +18,6 @@
     "en": "River in the USA and Mexico that carved the Grand Canyon."
   },
   {
-    "source": "Donau",
-    "description": "Europas nest lengste elv (renner gjennom Sentral- og Øst-Europa)",
-    "name": "Danube",
-    "en": "Europe's second-longest river, flowing through Central and Eastern Europe."
-  },
-  {
     "source": "Elbe",
     "description": "Elv som renner gjennom Tsjekkia og Tyskland",
     "name": "Elbe",
@@ -90,12 +84,6 @@
     "en": "The world's longest river, flowing through East Africa."
   },
   {
-    "source": "Po",
-    "description": "Lengste elv i Italia",
-    "name": "Po",
-    "en": "Italy's longest river."
-  },
-  {
     "source": "Rhinen",
     "description": "Viktig elv i Vest-Europa, renner fra Sveits til Nederland",
     "name": "Rhine",
@@ -142,12 +130,6 @@
     "description": "Stor elv i Afrika, kjent for Victoriafallene",
     "name": "Zambezi",
     "en": "Major African river known for Victoria Falls."
-  },
-  {
-    "source": "Aconcagua",
-    "description": "Fjell i Argentina, høyeste i Sør-Amerika (6962 m).",
-    "name": "Aconcagua",
-    "en": "Mountain in Argentina, the highest in South America (6,962 m)."
   },
   {
     "source": "Ararat",
@@ -306,12 +288,6 @@
     "en": "Mountain range in Central Asia."
   },
   {
-    "source": "Andes",
-    "description": "Fjellområde langs vestkysten av Sør-Amerika.",
-    "name": "Andes",
-    "en": "Mountain range along the west coast of South America."
-  },
-  {
     "source": "Appalachene",
     "description": "Fjellområde på østkysten av USA.",
     "name": "Appalachians",
@@ -412,12 +388,6 @@
     "description": "Fjellområde mellom Kina og Kirgisistan.",
     "name": "Tian Shan",
     "en": "Mountain range between China and Kyrgyzstan."
-  },
-  {
-    "source": "Ural",
-    "description": "Fjellområde mellom Europa og Asia.",
-    "name": "Urals",
-    "en": "Mountain range between Europe and Asia."
   },
   {
     "source": "Adenbukta",
@@ -690,12 +660,6 @@
     "en": "Formerly a large Central Asian lake, now greatly reduced."
   },
   {
-    "source": "Bajkal",
-    "description": "Verdens dypeste innsjø, i Sibir.",
-    "name": "Lake Baikal",
-    "en": "The world's deepest lake, in Siberia."
-  },
-  {
     "source": "Comosjøen",
     "description": "Dyp innsjø i Nord-Italia ved foten av Alpene.",
     "name": "Lake Como",
@@ -760,12 +724,6 @@
     "description": "Afrikas lengste og nest dypeste innsjø.",
     "name": "Lake Tanganyika",
     "en": "Africa's longest and second-deepest lake."
-  },
-  {
-    "source": "Titicaca",
-    "description": "Sør-Amerikas største innsjø (Peru og Bolivia)",
-    "name": "Lake Titicaca",
-    "en": "South America's largest lake, shared by Peru and Bolivia."
   },
   {
     "source": "Vänern",
@@ -1432,12 +1390,6 @@
     "description": "Sørspissen av Afrika.",
     "name": "Cape of Good Hope",
     "en": "The southern tip of Africa."
-  },
-  {
-    "source": "Kapp Horn",
-    "description": "Sydspissen av Sør-Amerika.",
-    "name": "Cape Horn",
-    "en": "The southern tip of South America."
   },
   {
     "source": "Kielkanalen",
@@ -2422,5 +2374,233 @@
     "description": "Tidligere nazistisk konsentrasjons- og utryddelsesleir ved Oświęcim i Polen.",
     "name": "Auschwitz",
     "en": "A former Nazi concentration and extermination camp near Oświęcim in Poland."
+  },
+  {
+    "source": "Donau",
+    "description": "Elv som renner gjennom eller langs ti land før den munner ut i Svartehavet.",
+    "name": "Danube",
+    "en": "River that flows through or along ten countries before entering the Black Sea."
+  },
+  {
+    "source": "Po",
+    "description": "Elv som renner gjennom Posletta nord i Italia. Navnet er også grunnstoffsymbolet for polonium.",
+    "name": "Po",
+    "en": "River that crosses the Po Plain in northern Italy. Its name is also the chemical symbol for polonium."
+  },
+  {
+    "source": "Tana",
+    "description": "Elv som følger deler av grensen mellom Norge og Finland og munner ut i Tanafjorden.",
+    "name": "Tana River",
+    "en": "River that follows part of the Norway–Finland border and empties into the Tana Fjord."
+  },
+  {
+    "source": "Aconcagua",
+    "description": "Verdens høyeste fjell utenfor Asia, i de argentinske Andesfjellene.",
+    "name": "Aconcagua",
+    "en": "The highest mountain outside Asia, in the Argentine Andes."
+  },
+  {
+    "source": "Puncak Jaya",
+    "description": "Verdens høyeste fjelltopp på en øy, også kalt Carstensz-pyramiden. Ligger på den indonesiske delen av Ny-Guinea.",
+    "name": "Puncak Jaya",
+    "en": "The highest island summit in the world, also called Carstensz Pyramid. It is on the Indonesian side of New Guinea."
+  },
+  {
+    "source": "Korab",
+    "description": "Grensefjell som er det høyeste i både Albania og Nord-Makedonia.",
+    "name": "Mount Korab",
+    "en": "Border mountain that is the highest point in both Albania and North Macedonia."
+  },
+  {
+    "source": "Margheritatoppen",
+    "description": "Høyeste topp i både Uganda og Den demokratiske republikken Kongo, på Mount Stanley i Ruwenzori.",
+    "name": "Margherita Peak",
+    "en": "Highest peak of both Uganda and the Democratic Republic of the Congo, on Mount Stanley in the Rwenzori."
+  },
+  {
+    "source": "Nimbafjellet",
+    "description": "Massiv der Guinea og Elfenbenskysten deler den høyeste toppen. Fjellmassivet strekker seg inn i Liberia.",
+    "name": "Mount Nimba",
+    "en": "A massif whose highest peak is shared by Guinea and Côte d’Ivoire. The massif extends into Liberia."
+  },
+  {
+    "source": "Andes",
+    "description": "Verdens lengste fjellkjede på land, langs vestsiden av Sør-Amerika.",
+    "name": "Andes",
+    "en": "The world’s longest mountain range on land, running down western South America."
+  },
+  {
+    "source": "Ural",
+    "description": "Fjellkjede i Russland som brukes som del av den tradisjonelle grensa mellom Europa og Asia.",
+    "name": "Ural Mountains",
+    "en": "Russian mountain range used as part of the conventional boundary between Europe and Asia."
+  },
+  {
+    "source": "Challengerdypet",
+    "description": "Havets dypeste målte område, rundt 10 935 meter under overflaten i Marianergropa ifølge NOAA.",
+    "name": "Challenger Deep",
+    "en": "Deepest measured place in the ocean, about 10,935 metres below the surface in the Mariana Trench according to NOAA."
+  },
+  {
+    "source": "Bajkal",
+    "description": "Innsjø i Sibir som er omtrent 1 642 meter dyp og inneholder mer ferskvann enn noen annen innsjø.",
+    "name": "Lake Baikal",
+    "en": "Siberian lake about 1,642 metres deep containing more fresh water than any other lake."
+  },
+  {
+    "source": "Titicaca",
+    "description": "Stor høyfjellsinnsjø omtrent 3 812 meter over havet på grensa mellom Peru og Bolivia.",
+    "name": "Lake Titicaca",
+    "en": "Large lake approximately 3,812 metres above sea level on the border between Peru and Bolivia."
+  },
+  {
+    "source": "Skogsfjordvatnet",
+    "description": "Norges største innsjø på en øy, på Ringvassøya i Troms.",
+    "name": "Skogsfjordvatnet",
+    "en": "Norway’s largest lake on an island, on Ringvassøya in Troms."
+  },
+  {
+    "source": "Kapp Horn",
+    "description": "Berømt kapp på Isla Hornos sør for Ildlandet, kjent fra seilruten rundt Sør-Amerika.",
+    "name": "Cape Horn",
+    "en": "Famous cape on Isla Hornos south of Tierra del Fuego, known from the sailing route around South America."
+  },
+  {
+    "source": "Sundastredet",
+    "description": "Stred mellom Java og Sumatra med samme navn som et søtt norsk pålegg.",
+    "name": "Sunda Strait",
+    "en": "Strait between Java and Sumatra with the same name as a Norwegian sweet spread."
+  },
+  {
+    "source": "Kapp Agulhas",
+    "description": "Det sørligste punktet på det afrikanske fastlandet.",
+    "name": "Cape Agulhas",
+    "en": "The southernmost point of mainland Africa."
+  },
+  {
+    "source": "Cabo Froward",
+    "description": "Det sørligste punktet på det søramerikanske fastlandet, ved Magellanstredet i Chile.",
+    "name": "Cape Froward",
+    "en": "The southernmost point of mainland South America, on the Strait of Magellan in Chile."
+  },
+  {
+    "source": "Bikiniatollen",
+    "description": "Atoll på Marshalløyene som ga navn til et todelt badetøy.",
+    "name": "Bikini Atoll",
+    "en": "Atoll in the Marshall Islands that lent its name to a two-piece swimsuit."
+  },
+  {
+    "source": "Saigon",
+    "description": "Det tidligere offisielle navnet på storbyen som siden 1976 har hett Ho Chi Minh-byen.",
+    "name": "Saigon",
+    "en": "Former official name of the major city officially renamed Ho Chi Minh City in 1976."
+  },
+  {
+    "source": "Jorsal",
+    "description": "Norrønt navn på Jerusalem, også kjent fra sammensetningen Jorsalfare.",
+    "name": "Jorsal",
+    "en": "Old Norse name for Jerusalem, also seen in the epithet Jorsalfare."
+  },
+  {
+    "source": "Miklagard",
+    "description": "Norrønt navn på Konstantinopel, byen ved Bosporos som i dag heter Istanbul.",
+    "name": "Miklagard",
+    "en": "Old Norse name for Constantinople, the city on the Bosporus now called Istanbul."
+  },
+  {
+    "source": "Mustang",
+    "description": "Region i Nepal like nord for Annapurna som deler navn med en Ford-modell og en type frittlevende hest.",
+    "name": "Mustang",
+    "en": "Region of Nepal just north of Annapurna that shares its name with a Ford model and a type of free-roaming horse."
+  },
+  {
+    "source": "Khumbu",
+    "description": "Region på den nepalske siden av Everest som er et kjerneområde for sherpaene.",
+    "name": "Khumbu",
+    "en": "Region on the Nepalese side of Everest that is a Sherpa heartland."
+  },
+  {
+    "source": "Bordeaux",
+    "description": "By ved Garonne i sørvestlige Frankrike med en berømt vinregion oppkalt etter seg.",
+    "name": "Bordeaux",
+    "en": "City on the Garonne in south-western France that gave its name to a famous wine region."
+  },
+  {
+    "source": "Condom",
+    "description": "By og kommune i franske Gers som deler navn med et engelsk ord for et prevensjonsmiddel.",
+    "name": "Condom",
+    "en": "Town and commune in France’s Gers department whose name is also an English word for a contraceptive."
+  },
+  {
+    "source": "Batman",
+    "description": "By i det sørøstlige Tyrkia med samme navn som Bruce Waynes superhelt.",
+    "name": "Batman",
+    "en": "City in south-eastern Turkey that shares its name with Bruce Wayne’s superhero identity."
+  },
+  {
+    "source": "Cayenne",
+    "description": "Administrasjonssenter i Fransk Guyana med samme navn som et krydder og en Porsche-modell.",
+    "name": "Cayenne",
+    "en": "Administrative centre of French Guiana that shares its name with a spice and a Porsche model."
+  },
+  {
+    "source": "Muskat",
+    "description": "Omans hovedstad. Det norske bynavnet er også førsteleddet i navnet på et krydder.",
+    "name": "Muscat",
+    "en": "Oman’s capital. Its Norwegian name is also the first part of the Norwegian word for nutmeg."
+  },
+  {
+    "source": "Istanbul",
+    "description": "Storby i Tyrkia med bydeler på begge sider av Bosporos, i Europa og Asia.",
+    "name": "Istanbul",
+    "en": "Major Turkish city with districts on both sides of the Bosporus, in Europe and Asia."
+  },
+  {
+    "source": "Baku",
+    "description": "Hovedstad ved Kaspihavet omtrent 28 meter under det globale havnivået.",
+    "name": "Baku",
+    "en": "Capital on the Caspian Sea about 28 metres below global sea level."
+  },
+  {
+    "source": "Denver",
+    "description": "Delstatshovedstaden i Colorado, kjent som «Mile High City».",
+    "name": "Denver",
+    "en": "State capital of Colorado, known as the Mile High City."
+  },
+  {
+    "source": "Quito",
+    "description": "Hovedstad i Andesfjellene knapt 30 kilometer sør for ekvator.",
+    "name": "Quito",
+    "en": "Capital in the Andes less than 30 kilometres south of the equator."
+  },
+  {
+    "source": "Brazzaville",
+    "description": "Hovedstad i Republikken Kongo, rett over elva fra hovedstaden i Den demokratiske republikken Kongo.",
+    "name": "Brazzaville",
+    "en": "Capital of the Republic of the Congo, across the river from the capital of the Democratic Republic of the Congo."
+  },
+  {
+    "source": "Kinshasa",
+    "description": "Hovedstad i Den demokratiske republikken Kongo, rett over elva fra hovedstaden i Republikken Kongo.",
+    "name": "Kinshasa",
+    "en": "Capital of the Democratic Republic of the Congo, across the river from the capital of the Republic of the Congo."
+  },
+  {
+    "source": "Ouagadougou",
+    "description": "Hovedstaden i Burkina Faso har åtte vokaler blant sine elleve bokstaver.",
+    "name": "Ouagadougou",
+    "en": "Burkina Faso’s capital has eight vowels in its eleven-letter name."
+  },
+  {
+    "source": "La Paz",
+    "description": "Bolivias regjeringssete ligger omtrent 3 640 meter over havet.",
+    "name": "La Paz",
+    "en": "Bolivia’s seat of government sits roughly 3,640 metres above sea level."
+  },
+  {
+    "source": "De tre kløfters demning",
+    "description": "Demning i Yangtze i Kina der det gikk med rundt 27 millioner kubikkmeter betong.",
+    "name": "Three Gorges Dam",
+    "en": "Dam on China’s Yangtze River that used about 27 million cubic metres of concrete."
   }
 ]

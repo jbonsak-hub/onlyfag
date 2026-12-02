@@ -264,7 +264,7 @@
   "Rocky Mountains": "Rocky Mountains",
   "Sierra Nevada": "Sierra Nevada",
   "Tian Shan": "Tian Shan",
-  "Ural": "Urals",
+  "Ural": "Ural Mountains",
   "Adenbukta": "Gulf of Aden",
   "Adriaterhavet": "Adriatic Sea",
   "Arabiske hav": "Arabian Sea",
@@ -685,5 +685,15 @@
   "Bali": "Bali",
   "Hiroshima": "Hiroshima",
   "Tsjernobyl": "Chernobyl",
-  "Auschwitz": "Auschwitz"
+  "Auschwitz": "Auschwitz",
+  "Tana": "Tana River",
+  "Korab": "Mount Korab",
+  "Margheritatoppen": "Margherita Peak",
+  "Nimbafjellet": "Mount Nimba",
+  "Challengerdypet": "Challenger Deep",
+  "Sundastredet": "Sunda Strait",
+  "Kapp Agulhas": "Cape Agulhas",
+  "Cabo Froward": "Cape Froward",
+  "Bikiniatollen": "Bikini Atoll",
+  "De tre kløfters demning": "Three Gorges Dam"
 }

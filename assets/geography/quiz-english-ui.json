@@ -718,5 +718,17 @@
   "Korteste vei mellom landegrensene. Naboland med felles grense gir 0 km.": "Shortest distance between country borders. Countries sharing a land border are 0 km apart.",
   "Klargjør kart …": "Preparing map …",
   "Terreng og omriss: Natural Earth": "Terrain and outlines: Natural Earth",
-  "Foto: Esri World Imagery · omriss: Natural Earth": "Imagery: Esri World Imagery · outlines: Natural Earth"
+  "Foto: Esri World Imagery · omriss: Natural Earth": "Imagery: Esri World Imagery · outlines: Natural Earth",
+  "Land og grenser": "Countries and borders",
+  "Byer og hovedsteder": "Cities and capitals",
+  "Naturrekorder": "Natural extremes",
+  "Kart og koordinater": "Maps and coordinates",
+  "Like ord, ulike steder": "Places with double meanings",
+  "Flagg og symboler": "Flags and symbols",
+  "Norge og gamle navn": "Norway and historical names",
+  "Landlåst med maks to naboer": "Landlocked with at most two neighbours",
+  "Hovedstad starter på O": "Capital starts with O",
+  "Hovedstad starter og slutter på samme bokstav": "Capital starts and ends with the same letter",
+  "Himmelretning i landnavnet": "Country name contains a compass direction",
+  "Land og hovedstad slutter med de samme tre bokstavene": "Country and capital end in the same three letters"
 }

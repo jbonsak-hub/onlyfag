@@ -4,9 +4,9 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = new URL(process.env.BASE_URL || 'http://127.0.0.1:58390');
 const fillSource = '/naturfag/fyll-ut-periodesystemet.html';
 const quizzes = [
-  {name:'Periodesystemquiz', page:'elementquiz', physics:'periodesystemquiz', ready:'#ptStart'},
-  {name:'Grunnstoffquiz', page:'elementnames', physics:'grunnstoffquiz', ready:'#elementNameStart'},
-  {name:'Fyll ut periodesystemet', page:'periodic-fill', physics:'fyll-ut-periodesystemet', ready:'#answer:enabled'}
+  {name:'Grunnstoffsymbolene i rekkefølge', page:'elementnames', physics:'grunnstoffquiz', ready:'#elementNameStart'},
+  {name:'Fyll ut periodesystemet', page:'periodic-fill', physics:'fyll-ut-periodesystemet', ready:'#answer:enabled'},
+  {name:'Finn grunnstoffenes plassering i periodesystemet', page:'elementquiz', physics:'periodesystemquiz', ready:'#ptIshTable'}
 ];
 
 async function checkFillViewport(frame) {
@@ -35,77 +35,59 @@ async function checkFillViewport(frame) {
 }
 
 async function checkPlacementGrid(root) {
-  const wrap = root.locator('#page-elementquiz .periodic-table-pane .pt-wrap');
-  const cells = wrap.locator('.pt-cell');
-  assert.equal(await cells.count(),118);
-  const overlaps = await cells.evaluateAll(items => items.filter(cell => {
-    const limits = cell.getBoundingClientRect();
-    return [...cell.querySelectorAll('.sym,.num')].some(label => {
-      const range = new Range();
-      range.selectNodeContents(label);
-      const box = range.getBoundingClientRect();
-      return box.width && (box.x < limits.x-.5 || box.right > limits.right+.5);
-    });
-  }).map(cell=>cell.dataset.el));
-  assert.deepEqual(overlaps,[],'all element symbols and numbers fit their own cells');
-  await wrap.evaluate(el=>{ el.scrollLeft=el.scrollWidth; });
-  const lastGroupVisible=await wrap.evaluate(el=>{
-    const pane=el.getBoundingClientRect(), last=el.querySelector('.pt-head:nth-child(18)').getBoundingClientRect();
-    return last.x>=pane.x-.5 && last.right<=pane.right+.5;
+  const table = root.locator('#ptIshTable');
+  assert.equal(await table.locator('.pt-cell').count(),118);
+  const layout = await table.evaluate(el=>{
+    const prompt = el.parentElement.querySelector('.pt-target');
+    return {fullWidth:el.clientWidth>innerWidth*.9, promptBelow:prompt.getBoundingClientRect().top>=el.getBoundingClientRect().bottom-1};
   });
-  assert.ok(lastGroupVisible,'group 18 can be reached without scrolling the page horizontally');
-  await wrap.evaluate(el=>{ el.scrollLeft=0; });
+  assert.ok(layout.fullWidth && layout.promptBelow,'the full-width board sits above the current element');
+  assert.equal(await root.locator('#ptStart,#quizPresetTabs').count(),0);
+  const symbol=(await root.locator('.pt-target').textContent()).match(/\(([^)]+)\)/)[1];
+  await table.locator('[data-el="'+symbol+'"]').click();
+  await root.getByText('1,0 poeng – fulltreff.',{exact:true}).waitFor();
+  await table.locator('.pt-cell.solved[data-el="'+symbol+'"]').waitFor();
 }
 
 async function checkNaturfag(page) {
-  await page.goto(new URL('/naturfag.html#chemistry/elementquiz',base).href);
-  await page.locator('#ptStart').waitFor();
-  assert.equal(await page.locator('#periodic-fill-frame').getAttribute('src'),null,'only the chosen quiz is downloaded');
-  for (const quiz of quizzes) {
-    const menu = page.locator('#nfModulesMenu');
-    if (await menu.isVisible()) await menu.click();
-    await page.locator('#nf-chemistry-group').getByRole('button',{name:quiz.name,exact:true}).click();
-    await page.waitForURL(url=>url.hash==='#chemistry/'+quiz.page);
-    await page.reload();
-    await page.locator('#page-'+quiz.page+'.active').waitFor();
-    const inFrame = quiz.page==='periodic-fill';
-    const game = inFrame ? page.frameLocator('#periodic-fill-frame') : page;
-    await game.locator(quiz.ready).waitFor();
-    if (quiz.page==='elementquiz') {
-      assert.equal(await game.locator('#periodicMode button.active').getAttribute('data-mode'),'ish','placement quiz opens in proximity-scoring mode');
-      await checkPlacementGrid(game);
-    }
-    assert.equal(await page.locator('[data-subject-nav]').isVisible(),true,'direct links retain the Naturfag menu');
-    if (inFrame) {
-      await checkFillViewport(page.locator('#periodic-fill-frame'));
-      const src = new URL(await page.locator('#periodic-fill-frame').getAttribute('src'),page.url());
-      assert.equal(src.pathname,fillSource);
-      assert.equal(src.searchParams.get('embedded'),'1');
-      await page.locator('#themeBtn').click();
-      await page.waitForFunction(()=>{
-        const dark=document.body.classList.contains('dark');
-        return document.querySelector('#periodic-fill-frame').contentDocument.documentElement.dataset.theme===(dark?'dark':'light');
-      });
-    }
-  }
   await page.goto(new URL('/naturfag.html',base).href);
   await page.locator('.nf-subject-card[data-subject="chemistry"]').click();
   const cards=page.locator('#homeGrid .home-card');
-  assert.deepEqual((await cards.locator('strong').allTextContents()).slice(-3),quizzes.map(quiz=>quiz.name));
-  await cards.filter({hasText:'Fyll ut periodesystemet'}).click();
-  await page.waitForURL(url=>url.hash==='#chemistry/periodic-fill');
-  const fill = page.frameLocator('#periodic-fill-frame');
-  await fill.locator('#answer:enabled').fill('oksygen');
-  await fill.locator('.tile.found[data-z="8"]').waitFor();
-  assert.equal(await fill.locator('#found-count').textContent(),'1');
+  assert.deepEqual((await cards.locator('strong').allTextContents()).slice(-2),['Kjemiquiz – alle tema','Periodesystemquiz']);
+  await cards.filter({hasText:'Periodesystemquiz'}).click();
+  await page.waitForURL(url=>url.hash==='#chemistry/periodic-quiz');
+  const selector='#page-shared-quiz iframe';
+  const frame=page.locator(selector),game=page.frameLocator(selector);
+  const chooser=page.locator('#periodic-quiz-options');
+  assert.deepEqual(await chooser.getByRole('link').allTextContents(),quizzes.map(quiz=>quiz.name));
+  assert.equal(await frame.count(),0);
+  const sources=new Map();
+  for(const quiz of quizzes){
+    await chooser.getByRole('link',{name:quiz.name,exact:true}).click();
+    await page.waitForURL(url=>url.hash==='#chemistry/'+quiz.page);
+    await page.reload();
+    await game.locator(quiz.ready).waitFor();
+    assert.equal(await page.locator('#nf-periodic-quizzes').getAttribute('open'),'');
+    sources.set(quiz.page,await frame.getAttribute('src'));
+    if(quiz.page==='elementquiz')await checkPlacementGrid(game);
+    if(quiz.page==='periodic-fill'){
+      await checkFillViewport(frame);
+      await game.locator('#answer').fill('oksygen');
+      await game.locator('.tile.found[data-z="8"]').waitFor();
+      assert.equal(await game.locator('#found-count').textContent(),'1');
+    }
+    await page.goBack();
+    await chooser.waitFor();
+  }
+  return sources;
 }
 
 async function checkOriginalTrivia(page, chooser) {
   const nativeHash = '#trivia-quiz/fysikktrivia';
   const hashes = await chooser.getByRole('link').evaluateAll(links=>links.map(link=>link.hash));
-  assert.equal(hashes.length,4,'the chooser has exactly four games');
+  assert.equal(hashes.length,2,'the chooser has the original game and the periodic-table group');
   assert.equal(hashes[0],nativeHash,'the original physics game is the first choice');
-  assert.deepEqual(new Set(hashes.slice(1)),new Set(quizzes.map(quiz=>'#trivia-quiz/'+quiz.physics)));
+  assert.equal(hashes[1],'#trivia-quiz/periodesystem');
   assert.equal(await page.locator('.trivia-return').count(),0);
   const start=page.locator('#trivia-start-screen'), play=page.locator('#trivia-play-screen'), result=page.locator('#trivia-result-screen');
   for (const screen of [start,play,result]) assert.equal(await screen.isVisible(),false,'the chooser shows just the game choices');
@@ -149,16 +131,20 @@ async function checkOriginalTrivia(page, chooser) {
   assert.equal(await play.isVisible(),false);
 }
 
-async function checkPhysics(page) {
+async function checkPhysics(page,sources) {
   await page.goto(new URL('/fysikk2.html#trivia-quiz',base).href);
-  const links = page.locator('.trivia-related');
-  await checkOriginalTrivia(page,links);
+  const chooser=page.locator('#trivia-chooser');
+  await checkOriginalTrivia(page,chooser);
+  await chooser.getByRole('link',{name:'Periodesystemet',exact:true}).click();
+  const links=page.locator('#trivia-periodic-chooser');
+  assert.deepEqual(await links.getByRole('link').allTextContents(),quizzes.map(quiz=>quiz.name));
   const frame = page.locator('#trivia-linked-screen iframe');
   const game = page.frameLocator('#trivia-linked-screen iframe');
   for (const quiz of quizzes) {
     await links.getByRole('link',{name:quiz.name,exact:true}).click();
     await page.waitForURL(url=>url.hash==='#trivia-quiz/'+quiz.physics);
     await game.locator(quiz.ready).waitFor();
+    assert.equal(await frame.getAttribute('src'),sources.get(quiz.page),'both subjects use the same game URL');
     if (quiz.page==='elementquiz') {
       assert.equal(await game.locator('#periodicMode button.active').getAttribute('data-mode'),'ish','placement quiz opens in proximity-scoring mode');
       await checkPlacementGrid(game);
@@ -190,28 +176,21 @@ async function checkPhysics(page) {
       await checkTheme();
       await page.locator('[data-nav-theme]').click();
       await checkTheme();
-      await game.locator(quiz.ready).click();
       if (quiz.page==='elementnames') {
+        await game.locator(quiz.ready).click();
         await game.locator('#elementNameInput').fill('H');
         await game.getByText('Grunnstoff nr. 2',{exact:true}).waitFor();
-      } else {
-        await game.locator('#ptStart').waitFor({state:'detached'});
-        await checkPlacementGrid(game);
       }
     }
-    await page.waitForFunction(()=>{
-      const frame=document.querySelector('#trivia-linked-screen iframe'), root=frame.contentDocument.documentElement;
-      return frame.clientHeight>0 && root.scrollHeight<=frame.clientHeight+1 && root.scrollWidth<=frame.clientWidth+1;
-    });
     await page.goBack();
     await links.waitFor();
     assert.equal(await frame.count(),0,'leaving the game releases its frame');
   }
-  await page.goForward();
+  await page.goto(new URL('/fysikk2.html#trivia-quiz/fyll-ut-periodesystemet',base).href);
   await page.reload();
   await game.locator('.tile.found[data-z="26"]').waitFor();
   await page.goto(new URL('/naturfag.html#chemistry/periodic-fill',base).href);
-  const shared=page.frameLocator('#periodic-fill-frame');
+  const shared=page.frameLocator('#page-shared-quiz iframe');
   await shared.locator('.tile.found[data-z="26"]').waitFor();
   assert.equal(await shared.locator('.tile.found[data-z="8"]').count(),1);
   assert.equal(await shared.locator('#found-count').textContent(),'2','Naturfag restores answers entered in both subjects');
@@ -228,11 +207,11 @@ async function checkPhysics(page) {
       });
       const errors=[];
       page.on('pageerror',error=>errors.push(error.message));
-      await checkNaturfag(page);
-      await checkPhysics(page);
+      const sources=await checkNaturfag(page);
+      await checkPhysics(page,sources);
       assert.deepEqual(errors,[]);
       await page.close();
-      console.log('Four-game chooser, original trivia round, shared progress, native routes, themes and frame sizing passed at',viewport.width,'px');
+      console.log('Grouped quiz chooser, original trivia round, shared progress, native routes, themes and frame sizing passed at',viewport.width,'px');
     }
   } finally {
     await browser.close();

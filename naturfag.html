@@ -8,7 +8,7 @@
     const quiz = /^#chemistry\/(elementquiz|elementnames)$/.exec(location.hash);
     if (quiz && parent !== window && new URLSearchParams(location.search).get('quizembed') === '1' && parent.location.origin === location.origin) {
       document.documentElement.dataset.elementQuizEmbed = quiz[1];
-      document.documentElement.classList.toggle('dark', parent.document.documentElement.dataset.theme === 'dark');
+      document.documentElement.classList.toggle('dark', (parent.document.documentElement.dataset.theme === 'dark' || parent.document.body.classList.contains('dark')));
     }
   } catch {}
   if (location.hash && location.hash.split('/')[0] !== '#subjects') document.documentElement.dataset.nfLoading = '';
@@ -1706,7 +1706,7 @@ body.dark .v40-context{background:var(--panel2)}
 </style>
 <script src="assets/analytics.js" defer></script>
 <script src="/assets/site-nav.js?v=20261202-sidemeny" defer></script>
-<link rel="stylesheet" href="assets/naturfag-modules.css?v=20261202-grunnstoffquiz">
+<link rel="stylesheet" href="assets/naturfag-modules.css?v=20261202-periodespill">
 <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
@@ -1739,9 +1739,14 @@ body.dark .v40-context{background:var(--panel2)}
         <button class="nav-btn" data-page="combustion"><span class="nav-txt">Forbrenning</span></button>
         <div class="nf-menu-divider" aria-hidden="true"></div>
         <button class="nav-btn" data-page="mix"><span class="nav-txt">Kjemiquiz – alle tema</span></button>
-        <button class="nav-btn" data-page="elementquiz"><span class="nav-txt">Periodesystemquiz</span></button>
-        <button class="nav-btn" data-page="elementnames"><span class="nav-txt">Grunnstoffquiz</span></button>
-        <button class="nav-btn" data-page="periodic-fill"><span class="nav-txt">Fyll ut periodesystemet</span></button>
+        <details id="nf-periodic-quizzes">
+          <summary data-nav-group>Periodesystemquiz</summary>
+          <div class="nf-quiz-submenu">
+            <button class="nav-btn" data-page="elementnames" data-quiz-src="naturfag.html?quizembed=1&amp;v=20261202-periodespill#chemistry/elementnames"><span class="nav-txt">Grunnstoffsymbolene i rekkefølge</span></button>
+            <button class="nav-btn" data-page="periodic-fill" data-quiz-src="naturfag/fyll-ut-periodesystemet.html?embedded=1&amp;v=20261202-helvisning"><span class="nav-txt">Fyll ut periodesystemet</span></button>
+            <button class="nav-btn" data-page="elementquiz" data-quiz-src="naturfag.html?quizembed=1&amp;v=20261202-periodespill#chemistry/elementquiz"><span class="nav-txt">Finn grunnstoffenes plassering i periodesystemet</span></button>
+          </div>
+        </details>
       </div>
     </details>
     <details class="nf-module-group" id="nf-nutrition-group">
@@ -1869,7 +1874,7 @@ body.dark .v40-context{background:var(--panel2)}
 
     <section class="page" id="page-elementquiz">
       <div class="element-quiz-heading">
-        <h1>Periodesystemquiz</h1>
+        <h1>Finn grunnstoffenes plassering i periodesystemet</h1>
         <div id="elementQuizMode" hidden>
           <button data-mode="ish" class="active">Periodesystemquiz</button>
         </div>
@@ -1879,12 +1884,14 @@ body.dark .v40-context{background:var(--panel2)}
     </section>
 
 
-    <section class="page" id="page-periodic-fill" aria-label="Fyll ut periodesystemet">
-      <iframe id="periodic-fill-frame" data-src="naturfag/fyll-ut-periodesystemet.html?embedded=1&amp;v=20261202-helvisning" title="Fyll ut periodesystemet"></iframe>
+    <section class="page" id="page-periodic-quiz">
+      <h1>Periodesystemquiz</h1>
+      <div id="periodic-quiz-options" class="nf-periodic-options"></div>
     </section>
+    <section class="page" id="page-shared-quiz"></section>
 
     <section class="page" id="page-elementnames">
-      <h1>Grunnstoffquiz</h1>
+      <h1>Grunnstoffsymbolene i rekkefølge</h1>
       <div class="card element-name-quiz-card">
         <div id="elementNameQuizArea"></div>
       </div>
@@ -1921,7 +1928,7 @@ function mc(container, options, answer, feedbackId, explanation=''){
 function setupSeg(id,callback){$('#'+id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#'+id).querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');callback(b.dataset.mode);});}
 function currentMode(id){return $('#'+id+' button.active').dataset.mode}
 
-const titles={'periodic-fill':'Fyll ut periodesystemet',home:'Kjemi – oppgavebank',atom:'Atomer & periodesystem',ion:'Ioner',salt:'Ioniske forbindelser',binding:'Sterke bindinger',polar:'Polaritet & svake bindinger',solubility:'Løselighet',balance:'Reaksjonslikninger',redox:'Elektronoverføring',combustion:'Forbrenning',carbon:'Karbonkjemi',mix:'Kjemiquiz – alle tema'};
+const titles={'periodic-quiz':'Periodesystemquiz','shared-quiz':'Periodesystemquiz',home:'Kjemi – oppgavebank',atom:'Atomer & periodesystem',ion:'Ioner',salt:'Ioniske forbindelser',binding:'Sterke bindinger',polar:'Polaritet & svake bindinger',solubility:'Løselighet',balance:'Reaksjonslikninger',redox:'Elektronoverføring',combustion:'Forbrenning',carbon:'Karbonkjemi',mix:'Kjemiquiz – alle tema'};
 function updateNaturfagMobileBack(name){
   const b=$('#nfMobileBack');if(!b)return;
   const atHome=name==='home';
@@ -3260,9 +3267,7 @@ const homeModulesV13=[
 ['combustion','△','Forbrenning','Branntrekant, fullstendig og ufullstendig forbrenning.'],
 ['carbon','C','Karbonkjemi','Forbrenning, karbonallotroper, organisk kjemi, plast og olje.'],
 ['mix','✓','Kjemiquiz – alle tema','Tilfeldig fagquiz med oppgavetyper fra øvingsprøven og modulene.'],
-['elementquiz','◎','Periodesystemquiz','Plasser grunnstoffer i periodesystemet og få poeng etter avstand.'],
-['elementnames','H','Grunnstoffquiz','Skriv grunnstoffsymbolene i atomnummerrekkefølge uten å bomme.'],
-['periodic-fill','▦','Fyll ut periodesystemet','Skriv navnene på grunnstoffene og fyll de 118 rutene i valgfri rekkefølge.']
+['periodic-quiz','▦','Periodesystemquiz','Øv på grunnstoffenes symboler, navn og plassering.']
 ];
 $('#homeGrid').innerHTML=homeModulesV13.map(([p,i,t,d])=>`<div class="home-card" data-go="${p}"><div style="font-size:1.25rem;margin-bottom:8px">${i}</div><strong>${t}</strong><div class="mini">${d}</div></div>`).join('');
 $$('#homeGrid [data-go]').forEach(c=>c.onclick=()=>openPage(c.dataset.go));
@@ -3316,6 +3321,7 @@ function ptIshScoreFmt(v){
   return (Math.round(v*10)/10).toFixed(1).replace('.',',');
 }
 function renderPtIsh(){
+  if(!ptIsh.running)return;
   const area=$('#periodicArea');
 
   if(ptIsh.i>=ptIsh.order.length){
@@ -3323,12 +3329,24 @@ function renderPtIsh(){
     ptIsh.finishedAt=ptIsh.finishedAt||Date.now();
     if(ptIshTicker){clearInterval(ptIshTicker);ptIshTicker=null}
     const max=ptIsh.order.length;
-    area.innerHTML=`<div class="periodic-workspace"><div class="periodic-table-pane">${periodicTableV3({blank:true,solved:ptIsh.solved})}</div><aside class="periodic-question-pane"><div class="result-score">${ptIshScoreFmt(ptIsh.points)}/${max}</div><h2>Ferdig</h2><p class="lead">Tid: <strong>${formatPtQuizTime(ptIshElapsed())}</strong></p><button class="btn" onclick="startPtIsh()">Samme utvalg på nytt</button><button class="btn secondary" onclick="periodicSetupV13('ish')">Velg grunnstoffer</button></aside></div>`;
+    area.innerHTML=`<div class="periodic-workspace"><div class="periodic-table-pane">${periodicTableV3({blank:true,solved:ptIsh.solved})}</div><aside class="periodic-question-pane"><div class="result-score">${ptIshScoreFmt(ptIsh.points)}/${max}</div><h2>Ferdig</h2><p class="lead">Tid: <strong>${formatPtQuizTime(ptIshElapsed())}</strong></p><button class="btn" onclick="startPtIsh()">Spill igjen</button></aside></div>`;
     return;
   }
 
   const e=ptIsh.order[ptIsh.i];
   area.innerHTML=`<div class="periodic-workspace"><div class="periodic-table-pane" id="ptIshTable">${periodicTableV3({blank:true,solved:ptIsh.solved})}</div><aside class="periodic-question-pane pt-quiz-side"><div class="pt-scoreline"><span class="stat">${ptIsh.i+1}/${ptIsh.order.length}</span><span class="stat">Tid: <strong id="ptIshTimer">${formatPtQuizTime(ptIshElapsed())}</strong></span><span class="stat">Poeng: <strong>${ptIshScoreFmt(ptIsh.points)}</strong></span></div><div class="pt-target">Finn <strong>${e.n}</strong> (${e.s})</div><div class="feedback" id="ptIshFb">Klikk der du tror grunnstoffet ligger.</div></aside></div>`;
+  const table=$('#ptIshTable');
+  table.querySelectorAll('.pt-cell[data-el]').forEach(cell=>{
+    const element=v3BySymbol[cell.dataset.el];
+    const {x,y}=ptCoord(element);
+    const position=element.series
+      ? (element.series==='lanthanide'?'Lantanoider':'Aktinoider')+', rute '+(x-2)
+      : 'Gruppe '+x+', periode '+y;
+    cell.setAttribute('role','button');
+    cell.setAttribute('aria-label',cell.classList.contains('solved')?element.n+', '+position:position);
+    cell.tabIndex=0;
+    cell.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();cell.click();}};
+  });
   runPtIshTimer();
 
   $$('#ptIshTable .pt-cell[data-el]').forEach(c=>c.onclick=()=>{
@@ -3353,7 +3371,13 @@ function renderPtIsh(){
     );
 
     ptIsh.i++;
-    setTimeout(renderPtIsh,650);
+    const round=ptIsh;
+    setTimeout(()=>{
+      if(round!==ptIsh)return;
+      const restoreFocus=document.activeElement===c;
+      renderPtIsh();
+      if(restoreFocus)$('#ptIshTable [data-el="'+clicked.s+'"]')?.focus({preventScroll:true});
+    },650);
   });
 }
 newPeriodic=function(){const mode=currentMode('periodicMode');if(mode==='general'){ptQuiz.running=false;ptIsh.running=false;if(ptQuizTicker){clearInterval(ptQuizTicker);ptQuizTicker=null}if(ptIshTicker){clearInterval(ptIshTicker);ptIshTicker=null}periodicGeneral();}else if(mode==='ish')periodicSetupV13('ish');else periodicSetupV13('elements')};
@@ -4503,7 +4527,10 @@ newAtom();</script>
     const mode=quizSeg?.querySelector('button.active')?.dataset.mode || 'elements';
     updateElementQuizDescriptionV20(mode);
     setPeriodicEngineModeV20(mode);
-    if(mode==='ish')periodicSetupV13('ish');
+    if(mode==='ish'){
+      allElementsV3.forEach(element=>ptSelected.add(element.s));
+      startPtIsh();
+    }
     else periodicSetupV13('elements');
   }
 
@@ -9217,6 +9244,6 @@ bindDynamicSeg('solMode', newSolubility);</script>
 })();
 </script>
 
-<script src="assets/naturfag-modules.js?v=20261202-grunnstoffquiz"></script>
+<script src="assets/naturfag-modules.js?v=20261202-periodespill"></script>
 </body>
 </html>
