@@ -205,16 +205,20 @@
     return tieredPick(pool,academicDifficulty);
   };
 
-  makeCapitalQuestions=function(){
+  makeCapitalQuestions=function(fixedPrompts){
     const rows=getLandRows();
     const picks=tieredPick(rows.map(r=>({q:r.country,a:r.capital,row:r})),x=>countryScore(x.row,"capital"));
     return picks.map((x,i)=>{
       const row=x.row;
-      const askCapital=Math.random()<.55;
+      const capital=quizCapitalName(row.capital,row.country);
+      const forward=`Hva heter hovedstaden i ${row.country}?`, reverse=`Hvilket land har ${capital} som hovedstad?`;
+      let askCapital=Math.random()<.55;
+      if(fixedPrompts?.has(forward))askCapital=false;
+      else if(fixedPrompts?.has(reverse))askCapital=true;
       return {
-        value:JVALUES[i],difficulty:i+1,
-        q:askCapital?`Hva heter hovedstaden i ${row.country}?`:`Hvilket land har ${quizCapitalName(row.capital,row.country)} som hovedstad?`,
-        a:askCapital?quizCapitalName(row.capital,row.country):row.country
+        value:JVALUES[i],difficulty:i+1,topic:row.country,
+        q:askCapital?forward:reverse,
+        a:askCapital?capital:row.country
       };
     });
   };
@@ -238,7 +242,7 @@
     return picks.map((x,i)=>{
       const row=x.row;
       const item=Math.random()<.5?makeNameBasedPlaceQuestion(row,catId):makeDescriptionBasedPlaceQuestion(row,catId);
-      return {...item,value:JVALUES[i],difficulty:i+1};
+      return {...item,value:JVALUES[i],difficulty:i+1,topic:row.place};
     });
   };
 

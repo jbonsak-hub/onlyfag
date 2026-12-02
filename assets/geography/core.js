@@ -120,13 +120,7 @@ const jeopardyCategories = [
     {value:400, q:'Hva betyr reproduksjonsnivå?', a:'Antallet barn hver kvinne i gjennomsnitt må få for at befolkningen skal opprettholdes uten innvandring, ofte rundt 2,1 i rike land.'},
     {value:500, q:'Hvorfor kan lav fruktbarhet gi utfordringer for et samfunn?', a:'Det kan gi aldrende befolkning, færre i arbeidsfør alder og press på velferdsordninger.'}
   ]},
-  {id:'hovedsteder', name:'Hovedsteder', source:'Trivia', questions:[
-    {value:100, q:'Hva heter hovedstaden i Frankrike?', a:'Paris.'},
-    {value:200, q:'Hvilket land har Nairobi som hovedstad?', a:'Kenya.'},
-    {value:300, q:'Hva heter hovedstaden i Canada?', a:'Ottawa.'},
-    {value:400, q:'Hvilket land har Astana som hovedstad?', a:'Kasakhstan.'},
-    {value:500, q:'Hvilket land har Sucre som konstitusjonell hovedstad og La Paz som regjeringssete?', a:'Bolivia.'}
-  ]},
+  {id:'hovedsteder', name:'Byer og hovedsteder', source:'Trivia'},
   {id:'flagg', name:'Flagg', source:'Trivia', questions:[
     {value:100, q:'Hvilket land har et rødt flagg med hvitt kors?', a:'Danmark.'},
     {value:200, q:'Hvilket land har en rød sirkel på hvit bakgrunn?', a:'Japan.'},
@@ -1762,21 +1756,22 @@ function renderTeamInputs(){
   for(let i=0;i<count;i++){
     const div = document.createElement('div');
     div.className = 'setup-field';
-    div.innerHTML = `<label>Lagnavn ${i+1}</label><input class="team-name" value="${oldValues[i] || (window.QuizLanguage?.translate('Lag '+(i+1)) || 'Lag '+(i+1))}">`;
+    div.innerHTML = `<label for="jeopardy-team-${i+1}">Lagnavn ${i+1}</label><input id="jeopardy-team-${i+1}" class="team-name">`;
+    div.lastElementChild.value = oldValues[i] || (window.QuizLanguage?.translate('Lag '+(i+1)) || 'Lag '+(i+1));
     wrap.appendChild(div);
   }
 }
 function initJeopardyPicker(){
   const picker = document.getElementById('jeopardy-category-picker');
   if(!picker || picker.dataset.ready === '1') return;
-  const ordered = [
-    ...jeopardyCategories.filter(cat => cat.source !== 'Pensum'),
-    ...jeopardyCategories.filter(cat => cat.source === 'Pensum')
-  ];
-  picker.innerHTML = ordered.map(cat => {
-    const kind = cat.source === 'Pensum' ? 'pensum' : 'verden';
-    return `<label class="jeopardy-option ${kind}"><input type="checkbox" value="${cat.id}" onchange="updateJeopardySelectionStatus(this)"><span>${cat.name}</span></label>`;
-  }).join('');
+  const options = curriculum => jeopardyCategories.filter(cat => (cat.source === 'Pensum') === curriculum).map(cat =>
+    `<label class="jeopardy-option ${curriculum ? 'pensum' : 'verden'}"><input type="checkbox" value="${cat.id}" onchange="updateJeopardySelectionStatus(this)"><span>${escapeJeopardyHtml(cat.name)}</span></label>`
+  ).join('');
+  picker.innerHTML = `<div class="jeopardy-options">${options(false)}</div>
+    <details class="jeopardy-curriculum">
+      <summary aria-controls="jeopardy-curriculum-options"><span>Pensumkategorier</span><span class="jeopardy-curriculum-count"></span></summary>
+      <div class="jeopardy-options" id="jeopardy-curriculum-options">${options(true)}</div>
+    </details>`;
   picker.dataset.ready = '1';
   updateJeopardySelectionStatus();
 }
@@ -1786,6 +1781,11 @@ function selectedJeopardyCategories(){
 function updateJeopardySelectionStatus(changed){
   const selected = selectedJeopardyCategories();
   if(selected.length > 5 && changed){ changed.checked = false; return updateJeopardySelectionStatus(); }
+  const curriculumCount = document.querySelector('#jeopardy-category-picker .jeopardy-curriculum-count');
+  if (curriculumCount) {
+    const count = selected.filter(cat => cat.source === 'Pensum').length;
+    curriculumCount.textContent = count ? ` (${count})` : '';
+  }
   const status = document.getElementById('jeopardy-status');
   if(status){
     if(selected.length < 3) status.textContent = `Du har valgt ${selected.length}. Velg minst 3 og maks 5 kategorier.`;
@@ -1812,7 +1812,7 @@ function startJeopardyGame(){
   activeJeopardyCategories = selected.map(cat => ({...cat, questions: makeJeopardyQuestions(cat)}));
   renderScoreboard();
   if(status) status.textContent = 'Spillet er i gang. Klikk på poengsummene for spørsmål. Nye tilfeldige spørsmål er trukket.';
-  board.style.gridTemplateColumns = `repeat(${activeJeopardyCategories.length}, minmax(108px, 1fr))`;
+  board.style.gridTemplateColumns = `repeat(${activeJeopardyCategories.length}, minmax(0, 1fr))`;
   let cells = activeJeopardyCategories.map(cat => `<div class="jeopardy-cell jeopardy-head">${cat.name}</div>`).join('');
   for(let r=0;r<5;r++){
     cells += activeJeopardyCategories.map(cat => `<button class="jeopardy-cell jeopardy-value" onclick="openJeopardyQuestion('${cat.id}', ${r}, this)">${cat.questions[r].value}</button>`).join('');
@@ -1834,9 +1834,10 @@ function returnToJeopardySetup(clearSelections=true){
   jeopardyTeams = [];
   activeJeopardyCategories = [];
   closeJeopardyCard();
-  stopJeopardyTimer();
+  stopQuestionTimer();
   if(clearSelections){
     document.querySelectorAll('#jeopardy-category-picker input').forEach(cb => cb.checked = false);
+    document.querySelector('#jeopardy-category-picker details')?.removeAttribute('open');
     updateJeopardySelectionStatus();
   }
 }
@@ -3466,7 +3467,12 @@ function openJeopardyQuestion(catId, index, button){
   const item = cat.questions[index];
   jeopardyCurrent = {button, value:item.value, answer:item.a};
   const meta = document.getElementById('jeopardy-meta');
-  if(meta) meta.innerHTML = `<span>${escapeJeopardyHtml(cat.name)}</span><span>${item.value} poeng</span>`;
+  if(meta) {
+    // The timer is moved into the metadata row after the first question.
+    const timer = document.getElementById('timer-pill');
+    meta.innerHTML = `<span>${escapeJeopardyHtml(cat.name)}</span><span>${item.value} poeng</span>`;
+    if(timer) meta.append(timer);
+  }
   const questionEl = document.getElementById('jeopardy-question');
   if(questionEl){
     if(item.html){ questionEl.innerHTML = item.html; }
@@ -3483,6 +3489,10 @@ function openJeopardyQuestion(catId, index, button){
   if(closeBtn){ closeBtn.style.display = 'none'; closeBtn.textContent = 'Ferdig'; }
   const card = document.getElementById('jeopardy-card');
   if(card) card.classList.add('open');
+  if (questionEl && card) {
+    questionEl.focus({preventScroll:true});
+    card.scrollIntoView({block:'nearest'});
+  }
   if(button) button.classList.add('done');
   startQuestionTimer();
 }
@@ -3505,6 +3515,7 @@ function renderScoreActions(value){
 }
 function closeJeopardyCard(){
   const card = document.getElementById('jeopardy-card');
+  const returnToCell = card?.classList.contains('open') && document.getElementById('jeopardy-shell')?.classList.contains('playing');
   if(card) card.classList.remove('open');
   const answer = document.getElementById('jeopardy-answer');
   if(answer){ answer.classList.remove('open'); answer.innerHTML = ''; }
@@ -3512,6 +3523,7 @@ function closeJeopardyCard(){
   if(actions) actions.innerHTML = '';
   const closeBtn = document.getElementById('jeopardy-card-close');
   if(closeBtn) closeBtn.style.display = 'none';
+  if (returnToCell) jeopardyCurrent?.button?.focus();
   stopQuestionTimer();
 }
 function buildWeatherJeopardyBoard(){

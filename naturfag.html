@@ -1706,7 +1706,7 @@ body.dark .v40-context{background:var(--panel2)}
 </style>
 <script src="assets/analytics.js" defer></script>
 <script src="/assets/site-nav.js?v=20261202-sidemeny" defer></script>
-<link rel="stylesheet" href="assets/naturfag-modules.css?v=20261202-periodespill">
+<link rel="stylesheet" href="assets/naturfag-modules.css?v=20261202-startknapp">
 <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
@@ -1744,7 +1744,7 @@ body.dark .v40-context{background:var(--panel2)}
           <div class="nf-quiz-submenu">
             <button class="nav-btn" data-page="elementnames" data-quiz-src="naturfag.html?quizembed=1&amp;v=20261202-periodespill#chemistry/elementnames"><span class="nav-txt">Grunnstoffsymbolene i rekkefølge</span></button>
             <button class="nav-btn" data-page="periodic-fill" data-quiz-src="naturfag/fyll-ut-periodesystemet.html?embedded=1&amp;v=20261202-helvisning"><span class="nav-txt">Fyll ut periodesystemet</span></button>
-            <button class="nav-btn" data-page="elementquiz" data-quiz-src="naturfag.html?quizembed=1&amp;v=20261202-periodespill#chemistry/elementquiz"><span class="nav-txt">Finn grunnstoffenes plassering i periodesystemet</span></button>
+            <button class="nav-btn" data-page="elementquiz" data-quiz-src="naturfag.html?quizembed=1&amp;v=20261202-startknapp#chemistry/elementquiz"><span class="nav-txt">Finn grunnstoffenes plassering i periodesystemet</span></button>
           </div>
         </details>
       </div>
@@ -3320,6 +3320,20 @@ function startPtIsh(){if(!ptSelected.size)return;if(ptIshTicker)clearInterval(pt
 function ptIshScoreFmt(v){
   return (Math.round(v*10)/10).toFixed(1).replace('.',',');
 }
+function showPtIshBoard(solved,aside,waiting=false){
+  const area=$('#periodicArea');
+  area.innerHTML=`<div class="periodic-workspace"><div class="periodic-table-pane" id="ptIshTable"${waiting?' inert':''}>${periodicTableV3({blank:true,solved})}</div><aside class="periodic-question-pane pt-quiz-side${waiting?' pt-ready':''}">${aside}</aside></div>`;
+}
+function ptIshStats(question,total,elapsed,points){
+  return `<div class="pt-scoreline"><span class="stat" aria-label="Oppgave ${question} av ${total}">${question}/${total}</span><span class="stat">Tid <strong id="ptIshTimer">${formatPtQuizTime(elapsed)}</strong></span><span class="stat">Poeng <strong>${ptIshScoreFmt(points)}</strong></span></div>`;
+}
+function showPtIshStart(){
+  showPtIshBoard(new Set(),`<div class="pt-target"><button type="button" class="btn" id="ptIshStart">Start quiz</button></div>${ptIshStats(0,ptSelected.size,0,0)}<p class="pt-instruction">Klikk der du tror grunnstoffet ligger. Du får delpoeng for ruter i nærheten.</p>`,true);
+  $('#ptIshStart').onclick=event=>{
+    startPtIsh();
+    if(event.detail===0) $('#ptIshTable .pt-cell')?.focus({preventScroll:true});
+  };
+}
 function renderPtIsh(){
   if(!ptIsh.running)return;
   const area=$('#periodicArea');
@@ -3334,7 +3348,7 @@ function renderPtIsh(){
   }
 
   const e=ptIsh.order[ptIsh.i];
-  area.innerHTML=`<div class="periodic-workspace"><div class="periodic-table-pane" id="ptIshTable">${periodicTableV3({blank:true,solved:ptIsh.solved})}</div><aside class="periodic-question-pane pt-quiz-side"><div class="pt-scoreline"><span class="stat">${ptIsh.i+1}/${ptIsh.order.length}</span><span class="stat">Tid: <strong id="ptIshTimer">${formatPtQuizTime(ptIshElapsed())}</strong></span><span class="stat">Poeng: <strong>${ptIshScoreFmt(ptIsh.points)}</strong></span></div><div class="pt-target">Finn <strong>${e.n}</strong> (${e.s})</div><div class="feedback" id="ptIshFb">Klikk der du tror grunnstoffet ligger.</div></aside></div>`;
+  showPtIshBoard(ptIsh.solved,`<div class="pt-target" aria-live="polite">Finn <strong>${e.n}</strong> (${e.s})</div>${ptIshStats(ptIsh.i+1,ptIsh.order.length,ptIshElapsed(),ptIsh.points)}<div class="feedback" id="ptIshFb" role="status">Klikk der du tror grunnstoffet ligger.</div>`);
   const table=$('#ptIshTable');
   table.querySelectorAll('.pt-cell[data-el]').forEach(cell=>{
     const element=v3BySymbol[cell.dataset.el];
@@ -4528,8 +4542,9 @@ newAtom();</script>
     updateElementQuizDescriptionV20(mode);
     setPeriodicEngineModeV20(mode);
     if(mode==='ish'){
+      stopElementQuizTimersV20();
       allElementsV3.forEach(element=>ptSelected.add(element.s));
-      startPtIsh();
+      showPtIshStart();
     }
     else periodicSetupV13('elements');
   }

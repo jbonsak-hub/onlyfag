@@ -1,0 +1,433 @@
+/* Standalone geography Jeopardy. The shared game engines keep their original
+   selectors for themed rounds inside the geography course. */
+body[data-quiz="jeopardy"] {
+  --j-paper: var(--q-paper);
+  --j-canvas: var(--q-bg);
+  --j-line: var(--q-line);
+  --j-selected: #dcead5;
+  --j-selected-ink: #234e39;
+  --j-board: #245845;
+  --j-board-hover: #346c54;
+  --j-board-ink: #f5f8e9;
+  --j-header: #d6e4d4;
+  --j-header-ink: #244a39;
+}
+body[data-quiz="jeopardy"].dark-mode {
+  --j-selected: #31543b;
+  --j-selected-ink: #e0f0d8;
+  --j-board: #244b39;
+  --j-board-hover: #325e46;
+  --j-board-ink: #e4efd8;
+  --j-header: #94b99c;
+  --j-header-ink: #152e22;
+}
+body[data-quiz="jeopardy"] #quiz-jeopardy #jeopardy-shell {
+  display: block !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  overflow: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0;
+  border-radius: 0;
+  background: var(--j-canvas) !important;
+  color: var(--q-ink);
+
+  & #jeopardy-setup, & #jeopardy-game {
+    height: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0;
+    border-radius: 0;
+    background: var(--j-canvas) !important;
+  }
+  & .jeopardy-setup-grid, & .jeopardy-play-area {
+    width: 100%;
+    height: 100% !important;
+    grid-template-columns: var(--q-panel) minmax(0, 1fr) !important;
+    gap: 0 !important;
+    overflow: visible !important;
+  }
+  & #jeopardy-setup .jeopardy-settings, & #jeopardy-game .jeopardy-side {
+    position: relative !important;
+    container: jeopardy-panel / inline-size;
+    grid-area: 1 / 1;
+    display: flex !important;
+    flex-direction: column;
+    align-self: stretch;
+    gap: 0 !important;
+    width: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    padding: 20px !important;
+    border: 0 !important;
+    border-right: 1px solid var(--j-line) !important;
+    border-radius: 0 !important;
+    overflow: auto !important;
+    background: var(--j-paper) !important;
+    color: var(--q-ink);
+  }
+  & .quiz-page-header { margin: 0 0 32px !important; }
+  & .quiz-layout-footer { margin-top: auto; padding-top: 28px; }
+  & :is(.jeopardy-settings, .jeopardy-side) > h2 {
+    margin: 0 0 20px;
+    color: var(--q-ink) !important;
+    font: 700 22px/1.17 Inter, "Segoe UI", sans-serif;
+    letter-spacing: -.035em;
+  }
+  & #jeopardy-setup .setup-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) !important;
+    gap: 8px !important;
+    align-items: center;
+    margin: 0 0 10px !important;
+  }
+  & #jeopardy-setup .setup-field label { font-weight: 550 !important; }
+  & #jeopardy-setup .setup-field :is(input, select) {
+    width: 100%;
+    min-width: 0;
+    min-height: 39px !important;
+    border-radius: 7px;
+    font: 600 14px/1.35 Inter, "Segoe UI", sans-serif;
+  }
+  & #team-name-wrap { display: block; }
+  & #jeopardy-setup .jeopardy-catalog {
+    display: block !important;
+    height: 100%;
+    overflow: auto;
+    padding: clamp(24px, 4.8vw, 76px) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--j-canvas) !important;
+  }
+  & .jeopardy-heading, & #jeopardy-category-picker, & .jeopardy-launch { width: min(100%, 980px); margin-inline: auto !important; }
+  & .jeopardy-heading h1 {
+    margin: 0;
+    font: 700 clamp(42px, 5.3vw, 80px)/1.02 Inter, "Segoe UI", sans-serif;
+    letter-spacing: -.065em;
+    color: var(--q-ink);
+  }
+  & .jeopardy-heading p {
+    margin: 12px 0 28px;
+    color: var(--q-muted);
+    font-size: clamp(15px, 1.3vw, 18px) !important;
+  }
+  & #jeopardy-setup #jeopardy-category-picker {
+    display: block !important;
+    height: auto !important;
+    padding: 0;
+  }
+  & .jeopardy-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 166px), 1fr));
+    gap: 8px;
+  }
+  & #jeopardy-category-picker .jeopardy-option {
+    display: flex !important;
+    gap: 10px !important;
+    min-height: 52px !important;
+    padding: 9px 13px !important;
+    border: 1px solid var(--j-line) !important;
+    border-radius: 8px !important;
+    background: var(--j-paper) !important;
+    color: var(--q-ink) !important;
+    box-shadow: none !important;
+    font: 600 14px/1.25 Inter, "Segoe UI", sans-serif !important;
+    cursor: pointer;
+  }
+  & #jeopardy-category-picker .jeopardy-option span { font-weight: 600 !important; overflow-wrap: anywhere; }
+  & #jeopardy-category-picker .jeopardy-option span::after { display: none !important; content: none !important; }
+  & #jeopardy-category-picker .jeopardy-option input {
+    position: static;
+    width: 17px !important;
+    height: 17px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    accent-color: #34684b;
+  }
+  & #jeopardy-category-picker .jeopardy-option:has(input:checked) {
+    color: var(--j-selected-ink) !important;
+    background: var(--j-selected) !important;
+    border-color: var(--q-green) !important;
+  }
+  & .jeopardy-option:has(input:focus-visible), & :is(button, summary, input, select):focus-visible {
+    outline: 3px solid var(--q-green);
+    outline-offset: 2px;
+  }
+  & .jeopardy-curriculum {
+    margin-top: 18px;
+    border-block: 1px solid var(--j-line);
+  }
+  & .jeopardy-curriculum summary {
+    display: flex;
+    align-items: center;
+    gap: .35em;
+    min-height: 48px;
+    color: var(--q-green);
+    font-size: 15px;
+    font-weight: 650;
+    list-style: none;
+    cursor: pointer;
+  }
+  & .jeopardy-curriculum summary::-webkit-details-marker { display: none; }
+  & .jeopardy-curriculum summary::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    margin: 0 6px 4px auto;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+  & .jeopardy-curriculum[open] summary::after { transform: rotate(225deg); margin-bottom: -4px; }
+  & .jeopardy-curriculum[open] .jeopardy-options { padding-bottom: 16px; }
+  & .jeopardy-launch { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding-top: 22px; }
+  & .jeopardy-launch button, & #jeopardy-card :is(.jeopardy-close,.jeopardy-reveal) {
+    padding: 10px 18px !important;
+    min-height: 42px;
+    border: 0 !important;
+    border-radius: 7px !important;
+    background: #245845 !important;
+    color: white !important;
+    box-shadow: none !important;
+    font: 650 15px/1.25 Inter, "Segoe UI", sans-serif;
+    cursor: pointer;
+  }
+  & #jeopardy-setup #jeopardy-status, & #jeopardy-game-status {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    color: var(--q-muted) !important;
+    font: 500 14px/1.45 Inter, "Segoe UI", sans-serif !important;
+  }
+  & #jeopardy-game-status { display: block !important; }
+  & #jeopardy-game .jeopardy-side > h2 { margin-bottom: 4px; font-size: 30px; }
+  & #jeopardy-scoreboard {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 0 !important;
+    margin: 24px 0 15px;
+    border-block: 1px solid var(--j-line);
+  }
+  & #jeopardy-scoreboard .score-card {
+    display: flex !important;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 4px 10px 13px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+  & #jeopardy-scoreboard .score-card + .score-card { border-top: 1px solid var(--j-line) !important; }
+  & #jeopardy-scoreboard .score-card strong { text-align: left !important; }
+  & #jeopardy-scoreboard .score-card span { font: 650 25px/1.1 Inter, "Segoe UI", sans-serif; }
+  & .jeopardy-side .jeopardy-top-button {
+    align-self: flex-start;
+    padding: 8px 10px;
+    min-height: 36px;
+    background: var(--q-soft) !important;
+    color: var(--q-ink) !important;
+    border: 1px solid var(--j-line);
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  & #jeopardy-game .jeopardy-board-wrap {
+    grid-area: 1 / 2;
+    display: block !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: clamp(12px, 2.2vw, 36px) !important;
+    overflow: auto !important;
+    background: var(--j-canvas) !important;
+    border: 0 !important;
+  }
+  & #jeopardy-board {
+    display: grid;
+    width: 100%;
+    height: 100% !important;
+    min-height: 340px !important;
+    margin: 0;
+    padding: 0;
+    gap: clamp(4px, .65vw, 10px) !important;
+    grid-template-rows: minmax(52px, .7fr) repeat(5, minmax(45px, 1fr)) !important;
+    border: 0;
+    background: transparent !important;
+  }
+  & #jeopardy-board .jeopardy-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 8px !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    text-align: center;
+  }
+  & #jeopardy-board .jeopardy-head {
+    color: var(--j-header-ink) !important;
+    background: var(--j-header) !important;
+    font: 650 clamp(13px, 1.3vw, 22px)/1.13 Inter, "Segoe UI", sans-serif !important;
+    letter-spacing: -.02em !important;
+    text-transform: none !important;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  & #jeopardy-board .jeopardy-value {
+    color: var(--j-board-ink) !important;
+    background: var(--j-board) !important;
+    font: 620 clamp(26px, 3.15vw, 54px)/1 Inter, "Segoe UI", sans-serif !important;
+    font-variant-numeric: tabular-nums !important;
+    letter-spacing: -.055em;
+    cursor: pointer;
+  }
+  & #jeopardy-board .jeopardy-value:is(.done,.used) {
+    border: 1px dashed var(--q-muted) !important;
+    color: var(--q-muted) !important;
+    background: transparent !important;
+    text-decoration: none !important;
+    gap: 5px;
+  }
+  & #jeopardy-board .jeopardy-value:is(.done,.used)::after {
+    background: transparent;
+    color: var(--q-muted);
+    padding: 0;
+    letter-spacing: 0;
+  }
+  & #jeopardy-card:not(.open) { display: none !important; }
+  & #jeopardy-card.open {
+    display: block !important;
+    max-width: none;
+    min-height: 0 !important;
+    margin: 0 0 16px;
+    padding: clamp(16px, 2.4vw, 34px) !important;
+    border: 1px solid var(--j-line) !important;
+    border-radius: 12px;
+    background: var(--j-paper) !important;
+    text-align: left;
+  }
+  & #jeopardy-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+  & #jeopardy-meta span { padding: 0 10px 0 0; border: 0; border-radius: 0; background: none !important; color: var(--q-muted) !important; font-size: 13px; }
+  & #jeopardy-meta span:nth-child(2) { padding-left: 12px; border-left: 1px solid var(--j-line); }
+  & #jeopardy-meta #timer-pill:empty { display: none !important; }
+  & #jeopardy-meta .timer-pill { margin: 0 0 0 auto; }
+  & #jeopardy-meta .timer-warning, & #jeopardy-meta .timer-expired { color: #a04432 !important; }
+  & #jeopardy-question {
+    min-height: 0 !important;
+    margin: 14px 0;
+    padding: 0;
+    background: none !important;
+    color: var(--q-ink) !important;
+    font: 650 clamp(21px, 2.25vw, 36px)/1.22 Inter, "Segoe UI", sans-serif !important;
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+  }
+  & #jeopardy-question :is(img,svg) { max-width: 100%; }
+  & #jeopardy-question:focus { outline: none; }
+  & #jeopardy-card .jeopardy-reveal { width: fit-content !important; }
+  & #jeopardy-card:has(#jeopardy-answer.open) .jeopardy-reveal { display: none !important; }
+  & #jeopardy-answer.open {
+    padding: 12px 14px !important;
+    margin: 12px 0;
+    border: 0 !important;
+    border-left: 3px solid var(--q-green) !important;
+    border-radius: 0 6px 6px 0;
+    background: var(--q-soft) !important;
+    color: var(--q-ink) !important;
+    font: 500 clamp(15px, 1.25vw, 20px)/1.45 Inter, "Segoe UI", sans-serif;
+  }
+  & #jeopardy-answer::before { display: none !important; }
+  & #score-actions:not(:empty) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)) !important;
+    gap: 7px;
+    margin: 0 0 12px;
+  }
+  & #score-actions .jeopardy-unified-close { grid-column: 1 / -1; width: fit-content !important; justify-self: start; }
+  & #score-actions::before { display: none !important; }
+  & #score-actions .score-team-row {
+    margin: 0 !important;
+    padding: 7px 9px !important;
+    border: 1px solid var(--j-line) !important;
+    background: var(--j-paper) !important;
+  }
+  & #score-actions .score-team-name { background: transparent !important; }
+  & #score-actions .score-team-name :is(strong,small) { background: transparent !important; }
+  & #score-actions .score-button { min-width: 40px; min-height: 32px; }
+}
+/* The shared geographic header shows a labelled menu on wider sidebars. Keep
+   its familiar menu icon at narrower user-selected widths. */
+@container jeopardy-panel (max-width: 270px) {
+  body[data-quiz="jeopardy"] .quiz-page-header [data-menu-trigger] {
+    width: 32px !important;
+    min-width: 32px !important;
+    padding: 0 !important;
+    justify-content: center;
+    gap: 0 !important;
+    font-size: 0 !important;
+  }
+  body[data-quiz="jeopardy"] .quiz-page-header { gap: 5px !important; }
+}
+@container jeopardy-panel (max-width: 205px) {
+  body[data-quiz="jeopardy"] .quiz-page-header [data-subject-home] { font-size: 14px !important; }
+}
+@media (hover: hover) {
+  body[data-quiz="jeopardy"] #quiz-jeopardy #jeopardy-shell #jeopardy-category-picker .jeopardy-option:hover { border-color: var(--q-green) !important; }
+  body[data-quiz="jeopardy"] #quiz-jeopardy #jeopardy-shell #jeopardy-board .jeopardy-value:not(.done):hover { background: var(--j-board-hover) !important; }
+}
+@media (max-width: 700px) {
+  body[data-quiz="jeopardy"] #quiz-jeopardy #jeopardy-shell {
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+    & #jeopardy-setup, & #jeopardy-game { height: auto !important; overflow: visible !important; }
+    & .jeopardy-setup-grid, & .jeopardy-play-area { display: flex !important; flex-direction: column; height: auto !important; }
+    & #jeopardy-setup .jeopardy-settings, & #jeopardy-game .jeopardy-side {
+      display: grid !important;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 8px 12px !important;
+      padding: 11px 14px !important;
+      border-right: 0 !important;
+      border-bottom: 1px solid var(--j-line) !important;
+      overflow: visible !important;
+    }
+    & .quiz-page-header { grid-column: 1 / -1; margin: 0 0 5px !important; }
+    & .quiz-layout-footer { margin: 0; padding: 0; grid-column: 1 / -1; }
+    & .jeopardy-settings > h2 { grid-column: 1 / -1; margin: 0; font-size: 17px; }
+    & #jeopardy-setup .setup-field { margin: 0 !important; grid-template-columns: 1fr !important; gap: 3px !important; }
+    & #jeopardy-setup .setup-field label { font-size: 12px !important; }
+    & #team-name-wrap { display: contents; }
+    & #jeopardy-setup .setup-field:has(#team-count) { grid-row: 3; grid-column: 1; }
+    & #jeopardy-setup .setup-field:has(#jeopardy-timer) { grid-row: 3; grid-column: 2; }
+    & #jeopardy-setup .jeopardy-catalog { padding: 20px 14px !important; height: auto; overflow: visible; }
+    & .jeopardy-heading h1 { font-size: 38px; }
+    & .jeopardy-heading p { margin: 5px 0 14px; }
+    & .jeopardy-options { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+    & #jeopardy-category-picker .jeopardy-option { padding: 7px 9px !important; min-height: 45px !important; gap: 7px !important; font-size: 13px !important; }
+    & .jeopardy-curriculum { margin-top: 12px; }
+    & .jeopardy-launch { padding-top: 12px; }
+    & .jeopardy-side > h2 { align-self: center; }
+    & #jeopardy-game-status { align-self: center; text-align: right; }
+    & #jeopardy-scoreboard { grid-column: 1 / -1; grid-template-columns: repeat(2,minmax(0,1fr)) !important; margin: 0; column-gap: 16px !important; }
+    & #jeopardy-scoreboard .score-card { padding: 6px 3px 6px 12px !important; }
+    & #jeopardy-scoreboard .score-card:nth-child(2) { border-top: 0 !important; }
+    & #jeopardy-game .jeopardy-side .quiz-layout-footer { grid-column: 2; grid-row: 4; align-self: center; justify-self: end; }
+    & .jeopardy-side .jeopardy-top-button { grid-row: 4; grid-column: 1; }
+    & #jeopardy-game .jeopardy-board-wrap { padding: 10px !important; height: auto !important; overflow: visible !important; }
+    & #jeopardy-board {
+      min-height: 330px !important;
+      height: clamp(330px, 59svh, 500px) !important;
+      grid-template-rows: minmax(58px, auto) repeat(5, minmax(39px,1fr)) !important;
+      gap: 4px !important;
+    }
+    & #jeopardy-board .jeopardy-cell { padding: 4px 2px !important; border-radius: 5px !important; }
+    & #jeopardy-board .jeopardy-head { font-size: clamp(10px,2.6vw,15px) !important; }
+    & #jeopardy-board .jeopardy-value { font-size: clamp(20px,5.3vw,32px) !important; }
+    & #jeopardy-card.open { margin-bottom: 10px; padding: 14px !important; }
+  }
+}

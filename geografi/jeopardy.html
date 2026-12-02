@@ -2,13 +2,14 @@
 <html lang="no"><head><script src="../assets/geography/quiz-assets/map-symbols-c60796fa54d7.js" defer></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jeopardy – Geografi – Onlyfag</title>
 <link rel="stylesheet" href="../assets/geography/quiz-assets/geography-da987888501f.css"><link rel="stylesheet" href="../assets/geography/quiz-assets/quiz-page-88081d56afde.css">
 <script src="../assets/geography/quiz-assets/routes-82958073e925.js"></script><script src="../assets/analytics.js" defer></script>
-<link rel="stylesheet" data-quiz-layout href="../assets/geography/quiz-assets/quiz-layout-248036a4a8a2.css"><script src="../assets/geography/quiz-assets/panel-resize-fb1b8b478704.js"></script>
+<link rel="stylesheet" data-quiz-layout href="../assets/geography/quiz-assets/quiz-layout-248036a4a8a2.css"><script src="../assets/geography/quiz-assets/panel-resize-9acef6de9c33.js"></script>
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+<link rel="stylesheet" href="../assets/geography/quiz-assets/jeopardy-ab973a0da767.css">
 <script src="/assets/site-nav.js?v=20261201-2" defer></script>
 </head><body data-quiz="jeopardy">
-<header class="quiz-page-header"><button class="quiz-page-menu" type="button" onclick="toggleQuizSidebar()">☰ Meny</button><strong class="quiz-page-title">Jeopardy</strong><button class="quiz-page-theme" type="button" aria-label="Bytt mellom lys og mørk modus" title="Lys/mørk modus">◐</button><a class="quiz-page-back" href="../geografi.html#verden-quiz">← Oversikt</a></header>
+<header class="quiz-page-header"><button class="quiz-page-menu" type="button" onclick="toggleQuizSidebar()">☰ Meny</button><strong class="quiz-page-title">Jeopardy</strong><button class="quiz-page-theme" data-nav-theme type="button" aria-label="Bytt mellom lys og mørk modus" title="Lys/mørk modus"></button><a class="quiz-page-back" href="../geografi.html#verden-quiz">← Oversikt</a></header>
 <nav class="sidebar">
 <h1>🌍 Geografi</h1>
 <div class="menu-item"><div class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Kart</div><div class="submenu">
@@ -62,7 +63,7 @@
 <div aria-label="Sideverktøy" class="sidebar-tools">
 <button aria-label="Lagre som PDF" class="tool-button" onclick="saveAsPdf()" title="Lagre som PDF" type="button" data-nav-tool="print" data-icon-only></button>
 <button aria-label="Fullskjerm" class="tool-button" onclick="toggleFullscreen()" title="Fullskjerm" type="button" data-nav-tool="fullscreen" data-icon-only></button>
-<button aria-label="Mørk modus" class="tool-button" id="dark-mode-toggle" onclick="toggleDarkMode()" title="Mørk modus" type="button">◐</button>
+<button class="tool-button" id="dark-mode-toggle" data-nav-theme aria-label="Bytt mellom lys og mørk modus" onclick="toggleDarkMode()" title="Mørk modus" type="button"></button>
 </div>
 <div class="sidebar-resizer" id="sidebar-resizer" title="Dra for å endre bredden på menyen"></div>
 <a class="onlyfag-back-arrow" href="../index.html" aria-label="Tilbake til hovedsiden" title="Tilbake til hovedsiden">←</a>
@@ -73,12 +74,41 @@
 <div class="quiz-fullscreen-body">
 <div class="jeopardy-shell" id="jeopardy-shell">
 <div class="jeopardy-setup" id="jeopardy-setup">
-<div class="jeopardy-setup-header"><h3>Sett opp Jeopardy</h3><p>Velg lag, timer og 3–5 kategorier.</p><p class="fullscreen-note jeopardy-random-note">Nytt brett hver runde: spørsmål trekkes tilfeldig fra hele spørsmålsbanken, med enklere spørsmål på 100 og mer krevende spørsmål mot 500.</p></div>
-<div class="jeopardy-setup-grid"><div><div class="setup-field"><label for="team-count">Antall lag:</label><select id="team-count" onchange="renderTeamInputs()"><option>1</option><option selected="">2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div><div class="team-name-wrap" id="team-name-wrap"><div class="setup-field"><label>Lagnavn 1</label><input class="team-name" value="Lag 1"></div><div class="setup-field"><label>Lagnavn 2</label><input class="team-name" value="Lag 2"></div></div><div class="setup-field"><label for="jeopardy-timer">Timer:</label><select id="jeopardy-timer"><option selected="" value="0">∞</option><option value="10">10 sek</option><option value="20">20 sek</option><option value="30">30 sek</option></select></div><div class="jeopardy-actions"><button onclick="startJeopardyGame()">Start spill</button></div><p class="jeopardy-status" id="jeopardy-status">Du har valgt 0. Velg minst 3 og maks 5 kategorier.</p></div><div><div class="category-picker-title">Kategorier</div><div class="jeopardy-controls" id="jeopardy-category-picker" data-ready="1"><label class="jeopardy-option verden"><input type="checkbox" value="hovedsteder" onchange="updateJeopardySelectionStatus(this)"><span>Hovedsteder</span></label><label class="jeopardy-option verden"><input type="checkbox" value="flagg" onchange="updateJeopardySelectionStatus(this)"><span>Flagg</span></label><label class="jeopardy-option verden"><input type="checkbox" value="natursteder" onchange="updateJeopardySelectionStatus(this)"><span>Kjente natursteder</span></label><label class="jeopardy-option verden"><input type="checkbox" value="hav" onchange="updateJeopardySelectionStatus(this)"><span>Hav og sjøområder</span></label><label class="jeopardy-option verden"><input type="checkbox" value="stred" onchange="updateJeopardySelectionStatus(this)"><span>Stred og kanaler</span></label><label class="jeopardy-option verden"><input type="checkbox" value="fjellkjeder" onchange="updateJeopardySelectionStatus(this)"><span>Fjellkjeder</span></label><label class="jeopardy-option verden"><input type="checkbox" value="fjell-vulkaner" onchange="updateJeopardySelectionStatus(this)"><span>Fjell og vulkaner</span></label><label class="jeopardy-option verden"><input type="checkbox" value="innsjoer" onchange="updateJeopardySelectionStatus(this)"><span>Innsjøer</span></label><label class="jeopardy-option verden"><input type="checkbox" value="elver" onchange="updateJeopardySelectionStatus(this)"><span>Elver</span></label><label class="jeopardy-option verden"><input type="checkbox" value="oyer" onchange="updateJeopardySelectionStatus(this)"><span>Øyer og halvøyer</span></label><label class="jeopardy-option verden"><input type="checkbox" value="orkener" onchange="updateJeopardySelectionStatus(this)"><span>Ørkener</span></label><label class="jeopardy-option verden"><input type="checkbox" value="regioner" onchange="updateJeopardySelectionStatus(this)"><span>Regioner og områder</span></label><label class="jeopardy-option verden"><input type="checkbox" value="byggverk" onchange="updateJeopardySelectionStatus(this)"><span>Byggverk og historiske steder</span></label><label class="jeopardy-option verden"><input type="checkbox" value="historiske-navn" onchange="updateJeopardySelectionStatus(this)"><span>Historiske navn</span></label><label class="jeopardy-option verden"><input type="checkbox" value="norge-steder" onchange="updateJeopardySelectionStatus(this)"><span>Norge</span></label><label class="jeopardy-option pensum"><input type="checkbox" value="kart" onchange="updateJeopardySelectionStatus(this)"><span>Kart</span></label><label class="jeopardy-option pensum"><input type="checkbox" value="indre" onchange="updateJeopardySelectionStatus(this)"><span>Indre krefter</span></label><label class="jeopardy-option pensum"><input type="checkbox" value="ytre" onchange="updateJeopardySelectionStatus(this)"><span>Ytre krefter</span></label><label class="jeopardy-option pensum"><input type="checkbox" value="klima" onchange="updateJeopardySelectionStatus(this)"><span>Vær og klima</span></label><label class="jeopardy-option pensum"><input type="checkbox" value="ressurser" onchange="updateJeopardySelectionStatus(this)"><span>Ressurser og næring</span></label><label class="jeopardy-option pensum"><input type="checkbox" value="demografi" onchange="updateJeopardySelectionStatus(this)"><span>Demografi</span></label></div></div></div>
+  <div class="jeopardy-setup-grid">
+    <div class="jeopardy-settings">
+      <h2>Spillinnstillinger</h2>
+      <div class="setup-field"><label for="team-count">Antall lag</label><select id="team-count" onchange="renderTeamInputs()"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      <div class="team-name-wrap" id="team-name-wrap"></div>
+      <div class="setup-field"><label for="jeopardy-timer">Timer</label><select id="jeopardy-timer"><option selected value="0">∞</option><option value="10">10 sek</option><option value="20">20 sek</option><option value="30">30 sek</option></select></div>
+    </div>
+    <div class="jeopardy-catalog">
+      <div class="jeopardy-heading"><h1>Jeopardy</h1><p>Velg 3–5 kategorier.</p></div>
+      <div class="jeopardy-controls" id="jeopardy-category-picker"></div>
+      <div class="jeopardy-launch"><button type="button" onclick="startJeopardyGame()">Start spill</button><p class="jeopardy-status" id="jeopardy-status" role="status"></p></div>
+    </div>
+  </div>
 </div>
 <div class="jeopardy-game" id="jeopardy-game">
-<div class="jeopardy-game-topbar"><button class="jeopardy-top-button" onclick="returnToJeopardySetup()">Avbryt / start på nytt</button><span class="jeopardy-status" id="jeopardy-game-status"></span></div>
-<div class="jeopardy-play-area"><div class="jeopardy-board-wrap"><div class="jeopardy-board" id="jeopardy-board"></div></div><aside class="jeopardy-side"><div class="scoreboard" id="jeopardy-scoreboard"></div><div class="jeopardy-card" id="jeopardy-card"><div class="jeopardy-meta" id="jeopardy-meta"></div><h3 id="jeopardy-card-title">Spørsmål <span class="timer-pill" id="timer-pill" style="display:none"></span></h3><div class="jeopardy-question" id="jeopardy-question"></div><button class="jeopardy-reveal" onclick="revealJeopardyAnswer()">Vis fasit</button><div class="jeopardy-answer" id="jeopardy-answer"></div><div class="score-actions" id="score-actions"></div><button class="jeopardy-close" id="jeopardy-card-close" onclick="closeJeopardyCard()">Ferdig</button></div></aside></div>
+ <div class="jeopardy-play-area">
+  <aside class="jeopardy-side">
+    <h2>Jeopardy</h2>
+    <p class="jeopardy-status" id="jeopardy-game-status"></p>
+    <div class="scoreboard" id="jeopardy-scoreboard"></div>
+    <button class="jeopardy-top-button" type="button" onclick="returnToJeopardySetup()">Avbryt / start på nytt</button>
+  </aside>
+  <div class="jeopardy-board-wrap">
+    <section class="jeopardy-card" id="jeopardy-card" aria-labelledby="jeopardy-question">
+      <div class="jeopardy-meta" id="jeopardy-meta"></div>
+      <span class="timer-pill" id="timer-pill" style="display:none"></span>
+      <h2 class="jeopardy-question" id="jeopardy-question" tabindex="-1"></h2>
+      <button class="jeopardy-reveal" type="button" onclick="revealJeopardyAnswer()">Vis fasit</button>
+      <div class="jeopardy-answer" id="jeopardy-answer"></div>
+      <div class="score-actions" id="score-actions"></div>
+      <button class="jeopardy-close" id="jeopardy-card-close" type="button" onclick="closeJeopardyCard()">Ferdig</button>
+    </section>
+    <div class="jeopardy-board" id="jeopardy-board"></div>
+  </div>
+ </div>
 </div>
 </div>
 </div>
@@ -92,9 +122,9 @@
   </div>
 </div>
 <script src="../assets/geography/quiz-assets/quiz-data-d35ecaa0ff3b.js"></script>
-<script src="../assets/geography/quiz-assets/core-0bc0a66995cd.js"></script>
-<script src="../assets/geography/quiz-assets/question-difficulty-8bad9878f610.js"></script>
-<script src="../assets/geography/quiz-assets/trivia-questions-c981a6c77cb8.js"></script>
+<script src="../assets/geography/quiz-assets/core-03e331400385.js"></script>
+<script src="../assets/geography/quiz-assets/question-difficulty-dbea98203231.js"></script>
+<script src="../assets/geography/quiz-assets/trivia-questions-6ef4c3ff64dc.js"></script>
 <script src="../assets/geography/quiz-assets/scoreboards-25a4b8a89f26.js"></script>
 <script src="../assets/geography/quiz-assets/flags-simple-e946dc1c17a3.js"></script>
 <script src="../assets/geography/quiz-assets/flags-detailed-a0f2878a1248.js"></script>
@@ -107,4 +137,4 @@
 <script src="../assets/geography/quiz-assets/worldle-statle-03e2715d37bc.js"></script>
 <script src="../assets/geography/quiz-assets/geowiz-categories-4650b625ce3d.js"></script>
 <script src="../assets/geography/quiz-assets/quiz-page-048100c1583b.js"></script>
-<script src="../assets/geography/quiz-assets/quiz-layout-40080deabd12.js"></script><script src="../assets/geography/quiz-assets/quiz-language-29dd05c00a33.js"></script></body></html>
+<script src="../assets/geography/quiz-assets/quiz-layout-42a834aa2a4f.js"></script><script src="../assets/geography/quiz-assets/quiz-language-200d0d9f046c.js"></script></body></html>

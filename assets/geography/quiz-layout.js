@@ -149,7 +149,7 @@
       return;
     }
     let target = document.body.classList.contains('quiz-mobile-streak')&&document.querySelector('.mobile-streak-shell')||document.querySelector('.worldle-side,.geo-hud,.country-map-side,.country-map-bottom-bar,.quiz-status-panel');
-    if (mode === 'jeopardy') target = document.querySelector('#jeopardy-shell.playing .jeopardy-side');
+    if (mode === 'jeopardy') target = document.querySelector('#jeopardy-shell.playing .jeopardy-side, #jeopardy-shell:not(.playing) .jeopardy-settings');
     document.body.classList.toggle('quiz-integrated-nav', !!target);
     if (target) {
       if (header.parentElement !== target) target.prepend(header);

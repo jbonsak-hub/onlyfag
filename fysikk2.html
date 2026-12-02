@@ -166,19 +166,90 @@ body.exam-view .exam-section iframe{flex:1;min-width:0;min-height:0}
 .trivia-result-grid span{font-size:.8rem;color:#746d79}
 .trivia-answer-summary{padding:13px 15px;border-radius:10px;background:#fff3f5;border:1px solid #eccbd3;text-align:left;color:#553d44;line-height:1.5;margin:0 0 18px}
 .trivia-result-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
-.trivia-shell:has(.trivia-related:not([hidden])){min-height:0}
-.trivia-related{container-type:inline-size}
+.trivia-section:has(.trivia-library:not([hidden])){max-width:1080px;padding:0;background:none;box-shadow:none;animation:none}
+.trivia-shell:has(.trivia-library:not([hidden])){min-height:0}
+.trivia-library{
+  --trivia-accent:#5b2d90;--trivia-ink:#30243b;--trivia-muted:#655b6b;
+  --trivia-paper:#fff;--trivia-tint:#f4ecfb;--trivia-rule:#e1d8e8;--trivia-focus:#7d4cc2;
+  container-type:inline-size;
+}
+html[data-theme="dark"] .trivia-library{
+  --trivia-accent:#d7b2f2;--trivia-ink:#f0ecf3;--trivia-muted:#c7bdcf;
+  --trivia-paper:#211d25;--trivia-tint:#30263c;--trivia-rule:#473b51;--trivia-focus:#b78ce1;
+}
+.trivia-library h2{margin:0 0 14px;color:var(--trivia-accent);font-size:1.28rem;line-height:1.2}
+.trivia-library-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:16px}
+.trivia-library-panel:not(:has(.trivia-screen:not([hidden]))){display:none}
+.trivia-library-panel{scroll-margin-top:60px}
+@container(min-width:530px){
+  .trivia-library-grid{grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:clamp(16px,3cqi,30px)}
+}
 .trivia-related-links{display:grid;gap:10px}
-@container(min-width:520px){.trivia-related-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.trivia-related-links a{display:grid;align-content:start;gap:5px;padding:16px 18px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:10px;background:color-mix(in srgb,currentColor 3%,transparent);color:inherit;text-decoration:none}
-.trivia-related-links a:hover,.trivia-related-links a:focus-visible{border-color:currentColor;background:color-mix(in srgb,currentColor 8%,transparent)}
-.trivia-related-links a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-.trivia-related-links strong{font-size:1.03rem}
-.trivia-related-links span{font-size:.91rem;line-height:1.4;opacity:.8}
+.trivia-related-links a{
+  position:relative;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:12px;
+  min-height:76px;padding:14px;border:1px solid var(--trivia-rule);border-radius:11px;
+  background:var(--trivia-paper);color:var(--trivia-ink);text-decoration:none;
+}
+.trivia-mode-links a{grid-template-columns:auto minmax(0,1fr) auto;min-height:96px}
+.trivia-related-links a::after{
+  content:"";display:block;width:7px;height:7px;margin-right:3px;
+  border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);
+  color:var(--trivia-accent);
+}
+.trivia-related-links a:hover,.trivia-related-links a[aria-expanded="true"]{
+  border-color:var(--trivia-focus);background:var(--trivia-tint);
+}
+.trivia-related-links a:focus-visible{outline:2px solid var(--trivia-focus);outline-offset:3px}
+.trivia-mode-copy{display:grid;gap:5px}
+.trivia-mode-copy strong{font-size:1.06rem}
+.trivia-mode-copy span{font-size:.88rem;line-height:1.45;color:var(--trivia-muted)}
+.trivia-mode-mark{
+  display:grid;place-items:center;width:44px;height:44px;border-radius:9px;
+  border:1px solid var(--trivia-rule);background:var(--trivia-tint);color:var(--trivia-accent);
+  font:600 1.05rem/1 'Segoe UI',system-ui,sans-serif;
+}
+.trivia-mode-mark--table::before{
+  content:"";width:23px;height:19px;
+  background:linear-gradient(currentColor,currentColor) 0 0/4px 4px,
+    linear-gradient(currentColor,currentColor) 100% 0/4px 4px,
+    repeating-linear-gradient(to right,currentColor 0 4px,transparent 4px 6.33px) 0 7px/100% 4px,
+    repeating-linear-gradient(to right,currentColor 0 4px,transparent 4px 6.33px) 0 14px/100% 4px;
+  background-repeat:no-repeat;
+}
+.trivia-library #trivia-start-screen{margin:0;padding:clamp(14px,2.3cqi,24px);border-color:var(--trivia-rule);background:var(--trivia-paper);box-shadow:none}
+.trivia-library .trivia-categories legend{color:var(--trivia-accent)}
+.trivia-library .trivia-lead{margin:0 0 15px;color:var(--trivia-muted);font-size:.9rem}
+.trivia-library .trivia-category-choice{padding:8px;font-size:.9rem}
+.trivia-library .trivia-category-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
+.trivia-periodic-options a{grid-template-columns:auto minmax(0,1fr) auto}
+.trivia-periodic-options strong{font-size:1rem;line-height:1.25;overflow-wrap:anywhere;hyphens:auto}
+.trivia-art{
+  width:100px;height:52px;display:flex;align-items:center;justify-content:center;gap:3px;
+  background:var(--trivia-tint);color:var(--trivia-accent);border-radius:7px;font-size:.75rem;
+}
+.trivia-art-tile{
+  display:grid;place-content:center;min-width:23px;min-height:27px;padding:2px;
+  border:1px solid var(--trivia-focus);border-radius:3px;background:var(--trivia-paper);
+  font-weight:700;text-align:center;line-height:1;
+}
+.trivia-art-tile small{font-size:.53rem;margin-bottom:2px;font-weight:600}
+.trivia-art-blank{border-style:dashed}
+.trivia-art-input{padding:4px 3px;border:1px solid var(--trivia-focus);border-radius:3px;background:var(--trivia-paper);font-size:.64rem}
+.trivia-art-position{display:grid;grid-template-columns:repeat(6,7px);grid-template-rows:repeat(3,7px);place-content:center;gap:2px}
+.trivia-art-position span{width:7px;height:7px;border:1px solid var(--trivia-focus);border-radius:2px}
+.trivia-art-position span:nth-child(n+7){grid-row:3}
+.trivia-art-position .trivia-art-hit{background:var(--trivia-focus)}
 @media(max-width:550px){
-  .content:has(#trivia-quiz.active #trivia-chooser:not([hidden])){padding:12px}
-  #trivia-quiz:has(#trivia-chooser:not([hidden])){padding:16px}
-  .trivia-related-links a{padding:14px}
+  .content:has(#trivia-quiz.active .trivia-library:not([hidden])){padding:14px}
+  .trivia-mode-links a{min-height:84px}
+  .trivia-art{width:87px}
+}
+@container(max-width:370px){
+  .trivia-periodic-options a{padding:11px;gap:9px}
+  .trivia-periodic-options strong{font-size:.91rem}
+  .trivia-art{width:73px}
+  .trivia-art-tile{min-width:20px}
+  .trivia-art-input{padding:3px 2px;font-size:.58rem}
 }
 body[data-subject].trivia-tool-view .content{max-width:none;height:100dvh;min-height:0;padding:0;background:var(--of-canvas)}
 body.trivia-tool-view #trivia-quiz{max-width:none;padding:0;background:transparent;box-shadow:none;animation:none}
@@ -331,7 +402,7 @@ html[data-theme="dark"] #periodesystem [data-cat="actinide"]{--pt-tile:#5c354b;-
 #periodesystem .pt-grid{
   --pt-gap:clamp(1px,.28cqw,3px);--pt-axis-h:18px;--pt-series-gap:9px;
   --pt-cell-h:calc((100cqh - var(--pt-axis-h) - var(--pt-series-gap) - 10 * var(--pt-gap))/9);
-  position:relative;display:grid;flex:1 1 0;min-height:0;max-height:830px;container:pt-grid / size;
+  position:relative;display:grid;flex:1 1 0;min-height:0;container:pt-grid / size;
   grid-template-columns:clamp(12px,2cqw,18px) repeat(18,minmax(0,1fr));
   grid-template-rows:var(--pt-axis-h) repeat(7,minmax(0,1fr)) var(--pt-series-gap) repeat(2,minmax(0,1fr));
   gap:var(--pt-gap)
@@ -343,10 +414,13 @@ html[data-theme="dark"] #periodesystem [data-cat="actinide"]{--pt-tile:#5c354b;-
 #periodesystem .pt-tile>span{flex-shrink:0}
 #periodesystem .pt-tile .pt-z{font-size:9px;line-height:11px}
 #periodesystem .pt-tile .pt-symbol{font-size:min(clamp(12px,2.6cqw,30px),calc(var(--pt-cell-h)*.38));font-weight:600;line-height:1.05}
-#periodesystem .pt-tile .pt-name{font-family:system-ui,sans-serif;font-size:clamp(8px,min(12px,calc(var(--pt-cell-h)*.24),calc(97cqi / var(--pt-name-width,4))),12px);line-height:1.05;max-width:100%;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#periodesystem .pt-tile .pt-name{font-family:system-ui,sans-serif;font-size:min(12px,max(8px,calc(97cqi / var(--pt-name-width,4))),calc(174cqi / var(--pt-name-width,4)));line-height:1.23;max-width:100%;overflow-wrap:anywhere}
 #periodesystem .pt-tile .pt-mass{position:absolute;inset:3px 2px auto auto;max-width:calc(100% - 17px);font-size:clamp(6px,15cqi,10px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#periodesystem .pt-app[data-view="standard"] .pt-tile:has(.pt-mass:not(:empty)){padding-top:12px}
+#periodesystem .pt-app[data-view="standard"] .pt-tile{container-type:size;padding-top:13px}
 #periodesystem .pt-app[data-view="standard"] .pt-tile .pt-z{position:absolute;inset:3px auto auto 2px;line-height:1.1}
+/* The number and mass occupy the top edge. Use the remaining tile height for the symbol and name. */
+#periodesystem .pt-app[data-view="standard"] .pt-symbol{font-size:min(30px,46cqb,calc(97cqi / var(--pt-symbol-width,1.6)));line-height:1.06}
+#periodesystem .pt-app[data-view="standard"] .pt-name{font-size:min(12px,32cqb,max(min(8px,19cqb),calc(97cqi / var(--pt-name-width,4))),calc(174cqi / var(--pt-name-width,4)));margin-top:clamp(2px,6cqb,6px)}
 #periodesystem .pt-orb-slot,#periodesystem .pt-metric,#periodesystem .pt-shell-stack{display:none}
 #periodesystem .pt-app:not([data-view="standard"]) .pt-tile .pt-symbol{color:var(--pt-ink)}
 #periodesystem .pt-app[data-view="radius"] .pt-tile .pt-name,#periodesystem .pt-app[data-view="radius"] .pt-tile .pt-mass,
@@ -403,6 +477,11 @@ html[data-theme="dark"] #periodesystem .pt-en-scale{background:linear-gradient(9
  #periodesystem .pt-category-key button{min-height:24px;padding:2px 1px;font-size:9px;hyphens:auto;overflow-wrap:anywhere}
  #periodesystem .pt-state-key{gap:2px 6px;margin-top:4px}
 }
+@container pt-grid (min-width:481px) and (max-height:550px) {
+ #periodesystem .pt-app:is([data-view="phase"],[data-view="electronegativity"]) .pt-tile{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:baseline}
+ #periodesystem .pt-app:is([data-view="phase"],[data-view="electronegativity"]) .pt-symbol{justify-self:end;font-size:min(12px,calc((100cqi - 11px) / var(--pt-symbol-width,1.6)))}
+ #periodesystem .pt-app:is([data-view="phase"],[data-view="electronegativity"]) :is(.pt-name,.pt-metric){grid-column:1/-1}
+}
 @container pt-grid (max-width:480px) {
  #periodesystem .pt-tile .pt-name,#periodesystem .pt-tile .pt-mass{display:none}
  #periodesystem .pt-tile .pt-symbol{font-size:clamp(10px,3cqw,14px)}
@@ -426,12 +505,20 @@ html[data-theme="dark"] #periodesystem .pt-en-scale{background:linear-gradient(9
  #periodesystem .pt-tile .pt-z{font-size:7.5px;line-height:8px}
  #periodesystem .pt-tile .pt-symbol{font-size:clamp(10px,2.9cqw,14px)}
 }
+@container pt-grid (max-width:480px) or (max-height:360px) {
+ #periodesystem .pt-app[data-view="standard"] .pt-tile{align-items:center;padding:10px 0 1px}
+ #periodesystem .pt-app[data-view="standard"] .pt-symbol{font-size:min(16px,85cqb,calc(98cqi / var(--pt-symbol-width,1.6)))}
+}
+@container pt-grid (max-width:480px) and (max-height:320px) {
+ #periodesystem .pt-app:is([data-view="phase"],[data-view="electronegativity"]) .pt-z{display:none}
+}
 @container pt-grid (max-height:260px) {
  #periodesystem .pt-tile .pt-z{display:none}
  #periodesystem .pt-tile .pt-symbol{line-height:1}
  #periodesystem .pt-tile{justify-content:center}
  #periodesystem .pt-app:not([data-view="standard"]) .pt-tile .pt-symbol{font-size:9px}
  #periodesystem .pt-app .pt-tile .pt-metric{font-size:7px;line-height:1}
+ #periodesystem .pt-app[data-view="standard"] .pt-tile{padding-top:1px}
 }
 #periodesystem .pt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #periodesystem .pt-dialog{color:var(--pt-ink);background:var(--pt-panel);border:1px solid var(--pt-line);border-radius:12px;padding:22px;width:min(600px,92vw);max-height:85vh;overflow:auto;margin:auto;font-size:13px;line-height:1.6}
@@ -1017,24 +1104,43 @@ SOFTWARE.
 </section>
 <section class="page-section trivia-section" id="trivia-quiz">
 <div class="trivia-shell">
-<nav class="trivia-screen trivia-related" id="trivia-chooser" aria-labelledby="trivia-related-title">
-<h2 id="trivia-related-title">Velg quiz</h2>
-<div class="trivia-related-links">
-<a href="#trivia-quiz/fysikktrivia" aria-labelledby="quiz-title-fysikk"><strong id="quiz-title-fysikk">Fysikktrivia</strong><span>Velg fysikkategorier og se hvor mange riktige svar du får på rad.</span></a>
-<a href="#trivia-quiz/periodesystem" aria-labelledby="quiz-title-periodesystem"><strong id="quiz-title-periodesystem">Periodesystemet</strong><span>Øv på symboler, navn og plassering.</span></a>
+<div class="trivia-library" id="trivia-library">
+<h2 id="trivia-related-title">Trivia-quiz</h2>
+<div class="trivia-library-grid">
+<nav class="trivia-related" id="trivia-chooser" aria-labelledby="trivia-related-title">
+<div class="trivia-related-links trivia-mode-links">
+<a href="#trivia-quiz/fysikktrivia" aria-labelledby="quiz-title-fysikk" aria-describedby="quiz-desc-fysikk" aria-controls="trivia-start-screen" aria-expanded="false">
+  <span class="trivia-mode-mark" aria-hidden="true">10⁻²⁴</span>
+  <span class="trivia-mode-copy"><strong id="quiz-title-fysikk">Fysikktrivia</strong><span id="quiz-desc-fysikk">På en skala fra yocto til yotta - hvor god er du på fysikkens språk og størrelser?</span></span>
+</a>
+<a href="#trivia-quiz/periodesystem" aria-labelledby="quiz-title-periodesystem" aria-describedby="quiz-desc-periodesystem" aria-controls="trivia-periodic-chooser" aria-expanded="false">
+  <span class="trivia-mode-mark trivia-mode-mark--table" aria-hidden="true"></span>
+  <span class="trivia-mode-copy"><strong id="quiz-title-periodesystem">Periodesystemet</strong><span id="quiz-desc-periodesystem">Kan du symbolene, navnene eller til og med plasseringen?</span></span>
+</a>
 </div>
 </nav>
-<nav class="trivia-screen trivia-related" id="trivia-periodic-chooser" aria-labelledby="trivia-periodic-title" hidden>
-<h2 id="trivia-periodic-title">Periodesystemet</h2>
-<div class="trivia-related-links">
-<a href="#trivia-quiz/grunnstoffquiz" data-quiz-src="naturfag.html?quizembed=1&amp;v=20261202-periodespill#chemistry/elementnames" aria-labelledby="quiz-title-symbol"><strong id="quiz-title-symbol">Grunnstoffsymbolene i rekkefølge</strong></a>
-<a href="#trivia-quiz/fyll-ut-periodesystemet" data-quiz-src="naturfag/fyll-ut-periodesystemet.html?embedded=1&amp;v=20261202-helvisning" aria-labelledby="quiz-title-navn"><strong id="quiz-title-navn">Fyll ut periodesystemet</strong></a>
-<a href="#trivia-quiz/periodesystemquiz" data-quiz-src="naturfag.html?quizembed=1&amp;v=20261202-periodespill#chemistry/elementquiz" aria-labelledby="quiz-title-plass"><strong id="quiz-title-plass">Finn grunnstoffenes plassering i periodesystemet</strong></a>
+<div class="trivia-library-panel">
+<nav class="trivia-screen trivia-related" id="trivia-periodic-chooser" aria-label="Periodesystemets quizmoduser" hidden>
+<div class="trivia-related-links trivia-periodic-options">
+<a href="#trivia-quiz/grunnstoffquiz" data-quiz-src="naturfag.html?quizembed=1&amp;v=20261202-periodespill#chemistry/elementnames" aria-labelledby="quiz-title-symbol">
+  <span class="trivia-art" aria-hidden="true"><span class="trivia-art-tile"><small>1</small>H</span><span class="trivia-art-tile"><small>2</small>He</span><span class="trivia-art-tile trivia-art-blank"><small>3</small>?</span></span>
+  <strong id="quiz-title-symbol">Grunnstoff<wbr>symbolene i rekkefølge</strong>
+</a>
+<a href="#trivia-quiz/fyll-ut-periodesystemet" data-quiz-src="naturfag/fyll-ut-periodesystemet.html?embedded=1&amp;v=20261202-helvisning" aria-labelledby="quiz-title-navn">
+  <span class="trivia-art" aria-hidden="true"><span class="trivia-art-input">Karbon</span><span>→</span><span class="trivia-art-tile"><small>6</small>C</span></span>
+  <strong id="quiz-title-navn">Fyll ut periode<wbr>systemet</strong>
+</a>
+<a href="#trivia-quiz/periodesystemquiz" data-quiz-src="naturfag.html?quizembed=1&amp;v=20261202-startknapp#chemistry/elementquiz" aria-labelledby="quiz-title-plass">
+  <span class="trivia-art trivia-art-position" aria-hidden="true">
+    <span style="grid-area:1/1"></span><span style="grid-area:1/6"></span>
+    <span style="grid-area:2/1"></span><span style="grid-area:2/2"></span><span style="grid-area:2/5"></span><span style="grid-area:2/6"></span>
+    <span></span><span></span><span class="trivia-art-hit"></span><span></span><span></span><span></span>
+  </span>
+  <strong id="quiz-title-plass">Finn grunnstoffenes plassering i periode<wbr>systemet</strong>
+</a>
 </div>
 </nav>
-<div class="trivia-screen trivia-start" id="trivia-start-screen" hidden>
-<h2>Fysikktrivia</h2>
-<p class="trivia-lead">Velg kategorier. Quizen fortsetter til du svarer feil eller avbryter.</p>
+<div class="trivia-screen trivia-start" id="trivia-start-screen" aria-label="Kategorier for Fysikktrivia" role="region" hidden>
 <fieldset class="trivia-categories">
 <legend>Kategorier</legend>
 <div class="trivia-category-grid">
@@ -1049,8 +1155,12 @@ SOFTWARE.
 </div>
 <div class="trivia-select-actions"><button class="trivia-text-button" type="button" onclick="setAllTriviaCategories(true)">Velg alle</button><button class="trivia-text-button" type="button" onclick="setAllTriviaCategories(false)">Fjern alle</button></div>
 </fieldset>
+<p class="trivia-lead">Quizen fortsetter til du svarer feil eller avbryter.</p>
 <p class="trivia-selection-status" id="trivia-selection-status"></p>
 <button class="trivia-primary" id="trivia-start-button" type="button" onclick="startTriviaQuiz()">Start quiz</button>
+</div>
+</div>
+</div>
 </div>
 <div class="trivia-screen trivia-play" id="trivia-play-screen" hidden>
 <div class="trivia-topbar"><span id="trivia-streak">0 riktige</span><span class="trivia-timer" id="trivia-timer">00:00</span><button class="trivia-abort" type="button" onclick="abortTriviaQuiz()">Avbryt</button></div>
@@ -1190,6 +1300,7 @@ function physicsRoute(){
 }
 function showPhysicsRoute(){
   const route=physicsRoute();
+  let optionsPanel=null;
   if(route==='hr-diagram'){
     showContent(route,document.getElementById('hr-diagram-link'));
   }else if(route==='trivia-quiz'){
@@ -1201,6 +1312,7 @@ function showPhysicsRoute(){
       stopTriviaRuntime();
       showTriviaScreen(link?'trivia-periodic-chooser':'trivia-chooser');
     }
+    if(link?.hasAttribute('aria-controls'))optionsPanel=document.querySelector('.trivia-library-panel');
   }else{
     const id=history.state?.physicsTopic;
     if(document.querySelector('#hr-diagram.active,#trivia-quiz.active')){
@@ -1210,6 +1322,9 @@ function showPhysicsRoute(){
     return;
   }
   window.scrollTo(0,0);
+  if(optionsPanel&&optionsPanel.getBoundingClientRect().top>innerHeight-56){
+    optionsPanel.scrollIntoView({block:'start'});
+  }
 }
 document.addEventListener('DOMContentLoaded',showPhysicsRoute);
 window.addEventListener('hashchange',showPhysicsRoute);
@@ -1958,6 +2073,11 @@ function updateTriviaTimer(){
 }
 
 function showTriviaScreen(screenId){
+  const inLibrary=['trivia-chooser','trivia-start-screen','trivia-periodic-chooser'].includes(screenId);
+  document.getElementById('trivia-library').hidden=!inLibrary;
+  document.querySelectorAll('#trivia-chooser [aria-controls]').forEach(link=>{
+    link.setAttribute('aria-expanded',String(link.getAttribute('aria-controls')===screenId));
+  });
   document.querySelectorAll('#trivia-quiz .trivia-screen').forEach(screen => screen.hidden = screen.id !== screenId);
   if(screenId!=='trivia-linked-screen')closeLinkedTrivia();
 }
@@ -2177,10 +2297,14 @@ function ensurePeriodicTable(){
     button.addEventListener('click',()=>{categoryFilter=categoryFilter===cat?'':cat;filter();});$('category-key').append(button);
   }
   const nameMeasure=document.createElement('canvas').getContext('2d');
-  if(nameMeasure)nameMeasure.font='100px system-ui, sans-serif';
   for(const e of data){
     const button=make('button','pt-tile','');
-    if(nameMeasure)button.style.setProperty('--pt-name-width',Math.max(1,nameMeasure.measureText(e.name).width/100));
+    if(nameMeasure){
+      nameMeasure.font='100px system-ui, sans-serif';
+      button.style.setProperty('--pt-name-width',nameMeasure.measureText(e.name).width/100);
+      nameMeasure.font='600 100px system-ui, sans-serif';
+      button.style.setProperty('--pt-symbol-width',nameMeasure.measureText(e.symbol).width/100);
+    }
     button.type='button';button.dataset.z=e.z;button.dataset.cat=e.category;
     button.setAttribute('aria-label',e.z+'. '+e.name+', '+e.symbol+', '+(e.massNumber?'massetall ':'atommasse ')+mass(e)+(e.massNumber?'':' u'));
     button.title=e.name+' ('+e.symbol+') · Z = '+e.z+' · '+mass(e)+(e.massNumber?'':' u');

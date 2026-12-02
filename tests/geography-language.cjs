@@ -57,10 +57,53 @@ const server=http.createServer((req,res)=>{try{const file=path.join(root,new URL
   assert.match(addedJeopardy.first,/second largest/);
   assert.equal(addedJeopardy.maps,4);
   for(const value of ['grenser','like-ord','flaggtrivia'])assert.equal(await page.locator('#jeopardy-category-picker input[value="'+value+'"]').count(),1);
+  for(const id of ['hovedstadrekorder','naturrekorder','norden-og-ord']){
+   assert.equal(await page.locator('#jeopardy-category-picker input[value="'+id+'"]').count(),0);
+  }
+  assert.equal(await page.getByRole('checkbox',{name:'Cities and capitals',exact:true}).count(),1);
+  const curriculum=page.locator('#jeopardy-category-picker details');
+  const curriculumToggle=curriculum.locator('summary');
+  assert.equal((await curriculumToggle.textContent()).trim(),'Curriculum categories');
+  assert.equal(await curriculum.locator('input:visible').count(),0);
+  await curriculumToggle.click();
+  await curriculum.locator('input').first().check();
+  await curriculumToggle.click();
+  assert.match(await curriculumToggle.textContent(),/\(1\)/,'a selected curriculum category is still counted when folded');
+  const mixedBoards=await page.evaluate(()=>{
+   const originalRandom=Math.random;
+   let seed=8145;
+   Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+   try{
+    return ['no','en'].map(language=>{
+     QuizLanguage.setLanguage(language);
+     const category=id=>jeopardyCategories.find(cat=>cat.id===id);
+     const details={unique:true,names:false,countries:false,cityClue:false,lakeClue:false,historyClue:false};
+     for(let i=0;i<40;i++){
+      const cities=makeJeopardyQuestions(category('hovedsteder'));
+      details.unique &&= new Set(cities.map(q=>QuizLanguage.translate(q.q))).size===5;
+      for(const clue of cities){
+       const q=QuizLanguage.translate(clue.q);
+       if(clue.topic && /^(Hva heter hovedstaden i|What is the capital of) /.test(q))details.names=true;
+       if(clue.topic && /^(Hvilket land har|Which country has) /.test(q))details.countries=true;
+       if(clue.value===300 && q.includes('Mile High City'))details.cityClue=true;
+      }
+      const lakes=makeJeopardyQuestions(category('innsjoer')), history=makeJeopardyQuestions(category('historiske-navn'));
+      if(lakes.find(q=>q.value===400)?.a.includes('Røssvatnet'))details.lakeClue=true;
+      if(history.find(q=>q.value===300)?.a.includes('Jórsalir'))details.historyClue=true;
+     }
+     return details;
+    });
+   }finally{Math.random=originalRandom;}
+  });
+  for(const board of mixedBoards)assert.deepEqual(board,{unique:true,names:true,countries:true,cityClue:true,lakeClue:true,historyClue:true});
   const placeCount=await page.evaluate(()=>GEO_QUIZ_DATA.places.length);
   function QuizEnglish(text){return text;}
   assert.equal(await page.evaluate(()=>GEO_QUIZ_EN.academic.klima.length),15);
   await page.locator('.team-name').first().fill('Norge');for(let i=0;i<3;i++)await page.locator('#jeopardy-category-picker input').nth(i).check();await page.locator('[onclick="startJeopardyGame()"]').click();assert.equal(await page.locator('.score-card strong').first().innerText(),'Norge','Custom team names stay unchanged');assert.equal(await page.locator('.score-card strong').nth(1).innerText(),'Team 2');await page.locator('.jeopardy-value').first().click();await page.getByRole('button',{name:'Show answer',exact:true}).click();assert.match(await page.locator('.jeopardy-value.done').first().evaluate(e=>getComputedStyle(e,'::after').content),/Used/);assert.match(await page.locator('#jeopardy-answer').evaluate(e=>getComputedStyle(e,'::before').content),/Answer/);
+  await page.locator('button[onclick="returnToJeopardySetup()"]').click();
+  await page.locator('#jeopardy-setup').waitFor();
+  assert.equal(await curriculum.locator('input:visible').count(),0);
+  assert.equal(await page.locator('#jeopardy-category-picker input:checked').count(),0);
   // All source descriptions have explicit English translations.
   assert.equal(await page.evaluate(()=>GEO_QUIZ_DATA.places.filter(p=>QuizLanguage.translate(p.explanation)===p.explanation).length),0);
   assert.equal(await page.evaluate(()=>{const pool=[{n:'Ceylon'},{n:'Seylon'},{n:'Paris'},{n:'Oslo'},{n:'London'},{n:'Madrid'}],options=makeOptions(pool[0],pool,x=>x.n,4);return new Set(options.map(o=>QuizLanguage.translate(o.n))).size===options.length;}),true,'No duplicate translated choices');

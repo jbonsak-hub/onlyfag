@@ -27,7 +27,7 @@
         pending = win.requestAnimationFrame(() => win.dispatchEvent(new win.Event('resize')));
       }
       const panel = doc.querySelector('.quiz-frame-nav')?.parentElement ||
-        doc.querySelector('.game-panel,.worldle-side,.country-map-side,.country-map-bottom-bar,.quiz-status-panel,#jeopardy-shell.playing .jeopardy-side') ||
+        doc.querySelector('.game-panel,.worldle-side,.country-map-side,.country-map-bottom-bar,.quiz-status-panel,#jeopardy-shell.playing .jeopardy-side,#jeopardy-shell:not(.playing) .jeopardy-settings') ||
         doc.querySelector('.quiz-control-rail');
       if (panel && !handle.hidden) handle.style.left = (panel.getBoundingClientRect().right - 4) + 'px';
       handle.setAttribute('aria-valuemin','220'); handle.setAttribute('aria-valuemax',String(maximum()));

@@ -39,10 +39,23 @@ async function checkPlacementGrid(root) {
   assert.equal(await table.locator('.pt-cell').count(),118);
   const layout = await table.evaluate(el=>{
     const prompt = el.parentElement.querySelector('.pt-target');
-    return {fullWidth:el.clientWidth>innerWidth*.9, promptBelow:prompt.getBoundingClientRect().top>=el.getBoundingClientRect().bottom-1};
+    return {boardFits:el.clientWidth>=Math.min(innerWidth*.85,1100) && el.clientWidth<=innerWidth,
+      promptBelow:prompt.getBoundingClientRect().top>=el.getBoundingClientRect().bottom-1};
   });
-  assert.ok(layout.fullWidth && layout.promptBelow,'the full-width board sits above the current element');
+  assert.ok(layout.boardFits && layout.promptBelow,'the board fits above the game controls');
   assert.equal(await root.locator('#ptStart,#quizPresetTabs').count(),0);
+  const start=root.getByRole('button',{name:'Start quiz',exact:true});
+  await start.waitFor();
+  assert.ok(await table.evaluate(el=>el.inert),'the board waits for the player');
+  const timer=root.locator('#ptIshTimer');
+  assert.equal(await timer.textContent(),'0:00');
+  assert.equal(await timer.evaluate(async el=>{
+    await new Promise(resolve=>setTimeout(resolve,1150));
+    return el.textContent;
+  }),'0:00','time spent reading the instructions does not count');
+  await start.click();
+  assert.equal(await table.evaluate(el=>el.inert),false);
+  await timer.filter({hasNotText:'0:00'}).waitFor({timeout:5000});
   const symbol=(await root.locator('.pt-target').textContent()).match(/\(([^)]+)\)/)[1];
   await table.locator('[data-el="'+symbol+'"]').click();
   await root.getByText('1,0 poeng – fulltreff.',{exact:true}).waitFor();
@@ -82,6 +95,20 @@ async function checkNaturfag(page) {
   return sources;
 }
 
+async function checkInlineOptions(page, chooser, panel, selected) {
+  const first = await chooser.getByRole('link').first().boundingBox();
+  const last = await chooser.getByRole('link').last().boundingBox();
+  const options = await panel.boundingBox();
+  assert.ok(last.y >= first.y + first.height, 'the two main choices are stacked');
+  assert.equal(await selected.getAttribute('aria-expanded'), 'true');
+  if (page.viewportSize().width > 800) {
+    assert.ok(options.x > first.x + first.width && Math.abs(options.y - first.y) < 2,
+      'the options sit to the right of the two still-visible choices');
+  } else {
+    assert.ok(options.y >= last.y + last.height, 'the options stack beneath the chooser on mobile');
+  }
+}
+
 async function checkOriginalTrivia(page, chooser) {
   const nativeHash = '#trivia-quiz/fysikktrivia';
   const hashes = await chooser.getByRole('link').evaluateAll(links=>links.map(link=>link.hash));
@@ -91,11 +118,14 @@ async function checkOriginalTrivia(page, chooser) {
   assert.equal(await page.locator('.trivia-return').count(),0);
   const start=page.locator('#trivia-start-screen'), play=page.locator('#trivia-play-screen'), result=page.locator('#trivia-result-screen');
   for (const screen of [start,play,result]) assert.equal(await screen.isVisible(),false,'the chooser shows just the game choices');
-  await chooser.getByRole('link',{name:'Fysikktrivia',exact:true}).click();
+  const trivia = chooser.getByRole('link',{name:'Fysikktrivia',exact:true});
+  await trivia.click();
   await page.waitForURL(url=>url.hash===nativeHash);
+  await start.waitFor();
+  await checkInlineOptions(page,chooser,start,trivia);
   await page.reload();
   await start.waitFor();
-  assert.equal(await chooser.isVisible(),false);
+  await checkInlineOptions(page,chooser,start,trivia);
   assert.equal(await page.locator('#trivia-linked-screen iframe').count(),0,'the original game runs directly in physics');
   await start.getByRole('button',{name:'Fjern alle',exact:true}).click();
   const begin=start.getByRole('button',{name:'Start quiz',exact:true});
@@ -135,9 +165,13 @@ async function checkPhysics(page,sources) {
   await page.goto(new URL('/fysikk2.html#trivia-quiz',base).href);
   const chooser=page.locator('#trivia-chooser');
   await checkOriginalTrivia(page,chooser);
-  await chooser.getByRole('link',{name:'Periodesystemet',exact:true}).click();
+  const periodic = chooser.getByRole('link',{name:'Periodesystemet',exact:true});
+  await periodic.click();
   const links=page.locator('#trivia-periodic-chooser');
-  assert.deepEqual(await links.getByRole('link').allTextContents(),quizzes.map(quiz=>quiz.name));
+  await links.waitFor();
+  await checkInlineOptions(page,chooser,links,periodic);
+  assert.deepEqual(await links.locator('a strong').allTextContents(),quizzes.map(quiz=>quiz.name));
+  assert.equal(await links.locator('.trivia-art:visible').count(),3);
   const frame = page.locator('#trivia-linked-screen iframe');
   const game = page.frameLocator('#trivia-linked-screen iframe');
   for (const quiz of quizzes) {
