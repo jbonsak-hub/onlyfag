@@ -1,7 +1,7 @@
 import {elements, matchElementName, hasLongerElementName} from './elements.js';
 
 const byId = id => document.getElementById(id);
-const compact = matchMedia('(max-width:740px)');
+const compact = matchMedia('(max-width:740px), (max-height:480px)');
 const embedded = window.parent !== window;
 const storeKey = 'onlyfag-periodic-fill-round-v1';
 const input = byId('answer'), board = byId('board'), scroller = byId('board-scroll');
@@ -9,7 +9,7 @@ const feedback = byId('feedback'), tooltip = byId('cell-label');
 const measure = document.createElement('canvas').getContext('2d');
 if (measure) measure.font='500 100px Arial, sans-serif';
 const cells = new Map(), byNumber = new Map(elements.map(e => [e.z,e]));
-let found = new Set(), selected = null, tipTimer, large = false, lastHeight = -1;
+let found = new Set(), selected = null, tipTimer, large = false;
 
 function gridItem(text, cls, row, col, span=1) {
   const item=document.createElement('div');
@@ -224,13 +224,7 @@ if (embedded) {
     const data=event.data;
     if (data?.type==='periodic-fill-theme'&&typeof data.dark==='boolean')
       document.documentElement.dataset.theme=data.dark?'dark':'light';
-    if (data?.type==='onlyfag:element-quiz:viewport'&&Number.isFinite(data.height)&&data.height>0)
-      document.documentElement.style.setProperty('--quiz-viewport',data.height+'px');
   });
-  new ResizeObserver(()=>{
-    const height=Math.ceil(document.body.getBoundingClientRect().height);
-    if(height!==lastHeight){lastHeight=height;parent.postMessage({type:'onlyfag:element-quiz:size',height},location.origin);}
-  }).observe(document.body);
 } else {
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change',syncTheme);
 }
