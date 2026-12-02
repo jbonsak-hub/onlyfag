@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vektorfelt · Matematikk · OnlyFag</title>
+  <meta name="description" content="Bøy og trekk i et tredimensjonalt vektorfelt som slynger seg i en trekløverknute.">
+  <script>
+    try {
+      if (localStorage.getItem('onlyfag-math-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch {}
+  </script>
+  <style>
+    :root {
+      --sidebar-width: 248px;
+      --paper: #fff;
+      --ink: #26222b;
+      --line: #e0e0e0;
+      --purple: #5b2d90;
+      --soft: #f7f0ff;
+      --field-background: #e9ede6;
+      color-scheme: light;
+      background: var(--field-background);
+      font-family: "Segoe UI", system-ui, sans-serif;
+    }
+    :root[data-theme="dark"] {
+      --paper: #1b181f;
+      --ink: #eeeaf3;
+      --line: #42394a;
+      --purple: #c58df0;
+      --soft: #2b2136;
+      --field-background: #14191e;
+      color-scheme: dark;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body.vector-prototype {
+      display:flex;
+      height:100vh;
+      height:100dvh;
+      margin:0;
+      color:var(--ink);
+      background:var(--field-background);
+      overflow:hidden;
+    }
+    #welcome { position:relative; flex:1 1 0; min-width:0; min-height:0; overflow:hidden; }
+    #vector-field { position:absolute; inset:0; display:block; width:100%; height:100%; touch-action:none; cursor:grab; }
+    #vector-field:active { cursor:grabbing; }
+    #vector-field:focus-visible { outline:2px solid var(--purple); outline-offset:-4px; }
+    @media (max-width:860px) { body.vector-prototype { flex-direction:column; } }
+  </style>
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="/assets/matematikk/fagmeny.css">
+  <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+  <script src="/assets/matematikk/fagmeny.js" defer></script>
+  <script src="/assets/site-nav.js?v=20261201-2" defer></script>
+  <script src="/assets/analytics.js" defer></script>
+  <script type="module" src="/prototyper/vektorfelt/scene.js"></script>
+</head>
+<body class="vector-prototype" data-subject="matematikk" data-page-name="Vektorfelt" data-page-description="Pilene viser feltets retning på ulike steder i rommet.">
+<nav class="sidebar" data-subject-nav aria-label="Fagmeny for matematikk">
+  <h1>
+    <a class="math-home-link" data-subject-home href="/matematikk.html">Matematikk</a>
+    <button type="button" data-menu-trigger aria-controls="math-nav-links" aria-expanded="false">Fagmeny</button>
+    <button type="button" data-info-trigger></button>
+    <button type="button" data-nav-theme class="global-theme-toggle" id="themeToggle" aria-label="Bytt mellom lys og mørk modus" title="Mørk modus">◐</button>
+  </h1>
+  <div id="math-nav-links" data-nav-drawer>
+    <a class="submenu-item direct" data-nav-icon="factor" data-section="hurtigfaktorisering" href="/matematikk.html#hurtigfaktorisering">Hurtigfaktorisering</a>
+    <a class="submenu-item direct" data-nav-icon="fractal" href="/mandelbrot.html">Mandelbrot</a>
+    <a class="submenu-item direct" data-nav-icon="circle" data-section="pi-trener" href="/matematikk.html#pi-trener">π</a>
+    <a class="submenu-item direct" data-nav-icon="game" data-section="juniper-green" href="/matematikk.html#juniper-green">Juniper Green</a>
+    <div data-nav-tools>
+      <button type="button" data-nav-tool="print" data-icon-only aria-label="Skriv ut" title="Skriv ut"></button>
+      <button type="button" data-nav-tool="fullscreen" data-icon-only aria-label="Fullskjerm" title="Fullskjerm"></button>
+    </div>
+    <a class="onlyfag-back-arrow" data-site-back href="/" aria-label="Tilbake til hovedsiden" title="Tilbake til hovedsiden">←</a>
+  </div>
+</nav>
+<div class="sidebar-resizer" data-nav-resizer id="sidebarResizer" role="separator" aria-label="Endre bredden på sidemenyen" aria-orientation="vertical" aria-valuemin="220" aria-valuemax="520" aria-valuenow="248" tabindex="0"></div>
+<main id="welcome" aria-label="Vektorfelt">
+  <canvas id="vector-field" tabindex="0" aria-label="Et tredimensjonalt vektorfelt med piler som viser feltets retning. Bruk piltastene til å trekke i feltet."></canvas>
+</main>
+</body>
+</html>
