@@ -7,6 +7,7 @@
   const year = 365.2422;
   const solarConstant = 1361;
   const dataURL = new URL('../astronomy-prototypes/milankovitch-data-e5cbf41c741b.json', document.currentScript.src);
+  const temperatureURL = new URL('milankovitch-temperature.json', document.currentScript.src);
   const number = [0, 1, 2, 3].map(digits => new Intl.NumberFormat('nb-NO', {
     minimumFractionDigits: digits, maximumFractionDigits: digits
   }));
@@ -16,26 +17,32 @@
   const mechanisms = {
     eccentricity: {title:'Eksentrisitet', period:'Omtrent 100 000 og 405 000 år', copy:'Jordbanen veksler mellom mer og mindre oval. I en mer oval bane varierer avstanden til sola mer gjennom året.', key:'e', digits:3, unit:'', ticks:[0, .03, .06], tickDigits:2},
     tilt: {title:'Aksehelning', period:'Omtrent 41 000 år', copy:'Når jordaksen heller mer, står sola høyere og dagen varer lenger om sommeren langt mot nord. Da får snø og is mer energi til smelting.', key:'tilt', digits:2, unit:'°', ticks:[22, 23.5, 25], tickDigits:1},
+    combined: {title:'Samlet effekt', period:'Solenergi og istider', copy:'Baneform, helning og presesjon styrer sommersola ved 65° N. Svake somre gir mindre snøsmelting. Is, hav og drivhusgasser kan forsterke og forsinke klimaets respons.'},
     precession: {title:'Presesjonsindeks', period:'Omtrent 19 000–23 000 år', copy:'Jordaksens retning og jordbanen dreier langsomt. Over tid flyttes jordas nærmeste passering av sola fra én årstid til en annen.', key:'precession', digits:3, unit:'', ticks:[-.06,0,.06], tickDigits:2}
   };
   const effects = {
     solstice: {title:'Sommersol ved 65° N', unit:'W/m²', digits:0, ticks:[400,500,600], note:'Døgnmiddel ved nordlig sommersolverv, øverst i atmosfæren.'},
+    temperature: {title:'Temperaturavvik · Dome C i Antarktis', unit:'°C', digits:1, ticks:[-10,-5,0,5], note:'Rekonstruert lokal temperatur i Antarktis.'},
     summer: {title:'Sommerenergi ved 65° N', unit:'MJ/m²', digits:0, ticks:[3600,4200,4800], note:'Samlet solenergi fra 1. mai til 31. august, regnet fra vårjevndøgn 20. mars.'},
     global: {title:'Globalt årsmiddel', unit:'W/m²', digits:2, ticks:[340.2,340.5,340.8], tickDigits:1, note:'Gjennomsnittlig solinnstråling til hele jorda over året. Den forstørrede verdiaksen viser de små utslagene.'},
     proxy: {title:'LR04 · oksygenisotoper', unit:'‰', digits:2, ticks:[3,4,5], note:'Målt δ¹⁸O i 57 havbunnskjerner. Høyere verdier tyder på mer is på land og/eller kaldere dyphav. Serien slutter i 1950.'},
     ice: {title:'Forenklet ismodell', unit:'', digits:2, ticks:[-1,0,1], note:'I denne modellen bygger svake somre opp is, mens sterke somre smelter den. Responstiden er 15 000 år for vekst og 9 000 år for smelting.'}
   };
   const windows = {standard:[-250,50],long:[-800,0],future:[0,100]};
-  const state = {time:0,mechanism:'eccentricity',comparison:'solstice',period:'standard',playing:false,trueShape:false,glacial:false,speed:4};
+  const state = {time:0,mechanism:'eccentricity',comparison:'solstice',period:'standard',playing:false,trueShape:false,glacial:false,combinedGlacial:true,extra:'',speed:4};
   const scene = window.createMilankovitchScene(byId('mil-diagram'));
   const sceneNotes = {
     eccentricity:'I tegningen er eksentrisiteten ganget med ti.',
     tilt:'I tegningen er avviket fra dagens helning (23,44°) ganget med åtte.',
+    combined:'I tegningen er eksentrisiteten ganget med ti og avviket fra dagens helning ganget med åtte. Innstrålingen beregnes med de faktiske baneparametrene.',
     precession:'Presesjonsindeksen er e · sin(ϖ), der ϖ er solas lengde ved perihel. Positiv verdi betyr nærmere sol i nordlig sommer.'
   };
   let orbit = [], proxy = [], series = [], optionalSeries = false;
   let charts = [], frame = 0, previousTime = 0, lastDraw = 0;
   const plotCache = new Map();
+  let temperature = [], temperatureLoading = true, temperatureFailed = false, timeChosen = false, visitedCombined = false;
+  const isCombined = () => state.mechanism==='combined';
+  const showBands = () => isCombined() ? state.combinedGlacial : state.glacial;
 
   function parameters(time) {
     if (!orbit.length) return {e:.016724,tilt:23.446,perihelion:282.04};
@@ -44,15 +51,15 @@
     const a = orbit[i], b = orbit[i + 1], f = position - i;
     return {e:a[1]+f*(b[1]-a[1]), tilt:a[3]+f*(b[3]-a[3]), perihelion:wrap(a[2]+f*(wrap(b[2]-a[2]+180)-180))};
   }
-  function proxyAt(t) {
-    if (!proxy.length || t > 0 || t < proxy[0][0]) return null;
-    let lo = 0, hi = proxy.length - 1;
-    while (hi - lo > 1) {
-      const mid = (hi + lo) >> 1;
-      if (proxy[mid][0] <= t) lo = mid; else hi = mid;
+  function observationAt(rows,t) {
+    if (!rows.length || t < rows[0][0] || t > rows.at(-1)[0]) return null;
+    let lo=0, hi=rows.length-1;
+    while (hi-lo>1) {
+      const mid=(lo+hi)>>1;
+      if (rows[mid][0]<=t) lo=mid; else hi=mid;
     }
-    const a = proxy[lo], b = proxy[hi];
-    return a[1] + (b[1]-a[1])*(t-a[0])/(b[0]-a[0]);
+    const a=rows[lo], b=rows[hi];
+    return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]);
   }
   // Daily mean at the top of the atmosphere, integrated over one rotation at 65° N.
   function daily65(p, longitude) {
@@ -80,7 +87,7 @@
   function valuesAt(t) {
     const p = parameters(t);
     return {...p, t, precession:p.e*Math.sin(p.perihelion*radians), solstice:daily65(p,Math.PI/2),
-      global:solarConstant/(4*Math.sqrt(1-p.e*p.e)), proxy:proxyAt(t)};
+      global:solarConstant/(4*Math.sqrt(1-p.e*p.e)), proxy:observationAt(proxy,t)};
   }
   function prepareOptionalSeries() {
     if (optionalSeries) return;
@@ -98,6 +105,7 @@
   }
   function currentValues() {
     const row = valuesAt(state.time);
+    if (isCombined()) row.temperature = observationAt(temperature,state.time);
     if (optionalSeries) {
       row.summer = summerEnergy(row);
       const i = Math.min(series.length-2,Math.floor(state.time+800));
@@ -112,20 +120,39 @@
   function tickLabel(t) {return t>0?'+'+fmt(t):fmt(t);}
   function displayValue(id, value, config) {
     const output = byId(id);
-    if (value == null) {output.textContent = 'Ingen data'; return;}
-    output.innerHTML = fmt(value,config.digits) + (config.unit ? (config.unit==='°' ? '°' : ' <small>'+config.unit+'</small>') : '');
+    if (value == null) {
+      let label='Ingen data';
+      if (config===effects.temperature && temperatureLoading) label='Laster …';
+      if (config===effects.temperature && temperatureFailed) label='Kunne ikke lastes';
+      output.textContent=label; return;
+    }
+    output.innerHTML = (config===effects.temperature && value>0 ? '+' : '') + fmt(value,config.digits) + (config.unit ? (config.unit==='°' ? '°' : ' <small>'+config.unit+'</small>') : '');
   }
-  function plotRow(svg,key,config,axis) {
+  function plotRow(id,key,config,axis) {
+    const svg=byId(id+'-plot'), row=byId(id+'-row');
+    byId(id+'-title').textContent = config.title;
+    row.hidden=false;
+    row.classList.toggle('energy',['solstice','summer','global'].includes(key));
+    row.classList.toggle('temperature',key==='temperature');
+    row.classList.toggle('proxy',['proxy','ice'].includes(key));
+    svg.classList.toggle('has-x-axis',axis);
     const width = Math.max(170,Math.round(svg.getBoundingClientRect().width));
     const height = Math.round(svg.getBoundingClientRect().height);
     const [start,end] = windows[state.period], left = 39, right = width-9, top = 8, bottom = height-(axis?22:8);
-    const rows = series.slice(start+800,end+801);
+    let rows = series.slice(start+800,end+801);
+    if (key==='temperature') {
+      // Preserve the irregularly spaced ice-core samples, including near the youngest end.
+      rows=temperature.filter(([t])=>t>start&&t<end).map(([t,value])=>({t,temperature:value}));
+      rows.unshift({t:start,temperature:observationAt(temperature,start)});
+      rows.push({t:end,temperature:observationAt(temperature,end)});
+    }
     // Include all observed values, even when a chosen time window exceeds the usual tick range.
     const ticks = config.ticks, low = Math.min(ticks[0],...rows.map(row => row[key]??Infinity)), high = Math.max(ticks.at(-1),...rows.map(row => row[key]??-Infinity));
     const x = t => left+(t-start)/(end-start)*(right-left);
-    const y = v => bottom-(v-low)/(high-low)*(bottom-top);
+    const inverted = isCombined() && key==='proxy';
+    const y = v => inverted ? top+(v-low)/(high-low)*(bottom-top) : bottom-(v-low)/(high-low)*(bottom-top);
     let markup = '<desc>Kurve for '+config.title+' fra '+timeLabel(start)+' til '+timeLabel(end)+'.</desc>';
-    if (state.glacial && ['ice','proxy'].includes(key)) {
+    if (showBands() && (isCombined() || ['ice','proxy'].includes(key))) {
       for (const [a,b] of [[-250,-243],[-191,-130],[-115,-11.7]]) {
         const x0 = x(clamp(a,start,end)), x1 = x(clamp(b,start,end));
         if (x0<x1) markup += '<rect class="band" x="'+x0+'" y="'+top+'" width="'+(x1-x0)+'" height="'+(bottom-top)+'"/>';
@@ -138,13 +165,13 @@
     if (start < 0 && end > 0) markup += '<path class="grid baseline" d="M'+x(0)+' '+top+'V'+bottom+'"/>';
     if (axis) {
       const step = state.period==='long'?(width>510?100:200):state.period==='future'?(width>510?10:25):(width>510?50:100);
-      const marks = [start,...Array.from({length:Math.floor((end-start)/step)+2},(_,i)=>Math.ceil(start/step)*step+i*step).filter(t=>t>start&&t<end),end];
+      const marks = state.period==='standard' && width<345 ? [start,-125,0,end] : [start,...Array.from({length:Math.floor((end-start)/step)+2},(_,i)=>Math.ceil(start/step)*step+i*step).filter(t=>t>start&&t<end),end];
       for (const t of marks) {
         const anchor=t===start?'start':t===end?'end':'middle';
         markup += '<text x="'+x(t)+'" y="'+(height-5)+'" text-anchor="'+anchor+'">'+tickLabel(t)+'</text>';
       }
     }
-    const cacheKey = [key,start,end,width,height,low,high].join('/');
+    const cacheKey = [key,start,end,width,bottom,low,high,inverted].join('/');
     let path = plotCache.get(cacheKey);
     if (!path) {
       let pen = false; path = '';
@@ -158,18 +185,25 @@
     }
     svg.setAttribute('viewBox','0 0 '+width+' '+height);
     svg.innerHTML = markup+'<path class="curve" d="'+path+'"/><path class="cursor" d="M0 '+top+'V'+bottom+'"/><circle class="dot" r="3.8"/>';
-    return {key, x, y, left, right, cursor:svg.querySelector('.cursor'), dot:svg.querySelector('.dot')};
+    return {id, svg, key, config, x, y, left, right, cursor:svg.querySelector('.cursor'), dot:svg.querySelector('.dot')};
   }
   function rebuildPlots() {
     if (!series.length) return;
-    const cycle = mechanisms[state.mechanism], effect = effects[state.comparison];
-    if (['summer','ice'].includes(state.comparison)) prepareOptionalSeries();
-    byId('orbital-title').textContent = cycle.title;
-    byId('effect-title').textContent = effect.title;
-    byId('effect-row').classList.toggle('proxy',['ice','proxy'].includes(state.comparison));
-    byId('glacial-label').hidden = !['ice','proxy'].includes(state.comparison) || state.period==='future';
-    byId('graph-explanation').textContent = effect.note;
-    charts = [plotRow(byId('orbital-plot'),cycle.key,cycle,false),plotRow(byId('effect-plot'),state.comparison,effect,true)];
+    const combined=isCombined(), cycle=mechanisms[state.mechanism], effect=effects[state.comparison];
+    const rows=combined
+      ? [['orbital','solstice',effects.solstice],['effect','temperature',effects.temperature],['proxy','proxy',effects.proxy]]
+      : [['orbital',cycle.key,cycle],['effect',state.comparison,effect]];
+    if (combined && state.extra) rows.push(['extra',state.extra,effects[state.extra]]);
+    if (rows.some(([,key])=>key==='summer'||key==='ice')) prepareOptionalSeries();
+    byId('proxy-row').hidden=!combined;
+    byId('extra-row').hidden=!combined || !state.extra;
+    byId('glacial-label').hidden=state.period==='future' || (!combined && !['ice','proxy'].includes(state.comparison));
+    byId('glacial').checked=showBands();
+    byId('band-key').hidden=!combined || !showBands() || state.period==='future';
+    byId('graph-explanation').textContent=combined
+      ? 'Høye LR04-verdier ligger nederst og tyder på mer is på land eller kaldere dyphav.'+(state.period==='future'?' Klimaarkivene dekker bare fortiden.':'')
+      : effect.note;
+    charts=rows.map(([id,key,config],i)=>plotRow(id,key,config,i===rows.length-1));
     render();
   }
   function render() {
@@ -181,13 +215,24 @@
     slider.value = state.time;
     slider.style.setProperty('--progress',(100*(state.time-start)/(end-start))+'%');
     byId('time').setAttribute('aria-valuetext',dateText);
-    const cycle = mechanisms[state.mechanism];
-    displayValue('orbital-value',values[cycle.key],cycle);
-    byId('orbit-reading').textContent = state.mechanism==='precession'
-      ? (values.precession>=0?'Nærmest sola i nordlig sommerhalvår.':'Nærmest sola i nordlig vinterhalvår.')
-      : (state.mechanism==='tilt'?'Fra normalen til baneplanet.':'0 tilsvarer en sirkelbane.');
-    displayValue('effect-value',values[state.comparison],effects[state.comparison]);
+    if (isCombined()) {
+      const t=state.time;
+      let phase='Solenergi og istider';
+      if (t>=-129 && t<=-116) phase='Forrige mellomistid';
+      else if (t>=-26.5 && t<=-19) phase='Siste istidsmaksimum';
+      else if (t>=-115 && t< -11.7) phase='Siste istid';
+      else if (t>=-11.7 && t<=0) phase='Nåværende mellomistid';
+      byId('cycle-period').textContent=phase;
+      byId('joint-e').textContent=fmt(values.e,3);
+      byId('joint-tilt').textContent=fmt(values.tilt,2)+'°';
+      byId('joint-precession').textContent=fmt(values.precession,3);
+    } else {
+      byId('orbit-reading').textContent = state.mechanism==='precession'
+        ? (values.precession>=0?'Nærmest sola i nordlig sommerhalvår.':'Nærmest sola i nordlig vinterhalvår.')
+        : (state.mechanism==='tilt'?'Fra normalen til baneplanet.':'0 tilsvarer en sirkelbane.');
+    }
     for (const chart of charts) {
+      displayValue(chart.id+'-value',values[chart.key],chart.config);
       const x = chart.x(state.time), val = values[chart.key];
       chart.cursor.setAttribute('transform','translate('+x+' 0)');
       chart.dot.style.display = val == null ? 'none' : '';
@@ -199,6 +244,12 @@
     document.querySelectorAll('[data-mechanism]').forEach(button => {
       button.setAttribute('aria-pressed',String(button.dataset.mechanism===key));
     });
+    const combined=isCombined();
+    document.querySelector('main').classList.toggle('combined',combined);
+    byId('combined-parameters').hidden=!combined;
+    byId('orbit-reading').hidden=combined;
+    document.querySelector('[for="comparison"]').hidden=combined;
+    document.querySelector('[for="combined-extra"]').hidden=!combined;
     const notes = state.trueShape&&key!=='precession'?'Baneform og helning er tegnet med de virkelige verdiene.':sceneNotes[key];
     byId('cycle-period').textContent = cycle.period;
     byId('cycle-explanation').textContent = cycle.copy;
@@ -227,10 +278,12 @@
     frame=requestAnimationFrame(advance);
   }
   function setTime(t) {
+    timeChosen=true;
     if (state.playing) togglePlay(false);
     state.time = clamp(t,...windows[state.period]); render();
   }
   function changeWindow() {
+    timeChosen=true;
     state.period = byId('window').value;
     const [start,end] = windows[state.period], time = byId('time');
     time.min=start; time.max=end;
@@ -244,19 +297,29 @@
     rebuildPlots();
   }
   document.querySelectorAll('[data-mechanism]').forEach(button => button.addEventListener('click',() => {
-    state.mechanism=button.dataset.mechanism; showMechanism();
+    state.mechanism=button.dataset.mechanism;
+    if (isCombined() && !visitedCombined) {
+      visitedCombined=true;
+      loadTemperature();
+      if (!timeChosen) {state.time=-125;togglePlay(false);}
+    }
+    showMechanism();
   }));
   byId('time').addEventListener('input',e => setTime(Number(e.target.value)));
   byId('reset').addEventListener('click',() => setTime(0));
-  byId('play').addEventListener('click',() => togglePlay(!state.playing));
+  byId('play').addEventListener('click',() => {timeChosen=true;togglePlay(!state.playing);});
   byId('speed').addEventListener('change',e => {state.speed=Number(e.target.value);});
   byId('window').addEventListener('change',changeWindow);
   byId('true-shape').addEventListener('change',e => {state.trueShape=e.target.checked;showMechanism();});
-  byId('glacial').addEventListener('change',e => {state.glacial=e.target.checked;rebuildPlots();});
+  byId('glacial').addEventListener('change',e => {
+    if (isCombined()) state.combinedGlacial=e.target.checked; else state.glacial=e.target.checked;
+    rebuildPlots();
+  });
+  byId('combined-extra').addEventListener('change',e => {state.extra=e.target.value;rebuildPlots();});
   byId('comparison').addEventListener('change',e => {state.comparison=e.target.value;rebuildPlots();});
-  document.querySelectorAll('.plot').forEach((svg,index) => {
+  document.querySelectorAll('.plot').forEach(svg => {
     function scrub(event) {
-      const chart = charts[index];
+      const chart = charts.find(plot=>plot.svg===svg);
       if (!chart) return;
       const u = (event.clientX-svg.getBoundingClientRect().left-chart.left)/(chart.right-chart.left);
       const [start,end] = windows[state.period]; setTime(Math.round((start+clamp(u,0,1)*(end-start))*10)/10);
@@ -293,6 +356,18 @@
   }).observe(document.querySelector('main'));
   new ResizeObserver(rebuildPlots).observe(byId('orbital-plot'));
   showMechanism();
+  async function loadTemperature() {
+    try {
+      const response=await fetch(temperatureURL);
+      if (!response.ok) throw Error();
+      temperature=(await response.json()).series;
+    } catch {
+      temperatureFailed=true;
+    } finally {
+      temperatureLoading=false;
+      if (isCombined()) rebuildPlots();
+    }
+  }
   fetch(dataURL).then(response => {
     if (!response.ok) throw Error();
     return response.json();

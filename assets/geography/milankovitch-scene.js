@@ -43,7 +43,7 @@
   function makeEarth(onLoad) {
     const bitmap = document.createElement('canvas'), ink = bitmap.getContext('2d');
     let map = null, image, normals, columns, rows, brightness, limb, surface;
-    let lastAxis = [], lastSun = [], lastTurn = NaN, size = 0;
+    let lastAxis = [], lastSun = [], lastTurn = NaN, lastFill = 0, size = 0;
     const source = new Image();
     source.onload = () => {
       const atlas = document.createElement('canvas');
@@ -71,12 +71,12 @@
       }
       lastAxis=[]; lastSun=[]; lastTurn=NaN;
     }
-    function paint(ctx,cx,cy,r,axis,sun,spin,dpr) {
+    function paint(ctx,cx,cy,r,axis,sun,spin,dpr,fillLight=.22) {
       const wanted = Math.max(24, Math.min(356, 2*Math.round(r*Math.min(1.65,dpr))));
       if (wanted!==size) resize(wanted);
       const turn = (Math.round((spin/tau + .5 + 17/360)*1024) & 1023);
       const changed = (a,b) => b.length!==3 || a.some((v,k)=>Math.abs(v-b[k])>.0013);
-      const orientation=changed(axis,lastAxis), lighting=changed(sun,lastSun);
+      const orientation=changed(axis,lastAxis), lighting=changed(sun,lastSun) || Math.abs(fillLight-lastFill)>.002;
       if (orientation || lighting || lastTurn!==turn) {
         const [ax,ay,az]=axis, h=Math.hypot(ax,ay)||1;
         // East lies in the picture plane; the prime meridian faces the viewer.
@@ -91,7 +91,7 @@
           }
           if (lighting) {
             const cosine=x*sun[0]+y*sun[1]+z*sun[2], day=Math.max(0,cosine);
-            brightness[k]=.22+.95*Math.sqrt(day);
+            brightness[k]=fillLight+(1.17-fillLight)*Math.sqrt(day);
             limb[k]=(1-z)**3*(.16+.62*Math.max(.03,day));
           }
           const sourceIndex=4*(rows[k]+((columns[k]+turn)&1023)), light=brightness[k], rim=limb[k];
@@ -101,7 +101,7 @@
         }
         ink.putImageData(image,0,0);
         if (orientation) lastAxis=axis.slice();
-        if (lighting) lastSun=sun.slice();
+        if (lighting) { lastSun=sun.slice(); lastFill=fillLight; }
         lastTurn=turn;
       }
       ctx.save(); ctx.shadowBlur=Math.max(2,r*.07); ctx.shadowColor='rgba(71,179,216,.36)';
@@ -112,7 +112,8 @@
 
   function paintOrbit(ctx, box, p, phase) {
     const {x,y,w,h,compact} = box;
-    const labelSize=compact ? 10 : 12, active=p.mechanism==='eccentricity';
+    const combined=p.mechanism==='combined', active=combined || p.mechanism==='eccentricity';
+    const labelSize=compact ? 10 : 12;
     const gain = p.trueShape ? 1 : 10, ev=clamp(p.e*gain,0,.75);
     const f=(90-p.perihelion)*rad, major=Math.min(w*.398,h*.378)/(1+.42*ev);
     const minor=major*Math.sqrt(1-ev*ev);
@@ -138,27 +139,68 @@
     sun.addColorStop(0,'#fff6cb');sun.addColorStop(.75,'#ffd37b');sun.addColorStop(1,'#f4a54d');
     dot(ctx,sx,sy,sr,sun);
     label(ctx,sx,sy+sr+12,'Sola',gold,labelSize);
+    // Measure with the actual canvas font; on a narrow screen the two bodies
+    // can be only a few text widths apart even when their longitudes differ.
+    const obstacles=[];
+    function reserve(centerX,centerY,halfWidth,halfHeight) {
+      obstacles.push([centerX-halfWidth,centerY-halfHeight,centerX+halfWidth,centerY+halfHeight]);
+    }
+    reserve(sx,sy+sr+12,ctx.measureText('Sola').width/2+4,labelSize*.59+3);
+    reserve(sx,sy,sr+3,sr+3);
     const planet=compact?4.2:5.6;
     dot(ctx,earthX,earthY,planet+2,'#142b35');dot(ctx,earthX,earthY,planet,mint);
-    const atPerihel = Math.hypot(earthX-cx-major,earthY-cy)<23 && p.e>.0005;
+    // The solstice and perihelion coincide by longitude, independently of zoom.
+    const atPerihel = Math.cos(f)>Math.cos(2*rad) && p.e>.0005;
     if (p.e>.0005 && (active || p.mechanism==='precession') && !atPerihel) {
       const ax=cx+major, ay=cy, dx=Math.max(9,major*.15);
       dot(ctx,ax,ay,2.4,gold);
       stroke(ctx,[[ax,ay],[ax+dx*.35,ay-12],[ax+dx*.35,ay-17]],'#bfa777');
-      label(ctx,clamp(ax+dx*.25,x+27,x+w-27),ay-25,'Perihel',gold,labelSize);
+      const tagX=clamp(ax+dx*.25,x+27,x+w-27);
+      label(ctx,tagX,ay-25,'Perihel',gold,labelSize);
+      reserve(tagX,ay-25,ctx.measureText('Perihel').width/2+4,labelSize*.59+3);
+      reserve(ax,ay,4,4);
     }
     const earthText=atPerihel?'Jorda ved perihel':'Jorda';
-    const textX=clamp(earthX,x+(atPerihel?43:17),x+w-(atPerihel?43:17));
-    label(ctx,textX,earthY+(earthY<cy? -13:14),earthText,mint,labelSize);
+    const half=ctx.measureText(earthText).width/2, high=labelSize*.58;
+    const side=earthX<sx?-1:1, outward=earthY<sy?-1:1;
+    reserve(earthX,earthY,planet+3,planet+3);
+    if (!compact && ev>.015) {
+      const referenceX=sx+major*.70+22, referenceY=sy+major*.715+8;
+      const keyWidth=ctx.measureText('Sirkel').width;
+      reserve(referenceX+keyWidth/2,referenceY,keyWidth/2+2,high);
+    }
+    const beside=half+planet+7, lift=high+planet+5;
+    const offsets=[[0,outward*lift],[0,-outward*lift],[side*beside,0],[-side*beside,0],
+      [side*half,outward*(lift+8)],[-side*half,-outward*(lift+8)],[0,outward*(lift+18)],[0,-outward*(lift+18)]];
+    let bestOverlap=Infinity, textX=earthX, textY=earthY;
+    for (const [tx,ty] of offsets) {
+      const lx=clamp(earthX+tx,x+half+4,x+w-half-4);
+      const ly=clamp(earthY+ty,y+high+15,y+h-high-30);
+      let overlap=0;
+      for (const [left,top,right,bottom] of obstacles) {
+        overlap+=Math.max(0,Math.min(lx+half,right)-Math.max(lx-half,left))*
+          Math.max(0,Math.min(ly+high,bottom)-Math.max(ly-high,top));
+      }
+      if (overlap<bestOverlap) {bestOverlap=overlap;textX=lx;textY=ly;}
+      if (!overlap) break;
+    }
+    const footX=clamp(earthX,textX-half,textX+half), footY=clamp(earthY,textY-high,textY+high);
+    const lineLength=Math.hypot(footX-earthX,footY-earthY);
+    if (lineLength>13) {
+      const nx=(footX-earthX)/lineLength,ny=(footY-earthY)/lineLength;
+      stroke(ctx,[[earthX+nx*(planet+3),earthY+ny*(planet+3)],[footX-2*nx,footY-2*ny]],'rgba(161,219,206,.73)');
+    }
+    label(ctx,textX,textY,earthText,mint,labelSize);
     // Two gently drifting light marks indicate the direction of the radiative flux.
-    if (p.mechanism==='eccentricity' && !compact) {
+    if (active && !compact) {
       for (let n=0; n<2; n++) {
         const t=.20+.60*((phase*.10+n*.5)%1);
         const ax=sx+(earthX-sx)*t, ay=sy+(earthY-sy)*t;
         arrow(ctx,ax,ay,earthX-sx,earthY-sy,4,'#e5bd7f');
       }
     }
-    const caption = !p.trueShape ? 'Baneform ×10' : 'Virkelig baneform';
+    const distanceAU=(1-p.e*p.e)/(1+p.e*Math.cos(f));
+    const caption = combined ? number(distanceAU,3)+' AE til sola' : !p.trueShape ? 'Baneform ×10' : 'Virkelig baneform';
     label(ctx,x+w*.5,y+h-18,caption,active?mint:muted,labelSize);
     if (!compact && ev>.015) {
       const referenceX=sx+major*.70, referenceY=sy+major*.715;
@@ -170,7 +212,8 @@
 
   function paintCloseup(ctx, box, p, earth, phase, dpr) {
     const {x,y,w,h,compact} = box;
-    const isTilt=p.mechanism==='tilt', precess=p.mechanism==='precession';
+    const combined=p.mechanism==='combined', isTilt=p.mechanism==='tilt';
+    const precess=combined || p.mechanism==='precession', highlightLatitude=combined || isTilt;
     const r=Math.min(w*(compact ? .37 : .345),h*.28);
     const cx=x+w*.5, cy=y+h*.548;
     const elevation=(precess?25:16)*rad, upY=Math.cos(elevation), upZ=Math.sin(elevation);
@@ -179,7 +222,7 @@
     const f=(90-p.perihelion)*rad;
     const azimuth=precess ? f+Math.PI+.99 : 2.52;
     const sun=[Math.cos(azimuth),-Math.sin(azimuth)*upZ,Math.sin(azimuth)*upY];
-    const tilt=(isTilt && !p.trueShape ? 23.44+8*(p.tilt-23.44) : p.tilt)*rad;
+    const tilt=(highlightLatitude && !p.trueShape ? 23.44+8*(p.tilt-23.44) : p.tilt)*rad;
     const sinTilt=Math.sin(tilt),cosTilt=Math.cos(tilt);
     const axis=[sinTilt*sun[0], cosTilt*upY+sinTilt*sun[1], cosTilt*upZ+sinTilt*sun[2]];
     const poleLength=1.56*r, tip=[cx+poleLength*axis[0],cy-poleLength*axis[1]];
@@ -207,9 +250,18 @@
       stroke(ctx,cone,'#85bcae',1.2,[3,3]);
       const left=cone[48],right=cone[0];
       stroke(ctx,[left,[cx,cy],right],'rgba(135,194,177,.33)',1);
+      if (combined && !compact) {
+        const endX=Math.max(x+32,left[0]-11);
+        stroke(ctx,[left,[endX,left[1]-5]],'rgba(135,194,177,.62)',1);
+        label(ctx,endX-3,left[1]-6,'Polbane',muted,labelSize-1,'right');
+      }
     }
-    stroke(ctx,[[cx-poleLength*axis[0],cy+poleLength*axis[1]],tip],mint,2);
-    earth.paint(ctx,cx,cy,r,axis,sun,phase*.044,dpr);
+    const southLength=combined ? Math.min(poleLength,(y+h-35-cy)/Math.max(.1,axis[1])) : poleLength;
+    stroke(ctx,[[cx-southLength*axis[0],cy+southLength*axis[1]],tip],mint,2);
+    // Precession can turn the night hemisphere towards the viewer; keep enough
+    // fill light to locate the highlighted latitude on the terrestrial surface.
+    const fillLight=combined ? .26+.16*Math.max(0,-sun[2]) : .22;
+    earth.paint(ctx,cx,cy,r,axis,sun,phase*.044,dpr,fillLight);
 
     // Show only the near portion of the 65° N parallel and the solid pole above
     // the limb; this lets the ocean, cloud texture and terminator stay legible.
@@ -222,10 +274,10 @@
       const angle=i*tau/120;
       const a=Math.cos(lat)*Math.cos(angle), b=Math.cos(lat)*Math.sin(angle);
       const z=axis[2]*Math.sin(lat)+a*front[2];
-      if (z<.025) { if(parallel.length>1)stroke(ctx,parallel,isTilt?gold:'rgba(239,208,146,.77)',isTilt?1.6:1);parallel.length=0;continue; }
+      if (z<.025) { if(parallel.length>1)stroke(ctx,parallel,highlightLatitude?gold:'rgba(239,208,146,.77)',highlightLatitude?1.6:1);parallel.length=0;continue; }
       parallel.push([cx+r*(axis[0]*Math.sin(lat)+a*front[0]+b*east[0]),cy-r*(axis[1]*Math.sin(lat)+a*front[1]+b*east[1])]);
     }
-    if(parallel.length>1)stroke(ctx,parallel,isTilt?gold:'rgba(239,208,146,.77)',isTilt?1.6:1);
+    if(parallel.length>1)stroke(ctx,parallel,highlightLatitude?gold:'rgba(239,208,146,.77)',highlightLatitude?1.6:1);
     if (axis[2]>0) stroke(ctx,[[cx+r*axis[0],cy-r*axis[1]],tip],mint,2.2);
     dot(ctx,tip[0],tip[1],2.2,mint);
     label(ctx,tip[0]+(axis[0]<0?-6:6),tip[1]-6,'N',mint,labelSize+1,axis[0]<0?'right':'left',650);
@@ -234,16 +286,31 @@
       const anglePath=[];
       for(let q=0;q<=20;q++){ const t=from+(to-from)*q/20;anglePath.push([cx+r*1.28*Math.cos(t),cy+r*1.28*Math.sin(t)]); }
       stroke(ctx,anglePath,gold,1.5);
-      const rightX=cx+r*.70, spotY=cy-r*.55;
-      if (!compact) {
-        dot(ctx,point65[0],point65[1],2.5,gold);
-        stroke(ctx,[point65,[rightX,spotY-5],[rightX+10,spotY-5]],'rgba(248,211,140,.72)');
-        label(ctx,rightX+14,spotY-5,'65° N',gold,12,'left');
-      }
     }
-    const caption = isTilt ? (p.trueShape?'Virkelig aksehelning':'Endring i helning ×8') :
+    if (highlightLatitude && (!compact || combined)) {
+      const tagSize=compact?10:12;
+      const tagX=combined ? Math.min(cx+r*.98,x+w-(compact?31:38)) : cx+r*.70+14;
+      const tagY=cy-r*.55-5;
+      dot(ctx,point65[0],point65[1],compact?1.8:2.5,gold);
+      stroke(ctx,[point65,[tagX-10,tagY],[tagX-4,tagY]],'rgba(248,211,140,.72)');
+      label(ctx,tagX,tagY,'65° N',gold,tagSize,'left');
+    }
+    const caption = combined ? number(p.tilt,2)+'° aksehelning' : isTilt ? (p.trueShape?'Virkelig aksehelning':'Endring i helning ×8') :
       precess?'Polens presesjonskjegle':'Jorda forstørret';
     label(ctx,cx,y+h-18,caption,precess||isTilt?mint:muted,labelSize);
+  }
+
+  function paintSolsticeFlux(ctx,w,h,bandHeight,flux) {
+    const top=h-bandHeight, inset=w<400?14:24;
+    ctx.fillStyle='rgba(4,17,24,.56)';ctx.fillRect(0,top,w,bandHeight);
+    stroke(ctx,[[inset,top],[w-inset,top]],'rgba(139,179,185,.25)');
+    const baseline=top+bandHeight*.49, compact=w<425;
+    label(ctx,inset,baseline-(compact?6:0),compact?'Solinnstråling ved 65° N':'Solinnstråling ved 65° N · sommersolverv',
+      pale,compact?12:13,'left',560);
+    if (compact) label(ctx,inset,baseline+10,'Døgnmiddel ved sommersolverv',muted,10,'left');
+    const end=w-inset;
+    if (!compact) label(ctx,end,baseline+12,'Døgnmiddel',muted,10,'right');
+    label(ctx,end,baseline-(compact?0:5),number(flux,0)+' W/m²',gold,compact?17:20,'right',650);
   }
 
   window.createMilankovitchScene = host => {
@@ -288,15 +355,21 @@
         const ax=(i*.618034+(i%9)*.011)%1, ay=(i*.754878+(i%7)*.014)%1;
         dot(ctx,ax*w,ay*h,(i%5===0?.76:.52),'rgba(188,216,223,.42)');
       }
-      const compact=w<560, split=w*(compact ? .56 : .51);
-      const top=h<265?12:16, available=h-top-2;
+      const compact=w<560, split=w*(compact ? .56 : .51), combined=data.mechanism==='combined';
+      const bandHeight=combined ? (w<425?46:52) : 0;
+      const top=h<265?12:16, available=h-top-bandHeight-2;
       const orbitBox={x:0,y:top,w:split,h:available,compact};
       const globeBox={x:split,y:top,w:w-split,h:available,compact};
-      const leftTitle=compact?'Bane ovenfra':'Jordas bane sett ovenfra';
-      const rightTitle=compact?'Sommersolverv':'Jorda ved nordlig sommersolverv';
+      let leftTitle=compact?'Bane ovenfra':'Jordas bane sett ovenfra';
+      let rightTitle=compact?'Sommersolverv':'Jorda ved nordlig sommersolverv';
+      if (combined) {
+        leftTitle=data.trueShape?'Virkelig baneform':'Eksentrisitet ×10';
+        rightTitle=data.trueShape?'Jordaksen og presesjon':'Helningsendring ×8';
+      }
       label(ctx,split*.5,top+5,leftTitle,pale,compact?11:13,'center',550);
       label(ctx,split+globeBox.w*.5,top+5,rightTitle,pale,compact?11:13,'center',550);
       paintOrbit(ctx,orbitBox,data,phase);paintCloseup(ctx,globeBox,data,earth,phase,dpr);
+      if (combined && Number.isFinite(data.solstice)) paintSolsticeFlux(ctx,w,h,bandHeight,data.solstice);
     }
     const observer=new ResizeObserver(schedule);observer.observe(host);
     const nearby=new IntersectionObserver(entries=>{
@@ -310,7 +383,8 @@
     return {
       update(options) {
         data={...data,...options};
-        const detail = data.mechanism==='tilt' ? 'Solstrålene og breddegraden 65° nord er markert.' :
+        const detail = data.mechanism==='combined' ? 'Baneform, aksehelning og presesjon vises samtidig. Beregnet døgnmiddel ved 65° nord er '+number(data.solstice,0)+' watt per kvadratmeter.' :
+          data.mechanism==='tilt' ? 'Solstrålene og breddegraden 65° nord er markert.' :
           data.mechanism==='precession' ? 'Polen følger en kjegle rundt baneplanets normal.' : 'Sola står i et brennpunkt av ellipsen.';
         host.setAttribute('aria-label','Jordas bane sett ovenfra og nærbilde av jorda ved nordlig sommersolverv. '+detail+
           ' Eksentrisitet '+number(data.e,4)+', aksehelning '+number(data.tilt,2)+' grader, solas lengde ved perihel '+number(data.perihelion,1)+' grader.');

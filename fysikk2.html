@@ -25,7 +25,8 @@ body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;display:flex;min-he
 .submenu.open,.solution-submenu.open{display:block}
 .sidebar .submenu-item{padding:7px 14px 7px 28px;color:var(--of-muted,CanvasText)}
 .sidebar .solution-subheader{gap:8px;padding:8px 14px 8px 28px;font-weight:600}
-.solution-submenu .submenu-item{padding-inline-start:43px}
+.sidebar .solution-submenu :is(.submenu-item,.solution-subheader){padding-inline-start:43px}
+.sidebar .solution-submenu .solution-submenu .submenu-item{padding-inline-start:56px}
 .sidebar :is(.menu-header,.submenu-item,.solution-subheader):is(:hover,.active,[aria-expanded="true"]){background:var(--of-tint,ButtonFace);color:var(--of-accent,CanvasText)}
 .sidebar :is(.menu-header,.submenu-item,.solution-subheader):focus-visible{outline:2px solid var(--of-accent,Highlight);outline-offset:-3px}
 .content{flex:1;min-width:0;padding:30px 40px;max-width:1250px} h2{color:#5b2d90;margin-bottom:18px;font-weight:650} h3{margin:28px 0 12px;color:#3d2a51;border-bottom:1px solid #eee;padding-bottom:6px}.lead{color:#666;line-height:1.55;margin-bottom:16px;max-width:900px}
@@ -606,7 +607,7 @@ body.dark .mc-size-value{color:#c99bea}
 <link rel="stylesheet" href="data/fysikk2/forside.css">
 <link rel="stylesheet" href="data/fysikk2/saturn/scene.css">
 <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
-<script defer src="/assets/site-nav.js?v=20261201-2"></script>
+<script defer src="/assets/site-nav.js?v=20261202-fysikkmeny"></script>
 <script type="module">
   const home = document.getElementById('welcome');
   const homeLink = document.querySelector('.solar-home-link');
@@ -659,17 +660,19 @@ body.dark .mc-size-value{color:#c99bea}
 <body class="solar-home" data-subject="fysikk">
 <nav class="sidebar" id="fysikk-fagmeny" data-subject-nav aria-label="Fagmeny for fysikk"><h1><a class="solar-home-link" href="fysikk2.html" data-subject-home>Fysikk</a><button class="solar-mobile-menu" type="button" data-menu-trigger aria-controls="fysikk-menypanel" aria-expanded="false">Fagmeny</button><button aria-label="Bytt mellom lys og mørk modus" class="global-theme-toggle" id="global-theme-toggle" data-nav-theme title="Mørk modus" type="button">◐</button><button type="button" data-info-trigger aria-label="Om fysikksiden"></button></h1>
 <div id="fysikk-menypanel" data-nav-drawer>
-<div class="menu-item"><button type="button" class="menu-header" onclick="toggleMenu(this)" data-nav-group data-nav-icon="reference" aria-expanded="false">Formelsamling og ressurser</button><div class="submenu">
+<div class="menu-item"><button type="button" class="menu-header" onclick="toggleMenu(this)" data-nav-group data-nav-icon="reference" aria-expanded="false" aria-controls="physics-reference-menu">Formler og konstanter</button><div class="submenu" id="physics-reference-menu">
 <button type="button" class="submenu-item" onclick="showContent('fysikkformler', this)">Fysikkformler</button>
 <button type="button" class="submenu-item" onclick="showContent('matematiske-formler', this)">Matematiske formler</button>
 <button type="button" class="submenu-item" onclick="showContent('konstanter', this)">Fysiske konstanter</button>
 <button type="button" class="submenu-item" onclick="showContent('prefikser', this)">SI-prefikser</button>
 <button type="button" class="submenu-item" onclick="showContent('greske', this)">Greske bokstaver</button>
-<button type="button" class="submenu-item" onclick="showContent('periodesystem', this)">Periodesystem</button>
-<button type="button" class="submenu-item" onclick="showContent('nuklidekart', this)">Nuklidekart</button>
-<a class="submenu-item hr-diagram-link" id="hr-diagram-link" href="#hr-diagram">HR-diagrammet</a>
 </div></div>
-<div class="menu-item"><button type="button" class="menu-header" onclick="toggleMenu(this)" data-nav-group data-nav-icon="exam" aria-expanded="false">Eksamenssett fysikk 2</button><div class="submenu">
+<div class="menu-item"><button type="button" class="menu-header" data-nav-icon="periodic-table" onclick="showContent('periodesystem', this)">Periodesystem</button></div>
+<div class="menu-item"><button type="button" class="menu-header" data-nav-icon="nuclides" onclick="showContent('nuklidekart', this)">Nuklidekart</button></div>
+<div class="menu-item"><a class="menu-header hr-diagram-link" data-nav-icon="hr-diagram" id="hr-diagram-link" href="#hr-diagram">HR-diagrammet</a></div>
+<div class="menu-item"><button type="button" class="menu-header" onclick="toggleMenu(this)" data-nav-group data-nav-icon="exam" aria-expanded="false" aria-controls="physics-exam-menu">Fysikk 2 eksamen</button><div class="submenu" id="physics-exam-menu">
+<button type="button" class="solution-subheader" onclick="toggleMenu(this)" data-nav-group aria-expanded="false" aria-controls="physics-exam-papers">Eksamenssett</button>
+<div class="solution-submenu" id="physics-exam-papers">
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-v26','pdf-v26','frame-v26',this)">Våren 2026</button>
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-h25','pdf-h25','frame-h25',this)">Høsten 2025</button>
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-v25','pdf-v25','frame-v25',this)">Våren 2025</button>
@@ -678,8 +681,8 @@ body.dark .mc-size-value{color:#c99bea}
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-h23','pdf-h23','frame-h23',this)">Høsten 2023</button>
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-v23','pdf-v23','frame-v23',this)">Våren 2023</button>
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('eksamen-v23-eksempel','pdf-v23-eksempel','frame-v23-eksempel',this)">Våren 2023 - eksempelsett</button>
-<button type="button" class="solution-subheader" onclick="toggleMenu(this)" data-nav-group aria-expanded="false">Løsningsforslag</button>
-<div class="solution-submenu">
+<button type="button" class="solution-subheader" onclick="toggleMenu(this)" data-nav-group aria-expanded="false" aria-controls="physics-exam-solutions">Løsningsforslag</button>
+<div class="solution-submenu" id="physics-exam-solutions">
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('losning-v26','pdf-lf-v26','frame-lf-v26',this)">Våren 2026</button>
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('losning-h25','pdf-lf-h25','frame-lf-h25',this)">Høsten 2025</button>
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('losning-v25','pdf-lf-v25','frame-lf-v25',this)">Våren 2025</button>
@@ -689,8 +692,9 @@ body.dark .mc-size-value{color:#c99bea}
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('losning-v23','pdf-lf-v23','frame-lf-v23',this)">Våren 2023</button>
 <button type="button" class="submenu-item" onclick="openEmbeddedPdf('losning-v23-eksempel','pdf-lf-v23-eksempel','frame-lf-v23-eksempel',this)">Våren 2023 - eksempelsett</button>
 </div>
-</div></div>
-<div class="menu-item"><button type="button" class="menu-header" onclick="toggleMenu(this)" data-nav-group data-nav-icon="choices" aria-expanded="false">Flervalgsoppgaver (eksamen)</button><div class="submenu">
+</div>
+<button type="button" class="solution-subheader" onclick="toggleMenu(this)" data-nav-group aria-expanded="false" aria-controls="physics-exam-topics">Flervalgsoppgaver fra eksamen etter tema</button>
+<div class="solution-submenu" id="physics-exam-topics">
 <button type="button" class="submenu-item" onclick="showContent('mc-usikkerhet', this)">Usikkerhet</button>
 <button type="button" class="submenu-item" onclick="showContent('mc-mekanikk', this)">Mekanikk</button>
 <button type="button" class="submenu-item" onclick="showContent('mc-gravitasjon', this)">Gravitasjon</button>
@@ -701,6 +705,7 @@ body.dark .mc-size-value{color:#c99bea}
 <button type="button" class="submenu-item" onclick="showContent('mc-kvante', this)">Kvantefysikk</button>
 <button type="button" class="solution-subheader quiz-menu-link" onclick="openMultipleChoiceQuiz(this)">Flervalgsquiz</button>
 <button type="button" class="submenu-item ne-menu-link" onclick="openNewExamPractice(this)">Ekstraoppgaver</button>
+</div>
 </div></div>
 <div class="menu-item"><button type="button" class="menu-header trivia-main-link" data-nav-icon="trivia" onclick="openTriviaQuiz(this)">Trivia-quiz</button></div>
 <div data-nav-tools>
@@ -1096,7 +1101,7 @@ function showContent(id,el){
   setPhysicsMenu(false);
   document.getElementById('welcome').style.display=id==='welcome'?'':'none';
   document.querySelectorAll('.page-section').forEach(s=>s.classList.remove('active'));
-  document.querySelectorAll('.submenu-item.active,.quiz-menu-link.active,.trivia-main-link.active').forEach(item=>{
+  document.querySelectorAll('[data-subject-nav] [aria-current="page"]').forEach(item=>{
     item.classList.remove('active');
     item.removeAttribute('aria-current');
   });
@@ -1126,16 +1131,19 @@ function showHrFromHash(){
   if(section.classList.contains('active'))return;
   beforeHrView={
     id:document.querySelector('.page-section.active')?.id||'welcome',
-    menuItem:document.querySelector('.submenu-item.active,.quiz-menu-link.active,.trivia-main-link.active')
+    menuItem:document.querySelector('[data-subject-nav] [aria-current="page"]')
   };
   const link=document.getElementById('hr-diagram-link');
-  const submenu=link.parentElement;
-  if(!submenu.classList.contains('open'))toggleMenu(submenu.previousElementSibling);
   showContent('hr-diagram',link);
   section.scrollIntoView();
 }
 document.addEventListener('DOMContentLoaded',showHrFromHash);
 window.addEventListener('hashchange',showHrFromHash);
+document.getElementById('hr-diagram-link').addEventListener('click',event=>{
+  if(location.hash==='#hr-diagram'&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){
+    setPhysicsMenu(false);
+  }
+});
 
 function sortMultipleChoiceCards(){
   const examSetValue = label => {

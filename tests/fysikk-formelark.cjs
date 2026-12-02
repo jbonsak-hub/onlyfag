@@ -48,7 +48,7 @@ async function run() {
     const phone = await browser.newPage({...devices['iPhone 13'], viewport:{width:320,height:700}});
     const desktop = await browser.newPage({viewport:{width:1366,height:850}});
     await desktop.goto(url + '/fysikk2.html');
-    await desktop.getByRole('button',{name:'Formelsamling og ressurser'}).click();
+    await desktop.getByRole('button',{name:'Formler og konstanter',exact:true}).click();
     await desktop.getByRole('button',{name:'Fysikkformler',exact:true}).click();
     await desktop.locator('#formula-sheet-menu summary').click();
     const options = desktop.locator('.formula-sheet-options input[type=checkbox]');

@@ -2,9 +2,9 @@
 (() => {
   const section = document.getElementById('klima-romlab');
   const modules = {
-    system: ['jord-mane-sol', 'Jord · måne · sol'],
-    seasons: ['arstider-solbane', 'Årstider og solbane'],
-    milankovitch: ['milankovitch', 'Milankovitch-sykluser']
+    system: ['jord-mane-sol.html', 'Jord · måne · sol'],
+    seasons: ['arstider-solbane.html', 'Årstider og solbane'],
+    milankovitch: ['milankovitch.html?v=20261202-samlet', 'Milankovitch-sykluser']
   };
   const frames = new Map();
   let selected;
@@ -43,7 +43,7 @@
         if (body) new ResizeObserver(() => { if (frame === selected) sync(); }).observe(body);
         sync();
       });
-      frame.src = 'geografi/' + path + '.html';
+      frame.src = 'geografi/' + path;
       frames.set(tab, frame);
       section.append(frame);
     }

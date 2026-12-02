@@ -67,7 +67,7 @@ async function checkInfo(page, name) {
           }
           return {name: row.innerText.trim(), width: icon.width, gaps};
         }));
-        assert.equal(rows.length, {fysikk2: 4, matematikk: 4, geografi: 7, naturfag: 3}[route]);
+        assert.equal(rows.length, {fysikk2: 6, matematikk: 4, geografi: 7, naturfag: 3}[route]);
         for (const row of rows) {
           assert.equal(row.width, 17);
           assert(row.gaps.length && row.gaps.every(gap => gap >= 10), route + ' overlaps ' + row.name);

@@ -13,6 +13,7 @@
   --energy: #a45d1e;
   --grid: #dbe1da;
   --ice: #47719a;
+  --temperature: #9c4670;
   font: 16px/1.42 Inter, "Segoe UI", system-ui, sans-serif;
   color: var(--ink);
   background: var(--bg);
@@ -32,6 +33,7 @@
   --energy: #f1ac6d;
   --grid: #364a42;
   --ice: #8cb5db;
+  --temperature: #e69ac2;
 }
 * {box-sizing:border-box}
 body {margin:0; height:auto; overflow:visible}
@@ -107,7 +109,7 @@ select {max-width:100%; min-height:38px; padding:6px 25px 6px 8px; font-size:14p
 .sources {display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:10px}
 .sources a {color:var(--accent); text-underline-offset:3px}
 #status {margin-top:12px; color:var(--muted)}
-@media (max-width:780px) {
+@media (max-width:860px) {
   main {padding:14px}
   header {flex-wrap:wrap; gap:10px}
   .scene-caption {display:block}
@@ -118,8 +120,8 @@ select {max-width:100%; min-height:38px; padding:6px 25px 6px 8px; font-size:14p
   main {padding:10px 9px 18px}
   header {display:block; margin-bottom:9px}
   h1 {font-size:25px; margin-bottom:9px}
-  .mechanisms {width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr))}
-  .mechanisms button {font-size:13px; gap:4px; min-height:37px; padding:5px 1px}
+  .mechanisms {width:100%; display:grid; grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mechanisms button {flex-direction:column; font-size:13px; gap:2px; min-height:44px; padding:3px 1px; white-space:nowrap}
   .mechanisms svg {width:19px; height:19px}
   .model {border-radius:9px}
   .mil-stage {height:clamp(250px,73vw,360px)}
@@ -148,4 +150,47 @@ select {max-width:100%; min-height:38px; padding:6px 25px 6px 8px; font-size:14p
 @media (max-width:365px) {
   .mechanisms button {font-size:12px}
   .mechanisms svg {width:17px}
+}
+
+#combined-parameters {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:11px clamp(12px,2vw,24px);border-top:1px solid #34474e;background:#11232c}
+#combined-parameters div+div {border-left:1px solid #34474e;padding-left:clamp(8px,1.4vw,23px)}
+#combined-parameters dt {color:#c3d4d9;font-size:12px}
+#combined-parameters dd {margin:2px 0 0;font-variant-numeric:tabular-nums;font-size:18px;line-height:1.22;color:#ecf4f1}
+.combined .scene-caption {display:block}
+.combined .scene-caption p {margin-top:3px}
+.combined .graphs {padding:4px clamp(12px,1.5vw,19px) 12px}
+.combined .plot-row {display:block;padding:9px 0 4px}
+.combined .plot-label,.combined #orbital-row .plot-label {display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:3px}
+.combined .plot-label h2 {font-size:14px;line-height:1.35}
+.combined .plot-label output {font-size:21px;white-space:nowrap}
+.combined .plot,.combined #effect-plot {height:68px}
+.combined .plot.has-x-axis {height:87px}
+.combined .plot-row.temperature {--curve:var(--temperature)}
+.combined .plot-row .band {opacity:.15}
+.combined .chart-caption {display:grid;grid-template-columns:1fr auto;align-items:start;gap:6px 9px;font-size:11px}
+.combined .chart-caption #graph-explanation {grid-column:1/-1;grid-row:2}
+.combined .chart-caption span:last-child {grid-column:2;grid-row:1}
+.band-key {display:inline-flex;align-items:center;gap:5px}
+.band-key::before {content:'';flex:none;width:13px;height:9px;border:1px solid var(--ice);background:color-mix(in srgb,var(--ice) 23%,var(--surface));border-radius:2px}
+@media(min-width:705px) {
+  .combined .workspace {display:grid;grid-template-areas:"scene graphs" "time time";grid-template-columns:minmax(0,1.35fr) minmax(310px,1fr);align-items:start;gap:12px}
+  .combined .model {grid-area:scene}
+  .combined .mil-stage {height:clamp(249px,calc(var(--lab-viewport,100svh)*.425),470px)}
+  .combined .graphs {grid-area:graphs;align-self:stretch;display:flex;flex-direction:column}
+  .combined .graphs .plot-row {display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;flex:1 1 auto}
+  .combined .graphs .plot {flex:1 0 auto;min-height:60px}
+  .combined .graphs .plot.has-x-axis {min-height:79px}
+  .combined .timebar {grid-area:time;margin:0}
+}
+@media (max-width:365px) {
+  #combined-parameters {padding:8px 10px}
+  #combined-parameters dt {font-size:11px}
+  #combined-parameters dd {font-size:16px}
+}
+@media (min-width:366px) and (max-width:570px) {
+  .mechanisms {grid-template-columns:.92fr 1.12fr .99fr 1.18fr}
+}
+@media (max-width:365px) {
+  .mechanisms {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mechanisms button {min-height:32px;flex-direction:row;gap:6px;font-size:13px}
 }

@@ -9,7 +9,7 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:58390';
     ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {})
   });
   try {
-    for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }]) {
+    for (const viewport of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }, { width: 390, height: 844 }]) {
       const page = await browser.newPage({ viewport });
       const errors = [];
       page.on('pageerror', err => errors.push(err.message));
@@ -55,10 +55,40 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:58390';
       const cycles = await pick('milankovitch');
       await cycles.locator('#play:enabled').waitFor();
       assert.equal(await cycles.locator('details').first().getAttribute('open'), null);
+      const combined = cycles.getByRole('button', { name: 'Samlet effekt' });
+      await combined.click();
+      await cycles.waitForFunction(() => document.querySelector('#effect-value').textContent.includes('°C'));
+      assert.equal(await cycles.locator('#time').inputValue(), '-125');
+      const readings = () => cycles.evaluate(() => ['orbital', 'effect', 'proxy'].map(key => {
+        const text = document.getElementById(key + '-value').textContent;
+        return Number.parseFloat(text.replace('−', '-').replace(',', '.'));
+      }));
+      // Interglacial and glacial reference values for Berger insolation, Dome C and LR04.
+      const [warmSun, warmTemp, warmIce] = await readings();
+      assert.equal(warmSun, 534);
+      assert.ok(Math.abs(warmTemp - 1.13) < 0.11);
+      assert.equal(warmIce, 3.14);
+      await fits(cycles);
+      const modelBox = await cycles.locator('.model').boundingBox();
+      const plotBox = await cycles.locator('#orbital-plot').boundingBox();
+      if (viewport.width > 1000) assert.ok(plotBox.x >= modelBox.x + modelBox.width - 1);
+      else assert.ok(plotBox.y >= modelBox.y + modelBox.height - 1);
+      await cycles.locator('#time').fill('-20');
+      const [coldSun, coldTemp, coldIce] = await readings();
+      assert.equal(coldSun, 474);
+      assert.ok(Math.abs(coldTemp + 9.24) < 0.11);
+      assert.equal(coldIce, 4.99);
+      await cycles.locator('#time').fill('10');
+      assert.ok(Number.isFinite((await readings())[0]));
+      assert.ok((await readings()).slice(1).every(Number.isNaN));
+
       await cycles.getByRole('button', { name: 'Aksehelning' }).click();
       await cycles.locator('#time').fill('-40');
       await cycles.waitForFunction(() => document.querySelector('#orbital-value').textContent.includes('°'));
-      assert.equal(await cycles.locator('svg.plot .cursor').count(), 2);
+      assert.equal(await cycles.locator('svg.plot:visible .cursor').count(), 2);
+      await combined.click();
+      assert.equal(await cycles.locator('#time').inputValue(), '-40');
+      await cycles.getByRole('button', { name: 'Aksehelning' }).click();
       await cycles.locator('#advanced > summary').click();
       await cycles.locator('#comparison').selectOption('proxy');
       await fits(cycles);

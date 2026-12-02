@@ -9,15 +9,15 @@
     try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || (localStorage.getItem('geoDarkMode') === '1' ? 'dark' : 'light'); } catch {}
   </script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../assets/geography/milankovitch.css">
-  <script defer src="../assets/geography/milankovitch-scene.js"></script>
-  <script defer src="../assets/geography/milankovitch.js"></script>
+  <link rel="stylesheet" href="../assets/geography/milankovitch.css?v=20261202-samlet">
+  <script defer src="../assets/geography/milankovitch-scene.js?v=20261202-samlet"></script>
+  <script defer src="../assets/geography/milankovitch.js?v=20261202-samlet"></script>
 </head>
 <body>
   <main>
     <header>
       <h1>Milankovitch-sykluser</h1>
-      <div class="mechanisms" role="group" aria-label="Velg banesyklus">
+      <div class="mechanisms" role="group" aria-label="Velg banesyklus eller samlet effekt">
         <button type="button" data-mechanism="eccentricity" aria-pressed="true">
           <svg viewBox="0 0 28 24" aria-hidden="true"><ellipse cx="14" cy="12" rx="12" ry="6" transform="rotate(-25 14 12)"/><circle cx="10" cy="14" r="1.7" class="icon-point"/></svg>Baneform
         </button>
@@ -27,12 +27,21 @@
         <button type="button" data-mechanism="precession" aria-pressed="false">
           <svg viewBox="0 0 28 24" aria-hidden="true"><ellipse cx="14" cy="6" rx="8.5" ry="3.2"/><path d="m6 7 8 14 8-14M14 21V8" /></svg>Presesjon
         </button>
+        <button type="button" data-mechanism="combined" aria-pressed="false">
+          <svg viewBox="0 0 28 24" aria-hidden="true"><ellipse cx="14" cy="12" rx="12" ry="5.5" transform="rotate(-27 14 12)"/><ellipse cx="14" cy="12" rx="6" ry="9" transform="rotate(25 14 12)"/><circle cx="14" cy="12" r="1.6" class="icon-point"/></svg>Samlet effekt
+        </button>
       </div>
     </header>
+    <div class="workspace">
     <section class="model" aria-label="Jordbanen og jordaksen">
       <div class="mil-stage">
         <div id="mil-diagram" role="img" aria-label="Modell av jordbanen"></div>
       </div>
+      <dl id="combined-parameters" hidden>
+        <div><dt>Eksentrisitet</dt><dd id="joint-e">–</dd></div>
+        <div><dt>Aksehelning</dt><dd id="joint-tilt">–</dd></div>
+        <div><dt>Presesjonsindeks</dt><dd id="joint-precession">–</dd></div>
+      </dl>
       <div class="scene-caption">
         <strong id="cycle-period">Omtrent 100 000 og 405 000 år</strong>
         <p id="cycle-explanation">Jordbanen veksler mellom mer og mindre oval. I en mer oval bane varierer avstanden til sola mer gjennom året.</p>
@@ -61,8 +70,17 @@
         <div class="plot-label"><h2 id="effect-title">Sommersol ved 65° N</h2><output id="effect-value">–</output></div>
         <svg id="effect-plot" class="plot" role="img" aria-labelledby="effect-title"></svg>
       </div>
-      <div class="chart-caption"><span id="graph-explanation">Døgnmiddel ved nordlig sommersolverv, øverst i atmosfæren.</span><span>Tusen år fra 1950</span></div>
+      <div class="plot-row proxy" id="proxy-row" hidden>
+        <div class="plot-label"><h2 id="proxy-title">Isvolum og dyphav · LR04</h2><output id="proxy-value">–</output></div>
+        <svg id="proxy-plot" class="plot" role="img" aria-labelledby="proxy-title"></svg>
+      </div>
+      <div class="plot-row" id="extra-row" hidden>
+        <div class="plot-label"><h2 id="extra-title">Tilleggskurve</h2><output id="extra-value">–</output></div>
+        <svg id="extra-plot" class="plot" role="img" aria-labelledby="extra-title"></svg>
+      </div>
+      <div class="chart-caption"><span class="band-key" id="band-key" hidden>Istidsperioder de siste 250 000 årene</span><span id="graph-explanation">Døgnmiddel ved nordlig sommersolverv, øverst i atmosfæren.</span><span>Tusen år fra 1950</span></div>
     </section>
+    </div>
     <details class="advanced" id="advanced">
       <summary>Avanserte valg og datagrunnlag</summary>
       <div class="advanced-body">
@@ -74,6 +92,11 @@
               <option value="global">Globalt årsmiddel</option>
               <option value="proxy">LR04 · isvolum og dyphav</option>
               <option value="ice">Forenklet ismodell</option>
+            </select>
+          </label>
+          <label for="combined-extra" hidden>Tilleggskurve
+            <select id="combined-extra">
+              <option value="">Ingen</option><option value="summer">Energi fra mai til august</option><option value="global">Globalt årsmiddel</option><option value="ice">Forenklet ismodell</option>
             </select>
           </label>
           <label for="window">Tidsrom
@@ -89,7 +112,8 @@
         </div>
         <p id="scale-note">Eksentrisiteten er forstørret i tegningen. Jorda og sola er vist i ulik skala.</p>
         <p>Banedata fra Berger (1978) angir eksentrisitet, aksehelning og solas lengde ved perihel med 1 000 års mellomrom. Mellom datapunktene interpoleres baneparametrene. Solinnstrålingen beregnes uten atmosfære, skyer og is.</p>
-        <div class="sources"><a href="https://www.ncei.noaa.gov/pub/data/paleo/climate_forcing/orbital_variations/insolation/" target="_blank" rel="noopener">Banedata · NOAA</a><a href="https://www.ncei.noaa.gov/access/paleo-search/study/5847" target="_blank" rel="noopener">LR04 · Lisiecki og Raymo</a><a href="https://science.nasa.gov/science-research/earth-science/milankovitch-orbital-cycles-and-their-role-in-earths-climate/" target="_blank" rel="noopener">Om syklusene · NASA</a><a href="../prototyper/solsystem/kilder.html" target="_blank" rel="noopener">Jordoverflate · NASA og Solar System Scope</a></div>
+        <p>Temperaturkurven viser et lokalt temperaturavvik ved Dome C i Antarktis. Jouzel og medarbeidere rekonstruerte temperaturen fra deuterium i iskjerner, relativt til gjennomsnittet for de siste 1 000 årene i referanseperioden. Mellom prøvene viser tidsmarkøren en interpolert temperatur. Den yngste prøven med temperatur er fra omkring 1912. LR04-serien bygger på oksygenisotoper i 57 havbunnskjerner. Både isvolum på land og temperaturen i dyphavet påvirker signalet. Dateringen av LR04 er delvis tilpasset banesyklusene.</p>
+        <div class="sources"><a href="https://doi.org/10.1594/PANGAEA.683655" target="_blank" rel="noopener">Dome C · Jouzel mfl. (2007), CC BY 3.0</a><a href="https://www.ncei.noaa.gov/pub/data/paleo/climate_forcing/orbital_variations/insolation/" target="_blank" rel="noopener">Banedata · NOAA</a><a href="https://www.ncei.noaa.gov/access/paleo-search/study/5847" target="_blank" rel="noopener">LR04 · Lisiecki og Raymo</a><a href="https://science.nasa.gov/science-research/earth-science/milankovitch-orbital-cycles-and-their-role-in-earths-climate/" target="_blank" rel="noopener">Om syklusene · NASA</a><a href="../prototyper/solsystem/kilder.html" target="_blank" rel="noopener">Jordoverflate · NASA og Solar System Scope</a></div>
       </div>
     </details>
     <p id="status" role="status" hidden></p>
