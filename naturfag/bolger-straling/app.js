@@ -129,7 +129,13 @@ function buildNav(){
   $('#topic-nav').innerHTML=topics.map(t=>`<div class="topic-item ${route.id===t.id?'expanded':''}" data-topic="${t.id}"><button class="topic-button" data-topic-button="${t.id}" aria-controls="nav-${t.id}" aria-expanded="${route.id===t.id}">${icon(t.id)}<span>${escapeHtml(t.title)}</span><span class="topic-chevron" aria-hidden="true">⌄</span></button><div id="nav-${t.id}" class="topic-sub">${[['fagstoff','Fagstoff'],['oppgaver','Oppgavebank'],['begreper','Begreper']].map(([view,label])=>`<button data-route="${t.id}/${view}" class="${route.id===t.id&&route.view===view?'active':''}" ${route.id===t.id&&route.view===view?'aria-current="page"':''}>${label}</button>`).join('')}</div></div>`).join('');
   $('#total-questions').textContent=allQuestions.length;
 }
-function applyTheme(){document.body.classList.toggle('dark',saved.theme==='dark');$('#theme-button').setAttribute('aria-label',saved.theme==='dark'?'Bytt til lys visning':'Bytt til mørk visning');repaint();}
+function applyTheme(){
+ const dark=saved.theme==='dark';
+ document.documentElement.classList.toggle('dark',dark);
+ document.body.classList.toggle('dark',dark);
+ $('#theme-button').setAttribute('aria-label',dark?'Bytt til lys visning':'Bytt til mørk visning');
+ repaint();
+}
 function navigate(value){if(location.hash.slice(1)===value){render();return;}location.hash=value;}
 function parseRoute(){
  let [id,view='fagstoff',requestedSection]=decodeURIComponent(location.hash.slice(1)).split('/');
@@ -390,6 +396,9 @@ $('#confirm-reset').addEventListener('click',()=>{mastered.clear();saved.bookmar
 addEventListener('hashchange',()=>{render();});
 function postState(){if(embedded&&parent!==window)parent.postMessage({type:'onlyfag:waves:state',topic:route.id,view:route.view,...(route.section&&{section:route.section})},location.origin);}
 if(embedded){
+ if(parent!==window){
+  try{saved.theme=parent.document.body.classList.contains('dark')?'dark':'light';}catch{}
+ }
  document.body.classList.add('embedded');
  addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==parent||!event.data||typeof event.data!=='object')return;

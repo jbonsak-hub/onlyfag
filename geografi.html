@@ -1,8 +1,20 @@
 <!DOCTYPE html>
 
 <html lang="no">
-<head><script src="assets/geography/quiz-assets/map-symbols-c60796fa54d7.js" defer></script>
+<head>
 <meta charset="utf-8"/>
+<script>
+try {
+  if (localStorage.getItem('geoDarkMode') === '1') document.documentElement.dataset.theme = 'dark';
+} catch {}
+</script>
+<style>
+@media screen {
+  html { background: #e9ede6; color-scheme: light; }
+  html[data-theme="dark"] { background: #0d1117; color-scheme: dark; }
+}
+</style>
+<script src="assets/geography/quiz-assets/map-symbols-c60796fa54d7.js" defer></script>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Fagside for geografi</title>
 <meta name="geo-build" content="v18-country-aliases-all-islands-audited">
@@ -75,6 +87,9 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 </head>
 <body data-geography-page data-subject="geografi" class="geo-home">
+<script>
+if (document.documentElement.dataset.theme === 'dark') document.body.classList.add('dark-mode');
+</script>
 <button class="geo-mobile-quiz-back" id="geoMobileQuizBack" type="button" onclick="exitQuizMode()" aria-label="Tilbake til quizoversikten" title="Tilbake til quizoversikten">← Oversikt</button>
 <nav class="sidebar" id="geography-navigation" data-subject-nav data-nav-drawer aria-label="Geografimeny">
 <h1><a class="geography-home-link" data-subject-home href="geografi.html">🌍 Geografi</a><button aria-label="Mørk modus" class="tool-button" id="dark-mode-toggle" data-nav-theme onclick="toggleDarkMode()" title="Mørk modus" type="button">◐</button><button type="button" data-info-trigger aria-label="Om OnlyFag"></button></h1>
@@ -1856,6 +1871,7 @@ showContent=function(id,item){
 
 const _fagsideApplyDarkMode=applyDarkMode;
 applyDarkMode=function(isDark){
+  document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
   _fagsideApplyDarkMode(isDark);
   syncMapLabTheme();
 };
