@@ -53,7 +53,7 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:58390';
       await fits(season);
 
       const cycles = await pick('milankovitch');
-      await cycles.waitForFunction(() => !document.querySelector('#play').disabled);
+      await cycles.locator('#play:enabled').waitFor();
       assert.equal(await cycles.locator('details').first().getAttribute('open'), null);
       await cycles.getByRole('button', { name: 'Aksehelning' }).click();
       await cycles.locator('#time').fill('-40');
