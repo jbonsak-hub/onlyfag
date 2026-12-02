@@ -163,7 +163,7 @@ dialog form {display:flex;gap:8px;justify-content:flex-end}
 @media(max-height:560px) and (min-width:741px) {
   :root[data-embedded=true] [data-view=overview] .tile.found {
     display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;
-    align-content:center;gap:3px 0;padding:0 1px;
+    align-content:center;gap:3px 0;padding:3px 1px 0;
   }
   :root[data-embedded=true] [data-view=overview] .tile.found .z {position:static;font-size:7px}
   :root[data-embedded=true] [data-view=overview] .tile.found .element-name {grid-column:1/-1}
