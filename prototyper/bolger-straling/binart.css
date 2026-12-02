@@ -1,0 +1,68 @@
+.tool-header {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.header-inner, #main {
+  max-width: 996px;
+  margin-inline: auto;
+  padding-inline: clamp(14px, 4vw, 46px);
+}
+.header-inner, .header-inner nav, .header-tools, .back-link, .result-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.header-inner { min-height: 52px; justify-content: space-between }
+.header-inner nav a { display: inline-flex; align-items: center; gap: 5px; font-weight: 650; text-decoration: none }
+.header-tools { gap: 6px }
+#main { padding-block: clamp(18px, 3vw, 32px) 40px }
+.back-link { gap: 7px; width: fit-content; margin-bottom: 10px; font-weight: 600; text-decoration: none }
+.back-link:hover, .header-inner nav a:hover { text-decoration: underline }
+h1 { margin-bottom: 5px; font-size: clamp(32px, 5vw, 48px); letter-spacing: -.045em; line-height: 1.1 }
+.lead { max-width: 64ch; margin: 0 0 22px; color: var(--muted); font-size: 16px }
+.lesson { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(16px, 3vw, 28px) }
+.lesson + .lesson { margin-top: 16px }
+.lesson h2 { font-size: clamp(21px, 3vw, 26px); line-height: 1.22; letter-spacing: -.035em; margin-bottom: 5px }
+.lesson > p { max-width: 76ch; margin-bottom: 14px }
+.integer-model { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(18px, 4vw, 40px); align-items: start }
+.decimal-control, .binary-control { min-width: 0 }
+.decimal-control label, .message-controls label, .control-label { display: block; font-weight: 700; margin: 0 0 6px }
+#decimal, #message { color: var(--ink); background: var(--surface); border: 1px solid var(--muted); border-radius: 7px }
+#decimal { width: 100px; max-width: 100%; font-weight: 650; font-size: 23px; line-height: 1.25; padding: 5px 8px }
+.decimal-control small { display: block; color: var(--muted); margin-top: 4px }
+#bits { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(3px, 1vw, 8px) }
+.bit { min-width: 0; width: 100%; display: grid; justify-items: center; align-content: center; gap: 3px; padding: 5px 0; border-radius: 7px; border-color: var(--line); background: var(--sidebar); color: var(--ink) }
+.bit .weight { font-size: clamp(11px, 1.5vw, 13px); font-weight: 600; line-height: 1.25 }
+.bit .digit { font: 650 clamp(19px, 2vw, 24px)/1.12 ui-monospace, monospace }
+.bit[aria-pressed=true] { background: var(--green); border-color: var(--green); color: var(--surface) }
+#sum, .bits-code, .encoded-bytes { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-variant-numeric: tabular-nums }
+#sum { display: block; margin-top: 7px; color: var(--green); font-weight: 700; overflow-wrap: anywhere }
+#number-error { color: var(--red); margin: 8px 0 0 }
+#examples { width: 100%; border-spacing: 0; margin: 8px 0 20px; text-align: left; border: 1px solid var(--line); border-radius: 8px; overflow: hidden }
+#examples td, #examples tbody th { background: var(--sidebar); padding: 6px clamp(4px, 2vw, 16px); border: 0 }
+#examples tbody tr + tr > * { border-top: 1px solid var(--line) }
+#examples tbody th { width: 15%; color: var(--green); font-size: 16px }
+#examples .letter { font-size: 12px; font-weight: 650; display: block; line-height: 1.25 }
+.bits-code { white-space: nowrap; font-size: clamp(11px, 2vw, 16px); letter-spacing: .02em; color: var(--ink) }
+.bits-code mark { background: var(--green); color: var(--surface); border-radius: 2px; padding-block: 1px }
+#message { display: block; width: 100%; padding: 8px 10px; min-height: 44px; resize: vertical; line-height: 1.45 }
+.result-heading { justify-content: space-between; flex-wrap: wrap; gap: 6px; margin: 11px 0 5px }
+.result-heading h3 { font-size: 15px; margin: 0 }
+#byte-count { font-size: 13px; color: var(--muted) }
+#encoded { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px }
+.encoded-character { padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--sidebar); max-width: 100% }
+.character-label { display: block; color: var(--green); font-weight: 700 }
+.encoded-bytes { display: flex; flex-wrap: wrap; gap: 0 6px; color: var(--ink); font-size: 14px }
+#more { margin-top: 8px }
+@media (max-width: 650px) {
+  .integer-model { grid-template-columns: 1fr; gap: 12px }
+  .decimal-control { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px }
+  .decimal-control label, .decimal-control small { margin: 0 }
+  #decimal { width: 80px; font-size: 18px }
+}
+@media (max-width: 420px) {
+  .lesson { padding: 12px }
+  #examples tbody th { width: auto; font-size: 13px }
+  #examples td, #examples tbody th { padding: 5px 3px }
+  #examples .bits-code { letter-spacing: 0 }
+}

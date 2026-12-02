@@ -1,5 +1,5 @@
 import {startCourse} from '../../naturfag/bolger-straling/app.js?v=20261129-kosmologi';
-import {topics as commTopics} from './communication.js?v=20261125-atom-release';
+import {topics as commTopics} from './communication.js?v=20261202-radiobolger';
 import {topics as radioTopics} from './radioactivity.js?v=20261116-naturfag2';
 import {topics as atmosphereTopics} from './cosmos-environment.js?v=20261129-universet';
 function redirectPublishedTopic() {

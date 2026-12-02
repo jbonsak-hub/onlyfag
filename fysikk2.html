@@ -148,6 +148,7 @@ body.exam-view .exam-section iframe{flex:1;min-width:0;min-height:0}
 .trivia-prompt mjx-container{font-size:116%!important}
 .trivia-gap-formula{display:block;margin-top:16px;font-size:1.32rem;font-weight:400}
 .trivia-greek-letter{font-family:Cambria,"Times New Roman",Georgia,serif;font-size:1.65em;font-weight:400}
+.trivia-clue{display:block;margin-top:.55em;font-size:.76em;line-height:1.4;font-weight:400}
 .trivia-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .trivia-option{min-height:66px;border:2px solid #d8cce3;border-radius:11px;background:#fff;color:#30223f;padding:12px 14px;font:inherit;font-size:1.02rem;font-weight:750;cursor:pointer;transition:border-color .12s,background .12s,transform .08s}
 .trivia-option mjx-container{font-size:145%!important;margin:0!important}
@@ -1689,19 +1690,18 @@ const triviaData = {
     {quantity:'lysfluks', symbol:'lm', name:'lumen'}
   ],
   constants:[
-    {name:'lyshastigheten i vakuum', symbol:'\\(c\\)', value:'3,00 · 10<sup>8</sup> m/s', distractors:['3,00 · 10<sup>6</sup> m/s','3,00 · 10<sup>7</sup> m/s','3,00 · 10<sup>9</sup> m/s']},
-    {name:'gravitasjonskonstanten', symbol:'\\(\\gamma\\)', value:'6,67 · 10<sup>−11</sup> N m²/kg²', distractors:['6,67 · 10<sup>−9</sup> N m²/kg²','6,67 · 10<sup>−10</sup> N m²/kg²','6,67 · 10<sup>−12</sup> N m²/kg²']},
-    {name:'Plancks konstant', symbol:'\\(h\\)', value:'6,63 · 10<sup>−34</sup> J s', distractors:['6,63 · 10<sup>−32</sup> J s','6,63 · 10<sup>−33</sup> J s','6,63 · 10<sup>−35</sup> J s']},
-    {name:'elementærladningen', symbol:'\\(e\\)', value:'1,602 · 10<sup>−19</sup> C', distractors:['1,602 · 10<sup>−17</sup> C','1,602 · 10<sup>−18</sup> C','1,602 · 10<sup>−20</sup> C']},
-    {name:'vakuumpermittiviteten', symbol:'\\(\\varepsilon_0\\)', value:'8,85 · 10<sup>−12</sup> F/m', distractors:['8,85 · 10<sup>−10</sup> F/m','8,85 · 10<sup>−11</sup> F/m','8,85 · 10<sup>−13</sup> F/m']},
-    {name:'Coulombkonstanten', symbol:'\\(k_e\\)', value:'8,99 · 10<sup>9</sup> N m²/C²', distractors:['8,99 · 10<sup>7</sup> N m²/C²','8,99 · 10<sup>8</sup> N m²/C²','8,99 · 10<sup>10</sup> N m²/C²']},
-    {name:'Biot–Savarts konstant', symbol:'\\(k_m\\)', value:'2,00 · 10<sup>−7</sup> N/A²', distractors:['2,00 · 10<sup>−6</sup> N/A²','2,00 · 10<sup>−8</sup> N/A²','2,00 · 10<sup>−9</sup> N/A²']},
-    {name:'Boltzmanns konstant', symbol:'\\(k_B\\)', value:'1,38 · 10<sup>−23</sup> J/K', distractors:['1,38 · 10<sup>−21</sup> J/K','1,38 · 10<sup>−22</sup> J/K','1,38 · 10<sup>−24</sup> J/K']},
-    {name:'Avogadros tall', symbol:'\\(N_A\\)', value:'6,02 · 10<sup>23</sup> mol<sup>−1</sup>', distractors:['6,02 · 10<sup>21</sup> mol<sup>−1</sup>','6,02 · 10<sup>22</sup> mol<sup>−1</sup>','6,02 · 10<sup>24</sup> mol<sup>−1</sup>']},
-    {name:'Stefan–Boltzmanns konstant', symbol:'\\(\\sigma\\)', value:'5,67 · 10<sup>−8</sup> W/(m² K⁴)', distractors:['5,67 · 10<sup>−6</sup> W/(m² K⁴)','5,67 · 10<sup>−7</sup> W/(m² K⁴)','5,67 · 10<sup>−9</sup> W/(m² K⁴)']},
-    {name:'Wiens konstant', symbol:'\\(a\\)', value:'2,90 · 10<sup>−3</sup> m K', distractors:['2,90 · 10<sup>−1</sup> m K','2,90 · 10<sup>−2</sup> m K','2,90 · 10<sup>−4</sup> m K']},
-    {name:'solarkonstanten', symbol:'\\(S\\)', value:'1361 W/m²', distractors:['136,1 W/m²','13 610 W/m²','1,361 W/m²']},
-    {name:'standard tyngdeakselerasjon', symbol:'\\(g\\)', value:'9,81 m/s²', distractors:['0,981 m/s²','98,1 m/s²','9,81 km/s²']}
+    {name:'lyshastigheten i vakuum', symbol:'\\(c\\)', value:'3,00 · 10<sup>8</sup> m/s', clue:'Et radiosignal fra en sonde ved Månen bruker litt over ett sekund på veien til Jorda.'},
+    {name:'gravitasjonskonstanten', symbol:'\\(\\gamma\\)', value:'6,67 · 10<sup>−11</sup> N m²/kg²', clue:'Den inngår i kraftloven som holder planetene i bane rundt Sola.'},
+    {name:'Plancks konstant', symbol:'\\(h\\)', value:'6,63 · 10<sup>−34</sup> J s', clue:'Gang konstanten med frekvensen for å få energien til ett foton.'},
+    {name:'elementærladningen', symbol:'\\(e\\)', value:'1,602 · 10<sup>−19</sup> C', clue:'Et elektron og et proton har like stor ladning med motsatt fortegn.'},
+    {name:'Coulombkonstanten', symbol:'\\(k_e\\)', value:'8,99 · 10<sup>9</sup> N m²/C²', clue:'Den inngår i kraftloven mellom to punktladninger.'},
+    {name:'Biot–Savarts konstant', symbol:'\\(k_m\\)', value:'2,00 · 10<sup>−7</sup> N/A²', clue:'Den brukes i uttrykket for magnetfeltet rundt en lang, rett strømleder.'},
+    {name:'Boltzmanns konstant', symbol:'\\(k_B\\)', value:'1,38 · 10<sup>−23</sup> J/K', clue:'Gang konstanten med temperaturen i kelvin for å få en energi per partikkel.'},
+    {name:'Avogadros tall', symbol:'\\(N_A\\)', value:'6,02 · 10<sup>23</sup> mol<sup>−1</sup>', clue:'Den knytter stoffmengde i mol til antall partikler.'},
+    {name:'Stefan–Boltzmanns konstant', symbol:'\\(\\sigma\\)', value:'5,67 · 10<sup>−8</sup> W/(m² K⁴)', clue:'Utstrålt effekt per kvadratmeter fra et svart legeme øker med fjerde potens av temperaturen.'},
+    {name:'Wiens konstant', symbol:'\\(a\\)', value:'2,90 · 10<sup>−3</sup> m K', clue:'Når temperaturen til et svart legeme dobles, halveres bølgelengden ved strålingstoppen.'},
+    {name:'solarkonstanten', symbol:'\\(S\\)', value:'1361 W/m²', distractors:['136,1 W/m²','13 610 W/m²','1,361 W/m²'], clue:'Verdien gjelder innstråling på en flate vinkelrett på solstrålene like utenfor jordas atmosfære.'},
+    {name:'standard tyngdeakselerasjon', symbol:'\\(g\\)', value:'9,81 m/s²', distractors:['0,981 m/s²','98,1 m/s²','981 m/s²'], clue:'Et legeme som slippes fra ro nær jordoverflaten, øker farten med omtrent 35 km/h i løpet av det første sekundet.'}
   ],
   mathConstants:[
     {key:'pi', name:'pi', symbol:'π', value:'3,141592653589793', digits:'3141592653'},
@@ -1709,27 +1709,27 @@ const triviaData = {
     {key:'euler', name:'Eulers tall', symbol:'e', value:'2,718281828459045', digits:'2718281828459045'}
   ],
   values:[
-    {family:'partikkelmasser', name:'elektronets hvilemasse', value:'9,109 · 10<sup>−31</sup> kg'},
-    {family:'partikkelmasser', name:'muonets hvilemasse', value:'1,884 · 10<sup>−28</sup> kg'},
-    {family:'partikkelmasser', name:'protonets hvilemasse', value:'1,673 · 10<sup>−27</sup> kg'},
-    {family:'partikkelmasser', name:'nøytronets hvilemasse', value:'1,675 · 10<sup>−27</sup> kg'},
-    {family:'partikkelmasser', name:'alfapartikkelens masse', value:'6,645 · 10<sup>−27</sup> kg'},
-    {family:'himmellegememasser', name:'Månens masse', value:'7,35 · 10<sup>22</sup> kg'},
-    {family:'himmellegememasser', name:'Jordas masse', value:'5,97 · 10<sup>24</sup> kg'},
-    {family:'himmellegememasser', name:'Jupiters masse', value:'1,90 · 10<sup>27</sup> kg'},
-    {family:'himmellegememasser', name:'Solas masse', value:'1,99 · 10<sup>30</sup> kg'},
-    {family:'radier', name:'Månens middelradius', value:'1,737 · 10<sup>6</sup> m'},
-    {family:'radier', name:'Jordas middelradius', value:'6,371 · 10<sup>6</sup> m'},
-    {family:'radier', name:'Jupiters middelradius', value:'6,991 · 10<sup>7</sup> m'},
-    {family:'radier', name:'Solas radius', value:'6,96 · 10<sup>8</sup> m'},
-    {family:'avstander', name:'middelavstanden mellom Jorda og Månen', value:'3,84 · 10<sup>8</sup> m'},
-    {family:'avstander', name:'én astronomisk enhet', value:'1,496 · 10<sup>11</sup> m'},
-    {family:'avstander', name:'ett lysår', value:'9,46 · 10<sup>15</sup> m'},
-    {family:'avstander', name:'én parsec', value:'3,09 · 10<sup>16</sup> m'},
-    {family:'hastigheter', name:'lydhastigheten i luft ved 20 °C', value:'343 m/s'},
-    {family:'hastigheter', name:'banefarten til ISS', value:'7,66 · 10<sup>3</sup> m/s'},
-    {family:'hastigheter', name:'Jordas gjennomsnittlige banefart rundt Sola', value:'2,98 · 10<sup>4</sup> m/s'},
-    {family:'hastigheter', name:'unnslipningsfarten fra Jordas overflate', value:'1,12 · 10<sup>4</sup> m/s'}
+    {family:'partikkelmasser', name:'elektronets hvilemasse', value:'9,109 · 10<sup>−31</sup> kg', clue:'Partikkelen har negativ ladning og finnes i alle nøytrale atomer.'},
+    {family:'partikkelmasser', name:'muonets hvilemasse', value:'1,884 · 10<sup>−28</sup> kg', clue:'Dette er en ustabil slektning av elektronet som blant annet dannes når kosmisk stråling treffer atmosfæren.'},
+    {family:'partikkelmasser', name:'protonets hvilemasse', value:'1,673 · 10<sup>−27</sup> kg', clue:'Partikkelen finnes i atomkjernen og har positiv ladning.'},
+    {family:'partikkelmasser', name:'nøytronets hvilemasse', value:'1,675 · 10<sup>−27</sup> kg', exponents:[-30,-24,-21], clue:'Partikkelen finnes i atomkjernen og er elektrisk nøytral.'},
+    {family:'partikkelmasser', name:'alfapartikkelens masse', value:'6,645 · 10<sup>−27</sup> kg', clue:'Partikkelen består av to protoner og to nøytroner.'},
+    {family:'himmellegememasser', name:'Månens masse', value:'7,35 · 10<sup>22</sup> kg', clue:'Dette himmellegemet har omtrent en åttidel av jordas masse.'},
+    {family:'himmellegememasser', name:'Jordas masse', value:'5,97 · 10<sup>24</sup> kg', clue:'Himmellegemet går i bane rundt Sola på ett år.'},
+    {family:'himmellegememasser', name:'Jupiters masse', value:'1,90 · 10<sup>27</sup> kg', exponents:[18,33,41], clue:'Himmellegemet har omtrent 318 ganger så stor masse som Jorda.'},
+    {family:'himmellegememasser', name:'Solas masse', value:'1,99 · 10<sup>30</sup> kg', clue:'Over 99 prosent av massen i solsystemet er samlet i dette himmellegemet.'},
+    {family:'radier', name:'Månens middelradius', value:'1,737 · 10<sup>6</sup> m', clue:'Diameteren er litt over en firedel av jordas diameter.'},
+    {family:'radier', name:'Jordas middelradius', value:'6,371 · 10<sup>6</sup> m', clue:'En reise langs ekvator på dette himmellegemet er omtrent 40 000 km.'},
+    {family:'radier', name:'Jupiters middelradius', value:'6,991 · 10<sup>7</sup> m', clue:'Radiusen er omtrent elleve ganger jordas radius.'},
+    {family:'radier', name:'Solas radius', value:'6,96 · 10<sup>8</sup> m', clue:'Radiusen er litt over hundre ganger jordas radius.'},
+    {family:'avstander', name:'middelavstanden mellom Jorda og Månen', value:'3,84 · 10<sup>8</sup> m', clue:'Lys bruker omtrent 1,3 sekunder på strekningen.'},
+    {family:'avstander', name:'én astronomisk enhet', value:'1,496 · 10<sup>11</sup> m', clue:'Lys bruker drøyt åtte minutter på strekningen.'},
+    {family:'avstander', name:'ett lysår', value:'9,46 · 10<sup>15</sup> m', clue:'Etter Sola ligger den nærmeste stjerna litt over fire slike lengder fra oss.'},
+    {family:'avstander', name:'én parsec', value:'3,09 · 10<sup>16</sup> m', clue:'Lys bruker litt over tre år på denne strekningen.'},
+    {family:'hastigheter', name:'lydhastigheten i luft ved 20 °C', value:'343 m/s', distractors:['3,43 m/s','34,3 m/s','3430 m/s'], clue:'Ved et lynnedslag én kilometer unna tar det omtrent tre sekunder før du hører tordenen.'},
+    {family:'hastigheter', name:'banefarten til ISS', value:'7,66 · 10<sup>3</sup> m/s', clue:'I denne farten tar en runde like over jordatmosfæren omtrent halvannen time.'},
+    {family:'hastigheter', name:'Jordas gjennomsnittlige banefart rundt Sola', value:'2,98 · 10<sup>4</sup> m/s', clue:'I denne farten blir strekningen omtrent 2,6 millioner kilometer i løpet av ett døgn.'},
+    {family:'hastigheter', name:'unnslipningsfarten fra Jordas overflate', value:'1,12 · 10<sup>4</sup> m/s', clue:'Farten er omtrent 1,4 ganger så stor som banefarten til en satellitt i lav jordbane.'}
   ],
   prefixes:[
     {name:'yotta', symbol:'Y', factor:'10<sup>24</sup>'},
@@ -1895,13 +1895,26 @@ function buildUnitQuestion(){
   return triviaQuestion('units','Hva heter SI-enheten med symbol <strong>' + row.symbol + '</strong>?',row.name,triviaData.units.map(item => item.name),'symbol-name:' + row.symbol);
 }
 
+function magnitudeDistractors(row){
+  if(row.distractors) return row.distractors;
+  const power = /10<sup>(−?\d+)<\/sup>/;
+  const exponent = Number(row.value.match(power)[1].replace('−','-'));
+  const offsets = triviaPick([[-6,-3,3],[-3,3,6]]);
+  const exponents = row.exponents || offsets.map(offset => exponent + offset);
+  return exponents.map(value => row.value.replace(power,'10<sup>' + String(value).replace('-','−') + '</sup>'));
+}
+
+function valueClue(row){
+  return '<span class="trivia-clue">' + row.clue + '</span>';
+}
+
 function buildPhysicalConstantQuestion(){
   const row = triviaPick(triviaData.constants);
   const direction = Math.floor(Math.random() * 4);
   if(direction === 0) return triviaQuestion('constants','Hvilket symbol brukes for <strong>' + row.name + '</strong>?',row.symbol,triviaData.constants.map(item => item.symbol),'name-symbol:' + row.name);
   if(direction === 1) return triviaQuestion('constants','Hvilken fysisk konstant betegnes med ' + row.symbol + '?',row.name,triviaData.constants.map(item => item.name),'symbol-name:' + row.name);
-  if(direction === 2) return triviaQuestion('constants','Hva er den omtrentlige verdien til <strong>' + row.name + '</strong>?',row.value,row.distractors,'name-value:' + row.name);
-  return triviaQuestion('constants','Hvilken konstant har omtrent verdien <strong>' + row.value + '</strong>?',row.name,triviaData.constants.map(item => item.name),'value-name:' + row.name);
+  if(direction === 2) return triviaQuestion('constants','Hva er den omtrentlige verdien til <strong>' + row.name + '</strong>?',row.value,magnitudeDistractors(row),'name-value:' + row.name);
+  return triviaQuestion('constants','Hvilken konstant har omtrent verdien <strong>' + row.value + '</strong>?' + valueClue(row),row.name,triviaData.constants.map(item => item.name),'value-name:' + row.name);
 }
 
 function buildMathematicalConstantQuestion(){
@@ -1924,12 +1937,35 @@ function buildConstantQuestion(){
   return Math.random() < 0.6 ? buildPhysicalConstantQuestion() : buildMathematicalConstantQuestion();
 }
 
+// Compare like units. Familiar reference values also distinguish nearby particle masses and orbital speeds.
+const triviaComparisonValues = [
+  ...triviaData.values,
+  {name:'massen til én liter vann', value:'1 kg'},
+  {name:'bølgelengden til grønt lys', value:'5,5 · 10<sup>−7</sup> m'},
+  {name:'lengden til et olympisk svømmebasseng', value:'50 m'},
+  {name:'vanlig gangfart', value:'1,4 m/s'},
+  {name:'lyshastigheten i vakuum', value:'3,00 · 10<sup>8</sup> m/s'}
+].map(item => {
+  const [,coefficient,exponent,unit] = item.value.match(/^([\d,]+)(?: · 10<sup>(−?\d+)<\/sup>)? (.+)$/);
+  const magnitude = Math.log10(Number(coefficient.replace(',','.'))) + Number((exponent || '0').replace('−','-'));
+  return {name:item.name,unit,magnitude};
+});
+
+function valueNameAlternatives(row){
+  const correct = triviaComparisonValues.find(item => item.name === row.name);
+  const choices = [correct];
+  for(const item of triviaShuffle(triviaComparisonValues.filter(item => item.unit === correct.unit))){
+    if(choices.every(other => Math.abs(other.magnitude - item.magnitude) >= 1)) choices.push(item);
+    if(choices.length === 4) break;
+  }
+  return choices.map(item => item.name);
+}
+
 function buildValueQuestion(){
   const row = triviaPick(triviaData.values);
-  const family = triviaData.values.filter(item => item.family === row.family);
   const direction = Math.floor(Math.random() * 2);
-  if(direction === 0) return triviaQuestion('values','Hva er den omtrentlige verdien til <strong>' + row.name + '</strong>?',row.value,family.map(item => item.value),'name-value:' + row.name);
-  return triviaQuestion('values','Hvilken størrelse er omtrent <strong>' + row.value + '</strong>?',row.name,family.map(item => item.name),'value-name:' + row.name);
+  if(direction === 0) return triviaQuestion('values','Hva er den omtrentlige verdien til <strong>' + row.name + '</strong>?',row.value,magnitudeDistractors(row),'name-value:' + row.name);
+  return triviaQuestion('values','Hvilken størrelse er omtrent <strong>' + row.value + '</strong>?' + valueClue(row),row.name,valueNameAlternatives(row),'value-name:' + row.name);
 }
 
 function prefixExponent(item){
@@ -2019,20 +2055,41 @@ function buildGreekQuestion(){
   return triviaQuestion('greek','Hvilken stor bokstav hører til <span class="trivia-greek-letter">' + row.lower + '</span>?',row.upper,triviaData.greek.map(item => item.upper),'lower-upper:' + row.name);
 }
 
+function elementAlternatives(row){
+  if(row.number <= 20){
+    return triviaData.elements.filter(item => item.number <= 20)
+      .sort((a,b) => Math.abs(a.number-row.number) - Math.abs(b.number-row.number)).slice(0,7);
+  }
+  const gap = 12;
+  const [low,middle,high] = [[1,20],[21,39],[40,64],[65,118]]
+    .filter(([min,max]) => row.number < min || row.number > max)
+    .map(([min,max]) => triviaData.elements.filter(item =>
+      item.number >= min && item.number <= max && Math.abs(item.number-row.number) >= gap));
+  // Select a middle value that leaves room for both neighbours, even at a band edge.
+  const viable = middle.filter(item => low.some(lower => item.number-lower.number >= gap) &&
+    high.some(upper => upper.number-item.number >= gap));
+  if(!viable.length) return [];
+  const center = triviaPick(viable);
+  return [row,triviaPick(low.filter(item => center.number-item.number >= gap)),center,
+    triviaPick(high.filter(item => item.number-center.number >= gap))];
+}
+
 function buildElementQuestion(){
   const row = triviaPick(triviaData.elements);
-  const nearby = triviaData.elements.slice().sort((a,b) => Math.abs(a.number - row.number) - Math.abs(b.number - row.number)).slice(0,7);
   const direction = Math.floor(Math.random() * 9);
+  const alternatives = elementAlternatives(row);
+  const period = row.number <= 36 ? 4 : row.number <= 54 ? 5 : row.number <= 86 ? 6 : 7;
+  const clue = row.number > 20 ? '<span class="trivia-clue">Grunnstoffet står i periode ' + period + '.</span>' : '';
   const mass = row.mass + ' u';
-  if(direction === 0) return triviaQuestion('elements','Hva er grunnstoffsymbolet til <strong>' + row.name + '</strong>?',row.symbol,nearby.map(item => item.symbol),'name-symbol:' + row.name);
-  if(direction === 1) return triviaQuestion('elements','Hvilket grunnstoff har symbolet <strong>' + row.symbol + '</strong>?',row.name,nearby.map(item => item.name),'symbol-name:' + row.symbol);
-  if(direction === 2) return triviaQuestion('elements','Hva er atomnummeret til <strong>' + row.name + '</strong>?',String(row.number),nearby.map(item => String(item.number)),'name-number:' + row.name);
-  if(direction === 3) return triviaQuestion('elements','Hvilket grunnstoff har atomnummer <strong>' + row.number + '</strong>?',row.name,nearby.map(item => item.name),'number-name:' + row.number);
-  if(direction === 4) return triviaQuestion('elements','Hva er atomnummeret til <strong>' + row.symbol + '</strong>?',String(row.number),nearby.map(item => String(item.number)),'symbol-number:' + row.symbol);
-  if(direction === 5) return triviaQuestion('elements','Hvilket symbol har grunnstoffet med atomnummer <strong>' + row.number + '</strong>?',row.symbol,nearby.map(item => item.symbol),'number-symbol:' + row.number);
-  if(direction === 6) return triviaQuestion('elements','Hva er atommassen til <strong>' + row.name + '</strong>?',mass,nearby.map(item => item.mass + ' u'),'name-mass:' + row.name);
-  if(direction === 7) return triviaQuestion('elements','Hva er atommassen til <strong>' + row.symbol + '</strong>?',mass,nearby.map(item => item.mass + ' u'),'symbol-mass:' + row.symbol);
-  return triviaQuestion('elements','Hvilket grunnstoff har atommassen <strong>' + mass + '</strong>?',row.name,nearby.map(item => item.name),'mass-name:' + row.name);
+  if(direction === 0) return triviaQuestion('elements','Hva er grunnstoffsymbolet til <strong>' + row.name + '</strong>?',row.symbol,alternatives.map(item => item.symbol),'name-symbol:' + row.name);
+  if(direction === 1) return triviaQuestion('elements','Hvilket grunnstoff har symbolet <strong>' + row.symbol + '</strong>?',row.name,alternatives.map(item => item.name),'symbol-name:' + row.symbol);
+  if(direction === 2) return triviaQuestion('elements','Hva er atomnummeret til <strong>' + row.name + '</strong>?',String(row.number),alternatives.map(item => String(item.number)),'name-number:' + row.name);
+  if(direction === 3) return triviaQuestion('elements','Hvilket grunnstoff har atomnummer <strong>' + row.number + '</strong>?' + clue,row.name,alternatives.map(item => item.name),'number-name:' + row.number);
+  if(direction === 4) return triviaQuestion('elements','Hva er atomnummeret til <strong>' + row.symbol + '</strong>?',String(row.number),alternatives.map(item => String(item.number)),'symbol-number:' + row.symbol);
+  if(direction === 5) return triviaQuestion('elements','Hvilket symbol har grunnstoffet med atomnummer <strong>' + row.number + '</strong>?' + clue,row.symbol,alternatives.map(item => item.symbol),'number-symbol:' + row.number);
+  if(direction === 6) return triviaQuestion('elements','Hva er atommassen til <strong>' + row.name + '</strong>?',mass,alternatives.map(item => item.mass + ' u'),'name-mass:' + row.name);
+  if(direction === 7) return triviaQuestion('elements','Hva er atommassen til <strong>' + row.symbol + '</strong>?',mass,alternatives.map(item => item.mass + ' u'),'symbol-mass:' + row.symbol);
+  return triviaQuestion('elements','Hvilket grunnstoff har atommassen <strong>' + mass + '</strong>?' + clue,row.name,alternatives.map(item => item.name),'mass-name:' + row.name);
 }
 
 const triviaBuilders = {

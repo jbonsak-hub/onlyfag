@@ -388,7 +388,21 @@ function assertMatrixQuestion(q,correct){
   assert.equal(launcher.getAttribute('aria-expanded'),'false');
  }finally{spectrumFixture.destroy();}
  const comm=modelFixture(source.find(t=>t.id==='kommunikasjon'));
- try{for(const stage of ['auto','0','1','2','3','4','5'])comm.change('ema-flow-stage',stage,'change');for(const direction of ['a-b','b-a'])for(const route of ['direct','reflection']){comm.change('ema-network-direction',direction,'change');comm.change('ema-network-path',route,'change');comm.tick(.8);assert.ok(!/NaN|Infinity|undefined/.test(comm.html()));}
+ try{
+  for(const stage of ['auto','0','1','2','3','4','5'])comm.change('ema-flow-stage',stage,'change');
+  assert.equal(comm.get('ema-network-direction'),undefined);
+  assert.equal(comm.get('ema-network-path'),undefined);
+  assert.equal(comm.get('ema-network-plot').querySelectorAll('.ema-network-link').length,3);
+  assert.deepEqual(comm.get('ema-message-bytes').querySelectorAll('code').map(node=>node.textContent),['01001000','01000101','01001001']);
+  assert.equal(comm.get('ema-byte'),undefined);
+  const originalWave=comm.get('ema-signal-plot').querySelector('.ema-coded-wave').getAttribute('d');
+  comm.root.querySelector('[data-ema-mode=fsk]').dispatch('click');
+  assert.match(comm.get('ema-mode-explanation').textContent,/frekvens/);
+  assert.notEqual(comm.get('ema-signal-plot').querySelector('.ema-coded-wave').getAttribute('d'),originalWave);
+  comm.change('ema-message','Å');
+  assert.deepEqual(comm.get('ema-message-bytes').querySelectorAll('code').map(node=>node.textContent),['11000011','10000101']);
+  comm.tick(.8);
+  assert.ok(!/NaN|Infinity|undefined/.test(comm.html()));
   const signalTime=comm.now('#ema-signal-plot');assert.ok(signalTime>0);comm.pause('#ema-signal-plot');const signalBefore=comm.get('ema-signal-plot').serialize(),networkBefore=comm.get('ema-network-plot').serialize();comm.tick(.9);assert.equal(comm.get('ema-signal-plot').serialize(),signalBefore);assert.equal(comm.now('#ema-signal-plot'),signalTime);assert.ok(comm.now('#ema-network-plot')>signalTime);assert.notEqual(comm.get('ema-network-plot').serialize(),networkBefore,'Pausing the encoding waveform does not pause the radio network.');
  }finally{comm.destroy();}
  const revisionGroups=await require('./bolger-straling-revision.cjs').runRevisionChecks({modelFixture,topics:source});
