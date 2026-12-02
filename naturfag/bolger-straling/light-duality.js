@@ -1,3 +1,5 @@
+import {wavelengthColor} from './element-spectra.js?v=20261129-gassfarge';
+
 const burstSize = 500;
 const launchDelay = .34;
 const burstInterval = .011;
@@ -79,40 +81,33 @@ const styles = `<style>
 .ld-more-body{padding:0 2px 15px}
 .ld-more-body h3{font-size:1.15rem;margin:7px 0 8px}
 .ld-more-body .ld-pe-heading{margin-top:24px}
-.ld-pe-model.model{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(195px,1fr);align-items:center;gap:16px;width:100%;max-width:none;padding:14px;margin:14px 0}
+.ld-pe-model.model{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;width:100%;max-width:800px;padding:14px;margin:14px auto}
 .model.ld-pe-model #ld-pe-scene{display:block;width:100%;height:auto;min-height:0;max-height:none;margin:0}
-.ld-pe-controls{display:grid;gap:9px;min-width:0}
-.ld-pe-controls label{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 9px;font-weight:650}
-.ld-pe-controls select,.ld-pe-controls input{grid-column:1/-1;width:100%;min-width:0}
-.ld-pe-controls select{padding:6px;border:1px solid var(--line);border-radius:7px;color:var(--ink);background:var(--surface);font-size:.93rem}
-.ld-pe-controls output{font-size:.86rem;color:var(--muted);font-weight:500}
-.ld-pe-controls button{min-height:36px;justify-self:start}
-.ld-pe-controls p{margin:0}
-.ld-pe-controls #ld-pe-result{color:var(--muted);font-size:.92rem}
-.ld-pe-count{font-size:.92rem;font-variant-numeric:tabular-nums}
+.ld-pe-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 26px}
+.ld-pe-controls label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 6px;font-weight:650}
+.ld-pe-controls input{grid-column:1/-1;width:100%;min-width:0;height:30px;margin:0;accent-color:var(--green)}
+.ld-pe-controls output{font-size:.86rem;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.ld-pe-feedback{border-top:1px solid var(--line);padding-top:12px}
+.ld-pe-feedback p{margin:0;font-size:clamp(13px,1.2vw,14px);line-height:1.55}
+.ld-pe-feedback .ld-pe-count{margin-top:7px;color:var(--muted);font-size:.83rem;font-variant-numeric:tabular-nums}
 .ld-pe-model .animation-surface>.animation-toolbar{top:0;right:0}
-@media(max-width:750px){.ld-pe-model.model{grid-template-columns:1fr;gap:12px}.ld-pe-controls button{min-height:44px}.ld-more{padding:0 9px}}
+@media(max-width:620px){.ld-pe-controls{grid-template-columns:1fr}.ld-pe-model.model{gap:10px;padding:10px}.ld-more{padding:0 9px}}
 </style>`;
 
 const thresholdNm = 500;
 const photonTravelTime = .72;
-const flashDuration = 1.6;
-const wavelengths = [
-  {nm: 650, name: 'Rødt', color: '#ff9b91'},
-  {nm: 530, name: 'Grønt', color: '#a8e6ba'},
-  {nm: thresholdNm, name: 'Blågrønt', color: '#9ee6df'},
-  {nm: 440, name: 'Blått', color: '#9ebdff'},
-  {nm: 405, name: 'Fiolett', color: '#d0b4ff'},
-  {nm: 320, name: 'Ultrafiolett', color: '#b9b4ff'}
-];
+const colorBands = [[380,'UV'],[440,'fiolett'],[490,'blått'],[510,'blågrønt'],[565,'grønt'],[590,'gult'],[625,'oransje'],[Infinity,'rødt']];
+const decimal = new Intl.NumberFormat('nb-NO', {maximumSignificantDigits: 2});
 
-const photoelectric = `<h3 class="ld-pe-heading">Fotoelektrisk effekt</h3>
-  <p>Prøv sterkt rødt lys på metallplata. Bytt så til svakt fiolett lys. Når løsner det elektroner?</p>
+const photoelectric = `<h3 class="ld-pe-heading">Fotoelektrisk effekt viser lysets partikkelegenskaper</h3>
+  <p>Ett foton kan gi energien sin til ett elektron i metallplata. Grensebølgelengden for denne plata er ${thresholdNm} nm. Sammenlign sterkt rødt lys med svakt fiolett lys. Hvilket av dem får elektroner til å løsne?</p>
   <div class="model ld-pe-model" data-model-layout="custom">
     <svg id="ld-pe-scene" viewBox="0 0 590 195" role="img" aria-labelledby="ld-pe-title ld-pe-desc">
       <title id="ld-pe-title">Lys mot en metallplate</title>
       <desc id="ld-pe-desc">Fotoner treffer oversiden av plata skrått fra venstre. Frigjorte elektroner beveger seg skrått opp mot høyre.</desc>
       <defs>
+        <g id="ld-pe-photon"><circle r="7" fill="currentColor" opacity=".28"/><circle r="3.8" fill="currentColor" stroke="#fff" stroke-width=".8"/><circle r="1.3" fill="#fff"/></g>
+        <g id="ld-pe-electron"><circle r="6.5" fill="#a4e8f4"/><path d="M-3 0h6" stroke="#123c54" stroke-width="1.8"/></g>
         <linearGradient id="ld-pe-bg" x2="1" y2="1">
           <stop stop-color="#181b36"/><stop offset="1" stop-color="#16243b"/>
         </linearGradient>
@@ -129,7 +124,7 @@ const photoelectric = `<h3 class="ld-pe-heading">Fotoelektrisk effekt</h3>
       <rect width="590" height="195" rx="10" fill="url(#ld-pe-bg)"/>
       <rect width="590" height="195" rx="10" fill="url(#ld-pe-grid)"/>
       <path id="ld-pe-beam" d="M72 62 229 135" stroke="#ff9b91" stroke-width="12" stroke-opacity=".15" stroke-linecap="round"/>
-      <path d="M102 77 216 130M260 133 404 63" fill="none" stroke="#adb9d1" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="4 6" marker-end="url(#ld-pe-arrow)"/>
+      <path id="ld-pe-electron-path" d="M260 133 404 63" fill="none" stroke="#adb9d1" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="4 6" marker-end="url(#ld-pe-arrow)"/>
       <rect x="45" y="45" width="31" height="24" rx="5" transform="rotate(26 60 57)" fill="#4d5d83" stroke="#a5b7db"/>
       <path id="ld-pe-lamp" d="M75 52 67 70" stroke="#ff9b91" stroke-width="3" stroke-linecap="round"/>
       <path d="M153 142H389l30 12v13H153Z" fill="url(#ld-pe-metal)" stroke="#91a7c2"/>
@@ -143,113 +138,143 @@ const photoelectric = `<h3 class="ld-pe-heading">Fotoelektrisk effekt</h3>
       </g>
     </svg>
     <div class="ld-pe-controls">
-      <label for="ld-pe-wavelength">Bølgelengde<select id="ld-pe-wavelength">${wavelengths.map(({nm, name}) =>
-        `<option value="${nm}">${name} lys · ${nm} nm</option>`
-      ).join('')}</select></label>
-      <label for="ld-pe-intensity">Lysintensitet <output id="ld-pe-intensity-value" for="ld-pe-intensity">1 av 5</output>
-        <input id="ld-pe-intensity" type="range" min="1" max="5" value="1">
+      <label for="ld-pe-wavelength">Bølgelengde <output id="ld-pe-wavelength-value" for="ld-pe-wavelength"></output>
+        <input id="ld-pe-wavelength" type="range" min="320" max="700" step="1" value="440">
       </label>
-      <button id="ld-pe-run" type="button">Belys metallplata</button>
-      <p id="ld-pe-result" role="status">Grensebølgelengde for metallet i modellen er ${thresholdNm} nm.</p>
-      <p class="ld-pe-count"><strong id="ld-pe-count">0</strong> <span id="ld-pe-count-label">elektroner frigjort</span></p>
+      <label for="ld-pe-intensity">Lysintensitet <output id="ld-pe-intensity-value" for="ld-pe-intensity"></output>
+        <input id="ld-pe-intensity" type="range" min="0" max="100" step="1" value="45">
+      </label>
     </div>
-  </div>
-  <p class="ld-pe-insight">Kortere bølgelengde gir mer energi per foton. Når et foton river løs et elektron, blir energien som er til overs, elektronets bevegelsesenergi. Ved samme bølgelengde gir sterkere lys flere fotoner per sekund. Da kan flere elektroner frigjøres.</p>`;
+    <div class="ld-pe-feedback">
+      <p id="ld-pe-result" role="status"><strong id="ld-pe-outcome"></strong> <span id="ld-pe-reason"></span></p>
+      <p class="ld-pe-count"><strong id="ld-pe-count">0</strong> <span id="ld-pe-count-label">elektroner frigjort</span> siden siste justering</p>
+    </div>
+  </div>`;
 
 function mountPhotoelectric(root, api) {
   const scene = root.querySelector('#ld-pe-scene');
   if (!scene) return;
   const wavelength = root.querySelector('#ld-pe-wavelength');
   const intensity = root.querySelector('#ld-pe-intensity');
+  const wavelengthValue = root.querySelector('#ld-pe-wavelength-value');
   const intensityValue = root.querySelector('#ld-pe-intensity-value');
   const beam = scene.querySelector('#ld-pe-beam');
   const lamp = scene.querySelector('#ld-pe-lamp');
+  const electronPath = scene.querySelector('#ld-pe-electron-path');
   const photons = scene.querySelector('#ld-pe-photons');
   const electrons = scene.querySelector('#ld-pe-electrons');
-  const result = root.querySelector('#ld-pe-result');
+  const outcome = root.querySelector('#ld-pe-outcome');
+  const reason = root.querySelector('#ld-pe-reason');
   const count = root.querySelector('#ld-pe-count');
   const countLabel = root.querySelector('#ld-pe-count-label');
-  const launch = root.querySelector('#ld-pe-run');
-  const initialResult = result.textContent;
-  let trial;
-  let previousCount = 0;
+  let epoch = api.now(scene);
+  let phaseAtEpoch = .55;
+  let rate = 0;
+  let canRelease = false;
+  let speed = 0;
 
-  function showCount(value) {
-    if (value === previousCount) return;
-    count.textContent = String(value);
-    countLabel.textContent = value === 1 ? 'elektron frigjort' : 'elektroner frigjort';
-    previousCount = value;
+  // An integer phase is one photon reaching the plate. Preserve the phase when
+  // changing the rate so that moving a slider does not restart the stream.
+  function phaseAt(time) {
+    return phaseAtEpoch + (time - epoch) * rate;
+  }
+
+  function place(group, index, symbol, x, y, opacity = 1) {
+    let mark = group.children[index];
+    if (!mark) {
+      mark = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+      mark.setAttribute('href', symbol);
+      group.append(mark);
+    }
+    mark.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+    mark.setAttribute('opacity', opacity);
   }
 
   function draw(time) {
-    if (!trial) return;
-    const {start, nm, color, photonCount, speed} = trial;
-    const elapsed = time - start;
-    const canRelease = nm <= thresholdNm;
-    const light = [];
-    const emitted = [];
-    let arrivals = 0;
-    for (let i = 0; i < photonCount; i++) {
-      const age = elapsed - i * flashDuration / photonCount;
-      if (age < 0) continue;
-      const hitX = 225 + (i % 5) * 7;
-      const hitY = 140;
-      if (age < photonTravelTime) {
-        const progress = age / photonTravelTime;
-        const x = 73 + (hitX - 73) * progress;
-        const y = 62 + (hitY - 62) * progress;
-        light.push(`<circle cx="${x}" cy="${y}" r="8" fill="${color}" opacity=".22"/><circle cx="${x}" cy="${y}" r="4.1" fill="${color}"/>`);
-        continue;
-      }
-      arrivals++;
-      if (!canRelease) continue;
-      const travel = speed * (age - photonTravelTime);
-      const x = hitX + travel;
-      const y = hitY - 8 - (.45 + i % 5 * .1) * travel;
-      if (y < 37 || x > 576) continue;
-      emitted.push(`<g transform="translate(${x} ${y})"><circle r="7" fill="#a4e8f4"/><path d="M-3 0h6" stroke="#123c54" stroke-width="1.8"/></g>`);
+    const phase = phaseAt(time);
+    const arrived = Math.floor(phase);
+    let light = 0, emitted = 0;
+    // The small bundle hits different points on the same metal surface.
+    for (let id = arrived + 1; id <= phase + rate * photonTravelTime; id++) {
+      const hitX = 224 + (id % 5) * 8;
+      const progress = 1 - (id - phase) / (rate * photonTravelTime);
+      place(photons, light++, '#ld-pe-photon', 73 + (hitX - 73) * progress, 62 + 79 * progress);
     }
-    photons.innerHTML = light.join('');
-    electrons.innerHTML = emitted.join('');
-    showCount(canRelease ? arrivals : 0);
-    if (arrivals !== photonCount) return;
-    const message = !canRelease ? 'Fotonene har for lite energi til å rive løs elektroner.'
-      : speed === 0 ? 'Ved terskelen kan elektronene akkurat løsne. Farten etterpå er null.'
-      : 'Fotonene har nok energi til å rive løs elektroner.';
-    if (result.textContent !== message) result.textContent = message;
-    if (elapsed >= flashDuration + photonTravelTime + 2.6) trial = undefined;
+    const lifetime = speed === 0 ? .65 : 2.8;
+    if (canRelease && rate > 0) {
+      for (let id = arrived; id > phase - rate * lifetime; id--) {
+        const age = (phase - id) / rate;
+        const lane = ((id % 5) + 5) % 5;
+        const slope = .45 + lane * .075;
+        const dx = speed * age / Math.hypot(1, slope);
+        const x = 224 + lane * 8 + dx;
+        const y = 138 - slope * dx;
+        if (y >= 37 && x <= 575) {
+          place(electrons, emitted++, '#ld-pe-electron', x, y, Math.min(1, (lifetime - age) / .3));
+        }
+      }
+    }
+    while (photons.children.length > light) photons.lastElementChild.remove();
+    while (electrons.children.length > emitted) electrons.lastElementChild.remove();
+    const total = String(canRelease ? arrived - Math.floor(phaseAtEpoch) : 0);
+    if (count.textContent !== total) {
+      count.textContent = total;
+      countLabel.textContent = total === '1' ? 'elektron frigjort' : 'elektroner frigjort';
+    }
   }
 
   function changeSettings() {
-    const {color} = wavelengths.find(option => option.nm === Number(wavelength.value));
+    const nm = Number(wavelength.value);
+    const power = Number(intensity.value);
+    const band = colorBands.find(([upper]) => nm < upper)[1];
+    const color = nm < 380 ? '#c6b5ef' : wavelengthColor(nm);
+    const now = api.now(scene);
+    phaseAtEpoch = phaseAt(now);
+    epoch = now;
+
+    // At fixed radiant power, photon flux varies as 1/E = wavelength/(hc).
+    // The on-screen beam represents ten arrivals/s at full power and 500 nm.
+    rate = 10 * (power / 100) * (nm / thresholdNm);
+    canRelease = nm <= thresholdNm;
+    const kineticEnergy = Math.max(0, 1239.84 * (1 / nm - 1 / thresholdNm)); // eV
+    speed = 175 * Math.sqrt(kineticEnergy);
+
+    wavelengthValue.textContent = nm + ' nm · ' + band;
+    wavelength.setAttribute('aria-valuetext', nm + ' nanometer, ' + band);
+    intensityValue.textContent = power + ' %';
+    intensity.setAttribute('aria-valuetext', power + ' prosent');
+    photons.style.color = color;
     beam.setAttribute('stroke', color);
-    lamp.setAttribute('stroke', color);
-    intensityValue.textContent = intensity.value + ' av 5';
-    trial = undefined;
-    photons.innerHTML = '';
-    electrons.innerHTML = '';
-    result.textContent = initialResult;
-    showCount(0);
+    beam.setAttribute('stroke-opacity', power === 0 ? 0 : .07 + power / 500);
+    lamp.setAttribute('stroke', power === 0 ? '#8994aa' : color);
+    electronPath.setAttribute('opacity', power > 0 && speed > 0 ? 1 : 0);
+
+    const flux = decimal.format(rate);
+    const arrivals = `I modellen treffer nå omtrent ${flux} ${flux === '1' ? 'foton' : 'fotoner'} plata per sekund.`;
+    if (power === 0) {
+      outcome.textContent = 'Lyskilden er av.';
+      reason.textContent = 'Ingen fotoner treffer metallplata, og ingen elektroner løsner.';
+    } else if (!canRelease) {
+      outcome.textContent = 'Ingen elektroner løsner.';
+      reason.textContent = `Ved ${nm} nm har hvert foton for lite energi. ${arrivals} Selv om du øker intensiteten, har hvert foton fortsatt like lite energi.`;
+    } else if (nm === thresholdNm) {
+      outcome.textContent = 'Elektronene kan akkurat løsne.';
+      reason.textContent = `Ved grensen på ${nm} nm går hele fotonenergien med til å frigjøre elektronet. Det har null bevegelsesenergi idet det løsner. ${arrivals}`;
+    } else {
+      outcome.textContent = 'Elektroner løsner.';
+      reason.textContent = `Ett foton ved ${nm} nm kan frigjøre ett elektron og gi det opptil ${decimal.format(kineticEnergy)} eV i bevegelsesenergi. ${arrivals} Sterkere lys frigjør flere elektroner per sekund. Kortere bølgelengde gir dem større maksimalfart.`;
+      if (nm < 380) reason.textContent += ' UV-lyset er usynlig og vises med fiolett i modellen.';
+    }
+    draw(now);
   }
 
-  function shine() {
-    const {nm, color} = wavelengths.find(option => option.nm === Number(wavelength.value));
-    // Nonrelativistic speed scales with the square root of the kinetic energy.
-    const speed = 4200 * Math.sqrt(Math.max(0, 1 / nm - 1 / thresholdNm));
-    trial = {start: api.now(scene), nm, color, photonCount: 2 * Number(intensity.value), speed};
-    showCount(0);
-    result.textContent = 'Lys treffer plata.';
-    api.play(scene);
-  }
-
-  wavelength.addEventListener('change', changeSettings);
+  changeSettings();
+  wavelength.addEventListener('input', changeSettings);
   intensity.addEventListener('input', changeSettings);
-  launch.addEventListener('click', shine);
   const removeFrame = api.onFrame(draw, scene);
   return () => {
-    wavelength.removeEventListener('change', changeSettings);
+    wavelength.removeEventListener('input', changeSettings);
     intensity.removeEventListener('input', changeSettings);
-    launch.removeEventListener('click', shine);
     removeFrame?.();
   };
 }
@@ -257,10 +282,11 @@ function mountPhotoelectric(root, api) {
 export const lightDualitySection = {
   title: 'Lys – bølger eller partikler?',
   body: `${styles}
+    <p>Dobbeltspalteforsøket viser lysets <strong>bølgeegenskaper</strong>. Lyse og mørke striper oppstår fordi lysbølgene fra spaltene forsterker og svekker hverandre. Den fotoelektriske effekten viser lysets <strong>partikkelegenskaper</strong>. Et elektron kan løsne fra metallet når det får nok energi fra ett enkelt foton.</p>
     <details class="ld-more">
     <summary>Hvis du vil vite mer</summary>
     <div class="ld-more-body">
-    <h3>Interferens med enkeltfotoner</h3>
+    <h3>Dobbeltspalten viser lysets bølgeegenskaper</h3>
     <p>Slipp ett foton gjennom dobbeltspalten. Slipp så mange på rad og se hvor treffene samler seg på skjermen til høyre.</p>
     <div class="model ld-model" data-model-layout="custom">
       <div class="ld-scenes">
@@ -282,7 +308,7 @@ export const lightDualitySection = {
     </div>
     <div class="ld-explanation">
       <p><strong>Prikkene.</strong> Hver prikk er stedet der ett foton traff skjermen. Hvor det neste fotonet treffer, er tilfeldig. Vi kan forutsi hvilke områder som får flest treff over tid.</p>
-      <p><strong>Mange treff.</strong> I de lyse stripene treffer fotonene oftere. Der forsterker bølgene fra de to spaltene hverandre. I de mørke stripene svekker bølgene hverandre, og det blir få eller ingen treff.</p>
+      <p><strong>Stripene viser interferens.</strong> Bølgene fra spaltene forsterker hverandre i de lyse stripene og svekker hverandre i de mørke. Dette bølgemønsteret vokser fram selv når fotonene sendes ett om gangen.</p>
     </div>
     <a class="ld-interference-link" href="/naturfag#waves/fenomener/fagstoff/to-spalter" target="_top">Utforsk hvordan bølgene forsterker og svekker hverandre i interferensmodellen</a>
     ${photoelectric}

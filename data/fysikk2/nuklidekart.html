@@ -306,7 +306,7 @@ const DEFAULT_TILT_3D=65*Math.PI/180;
 let minZoom3D=1.2;
 const state={
   scale:5,panX:40,panY:25,scale3D:4,targetN:0,targetZ:0,targetH:0,angle:0,tilt:DEFAULT_TILT_3D,home3D:true,
-  mode:"2d",labels:true,selected:null,hover:null,gesture:null,
+  mode:"2d",labels:true,selected:null,hover:null,
   magic:false,chain:false,fissile:false,property:"decay",heightMode:"mass",previousProperty:"decay",
   matches:new Set(),enabledTypes:new Set(Object.keys(TYPE_LABELS)),initialized:false
 };
@@ -660,10 +660,19 @@ function reset3D(){
   state.home3D=true;
 }
 function screenPos(x){return{x:state.panX+x.n*state.scale,y:state.panY+(MAX_Z-x.z)*state.scale}}
-function zoomAt(factor,x=width/2,y=height/2){
-  if(state.mode==="3d"){state.home3D=false;state.scale3D=Math.max(minZoom3D,Math.min(42,state.scale3D*factor));scheduleDraw();return}
-  const old=state.scale,next=Math.max(2,Math.min(120,old*factor));
-  state.panX=x-(x-state.panX)*(next/old);state.panY=y-(y-state.panY)*(next/old);state.scale=next;scheduleDraw();
+function zoomAt(factor,x=width/2,y=height/2,toX=x,toY=y){
+  if(state.mode==="3d"){
+    const old=state.scale3D;
+    state.scale3D=Math.max(minZoom3D,Math.min(42,old*factor));
+    const ratio=state.scale3D/old;
+    pan3D(toX-width/2-(x-width/2)*ratio,toY-height/2-(y-height/2)*ratio);
+  }else{
+    const old=state.scale;
+    state.scale=Math.max(2,Math.min(120,old*factor));
+    state.panX=toX-(x-state.panX)*(state.scale/old);
+    state.panY=toY-(y-state.panY)*(state.scale/old);
+  }
+  scheduleDraw();
 }
 function focusNuclides(items){
   if(!items.length)return;
@@ -1320,7 +1329,12 @@ function updateViewUI(){
   document.getElementById("binding3d-toggle").hidden=!is3d;
   document.getElementById("axis-n").hidden=is3d;document.getElementById("axis-z").hidden=is3d;
   document.getElementById("labels-toggle").hidden=is3d;
-  document.querySelector(".gesture-hint").textContent=is3d?"Dra: roter/vipp · Shift-dra eller høyredra: flytt · hjul: zoom":"Dra: flytt · hjul: zoom";
+  const hint=document.querySelector(".gesture-hint");
+  if(matchMedia("(pointer: coarse)").matches){
+    hint.textContent=is3d?"Dra for å rotere · knip for å zoome":"Dra for å flytte · knip for å zoome";
+  }else{
+    hint.textContent=is3d?"Dra: roter/vipp · Shift-dra eller høyredra: flytt · hjul: zoom":"Dra: flytt · hjul: zoom";
+  }
   update3DAxis();
   requestAnimationFrame(positionMiniPanels);
 }
@@ -1362,7 +1376,7 @@ function clearHover(){
   if(hadHover&&state.mode==="2d")scheduleDraw();
 }
 function updateHover(){
-  hoverFrame=0;if(!mouse||state.gesture||!NUC.length)return;
+  hoverFrame=0;if(!mouse||chartPointers.size||!NUC.length)return;
   const {mx,my,x}=pickAt(mouse.x,mouse.y),changed=x!==state.hover;
   state.hover=x;
   if(changed){
@@ -1372,42 +1386,84 @@ function updateHover(){
   if(x){tooltip.style.display="block";tooltip.style.left=Math.max(4,Math.min(width-235,mx+13))+"px";tooltip.style.top=Math.max(4,Math.min(height-148,my+13))+"px"}
   else tooltip.style.display="none";
 }
+const chartPointers=new Map();
+let pinch=null;
+function pinchGeometry(first,second){
+  const bounds=canvas.getBoundingClientRect();
+  return {
+    x:(first.x+second.x)/2-bounds.left,
+    y:(first.y+second.y)/2-bounds.top,
+    distance:Math.max(1,Math.hypot(first.x-second.x,first.y-second.y))
+  };
+}
+function resetPinch(){
+  pinch=null;
+  if(chartPointers.size<2)return;
+  const [first,second]=chartPointers.values();
+  for(const pointer of chartPointers.values())pointer.moved=true;
+  const {x,y,distance}=pinchGeometry(first,second);
+  pinch={first,second,x,y,startDistance:distance,startScale:state.mode==="3d"?state.scale3D:state.scale};
+}
 function moveGesture(e){
-  const g=state.gesture;if(!g||g.id!==e.pointerId)return;
-  const dx=e.clientX-g.lastX,dy=e.clientY-g.lastY;
-  if(!g.moved&&Math.hypot(dx,dy)<3)return;
+  const pointer=chartPointers.get(e.pointerId);
+  if(!pointer)return;
+  const dx=e.clientX-(pointer.moved?pointer.x:pointer.startX);
+  const dy=e.clientY-(pointer.moved?pointer.y:pointer.startY);
+  pointer.x=e.clientX;pointer.y=e.clientY;
   if(!dx&&!dy)return;
-  g.moved=true;g.lastX=e.clientX;g.lastY=e.clientY;
+  if(pinch){
+    if(pointer!==pinch.first&&pointer!==pinch.second)return;
+    const next=pinchGeometry(pinch.first,pinch.second);
+    const currentScale=state.mode==="3d"?state.scale3D:state.scale;
+    const wantedScale=pinch.startScale*next.distance/pinch.startDistance;
+    zoomAt(wantedScale/currentScale,pinch.x,pinch.y,next.x,next.y);
+    pinch.x=next.x;pinch.y=next.y;
+    return;
+  }
+  if(!pointer.moved&&Math.hypot(dx,dy)<3)return;
+  pointer.moved=true;
   if(state.mode==="3d"){
-    if(g.button===2||e.shiftKey)pan3D(dx,dy);
+    if(pointer.button===2||e.shiftKey)pan3D(dx,dy);
     else orbit3D(2*Math.PI*dx/width,2*Math.PI*dy/height);
   }else{state.panX+=dx;state.panY+=dy}
   scheduleDraw();
 }
 canvas.addEventListener("pointerdown",e=>{
-  if(!NUC.length||state.gesture||![0,2].includes(e.button))return;
+  if(!NUC.length||![0,2].includes(e.button))return;
+  const first=chartPointers.values().next().value;
+  if(first&&(first.type!=="touch"||e.pointerType!=="touch"))return;
   canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true});
-  state.gesture={id:e.pointerId,button:e.button,lastX:e.clientX,lastY:e.clientY,moved:false};clearHover();
+  chartPointers.set(e.pointerId,{type:e.pointerType,button:e.button,startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,moved:false});
+  resetPinch();clearHover();
 });
 canvas.addEventListener("pointermove",e=>{
-  if(state.gesture){moveGesture(e);return}
+  if(chartPointers.size){moveGesture(e);return}
   if(e.pointerType==="touch")return;
   mouse={x:e.clientX,y:e.clientY};if(!hoverFrame)hoverFrame=requestAnimationFrame(updateHover);
 });
 canvas.addEventListener("pointerup",e=>{
-  const g=state.gesture;if(!g||g.id!==e.pointerId)return;
-  moveGesture(e);state.gesture=null;
-  if(g.moved&&state.mode==="3d"&&glCanvas.hidden)scheduleDraw();
-  if(g.button===0&&!g.moved&&!e.shiftKey){
+  const pointer=chartPointers.get(e.pointerId);if(!pointer)return;
+  moveGesture(e);endPointer(e);
+  if(pointer.button===0&&!pointer.moved&&!e.shiftKey){
     const {x}=pickAt(e.clientX,e.clientY);if(x){state.selected=x;renderDetails();scheduleDraw()}
   }
 });
-function cancelGesture(e){if(state.gesture?.id===e.pointerId){state.gesture=null;if(state.mode==="3d"&&glCanvas.hidden)scheduleDraw()}}
-canvas.addEventListener("pointercancel",cancelGesture);
-canvas.addEventListener("lostpointercapture",cancelGesture);
-canvas.addEventListener("pointerleave",()=>{if(!state.gesture)clearHover()});
+function endPointer(e){
+  if(!chartPointers.delete(e.pointerId))return;
+  resetPinch();
+  if(state.mode==="3d"&&glCanvas.hidden)scheduleDraw();
+}
+canvas.addEventListener("pointercancel",endPointer);
+canvas.addEventListener("lostpointercapture",endPointer);
+canvas.addEventListener("pointerleave",()=>{if(!chartPointers.size)clearHover()});
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
-canvas.addEventListener("wheel",e=>{e.preventDefault();const r=canvas.getBoundingClientRect();zoomAt(e.deltaY<0?1.12:.89,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+canvas.addEventListener("wheel",e=>{
+  e.preventDefault();
+  if(pinch||e.deltaY===0)return;
+  const factor=e.deltaY<0?1.12:.89;
+  if(state.mode==="3d"){zoomAt(factor);return}
+  const r=canvas.getBoundingClientRect();zoomAt(factor,e.clientX-r.left,e.clientY-r.top);
+},{passive:false});
 canvas.addEventListener("dblclick",e=>{const r=canvas.getBoundingClientRect(),x=state.mode==="3d"?hit3D(e.clientX-r.left,e.clientY-r.top):nearest2D(e.clientX-r.left,e.clientY-r.top);if(x)focusNuclides([x])});
 
 canvas.addEventListener("keydown",e=>{

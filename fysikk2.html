@@ -1063,7 +1063,7 @@ function toggleMenu(header){
   header.setAttribute('aria-expanded',String(open));
 }
 function syncNuclideTheme(frame=document.getElementById('frame-nuklidekart')){if(!frame||!frame.contentDocument)return;try{const dark=document.documentElement.dataset.theme==='dark';const doc=frame.contentDocument;doc.documentElement.dataset.theme=dark?'dark':'light';const button=doc.getElementById('theme-toggle');if(button){button.textContent=dark?'☀':'◐';button.title=dark?'Bruk lys modus':'Bruk mørk modus'}const meta=doc.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',dark?'#17141b':'#5b2d90');if(typeof frame.contentWindow.draw==='function')frame.contentWindow.draw()}catch(error){}}
-function ensureNuclideChart(){const frame=document.getElementById('frame-nuklidekart');if(!frame||frame.dataset.loaded)return;frame.addEventListener('load',()=>syncNuclideTheme(frame),{once:true});frame.src='data/fysikk2/nuklidekart.html?v=20261201-utsnitt';frame.dataset.loaded='true';}
+function ensureNuclideChart(){const frame=document.getElementById('frame-nuklidekart');if(!frame||frame.dataset.loaded)return;frame.addEventListener('load',()=>syncNuclideTheme(frame),{once:true});frame.src='data/fysikk2/nuklidekart.html?v=20261202-tofingerzoom';frame.dataset.loaded='true';}
 function syncHrTheme(frame=document.getElementById('frame-hr-diagram')){
   if(!frame?.dataset.loaded || !frame.contentWindow)return;
   const theme=document.documentElement.dataset.theme==='dark'?'dark':'light';

@@ -1,5 +1,5 @@
 import {absorptionSection,mountAbsorption,absorptionQuestion,absorptionTerm} from './absorption.js?v=20261130-fargeoppgaver';
-import {lightDualitySection,mountLightDuality} from './light-duality.js?v=20261125-wave-models';
+import {lightDualitySection,mountLightDuality} from './light-duality.js?v=20261202-fotostrom';
 import {skyScatteringHtml,mountSkyScattering} from './sky-scattering.js?v=20261122-spredning1';
 import {emOrderQuestion} from './em-order-question.js?v=20261129-atomovinger';
 import {emRgbQuestion} from './em-rgb-question.js?v=20261130-cie-forenklet';

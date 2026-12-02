@@ -62,6 +62,12 @@ function modelFixture(topic,{reducedMotion=true}={}){
   append(...nodes){for(const e of nodes){if(e.parent){const at=e.parent.children.indexOf(e);if(at>=0)e.parent.children.splice(at,1);}e.parent=this;this.children.push(e);}this._html='';}
   before(node){const parent=this.parent;if(!parent)return;if(node.parent){const at=node.parent.children.indexOf(node);if(at>=0)node.parent.children.splice(at,1);}node.parent=parent;parent.children.splice(parent.children.indexOf(this),0,node);parent._html='';}
   appendChild(e){this.append(e);return e;}
+  remove(){
+   if(!this.parent)return;
+   this.parent.children.splice(this.parent.children.indexOf(this),1);
+   this.parent._html='';
+   this.parent=null;
+  }
   contains(e){for(;e;e=e.parent)if(e===this)return true;return false;}
   querySelectorAll(s){return elements.filter(e=>e!==this&&this.contains(e)&&s.split(',').some(sel=>matches(e,sel)));}
   querySelector(s){return this.querySelectorAll(s)[0]||null;}
@@ -277,7 +283,7 @@ function assertMatrixQuestion(q,correct){
   assert.ok(direct[2]<direct[1]&&direct[1]<direct[0],'Molecular scattering removes more blue than red light from the direct beam.');
   previous=direct;
  }
- const spectrumFixture=modelFixture(source.find(t=>t.id==='em'));
+ const spectrumFixture=modelFixture(source.find(t=>t.id==='em'),{reducedMotion:false});
  try{
   const slider=spectrumFixture.get('ema-wavelength');
   const graph=spectrumFixture.get('ema-spectrum-plot');
@@ -306,16 +312,68 @@ function assertMatrixQuestion(q,correct){
   spectrumFixture.click('ema-ionizing-toggle');
   assert.ok(note.hidden);
   assert.equal(graph.querySelector('.ema-ionizing-range'),null);
-  assert.ok(!spectrumFixture.root.querySelector('details.ld-more').hasAttribute('open'));
-  assert.ok(spectrumFixture.get('ld-pe-scene'));
-  let photoTime=0;
-  for(const [nm,intensity,emitted] of [[650,5,0],[440,1,2],[440,5,10]]){
-   spectrumFixture.change('ld-pe-wavelength',nm,'change');
-   spectrumFixture.change('ld-pe-intensity',intensity);
-   spectrumFixture.click('ld-pe-run');
-   for(let step=0;step<24;step++)spectrumFixture.tick(photoTime+=.1);
-   assert.equal(Number(spectrumFixture.get('ld-pe-count').textContent),emitted);
+  const experiments=spectrumFixture.root.querySelector('details.ld-more');
+  assert.ok(!experiments.hasAttribute('open'));
+  experiments.open=true;
+  experiments.setAttribute('open','');
+  experiments.dispatch('toggle');
+  const wavelength=spectrumFixture.get('ld-pe-wavelength');
+  const intensity=spectrumFixture.get('ld-pe-intensity');
+  function sliderSettings(slider){
+   return [slider.type,Number(slider.min||0),Number(slider.max||100),Number(slider.step||1),Number(slider.value)];
   }
+  assert.deepEqual(sliderSettings(wavelength),['range',320,700,1,440]);
+  assert.deepEqual(sliderSettings(intensity),['range',0,100,1,45]);
+  const count=()=>Number(spectrumFixture.get('ld-pe-count').textContent);
+  const photons=spectrumFixture.get('ld-pe-photons'),electrons=spectrumFixture.get('ld-pe-electrons');
+  const feedback=spectrumFixture.get('ld-pe-result');
+  const energyShown=()=>Number(feedback.textContent.match(/([\d,]+) eV/)[1].replace(',','.'));
+  let photoTime=0;
+  function advance(seconds){spectrumFixture.tick(photoTime+=seconds);}
+  function shineForThreeSeconds(){
+   for(let step=0;step<30;step++)advance(.1);
+   return count();
+  }
+  function electronSpeed(){
+   // Measure travel between arrivals so both samples describe the same electron.
+   const position=electron=>electron.getAttribute('transform').match(/[-\d.]+/g).map(Number);
+   for(let step=0;step<4;step++){
+    const electron=electrons.children[0];
+    assert.ok(electron,'A released electron is visible.');
+    const before=position(electron),beforeCount=count();
+    advance(.02);
+    if(beforeCount!==count())continue;
+    const after=position(electron);
+    return Math.hypot(after[0]-before[0],after[1]-before[1])/.02;
+   }
+   assert.fail('Could not track an electron between arrivals.');
+  }
+  assert.ok(shineForThreeSeconds()>0,'The lamp starts shining at the default settings.');
+  function expose(nm,percent){
+   spectrumFixture.change('ld-pe-wavelength',nm);
+   spectrumFixture.change('ld-pe-intensity',percent);
+   assert.equal(count(),0,'A new setting starts a fresh measurement.');
+   return shineForThreeSeconds();
+  }
+  assert.equal(expose(501,100),0,'Even full intensity cannot release electrons above the threshold wavelength.');
+  assert.ok(photons.children.length>0 && electrons.children.length===0);
+  assert.ok(expose(500,100)>0,'Photons at the threshold can just release electrons.');
+  assert.equal(electronSpeed(),0,'Threshold electrons remain at the surface.');
+  assert.ok(expose(499,100)>0);
+  assert.ok(energyShown()>0 && electronSpeed()>0,'Just below the threshold wavelength electrons leave with positive energy.');
+  assert.equal(expose(440,0),0,'An extinguished lamp releases no electrons.');
+  assert.equal(photons.children.length+electrons.children.length,0);
+  const dim=expose(440,25);
+  const dimEnergy=energyShown();
+  const dimSpeed=electronSpeed();
+  const bright=expose(440,100);
+  assert.ok(dim>0 && bright>dim,'Increasing intensity produces more electrons in the same time at fixed wavelength.');
+  assert.equal(energyShown(),dimEnergy,'Intensity does not change the energy of an emitted electron.');
+  const brightSpeed=electronSpeed();
+  assert.ok(Math.abs(dimSpeed-brightSpeed)<brightSpeed*.02,'Intensity does not change how fast electrons move.');
+  assert.ok(shineForThreeSeconds()>bright,'The lamp keeps shining without another button press.');
+  expose(320,100);
+  assert.ok(energyShown()>dimEnergy && electronSpeed()>brightSpeed,'Shorter wavelengths produce faster electrons.');
   const sky=spectrumFixture.get('sky-dialog'),launcher=spectrumFixture.get('sky-open');
   spectrumFixture.click('sky-open');
   assert.equal(sky.open,true);
@@ -2583,7 +2641,37 @@ function assertMatrixQuestion(q,correct){
   await content.locator('.abs-stage #abs-light').selectOption('blue');
   await content.locator('.abs-stage #abs-surface').selectOption('white');
   assert.match(await content.locator('#abs-readout').innerText(),/Reflektert:\s*bl/);
-  await content.locator('.ld-more summary').click();
+  const more=content.locator('details.ld-more');
+  const duality=content.locator('section.content-section:has(details.ld-more)');
+  assert.equal(await more.getAttribute('open'),null);
+  const visibleLesson=await duality.innerText();
+  assert.match(visibleLesson,/dobbeltspalte[^.]*bølgeegenskaper/i,'The visible lesson connects the two slits with wave behavior.');
+  assert.match(visibleLesson,/fotoelektrisk[^.]*partikkelegenskaper/i,'The visible lesson connects the photoelectric effect with particle behavior.');
+  await more.locator('summary').click();
+  const photoScene=content.locator('#ld-pe-scene');
+  const figure=await photoScene.boundingBox();
+  const feedback=await content.locator('#ld-pe-result').boundingBox();
+  for(const id of ['ld-pe-wavelength','ld-pe-intensity']){
+   const slider=content.locator('#'+id);
+   assert.equal(await slider.getAttribute('type'),'range');
+   assert.ok(await slider.evaluate(el=>Boolean(el.labels?.length)),'Both sliders have an accessible label.');
+   const bounds=await slider.boundingBox();
+   assert.ok(bounds.y>=figure.y+figure.height-1,'Both settings are below the experiment.');
+   assert.ok(feedback.y>=bounds.y+bounds.height-1,'The explanation follows both settings.');
+  }
+  const peWavelength=content.locator('#ld-pe-wavelength');
+  const peIntensity=content.locator('#ld-pe-intensity');
+  await peIntensity.press('Home');
+  await peWavelength.press('Home');
+  await peWavelength.press('ArrowRight');
+  assert.equal(await peWavelength.inputValue(),'321','Keyboard input selects intermediate wavelengths.');
+  assert.equal(await content.locator('#ld-pe-count').textContent(),'0');
+  await peIntensity.press('End');
+  const photoPause=duality.locator('.ld-pe-model .animation-toggle');
+  if(await photoPause.getAttribute('aria-pressed')==='true')await photoPause.click();
+  await content.locator('#ld-pe-count').filter({hasText:/[1-9]/}).waitFor();
+  await peWavelength.press('End');
+  assert.equal(await content.locator('#ld-pe-count').textContent(),'0');
   await content.locator('#ld-one').click();
   await content.locator('#ld-count').filter({hasText:/^1$/}).waitFor();
   await page.goto(base+'/naturfag.html#waves/em/begreper');

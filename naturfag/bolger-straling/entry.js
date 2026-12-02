@@ -1,4 +1,4 @@
-import {emTopic} from './em-spectrum.js?v=20261201-kompakte-introer';
+import {emTopic} from './em-spectrum.js?v=20261202-fotostrom';
 import {atomTopic} from './atom-topic.js?v=20261201-kompakte-introer';
 import {universeTopic} from './universe-topic.js?v=20261201-kompakte-introer';
 import {startCourse} from './app.js?v=20261130-cie-forenklet';
