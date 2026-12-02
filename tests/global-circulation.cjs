@@ -102,7 +102,19 @@ const screenshots=process.env.SCREENSHOT_DIR;
   await page.keyboard.press('End');
   assert.equal(await page.locator('#step-4').getAttribute('aria-selected'),'true');
   await capture('circulation-winds');
+  async function assertLabelsFit(root) {
+    const clipped = await root.locator('#earth-stage').evaluate(stage => {
+      const bounds = stage.getBoundingClientRect();
+      return [...stage.querySelectorAll('svg text')].filter(label => {
+        const box = label.getBoundingClientRect();
+        return box.left < bounds.left - 1 || box.right > bounds.right + 1 ||
+          box.top < bounds.top - 1 || box.bottom > bounds.bottom + 1;
+      }).map(label => label.textContent);
+    });
+    assert.deepEqual(clipped, [], 'all diagram labels fit inside the stage');
+  }
   async function assertSurfaceAlignment(){
+    await assertLabelsFit(page);
     const surface=page.locator('#globe-surface');
     assert.equal(await surface.evaluate(canvas=>canvas.closest('svg')),null,'the map uses an HTML layer');
     const map=await surface.boundingBox(),outline=await page.locator('.earth-outline').boundingBox();
@@ -126,7 +138,9 @@ const screenshots=process.env.SCREENSHOT_DIR;
   }
   const reduced=await browser.newPage({reducedMotion:'reduce'});
   await reduced.addInitScript(()=>{const context=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl'?null:context.call(this,type,...args);};});
+  await reduced.addInitScript(()=>localStorage.setItem('geoDarkMode','1'));
   await reduced.goto(base+'/geografi/global-sirkulasjon.html');
+  assert.equal(await reduced.locator('html').getAttribute('data-theme'),'dark','standalone page uses the saved geography theme');
   assert.equal(await reduced.locator('#earth').evaluate(el=>el.animationsPaused()),true);
   await reduced.waitForFunction(()=>window.CirculationGlobe?.renderer==='canvas2d'&&window.CirculationGlobe.canvas.toDataURL().length>10000);
   await reduced.locator('#step-3').click();
@@ -147,8 +161,20 @@ const screenshots=process.env.SCREENSHOT_DIR;
   await page.evaluate(()=>showContent('klima-sirkulasjon',null));
   const embedded=page.frameLocator('#global-circulation-frame');
   await embedded.locator('#earth .globe').waitFor();
+  const firstGlobe = await embedded.locator('#globe-surface').boundingBox();
   for(const id of [0,1,2,3,4]){
     await embedded.locator('#step-'+id).click();
+    await assertLabelsFit(embedded);
+    const globe = await embedded.locator('#globe-surface').boundingBox();
+    const stage = await embedded.locator('#earth-stage').boundingBox();
+    assert.ok(globe.height >= stage.height * .70, 'the globe fills the central stage');
+    assert.ok(Math.abs(globe.x + globe.width / 2 - stage.x - stage.width / 2) < 1, 'the globe is centered');
+    for (const key of ['x','y','width','height']) assert.ok(Math.abs(globe[key] - firstGlobe[key]) < 1, 'step change preserves globe ' + key);
+    const rail = await Promise.all(['#figure-legend','.globe-controls','.live-wind-card'].map(selector => embedded.locator(selector).boundingBox()));
+    for (const [i, box] of rail.entries()) {
+      assert.ok(box.x + box.width <= stage.x, 'controls stay left of the teaching diagram');
+      if (i) assert.ok(box.y - rail[i-1].y - rail[i-1].height >= 10, 'legend, slider and live map have distinct space');
+    }
     assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),'the desktop host fits the viewport');
     const fit=await embedded.locator('.explanation').evaluate(el=>({client:el.clientHeight,scroll:el.scrollHeight}));
     assert.ok(fit.scroll<=fit.client+1,`explanation and navigation fit at laptop height, step ${id+1}`);
@@ -172,6 +198,9 @@ const screenshots=process.env.SCREENSHOT_DIR;
   await page.waitForFunction(()=>{const f=document.getElementById('global-circulation-frame');return Math.abs(f.clientHeight-f.contentDocument.querySelector('.circulation').getBoundingClientRect().height)<3;});
   assert.ok(await page.locator('#global-circulation-frame').evaluate(el=>el.contentDocument.body.scrollWidth<=el.clientWidth+1),'embedded mobile content does not overflow horizontally');
   await capture('circulation-embedded-mobile');
+  const longFrame = await page.locator('#global-circulation-frame').boundingBox();
+  await embedded.locator('#step-0').click();
+  await page.waitForFunction(longHeight=>document.getElementById('global-circulation-frame').clientHeight < longHeight-80, longFrame.height);
   await embedded.locator('#back').click();
   assert.equal(await page.locator('#klima-fagstoff').evaluate(el=>el.classList.contains('active')),true,'model back link returns to weather material');
   assert.deepEqual(errors,[]);

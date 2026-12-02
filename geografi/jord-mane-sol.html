@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jord · måne · sol · Geografi</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      try {
+        if (localStorage.getItem("geoDarkMode") === "1")
+          document.documentElement.dataset.theme = "dark";
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="../assets/geography/romlab.css" />
+    <link rel="stylesheet" href="../assets/geography/romlab-system.css" />
+  </head>
+  <body>
+    <section id="system" class="module active">
+      <aside class="panel">
+        <h1>Jord · måne · sol</h1>
+        <div class="row">
+          <button id="sysPlay" class="primary">⏸ Pause</button
+          ><button id="sysReset">↺ Nullstill</button>
+        </div>
+        <div class="group">
+          <label class="group-title" for="sysSpeed">Tid</label>
+          <div class="speed-line">
+            <input
+              id="sysSpeed"
+              type="range"
+              min="0"
+              max="100"
+              value="46"
+            /><span id="sysSpeedLabel" class="speed-value">1,0 døgn/s</span>
+          </div>
+          <div class="row">
+            <button class="small sysJump" data-days="-1">−1 døgn</button
+            ><button class="small sysJump" data-days="1">+1 døgn</button
+            ><button class="small sysJump" data-days="7">+7 døgn</button>
+          </div>
+        </div>
+        <div class="group">
+          <div class="group-title" id="sysScaleTitle">Skala</div>
+          <div
+            id="sysScale"
+            class="sys-scale"
+            role="group"
+            aria-labelledby="sysScaleTitle"
+          >
+            <button type="button" data-scale="teaching" aria-pressed="true">
+              Forstørret modell
+            </button>
+            <button type="button" data-scale="real" aria-pressed="false">
+              Reelle størrelser
+            </button>
+          </div>
+          <p id="realNote" class="real-note" hidden>
+            Sol–jord: 149,6 mill. km. Jord–måne: 384 400 km. Bruk «Jorda» eller
+            «Månen» for å se dem på nært hold.
+          </p>
+        </div>
+        <div class="group">
+          <div class="group-title">Visning</div>
+          <div class="row sys-view-focus">
+            <button id="sysEarth">Jorda</button
+            ><button id="sysMoon">Månen</button
+            ><button id="sysAll">Hele systemet</button>
+          </div>
+          <div class="sys-visibility">
+            <label class="check"
+              ><input id="sysOrbits" type="checkbox" checked /> Vis baner</label
+            >
+            <label class="check"
+              ><input id="sysAxes" type="checkbox" checked /> Vis jordas
+              akse</label
+            >
+            <label class="check"
+              ><input id="sysLabels" type="checkbox" checked /> Vis navn</label
+            >
+            <label class="check"
+              ><input id="sysMoonPlane" type="checkbox" /> Månens baneplan
+              (5,1°)</label
+            >
+          </div>
+        </div>
+        <div class="group">
+          <div class="group-title">Månefase</div>
+          <div class="phase-card">
+            <canvas id="phaseCanvas" width="116" height="116"></canvas>
+            <div>
+              <strong id="phaseName">–</strong><span id="phaseText">–</span>
+            </div>
+          </div>
+        </div>
+        <div class="group">
+          <div class="group-title">Nå</div>
+          <div class="readouts">
+            <div class="metric">
+              <small>Simulert tid</small><strong id="sysDay">Dag 0,0</strong>
+            </div>
+            <div class="metric">
+              <small>Belyst måne</small><strong id="sysIllum">0 %</strong>
+            </div>
+            <div class="metric">
+              <small>Jordrotasjon</small><strong id="sysRot">0°</strong>
+            </div>
+            <div class="metric">
+              <small>Månebane</small><strong id="sysMoonAng">0°</strong>
+            </div>
+          </div>
+          <p class="system-facts">
+            Jordas akse heller 23,44°. Jorda roterer på 23 t 56 min og går rundt
+            sola på 365,26 døgn. Månen bruker 27,32 døgn rundt jorda.
+          </p>
+        </div>
+      </aside>
+      <main class="stage" aria-label="Jord–måne–sol i 3D">
+        <div id="sysScene" class="scene"></div>
+        <div class="topbar">
+          <div id="eclipseStatus" class="pill status">
+            Ingen formørkelse akkurat nå
+          </div>
+        </div>
+        <div
+          class="system-eclipse-switch"
+          role="group"
+          aria-label="Vis formørkelse"
+        >
+          <button id="solarEclipse">Solformørkelse</button
+          ><button id="lunarEclipse">Måneformørkelse</button>
+        </div>
+      </main>
+    </section>
+    <script type="module" src="../assets/geography/romlab-system.js"></script>
+  </body>
+</html>

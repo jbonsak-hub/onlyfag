@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Årstider og solbane · Geografi</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      try {
+        if (localStorage.getItem("geoDarkMode") === "1")
+          document.documentElement.dataset.theme = "dark";
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="../assets/geography/romlab.css" />
+    <link rel="stylesheet" href="../assets/geography/romlab-seasons.css" />
+  </head>
+  <body>
+    <section id="seasons" class="module active">
+      <aside class="panel season-panel">
+        <h1>Årstider og solbane</h1>
+        <div class="season-time-controls">
+          <div class="season-range-field">
+            <div class="season-field-head">
+              <label for="dateSlider">Dato</label
+              ><output id="dateLabel" for="dateSlider">21. juni</output>
+            </div>
+            <div class="season-date-range">
+              <input
+                id="dateSlider"
+                type="range"
+                min="1"
+                max="365"
+                step="1"
+                value="172"
+              />
+              <div class="season-date-marks" aria-hidden="true">
+                <i style="left: 21.7%"></i><i style="left: 46.98%"></i
+                ><i style="left: 72.8%"></i><i style="left: 97.25%"></i>
+              </div>
+            </div>
+          </div>
+          <div class="season-range-field">
+            <div class="season-field-head">
+              <label for="hourSlider">Soltid ved punkt A</label
+              ><output id="hourLabel" for="hourSlider">12:00</output>
+            </div>
+            <input
+              id="hourSlider"
+              type="range"
+              min="0"
+              max="24"
+              step=".05"
+              value="12"
+            />
+          </div>
+          <div class="season-day-buttons">
+            <button
+              id="seasonPlayDay"
+              type="button"
+              class="primary"
+              aria-pressed="false"
+            >
+              Spill av døgnet</button
+            ><button id="seasonNoon" type="button">Lokal middag</button>
+          </div>
+        </div>
+        <div class="season-block">
+          <h2>Observasjonspunkter</h2>
+          <p class="season-point-hint">Dra A og B på globusen.</p>
+          <div
+            id="seasonStatus"
+            class="season-points"
+            role="group"
+            aria-label="Posisjon og innstråling nå"
+          >
+            <div class="season-observer">
+              <b class="season-dot point-a">A</b
+              ><span id="pointACoords">39,0° N · 18,0° V</span
+              ><strong id="seasonFluxA">–</strong>
+            </div>
+            <div class="season-observer">
+              <b class="season-dot point-b">B</b
+              ><span id="pointBCoords">69,7° N · 19,0° Ø</span
+              ><strong id="seasonFluxB">–</strong>
+            </div>
+          </div>
+        </div>
+        <fieldset class="season-block season-visibility">
+          <legend>Vis i rommet</legend>
+          <label
+            ><input id="showFootprint" type="checkbox" checked /> Lysflekker og
+            strålekjegler</label
+          >
+          <label
+            ><input id="showTerminator" type="checkbox" checked /> Tydelig
+            skille mellom dag og natt</label
+          >
+        </fieldset>
+        <details class="season-details">
+          <summary>Nøkkeltall for punkt A</summary>
+          <dl class="season-values">
+            <div>
+              <dt>Solhøyde nå</dt>
+              <dd id="currentAlt">–</dd>
+            </div>
+            <div>
+              <dt>Innstråling nå</dt>
+              <dd id="currentFlux">–</dd>
+            </div>
+            <div>
+              <dt>Solhøyde ved lokal middag</dt>
+              <dd id="noonAlt">–</dd>
+            </div>
+            <div>
+              <dt>Innstråling ved lokal middag</dt>
+              <dd id="noonFlux">–</dd>
+            </div>
+            <div>
+              <dt>Døgnmiddel</dt>
+              <dd id="dailyFlux">–</dd>
+            </div>
+            <div>
+              <dt>Daglengde</dt>
+              <dd id="dayLength">–</dd>
+            </div>
+            <div>
+              <dt>Relativt lysareal nå</dt>
+              <dd id="footprintFactor">–</dd>
+            </div>
+            <div>
+              <dt>Deklinasjon</dt>
+              <dd id="declination">–</dd>
+            </div>
+          </dl>
+          <p class="season-note">
+            Innstrålingen gjelder toppen av atmosfæren. Ved lav solhøyde
+            fordeles den samme strålebunten over et større areal.
+          </p>
+        </details>
+        <details class="season-details">
+          <summary>Solbaner ved punkt A</summary>
+          <canvas
+            id="miniSunPath"
+            class="sunpath-canvas"
+            width="560"
+            height="220"
+            role="img"
+            aria-label="Solhøyde og himmelretning ved solverv og jevndøgn"
+          ></canvas>
+          <div class="season-path-legend">
+            <span class="summer">21. juni</span
+            ><span class="equinox">Jevndøgn</span
+            ><span class="winter">21. desember</span>
+          </div>
+        </details>
+      </aside>
+      <main class="season-stage">
+        <div class="season-sky">
+          <div
+            id="seasonScene"
+            class="scene"
+            aria-label="Jordklode med to flyttbare observasjonspunkter"
+          ></div>
+          <div
+            class="season-view-switch"
+            role="group"
+            aria-label="Visningssted"
+          >
+            <button
+              id="seasonSpace"
+              type="button"
+              class="active"
+              aria-pressed="true"
+            >
+              Rommet</button
+            ><button id="seasonGround" type="button" aria-pressed="false">
+              Bakken
+            </button>
+          </div>
+          <div
+            id="seasonGroundPathKey"
+            class="season-path-legend"
+            aria-label="Solbaner"
+          >
+            <span class="summer">21. juni</span
+            ><span class="equinox">Jevndøgn</span
+            ><span class="winter">21. desember</span>
+          </div>
+        </div>
+        <section
+          id="seasonChartWrap"
+          class="season-chart-card"
+          aria-labelledby="seasonChartTitle"
+        >
+          <div class="season-chart-head">
+            <h2 id="seasonChartTitle">Innstråling gjennom året</h2>
+            <div class="season-chart-tools">
+              <div
+                class="season-metric-switch"
+                role="group"
+                aria-label="Måling i årsgrafen"
+              >
+                <button
+                  type="button"
+                  id="fluxNoon"
+                  class="active"
+                  aria-pressed="true"
+                >
+                  Lokal middag</button
+                ><button type="button" id="fluxDaily" aria-pressed="false">
+                  Døgnmiddel
+                </button>
+              </div>
+              <button
+                type="button"
+                id="seasonChartToggle"
+                class="season-chart-toggle"
+                aria-expanded="true"
+                aria-controls="seasonYearChart"
+                aria-label="Minimer innstrålingsgrafen"
+                title="Minimer grafen"
+              >
+                −
+              </button>
+            </div>
+          </div>
+          <div id="seasonChartValue" class="season-chart-legend">
+            <span class="point-a" id="seasonChartA">A</span
+            ><span class="point-b" id="seasonChartB">B</span>
+          </div>
+          <canvas
+            id="seasonYearChart"
+            role="img"
+            aria-label="Innstråling gjennom året ved punkt A og B i watt per kvadratmeter"
+          ></canvas>
+        </section>
+      </main>
+    </section>
+    <script type="module" src="../assets/geography/romlab-seasons.js"></script>
+  </body>
+</html>

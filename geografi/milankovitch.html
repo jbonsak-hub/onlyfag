@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Utforsk hvordan jordbanen og jordaksen endrer solinnstrålingen gjennom tusenvis av år.">
+  <title>Milankovitch-sykluser | OnlyFag</title>
+  <script>
+    try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || (localStorage.getItem('geoDarkMode') === '1' ? 'dark' : 'light'); } catch {}
+  </script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/geography/milankovitch.css">
+  <script defer src="../assets/geography/milankovitch-scene.js"></script>
+  <script defer src="../assets/geography/milankovitch.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Milankovitch-sykluser</h1>
+      <div class="mechanisms" role="group" aria-label="Velg banesyklus">
+        <button type="button" data-mechanism="eccentricity" aria-pressed="true">
+          <svg viewBox="0 0 28 24" aria-hidden="true"><ellipse cx="14" cy="12" rx="12" ry="6" transform="rotate(-25 14 12)"/><circle cx="10" cy="14" r="1.7" class="icon-point"/></svg>Baneform
+        </button>
+        <button type="button" data-mechanism="tilt" aria-pressed="false">
+          <svg viewBox="0 0 28 24" aria-hidden="true"><circle cx="14" cy="12" r="7.8"/><path d="m9 22 10-20m-12 6 14 8"/></svg>Aksehelning
+        </button>
+        <button type="button" data-mechanism="precession" aria-pressed="false">
+          <svg viewBox="0 0 28 24" aria-hidden="true"><ellipse cx="14" cy="6" rx="8.5" ry="3.2"/><path d="m6 7 8 14 8-14M14 21V8" /></svg>Presesjon
+        </button>
+      </div>
+    </header>
+    <section class="model" aria-label="Jordbanen og jordaksen">
+      <div class="mil-stage">
+        <div id="mil-diagram" role="img" aria-label="Modell av jordbanen"></div>
+      </div>
+      <div class="scene-caption">
+        <strong id="cycle-period">Omtrent 100 000 og 405 000 år</strong>
+        <p id="cycle-explanation">Jordbanen veksler mellom mer og mindre oval. I en mer oval bane varierer avstanden til sola mer gjennom året.</p>
+      </div>
+    </section>
+    <section class="timebar" aria-label="Tidslinje">
+      <div class="transport">
+        <button type="button" id="play" class="play" disabled aria-pressed="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path class="play-mark" d="M5 3.8c0-.6.6-1 1.1-.7l10 6.2c.5.3.5 1.1 0 1.4l-10 6.2c-.5.3-1.1-.1-1.1-.7Z"/><path class="pause-mark" d="M5 3h3.5v14H5zm6.5 0H15v14h-3.5z"/></svg>
+          <span>Spill av</span>
+        </button>
+        <button type="button" id="reset" title="Gå til referanseåret 1950">Til 1950</button>
+      </div>
+      <div class="timeline">
+        <label for="time">Tidspunkt</label><output id="time-value" for="time">1950</output>
+        <input id="time" type="range" aria-label="Tidspunkt på tidslinjen" min="-250" max="50" step="0.1" value="0" disabled>
+        <div class="range-ends" aria-hidden="true"><span>250 000 år før 1950</span><span>50 000 år etter</span></div>
+      </div>
+    </section>
+    <section class="graphs" aria-label="Baneforhold og solinnstråling ved valgt tidspunkt">
+      <div class="plot-row" id="orbital-row">
+        <div class="plot-label"><h2 id="orbital-title">Eksentrisitet</h2><output id="orbital-value">–</output><small id="orbit-reading">0 tilsvarer en sirkelbane.</small></div>
+        <svg id="orbital-plot" class="plot" role="img" aria-labelledby="orbital-title"></svg>
+      </div>
+      <div class="plot-row energy" id="effect-row">
+        <div class="plot-label"><h2 id="effect-title">Sommersol ved 65° N</h2><output id="effect-value">–</output></div>
+        <svg id="effect-plot" class="plot" role="img" aria-labelledby="effect-title"></svg>
+      </div>
+      <div class="chart-caption"><span id="graph-explanation">Døgnmiddel ved nordlig sommersolverv, øverst i atmosfæren.</span><span>Tusen år fra 1950</span></div>
+    </section>
+    <details class="advanced" id="advanced">
+      <summary>Avanserte valg og datagrunnlag</summary>
+      <div class="advanced-body">
+        <div class="settings">
+          <label for="comparison">Sammenlign med
+            <select id="comparison">
+              <option value="solstice">Sommersol ved 65° N</option>
+              <option value="summer">Energi fra mai til august</option>
+              <option value="global">Globalt årsmiddel</option>
+              <option value="proxy">LR04 · isvolum og dyphav</option>
+              <option value="ice">Forenklet ismodell</option>
+            </select>
+          </label>
+          <label for="window">Tidsrom
+            <select id="window"><option value="standard">−250 000 til +50 000 år</option><option value="long">Siste 800 000 år</option><option value="future">Neste 100 000 år</option></select>
+          </label>
+          <label for="speed">Avspillingsfart
+            <select id="speed"><option value="1">1 000 år/s</option><option value="4" selected>4 000 år/s</option><option value="10">10 000 år/s</option></select>
+          </label>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="true-shape"> Vis baneform og helning i riktig skala</label>
+          <label id="glacial-label" hidden><input type="checkbox" id="glacial"> Marker brede glasiale faser de siste 250 000 årene</label>
+        </div>
+        <p id="scale-note">Eksentrisiteten er forstørret i tegningen. Jorda og sola er vist i ulik skala.</p>
+        <p>Banedata fra Berger (1978) angir eksentrisitet, aksehelning og solas lengde ved perihel med 1 000 års mellomrom. Mellom datapunktene interpoleres baneparametrene. Solinnstrålingen beregnes uten atmosfære, skyer og is.</p>
+        <div class="sources"><a href="https://www.ncei.noaa.gov/pub/data/paleo/climate_forcing/orbital_variations/insolation/" target="_blank" rel="noopener">Banedata · NOAA</a><a href="https://www.ncei.noaa.gov/access/paleo-search/study/5847" target="_blank" rel="noopener">LR04 · Lisiecki og Raymo</a><a href="https://science.nasa.gov/science-research/earth-science/milankovitch-orbital-cycles-and-their-role-in-earths-climate/" target="_blank" rel="noopener">Om syklusene · NASA</a><a href="../prototyper/solsystem/kilder.html" target="_blank" rel="noopener">Jordoverflate · NASA og Solar System Scope</a></div>
+      </div>
+    </details>
+    <p id="status" role="status" hidden></p>
+  </main>
+</body>
+</html>

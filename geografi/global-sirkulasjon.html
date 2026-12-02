@@ -5,11 +5,19 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Bygg en modell av den globale atmosfæriske sirkulasjonen, fra soloppvarming til celler, trykkbelter og vind.">
   <title>Global sirkulasjon | OnlyFag</title>
-  <link rel="stylesheet" href="../assets/geography/global-circulation/model.css?v=7f5be529bad8">
+  <script>
+    try {
+      const saved = localStorage.getItem('geoDarkMode');
+      if (saved === '1' || (saved === null && (localStorage.getItem('darkMode') === 'true' || localStorage.getItem('theme') === 'dark'))) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="../assets/geography/global-circulation/model.css?v=4cca6ec69d1d">
   <script src="../assets/analytics.js" defer></script>
   <script src="../assets/geography/global-circulation/earth-land.js?v=effe2d1698fe" defer></script>
   <script src="../assets/geography/global-circulation/globe-surface.js?v=7fd05f249ff0" defer></script>
-  <script src="../assets/geography/global-circulation/model.js?v=2dda427a8e70" defer></script>
+  <script src="../assets/geography/global-circulation/model.js?v=01bd59204793" defer></script>
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
@@ -22,7 +30,7 @@
       <div class="tools"><button id="fullscreen" type="button" data-nav-tool="fullscreen" data-icon-only aria-label="Åpne fullskjerm" title="Fullskjerm"></button></div>
     </header>
     <nav class="steps" role="tablist" aria-label="Bygg modellen trinn for trinn">
-      <button id="step-0" type="button" role="tab" aria-selected="true" aria-controls="model-panel" data-step="0"><b>1</b><span>Soloppvarming</span></button>
+      <button id="step-0" type="button" role="tab" aria-selected="true" aria-controls="model-panel" data-step="0"><b>1</b><span>Solopp<wbr>varming</span></button>
       <button id="step-1" type="button" role="tab" aria-selected="false" aria-controls="model-panel" data-step="1" tabindex="-1"><b>2</b><span>Én celle</span></button>
       <button id="step-2" type="button" role="tab" aria-selected="false" aria-controls="model-panel" data-step="2" tabindex="-1"><b>3</b><span>Tre celler</span></button>
       <button id="step-3" type="button" role="tab" aria-selected="false" aria-controls="model-panel" data-step="3" tabindex="-1"><b>4</b><span>Trykk og klima</span></button>
@@ -30,17 +38,30 @@
     </nav>
     <div id="model-panel" class="workspace" role="tabpanel" aria-labelledby="step-0">
       <section class="figure" aria-label="Modell av atmosfæren">
-        <div class="figure-controls"><button id="surface-toggle" type="button" aria-pressed="false" hidden>Fysisk kart</button><button id="projection-toggle" type="button" aria-pressed="false" hidden>Vis 2D-kart</button></div>
-        <div class="figure-top"><span id="figure-label">Solenergi ved jordoverflaten</span><span id="model-badge" hidden>Ulik innstrålingsvinkel</span></div>
+        <div class="figure-sidebar">
+          <div class="figure-heading">
+            <h3 id="figure-label">Solenergi ved jordoverflaten</h3>
+            <div class="figure-controls">
+              <button id="surface-toggle" type="button" aria-pressed="false" hidden>Fysisk kart</button>
+              <button id="projection-toggle" type="button" aria-pressed="false" hidden>Vis 2D-kart</button>
+            </div>
+          </div>
+          <div id="figure-legend" class="figure-legend"></div>
+          <div class="globe-controls" role="group" aria-label="Roter jordkloden">
+            <div class="rotation-heading"><label for="longitude">Lengdegrad</label><output id="longitude-value" for="longitude">10° Ø</output></div>
+            <button id="rotate-left" type="button" aria-label="Vis lenger vest">←</button>
+            <input id="longitude" type="range" min="-180" max="180" value="10" step="1" aria-label="Lengdegrad midt i visningen">
+            <button id="rotate-right" type="button" aria-label="Vis lenger øst">→</button>
+          </div>
+          <p id="surface-status" role="status"></p>
+          <a class="live-wind-card" href="https://earth.nullschool.net/#current/wind/surface/level/orthographic=-20.28,18.44,300" target="_blank" rel="noopener"><strong>Live vindkart <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4 12l8-8m-7 0h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></strong><span>earth.nullschool.net</span></a>
+        </div>
         <div id="earth-stage">
           <div id="earth-plane">
-            <canvas id="globe-surface" width="640" height="640" tabindex="0"></canvas>
-            <svg id="earth" viewBox="0 30 760 600" role="img" aria-labelledby="earth-title earth-description"><title id="earth-title">Ulik soloppvarming</title><desc id="earth-description"></desc></svg>
+            <canvas id="globe-surface" width="640" height="640" tabindex="0" aria-label="Roter jordoverflaten med venstre og høyre piltast"></canvas>
+            <svg id="earth" viewBox="52 34 656 592" role="img" aria-labelledby="earth-title earth-description"><title id="earth-title">Ulik soloppvarming</title><desc id="earth-description"></desc></svg>
           </div>
         </div>
-        <div id="figure-legend" class="figure-legend" aria-hidden="true"></div>
-        <div class="globe-controls" role="group" aria-label="Roter jordkloden"><button id="rotate-left" type="button" aria-label="Vis lenger vest">←</button><input id="longitude" type="range" min="-180" max="180" value="10" step="1" aria-label="Lengdegrad midt i visningen"><button id="rotate-right" type="button" aria-label="Vis lenger øst">→</button><output id="longitude-value">10° Ø</output></div><p id="surface-status" role="status"></p>
-        <a class="live-wind-card" href="https://earth.nullschool.net/#current/wind/surface/level/orthographic=-20.28,18.44,300" target="_blank" rel="noopener"><strong>Live vindkart ↗</strong><span>Se dagens vind på earth.nullschool.net</span></a>
       </section>
       <aside class="explanation" aria-live="polite" aria-atomic="false">
         <div class="step-count" id="step-count">TRINN 1 AV 5</div>
