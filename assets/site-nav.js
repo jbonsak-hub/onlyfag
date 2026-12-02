@@ -46,7 +46,8 @@
     circle: '<circle cx="12" cy="12" r="8.5"/><path d="m4.6 16.2 14.8-8.4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
     game: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.4"/><path d="M9 4v16M15 4v16M4 9h16M4 15h16"/>',
     spiral: '<path d="M20.8 11.4c.6 5.7-3.6 9.5-8.7 9.1-5.3-.3-9-4.6-8.6-9.6.4-4.6 4.3-7.8 8.6-7.5 4.1.3 6.8 3.6 6.5 7.1-.3 3.4-2.9 5.7-5.9 5.4-2.7-.3-4.7-2.2-4.4-4.7.2-2.2 1.9-3.7 3.8-3.4 1.8.2 2.9 1.5 2.6 3-.2 1.1-1.1 1.9-2.2 1.7"/>',
-    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>'
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    collapse: '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>'
   };
 
   function icon(name) {
@@ -345,6 +346,53 @@
     });
   }
 
+  function setupMenuCollapse(nav) {
+    const desktop = matchMedia(nav.dataset.navMinimizable || '(min-width:861px)');
+    const key = nav.dataset.navPreference || 'onlyfag-menu-minimized';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.navCollapse = '';
+    if (!nav.id) nav.id = 'onlyfag-subject-navigation';
+    button.setAttribute('aria-controls', nav.id);
+    button.append(icon('collapse'));
+    nav.before(button);
+    let minimized = false;
+
+    function apply() {
+      const collapsed = desktop.matches && minimized;
+      const changed = document.body.classList.contains('of-nav-minimized') !== collapsed;
+      const focus = document.activeElement;
+      button.hidden = !desktop.matches;
+      if (collapsed && (nav.contains(focus) || focus?.matches('[data-nav-resizer]'))) {
+        button.focus({preventScroll:true});
+      }
+      document.body.classList.toggle('of-nav-minimized', collapsed);
+      if (button.hidden && focus === button) {
+        const mobileMenu = [...document.querySelectorAll('[data-menu-trigger], #menu-button')].find(el => el.offsetWidth);
+        mobileMenu?.focus({preventScroll:true});
+      }
+      button.setAttribute('aria-expanded', String(!collapsed));
+      button.title = collapsed ? 'Vis sidemenyen' : 'Minimer sidemenyen';
+      button.setAttribute('aria-label', button.title);
+      if (changed) window.dispatchEvent(new Event('resize'));
+    }
+    function restore() {
+      try { minimized = localStorage.getItem(key) === '1'; } catch {}
+      apply();
+    }
+    restore();
+    button.addEventListener('click', () => {
+      minimized = !minimized;
+      try { localStorage.setItem(key, minimized ? '1' : '0'); } catch {}
+      apply();
+    });
+    desktop.addEventListener('change', apply);
+    window.addEventListener('storage', event => {
+      if (event.key === key || event.key === null) restore();
+    });
+    window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+  }
+
   async function prepare() {
     const hub = /^\/(fysikk2|matematikk|naturfag|geografi)\.html$/.test(path);
     if (path.startsWith('/geografi/') && !hub) {
@@ -358,6 +406,8 @@
     if (toolbar) setupSubjectTools(toolbar);
     const separator = document.querySelector('[data-nav-resizer]');
     if (separator) setupMenuWidth(separator);
+    const collapsibleNav = document.querySelector('[data-subject-nav], [data-nav-minimizable]');
+    if (collapsibleNav) setupMenuCollapse(collapsibleNav);
     const subject = document.body.dataset.subject;
     if (subjects[subject]) {
       for (const link of document.querySelectorAll('[data-subject-home]')) {

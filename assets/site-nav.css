@@ -136,7 +136,7 @@ body .sidebar[data-subject-nav]>h1>[data-subject-home], body .nf-sidebar-title-r
 body .sidebar[data-subject-nav]>h1>[data-info-trigger], body .nf-sidebar-title-row>[data-info-trigger] {order:3}
 body [data-menu-trigger] {align-items:center; justify-content:center; gap:6px}
 body [data-menu-trigger] .of-icon {width:15px; height:15px}
-[data-nav-resizer] {display:none}
+[data-nav-resizer], [data-nav-collapse] {display:none}
 .of-resizing, .of-resizing * {cursor:col-resize!important; user-select:none!important}
 :root:has([data-nav-resizer]) {
   --sidebar-width:var(--of-nav-width,248px);
@@ -144,7 +144,7 @@ body [data-menu-trigger] .of-icon {width:15px; height:15px}
   --sidebar:var(--of-nav-width,248px);
 }
 @media screen and (min-width:861px) {
-  body:not(.side-collapsed,.sidebar-collapsed)>.sidebar[data-subject-nav] {
+  body:not(.of-nav-minimized,.side-collapsed,.sidebar-collapsed)>.sidebar[data-subject-nav] {
     display:flex!important; flex-direction:column; padding:0 0 12px!important; border-right:1px solid var(--of-line)!important;
   }
   body>.sidebar[data-subject-nav]>* {flex-shrink:0}
@@ -174,6 +174,23 @@ body [data-menu-trigger] .of-icon {width:15px; height:15px}
   body [data-nav-resizer]::before, body [data-nav-resizer]::after {content:none!important}
   body [data-nav-resizer]:focus-visible {outline:2px solid var(--of-accent); outline-offset:-3px}
 
+}
+@media screen {
+  body>button[data-nav-collapse]:not([hidden]) {
+    position:fixed; z-index:1501; inset-block-start:50%; inset-inline-start:var(--of-nav-width,248px);
+    transform:translateY(-50%); box-sizing:border-box; display:grid; place-items:center;
+    width:24px; height:44px; min-width:0; min-height:0; margin:0; padding:0;
+    border:1px solid var(--of-line); border-inline-start:0; border-radius:0 7px 7px 0;
+    color:var(--of-muted); background:var(--of-paper); box-shadow:1px 1px 4px #15271c19;
+    cursor:pointer; touch-action:manipulation;
+  }
+  body>button[data-nav-collapse]:hover {color:var(--of-accent); background:var(--of-tint)}
+  body>button[data-nav-collapse] .of-icon {width:16px; height:16px}
+  body.of-nav-minimized>button[data-nav-collapse] {inset-inline-start:0}
+  body.of-nav-minimized>button[data-nav-collapse] .of-icon {transform:scaleX(-1)}
+  body.of-nav-minimized:not([class*="quiz-fullscreen"],[class*="jeopardy-fullscreen"])>:is([data-subject-nav],[data-nav-resizer],[data-nav-minimizable]) {display:none!important}
+  body.of-nav-minimized>[data-nav-minimizable]~.workspace {margin-inline-start:0}
+  body:is([class*="quiz-fullscreen"],[class*="jeopardy-fullscreen"])>button[data-nav-collapse] {display:none}
 }
 @media screen and (max-width:860px) {
   body[data-subject] :is(.sidebar[data-subject-nav], .earth-mobile-nav) button[data-menu-trigger] {

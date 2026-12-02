@@ -166,6 +166,15 @@ body.exam-view .exam-section iframe{flex:1;min-width:0;min-height:0}
 .trivia-result-grid span{font-size:.8rem;color:#746d79}
 .trivia-answer-summary{padding:13px 15px;border-radius:10px;background:#fff3f5;border:1px solid #eccbd3;text-align:left;color:#553d44;line-height:1.5;margin:0 0 18px}
 .trivia-result-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.trivia-related{max-width:760px;margin:28px auto 0;padding-top:16px;border-top:1px solid var(--of-line)}
+#trivia-related-title{margin:0 0 8px;padding:0;border:0;font-size:1rem;color:var(--of-ink)}
+.trivia-related-links{display:flex;flex-wrap:wrap;gap:6px 20px}
+.trivia-related-links a,.trivia-return{display:inline-flex;align-items:center;min-height:42px;color:var(--of-accent);font-weight:600;text-underline-offset:.22em}
+body[data-subject].trivia-tool-view .content{max-width:none;min-height:100dvh;padding:6px clamp(8px,1.5vw,24px);background:var(--of-canvas)}
+@media(max-width:860px){body[data-subject].trivia-tool-view .content{min-height:calc(100dvh - 46px)}}
+body.trivia-tool-view #trivia-quiz{max-width:none;padding:0;background:transparent;box-shadow:none;animation:none}
+.trivia-tool-view .trivia-shell{min-height:0}
+#trivia-linked-screen iframe{display:block;width:100%;height:var(--quiz-height,75vh);border:0;background:transparent}
 @media(max-width:760px){.trivia-start{margin:1vh auto;padding:23px}.trivia-category-grid,.trivia-options{grid-template-columns:1fr}.trivia-topbar{grid-template-columns:1fr auto}.trivia-abort{grid-column:1/-1;justify-self:end}.trivia-question{min-height:165px;padding:23px 16px}.trivia-prompt{font-size:1.17rem}.trivia-result{margin:2vh auto;padding:23px}.trivia-result-grid{grid-template-columns:1fr}}
 
 /* Sidemeny og mørk visning */
@@ -266,12 +275,14 @@ html[data-theme="dark"] #periodesystem [data-cat="lanthanide"]{--pt-tile:#514529
 html[data-theme="dark"] #periodesystem [data-cat="actinide"]{--pt-tile:#5c354b;--pt-border:#98617d}
 #periodesystem *{box-sizing:border-box}
 #periodesystem [hidden]{display:none!important}
-#periodesystem .pt-app{height:100%;display:flex;flex-direction:column;background:var(--pt-paper);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--pt-ink)}
+#periodesystem .pt-app{height:100%;display:flex;flex-direction:column;container:pt-app / inline-size;background:var(--pt-paper);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--pt-ink)}
 #periodesystem button:not([data-info-native]),#periodesystem input,#periodesystem select{font:inherit;color:inherit}
 #periodesystem button,#periodesystem select{cursor:pointer}
 #periodesystem button:focus-visible,#periodesystem input:focus-visible,#periodesystem select:focus-visible,#periodesystem a:focus-visible{outline:3px solid var(--pt-accent);outline-offset:2px}
-#periodesystem .pt-toolbar{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;padding:8px 12px;min-height:48px;border-bottom:1px solid var(--pt-line);background:var(--pt-panel);flex:none;overflow-x:auto;scrollbar-width:thin;white-space:nowrap}
-#periodesystem #pt-about-open{position:sticky;inset-inline-end:0;flex:none;z-index:1;box-shadow:0 0 0 3px var(--pt-panel)}
+#periodesystem .pt-toolbar{display:flex;align-items:center;gap:7px;padding:8px 12px;min-height:48px;border-bottom:1px solid var(--pt-line);background:var(--pt-panel);flex:none;white-space:nowrap}
+#periodesystem .pt-tool-scroll{display:flex;align-items:center;gap:7px;min-width:0;flex:1;overflow-x:auto;scrollbar-width:thin}
+#periodesystem #pt-about-open,#periodesystem #pt-details-toggle{flex:none}
+#periodesystem #pt-details-toggle[aria-expanded="true"]{background:var(--pt-soft);border-color:var(--pt-accent);color:var(--pt-accent)}
 #periodesystem .pt-toolbar>strong{font-size:17px;color:var(--pt-accent);white-space:nowrap;margin-right:5px}
 #periodesystem .pt-toolbar form{display:flex;max-width:250px;flex:1 1 220px;min-width:150px;gap:0}
 #periodesystem .pt-toolbar input{width:100%;min-width:0;border:1px solid var(--pt-line);background:var(--pt-paper);border-radius:6px 0 0 6px;padding:7px 9px;font-size:12px}
@@ -281,8 +292,9 @@ html[data-theme="dark"] #periodesystem [data-cat="actinide"]{--pt-tile:#5c354b;-
 #periodesystem .pt-view-controls{display:flex;flex:1 0 auto;justify-content:center;gap:4px;flex-wrap:nowrap;padding-inline:12px}
 #periodesystem .pt-view-controls button{padding:7px 8px}
 #periodesystem .pt-view-controls button[aria-pressed="true"],#periodesystem #pt-toggle-3d[aria-pressed="true"]{background:var(--pt-soft);border-color:var(--pt-accent);color:var(--pt-accent)}
-#periodesystem .pt-workspace{display:grid;grid-template-columns:clamp(218px,20vw,248px) minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
-#periodesystem .pt-details{min-height:0;overflow:auto;padding:12px 10px 16px;border-right:1px solid var(--pt-line);background:var(--pt-panel);scrollbar-width:thin}
+#periodesystem .pt-workspace{display:flex;flex:1;min-height:0;overflow:hidden}
+#periodesystem .pt-chart-scroll,#periodesystem .pt-3d-stage{flex:1}
+#periodesystem .pt-details{flex:0 0 clamp(218px,20vw,248px);min-height:0;overflow:auto;padding:12px 10px 16px;border-right:1px solid var(--pt-line);background:var(--pt-panel);scrollbar-width:thin}
 #periodesystem .pt-preview{background:var(--pt-tile);border:1px solid var(--pt-border);border-left:5px solid var(--pt-border);padding:8px 12px 10px;min-height:146px;margin:0 0 10px;border-radius:3px;color:var(--pt-ink)}
 #periodesystem .pt-preview-top{display:flex;justify-content:space-between;gap:7px;font-size:17px;font-variant-numeric:tabular-nums}
 #periodesystem #pt-shells-mini{font-size:11px;text-align:right;line-height:1.4;align-self:center}
@@ -439,8 +451,8 @@ html[data-theme="dark"] #periodesystem .pt-en-scale{background:linear-gradient(9
  body.periodic-view .content{flex:1;min-height:0;height:auto}
 }
 @media(max-width:760px){
- #periodesystem .pt-workspace{grid-template-columns:clamp(142px,24vw,190px) minmax(0,1fr)}
- #periodesystem .pt-toolbar{gap:5px;padding:7px 8px;flex-wrap:nowrap}
+ #periodesystem .pt-details{flex-basis:clamp(142px,24vw,190px)}
+ #periodesystem .pt-toolbar{gap:5px;padding:7px 8px}
  #periodesystem .pt-toolbar>strong{font-size:14px}
  #periodesystem .pt-search-status{display:none}
  #periodesystem .pt-properties>div{grid-template-columns:1fr;gap:1px;padding:4px 0}
@@ -449,7 +461,7 @@ html[data-theme="dark"] #periodesystem .pt-en-scale{background:linear-gradient(9
  #periodesystem .pt-preview-symbol{font-size:40px}
 }
 @media(max-width:520px){
- #periodesystem .pt-workspace{display:flex;flex-direction:column}
+ #periodesystem .pt-workspace{flex-direction:column}
  #periodesystem .pt-chart-scroll,#periodesystem .pt-3d-stage{order:0;flex:1;min-height:0}
  #periodesystem .pt-3d-meta{font-size:10px;left:8px}
  #periodesystem .pt-3d-footer{font-size:10px;left:8px;right:8px}
@@ -461,6 +473,11 @@ html[data-theme="dark"] #periodesystem .pt-en-scale{background:linear-gradient(9
  #periodesystem .pt-configuration,#periodesystem .pt-detail-note,#periodesystem .pt-article{grid-column:1/-1}
  #periodesystem .pt-toolbar form{flex:none;width:180px}
  #periodesystem .pt-toolbar>strong{margin:0}
+}
+@container pt-app (max-width: 790px){
+ #periodesystem .pt-toolbar{display:grid;grid-template-columns:1fr auto auto}
+ #periodesystem .pt-tool-scroll{grid-column:1/-1;grid-row:2;padding:2px}
+ #periodesystem .pt-view-controls{padding-inline:4px}
 }
 </style>
 <style id="new-exam-practice-styles">
@@ -606,8 +623,8 @@ body.dark .mc-size-value{color:#c99bea}
 <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
 <link rel="stylesheet" href="data/fysikk2/forside.css">
 <link rel="stylesheet" href="data/fysikk2/saturn/scene.css">
-<link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
-<script defer src="/assets/site-nav.js?v=20261202-fysikkmeny"></script>
+<link rel="stylesheet" href="/assets/site-nav.css?v=20261202-sidemeny">
+<script defer src="/assets/site-nav.js?v=20261202-sidemeny"></script>
 <script type="module">
   const home = document.getElementById('welcome');
   const homeLink = document.querySelector('.solar-home-link');
@@ -707,7 +724,7 @@ body.dark .mc-size-value{color:#c99bea}
 <button type="button" class="submenu-item ne-menu-link" onclick="openNewExamPractice(this)">Ekstraoppgaver</button>
 </div>
 </div></div>
-<div class="menu-item"><button type="button" class="menu-header trivia-main-link" data-nav-icon="trivia" onclick="openTriviaQuiz(this)">Trivia-quiz</button></div>
+<div class="menu-item"><button type="button" class="menu-header trivia-main-link" data-nav-icon="trivia" onclick="openTriviaQuiz()">Trivia-quiz</button></div>
 <div data-nav-tools>
   <button type="button" data-nav-tool="print" data-icon-only aria-label="Skriv ut" title="Skriv ut"></button>
   <button type="button" data-nav-tool="fullscreen" data-icon-only aria-label="Fullskjerm" title="Fullskjerm"></button>
@@ -817,24 +834,27 @@ body.dark .mc-size-value{color:#c99bea}
 <div class="pt-app" id="pt-app">
   <header class="pt-toolbar">
     <strong>Periodesystem</strong>
-    <form id="pt-search-form" role="search">
-      <label class="pt-sr" for="pt-search">Søk etter grunnstoff, symbol eller atomnummer</label>
-      <input id="pt-search" type="search" placeholder="Navn, symbol eller atomnummer" autocomplete="off" spellcheck="false">
-      <button type="submit" title="Finn grunnstoff">Finn</button>
-    </form>
-    <div class="pt-view-controls" id="pt-view-controls" role="group" aria-label="Visning av periodesystemet">
-      <button type="button" data-view="standard" aria-pressed="true">Standard</button>
-      <button type="button" data-view="radius" aria-pressed="false">Atomstørrelse</button>
-      <button type="button" data-view="electronegativity" aria-pressed="false">Elektronegativitet</button>
-      <button type="button" data-view="electrons" aria-pressed="false">Elektronskall</button>
-      <button type="button" data-view="phase" aria-pressed="false">Faser</button>
+    <button type="button" id="pt-details-toggle" aria-expanded="false" aria-controls="pt-details">Grunnstoffinfo</button>
+    <div class="pt-tool-scroll">
+      <form id="pt-search-form" role="search">
+        <label class="pt-sr" for="pt-search">Søk etter grunnstoff, symbol eller atomnummer</label>
+        <input id="pt-search" type="search" placeholder="Navn, symbol eller atomnummer" autocomplete="off" spellcheck="false">
+        <button type="submit" title="Finn grunnstoff">Finn</button>
+      </form>
+      <div class="pt-view-controls" id="pt-view-controls" role="group" aria-label="Visning av periodesystemet">
+        <button type="button" data-view="standard" aria-pressed="true">Standard</button>
+        <button type="button" data-view="radius" aria-pressed="false">Atomstørrelse</button>
+        <button type="button" data-view="electronegativity" aria-pressed="false">Elektronegativitet</button>
+        <button type="button" data-view="electrons" aria-pressed="false">Elektronskall</button>
+        <button type="button" data-view="phase" aria-pressed="false">Faser</button>
+      </div>
+      <span class="pt-search-status" id="pt-search-status" role="status" aria-live="polite"></span>
+      <button type="button" id="pt-toggle-3d" aria-pressed="false" title="Vis atomradius eller elektronegativitet som søyler">3D</button>
     </div>
-    <span class="pt-search-status" id="pt-search-status" role="status" aria-live="polite"></span>
-    <button type="button" id="pt-toggle-3d" aria-pressed="false" title="Vis atomradius eller elektronegativitet som søyler">3D</button>
     <button type="button" id="pt-about-open" data-info-native aria-haspopup="dialog" aria-controls="pt-about" aria-label="Om dataene i periodesystemet" title="Data og kilder">i</button>
   </header>
   <div class="pt-workspace">
-    <aside class="pt-details" aria-label="Valgt grunnstoff">
+    <aside id="pt-details" class="pt-details" aria-label="Valgt grunnstoff" hidden>
       <div id="pt-preview" class="pt-preview" data-cat="noble">
         <div class="pt-preview-top"><span id="pt-number"></span><span id="pt-shells-mini"></span></div>
         <div class="pt-preview-symbol" id="pt-symbol"></div>
@@ -1021,6 +1041,18 @@ SOFTWARE.
 <div class="trivia-answer-summary" id="trivia-answer-summary" hidden></div>
 <div class="trivia-result-actions"><button class="trivia-primary" type="button" onclick="restartTriviaQuiz()">Prøv igjen</button><button class="trivia-secondary" type="button" onclick="showTriviaStart()">Endre kategorier</button></div>
 </div>
+<nav class="trivia-related" aria-labelledby="trivia-related-title">
+<h3 id="trivia-related-title">Flere quizer</h3>
+<div class="trivia-related-links">
+<a href="#trivia-quiz/grunnstoffquiz" data-quiz-src="naturfag.html?quizembed=1#chemistry/elementnames">Grunnstoffquiz</a>
+<a href="#trivia-quiz/periodesystemquiz" data-quiz-src="naturfag.html?quizembed=1#chemistry/elementquiz">Periodesystemquiz</a>
+<a href="#trivia-quiz/fyll-ut-periodesystemet" data-quiz-src="naturfag/fyll-ut-periodesystemet.html?embedded=1">Fyll ut periodesystemet</a>
+</div>
+</nav>
+<div class="trivia-screen" id="trivia-linked-screen" hidden>
+<a class="trivia-return" href="#trivia-quiz">← Trivia-quiz</a>
+<div id="trivia-frame-mount"></div>
+</div>
 </div>
 </section>
 <section class="page-section exam-section" id="eksamen-v26"><iframe id="frame-v26" title="Eksamenssett Fysikk 2 våren 2026 på bokmål"></iframe></section>
@@ -1091,6 +1123,10 @@ function setPhysicsMenu(open){
 function showContent(id,el){
   const sec=document.getElementById(id);
   const wasHrView=document.body.classList.contains('hr-diagram-view');
+  if(id!=='trivia-quiz'&&document.getElementById('trivia-quiz').classList.contains('active')){
+    stopTriviaRuntime();
+    closeLinkedTrivia();
+  }
   document.body.classList.toggle('exam-view',Boolean(sec&&sec.classList.contains('exam-section')));
   document.body.classList.toggle('nuklide-view',id==='nuklidekart');
   document.body.classList.toggle('hr-diagram-view',id==='hr-diagram');
@@ -1115,30 +1151,45 @@ function showContent(id,el){
       const frame=document.getElementById('frame-hr-diagram');
       if(frame.dataset.loaded)frame.contentWindow?.postMessage({type:'fys2-hr-deactivate'},location.origin);
     }
-    if(location.hash==='#hr-diagram')history.pushState(history.state,'',location.pathname+location.search);
+  }
+  // Remember the selected topic on entries without a deep link so Back restores the menu too.
+  const route=physicsRoute();
+  if(route!==id){
+    const state={...history.state,physicsTopic:id,physicsAction:el?.getAttribute('onclick')};
+    if(route)history.pushState(state,'',location.pathname+location.search);
+    else history.replaceState(state,'');
   }
   if(document.body.classList.contains('exam-view'))window.scrollTo(0,0);
   setTimeout(fitFormulae,50);
 }
 
-let beforeHrView={id:'welcome',menuItem:null};
-function showHrFromHash(){
-  const section=document.getElementById('hr-diagram');
-  if(location.hash!=='#hr-diagram'){
-    if(section.classList.contains('active'))showContent(beforeHrView.id,beforeHrView.menuItem);
+const linkedTrivia=new Map(Array.from(document.querySelectorAll('.trivia-related a'),link=>[link.hash,link]));
+function physicsRoute(){
+  if(location.hash==='#hr-diagram')return 'hr-diagram';
+  if(location.hash==='#trivia-quiz'||linkedTrivia.has(location.hash))return 'trivia-quiz';
+  return '';
+}
+function showPhysicsRoute(){
+  const route=physicsRoute();
+  if(route==='hr-diagram'){
+    showContent(route,document.getElementById('hr-diagram-link'));
+  }else if(route==='trivia-quiz'){
+    showContent(route,document.querySelector('.trivia-main-link'));
+    const link=linkedTrivia.get(location.hash);
+    if(link)openLinkedTrivia(link);
+    else showTriviaStart();
+  }else{
+    const id=history.state?.physicsTopic;
+    if(document.querySelector('#hr-diagram.active,#trivia-quiz.active')){
+      const button=Array.from(document.querySelectorAll('[data-subject-nav] [onclick]')).find(item=>item.getAttribute('onclick')===history.state?.physicsAction);
+      showContent(document.getElementById(id)?.matches('.page-section')?id:'welcome',button);
+    }
     return;
   }
-  if(section.classList.contains('active'))return;
-  beforeHrView={
-    id:document.querySelector('.page-section.active')?.id||'welcome',
-    menuItem:document.querySelector('[data-subject-nav] [aria-current="page"]')
-  };
-  const link=document.getElementById('hr-diagram-link');
-  showContent('hr-diagram',link);
-  section.scrollIntoView();
+  window.scrollTo(0,0);
 }
-document.addEventListener('DOMContentLoaded',showHrFromHash);
-window.addEventListener('hashchange',showHrFromHash);
+document.addEventListener('DOMContentLoaded',showPhysicsRoute);
+window.addEventListener('hashchange',showPhysicsRoute);
 document.getElementById('hr-diagram-link').addEventListener('click',event=>{
   if(location.hash==='#hr-diagram'&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){
     setPhysicsMenu(false);
@@ -1885,7 +1936,40 @@ function updateTriviaTimer(){
 
 function showTriviaScreen(screenId){
   document.querySelectorAll('#trivia-quiz .trivia-screen').forEach(screen => screen.hidden = screen.id !== screenId);
+  document.querySelector('.trivia-related').hidden=!['trivia-start-screen','trivia-result-screen'].includes(screenId);
+  if(screenId!=='trivia-linked-screen')closeLinkedTrivia();
 }
+
+let linkedFrame=null;
+function closeLinkedTrivia(){
+  if(linkedFrame)linkedFrame.remove();
+  linkedFrame=null;
+  document.body.classList.remove('trivia-tool-view');
+}
+function syncLinkedTrivia(){
+  if(!linkedFrame?.contentWindow)return;
+  const height=Math.max(200,Math.floor(innerHeight-Math.max(0,linkedFrame.getBoundingClientRect().top+scrollY)-8));
+  linkedFrame.contentWindow.postMessage({type:'onlyfag:element-quiz:viewport',height},location.origin);
+}
+function openLinkedTrivia(link){
+  stopTriviaRuntime();
+  if(linkedFrame?.getAttribute('src')===link.dataset.quizSrc)return;
+  closeLinkedTrivia();
+  document.body.classList.add('trivia-tool-view');
+  showTriviaScreen('trivia-linked-screen');
+  linkedFrame=document.createElement('iframe');
+  linkedFrame.title=link.textContent;
+  linkedFrame.src=link.dataset.quizSrc;
+  linkedFrame.addEventListener('load',syncLinkedTrivia);
+  document.getElementById('trivia-frame-mount').append(linkedFrame);
+}
+window.addEventListener('message',event=>{
+  if(!linkedFrame||event.origin!==location.origin||event.source!==linkedFrame.contentWindow)return;
+  if(event.data?.type==='onlyfag:element-quiz:size'&&Number.isFinite(event.data.height)&&event.data.height>0){
+    linkedFrame.style.setProperty('--quiz-height',Math.ceil(event.data.height)+'px');
+  }
+});
+window.addEventListener('resize',syncLinkedTrivia);
 
 function stopTriviaRuntime(){
   if(triviaState.timerId) clearInterval(triviaState.timerId);
@@ -1918,9 +2002,9 @@ function showTriviaStart(){
   updateTriviaSelection();
 }
 
-function openTriviaQuiz(el){
-  showTriviaStart();
-  showContent('trivia-quiz', el);
+function openTriviaQuiz(){
+  if(location.hash!=='#trivia-quiz')location.hash='trivia-quiz';
+  else showPhysicsRoute();
 }
 
 function startTriviaQuiz(){
@@ -2046,6 +2130,11 @@ function ensurePeriodicTable(){
   const phaseNames={solid:'Fast stoff',liquid:'Væske',gas:'Gass',unknown:'Ukjent'};
   const $=id=>document.getElementById('pt-'+id);
   const grid=$('grid'),tiles=new Map();
+  const detailsToggle=$('details-toggle'),details=$('details');
+  detailsToggle.addEventListener('click',()=>{
+    details.hidden=!details.hidden;
+    detailsToggle.setAttribute('aria-expanded',String(!details.hidden));
+  });
   let selected=2,categoryFilter='',query='',view='standard',in3D=false;
   let camera={yaw:-.23,tilt:.73,zoom:1,panX:0,panY:0},drag=null,redrawPending=false;
   const radiusNames={calculated:'Beregnet',empirical:'Empirisk',covalent:'Kovalent',vanderwaals:'van der Waals'};

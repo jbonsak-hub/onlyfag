@@ -10,6 +10,11 @@
  const sidebar=$('[data-subject-nav]'),panel=$('#sidebar'),main=$('main.main'),content=main?.querySelector(':scope > .content');
  if(!sidebar||!panel||!content||typeof openPage!=='function')return;
  const originalOpenPage=openPage;
+ const fillFrame=$('#periodic-fill-frame');
+ function sendFillTheme() {
+  if(fillFrame.hasAttribute('src')) fillFrame.contentWindow.postMessage({type:'periodic-fill-theme',dark:document.body.classList.contains('dark')},location.origin);
+ }
+ fillFrame.addEventListener('load',sendFillTheme);
  const chemistryPages=new Set([...content.querySelectorAll('.page[id]:not(#page-subjects)')].map(page=>page.id.slice(5)));
  const chemistryGroup=$('#nf-chemistry-group');
  const nutritionGroup=$('#nf-nutrition-group');
@@ -106,6 +111,7 @@
   setGroup('waves');updateGroupState();updateWavesButtons();closeMenu();ensureWavesFrame();if(route)writeRoute(wavesRouteHash(),replace);window.scrollTo({top:0,behavior:'instant'});
  }
  openPage=function(name){
+  if(name==='periodic-fill'&&!fillFrame.hasAttribute('src')) fillFrame.src=fillFrame.dataset.src;
   if(name==='nutrition'){showNutrition(desired.topic,desired.view);return;}
   if(name==='waves'){showWaves(wavesDesired.topic,wavesDesired.view);return;}
   document.body.classList.remove('nf-nutrition-active','nf-subjects-active','nf-waves-active');sendWavesVisibility();updateWavesButtons();setGroup('chemistry');originalOpenPage(name);updateGroupState();closeMenu();writeRoute('#chemistry/'+name);
@@ -147,11 +153,17 @@
  let lastDark=document.body.classList.contains('dark');
  new MutationObserver(()=>{
   const dark=document.body.classList.contains('dark');if(lastDark===dark)return;
-  lastDark=dark;sendTheme();
+  lastDark=dark;sendTheme();sendFillTheme();
  }).observe(document.body,{attributes:true,attributeFilter:['class']});
  function readRoute(){
   const parts=location.hash.slice(1).split('/');routing=true;
   try{
+   if(document.documentElement.hasAttribute('data-element-quiz-embed')){
+    const root=document.documentElement;
+    if(parts[0]==='chemistry'&&parts.length===2&&['elementnames','elementquiz'].includes(parts[1])) root.dataset.elementQuizEmbed=parts[1];
+    else history.replaceState(null,'','#chemistry/'+root.dataset.elementQuizEmbed);
+    openPage(root.dataset.elementQuizEmbed);return;
+   }
    if(!parts[0]||parts[0]==='subjects'){showSubjects({route:false});return;}
    if(parts[0]==='nutrition'){showNutrition(parts[1]||'all',parts[2]||'practice',{route:false});return;}
    if(parts[0]==='waves'){showWaves(parts[1],parts[2],{route:false,section:parts[3]});return;}
@@ -162,6 +174,27 @@
  }
  window.addEventListener('popstate',readRoute);window.addEventListener('hashchange',readRoute);
  closeMenu();updateGroupState();readRoute();delete document.documentElement.dataset.nfLoading;
+ if(document.documentElement.hasAttribute('data-element-quiz-embed')){
+  const root=document.documentElement;
+  const syncHostTheme=()=>{
+   const dark=parent.document.documentElement.dataset.theme==='dark';
+   root.classList.toggle('dark',dark);
+   document.body.classList.toggle('dark',dark);
+  };
+  syncHostTheme();
+  new MutationObserver(syncHostTheme).observe(parent.document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  addEventListener('message',event=>{
+   if(event.source!==parent||event.origin!==location.origin||event.data?.type!=='onlyfag:element-quiz:viewport')return;
+   const height=event.data.height;
+   if(Number.isFinite(height)&&height>0)root.style.setProperty('--quiz-viewport',Math.ceil(height)+'px');
+  });
+  const reportSize=()=>{
+   const height=Math.ceil(content.getBoundingClientRect().height);
+   if(height)parent.postMessage({type:'onlyfag:element-quiz:size',height},location.origin);
+  };
+  new ResizeObserver(reportSize).observe(content);
+  reportSize();
+ }
  // A stable host hook is useful for direct links and keyboard/assistive navigation.
  window.onlyfagNaturfag={openSubjects:showSubjects,openNutrition:showNutrition,openWaves:showWaves,openChemistry:name=>openPage(name),getNutritionState:()=>reported,getWavesState:()=>wavesReported};
 })();

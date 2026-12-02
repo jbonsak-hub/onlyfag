@@ -78,15 +78,15 @@ const topicOrder=['carbs','protein','fat','micro','digestion','energy','all','fl
     const r=document.querySelector(selector)?.getBoundingClientRect();return [selector,r&&r.width>0&&r.height>0?{left:r.left,top:r.top,right:r.right,bottom:r.bottom}:null];
    }))
   }));}
-  // A canonical visit always begins with the two illustrated subject choices.
+  const subjects=['chemistry','nutrition','waves'];
+  // A canonical visit always begins with the illustrated subject choices.
   for(const [width,height] of [[1366,768],[1280,720],[390,844]]){
    const viewport={width,height},{page,context}=await newPage(viewport,{route:''});
    assert.equal(await page.locator('#page-subjects.active').count(),1,'canonical arrival shows the subject chooser');
-   assert.equal(await page.locator('.nf-subject-card').count(),2,'only the two main subject cards are shown');
+   assert.deepEqual(await page.locator('.nf-subject-card').evaluateAll(cards=>cards.map(card=>card.dataset.subject)),subjects);
    assert.equal(await page.locator('.nf-subjects-home,.nav-btn[data-page=home]').count(),0,'Start is not a separate menu choice');
-   assert.equal(await page.locator('#nf-chemistry-group').evaluate(el=>el.open),false);
-   assert.equal(await page.locator('#nf-nutrition-group').evaluate(el=>el.open),false);
-   for(const subject of ['chemistry','nutrition']){
+   for(const subject of subjects){
+    assert.equal(await page.locator('#nf-'+subject+'-group').evaluate(el=>el.open),false);
     const card=page.locator(`.nf-subject-card[data-subject="${subject}"]`);
     assert.ok(await card.isVisible(),subject+' card is visible');
     const image=card.locator('img');assert.equal(await image.count(),1,subject+' has one illustration');
@@ -122,7 +122,7 @@ const topicOrder=['carbs','protein','fat','micro','digestion','energy','all','fl
    await page.goForward();await page.waitForFunction(()=>location.hash==='#nutrition/all');
    await page.goto(base+'/naturfag.html');await page.locator('#page-subjects.active').waitFor();
    await page.reload();await page.locator('#page-subjects.active').waitFor();
-   assert.equal(await page.locator('.nf-subject-card').count(),2,'a canonical reload stays on the subject landing rather than a remembered exercise');
+   assert.equal(await page.locator('.nf-subject-card:visible').count(),subjects.length,'canonical reload shows all three subject choices');
    await context.close();
   }
 
@@ -182,17 +182,19 @@ const topicOrder=['carbs','protein','fat','micro','digestion','energy','all','fl
   await reloaded.waitForFunction(()=>document.body.classList.contains('dark'));
   await page.locator('#themeBtn').click();await reloaded.waitForFunction(()=>!document.body.classList.contains('dark'));
   const widthBefore=await page.locator('#nutrition-module-frame').evaluate(el=>el.getBoundingClientRect().width);
-  await page.locator('#collapseBtn').click();
+  const collapse=page.locator('[data-nav-collapse]');
+  await collapse.click();
   await page.waitForFunction(width=>document.getElementById('nutrition-module-frame').getBoundingClientRect().width>width+1,widthBefore);
-  assert.ok(await page.locator('#nutrition-module-frame').evaluate(el=>el.getBoundingClientRect().width)>widthBefore,'collapsing the host sidebar gives the module more room');
-  await page.waitForFunction(()=>document.getElementById('sidebar').getBoundingClientRect().width<=1);
-  assert.equal(await page.locator('#sidebar').evaluate(el=>el.inert),true,'collapsed host navigation is not keyboard-focusable');
-  const collapseBox=await page.locator('#collapseBtn').boundingBox();
-  assert.equal(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.closest('#collapseBtn')?.id,{x:collapseBox.x+collapseBox.width/2,y:collapseBox.y+collapseBox.height/2}),'collapseBtn','collapsed menu control remains pointer-accessible');
-  await reloaded.waitForFunction(right=>document.getElementById('active-topic').getBoundingClientRect().left>=right+3,collapseBox.x+collapseBox.width);
+  assert.equal(await collapse.getAttribute('aria-expanded'),'false');
+  await page.locator('[data-subject-nav]').waitFor({state:'hidden'});
+  assert.ok(await collapse.evaluate(button=>{
+   const box=button.getBoundingClientRect();
+   return button.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
+  }),'collapsed menu control remains pointer-accessible');
   await shot(page,'1366-collapsed-menu');
-  await page.locator('#collapseBtn').click();
-  assert.equal(await page.locator('#sidebar').evaluate(el=>el.inert),false,'expanded desktop navigation becomes usable again');
+  await collapse.click();
+  assert.equal(await collapse.getAttribute('aria-expanded'),'true');
+  await page.locator('[data-subject-nav]').waitFor({state:'visible'});
   // Existing chemistry pages and their score history remain usable.
   const chemistryBefore=await page.evaluate(()=>localStorage.getItem('chemistryProgressV18'));
   const chemGroup=page.locator('#nf-chemistry-group');if(!await chemGroup.evaluate(el=>el.open))await chemGroup.locator('summary').click();
@@ -239,7 +241,8 @@ const topicOrder=['carbs','protein','fat','micro','digestion','energy','all','fl
   }
   console.log(JSON.stringify({metrics,overflows,errors},null,2));
   assert.deepEqual(errors,[],'no browser exceptions in either module');
+  console.log('Naturfag landing, navigation, history, theme, modules and statistics: passed.');
   assert.deepEqual(overflows,[],'host and embedded task controls fit together without nested scrolling');
-  console.log('Naturfag illustrated landing, shared typography, filter removal, module navigation, statistics, routes, preserved chemistry and embedded layouts: passed.');
+  console.log('Naturfag embedded task layouts: passed.');
  }catch(error){console.error(JSON.stringify({overflows,errors},null,2));throw error;}finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});

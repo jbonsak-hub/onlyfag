@@ -37,6 +37,27 @@ async function checkInfo(page, name) {
         await page.getByRole('link', {name: subject, exact: true}).click();
         await page.waitForURL('**/' + route + '.html');
         await page.locator('[data-info-trigger] .of-icon').first().waitFor({state: 'attached'});
+        const collapse = page.locator('[data-nav-collapse]');
+        if (width > 860) {
+          const nav = page.locator('[data-subject-nav]');
+          const original = await nav.boundingBox();
+          await collapse.focus();
+          await page.keyboard.press('Enter');
+          assert.equal(await nav.isVisible(), false, route + ' still has an open sidebar');
+          assert.equal(await collapse.getAttribute('aria-expanded'), 'false');
+          assert.equal((await collapse.boundingBox()).x, 0);
+          if (route === 'fysikk2') {
+            await page.reload();
+            await page.getByRole('button', {name:'Vis sidemenyen'}).waitFor();
+            assert.equal(await nav.isVisible(), false);
+            await collapse.focus();
+          }
+          await page.keyboard.press('Space');
+          assert.equal((await nav.boundingBox()).width, original.width);
+          assert.equal(await collapse.getAttribute('aria-expanded'), 'true');
+        } else {
+          assert.equal(await collapse.isVisible(), false, 'Mobile has its own Fagmeny button');
+        }
         const home = page.locator('[data-subject-home]:visible').first();
         assert.equal(await home.innerText(), subject);
         assert.equal(new URL(await home.getAttribute('href'), page.url()).pathname, '/' + route + '.html');

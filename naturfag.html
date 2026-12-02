@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <script id="naturfag-route-init">
   try { document.documentElement.classList.toggle('dark', localStorage.getItem('chemTheme') === 'dark'); } catch {}
+  try {
+    const quiz = /^#chemistry\/(elementquiz|elementnames)$/.exec(location.hash);
+    if (quiz && parent !== window && new URLSearchParams(location.search).get('quizembed') === '1' && parent.location.origin === location.origin) {
+      document.documentElement.dataset.elementQuizEmbed = quiz[1];
+      document.documentElement.classList.toggle('dark', parent.document.documentElement.dataset.theme === 'dark');
+    }
+  } catch {}
   if (location.hash && location.hash.split('/')[0] !== '#subjects') document.documentElement.dataset.nfLoading = '';
 </script>
 <style>
@@ -1698,12 +1705,12 @@ body.dark .v40-context{background:var(--panel2)}
 }
 </style>
 <script src="assets/analytics.js" defer></script>
-<script src="/assets/site-nav.js?v=20261201-2" defer></script>
-<link rel="stylesheet" href="assets/naturfag-modules.css?v=20261201-fagstart">
+<script src="/assets/site-nav.js?v=20261202-sidemeny" defer></script>
+<link rel="stylesheet" href="assets/naturfag-modules.css?v=20261202-grunnstoffquiz">
 <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
-<link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+<link rel="stylesheet" href="/assets/site-nav.css?v=20261202-sidemeny">
 </head>
 <body data-subject="naturfag" class="nf-subjects-active">
 <script>document.body.classList.toggle('dark', document.documentElement.classList.contains('dark'));</script>
@@ -1734,6 +1741,7 @@ body.dark .v40-context{background:var(--panel2)}
         <button class="nav-btn" data-page="mix"><span class="nav-txt">Kjemiquiz – alle tema</span></button>
         <button class="nav-btn" data-page="elementquiz"><span class="nav-txt">Periodesystemquiz</span></button>
         <button class="nav-btn" data-page="elementnames"><span class="nav-txt">Grunnstoffquiz</span></button>
+        <button class="nav-btn" data-page="periodic-fill"><span class="nav-txt">Fyll ut periodesystemet</span></button>
       </div>
     </details>
     <details class="nf-module-group" id="nf-nutrition-group">
@@ -1871,6 +1879,10 @@ body.dark .v40-context{background:var(--panel2)}
     </section>
 
 
+    <section class="page" id="page-periodic-fill" aria-label="Fyll ut periodesystemet">
+      <iframe id="periodic-fill-frame" data-src="naturfag/fyll-ut-periodesystemet.html?embedded=1" title="Fyll ut periodesystemet"></iframe>
+    </section>
+
     <section class="page" id="page-elementnames">
       <h1>Grunnstoffquiz</h1>
       <div class="card element-name-quiz-card">
@@ -1909,7 +1921,7 @@ function mc(container, options, answer, feedbackId, explanation=''){
 function setupSeg(id,callback){$('#'+id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#'+id).querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');callback(b.dataset.mode);});}
 function currentMode(id){return $('#'+id+' button.active').dataset.mode}
 
-const titles={home:'Kjemi – oppgavebank',atom:'Atomer & periodesystem',ion:'Ioner',salt:'Ioniske forbindelser',binding:'Sterke bindinger',polar:'Polaritet & svake bindinger',solubility:'Løselighet',balance:'Reaksjonslikninger',redox:'Elektronoverføring',combustion:'Forbrenning',carbon:'Karbonkjemi',mix:'Kjemiquiz – alle tema'};
+const titles={'periodic-fill':'Fyll ut periodesystemet',home:'Kjemi – oppgavebank',atom:'Atomer & periodesystem',ion:'Ioner',salt:'Ioniske forbindelser',binding:'Sterke bindinger',polar:'Polaritet & svake bindinger',solubility:'Løselighet',balance:'Reaksjonslikninger',redox:'Elektronoverføring',combustion:'Forbrenning',carbon:'Karbonkjemi',mix:'Kjemiquiz – alle tema'};
 function updateNaturfagMobileBack(name){
   const b=$('#nfMobileBack');if(!b)return;
   const atHome=name==='home';
@@ -3249,7 +3261,8 @@ const homeModulesV13=[
 ['carbon','C','Karbonkjemi','Forbrenning, karbonallotroper, organisk kjemi, plast og olje.'],
 ['mix','✓','Kjemiquiz – alle tema','Tilfeldig fagquiz med oppgavetyper fra øvingsprøven og modulene.'],
 ['elementquiz','◎','Periodesystemquiz','Plasser grunnstoffer i periodesystemet og få poeng etter avstand.'],
-['elementnames','H','Grunnstoffquiz','Skriv grunnstoffsymbolene i atomnummerrekkefølge uten å bomme.']
+['elementnames','H','Grunnstoffquiz','Skriv grunnstoffsymbolene i atomnummerrekkefølge uten å bomme.'],
+['periodic-fill','▦','Fyll ut periodesystemet','Skriv navnene på grunnstoffene og fyll de 118 rutene i valgfri rekkefølge.']
 ];
 $('#homeGrid').innerHTML=homeModulesV13.map(([p,i,t,d])=>`<div class="home-card" data-go="${p}"><div style="font-size:1.25rem;margin-bottom:8px">${i}</div><strong>${t}</strong><div class="mini">${d}</div></div>`).join('');
 $$('#homeGrid [data-go]').forEach(c=>c.onclick=()=>openPage(c.dataset.go));
@@ -4596,6 +4609,12 @@ newAtom();</script>
 
   function decoratePane(pane){
     if(!pane)return;
+    const table=pane.querySelector('.pt-wrap');
+    if(table){
+      table.tabIndex=0;
+      table.setAttribute('role','region');
+      table.setAttribute('aria-label','Periodesystem, gruppe 1 til 18');
+    }
 
     pane.querySelectorAll('.pt-cell[data-el]').forEach(cell=>{
       const e=v3BySymbol[cell.dataset.el];
@@ -4612,7 +4631,8 @@ newAtom();</script>
       controls.className='quiz-pt-controls';
       controls.innerHTML=`
         <button type="button" class="quiz-pt-toggle quiz-pt-bold-btn" aria-pressed="true" title="Fet skrift av/på"><span class="quiz-pt-bold">B</span></button>
-        <button type="button" class="quiz-pt-toggle quiz-pt-color-btn" aria-pressed="false">Farger</button>`;
+        <button type="button" class="quiz-pt-toggle quiz-pt-color-btn" aria-pressed="false">Farger</button>
+        <span class="quiz-pt-scroll-hint">Rull sideveis</span>`;
       pane.appendChild(controls);
 
       controls.querySelector('.quiz-pt-bold-btn').onclick=()=>{
@@ -9197,6 +9217,6 @@ bindDynamicSeg('solMode', newSolubility);</script>
 })();
 </script>
 
-<script src="assets/naturfag-modules.js?v=20261202-temastart"></script>
+<script src="assets/naturfag-modules.js?v=20261202-grunnstoffquiz"></script>
 </body>
 </html>

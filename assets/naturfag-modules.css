@@ -22,12 +22,12 @@
 .nf-waves-view{display:block;width:100%;min-height:31px;padding:6px 12px;border:0;border-radius:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;line-height:1.3;text-align:left;cursor:pointer}
 .nf-waves-view.active{font-weight:700}
 .nf-module-heading:focus-visible,.nf-nutrition-topic:focus-visible,.nf-nutrition-action:focus-visible,.nf-waves-topic:focus-visible,.nf-waves-view:focus-visible,#nfModulesMenu:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-body:is(.nf-nutrition-active,.nf-waves-active){height:100dvh;overflow:hidden}
-body:is(.nf-nutrition-active,.nf-waves-active)>.main{height:100dvh;overflow:hidden;min-width:0}
-body:is(.nf-nutrition-active,.nf-waves-active)>.main>.topbar{display:none!important}
-body:is(.nf-nutrition-active,.nf-waves-active)>.main>.content{margin:0!important;padding:0!important;max-width:none!important;width:100%;height:100dvh;overflow:hidden}
-#page-nutrition,#page-waves{height:100dvh;width:100%;overflow:hidden}
-#nutrition-module-frame,#waves-module-frame{width:100%;height:100%;display:block;border:0;background:var(--bg)}
+body:is(.nf-nutrition-active,.nf-waves-active,:where(:has(#page-periodic-fill.active))){height:100dvh;overflow:hidden}
+body:is(.nf-nutrition-active,.nf-waves-active,:where(:has(#page-periodic-fill.active)))>.main{height:100dvh;overflow:hidden;min-width:0}
+body:is(.nf-nutrition-active,.nf-waves-active,:where(:has(#page-periodic-fill.active)))>.main>.topbar{display:none!important}
+body:is(.nf-nutrition-active,.nf-waves-active,:where(:has(#page-periodic-fill.active)))>.main>.content{margin:0!important;padding:0!important;max-width:none!important;width:100%;height:100dvh;overflow:hidden}
+#page-nutrition,#page-waves,#page-periodic-fill{height:100dvh;width:100%;overflow:hidden}
+#nutrition-module-frame,#waves-module-frame,#periodic-fill-frame{width:100%;height:100%;display:block;border:0;background:var(--bg)}
 #nfModulesMenu,#nfModulesBackdrop{display:none}
 
 @media screen and (max-width:860px){
@@ -46,14 +46,14 @@ body:is(.nf-nutrition-active,.nf-waves-active)>.main>.content{margin:0!important
  #nfModulesBackdrop:not([hidden]){display:block;position:fixed;inset:var(--nf-nav-height) 0 0;z-index:4300;border:0;background:transparent}
  .nf-menu-panel .onlyfag-back-arrow{position:static;display:flex!important;margin:0 12px 12px}
  body[data-subject="naturfag"]>.main>.topbar{top:var(--nf-nav-height)!important}
- body:is(.nf-nutrition-active,.nf-waves-active)>.main,
- body:is(.nf-nutrition-active,.nf-waves-active)>.main>.content,
- #page-nutrition,#page-waves{height:calc(100dvh - var(--nf-nav-height))}
+ body:is(.nf-nutrition-active,.nf-waves-active,:where(:has(#page-periodic-fill.active)))>.main,
+ body:is(.nf-nutrition-active,.nf-waves-active,:where(:has(#page-periodic-fill.active)))>.main>.content,
+ #page-nutrition,#page-waves,#page-periodic-fill{height:calc(100dvh - var(--nf-nav-height))}
  .nf-module-heading{padding-right:24px}
  .nf-module-submenu .nav-btn,.nf-nutrition-topic,.nf-waves-view{min-height:36px}
  .nf-nutrition-action{min-height:34px}
 }
-@media print{#nfModulesMenu,#nfModulesBackdrop{display:none!important}body:is(.nf-nutrition-active,.nf-waves-active){height:auto;overflow:visible}body:is(.nf-nutrition-active,.nf-waves-active)>.main,body:is(.nf-nutrition-active,.nf-waves-active)>.main>.content,#page-nutrition,#page-waves{height:auto;overflow:visible}#nutrition-module-frame,#waves-module-frame{min-height:95vh}}
+@media print{#nfModulesMenu,#nfModulesBackdrop{display:none!important}body:is(.nf-nutrition-active,.nf-waves-active,:where(:has(#page-periodic-fill.active))){height:auto;overflow:visible}body:is(.nf-nutrition-active,.nf-waves-active,:where(:has(#page-periodic-fill.active)))>.main,body:is(.nf-nutrition-active,.nf-waves-active,:where(:has(#page-periodic-fill.active)))>.main>.content,#page-nutrition,#page-waves,#page-periodic-fill{height:auto;overflow:visible}#nutrition-module-frame,#waves-module-frame,#periodic-fill-frame{min-height:95vh}}
 
 /* The public entry view presents the subjects before exercise selection. */
 body.nf-subjects-active>.main>.topbar{display:none!important}
@@ -111,3 +111,49 @@ body.dark #page-elementquiz.quiz-pt-color .pt-cell.selected{background:var(--sof
 body.dark #page-elementquiz.quiz-pt-color .pt-cell:is(.miss,.ish-click){background:var(--badbg)!important;color:var(--text)!important}
 body.dark #page-elementquiz.quiz-pt-color .pt-cell:is(.solved,.ish-target){background:var(--goodbg)!important;color:var(--text)!important}
 
+/* Physics supplies the navigation and the outer scroll area for these two shared quizzes. */
+html[data-element-quiz-embed], html[data-element-quiz-embed] body {
+ min-height:0; margin:0; padding:0!important; overflow:hidden; background:transparent;
+}
+html[data-element-quiz-embed] body { display:block; }
+html[data-element-quiz-embed] body > :is(.sidebar,[data-nav-resizer],[data-nav-collapse],#nfModulesBackdrop,.of-info-fallback),
+html[data-element-quiz-embed] body > .main > .topbar { display:none!important; }
+html[data-element-quiz-embed] body > .main { width:100%; min-height:0; margin:0!important; }
+html[data-element-quiz-embed] body > .main > .content {
+ width:100%; max-width:none; margin:0!important; padding:8px!important;
+}
+@media(min-width:861px) {
+ html[data-element-quiz-embed] body > .main > .content:has(#page-elementnames.active) {
+  height:max(320px,var(--quiz-viewport,100dvh))!important;
+ }
+}
+
+/* Keep the placement quiz's 18 columns legible even when its settings share the row. */
+#page-elementquiz .periodic-table-pane { container-type:inline-size; scrollbar-gutter:auto; }
+@container (max-width:780px) {
+ #page-elementquiz .periodic-table-pane .pt-wrap {
+  overflow-x:auto; overscroll-behavior-x:contain; padding:0 0 4px;
+  scrollbar-width:thin; scrollbar-color:var(--accent) var(--panel2);
+ }
+ #page-elementquiz .pt-grid {
+  --compact-symbol:clamp(12px,calc(var(--quiz-pt-fsize) * .76),17px);
+  --compact-column:calc(1.8 * var(--compact-symbol) + 3px);
+  min-width:calc(16px + 36px + 18 * var(--compact-column)); gap:2px;
+  grid-template-columns:16px repeat(18,minmax(0,1fr));
+  grid-template-rows:20px repeat(7,var(--quiz-pt-row)) 8px repeat(2,var(--quiz-pt-row));
+ }
+ #page-elementquiz .pt-cell { min-width:0; padding-inline:0; overflow:hidden; }
+ #page-elementquiz .pt-cell .sym { font-size:var(--compact-symbol)!important; line-height:1; }
+ #page-elementquiz .pt-cell .num { font-size:8px!important; left:2px; top:1px; }
+ #page-elementquiz .pt-head,#page-elementquiz .pt-period { font-size:10px; }
+ #page-elementquiz .quiz-pt-controls {
+  position:static; transform:none; display:inline-flex; margin-top:3px;
+ }
+ #page-elementquiz .quiz-pt-corner { bottom:2px; }
+ #page-elementquiz .pt-wrap:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+}
+
+.quiz-pt-scroll-hint { display:none; }
+@container (max-width:490px) {
+ .quiz-pt-scroll-hint { display:inline; color:var(--muted); font-size:11px; margin-inline-start:5px; }
+}

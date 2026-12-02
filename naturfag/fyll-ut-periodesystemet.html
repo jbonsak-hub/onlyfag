@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Fyll ut hele periodesystemet ved å skrive navnene på grunnstoffene på norsk eller engelsk.">
+  <title>Fyll ut periodesystemet | OnlyFag</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>
+    try {
+      const host = parent !== window ? parent.document : null;
+      const root = document.documentElement;
+      const dark = host ? (host.documentElement.dataset.theme === 'dark' || host.documentElement.classList.contains('dark') || host.body?.classList.contains('dark') || host.body?.classList.contains('dark-mode')) : matchMedia('(prefers-color-scheme: dark)').matches;
+      root.dataset.theme = dark ? 'dark' : 'light';
+      root.dataset.embedded = String(parent !== window || new URLSearchParams(location.search).has('embedded'));
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="../assets/periodic-table/fill.css">
+  <script type="module" src="../assets/periodic-table/fill.js"></script>
+</head>
+<body>
+<main>
+  <a id="subject-return" href="../naturfag.html#chemistry/periodic-fill">← Til Naturfag</a>
+  <header>
+    <h1>Fyll ut periodesystemet</h1>
+    <div class="score" aria-label="Fremdrift">
+      <div><strong id="found-count">0</strong><span> / 118</span></div>
+      <progress id="progress" max="118" value="0" aria-label="Antall grunnstoffer funnet"></progress>
+    </div>
+  </header>
+  <form id="answer-form" autocomplete="off">
+    <label class="sr-only" id="answer-label" for="answer">Grunnstoffnavn på norsk eller engelsk</label>
+    <input type="text" id="answer" placeholder="Grunnstoffnavn" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="feedback" disabled>
+    <button class="primary" id="submit" type="submit" disabled>Svar</button>
+    <button id="restart" type="button" disabled>Ny runde</button>
+  </form>
+  <div class="table-tools">
+    <p role="status" id="feedback">Skriv et grunnstoff på norsk eller engelsk.</p>
+    <div class="view-options" role="group" aria-label="Størrelse på rutene" hidden>
+      <button type="button" id="overview" aria-pressed="true">Oversikt</button>
+      <button type="button" id="readable" aria-pressed="false">Les navn</button>
+    </div>
+  </div>
+  <section class="board-shell" aria-label="Periodesystemet">
+    <div id="board-scroll" tabindex="0" aria-label="Periodesystemet">
+      <div id="board"></div>
+    </div>
+    <div id="cell-label" role="tooltip" hidden></div>
+  </section>
+  <noscript>Slå på JavaScript for å fylle ut periodesystemet.</noscript>
+  <dialog id="restart-dialog" aria-labelledby="restart-heading" aria-describedby="restart-text">
+    <h2 id="restart-heading">Starte en ny runde?</h2>
+    <p id="restart-text">Grunnstoffene du har funnet i denne runden fjernes fra tabellen.</p>
+    <form method="dialog"><button id="cancel-restart" value="cancel" autofocus>Fortsett runden</button><button class="primary" id="confirm-restart" value="restart">Start på nytt</button></form>
+  </dialog>
+</main>
+</body>
+</html>
