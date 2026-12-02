@@ -9,6 +9,7 @@ const tau = Math.PI * 2;
 export function buildField() {
   const points = new Float32Array(steps * lineCount * 6);
   const centers = new Float32Array(steps * 3);
+  const axes = new Float32Array(steps * 6);
   for (let s = 0; s < steps; s++) {
     const t = tau * s / steps;
     const c = Math.cos(2 * t), h = Math.sin(2 * t);
@@ -33,6 +34,7 @@ export function buildField() {
     const ex = bx * ct - nx * st, ey = by * ct - ny * st, ez = bz * ct - nz * st;
     const width = .35 + .073 * Math.sin(3 * t + .75);
     const thickness = .18 + .049 * Math.cos(2 * t - .8);
+    axes.set([ax * width, ay * width, az * width, ex * thickness, ey * thickness, ez * thickness], s * 6);
 
     for (let j = 0; j < lineCount; j++) {
       const outer = j >= coreLines;
@@ -51,5 +53,5 @@ export function buildField() {
       points[i + 5] = (az * u / width + ez * v / thickness) / normalLength;
     }
   }
-  return { points, centers };
+  return { points, centers, axes };
 }

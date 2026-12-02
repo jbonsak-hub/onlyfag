@@ -10,7 +10,7 @@
 
   const subjects = {
     fysikk: ['Fysikk', 'Utforsk fysiske modeller og slå opp formler, konstanter og eksamensoppgaver.'],
-    matematikk: ['Matematikk', 'Utforsk ellipser og Mandelbrotmengden, øv på faktorisering og test hvor mange desimaler av π du husker.'],
+    matematikk: ['Matematikk', 'Trekk i en trekløverknute, utforsk Mandelbrotmengden, øv på faktorisering og test hvor mange desimaler av π du husker.'],
     geografi: ['Geografi', 'Undersøk landskap, vær og befolkning med kart, modeller og geografiquizer.'],
     naturfag: ['Naturfag', 'Utforsk kjemi, næringsstoffer og fordøyelse, bølger og stråling med modeller og oppgaver.']
   };

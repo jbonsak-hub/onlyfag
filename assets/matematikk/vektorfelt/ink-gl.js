@@ -69,6 +69,16 @@ void main(){
   line = mix(.15*min(1.,width/spacing),line,resolved);
   float density = line*(.49+.40*front);
 
+  // Twelve transverse parameter curves close on the tube. Every fourth cut
+  // marks the next third of the knot. They recede gently towards the silhouette.
+  float sectionStep = ${(steps/12).toFixed(1)};
+  float section = floor((vUV.x-5.)/sectionStep+.5);
+  float sectionDistance = abs(vUV.x-5.-section*sectionStep)/max(length(ds),.0001);
+  float principal = 1.-step(.5,mod(section,4.));
+  float sectionWidth = mix(.70,1.02,principal)*pixelUnit;
+  float transverse = clamp(.5*sectionWidth+.5-sectionDistance,0.,1.);
+  density = max(density,transverse*mix(.36,.59,principal)*smoothstep(-.04,.69,vSurface.x));
+
   vec2 normal = dj*spacing, tangent = vec2(normal.y,-normal.x);
   float perPixel = abs(dot(ds,tangent));
   float onLine = vUV.x - dot(ds,normal)*offset;
@@ -117,8 +127,7 @@ function makeProgram(gl) {
 }
 
 function fillVertices(batch, ribbons, state, refreshInk) {
-  const {px,py,depth,facing,inks,unit}=state, data=batch.data;
-  const zScale = 133*unit;
+  const {px,py,depth,facing,inks,scale:zScale}=state, data=batch.data;
   const strands = ribbons ? outerLines : coreLines;
   for (let s=0; s<=steps; s++) {
     const row = (s%steps)*lineCount, prev = ((s+steps-1)%steps)*lineCount, next = ((s+1)%steps)*lineCount;

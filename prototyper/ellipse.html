@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ellipsekonstruksjon · Matematikk · OnlyFag</title>
+  <meta name="description" content="Flytt brennpunktene og undersøk hvordan ellipsens form endrer seg.">
+  <script>
+    try {
+      if (localStorage.getItem('onlyfag-math-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch {}
+  </script>
+  <style>
+    * { box-sizing:border-box; }
+    :root {
+      --sidebar-width:248px; --paper:#fff; --ink:#26222b; --line:#e0e0e0; --purple:#5b2d90; --soft:#f7f0ff;
+      color-scheme:light; background:#e9ede6; font-family:"Segoe UI",system-ui,sans-serif;
+    }
+    :root[data-theme="dark"] {
+      --paper:#1b181f; --ink:#eeeaf3; --line:#42394a; --purple:#c58df0; --soft:#2b2136;
+      color-scheme:dark; background:#202321;
+    }
+    body.math-home { display:flex; height:100vh; height:100dvh; margin:0; color:var(--ink); overflow:hidden; }
+    main { flex:1; min-width:0; }
+  </style>
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="/assets/matematikk/ellipse.css?v=20261201-utskrift">
+  <link rel="stylesheet" href="/assets/matematikk/fagmeny.css">
+  <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+  <script src="/assets/matematikk/fagmeny.js" defer></script>
+  <script src="/assets/site-nav.js?v=20261201-2" defer></script>
+  <script src="/assets/analytics.js" defer></script>
+  <script src="/assets/matematikk/ellipse.js?v=20261201-utskrift" defer></script>
+</head>
+<body class="math-home" data-subject="matematikk" data-page-name="Ellipsekonstruksjon" data-page-description="Flytt de to brennpunktene. Summen av avstandene fra et punkt på ellipsen til brennpunktene er konstant.">
+<nav class="sidebar" data-subject-nav aria-label="Fagmeny for matematikk">
+  <h1>
+    <a class="math-home-link" data-subject-home href="/matematikk.html">Matematikk</a>
+    <button type="button" data-menu-trigger aria-controls="math-nav-links" aria-expanded="false">Fagmeny</button>
+    <button type="button" data-info-trigger></button>
+    <button type="button" data-nav-theme class="global-theme-toggle" id="themeToggle" aria-label="Bytt mellom lys og mørk modus" title="Mørk modus">◐</button>
+  </h1>
+  <div id="math-nav-links" data-nav-drawer>
+    <a class="submenu-item direct" data-nav-icon="factor" data-section="hurtigfaktorisering" href="/matematikk.html#hurtigfaktorisering">Hurtigfaktorisering</a>
+    <a class="submenu-item direct" data-nav-icon="fractal" href="/mandelbrot.html">Mandelbrot</a>
+    <a class="submenu-item direct" data-nav-icon="circle" data-section="pi-trener" href="/matematikk.html#pi-trener">π</a>
+    <a class="submenu-item direct" data-nav-icon="game" data-section="juniper-green" href="/matematikk.html#juniper-green">Juniper Green</a>
+    <div data-nav-tools>
+      <button type="button" data-nav-tool="print" data-icon-only aria-label="Skriv ut" title="Skriv ut"></button>
+      <button type="button" data-nav-tool="fullscreen" data-icon-only aria-label="Fullskjerm" title="Fullskjerm"></button>
+    </div>
+    <a class="onlyfag-back-arrow" data-site-back href="/" aria-label="Tilbake til hovedsiden" title="Tilbake til hovedsiden">←</a>
+  </div>
+</nav>
+<div class="sidebar-resizer" data-nav-resizer id="sidebarResizer" role="separator" aria-label="Endre bredden på sidemenyen" aria-orientation="vertical" aria-valuemin="220" aria-valuemax="520" aria-valuenow="248" tabindex="0"></div>
+<main class="content">
+  <section id="welcome" class="ellipse-home" aria-label="Ellipsekonstruksjon. Punktet på kurven har konstant samlet avstand til de to brennpunktene.">
+    <div id="ellipse-sheet" class="ellipse-sheet">
+      <canvas id="ellipse-canvas" aria-hidden="true"></canvas>
+      <button type="button" class="ellipse-handle" data-ellipse-handle="left" aria-label="Flytt det venstre brennpunktet med piltastene"></button>
+      <button type="button" class="ellipse-handle" data-ellipse-handle="right" aria-label="Flytt det høyre brennpunktet med piltastene"></button>
+      <button type="button" class="ellipse-handle" data-ellipse-handle="p" aria-label="Flytt punktet langs ellipsen med piltastene"></button>
+    </div>
+  </section>
+</main>
+</body>
+</html>
