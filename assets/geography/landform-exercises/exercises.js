@@ -1,0 +1,479 @@
+import { earthFigure, earthLabels } from './earth.js?v=20261203-1';
+import { plateColumns, plateRows } from './plates.js?v=20261203-1';
+import { landscapeTimeline, landformSorts } from './outer.js?v=20261203-1';
+
+const make = (tag, attrs = {}, ...children) => {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  node.append(...children);
+  return node;
+};
+const button = (label, className, attrs = {}) =>
+  make('button', { type: 'button', class: className, ...attrs }, label);
+const keyed = (kind, id) => kind + '-' + id;
+
+function shuffle(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function attachDrag(panel, drop) {
+  let source = null;
+  let hovered = null;
+  const clear = () => {
+    hovered?.classList.remove('land-over');
+    hovered = null;
+  };
+  panel.addEventListener('dragstart', event => {
+    const item = event.target.closest('[data-drag]');
+    if (!item) return;
+    source = item.dataset.drag;
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', source);
+  });
+  panel.addEventListener('dragover', event => {
+    const target = event.target.closest('[data-drop]');
+    if (!target || !source) { clear(); return; }
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    if (hovered === target) return;
+    clear();
+    hovered = target;
+    hovered.classList.add('land-over');
+  });
+  panel.addEventListener('dragleave', event => {
+    if (hovered && !hovered.contains(event.relatedTarget)) clear();
+  });
+  panel.addEventListener('drop', event => {
+    const target = event.target.closest('[data-drop]');
+    clear();
+    if (!target || !source) return;
+    event.preventDefault();
+    const card = source;
+    source = null;
+    drop(card, target.dataset.drop);
+  });
+  panel.addEventListener('dragend', () => { source = null; clear(); });
+}
+
+function controls(progress, feedback, details) {
+  const check = button('Sjekk svar', 'land-action land-primary', { 'data-key': 'check' });
+  const reveal = button('Vis fasit', 'land-action', { 'data-key': 'reveal' });
+  const reset = button('Start på nytt', 'land-action', { 'data-key': 'reset' });
+  const status = make('p', { class: 'land-feedback' }, feedback || progress);
+  return {
+    check, reveal, reset,
+    node: make('div', { class: 'land-controls' },
+      make('div', { class: 'land-actions' }, check, reveal, reset),
+      status,
+      ...(details ? [make('p', { class: 'land-details' }, details)] : []))
+  };
+}
+
+function update(panel, children, focus) {
+  const active = document.activeElement;
+  const key = focus ?? (panel.contains(active) ? active.dataset.key : undefined);
+  panel.replaceChildren(...children);
+  if (key) [...panel.querySelectorAll('[data-key]')].find(node => node.dataset.key === key)?.focus({ preventScroll: true });
+}
+
+function mark(ok) {
+  return make('span', { class: 'land-mark', 'aria-label': ok ? 'Riktig' : 'Feil plass' }, ok ? '✓' : '×');
+}
+
+function visual(markup, label) {
+  const graphic = make('span', { class: 'land-visual', role: 'img', 'aria-label': label });
+  graphic.innerHTML = markup;
+  return graphic;
+}
+
+function placement(exercise, build) {
+  const panel = make('section', { class: 'land-exercise', 'aria-label': exercise.title });
+  const content = make('div');
+  const announcer = make('p', { class: 'land-announcer', role: 'status', 'aria-atomic': 'true' });
+  panel.append(announcer, content);
+  const cards = new Map(exercise.cards.map(card => [card.id, card]));
+  const targets = new Map(exercise.targets.map(target => [target.id, target]));
+  const placed = new Map();
+  let order = shuffle(exercise.cards);
+  let selected = null;
+  let filter = 0;
+  let activeSlot = null;
+  let checked = false;
+  let feedback = '';
+  let details = '';
+
+  const correct = (card, target) => card.answer === target.answer;
+  const at = id => exercise.cards.filter(card => placed.get(card.id) === id);
+  const targetKey = id => keyed('target', id);
+
+  function move(cardId, targetId) {
+    const card = cards.get(cardId);
+    const target = targets.get(targetId);
+    if (!card || (targetId !== 'bank' && !target)) return;
+    if (target && target.column !== undefined && target.column !== card.column) {
+      feedback = 'Denne brikken hører til i en annen kolonne.';
+      render();
+      return;
+    }
+    if (target?.single) at(targetId).forEach(item => placed.delete(item.id));
+    if (target) placed.set(cardId, targetId);
+    else {
+      placed.delete(cardId);
+      if (card.column !== undefined) filter = card.column;
+    }
+    selected = null;
+    activeSlot = null;
+    checked = false;
+    details = '';
+    feedback = target ? 'Plassert: ' + card.label + '.' : 'Brikken er tilbake blant alternativene.';
+    render(target ? targetKey(targetId) : keyed('card', cardId), true);
+  }
+
+  function activate(target) {
+    const existing = target.single && at(target.id)[0];
+    if (selected) { move(selected, target.id); return; }
+    if (existing) { move(existing.id, 'bank'); return; }
+    if (target.column !== undefined) {
+      filter = target.column;
+      activeSlot = target.id;
+      feedback = 'Velg et alternativ for «' + plateColumns[filter] + '».';
+      const first = order.find(card => card.column === filter && !placed.has(card.id));
+      render(first ? keyed('card', first.id) : targetKey(target.id));
+      return;
+    }
+    feedback = 'Velg en brikke først.';
+    render(targetKey(target.id), true);
+  }
+
+  const filledContent = card => card.svg ? visual(card.svg, card.label) : card.label;
+
+  function chip(card, status) {
+    const chosen = selected === card.id;
+    const item = button(filledContent(card), 'land-chip' + (status === undefined ? '' : ' land-' + (status ? 'correct' : 'incorrect')),
+      { draggable: 'true', 'data-drag': card.id, 'data-key': keyed('card', card.id), 'aria-pressed': String(chosen) });
+    if (status !== undefined) item.append(mark(status));
+    item.addEventListener('click', () => {
+      if (activeSlot && !placed.has(card.id)) { move(card.id, activeSlot); return; }
+      selected = chosen ? null : card.id;
+      feedback = selected ? 'Valgt: ' + card.label + '.' : '';
+      render(keyed('card', card.id), true);
+    });
+    return item;
+  }
+
+  function targetButton(target, number) {
+    const card = at(target.id)[0];
+    const result = checked && card ? correct(card, target) : undefined;
+    const numbered = number !== undefined;
+    const label = numbered ? 'Plass ' + number : target.label;
+    const contents = numbered ? String(number) : card ? filledContent(card) : 'Plasser her';
+    const key = targetKey(target.id);
+    const item = button(contents, numbered ? 'land-pin' : 'land-slot',
+      { 'data-drop': target.id, 'data-key': key, 'aria-label': label + (card ? ': ' + card.label : ', tom') });
+    if (activeSlot === target.id) item.classList.add('land-slot-active');
+    if (card) {
+      item.dataset.filled = 'true';
+      item.draggable = true;
+      item.dataset.drag = card.id;
+    }
+    if (result !== undefined) {
+      item.classList.add(result ? 'land-correct' : 'land-incorrect');
+      item.append(mark(result));
+      item.setAttribute('aria-label', item.getAttribute('aria-label') + (result ? ', riktig' : ', feil plass'));
+    }
+    item.addEventListener('click', () => activate(target));
+    return item;
+  }
+
+  function render(preferred, preserveBank = false) {
+    const bankScroll = preserveBank ? panel.querySelector('.land-options')?.scrollTop || 0 : 0;
+    const bank = make('div', { class: 'land-bank', 'data-drop': 'bank' });
+    const heading = make('div', { class: 'land-bank-header' }, make('strong', {}, 'Alternativer'));
+    if (selected && placed.has(selected)) {
+      const returnButton = button('Legg tilbake valgt brikke', 'land-action', { 'data-key': 'return' });
+      returnButton.addEventListener('click', () => move(selected, 'bank'));
+      heading.append(returnButton);
+    }
+    bank.append(heading);
+    if (exercise.columnFilter) {
+      const filters = make('div', { class: 'land-filters', role: 'group', 'aria-label': 'Velg kolonne' });
+      exercise.columnFilter.forEach((label, index) => {
+        const option = button(label, 'land-filter', { 'data-key': keyed('column', index), 'aria-pressed': String(filter === index) });
+        option.addEventListener('click', () => {
+          filter = index;
+          selected = null;
+          activeSlot = null;
+          feedback = '';
+          render(keyed('column', index));
+        });
+        filters.append(option);
+      });
+      bank.append(filters);
+    }
+    const available = order.filter(card => !placed.has(card.id) && (!exercise.columnFilter || card.column === filter));
+    const options = make('div', { class: 'land-options' },
+      ...(available.length ? available.map(card => chip(card)) : [make('span', { class: 'land-empty' }, 'Alle alternativene er plassert.')]));
+    bank.append(options);
+    const state = controls(placed.size + ' av ' + cards.size + ' plassert', feedback, details);
+    state.check.addEventListener('click', () => {
+      checked = true;
+      const count = [...placed].filter(([id, spot]) => correct(cards.get(id), targets.get(spot))).length;
+      feedback = count === cards.size ? 'Alt riktig! ' + count + ' av ' + cards.size + '.' :
+        count + ' av ' + cards.size + ' riktige. ' + (cards.size - placed.size) + ' gjenstår å plassere.';
+      details = count === cards.size ? exercise.explanation || '' : '';
+      render('check', true);
+    });
+    state.reveal.addEventListener('click', () => {
+      placed.clear();
+      for (const card of exercise.cards) {
+        const target = exercise.targets.find(target => correct(card, target) && (!target.single || !at(target.id).length));
+        placed.set(card.id, target.id);
+      }
+      selected = null;
+      activeSlot = null;
+      checked = true;
+      feedback = 'Fasiten vises.';
+      details = exercise.explanation || '';
+      render('reveal');
+    });
+    state.reset.addEventListener('click', () => {
+      placed.clear();
+      order = shuffle(exercise.cards);
+      selected = null;
+      filter = 0;
+      activeSlot = null;
+      checked = false;
+      details = '';
+      feedback = '';
+      render('reset');
+    });
+    const controlsInBank = exercise.columnFilter || exercise.controlsInBank;
+    if (controlsInBank) bank.append(state.node);
+    const board = build({ bank, at, targetButton, chip, correct, checked, activate, render,
+      cancelTarget: () => { activeSlot = null; } });
+    update(content, [make('h3', {}, exercise.title), make('p', { class: 'land-prompt' }, exercise.prompt),
+      board, ...(controlsInBank ? [] : [state.node])], preferred);
+    options.scrollTop = bankScroll;
+    announcer.textContent = feedback;
+  }
+
+  attachDrag(panel, move);
+  render();
+  return panel;
+}
+
+function buildSort(exercise) {
+  const targets = exercise.groups.map(group => ({ ...group, answer: group.id }));
+  const cards = exercise.items.map(item => ({ ...item, answer: item.group }));
+  const prompt = exercise.prompt + ' Dra en brikke, eller velg den og trykk på en boks.';
+  return placement({ ...exercise, prompt, cards, targets }, ({ bank, at, chip, correct, checked, activate }) => {
+    const grid = make('div', { class: 'land-sort-grid' });
+    grid.style.setProperty('--land-groups', targets.length);
+    for (const target of targets) {
+      const label = make('h4', {}, target.label);
+      const destination = button('Plasser her', 'land-sort-target',
+        { 'data-key': keyed('target', target.id), 'aria-label': 'Plasser valgt brikke i «' + target.label + '»' });
+      const zone = make('section', { class: 'land-sort-zone', 'data-drop': target.id }, label, destination);
+      const group = make('div', { class: 'land-sort-pile' }, ...at(target.id).map(card =>
+        chip(card, checked ? correct(card, target) : undefined)));
+      zone.append(group);
+      zone.addEventListener('click', event => {
+        if (event.target.closest('.land-chip')) return;
+        activate(target);
+      });
+      grid.append(zone);
+    }
+    return make('div', { class: 'land-sort-board' }, bank, grid);
+  });
+}
+
+function earthExercise() {
+  const targets = earthLabels.map(item => ({ ...item, answer: item.id, single: true }));
+  const cards = earthLabels.map(({ id, label }) => ({ id, label, answer: id }));
+  return placement({
+    title: 'Jordas oppbygning',
+    prompt: 'Dra begrepene til riktig plass. Du kan også velge et begrep og deretter trykke på et tall.',
+    cards, targets, controlsInBank: true
+  }, ({ bank, at, targetButton, correct, checked }) => {
+    const diagram = make('div', { class: 'land-earth-graphic' },
+      visual(earthFigure, 'Skjematisk snitt fra jordoverflaten til jordas sentrum.'));
+    const values = make('ol', { class: 'land-earth-values', 'aria-label': 'Plasserte begreper i figuren' });
+    targets.forEach((target, index) => {
+      const pin = targetButton(target, index + 1);
+      pin.style.left = target.x + '%';
+      pin.style.top = target.y + '%';
+      diagram.append(pin);
+      const value = at(target.id)[0];
+      const row = make('li', {}, value ? value.label : '—');
+      if (checked && value) row.append(mark(correct(value, target)));
+      values.append(row);
+    });
+    const figure = make('figure', { class: 'land-earth-figure', 'aria-label': 'Plasser begrepene ved nummeret i figuren' },
+      diagram, values, make('figcaption', {}, 'Skjematisk snitt. De øverste lagene er forstørret.'));
+    return make('div', { class: 'land-earth-board' }, bank, figure);
+  });
+}
+
+function platesExercise() {
+  const targets = [];
+  const cards = [];
+  const slotId = (row, column) => row.id + '-' + column;
+  plateRows.forEach((row, rowIndex) => row.cells.forEach((cell, column) => {
+    if (column === row.clue) return;
+    const id = slotId(row, column);
+    const text = typeof cell === 'string';
+    const answer = text ? column + ':' + cell : column + ':' + (cell.match || id);
+    const card = text ? { id, label: cell, column, answer } : { id, label: cell.alt, svg: cell.svg, column, answer };
+    cards.push(card);
+    targets.push({ id, column, answer, label: 'Rad ' + (rowIndex + 1) + ', ' + plateColumns[column], single: true });
+  }));
+  const byId = new Map(targets.map(target => [target.id, target]));
+  let mobileRow = 0;
+
+  return placement({
+    title: 'De store landformene',
+    prompt: 'Én rute er gitt i hver rad. Velg en kolonne for å se alternativene. Dra en brikke til en rute, eller velg brikken og trykk på ruten.',
+    cards, targets, columnFilter: plateColumns
+  }, ({ bank, targetButton, render, cancelTarget }) => {
+    const rowPicker = make('div', { class: 'land-row-picker', role: 'group', 'aria-label': 'Velg rad' }, make('strong', {}, 'Rad'));
+    plateRows.forEach((row, index) => {
+      const key = keyed('rad', index);
+      const select = button(String(index + 1), 'land-filter', { 'data-key': key, 'aria-label': 'Vis rad ' + (index + 1), 'aria-pressed': String(mobileRow === index) });
+      select.addEventListener('click', () => { mobileRow = index; cancelTarget(); render(key, true); });
+      rowPicker.append(select);
+    });
+    const header = make('tr', {}, make('th', { scope: 'col', 'aria-label': 'Rad' }, 'Rad'),
+      ...plateColumns.map(label => make('th', { scope: 'col' }, label)));
+    const body = make('tbody', {}, ...plateRows.map((row, index) => make('tr', { class: mobileRow === index ? 'land-active-row' : '' },
+      make('th', { scope: 'row' }, String(index + 1)),
+      ...row.cells.map((cell, column) => {
+        const given = column === row.clue;
+        return make('td', { class: given ? 'land-given' : '' },
+          make('span', { class: 'land-mobile-column', 'aria-hidden': 'true' }, plateColumns[column]),
+          ...(given ? [
+            make('div', { class: 'land-clue' },
+              make('span', { class: 'land-clue-label' }, 'Gitt'), typeof cell === 'string' ? cell : visual(cell.svg, cell.alt))
+          ] : [targetButton(byId.get(slotId(row, column)))])
+        );
+      }))));
+    return make('div', { class: 'land-table-board' }, rowPicker, bank, make('table', { class: 'land-table', 'aria-label': 'Fyll inn tabellen om plategrenser og landformer' },
+      make('thead', {}, header), body));
+  });
+}
+
+function orderExercise() {
+  const title = 'Norges landskap gjennom tidene';
+  const panel = make('section', { class: 'land-exercise', 'aria-label': title });
+  const content = make('div');
+  const announcer = make('p', { class: 'land-announcer', role: 'status', 'aria-atomic': 'true' });
+  panel.append(announcer, content);
+  const expected = landscapeTimeline.map(event => event.id);
+  const shuffled = () => {
+    const items = shuffle(landscapeTimeline);
+    if (items.every((item, index) => item.id === expected[index])) [items[0], items[1]] = [items[1], items[0]];
+    return items;
+  };
+  let items = shuffled();
+  let selected = null;
+  let checked = false;
+  let feedback = '';
+
+  function move(source, target, offset) {
+    const from = items.findIndex(item => item.id === source);
+    const to = items.findIndex(item => item.id === target);
+    if (from < 0 || to < 0) return;
+    items.splice(to, 0, items.splice(from, 1)[0]);
+    checked = false;
+    selected = null;
+    feedback = 'Hendelsen ble flyttet til plass ' + (to + 1) + '.';
+    render(keyed(offset && items[to + offset] ? 'arrow' + offset : 'step', source));
+  }
+
+  function render(focus) {
+    const list = make('ol', { class: 'land-order-list' });
+    items.forEach((item, index) => {
+      const handle = button(item.label, 'land-event',
+        { draggable: 'true', 'data-drag': item.id, 'data-key': keyed('step', item.id), 'aria-pressed': String(selected === item.id) });
+      handle.addEventListener('click', () => {
+        if (selected && selected !== item.id) { move(selected, item.id); return; }
+        selected = selected === item.id ? null : item.id;
+        feedback = selected ? 'Velg en annen hendelse for å flytte den valgte hendelsen dit.' : '';
+        render(keyed('step', item.id));
+      });
+      const listItem = make('li', { class: 'land-order-item', 'data-drop': item.id }, handle);
+      if (checked) {
+        const ok = item.id === expected[index];
+        listItem.classList.add(ok ? 'land-correct' : 'land-incorrect');
+        listItem.append(mark(ok));
+      }
+      const arrows = make('div', { class: 'land-order-arrows' });
+      for (const [offset, label, glyph] of [[-1, 'Flytt opp', '↑'], [1, 'Flytt ned', '↓']]) {
+        const neighbor = items[index + offset];
+        const arrow = button(glyph, 'land-action', { 'aria-label': label + ' fra plass ' + (index + 1), 'data-key': keyed('arrow' + offset, item.id) });
+        arrow.disabled = !neighbor;
+        arrow.addEventListener('click', () => move(item.id, neighbor.id, offset));
+        arrows.append(arrow);
+      }
+      listItem.append(arrows);
+      list.append(listItem);
+    });
+    const state = controls('', feedback, '');
+    state.check.addEventListener('click', () => {
+      checked = true;
+      const count = items.filter((item, index) => item.id === expected[index]).length;
+      feedback = count === items.length ? 'Hele rekkefølgen er riktig!' : count + ' av ' + items.length + ' hendelser på riktig plass.';
+      render('check');
+    });
+    state.reveal.addEventListener('click', () => {
+      items = [...landscapeTimeline];
+      checked = true;
+      selected = null;
+      feedback = 'Fasiten vises.';
+      render('reveal');
+    });
+    state.reset.addEventListener('click', () => {
+      items = shuffled();
+      selected = null;
+      checked = false;
+      feedback = '';
+      render('reset');
+    });
+    update(content, [make('h3', {}, title),
+      make('p', { class: 'land-prompt' }, 'Start med den eldste hendelsen. Dra kortene, bruk pilene eller velg to kort for å flytte. Noen av prosessene foregikk samtidig.'),
+      list, state.node], focus);
+    announcer.textContent = feedback;
+  }
+
+  attachDrag(panel, move);
+  render();
+  return panel;
+}
+
+function mount(id, options) {
+  const root = document.getElementById(id);
+  if (!root) return;
+  const nav = make('div', { class: 'land-exercise-picker', role: 'group', 'aria-label': 'Velg interaktiv oppgave' });
+  const panels = [];
+  options.forEach(([label, create], index) => {
+    const toggle = button(label, 'land-exercise-choice',
+      { 'aria-pressed': String(index === 0), 'aria-controls': id + '-oppgave-' + index });
+    toggle.addEventListener('click', () => panels.forEach((panel, i) => {
+      panel.hidden = i !== index;
+      nav.children[i].setAttribute('aria-pressed', String(i === index));
+    }));
+    nav.append(toggle);
+    const panel = create();
+    panel.id = id + '-oppgave-' + index;
+    panel.hidden = index !== 0;
+    panels.push(panel);
+  });
+  root.append(nav, ...panels);
+}
+
+mount('landform-indre', [['Jordas oppbygning', earthExercise], ['De store landformene', platesExercise]]);
+mount('landform-ytre', [['Norges landskap gjennom tidene', orderExercise], ...landformSorts.map(exercise => [exercise.title, () => buildSort(exercise)])]);
