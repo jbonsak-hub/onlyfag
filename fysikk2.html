@@ -414,11 +414,12 @@ html[data-theme="dark"] #periodesystem [data-cat="actinide"]{--pt-tile:#5c354b;-
 #periodesystem :is(.pt-app[data-view="standard"] .pt-chart-scroll,.pt-chart-scroll.pt-compact){overflow-y:auto;scrollbar-width:thin}
 #periodesystem .pt-app[data-view="standard"] .pt-chart-inner{min-height:600px}
 @container pt-chart (max-width:1030px) {
- #periodesystem .pt-app[data-view="standard"] .pt-chart-inner{min-height:650px}
+ #periodesystem .pt-app[data-view="standard"] .pt-chart-inner{min-height:720px}
 }
 #periodesystem .pt-app .pt-compact .pt-chart-inner{height:auto;min-height:0}
 #periodesystem .pt-compact .pt-chart-frame{flex:none;overflow-x:auto;scrollbar-width:thin}
 #periodesystem .pt-compact .pt-grid{flex:none;min-width:920px;height:640px}
+#periodesystem .pt-app[data-view="standard"] .pt-compact .pt-grid{height:700px}
 #periodesystem .pt-compact .pt-scroll-note{
   display:block;margin:12px 0 4px;text-align:center;color:var(--pt-muted);font-size:11px
 }
@@ -437,10 +438,11 @@ html[data-theme="dark"] #periodesystem [data-cat="actinide"]{--pt-tile:#5c354b;-
 #periodesystem :is(.pt-tile,.pt-series-marker).pt-dim{opacity:.23}
 #periodesystem .pt-tile>span{flex-shrink:0}
 #periodesystem .pt-tile .pt-z{font-size:var(--pt-z-size);line-height:11px}
-#periodesystem .pt-tile .pt-symbol{font-size:min(clamp(12px,2.6cqw,30px),calc(var(--pt-cell-h)*.38));font-weight:600;line-height:1.05}
+#periodesystem .pt-tile .pt-symbol-slot{display:contents}
+#periodesystem .pt-tile .pt-symbol{flex-shrink:0;font-size:min(clamp(12px,2.6cqw,30px),calc(var(--pt-cell-h)*.38));font-weight:600;line-height:1.05}
 #periodesystem .pt-tile .pt-name{font-family:system-ui,sans-serif;font-size:min(12px,max(8px,calc(97cqi / var(--pt-name-width,4))),calc(174cqi / var(--pt-name-width,4)));line-height:1.23;max-width:100%;overflow-wrap:anywhere}
 #periodesystem .pt-tile .pt-mass{position:absolute;inset:3px 2px auto auto;max-width:calc(100% - 17px);font-size:clamp(6px,15cqi,10px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#periodesystem .pt-app[data-view="standard"] .pt-tile{--pt-z-size:12px;container-type:size;padding-top:22px}
+#periodesystem .pt-app[data-view="standard"] .pt-tile{--pt-z-size:12px;container-type:size;padding-block:21px 1px}
 #periodesystem .pt-app[data-view="standard"] .pt-tile .pt-z{position:absolute;inset:2px auto auto 2px;font-weight:600;line-height:1.1}
 /* Leave space for both insets and a 4px gap after the atomic number. */
 #periodesystem .pt-app[data-view="standard"] .pt-tile .pt-mass{
@@ -449,12 +451,17 @@ html[data-theme="dark"] #periodesystem [data-cat="actinide"]{--pt-tile:#5c354b;-
   font-size:min(10px,max(1px,calc(var(--pt-mass-space) / var(--pt-mass-width,7))));
   max-width:none;font-weight:500;font-variant-numeric:normal
 }
-#periodesystem .pt-app[data-view="standard"] .pt-symbol{font-size:min(30px,41cqb,calc(97cqi / var(--pt-symbol-width,1.6)));line-height:1.12}
+#periodesystem .pt-app[data-view="standard"] .pt-tile .pt-symbol-slot{
+  display:flex;flex:1 1 0;min-height:0;width:100%;align-items:center;container-type:size
+}
+#periodesystem .pt-app[data-view="standard"] .pt-tile .pt-symbol{
+  font-size:min(36px,84cqb,calc(97cqi / var(--pt-symbol-width,1.6)));line-height:1.04
+}
 #periodesystem .pt-app[data-view="standard"] .pt-name{
   --pt-unwrapped-name:calc(97cqi / var(--pt-name-width,4));
   --pt-wrapped-name:calc(174cqi / var(--pt-name-width,4));
   font-size:max(min(12px,28cqb,var(--pt-unwrapped-name)),min(8.5px,18cqb,var(--pt-wrapped-name)));
-  margin-top:clamp(3px,8cqb,7px)
+  line-height:1.16;margin-top:clamp(5px,8cqb,7px)
 }
 #periodesystem .pt-orb-slot,#periodesystem .pt-metric,#periodesystem .pt-shell-stack{display:none}
 #periodesystem .pt-app:not([data-view="standard"]) .pt-tile .pt-symbol{color:var(--pt-ink)}
@@ -498,18 +505,23 @@ html[data-theme="dark"] #periodesystem .pt-app[data-view="phase"] .pt-tile,html[
 #periodesystem .pt-example-arrowhead{fill:var(--pt-muted)}
 #periodesystem .pt-element-example [data-example-field="number"]{font-size:13px;font-weight:600}
 #periodesystem .pt-element-example [data-example-field="mass"]{font-size:11px;font-weight:500}
-#periodesystem .pt-element-example [data-example-field="symbol"]{font-size:26px;font-weight:600;fill:var(--pt-solid)}
+#periodesystem .pt-element-example [data-example-field="symbol"]{font-size:23px;font-weight:600;fill:var(--pt-solid)}
+#periodesystem .pt-element-example [data-example-field="name"]{font-size:11px}
 #periodesystem .pt-compact-key .pt-standard-key{
   grid-template-columns:minmax(0,1fr);gap:12px;max-width:460px;margin:0 auto;padding:10px 5px 0
 }
-#periodesystem .pt-category-key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-#periodesystem .pt-category-key button{
-  background:var(--pt-tile);border:1px solid var(--pt-border);border-radius:4px;padding:4px 6px;color:var(--pt-ink);
-  font-size:11px;font-weight:500;line-height:1.2;min-height:26px;hyphens:manual
+#periodesystem .pt-category-key{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,220px);margin-inline:auto;gap:3px
 }
-#periodesystem .pt-compact-key .pt-category-key{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
-#periodesystem .pt-compact-key .pt-category-key button{min-height:31px;max-width:100%}
-#periodesystem .pt-category-key button[aria-pressed="true"]{outline:2px solid var(--pt-accent);outline-offset:1px}
+#periodesystem .pt-category-key button{
+  background:var(--pt-tile);border:1px solid var(--pt-border);border-radius:4px;padding:2px 5px;color:var(--pt-ink);
+  font-size:10px;font-weight:500;line-height:1.2;min-height:22px;hyphens:manual
+}
+#periodesystem .pt-compact-key .pt-category-key{display:flex;flex-wrap:wrap;justify-content:center;width:100%}
+#periodesystem .pt-compact-key .pt-category-key button{min-height:25px;max-width:100%}
+#periodesystem .pt-category-key button[aria-pressed="true"],#periodesystem .pt-category-key button:focus-visible{
+  outline:2px solid var(--pt-accent);outline-offset:0
+}
 #periodesystem .pt-state-key{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 8px;margin-top:6px;font-size:10px;color:var(--pt-muted)}
 #periodesystem .pt-state-key span{white-space:nowrap}
 #periodesystem .pt-state-key b{display:inline-block;font-size:13px;margin-right:3px;font-weight:600}
@@ -530,7 +542,7 @@ html[data-theme="dark"] #periodesystem .pt-en-scale{background:linear-gradient(9
 }
 /* Give the two numbers separate lines when they have more height than width. */
 @container pt-grid (width > 480px) and (width <= 1030px) and (height > 430px) {
- #periodesystem .pt-app[data-view="standard"] .pt-tile{padding-top:34px}
+ #periodesystem .pt-app[data-view="standard"] .pt-tile{padding-top:36px}
  #periodesystem .pt-app[data-view="standard"] .pt-tile .pt-mass{
   --pt-mass-space:calc(100cqi + 2 * var(--pt-inline-padding) - 4px);
   inset-block-start:20px;font-size:min(10px,calc(var(--pt-mass-space) / var(--pt-mass-width,7)))
@@ -564,7 +576,8 @@ html[data-theme="dark"] #periodesystem .pt-en-scale{background:linear-gradient(9
 @container pt-grid (max-width:480px) or (max-height:360px) {
  #periodesystem .pt-app[data-view="standard"] .pt-tile{--pt-z-size:8px;align-items:center;padding:10px 0 1px}
  #periodesystem .pt-app[data-view="standard"] .pt-tile .pt-z{inset-block-start:3px}
- #periodesystem .pt-app[data-view="standard"] .pt-symbol{font-size:min(16px,85cqb,calc(98cqi / var(--pt-symbol-width,1.6)))}
+ #periodesystem .pt-app[data-view="standard"] .pt-tile .pt-symbol-slot{justify-content:center}
+ #periodesystem .pt-app[data-view="standard"] .pt-tile .pt-symbol{font-size:min(18px,84cqb,calc(98cqi / var(--pt-symbol-width,1.6)))}
 }
 @container pt-grid (max-width:480px) and (max-height:320px) {
  #periodesystem .pt-app:is([data-view="phase"],[data-view="electronegativity"]) .pt-z{display:none}
@@ -1058,19 +1071,19 @@ body.dark .mc-size-value{color:#c99bea}
                       <path class="pt-example-arrowhead" d="M0 0 L6 3 0 6 Z"/>
                     </marker>
                   </defs>
-                  <rect class="pt-example-tile" data-cat="nonmetal" x="74" y="33" width="92" height="74" rx="3"/>
+                  <rect class="pt-example-tile" data-cat="nonmetal" x="79" y="38" width="82" height="65" rx="3"/>
                   <g class="pt-example-arrows" marker-end="url(#pt-example-arrow)">
-                    <path d="M55 22 V27 L87 37"/><path d="M187 22 V27 L148 38"/>
-                    <path d="M56 118 V68 H82"/><path d="M189 118 V93 H128"/>
+                    <path d="M55 22 V27 L91 40"/><path d="M187 22 V27 L144 40"/>
+                    <path d="M56 118 V69 H86"/><path d="M189 118 V93 H130"/>
                   </g>
                   <g text-anchor="middle">
                     <text x="55" y="17">Atomnummer</text><text x="187" y="17">Atommasse (u)</text>
                     <text x="56" y="133">Grunnstoffsymbol</text><text x="189" y="133">Grunnstoffnavn</text>
                   </g>
-                  <text x="85" y="51" data-example-field="number"></text>
-                  <text x="157" y="50" text-anchor="end" data-example-field="mass"></text>
-                  <text x="85" y="79" data-example-field="symbol"></text>
-                  <text x="85" y="97" data-example-field="name"></text>
+                  <text x="89" y="53" data-example-field="number"></text>
+                  <text x="151" y="52" text-anchor="end" data-example-field="mass"></text>
+                  <text x="89" y="77" data-example-field="symbol"></text>
+                  <text x="89" y="96" data-example-field="name"></text>
                 </svg>
                 <div>
                   <div class="pt-category-key" id="pt-category-key" role="group" aria-label="Marker en grunnstoffserie"></div>
@@ -2586,7 +2599,8 @@ function ensurePeriodicTable(){
     const orbSlot=make('span','pt-orb-slot','');orbSlot.setAttribute('aria-hidden','true');orbSlot.append(make('span','pt-orb',''));
     const stack=make('span','pt-shell-stack','');stack.setAttribute('aria-hidden','true');
     [...e.shells].reverse().forEach((count,i)=>{const n=make('span',i===0?'pt-outer-shell':'',count);stack.append(n);});
-    button.append(make('span','pt-z',e.z),make('span','pt-symbol pt-state-'+e.phase,e.symbol),make('span','pt-name',e.name),make('span','pt-mass',massLabel),orbSlot,make('span','pt-metric',''),stack);
+    const symbolSlot=make('span','pt-symbol-slot','');symbolSlot.append(make('span','pt-symbol pt-state-'+e.phase,e.symbol));
+    button.append(make('span','pt-z',e.z),symbolSlot,make('span','pt-name',e.name),make('span','pt-mass',massLabel),orbSlot,make('span','pt-metric',''),stack);
     button.addEventListener('click',()=>select(e.z));
     button.addEventListener('keydown',event=>{
       const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
