@@ -76,37 +76,52 @@ async function checkPhysics(page) {
   assert.deepEqual(chartBounds,workspace,'the closed details panel leaves the whole workspace for the table');
   assert.equal(infoBounds.height,standardBounds.height,'the info button uses the toolbar controls’ height');
   assert.ok(infoBounds.y+infoBounds.height<=workspace.y,'the info button sits in the toolbar');
-  const gapBefore=infoBounds.x-findBounds.x-findBounds.width;
-  const gapAfter=standardBounds.x-infoBounds.x-infoBounds.width;
-  assert.ok(gapBefore>=0&&gapAfter>=0&&Math.abs(gapBefore-gapAfter)<=1,'the info button is centered between Finn and Standard');
-  const example=page.getByRole('group',{name:'Slik leser du en grunnstoffrute'});
+  if(page.viewportSize().width>800){
+    const gapBefore=infoBounds.x-findBounds.x-findBounds.width;
+    const gapAfter=standardBounds.x-infoBounds.x-infoBounds.width;
+    assert.ok(gapBefore>=0&&gapAfter>=0&&Math.abs(gapBefore-gapAfter)<=1,'the info button is centered between Finn and Standard');
+  }else{
+    assert.ok(infoBounds.y+infoBounds.height<=standardBounds.y,'view buttons wrap below the search and info controls');
+    assert.equal(await page.locator('.pt-tool-scroll').evaluate(toolbar=>toolbar.scrollWidth-toolbar.clientWidth),0,'toolbar controls fit the phone width');
+  }
+  const example=page.getByRole('img',{name:'Slik leser du en grunnstoffrute'});
   const categories=page.locator('#pt-category-key');
   const carbon=page.locator('.pt-tile[data-z="6"]');
-  assert.deepEqual(await example.locator('.pt-example-cell [data-example-field]').allTextContents(),[
+  assert.deepEqual(await example.locator('[data-example-field]').allTextContents(),[
     await carbon.locator('.pt-z').textContent(),await carbon.locator('.pt-mass').textContent(),
     await carbon.locator('.pt-symbol').textContent(),await carbon.locator('.pt-name').textContent()
   ]);
-  assert.deepEqual(await example.locator('dd').allTextContents(),['Atomnummer (antall protoner)','Atommasse i u','Grunnstoffsymbol','Grunnstoffnavn']);
+  assert.deepEqual(await example.locator('text:not([data-example-field])').allTextContents(),['Atomnummer','Atommasse (u)','Grunnstoffsymbol','Grunnstoffnavn']);
+  assert.equal(await example.locator('.pt-example-arrows path').count(),4);
   assert.equal(await categories.getByRole('button').count(),10);
   const exampleBounds=await example.boundingBox();
   const categoriesBounds=await categories.boundingBox();
-  const keyBounds=await page.locator('.pt-key').boundingBox();
-  assert.ok(categoriesBounds.y+categoriesBounds.height<=keyBounds.y+keyBounds.height,'all category buttons fit in the legend');
+  const frame=page.locator('.pt-chart-frame');
   if(page.viewportSize().width>800){
     assert.ok(exampleBounds.x+exampleBounds.width<categoriesBounds.x,'the example sits to the left of the category buttons');
-    const massLayout=await page.locator('#pt-grid .pt-tile').evaluateAll(tiles=>tiles.map(tile=>{
-      const mass=tile.querySelector('.pt-mass'), atomic=tile.querySelector('.pt-z');
-      const range=document.createRange();
-      range.selectNodeContents(mass);
-      return {
-        size:parseFloat(getComputedStyle(mass).fontSize),
-        gap:range.getBoundingClientRect().left-atomic.getBoundingClientRect().right,
-        clipped:mass.scrollWidth>mass.clientWidth+1
-      };
-    }));
-    assert.ok(massLayout.some(row=>row.size>10),'masses have room to grow beyond their former cap');
-    assert.ok(massLayout.every(row=>row.gap>=3&&!row.clipped),'number and mass fit even on the densest cards');
+    assert.equal(await page.locator('.pt-key').evaluate(key=>key.scrollHeight-key.clientHeight),0,'the whole legend fits inside the table gap');
+  }else{
+    assert.ok(exampleBounds.y+exampleBounds.height<categoriesBounds.y,'the category buttons sit below the example');
+    assert.ok(categoriesBounds.y+categoriesBounds.height<(await frame.boundingBox()).y,'the legend sits above the chart');
+    assert.equal(await page.locator('#pt-chart-scroll').evaluate(chart=>chart.scrollWidth-chart.clientWidth),0,'the page fits the mobile width');
+    assert.ok(await frame.evaluate(chart=>chart.scrollWidth>chart.clientWidth),'the chart can scroll sideways on a narrow screen');
   }
+  const massLayout=await page.locator('#pt-grid .pt-tile').evaluateAll(tiles=>tiles.map(tile=>{
+    const mass=tile.querySelector('.pt-mass'),atomic=tile.querySelector('.pt-z');
+    const massStyle=getComputedStyle(mass),numberStyle=getComputedStyle(atomic);
+    const numbers=[atomic,mass].map(element=>{
+      const range=document.createRange();
+      range.selectNodeContents(element);
+      return range.getBoundingClientRect();
+    });
+    return {
+      visible:massStyle.display!=='none',
+      hierarchy:parseFloat(numberStyle.fontSize)>parseFloat(massStyle.fontSize)&&Number(numberStyle.fontWeight)>=600,
+      gap:Math.max(numbers[1].left-numbers[0].right,numbers[1].top-numbers[0].bottom),
+      clipped:mass.scrollWidth>mass.clientWidth+1
+    };
+  }));
+  assert.ok(massLayout.every(row=>row.visible&&row.hierarchy&&row.gap>=1&&!row.clipped),'each semibold atomic number is larger and separated from the mass');
   await page.locator('.pt-tile[data-z="26"]').click();
   assert.equal(await details.isVisible(),false);
   await info.press('Enter');

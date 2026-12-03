@@ -409,14 +409,19 @@ html[data-theme="dark"] #periodesystem [data-cat="actinide"]{--pt-tile:#5c354b;-
 #periodesystem .pt-article small{font-size:10px;color:var(--pt-muted)}
 #periodesystem .pt-chart-scroll{min-width:0;min-height:0;padding:clamp(4px,1vw,10px);container:pt-chart / inline-size}
 #periodesystem .pt-chart-inner{height:100%;display:flex;flex-direction:column}
-/* Keep the legend visible in the first three rows when the chart has to scroll. */
-@media (max-height:425px) {
- #periodesystem .pt-app[data-view="standard"] .pt-chart-inner{min-height:470px}
+#periodesystem .pt-chart-frame{display:flex;flex-direction:column;flex:1 1 0;min-height:0}
+#periodesystem .pt-compact-key:empty,#periodesystem .pt-scroll-note{display:none}
+#periodesystem :is(.pt-app[data-view="standard"] .pt-chart-scroll,.pt-chart-scroll.pt-compact){overflow-y:auto;scrollbar-width:thin}
+#periodesystem .pt-app[data-view="standard"] .pt-chart-inner{min-height:600px}
+@container pt-chart (max-width:1030px) {
+ #periodesystem .pt-app[data-view="standard"] .pt-chart-inner{min-height:650px}
 }
-@container pt-chart (max-width:360px) {
- #periodesystem .pt-app[data-view="standard"] .pt-chart-inner{min-height:550px}
+#periodesystem .pt-app .pt-compact .pt-chart-inner{height:auto;min-height:0}
+#periodesystem .pt-compact .pt-chart-frame{flex:none;overflow-x:auto;scrollbar-width:thin}
+#periodesystem .pt-compact .pt-grid{flex:none;min-width:920px;height:640px}
+#periodesystem .pt-compact .pt-scroll-note{
+  display:block;margin:12px 0 4px;text-align:center;color:var(--pt-muted);font-size:11px
 }
-#periodesystem .pt-app[data-view="standard"] .pt-chart-scroll{overflow-y:auto;scrollbar-width:thin}
 /* Reserve the actual footnote height, then divide the remaining space among all nine element rows. */
 #periodesystem .pt-grid{
   --pt-gap:clamp(1px,.28cqw,3px);--pt-axis-h:18px;--pt-series-gap:9px;
@@ -435,17 +440,22 @@ html[data-theme="dark"] #periodesystem [data-cat="actinide"]{--pt-tile:#5c354b;-
 #periodesystem .pt-tile .pt-symbol{font-size:min(clamp(12px,2.6cqw,30px),calc(var(--pt-cell-h)*.38));font-weight:600;line-height:1.05}
 #periodesystem .pt-tile .pt-name{font-family:system-ui,sans-serif;font-size:min(12px,max(8px,calc(97cqi / var(--pt-name-width,4))),calc(174cqi / var(--pt-name-width,4)));line-height:1.23;max-width:100%;overflow-wrap:anywhere}
 #periodesystem .pt-tile .pt-mass{position:absolute;inset:3px 2px auto auto;max-width:calc(100% - 17px);font-size:clamp(6px,15cqi,10px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#periodesystem .pt-app[data-view="standard"] .pt-tile{--pt-z-fit:clamp(6.5px,calc(32cqi - 4px),var(--pt-z-size));container-type:size;padding-top:21px}
-#periodesystem .pt-app[data-view="standard"] .pt-tile .pt-z{position:absolute;inset:2px auto auto 2px;font-size:var(--pt-z-fit);line-height:1.1}
+#periodesystem .pt-app[data-view="standard"] .pt-tile{--pt-z-size:12px;container-type:size;padding-top:22px}
+#periodesystem .pt-app[data-view="standard"] .pt-tile .pt-z{position:absolute;inset:2px auto auto 2px;font-weight:600;line-height:1.1}
 /* Leave space for both insets and a 4px gap after the atomic number. */
 #periodesystem .pt-app[data-view="standard"] .pt-tile .pt-mass{
-  --pt-mass-space:calc(100cqi + 2 * var(--pt-inline-padding) - 8px - var(--pt-z-fit) * var(--pt-z-width,2));
+  --pt-mass-space:calc(100cqi + 2 * var(--pt-inline-padding) - 8px - var(--pt-z-size) * var(--pt-z-width,2));
   inset-block-start:2px;
-  font-size:min(12px,calc(7px + 14cqb),max(1px,calc(var(--pt-mass-space) / var(--pt-mass-width,7))));
+  font-size:min(10px,max(1px,calc(var(--pt-mass-space) / var(--pt-mass-width,7))));
   max-width:none;font-weight:500;font-variant-numeric:normal
 }
-#periodesystem .pt-app[data-view="standard"] .pt-symbol{font-size:min(30px,46cqb,calc(97cqi / var(--pt-symbol-width,1.6)));line-height:1.06}
-#periodesystem .pt-app[data-view="standard"] .pt-name{font-size:min(12px,32cqb,max(min(8px,19cqb),calc(97cqi / var(--pt-name-width,4))),calc(174cqi / var(--pt-name-width,4)));margin-top:clamp(2px,6cqb,6px)}
+#periodesystem .pt-app[data-view="standard"] .pt-symbol{font-size:min(30px,41cqb,calc(97cqi / var(--pt-symbol-width,1.6)));line-height:1.12}
+#periodesystem .pt-app[data-view="standard"] .pt-name{
+  --pt-unwrapped-name:calc(97cqi / var(--pt-name-width,4));
+  --pt-wrapped-name:calc(174cqi / var(--pt-name-width,4));
+  font-size:max(min(12px,28cqb,var(--pt-unwrapped-name)),min(8.5px,18cqb,var(--pt-wrapped-name)));
+  margin-top:clamp(3px,8cqb,7px)
+}
 #periodesystem .pt-orb-slot,#periodesystem .pt-metric,#periodesystem .pt-shell-stack{display:none}
 #periodesystem .pt-app:not([data-view="standard"]) .pt-tile .pt-symbol{color:var(--pt-ink)}
 #periodesystem .pt-app[data-view="radius"] .pt-tile .pt-name,#periodesystem .pt-app[data-view="radius"] .pt-tile .pt-mass,
@@ -480,32 +490,25 @@ html[data-theme="dark"] #periodesystem .pt-app[data-view="phase"] .pt-tile,html[
 #periodesystem .pt-series-label{display:flex;align-items:center;justify-content:flex-end;padding-right:7px;font-size:11px;color:var(--pt-muted)}
 #periodesystem .pt-key{grid-column:4/14;grid-row:2/5;align-self:center;padding:3px 5px;min-width:0;max-height:100%;overflow:auto;scrollbar-width:thin}
 #periodesystem .pt-standard-key{
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(56%,320px));align-items:center;gap:clamp(5px,1cqw,12px)
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(52%,264px));align-items:center;gap:14px
 }
-#periodesystem .pt-element-example{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(4px,.7cqw,9px)}
-#periodesystem .pt-example-cell{
-  width:clamp(44px,7.1cqw,78px);aspect-ratio:1.1;display:grid;align-content:center;
-  grid-template-columns:auto minmax(0,1fr);grid-template-areas:"number mass" "symbol symbol" "name name";gap:1px 3px;
-  background:var(--pt-tile);border:1px solid var(--pt-border);border-radius:3px;padding:3px;
-  font-size:clamp(8px,.95cqw,11px);line-height:1.15;font-variant-numeric:tabular-nums
+#periodesystem .pt-element-example{display:block;width:min(100%,250px);height:auto;justify-self:center;fill:var(--pt-ink);font-size:12px}
+#periodesystem .pt-example-tile{fill:var(--pt-tile);stroke:var(--pt-border)}
+#periodesystem .pt-example-arrows{fill:none;stroke:var(--pt-muted);stroke-width:1.15;stroke-linejoin:round}
+#periodesystem .pt-example-arrowhead{fill:var(--pt-muted)}
+#periodesystem .pt-element-example [data-example-field="number"]{font-size:13px;font-weight:600}
+#periodesystem .pt-element-example [data-example-field="mass"]{font-size:11px;font-weight:500}
+#periodesystem .pt-element-example [data-example-field="symbol"]{font-size:26px;font-weight:600;fill:var(--pt-solid)}
+#periodesystem .pt-compact-key .pt-standard-key{
+  grid-template-columns:minmax(0,1fr);gap:12px;max-width:460px;margin:0 auto;padding:10px 5px 0
 }
-#periodesystem .pt-example-cell [data-example-field="number"]{grid-area:number}
-#periodesystem .pt-example-cell [data-example-field="mass"]{grid-area:mass;text-align:right;white-space:nowrap}
-#periodesystem .pt-example-cell [data-example-field="symbol"]{
-  grid-area:symbol;font-size:clamp(14px,2.5cqw,26px);line-height:1.05;color:var(--pt-solid);font-weight:600
-}
-#periodesystem .pt-example-cell [data-example-field="name"]{grid-area:name}
-#periodesystem .pt-example-labels{
-  min-width:0;margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 6px;
-  font-size:clamp(8.5px,1.02cqw,11px);line-height:1.2
-}
-#periodesystem .pt-example-labels dt{font-weight:700;color:var(--pt-ink)}
-#periodesystem .pt-example-labels dd{margin:0;color:var(--pt-muted);overflow-wrap:anywhere}
-#periodesystem .pt-category-key{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+#periodesystem .pt-category-key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 #periodesystem .pt-category-key button{
-  background:var(--pt-tile);border:1px solid var(--pt-border);border-radius:3px;padding:3px 1px;color:var(--pt-ink);
-  font-size:clamp(8px,.98cqw,10px);font-weight:500;line-height:1.15;min-height:28px;hyphens:manual;overflow-wrap:anywhere
+  background:var(--pt-tile);border:1px solid var(--pt-border);border-radius:4px;padding:4px 6px;color:var(--pt-ink);
+  font-size:11px;font-weight:500;line-height:1.2;min-height:26px;hyphens:manual
 }
+#periodesystem .pt-compact-key .pt-category-key{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+#periodesystem .pt-compact-key .pt-category-key button{min-height:31px;max-width:100%}
 #periodesystem .pt-category-key button[aria-pressed="true"]{outline:2px solid var(--pt-accent);outline-offset:1px}
 #periodesystem .pt-state-key{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 8px;margin-top:6px;font-size:10px;color:var(--pt-muted)}
 #periodesystem .pt-state-key span{white-space:nowrap}
@@ -524,19 +527,13 @@ html[data-theme="dark"] #periodesystem .pt-en-scale{background:linear-gradient(9
 @container pt-grid (max-width:700px) {
  #periodesystem .pt-tile{--pt-inline-padding:1px;--pt-z-size:8px}
  #periodesystem .pt-tile .pt-z{line-height:9px}
- #periodesystem .pt-category-key{gap:2px}
- #periodesystem .pt-category-key button{min-height:22px;padding:2px 1px}
- #periodesystem .pt-state-key{gap:2px 6px;margin-top:4px}
-}
-@container pt-grid (max-width:550px) {
- #periodesystem .pt-standard-key{grid-template-columns:minmax(0,1fr);gap:5px}
 }
 /* Give the two numbers separate lines when they have more height than width. */
-@container pt-grid (width > 480px) and (width <= 700px) and (height > 430px) {
- #periodesystem .pt-app[data-view="standard"] .pt-tile{padding-top:29px}
+@container pt-grid (width > 480px) and (width <= 1030px) and (height > 430px) {
+ #periodesystem .pt-app[data-view="standard"] .pt-tile{padding-top:34px}
  #periodesystem .pt-app[data-view="standard"] .pt-tile .pt-mass{
   --pt-mass-space:calc(100cqi + 2 * var(--pt-inline-padding) - 4px);
-  inset-block-start:13px;font-size:min(9px,calc(var(--pt-mass-space) / var(--pt-mass-width,7)))
+  inset-block-start:20px;font-size:min(10px,calc(var(--pt-mass-space) / var(--pt-mass-width,7)))
  }
 }
 @container pt-grid (min-width:481px) and (max-height:550px) {
@@ -551,22 +548,12 @@ html[data-theme="dark"] #periodesystem .pt-en-scale{background:linear-gradient(9
  #periodesystem .pt-series-label{padding-right:2px}
  #periodesystem .pt-series-marker{overflow-wrap:anywhere}
  #periodesystem .pt-key{padding:1px 3px}
- #periodesystem .pt-category-key button{min-height:0;font-size:7.75px;line-height:1.1}
- #periodesystem .pt-state-key,#periodesystem .pt-state-key b{font-size:8px}
  #periodesystem .pt-app[data-view="electrons"] .pt-tile{padding:1px}
  #periodesystem .pt-app[data-view="electrons"] .pt-tile .pt-symbol{font-size:clamp(8px,2.15cqw,10px)}
  #periodesystem .pt-app[data-view="electrons"] .pt-shell-stack{right:0;font-size:min(1.45cqw,calc((var(--pt-cell-h) - 5px)/7))}
  #periodesystem .pt-app[data-view="radius"] .pt-tile{padding:12px 1px 1px}
  #periodesystem .pt-app[data-view="radius"] .pt-tile .pt-z{display:none}
  #periodesystem .pt-app[data-view="radius"] .pt-tile .pt-symbol{font-size:9px}
-}
-@container pt-grid (max-width:360px) or (max-height:425px) {
- #periodesystem .pt-example-labels{row-gap:1px;line-height:1.1}
- #periodesystem .pt-example-extra{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-}
-@container pt-grid (max-width:360px) {
- #periodesystem .pt-state-key{column-gap:3px}
- #periodesystem .pt-state-key b{margin-right:2px}
 }
 @container pt-grid (max-height:360px) {
  #periodesystem .pt-tile{--pt-z-size:7.5px;padding:1px}
@@ -575,7 +562,7 @@ html[data-theme="dark"] #periodesystem .pt-en-scale{background:linear-gradient(9
  #periodesystem .pt-tile .pt-symbol{font-size:clamp(10px,2.9cqw,14px)}
 }
 @container pt-grid (max-width:480px) or (max-height:360px) {
- #periodesystem .pt-app[data-view="standard"] .pt-tile{--pt-z-fit:var(--pt-z-size);align-items:center;padding:10px 0 1px}
+ #periodesystem .pt-app[data-view="standard"] .pt-tile{--pt-z-size:8px;align-items:center;padding:10px 0 1px}
  #periodesystem .pt-app[data-view="standard"] .pt-tile .pt-z{inset-block-start:3px}
  #periodesystem .pt-app[data-view="standard"] .pt-symbol{font-size:min(16px,85cqb,calc(98cqi / var(--pt-symbol-width,1.6)))}
 }
@@ -644,9 +631,13 @@ html[data-theme="dark"] #periodesystem .pt-en-scale{background:linear-gradient(9
  #periodesystem .pt-toolbar form{flex:none;width:180px}
  #periodesystem .pt-toolbar>strong{margin:0}
 }
-@container pt-app (max-width: 790px){
- #periodesystem .pt-toolbar{display:grid;grid-template-columns:1fr auto}
- #periodesystem .pt-tool-scroll{grid-column:1/-1;grid-row:2;padding:2px}
+@container pt-app (max-width: 850px){
+ #periodesystem .pt-toolbar{display:grid;grid-template-columns:1fr auto auto}
+ #periodesystem .pt-tool-scroll{grid-column:1/-1;grid-row:2;padding:2px;display:grid;grid-template-columns:minmax(0,1fr) auto;overflow:visible}
+ #periodesystem .pt-toolbar form{min-width:0;width:auto;max-width:none}
+ #periodesystem .pt-view-controls{grid-column:1/-1;grid-row:2;flex-wrap:wrap}
+ #periodesystem #pt-toggle-3d{grid-column:2;grid-row:1}
+ #periodesystem #pt-about-open{grid-column:3;grid-row:1}
 }
 </style>
 <style id="new-exam-practice-styles">
@@ -1006,7 +997,7 @@ body.dark .mc-size-value{color:#c99bea}
     <div class="pt-tool-scroll">
       <form id="pt-search-form" role="search">
         <label class="pt-sr" for="pt-search">Søk etter grunnstoff, symbol eller atomnummer</label>
-        <input id="pt-search" type="search" placeholder="Navn, symbol eller atomnummer" autocomplete="off" spellcheck="false">
+        <input id="pt-search" type="search" placeholder="Navn, symbol, nr." autocomplete="off" spellcheck="false">
         <button type="submit" title="Finn grunnstoff">Finn</button>
       </form>
       <button type="button" id="pt-details-toggle" aria-expanded="false" aria-controls="pt-details">Grunnstoffinfo</button>
@@ -1018,8 +1009,8 @@ body.dark .mc-size-value{color:#c99bea}
         <button type="button" data-view="phase" aria-pressed="false">Faser</button>
       </div>
       <span class="pt-search-status" id="pt-search-status" role="status" aria-live="polite"></span>
-      <button type="button" id="pt-toggle-3d" aria-pressed="false" title="Vis atomradius eller elektronegativitet som søyler">3D</button>
     </div>
+    <button type="button" id="pt-toggle-3d" aria-pressed="false" title="Vis atomradius eller elektronegativitet som søyler">3D</button>
     <button type="button" id="pt-about-open" data-info-native aria-haspopup="dialog" aria-controls="pt-about" aria-label="Om dataene i periodesystemet" title="Data og kilder">i</button>
   </header>
   <div class="pt-workspace">
@@ -1053,29 +1044,43 @@ body.dark .mc-size-value{color:#c99bea}
     </aside>
     <div class="pt-chart-scroll" id="pt-chart-scroll" tabindex="0" aria-label="Periodesystemet. Velg en rute; bruk piltastene for å navigere.">
       <div class="pt-chart-inner">
-        <div class="pt-grid" id="pt-grid" role="group" aria-label="De 118 grunnstoffene">
-          <div class="pt-key">
-            <div class="pt-standard-key" id="pt-standard-key">
-              <div class="pt-element-example" id="pt-element-example" role="group" aria-label="Slik leser du en grunnstoffrute">
-                <div class="pt-example-cell" data-cat="nonmetal" aria-hidden="true">
-                  <span data-example-field="number"></span><span data-example-field="mass"></span>
-                  <strong data-example-field="symbol"></strong><span data-example-field="name"></span>
+        <div class="pt-compact-key" id="pt-compact-key"></div>
+        <p class="pt-scroll-note">Rull sidelengs i tabellen for å se alle gruppene.</p>
+        <div class="pt-chart-frame">
+          <div class="pt-grid" id="pt-grid" role="group" aria-label="De 118 grunnstoffene">
+            <div class="pt-key" id="pt-table-key">
+              <div class="pt-standard-key" id="pt-standard-key">
+                <svg class="pt-element-example" id="pt-element-example" viewBox="0 0 240 140" role="img" aria-labelledby="pt-example-title" aria-describedby="pt-example-description">
+                  <title id="pt-example-title">Slik leser du en grunnstoffrute</title>
+                  <desc id="pt-example-description"></desc>
+                  <defs>
+                    <marker id="pt-example-arrow" viewBox="0 0 6 6" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto" markerUnits="userSpaceOnUse">
+                      <path class="pt-example-arrowhead" d="M0 0 L6 3 0 6 Z"/>
+                    </marker>
+                  </defs>
+                  <rect class="pt-example-tile" data-cat="nonmetal" x="74" y="33" width="92" height="74" rx="3"/>
+                  <g class="pt-example-arrows" marker-end="url(#pt-example-arrow)">
+                    <path d="M55 22 V27 L87 37"/><path d="M187 22 V27 L148 38"/>
+                    <path d="M56 118 V68 H82"/><path d="M189 118 V93 H128"/>
+                  </g>
+                  <g text-anchor="middle">
+                    <text x="55" y="17">Atomnummer</text><text x="187" y="17">Atommasse (u)</text>
+                    <text x="56" y="133">Grunnstoffsymbol</text><text x="189" y="133">Grunnstoffnavn</text>
+                  </g>
+                  <text x="85" y="51" data-example-field="number"></text>
+                  <text x="157" y="50" text-anchor="end" data-example-field="mass"></text>
+                  <text x="85" y="79" data-example-field="symbol"></text>
+                  <text x="85" y="97" data-example-field="name"></text>
+                </svg>
+                <div>
+                  <div class="pt-category-key" id="pt-category-key" role="group" aria-label="Marker en grunnstoffserie"></div>
+                  <div class="pt-state-key" aria-label="Symbolfarge viser tilstand ved 20 grader Celsius">
+                    <span><b class="pt-state-solid">C</b> Fast stoff</span><span><b class="pt-state-liquid">Hg</b> Væske</span><span><b class="pt-state-gas">H</b> Gass</span><span><b class="pt-state-unknown">Rf</b> Ukjent</span>
+                  </div>
                 </div>
-                <dl class="pt-example-labels">
-                  <dt data-example-field="number"></dt><dd>Atomnummer<span class="pt-example-extra"> (antall protoner)</span></dd>
-                  <dt data-example-field="mass"></dt><dd>Atommasse i u</dd>
-                  <dt data-example-field="symbol"></dt><dd>Grunnstoffsymbol</dd>
-                  <dt data-example-field="name"></dt><dd>Grunnstoffnavn</dd>
-                </dl>
               </div>
-              <div>
-                <div class="pt-category-key" id="pt-category-key" role="group" aria-label="Marker en grunnstoffserie"></div>
-                <div class="pt-state-key" aria-label="Symbolfarge viser tilstand ved 20 grader Celsius">
-                  <span><b class="pt-state-solid">C</b> Fast stoff</span><span><b class="pt-state-liquid">Hg</b> Væske</span><span><b class="pt-state-gas">H</b> Gass</span><span><b class="pt-state-unknown">Rf</b> Ukjent</span>
-                </div>
-              </div>
+              <div class="pt-view-key" id="pt-view-key" hidden></div>
             </div>
-            <div class="pt-view-key" id="pt-view-key" hidden></div>
           </div>
         </div>
         <p class="pt-footnote">[A] viser massetallet til en representativ isotop når standard atomvekt ikke er definert. Symbolfargen viser tilstand ved 20 °C.</p>
@@ -2527,6 +2532,16 @@ function ensurePeriodicTable(){
   for(const item of $('element-example').querySelectorAll('[data-example-field]')){
     item.textContent=exampleFields[item.dataset.exampleField];
   }
+  $('example-description').textContent=`${carbon.z} er atomnummeret (antall protoner). ${mass(carbon)} u er atommassen. ${carbon.symbol} er symbolet, og ${carbon.name} er navnet.`;
+  const chart=$('chart-scroll'),standardKey=$('standard-key');
+  function positionStandardKey(){
+    const compact=chart.getBoundingClientRect().width<780;
+    const destination=$(compact?'compact-key':'table-key');
+    chart.classList.toggle('pt-compact',compact);
+    if(standardKey.parentElement!==destination)destination.prepend(standardKey);
+  }
+  positionStandardKey();
+  if(window.ResizeObserver)new ResizeObserver(positionStandardKey).observe(chart);
   const text=(id,value)=>{$(id).textContent=value;};
   const value=(id,v,unit='',predicted=false)=>{
     const dd=$(id);dd.replaceChildren();
@@ -2558,10 +2573,10 @@ function ensurePeriodicTable(){
     if(tileMeasure){
       tileMeasure.font='100px system-ui, sans-serif';
       button.style.setProperty('--pt-name-width',tileMeasure.measureText(e.name).width/100);
-      button.style.setProperty('--pt-z-width',tileMeasure.measureText(String(e.z)).width/100);
       tileMeasure.font='500 100px system-ui, sans-serif';
       button.style.setProperty('--pt-mass-width',tileMeasure.measureText(massLabel).width/100);
       tileMeasure.font='600 100px system-ui, sans-serif';
+      button.style.setProperty('--pt-z-width',tileMeasure.measureText(String(e.z)).width/100);
       button.style.setProperty('--pt-symbol-width',tileMeasure.measureText(e.symbol).width/100);
     }
     button.type='button';button.dataset.z=e.z;button.dataset.cat=e.category;
@@ -2591,7 +2606,7 @@ function ensurePeriodicTable(){
   }
   function renderView(){
     root.dataset.view=view;
-    for(const b of $('view-controls').children)b.setAttribute('aria-pressed',String(b.dataset.view===view));
+    for(const b of $('view-controls').querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===view));
     $('standard-key').hidden=view!=='standard';
     const key=$('view-key');key.hidden=view==='standard';key.replaceChildren();
     const radiusType=$('radius').value,maxRadius=Math.max(...data.map(e=>e.radius[radiusType]||0));
@@ -2639,7 +2654,7 @@ function ensurePeriodicTable(){
     note.textContent=view==='standard'?'[A] viser massetallet til en representativ isotop når standard atomvekt ikke er definert. Symbolfargen viser tilstand ved 20 °C.':view==='electrons'?'Elektronfordelingen står fra ytterste til innerste skall. Full elektronkonfigurasjon vises i detaljpanelet.':'– betyr at verdien ikke er oppgitt.';
     sync3D();
   }
-  for(const button of $('view-controls').children)button.addEventListener('click',()=>{
+  for(const button of $('view-controls').querySelectorAll('[data-view]'))button.addEventListener('click',()=>{
     view=button.dataset.view;if(!['radius','electronegativity'].includes(view))in3D=false;
     categoryFilter='';filter();renderView();
   });
