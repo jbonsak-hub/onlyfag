@@ -1,4 +1,4 @@
-import {atomDrawing,atomLabSection,customAtomSection,mountAtomLab,HYDROGEN_GROUND_AJ} from './atom-lab.js?v=20261203-spektrallinjer';
+import {atomDrawing,atomLabSection,customAtomSection,mountAtomLab,HYDROGEN_GROUND_AJ} from './atom-lab.js?v=20261203-bohr-markering';
 import {hydrogenSeriesSection,mountHydrogenSeries} from './hydrogen-series.js?v=20261129-hydrogenintro';
 import {spectraLabSection,mountSpectraLab} from './spectra-lab.js?v=20261129-universet-live';
 import {atomQuestions} from './atom-questions.js?v=20261129-stjerner-prototype';

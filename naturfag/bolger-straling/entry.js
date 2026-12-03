@@ -1,5 +1,5 @@
 import {emTopic} from './em-spectrum.js?v=20261202-fotostrom';
-import {atomTopic} from './atom-topic.js?v=20261203-spektrallinjer';
+import {atomTopic} from './atom-topic.js?v=20261203-bohr-markering';
 import {universeTopic} from './universe-topic.js?v=20261203-hr-lenke';
 import {startCourse} from './app.js?v=20261202-tema';
 import {topics as basicTopics} from './wave-basics.js?v=20261201-kompakte-introer';
