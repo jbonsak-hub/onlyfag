@@ -4,12 +4,16 @@ const byId = id => document.getElementById(id);
 const compact = matchMedia('(max-width:740px), (max-height:480px)');
 const embedded = window.parent !== window;
 const storeKey = 'onlyfag-periodic-fill-round-v1';
+const scoreKey = 'onlyfag-periodic-fill-top5-v1';
 const input = byId('answer'), board = byId('board'), scroller = byId('board-scroll');
 const feedback = byId('feedback'), tooltip = byId('cell-label');
+const clock = byId('round-time'), leaderboardDialog = byId('leaderboard-dialog');
 const measure = document.createElement('canvas').getContext('2d');
 if (measure) measure.font='500 100px Arial, sans-serif';
 const cells = new Map(), byNumber = new Map(elements.map(e => [e.z,e]));
 let found = new Set(), selected = null, tipTimer, large = false;
+let startedAt = 0, endedAt = 0, clockInterval, legacyProgress = false;
+let scores = [];
 
 function gridItem(text, cls, row, col, span=1) {
   const item=document.createElement('div');
@@ -27,8 +31,6 @@ for (const [first,last,row] of [[57,71,7],[89,103,8]]) {
   const start=document.createElement('span'),end=document.createElement('span');
   start.textContent=first+'–';end.textContent=last;range.append(start,end);
 }
-gridItem('Lantanoider','series-label',10,0,4);
-gridItem('Aktinoider','series-label',11,0,4);
 for (const element of elements) {
   const cell=gridItem('','tile',element.row,element.col);
   cell.dataset.z=element.z; cell.dataset.family=element.category;
@@ -62,14 +64,69 @@ function paintCell(element,solved) {
 }
 
 function readRound(value) {
-  const numbers=JSON.parse(value||'[]');
-  return new Set(Array.isArray(numbers) ? numbers.filter(z=>byNumber.has(z)) : []);
+  const round=JSON.parse(value||'null');
+  const numbers=Array.isArray(round)?round:round?.found;
+  found=new Set(Array.isArray(numbers)?numbers.filter(z=>byNumber.has(z)):[]);
+  startedAt=Number.isFinite(round?.startedAt)&&round.startedAt>0?round.startedAt:0;
+  endedAt=startedAt&&Number.isFinite(round?.endedAt)&&round.endedAt>=startedAt?round.endedAt:0;
+  legacyProgress=Boolean(round?.legacyProgress)||Boolean(found.size&&!startedAt);
 }
 function restore() {
-  try {found=readRound(sessionStorage.getItem(storeKey));} catch {found=new Set();}
+  try {readRound(sessionStorage.getItem(storeKey));} catch {}
 }
 function save() {
-  try {sessionStorage.setItem(storeKey,JSON.stringify([...found]));} catch {}
+  try {sessionStorage.setItem(storeKey,JSON.stringify({found:[...found],startedAt,endedAt,legacyProgress}));} catch {}
+}
+function elapsedTime() {
+  return startedAt?Math.max(0,(endedAt||Date.now())-startedAt):0;
+}
+function formatTime(milliseconds) {
+  const seconds=Math.floor(milliseconds/1000);
+  return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
+function updateClock() {
+  const elapsed=elapsedTime();
+  clock.textContent=formatTime(elapsed);
+  clock.dateTime='PT'+Math.floor(elapsed/1000)+'S';
+}
+function syncClock() {
+  clearInterval(clockInterval);
+  updateClock();
+  if(startedAt&&!endedAt) clockInterval=setInterval(updateClock,250);
+}
+function startClock() {
+  if(startedAt||input.disabled||!input.value.trim()) return;
+  startedAt=Date.now();
+  save();
+  syncClock();
+}
+function topFive(entries) {
+  if(!Array.isArray(entries)) return [];
+  return entries.filter(entry=>Number.isInteger(entry?.count)&&entry.count>0&&entry.count<=elements.length&&
+    Number.isFinite(entry.time)&&entry.time>=0)
+    .sort((a,b)=>b.count-a.count||a.time-b.time).slice(0,5);
+}
+function restoreScores() {
+  try {scores=topFive(JSON.parse(localStorage.getItem(scoreKey)));} catch {}
+}
+function finishRound() {
+  if(!startedAt||endedAt) return;
+  endedAt=Math.max(startedAt,Date.now());
+  syncClock();
+  if(legacyProgress||!found.size) return;
+  restoreScores();
+  scores=topFive([...scores,{count:found.size,time:elapsedTime()}]);
+  try {localStorage.setItem(scoreKey,JSON.stringify(scores));} catch {}
+}
+function renderScores() {
+  byId('leaderboard-empty').hidden=scores.length>0;
+  byId('leaderboard-table').hidden=scores.length===0;
+  const rows=scores.map(({count,time},index)=>{
+    const row=document.createElement('tr');
+    for(const text of [index+1,count+' / '+elements.length,formatTime(time)]) row.insertCell().textContent=text;
+    return row;
+  });
+  byId('leaderboard-results').replaceChildren(...rows);
 }
 function message(text,tone='') {
   feedback.textContent=text;feedback.dataset.tone=tone;
@@ -129,7 +186,10 @@ function submit(value,explicit) {
   const full=element.symbol+' · '+element.name;
   const repeat=found.has(element.z);
   if (!repeat) {
-    found.add(element.z);paintCell(element,true);save();
+    found.add(element.z);
+    paintCell(element,true);
+    if(found.size===elements.length) finishRound();
+    save();
   }
   selectCell(element,{tip:true,scroll:true});
   message(repeat ? full+' er allerede funnet.' : full,repeat?'':'correct');
@@ -137,14 +197,19 @@ function submit(value,explicit) {
   if (input.disabled) byId('restart').focus({preventScroll:true});
 }
 
-input.addEventListener('input',event=>{if(!event.isComposing)submit(input.value,false);});
-input.addEventListener('compositionend',()=>submit(input.value,false));
+input.addEventListener('input',event=>{
+  startClock();
+  if(!event.isComposing) submit(input.value,false);
+});
+input.addEventListener('compositionend',()=>{startClock();submit(input.value,false);});
 byId('answer-form').addEventListener('submit',event=>{
-  event.preventDefault(); submit(input.value,true);
+  event.preventDefault();startClock();submit(input.value,true);
   if(!input.disabled) input.focus({preventScroll:true});
 });
 function restart() {
-  found.clear();save();drawRound();input.value='';
+  finishRound();
+  found.clear();startedAt=0;endedAt=0;legacyProgress=false;
+  save();drawRound();syncClock();input.value='';
   message('Skriv et grunnstoff på norsk eller engelsk.');
   input.focus({preventScroll:true});
 }
@@ -155,6 +220,7 @@ byId('restart').addEventListener('click',()=>{
 byId('restart-dialog').addEventListener('close',()=>{
   if(byId('restart-dialog').returnValue==='restart') restart();
 });
+byId('leaderboard-toggle').addEventListener('click',()=>{renderScores();leaderboardDialog.showModal();});
 board.addEventListener('click',event=>{
   const cell=event.target.closest('.tile.found');
   if(!cell) return;
@@ -197,9 +263,13 @@ compact.addEventListener('change',applyView);
 scroller.addEventListener('scroll',hideTip,{passive:true});
 window.addEventListener('resize',hideTip);
 window.addEventListener('storage',event=>{
+  if(event.key===scoreKey) {
+    restoreScores();
+    if(leaderboardDialog.open) renderScores();
+  }
   if(event.key!==storeKey) return;
-  try {found=readRound(event.newValue);} catch {return;}
-  message(''); drawRound();
+  try {readRound(event.newValue);} catch {return;}
+  message('');drawRound();syncClock();
 });
 
 function syncTheme() {
@@ -229,4 +299,4 @@ if (embedded) {
   matchMedia('(prefers-color-scheme:dark)').addEventListener('change',syncTheme);
 }
 syncTheme();
-restore();drawRound();applyView();
+restore();restoreScores();drawRound();applyView();syncClock();

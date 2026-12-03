@@ -594,9 +594,9 @@ body.dark .v40-context{background:var(--panel2)}
   gap:12px;
 }
 
-/* Desktop: omtrent halv størrelse av forrige periodesystem. */
+/* Gi tabellen luft i den stablede visningen. */
 .element-name-pt{
-  width:min(520px,52%);
+  width:min(416px,41.6%);
   margin:0 auto;
   overflow:visible;
 }
@@ -607,9 +607,9 @@ body.dark .v40-context{background:var(--panel2)}
 .element-name-pt .pt-grid{
   width:100%;
   min-width:0;
-  grid-template-columns:12px repeat(18,minmax(0,1fr));
-  grid-template-rows:10px repeat(7,22px) 5px 22px 22px;
-  gap:2px;
+  grid-template-columns:9.6px repeat(18,minmax(0,1fr));
+  grid-template-rows:8px repeat(7,17.6px) 4px repeat(2,17.6px);
+  gap:1.6px;
 }
 .element-name-pt .pt-cell{
   min-width:0;
@@ -631,7 +631,7 @@ body.dark .v40-context{background:var(--panel2)}
   line-height:1;
 }
 .element-name-pt .pt-f-label{
-  visibility:hidden;
+  display:none;
 }
 .element-name-pt .pt-placeholder{
   font-size:.31rem;
@@ -746,23 +746,25 @@ body.dark .v40-context{background:var(--panel2)}
   pointer-events:none;
 }
 
-/* Mobil: periodesystemet skal bruke hele tilgjengelige bredden. */
 @media(max-width:700px){
+  #page-elementnames h1{
+    font-size:min(1.85rem,8vw);
+  }
   .element-name-quiz-card{
     padding:10px 7px 12px;
   }
   .element-name-pt{
-    width:100%;
+    width:80%;
     max-width:none;
-    margin:0;
+    margin:0 auto;
     overflow:hidden;
   }
   .element-name-pt .pt-grid{
     min-width:0;
     width:100%;
-    grid-template-columns:9px repeat(18,minmax(0,1fr));
-    grid-template-rows:8px repeat(7,19px) 4px 19px 19px;
-    gap:1.5px;
+    grid-template-columns:7.2px repeat(18,minmax(0,1fr));
+    grid-template-rows:6.4px repeat(7,15.2px) 3.2px repeat(2,15.2px);
+    gap:1.2px;
   }
   .element-name-pt .pt-cell .sym{
     font-size:.48rem;
@@ -1706,7 +1708,7 @@ body.dark .v40-context{background:var(--panel2)}
 </style>
 <script src="assets/analytics.js" defer></script>
 <script src="/assets/site-nav.js?v=20261202-sidemeny" defer></script>
-<link rel="stylesheet" href="assets/naturfag-modules.css?v=20261202-startknapp">
+<link rel="stylesheet" href="assets/naturfag-modules.css?v=20261203-periodequiz">
 <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
@@ -1742,9 +1744,9 @@ body.dark .v40-context{background:var(--panel2)}
         <details id="nf-periodic-quizzes">
           <summary data-nav-group>Periodesystemquiz</summary>
           <div class="nf-quiz-submenu">
-            <button class="nav-btn" data-page="elementnames" data-quiz-src="naturfag.html?quizembed=1&amp;v=20261202-periodespill#chemistry/elementnames"><span class="nav-txt">Grunnstoffsymbolene i rekkefølge</span></button>
-            <button class="nav-btn" data-page="periodic-fill" data-quiz-src="naturfag/fyll-ut-periodesystemet.html?embedded=1&amp;v=20261202-helvisning"><span class="nav-txt">Fyll ut periodesystemet</span></button>
-            <button class="nav-btn" data-page="elementquiz" data-quiz-src="naturfag.html?quizembed=1&amp;v=20261202-startknapp#chemistry/elementquiz"><span class="nav-txt">Finn grunnstoffenes plassering i periodesystemet</span></button>
+            <button class="nav-btn" data-page="elementnames" data-quiz-src="naturfag.html?quizembed=1&amp;v=20261203-periodequiz#chemistry/elementnames"><span class="nav-txt">Grunnstoffsymbolene i rekkefølge</span></button>
+            <button class="nav-btn" data-page="periodic-fill" data-quiz-src="naturfag/fyll-ut-periodesystemet.html?embedded=1&amp;v=20261203-periodequiz"><span class="nav-txt">Fyll ut periodesystemet</span></button>
+            <button class="nav-btn" data-page="elementquiz" data-quiz-src="naturfag.html?quizembed=1&amp;v=20261203-periodequiz#chemistry/elementquiz"><span class="nav-txt">Finn grunnstoffenes plassering i periodesystemet</span></button>
           </div>
         </details>
       </div>
@@ -3298,13 +3300,38 @@ $('#floatingPtBtn').onclick=()=>{const p=ensureFloatingPt(),open=!p.classList.co
 
 let ptIsh={order:[],i:0,points:0,solved:new Set(),running:false,startAt:null,finishedAt:null};
 let ptIshTicker=null;
+const ptIshScoresKey='onlyfag-placement-top-five-v1';
+let ptIshScores=[];
 function ptCoord(e){if(e.series){const arr=allElementsV3.filter(x=>x.series===e.series),i=arr.findIndex(x=>x.s===e.s);return{x:i+3,y:e.series==='lanthanide'?9:10}}return{x:e.group,y:e.period}}
 function ptDistance(a,b){const A=ptCoord(a),B=ptCoord(b);return Math.abs(A.x-B.x)+Math.abs(A.y-B.y)}
 function ptIshElapsed(){return ptIsh.startAt?((ptIsh.finishedAt||Date.now())-ptIsh.startAt):0}
 function updatePtIshTimer(){const el=$('#ptIshTimer');if(el)el.textContent=formatPtQuizTime(ptIshElapsed())}
 function runPtIshTimer(){if(ptIshTicker)clearInterval(ptIshTicker);updatePtIshTimer();if(ptIsh.running)ptIshTicker=setInterval(updatePtIshTimer,250)}
+function loadPtIshScores(){
+  try{
+    const scores=JSON.parse(localStorage.getItem(ptIshScoresKey)||'[]');
+    if(Array.isArray(scores))return scores.filter(score=>score&&Number.isInteger(score.answered)&&
+      score.answered>0&&score.answered<=allElementsV3.length&&
+      Number.isFinite(score.points)&&score.points>=0&&score.points<=score.answered&&
+      Number.isFinite(score.elapsed)&&score.elapsed>=0);
+  }catch(error){}
+  return ptIshScores;
+}
+function stopPtIshRound(){
+  if(ptIshTicker){clearInterval(ptIshTicker);ptIshTicker=null}
+  if(!ptIsh.running)return;
+  ptIsh.running=false;
+  ptIsh.finishedAt??=Date.now();
+  if(ptIsh.i===0||ptIsh.order.length!==allElementsV3.length)return;
+  ptIshScores=[...loadPtIshScores(),{points:ptIsh.points,elapsed:ptIshElapsed(),answered:ptIsh.i}]
+    .sort((a,b)=>b.points-a.points||a.elapsed-b.elapsed).slice(0,5);
+  try{localStorage.setItem(ptIshScoresKey,JSON.stringify(ptIshScores))}catch(error){}
+}
+window.addEventListener('pagehide',event=>{
+  if(!event.persisted)stopPtIshRound();
+});
 function periodicSetupV13(mode){
-  ptQuiz.running=false;ptIsh.running=false;if(ptQuizTicker){clearInterval(ptQuizTicker);ptQuizTicker=null}if(ptIshTicker){clearInterval(ptIshTicker);ptIshTicker=null}
+  ptQuiz.running=false;stopPtIshRound();if(ptQuizTicker){clearInterval(ptQuizTicker);ptQuizTicker=null}
   const ish=mode==='ish',area=$('#periodicArea');
   area.innerHTML=`<div class="periodic-workspace"><div class="periodic-table-pane" id="ptSelectTable">${periodicTableV3({selectable:true,selected:ptSelected})}</div><aside class="periodic-question-pane pt-setup-side"><h2>Velg grunnstoffer</h2>${ish?'<div class="ish-explain"><strong>Periodesystemquiz:</strong> Klikk så nær riktig plassering som mulig. Fulltreff gir 1 poeng. Hver rute vannrett eller loddrett unna trekker 0,1 poeng. 10 ruter eller mer gir 0 poeng.</div>':'<p class="lead">Klikk direkte i periodesystemet. Alle grunnstoffer kan velges.</p>'}<div class="tiny" style="margin-bottom:10px"><strong id="ptCount">${ptSelected.size}</strong> valgt</div><div class="pt-setup-actions"><button class="btn secondary small" id="ptFirst20">Grunnstoff 1–20</button><button class="btn secondary small" id="ptSP">Hovedgruppene</button><button class="btn secondary small" id="ptTransition">Innskuddsmetaller</button><button class="btn secondary small" id="ptFBlock">Lantanider + aktinider</button><button class="btn secondary small" id="ptAll">Alle 118</button><button class="btn secondary small" id="ptClear">Tøm</button><button class="btn" id="ptStart">Start ${ish?'Periodesystemquiz':'quiz'}</button></div></aside></div>`;
   bindPtSelectionV3();
@@ -3316,45 +3343,58 @@ function periodicSetupV13(mode){
   $('#ptClear').onclick=()=>{ptSelected.clear();periodicSetupV13(mode)};
   $('#ptStart').onclick=ish?startPtIsh:startPtQuizV3;
 }
-function startPtIsh(){if(!ptSelected.size)return;if(ptIshTicker)clearInterval(ptIshTicker);ptIsh={order:shuffle(allElementsV3.filter(e=>ptSelected.has(e.s))),i:0,points:0,solved:new Set(),running:true,startAt:Date.now(),finishedAt:null};renderPtIsh()}
+function startPtIsh(){
+  if(!ptSelected.size)return;
+  stopPtIshRound();
+  ptIsh={order:shuffle(allElementsV3.filter(e=>ptSelected.has(e.s))),i:0,points:0,solved:new Set(),running:true,startAt:Date.now(),finishedAt:null};
+  renderPtIsh();
+}
 function ptIshScoreFmt(v){
   return (Math.round(v*10)/10).toFixed(1).replace('.',',');
 }
-function showPtIshBoard(solved,aside,waiting=false){
-  const area=$('#periodicArea');
-  area.innerHTML=`<div class="periodic-workspace"><div class="periodic-table-pane" id="ptIshTable"${waiting?' inert':''}>${periodicTableV3({blank:true,solved})}</div><aside class="periodic-question-pane pt-quiz-side${waiting?' pt-ready':''}">${aside}</aside></div>`;
+function ptIshLeaderboard(open=false){
+  const scores=loadPtIshScores();
+  const rows=scores.map(({points,elapsed,answered})=>`<li><strong>${ptIshScoreFmt(points)} poeng</strong> <span>${formatPtQuizTime(elapsed)} · ${answered}/${allElementsV3.length} besvart</span></li>`).join('');
+  return `<details class="pt-ish-scores" id="ptIshScores"${open?' open':''}><summary>Topp 5</summary>${rows?`<ol>${rows}</ol>`:'<p>Ingen resultater ennå.</p>'}</details>`;
 }
-function ptIshStats(question,total,elapsed,points){
-  return `<div class="pt-scoreline"><span class="stat" aria-label="Oppgave ${question} av ${total}">${question}/${total}</span><span class="stat">Tid <strong id="ptIshTimer">${formatPtQuizTime(elapsed)}</strong></span><span class="stat">Poeng <strong>${ptIshScoreFmt(points)}</strong></span></div>`;
+function showPtIshBoard(solved,aside,waiting=false,scores=''){
+  const area=$('#periodicArea');
+  area.innerHTML=`<div class="periodic-workspace"><div class="periodic-table-pane" id="ptIshTable"${waiting?' inert':''}>${periodicTableV3({blank:true,solved})}</div><aside class="periodic-question-pane pt-quiz-side${waiting?' pt-ready':''}">${aside}</aside>${scores}</div>`;
+}
+function ptIshStats(question,total,elapsed,points,label='Oppgave'){
+  return `<div class="pt-scoreline"><span class="stat" aria-label="${label} ${question} av ${total}">${question}/${total}</span><span class="stat">Tid <strong id="ptIshTimer">${formatPtQuizTime(elapsed)}</strong></span><span class="stat">Poeng <strong>${ptIshScoreFmt(points)}</strong></span></div>`;
 }
 function showPtIshStart(){
-  showPtIshBoard(new Set(),`<div class="pt-target"><button type="button" class="btn" id="ptIshStart">Start quiz</button></div>${ptIshStats(0,ptSelected.size,0,0)}<p class="pt-instruction">Klikk der du tror grunnstoffet ligger. Du får delpoeng for ruter i nærheten.</p>`,true);
+  showPtIshBoard(new Set(),`<div class="pt-target"><button type="button" class="btn" id="ptIshStart">Start quiz</button></div>${ptIshStats(0,ptSelected.size,0,0)}<p class="pt-instruction">Klikk der du tror grunnstoffet ligger. Du får delpoeng for ruter i nærheten.</p>`,true,ptIshLeaderboard());
   $('#ptIshStart').onclick=event=>{
     startPtIsh();
     if(event.detail===0) $('#ptIshTable .pt-cell')?.focus({preventScroll:true});
   };
 }
+function showPtIshResult(){
+  stopPtIshRound();
+  const max=ptIsh.order.length;
+  showPtIshBoard(ptIsh.solved,`<div class="pt-target"><strong>Resultat</strong></div>${ptIshStats(ptIsh.i,max,ptIshElapsed(),ptIsh.points,'Besvart')}<div class="pt-ish-feedback"><button type="button" class="btn" id="ptIshStart">Spill igjen</button></div>`,true,ptIshLeaderboard(true));
+  $('#ptIshStart').onclick=startPtIsh;
+  $('#ptIshStart').focus({preventScroll:true});
+}
 function renderPtIsh(){
   if(!ptIsh.running)return;
-  const area=$('#periodicArea');
 
   if(ptIsh.i>=ptIsh.order.length){
-    ptIsh.running=false;
-    ptIsh.finishedAt=ptIsh.finishedAt||Date.now();
-    if(ptIshTicker){clearInterval(ptIshTicker);ptIshTicker=null}
-    const max=ptIsh.order.length;
-    area.innerHTML=`<div class="periodic-workspace"><div class="periodic-table-pane">${periodicTableV3({blank:true,solved:ptIsh.solved})}</div><aside class="periodic-question-pane"><div class="result-score">${ptIshScoreFmt(ptIsh.points)}/${max}</div><h2>Ferdig</h2><p class="lead">Tid: <strong>${formatPtQuizTime(ptIshElapsed())}</strong></p><button class="btn" onclick="startPtIsh()">Spill igjen</button></aside></div>`;
+    showPtIshResult();
     return;
   }
 
   const e=ptIsh.order[ptIsh.i];
-  showPtIshBoard(ptIsh.solved,`<div class="pt-target" aria-live="polite">Finn <strong>${e.n}</strong> (${e.s})</div>${ptIshStats(ptIsh.i+1,ptIsh.order.length,ptIshElapsed(),ptIsh.points)}<div class="feedback" id="ptIshFb" role="status">Klikk der du tror grunnstoffet ligger.</div>`);
+  showPtIshBoard(ptIsh.solved,`<div class="pt-target" aria-live="polite">Finn <strong>${e.n}</strong> (${e.s})</div>${ptIshStats(ptIsh.i+1,ptIsh.order.length,ptIshElapsed(),ptIsh.points)}<div class="pt-ish-feedback"><div class="feedback" id="ptIshFb" role="status">Klikk der du tror grunnstoffet ligger.</div><button type="button" class="btn secondary small" id="ptIshFinish">Avslutt</button></div>`);
+  $('#ptIshFinish').onclick=showPtIshResult;
   const table=$('#ptIshTable');
   table.querySelectorAll('.pt-cell[data-el]').forEach(cell=>{
     const element=v3BySymbol[cell.dataset.el];
     const {x,y}=ptCoord(element);
     const position=element.series
-      ? (element.series==='lanthanide'?'Lantanoider':'Aktinoider')+', rute '+(x-2)
+      ? 'Nedre rad '+(y-8)+', rute '+(x-2)
       : 'Gruppe '+x+', periode '+y;
     cell.setAttribute('role','button');
     cell.setAttribute('aria-label',cell.classList.contains('solved')?element.n+', '+position:position);
@@ -3385,16 +3425,20 @@ function renderPtIsh(){
     );
 
     ptIsh.i++;
+    if(ptIsh.i===ptIsh.order.length){
+      ptIsh.finishedAt=Date.now();
+      updatePtIshTimer();
+    }
     const round=ptIsh;
     setTimeout(()=>{
-      if(round!==ptIsh)return;
+      if(round!==ptIsh||!round.running)return;
       const restoreFocus=document.activeElement===c;
       renderPtIsh();
       if(restoreFocus)$('#ptIshTable [data-el="'+clicked.s+'"]')?.focus({preventScroll:true});
     },650);
   });
 }
-newPeriodic=function(){const mode=currentMode('periodicMode');if(mode==='general'){ptQuiz.running=false;ptIsh.running=false;if(ptQuizTicker){clearInterval(ptQuizTicker);ptQuizTicker=null}if(ptIshTicker){clearInterval(ptIshTicker);ptIshTicker=null}periodicGeneral();}else if(mode==='ish')periodicSetupV13('ish');else periodicSetupV13('elements')};
+newPeriodic=function(){const mode=currentMode('periodicMode');if(mode==='general'){ptQuiz.running=false;stopPtIshRound();if(ptQuizTicker){clearInterval(ptQuizTicker);ptQuizTicker=null}periodicGeneral();}else if(mode==='ish')periodicSetupV13('ish');else periodicSetupV13('elements')};
 bindDynamicSeg('periodicMode',newPeriodic);
 
 function chargedAtomQuestion(){
@@ -4517,9 +4561,8 @@ newAtom();</script>
 
   function stopElementQuizTimersV20(){
     if(typeof ptQuiz!=='undefined')ptQuiz.running=false;
-    if(typeof ptIsh!=='undefined')ptIsh.running=false;
+    stopPtIshRound();
     if(typeof ptQuizTicker!=='undefined' && ptQuizTicker){clearInterval(ptQuizTicker);ptQuizTicker=null}
-    if(typeof ptIshTicker!=='undefined' && ptIshTicker){clearInterval(ptIshTicker);ptIshTicker=null}
   }
 
   function setPeriodicEngineModeV20(mode){
@@ -4860,9 +4903,8 @@ newAtom();</script>
 
   periodicSetupV13 = function(mode){
     ptQuiz.running=false;
-    ptIsh.running=false;
+    stopPtIshRound();
     if(ptQuizTicker){clearInterval(ptQuizTicker);ptQuizTicker=null}
-    if(ptIshTicker){clearInterval(ptIshTicker);ptIshTicker=null}
 
     const ish=mode==='ish',area=$('#periodicArea');
     area.innerHTML=`<div class="periodic-workspace"><div class="periodic-table-pane" id="ptSelectTable">${periodicTableV3({selectable:true,selected:ptSelected})}</div><aside class="periodic-question-pane pt-setup-side"><h2>Velg grunnstoffer</h2>${ish?'<div class="ish-explain"><strong>Periodesystemquiz:</strong> Klikk så nær riktig plassering som mulig. Fulltreff gir 1 poeng. Hver rute vannrett eller loddrett unna trekker 0,1 poeng. 10 ruter eller mer gir 0 poeng.</div>':'<p class="lead">Klikk på enkeltgrunnstoffer, perioder eller grupper for å slå dem av/på.</p>'}<div class="tiny" style="margin-bottom:10px"><strong id="ptCount">${ptSelected.size}</strong> valgt</div><div class="pt-setup-actions"><button class="btn secondary small" id="ptFirst20">Grunnstoff 1–20</button><button class="btn secondary small" id="ptSP">Hovedgruppene</button><button class="btn secondary small" id="ptTransition">Innskuddsmetaller</button><button class="btn secondary small" id="ptFBlock">Lantanider + aktinider</button><button class="btn secondary small" id="ptAll">Alle 118</button><button class="btn secondary small" id="ptClear">Tøm</button><button class="btn" id="ptStart">Start ${ish?'Periodesystemquiz':'quiz'}</button></div></aside></div>`;
@@ -5058,9 +5100,8 @@ newAtom();</script>
 
   periodicSetupV13 = function(mode){
     ptQuiz.running=false;
-    ptIsh.running=false;
+    stopPtIshRound();
     if(ptQuizTicker){clearInterval(ptQuizTicker);ptQuizTicker=null}
-    if(ptIshTicker){clearInterval(ptIshTicker);ptIshTicker=null}
 
     const ish=mode==='ish',area=$('#periodicArea');
     const info=presetInfoV25[ptPresetModeV25]||presetInfoV25.custom;
@@ -8125,7 +8166,7 @@ bindDynamicSeg('solMode', newSolubility);</script>
 
     const availableW=Math.max(180,shellW-sideGap*2);
     const availableH=Math.max(100,shellH-bottomAnchor-consoleH-tableConsoleGap-topGap);
-    const scale=Math.max(.7,Math.min(2.6,availableW/baseW,availableH/baseH));
+    const scale=.8*Math.max(.7,Math.min(2.6,availableW/baseW,availableH/baseH));
 
     const px=n=>`${Math.max(.5,n*scale)}px`;
     pt.style.setProperty('--en-scale',String(scale));
@@ -8145,10 +8186,9 @@ bindDynamicSeg('solMode', newSolubility);</script>
 
     // Once native dimensions have reflowed, center the table using its real size.
     requestAnimationFrame(()=>{
-      const actualW=pt.offsetWidth;
-      const left=Math.max(sideGap,(shell.clientWidth-actualW)/2);
+      const left=Math.max(sideGap,(shell.clientWidth-pt.offsetWidth)/2);
       pt.style.left=left+'px';
-      pt.style.top=topGap+'px';
+      pt.style.top=(topGap+Math.max(0,(availableH-pt.offsetHeight)/2))+'px';
     });
   }
 

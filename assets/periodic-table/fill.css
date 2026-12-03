@@ -2,7 +2,7 @@
   color-scheme:light;
   --bg:#e9ede6; --paper:#fff; --ink:#1e322b; --muted:#52665c; --line:#cbd6cc; --accent:#206449; --accent-text:#fff; --bad:#a53542;
   --empty:#f2f5f1; --empty-edge:#cbd5ca; --axis:#52685a; --selected:#206449;
-  --cell-height:clamp(42px,calc((100svh - 246px)/9),70px);
+  --cell-height:calc(.8 * clamp(42px,calc((100svh - 246px)/9),70px));
   font-family:Inter,"Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--bg);
 }
 :root[data-theme=dark] {
@@ -23,8 +23,13 @@ button:disabled,input:disabled {opacity:.55;cursor:default}
 :is(button,input,#board-scroll,.tile):focus-visible {outline:3px solid var(--selected);outline-offset:2px}
 #subject-return {display:inline-block;color:var(--muted);font-size:13px;font-weight:620;text-underline-offset:3px;margin-bottom:10px}
 [data-embedded=true] #subject-return {display:none}
+header,#answer-form,.board-space {width:80%;margin-inline:auto}
 header {display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:13px}
 h1 {margin:0;font-size:clamp(23px,2.4vw,35px);line-height:1.12;letter-spacing:-.038em;font-weight:680}
+.round-meta {display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.round-clock {font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+#round-time {font-weight:650;color:var(--ink)}
+#leaderboard-toggle {padding:5px 10px;min-height:32px;white-space:nowrap}
 .score {display:flex;align-items:center;gap:11px;white-space:nowrap}
 .score div {font-size:14px;font-variant-numeric:tabular-nums;color:var(--muted)}
 .score strong {color:var(--ink);font-size:21px}
@@ -36,7 +41,7 @@ progress::-moz-progress-bar {background:var(--accent);border-radius:99px}
 #answer {flex:1 1 auto;min-width:0;max-width:550px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:8px 11px;min-height:41px;font-size:16px}
 #answer::placeholder {color:var(--muted);opacity:1}
 #restart {margin-left:auto;white-space:nowrap}
-.table-tools {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;margin:2px 0}
+.table-tools {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px;width:80%;margin:2px auto}
 #feedback {margin:0;font-size:13px;line-height:1.32;color:var(--muted);overflow-wrap:anywhere}
 #feedback[data-tone=correct] {color:var(--accent);font-weight:640}
 #feedback[data-tone=error] {color:var(--bad)}
@@ -68,13 +73,14 @@ progress::-moz-progress-bar {background:var(--accent);border-radius:99px}
 [data-family=lanthanide] {--family:#d69f6b}
 [data-family=actinide] {--family:#c298b7}
 .range-cell {display:flex;align-items:center;justify-content:center;line-height:1.12;text-align:center;font-size:clamp(9px,1vw,12px);color:var(--muted);border-style:dashed}
-.series-label {align-self:center;text-align:right;padding-right:4px;line-height:1.1;font-size:clamp(10px,1.1vw,14px);font-weight:580;color:var(--muted)}
 #cell-label {position:absolute;z-index:3;pointer-events:none;background:var(--ink);color:var(--paper);padding:5px 8px;border-radius:5px;font-size:13px;font-weight:600;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px #0002}
 dialog {max-width:min(370px,calc(100% - 28px));border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:20px;box-shadow:0 12px 42px #0003}
 dialog::backdrop {background:#06150e65}
 dialog h2 {margin:0;font-size:21px;letter-spacing:-.025em}
 dialog p {font-size:14px;line-height:1.5;color:var(--muted)}
 dialog form {display:flex;gap:8px;justify-content:flex-end}
+#leaderboard-table {border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;font-variant-numeric:tabular-nums}
+#leaderboard-table :is(td,th) {padding:6px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 @media(max-width:850px){
   main {padding:12px}
   .board-shell {padding:5px 6px 8px}
@@ -83,20 +89,21 @@ dialog form {display:flex;gap:8px;justify-content:flex-end}
   .tile .z {left:2px;top:2px}
 }
 @media(max-width:740px),(max-height:480px){
-  #board-scroll[data-view=overview] #board {--cell-height:clamp(29px,7.1vw,45px);grid-template-rows:13px repeat(7,var(--cell-height)) 5px repeat(2,var(--cell-height))}
+  #board-scroll[data-view=overview] #board {--cell-height:calc(.8 * clamp(29px,7.1vw,45px));grid-template-rows:13px repeat(7,var(--cell-height)) 5px repeat(2,var(--cell-height))}
   #board-scroll[data-view=overview] .tile .element-name {display:none}
   #board-scroll[data-view=overview] .tile .symbol {font-size:clamp(10px,3.1vw,20px)}
   #board-scroll[data-view=overview] .tile .z {font-size:clamp(7px,1.65vw,9px)}
   #board-scroll[data-view=overview] .axis {font-size:9px}
   #board-scroll[data-view=overview] .range-cell {flex-direction:column;border:0;font-size:8px;overflow-wrap:anywhere}
-  #board-scroll[data-view=overview] .series-label {font-size:9px}
   #board-scroll[data-view=readable] #board {min-width:1400px;--cell-height:59px}
 }
 @media(max-width:530px){
   main {padding:10px 7px 14px}
   h1 {font-size:22px}
-  header {gap:8px;margin-bottom:10px}
-  .score {display:block}.score div {text-align:right;font-size:12px}.score strong {font-size:17px}
+  header,#answer-form,.table-tools {width:100%}
+  header {display:block;margin-bottom:10px}
+  .round-meta {justify-content:space-between;gap:6px;margin-top:5px}
+  .score {gap:5px}.score div {font-size:12px}.score strong {font-size:17px}
   progress {width:51px;height:4px;margin-top:2px}
   #answer {padding:7px;min-height:39px}
   button {padding:6px 9px;font-size:13px}
@@ -107,13 +114,14 @@ dialog form {display:flex;gap:8px;justify-content:flex-end}
   .board-shell {padding:3px 3px 6px;border-radius:7px}
   #board-scroll[data-view=overview] #board {grid-template-columns:9px repeat(18,minmax(0,1fr));gap:1px}
   #board-scroll[data-view=overview] .tile {padding:0;border-radius:2px}
-  #board-scroll[data-view=overview] .tile .z {left:1px}
-  #board-scroll[data-view=overview] .series-label {white-space:nowrap;font-size:8px;padding:0 1px}
+  #board-scroll[data-view=overview] .tile .z {left:1px;font-size:clamp(6px,57cqi,8px)}
+  #board-scroll[data-view=overview] .tile .symbol {font-size:clamp(6px,70cqi,14px)}
+  #board-scroll[data-view=overview] .range-cell {font-size:6px;white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 @media(min-width:741px) and (max-width:900px){
-  #board {--cell-height:clamp(56px,calc((100svh - 246px)/9),70px)}
+  #board {--cell-height:calc(.8 * clamp(56px,calc((100svh - 246px)/9),70px))}
 }
 
 
@@ -121,8 +129,9 @@ dialog form {display:flex;gap:8px;justify-content:flex-end}
    controls take their actual height, then divide the remaining board into nine rows. */
 :root[data-embedded=true] main {height:100dvh;display:flex;flex-direction:column}
 :root[data-embedded=true] :is(header,#answer-form,.table-tools) {flex:none}
+:root[data-embedded=true] .board-space {flex:1;min-height:0}
 :root[data-embedded=true] .board-shell {
-  flex:1;min-height:0;max-height:710px;
+  height:80%;min-height:0;max-height:568px;
   display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);
 }
 :root[data-embedded=true] #board-scroll {min-height:0;display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr)}
@@ -132,19 +141,23 @@ dialog form {display:flex;gap:8px;justify-content:flex-end}
 :root[data-embedded=true] .tile {container-type:size}
 :root[data-embedded=true] .tile .symbol {font-size:clamp(12px,min(40cqi,36cqb),27px)}
 :root[data-embedded=true] .tile .element-name {
-  font-size:clamp(9px,min(19cqi,calc(100cqi / var(--word-em,6)),24cqb),13px)
+  font-size:clamp(7px,min(19cqi,calc(100cqi / var(--word-em,6)),24cqb),13px)
 }
 :root[data-embedded=true] .tile.found .symbol {margin-top:min(6px,7cqb)}
 @media(max-width:740px),(max-height:480px) {
-  :root[data-embedded=true] .board-shell:has([data-view=overview]) {max-height:calc(9 * clamp(29px,7.1vw,45px) + 50px)}
+  :root[data-embedded=true] .board-shell:has([data-view=overview]) {max-height:calc(.8 * (9 * clamp(29px,7.1vw,45px) + 50px))}
   :root[data-embedded=true] #board-scroll[data-view=overview] #board {grid-template-rows:13px repeat(7,minmax(0,1fr)) 5px repeat(2,minmax(0,1fr))}
   :root[data-embedded=true] #board-scroll[data-view=overview] .symbol {font-size:clamp(9px,min(66cqi,48cqb),20px)}
 }
+@media(max-width:530px) {
+  :root[data-embedded=true] #board-scroll[data-view=overview] .symbol {font-size:clamp(6px,min(70cqi,48cqb),14px)}
+}
 @media(max-height:560px) and (min-width:500px) {
   :root[data-embedded=true] main {display:grid;padding:5px 8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:10px}
-  :root[data-embedded=true] header {margin:0}
+  :root[data-embedded=true] header {width:80%;margin:0 0 0 auto}
+  :root[data-embedded=true] #answer-form {width:80%;margin:0 auto 0 0}
   :root[data-embedded=true] h1 {font-size:21px}
-  :root[data-embedded=true] .table-tools,:root[data-embedded=true] .board-shell {grid-column:1/-1}
+  :root[data-embedded=true] .table-tools,:root[data-embedded=true] .board-space {grid-column:1/-1}
   :root[data-embedded=true] .table-tools {min-height:30px}
   :root[data-embedded=true] #board-scroll[data-view=readable] #board {min-width:2180px}
   :root[data-embedded=true] [data-view=readable] .tile.found {flex-direction:row;justify-content:flex-start;gap:4px;padding:0 2px 0 15px}
@@ -152,6 +165,11 @@ dialog form {display:flex;gap:8px;justify-content:flex-end}
   :root[data-embedded=true] [data-view=readable] .tile .symbol {flex:none;font-size:clamp(11px,66cqb,17px)}
   :root[data-embedded=true] [data-view=readable] .tile .element-name {width:auto;min-width:0;font-size:clamp(9px,min(11px,calc((100cqi - 28px) / var(--word-em,6))),11px)}
   :root[data-embedded=true] .tile.found .symbol {margin-top:0}
+}
+@media(max-height:560px) and (min-width:500px) and (max-width:720px) {
+  :root[data-embedded=true] main {display:flex}
+  :root[data-embedded=true] header {margin:0 auto 5px}
+  :root[data-embedded=true] #answer-form {margin:0 auto}
 }
 
 @media(max-height:420px) and (min-width:500px) {

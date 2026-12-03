@@ -4,10 +4,26 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = new URL(process.env.BASE_URL || 'http://127.0.0.1:58390');
 const fillSource = '/naturfag/fyll-ut-periodesystemet.html';
 const quizzes = [
-  {name:'Grunnstoffsymbolene i rekkefølge', page:'elementnames', physics:'grunnstoffquiz', ready:'#elementNameStart'},
-  {name:'Fyll ut periodesystemet', page:'periodic-fill', physics:'fyll-ut-periodesystemet', ready:'#answer:enabled'},
-  {name:'Finn grunnstoffenes plassering i periodesystemet', page:'elementquiz', physics:'periodesystemquiz', ready:'#ptIshTable'}
+  {name:'Grunnstoffsymbolene i rekkefølge', page:'elementnames', physics:'grunnstoffquiz', ready:'#elementNameStart', board:'#page-elementnames .pt-grid', tiles:'.pt-cell'},
+  {name:'Fyll ut periodesystemet', page:'periodic-fill', physics:'fyll-ut-periodesystemet', ready:'#answer:enabled', board:'#board', tiles:'.tile'},
+  {name:'Finn grunnstoffenes plassering i periodesystemet', page:'elementquiz', physics:'periodesystemquiz', ready:'#ptIshTable', board:'#ptIshTable .pt-grid', tiles:'.pt-cell'}
 ];
+
+async function checkCompactBoard(game,quiz) {
+  const board=game.locator(quiz.board);
+  await board.waitFor();
+  assert.equal(await board.locator(quiz.tiles).count(),118);
+  const {ratio,offset}=await board.evaluate(el=>{
+    const box=el.getBoundingClientRect();
+    return {ratio:box.width/innerWidth,offset:Math.abs(box.left+box.width/2-innerWidth/2)};
+  });
+  assert.ok(ratio>=.64&&ratio<=.82,quiz.name+' renders a compact board');
+  assert.ok(offset<=5,quiz.name+' centers the board');
+  for(const text of ['Lantanoider','Aktinoider']){
+    const label=board.getByText(text,{exact:true});
+    assert.equal(await label.isVisible(),false);
+  }
+}
 
 async function checkFillViewport(frame) {
   const layout = await frame.evaluate(async el => {
@@ -39,7 +55,7 @@ async function checkPlacementGrid(root) {
   assert.equal(await table.locator('.pt-cell').count(),118);
   const layout = await table.evaluate(el=>{
     const prompt = el.parentElement.querySelector('.pt-target');
-    return {boardFits:el.clientWidth>=Math.min(innerWidth*.85,1100) && el.clientWidth<=innerWidth,
+    return {boardFits:el.clientWidth<=innerWidth,
       promptBelow:prompt.getBoundingClientRect().top>=el.getBoundingClientRect().bottom-1};
   });
   assert.ok(layout.boardFits && layout.promptBelow,'the board fits above the game controls');
@@ -60,6 +76,10 @@ async function checkPlacementGrid(root) {
   await table.locator('[data-el="'+symbol+'"]').click();
   await root.getByText('1,0 poeng – fulltreff.',{exact:true}).waitFor();
   await table.locator('.pt-cell.solved[data-el="'+symbol+'"]').waitFor();
+  await root.getByRole('button',{name:'Avslutt',exact:true}).click();
+  const ranking=root.locator('#ptIshScores[open] li');
+  assert.ok(await ranking.count()>=1&&await ranking.count()<=5);
+  assert.match(await ranking.first().innerText(),/1,0 poeng.*1\/118 besvart/s);
 }
 
 async function checkNaturfag(page) {
@@ -80,14 +100,17 @@ async function checkNaturfag(page) {
     await page.waitForURL(url=>url.hash==='#chemistry/'+quiz.page);
     await page.reload();
     await game.locator(quiz.ready).waitFor();
+    await checkCompactBoard(game,quiz);
     assert.equal(await page.locator('#nf-periodic-quizzes').getAttribute('open'),'');
     sources.set(quiz.page,await frame.getAttribute('src'));
     if(quiz.page==='elementquiz')await checkPlacementGrid(game);
     if(quiz.page==='periodic-fill'){
       await checkFillViewport(frame);
+      assert.equal(await game.locator('#round-time').textContent(),'0:00');
       await game.locator('#answer').fill('oksygen');
       await game.locator('.tile.found[data-z="8"]').waitFor();
       assert.equal(await game.locator('#found-count').textContent(),'1');
+      await game.locator('#round-time').filter({hasNotText:'0:00'}).waitFor();
     }
     await page.goBack();
     await chooser.waitFor();
@@ -127,10 +150,18 @@ async function checkOriginalTrivia(page, chooser) {
   await start.waitFor();
   await checkInlineOptions(page,chooser,start,trivia);
   assert.equal(await page.locator('#trivia-linked-screen iframe').count(),0,'the original game runs directly in physics');
+  const categoryCounts=await start.locator('.trivia-category-count').allTextContents();
+  assert.equal(categoryCounts.length,8);
+  assert.ok(categoryCounts.every(count=>Number(count)>0));
+  const total=categoryCounts.reduce((sum,count)=>sum+Number(count),0);
+  const status=start.locator('#trivia-selection-status');
+  assert.match(await status.textContent(),new RegExp(total+' spørsmål'));
   await start.getByRole('button',{name:'Fjern alle',exact:true}).click();
   const begin=start.getByRole('button',{name:'Start quiz',exact:true});
   assert.equal(await begin.isDisabled(),true);
   await start.getByRole('checkbox',{name:'Grunnstoffer',exact:true}).check();
+  const elementCount=await start.locator('label').filter({hasText:'Grunnstoffer'}).locator('.trivia-category-count').textContent();
+  assert.match(await status.textContent(),new RegExp(elementCount+' spørsmål'));
   await begin.click();
   await play.waitFor();
   assert.equal(await page.locator('#trivia-question-type').textContent(),'Grunnstoffer');
@@ -178,6 +209,7 @@ async function checkPhysics(page,sources) {
     await links.getByRole('link',{name:quiz.name,exact:true}).click();
     await page.waitForURL(url=>url.hash==='#trivia-quiz/'+quiz.physics);
     await game.locator(quiz.ready).waitFor();
+    await checkCompactBoard(game,quiz);
     assert.equal(await frame.getAttribute('src'),sources.get(quiz.page),'both subjects use the same game URL');
     if (quiz.page==='elementquiz') {
       assert.equal(await game.locator('#periodicMode button.active').getAttribute('data-mode'),'ish','placement quiz opens in proximity-scoring mode');
@@ -228,6 +260,15 @@ async function checkPhysics(page,sources) {
   await shared.locator('.tile.found[data-z="26"]').waitFor();
   assert.equal(await shared.locator('.tile.found[data-z="8"]').count(),1);
   assert.equal(await shared.locator('#found-count').textContent(),'2','Naturfag restores answers entered in both subjects');
+  assert.notEqual(await shared.locator('#round-time').textContent(),'0:00','the timer follows the restored round');
+  await shared.locator('#restart').click();
+  await shared.locator('#confirm-restart').click();
+  await shared.getByRole('button',{name:'Topp 5',exact:true}).click();
+  const nameRanking=shared.locator('#leaderboard-results tr');
+  assert.equal(await nameRanking.count(),1);
+  assert.match(await nameRanking.first().innerText(),/2 \/ 118/);
+  await shared.getByRole('button',{name:'Lukk',exact:true}).click();
+  assert.equal(await shared.locator('#round-time').textContent(),'0:00');
 }
 
 (async()=>{
