@@ -70,16 +70,16 @@ const styles = `<style>
 .al-h-spectrum-intro { align-self:start; padding-top:12px; font-size:.86rem; line-height:1.5 }
 .al-h-data { min-block-size:115px; padding-left:12px; border-left:1px solid transparent }
 #al-hydrogen-model[data-transition-selected=true] .al-h-data { border-left-color:var(--line,#cddbd1) }
-#al-hydrogen-model .al-h-spectrum-guide { position:absolute; inset-inline:0; top:87.4%; transform:translateY(-50%); display:flex; align-items:center; gap:7px; padding:6px 8px; border-inline-start:3px solid transparent; border-radius:5px; color:var(--green,#236448); font-size:.86rem; font-weight:700; line-height:1.35 }
+#al-hydrogen-model .al-h-spectrum-guide { position:absolute; inset-inline:0; top:87.4%; transform:translateY(-50%); display:flex; align-items:center; gap:8px; padding:8px 9px; border:2px solid transparent; border-radius:8px; color:var(--green,#236448); font-size:.96rem; font-weight:750; line-height:1.35; scroll-margin-block:10px }
 .al-h-spectrum-guide span { flex:none; font-size:1.4rem; line-height:1 }
-#al-hydrogen-model[data-transition-selected=false] .al-h-spectrum-guide { border-inline-start-color:var(--green,#236448); background:var(--green-soft,#e3efe7) }
+#al-hydrogen-model[data-transition-selected=false] .al-h-spectrum-guide { border-color:var(--green,#236448); background:var(--green-soft,#e3efe7) }
 #al-hydrogen-model[data-levels-revealed=false] .al-h-side,
 #al-hydrogen-model[data-levels-revealed=false] + .al-caption { display:none }
 @media(prefers-reduced-motion:no-preference) {
-  #al-hydrogen-model[data-levels-revealed=true][data-transition-selected=false] .al-h-spectrum-guide { animation:al-h-guide-cue 1.15s ease-in-out 3 }
+  #al-hydrogen-model[data-levels-revealed=true][data-transition-selected=false] .al-h-spectrum-guide { animation:al-h-guide-cue 1.6s ease-in-out infinite }
 }
 @keyframes al-h-guide-cue {
-  50% { box-shadow:0 0 0 4px color-mix(in srgb,var(--green,#236448) 36%,transparent) }
+  50% { box-shadow:0 0 0 4px color-mix(in srgb,var(--green,#236448) 45%,transparent); background:color-mix(in srgb,var(--green,#236448) 18%,var(--green-soft,#e3efe7)) }
 }
 @media(max-width:900px) {
   #al-hydrogen-model .al-h-side { grid-template-rows:auto auto }
@@ -100,8 +100,10 @@ const styles = `<style>
 .al-figure .al-grid { stroke:var(--line,#cddbd1) }
 .al-figure .al-band { fill:#101f31 }
 .al-spectrum-hits { position:absolute; inset:0; pointer-events:none }
-.al-spectrum-hits button { pointer-events:auto; position:absolute; top:var(--top); height:var(--height); left:var(--left); width:var(--width); min-height:0; padding:0; border:0; border-radius:5px; background:transparent; cursor:pointer }
-.al-spectrum-hits button:hover { background:#bce6ff28 }
+.al-spectrum-hits button { pointer-events:auto; position:absolute; top:var(--top); height:var(--height); left:var(--left); width:var(--width); min-height:44px; transform:translateY(-50%); padding:0; border:0; border-radius:5px; background:transparent; cursor:pointer }
+#al-hydrogen-model[data-transition-selected=false] .al-spectrum-hits button:where(:not(:hover,:active)) { box-shadow:inset 0 0 0 1px #c9e3f6a6 }
+.al-spectrum-hits button:hover { background:#bce6ff28; box-shadow:inset 0 0 0 2px #d8efff }
+.al-spectrum-hits button:active, .al-spectrum-hits button[aria-pressed=true] { background:#bce6ff33; box-shadow:inset 0 0 0 2px #f1f8ff }
 .al-spectrum-hits button:focus-visible { outline:3px solid #62dcec; outline-offset:-3px }
 .al-readout { display:grid; gap:4px; padding:12px 13px; border-radius:8px; line-height:1.45; background:var(--green-soft,#e3efe7); font-size:.85rem }
 .al-readout[hidden] { display:none }
@@ -588,13 +590,17 @@ export function mountAtomLab(root,api) {
   }
   function syncSpectrumControls(){
     const factor=100/layout.w, {spectrum, h}=layout;
+    const center=(spectrum.top+spectrum.bottom)/2;
+    const top=center*100/h, height=(spectrum.bottom-spectrum.top+8)*100/h;
+    const halfWidth=compact?24:37;
     const oldFocus=spectrumControls.contains(document.activeElement)?document.activeElement.dataset.hLine:null;
     spectrumControls.innerHTML=visibleLines.map((t,i)=>{
       const x=visibleX(layout,t.wavelengthNM);
-      const edge=(other,sign)=>other?(x+visibleX(layout,other.wavelengthNM))/2:x+sign*(compact?16:26);
-      const left=Math.max(spectrum.left,edge(visibleLines[i-1],-1)), right=Math.min(spectrum.right,Math.min(edge(visibleLines[i+1],1),x+(compact?24:37)));
+      const edge=(other,sign)=>other?(x+visibleX(layout,other.wavelengthNM))/2:x+sign*halfWidth;
+      const left=Math.max(spectrum.left,edge(visibleLines[i-1],-1),x-halfWidth);
+      const right=Math.min(spectrum.right,edge(visibleLines[i+1],1),x+halfWidth);
       const title=`${formatNM(t)} nm, nivå ${t.from} til nivå ${t.to}`;
-      return `<button type="button" data-h-line="${t.from}" title="${title}" aria-label="${title}" aria-pressed="${t.from===selected?.from}" style="--left:${left*factor}%;--width:${(right-left)*factor}%;--top:${(spectrum.top-3)*100/h}%;--height:${(spectrum.bottom-spectrum.top+7)*100/h}%"></button>`;
+      return `<button type="button" data-h-line="${t.from}" title="${title}" aria-label="${title}" aria-pressed="${t.from===selected?.from}" style="--left:${left*factor}%;--width:${(right-left)*factor}%;--top:${top}%;--height:${height}%"></button>`;
     }).join('');
     if(oldFocus!==null) spectrumControls.querySelector(`[data-h-line="${oldFocus}"]`)?.focus({preventScroll:true});
   }
@@ -623,6 +629,7 @@ export function mountAtomLab(root,api) {
     syncSpectrumControls();
     repaint(hydrogenSvg);
     hydrogenSvg.focus({preventScroll:true});
+    node('al-h-spectrum-guide').scrollIntoView?.({block:'nearest',behavior:'instant'});
   });
   listen(spectrumControls,'click',event=>{
     const button=event.target.closest('[data-h-line]');

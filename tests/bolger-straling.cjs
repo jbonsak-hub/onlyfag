@@ -587,7 +587,7 @@ function assertMatrixQuestion(q,correct){
   await content.locator('.term').first().waitFor();
   assert.match(page.url(),/#waves\/universet\/begreper$/);
  });
- await attempt('Atoms link to the released solar spectrum and stellar Doppler still updates',async()=>{
+ await attempt('Atoms link to the solar spectrum, the HR chart opens, and stellar Doppler updates',async()=>{
   await page.setViewportSize({width:1366,height:900});
   const content=await route('atomer');
   const sourceNotes=content.locator('#sl-model').locator('details').filter({hasText:'Spektraldata og glødefarger'});
@@ -597,6 +597,16 @@ function assertMatrixQuestion(q,correct){
   await link.click();
   await page.waitForURL(/\/naturfag(?:\.html)?#waves\/universet\/fagstoff$/);
   await content.locator('#ss-solar').waitFor();
+  const starLifecycle=content.locator('#section-universet-1');
+  assert.match(await starLifecycle.locator('p').first().innerText(),/HR-diagrammet.*Fysikk 1/);
+  const [physicsPage]=await Promise.all([
+   page.waitForEvent('popup'),starLifecycle.getByRole('link',{name:'Utforsk HR-diagrammet på OnlyFag'}).click()
+  ]);
+  try{
+   await physicsPage.waitForURL(base+'/fysikk2.html#hr-diagram');
+   await physicsPage.locator('#hr-diagram.active').waitFor();
+   await physicsPage.frameLocator('#frame-hr-diagram').locator('#hr-svg').waitFor();
+  }finally{await physicsPage.close();}
   const motion=content.locator('#ss-motion'),direction=motion.locator('#ss-doppler-direction');
   const slider=motion.locator('#ce-shift');
   const blue=motion.locator('[data-ss-motion-side="blue"]'),red=motion.locator('[data-ss-motion-side="red"]');
@@ -1944,11 +1954,15 @@ function assertMatrixQuestion(q,correct){
    assert.equal(await topic.locator('.content-section').nth(1).locator('#hs-model').count(),1);
    assert.equal(await topic.locator('.animation-toggle').count(),0,'Animation controls are omitted throughout the atom topic.');
    await topic.locator('#al-h-reveal').click();
-   assert.deepEqual(await topic.locator('#al-h-spectrum-guide').evaluate(el=>{
+   const guide=topic.locator('#al-h-spectrum-guide');
+   assert.deepEqual(await guide.evaluate(el=>{
     const style=getComputedStyle(el);
     return [style.animationName,style.animationIterationCount];
-   }),['al-h-guide-cue','3']);
-   await topic.locator('#al-h-spectrum-controls [data-h-line="6"]').click();
+   }),['al-h-guide-cue','infinite']);
+   const spectrumLine=topic.locator('#al-h-spectrum-controls [data-h-line="6"]');
+   await spectrumLine.click();
+   assert.equal(await spectrumLine.getAttribute('aria-pressed'),'true');
+   assert.equal(await guide.evaluate(el=>getComputedStyle(el).animationName),'none');
    const firstDiagram=topic.locator('#al-hydrogen-svg[data-transition="6-2"]');
    const firstPhase=value=>firstDiagram.and(topic.locator(`#al-hydrogen-svg[data-h-phase="${value}"]`));
    await firstPhase('excitation').locator('[data-h-excitation-arrow]').waitFor();
