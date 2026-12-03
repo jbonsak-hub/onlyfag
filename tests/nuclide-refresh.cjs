@@ -49,7 +49,8 @@ async function main() {
           : route.fulfill({ status: 503 });
       }
       if (requested.startsWith('https://raw.githubusercontent.com/')) {
-        const data = availability === 'invalid' ? [...reserve, reserve[0]] : reserve;
+        const data = availability === 'duplicate' ? [...reserve, reserve[0]]
+          : availability === 'invalid' ? [...reserve, { z: 'ukjent', n: 12 }] : reserve;
         return route.fulfill({ json: data, headers: { 'Access-Control-Allow-Origin': '*' } });
       }
       return route.abort();
@@ -94,12 +95,14 @@ async function main() {
     await select('No-248');
     await assertNo248();
 
-    availability = 'invalid';
-    await refresh();
-    assert.match(await status(), /beholder gjeldende datasett/);
-    assert.equal(await page.locator('#about-source').textContent(), 'IAEA + reserve');
-    await closeAbout();
-    await assertNo248();
+    for (const failure of ['duplicate', 'invalid']) {
+      availability = failure;
+      await refresh();
+      assert.match(await status(), /beholder gjeldende datasett/);
+      assert.equal(await page.locator('#about-source').textContent(), 'IAEA + reserve');
+      await closeAbout();
+      await assertNo248();
+    }
 
     availability = 'primary';
     await refresh();
@@ -109,7 +112,7 @@ async function main() {
     assert.match(await page.locator('#details').innerText(), /5731 år/);
     await select('No-248');
     await assertNo248();
-    console.log('Validated primary and reserve refresh, conflicting stability flags, cache, and rejected duplicates.');
+    console.log('Validated primary and reserve refresh, conflicting stability flags, cache, and rejected invalid data.');
   } finally {
     await browser.close();
   }
