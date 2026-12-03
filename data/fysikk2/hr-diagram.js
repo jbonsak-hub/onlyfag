@@ -1,5 +1,5 @@
 import {chartArtwork, stellarRegion, starAppearance} from './hr-chart-style.js?v=20261201-layout2';
-import {evolutionTrack, starWikipedia, clusterAtAge, clusterEpochs, evolutionSourceLinks} from './hr-evolution.js?v=20261201';
+import {evolutionTrack, starWikipedia, clusterAtAge, clusterEpochs, evolutionSourceLinks} from './hr-evolution.js?v=20261203-naos';
 
 const namedStars = [
   {name: "Solen", t: 5772, l: 1, spec: "G2 V", group: "main", source: "types-of-stars"},
@@ -193,6 +193,9 @@ function setTrack(next){
   byId('hr-evolution').setAttribute('aria-expanded',String(Boolean(track)));
   if(!track)return;
   byId('hr-track-note').textContent=track.note;
+  const detail=byId('hr-track-detail');
+  detail.textContent=track.detail||'';
+  detail.hidden=!track.detail;
   const stages=track.points.flatMap(({phase},index)=>{
     const isCurrent=index===track.current;
     if(!phase && !isCurrent)return [];

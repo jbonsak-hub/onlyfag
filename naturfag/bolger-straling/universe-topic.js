@@ -50,8 +50,8 @@ const universeSections = [
   },
   {
     title: 'Stjerner: masse bestemmer livsløpet',
-    body: `<p>Ved hjelp av lyset fra stjerner kan astronomer gruppere dem i HR-diagrammet etter overflatetemperatur og hvor mye energi de stråler ut per sekund. Dette lærer du mer om i Fysikk 1. <a href="/fysikk2.html#hr-diagram" target="_blank" rel="noopener">Utforsk HR-diagrammet på OnlyFag</a>.</p>
-    ${stellarLifecycleHtml}`
+    body: `${stellarLifecycleHtml}
+    <p>Ved hjelp av lyset fra stjerner kan astronomer gruppere dem i HR-diagrammet etter overflatetemperatur og hvor mye energi de stråler ut per sekund. Dette lærer du mer om i Fysikk 1. <a href="/fysikk2.html#hr-diagram" target="_blank" rel="noopener">Utforsk HR-diagrammet på OnlyFag</a>.</p>`
   },
   {
     title: 'Lyset avslører grunnstoffene på fjerne stjerner',

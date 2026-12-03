@@ -598,14 +598,24 @@ function assertMatrixQuestion(q,correct){
   await page.waitForURL(/\/naturfag(?:\.html)?#waves\/universet\/fagstoff$/);
   await content.locator('#ss-solar').waitFor();
   const starLifecycle=content.locator('#section-universet-1');
-  assert.match(await starLifecycle.locator('p').first().innerText(),/HR-diagrammet.*Fysikk 1/);
+  assert.match(await starLifecycle.locator('#ce-stellar-lifecycle + p').innerText(),/HR-diagrammet.*Fysikk 1/);
   const [physicsPage]=await Promise.all([
    page.waitForEvent('popup'),starLifecycle.getByRole('link',{name:'Utforsk HR-diagrammet på OnlyFag'}).click()
   ]);
   try{
    await physicsPage.waitForURL(base+'/fysikk2.html#hr-diagram');
    await physicsPage.locator('#hr-diagram.active').waitFor();
-   await physicsPage.frameLocator('#frame-hr-diagram').locator('#hr-svg').waitFor();
+   const chart=physicsPage.frameLocator('#frame-hr-diagram');
+   const picker=chart.locator('#hr-picker');
+   const showTrack=chart.getByRole('button',{name:'Vis utvikling'});
+   await picker.selectOption('Naos');
+   await showTrack.click();
+   assert.match(await chart.locator('#hr-stages').innerText(),/Massetap i stjernevinden.*Kjernekollaps/s);
+   assert.match(await chart.locator('#hr-track-note').innerText(),/Naos.*stjernevind/);
+   assert.match(await chart.locator('#hr-track-detail').innerText(),/rød superkjempe.*usikkert.*supernova/s);
+   await picker.selectOption('Solen');
+   await showTrack.click();
+   assert.equal(await chart.locator('#hr-track-detail').isVisible(),false);
   }finally{await physicsPage.close();}
   const motion=content.locator('#ss-motion'),direction=motion.locator('#ss-doppler-direction');
   const slider=motion.locator('#ce-shift');

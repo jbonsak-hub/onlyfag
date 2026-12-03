@@ -1,7 +1,9 @@
 export const evolutionSourceLinks = [
   {label:'NASA om stjernenes livsløp',url:'https://science.nasa.gov/universe/stars/'},
   {label:'OpenStax om utviklingsspor i HR-diagrammet',url:'https://openstax.org/books/astronomy-2e/pages/21-2-the-h-r-diagram-and-the-study-of-stellar-evolution'},
-  {label:'OpenStax om alderen til stjernehoper',url:'https://openstax.org/books/astronomy-2e/pages/22-3-checking-out-the-theory'}
+  {label:'OpenStax om alderen til stjernehoper',url:'https://openstax.org/books/astronomy-2e/pages/22-3-checking-out-the-theory'},
+  {label:'Observasjoner av stjernevinden til Naos',url:'https://doi.org/10.1093/mnras/stx2671'},
+  {label:'Modeller av massetap og utvikling hos massive stjerner',url:'https://doi.org/10.1051/0004-6361/202449281'}
 ];
 
 // Representative initial masses in solar units. A white dwarf's entry uses its progenitor mass.
@@ -109,7 +111,7 @@ function giantTrack(mass) {
 
 function coreCollapseEnding(t,l,mass) {
   if (mass>=25) {
-    return [point(Math.min(49200,t*1.16),l*1.14,'Ytre lag blåser av'),point(49300,l*1.04,'Kjernekollaps')];
+    return [point(Math.min(49200,t*1.16),l*1.14,'Massetap i stjernevinden'),point(49300,l*1.04,'Kjernekollaps')];
   }
   return [
     point(Math.max(6600,t*.55),l*1.17),
@@ -118,8 +120,8 @@ function coreCollapseEnding(t,l,mass) {
   ];
 }
 
-function track(before,star,after,note) {
-  return {points:[...before,point(star.t,star.l),...after],current:before.length,note};
+function track(before,star,after,note,detail) {
+  return {points:[...before,point(star.t,star.l),...after],current:before.length,note,detail};
 }
 
 export function evolutionTrack(star) {
@@ -157,6 +159,11 @@ export function evolutionTrack(star) {
     const after = red
       ? [point(Math.max(3300,t*.94),l*1.17,'Kjernekollaps')]
       : coreCollapseEnding(t,l,mass);
+    if (name==='Naos') {
+      return track(before,star,after,
+        'Naos er allerede en varm, blå superkjempe. I sporet mister den mye av det hydrogenrike ytterlaget gjennom kraftig stjernevind. Da kan dypere, varmere lag komme til syne, og sporet går mot venstre i HR-diagrammet.',
+        'En rød superkjempe dannes når ytterlagene utvider seg og overflaten kjøles. Da går sporet mot høyre. Om Naos får en slik fase, er usikkert. Det avhenger blant annet av massetap og rotasjon. Sporet viser ett mulig forløp fram til kjernekollaps. Kjernekollaps kan gi en supernova. Ved direkte kollaps til et sort hull kan en lyssterk eksplosjon utebli.');
+    }
     return track(before,star,after,
       'En massiv stjerne bruker brenselet fort. Sporet viser én mulig vei fram til kjernekollaps. Da kan en nøytronstjerne eller et sort hull bli igjen.');
   }
