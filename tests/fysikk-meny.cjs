@@ -79,6 +79,34 @@ async function checkPhysics(page) {
   const gapBefore=infoBounds.x-findBounds.x-findBounds.width;
   const gapAfter=standardBounds.x-infoBounds.x-infoBounds.width;
   assert.ok(gapBefore>=0&&gapAfter>=0&&Math.abs(gapBefore-gapAfter)<=1,'the info button is centered between Finn and Standard');
+  const example=page.getByRole('group',{name:'Slik leser du en grunnstoffrute'});
+  const categories=page.locator('#pt-category-key');
+  const carbon=page.locator('.pt-tile[data-z="6"]');
+  assert.deepEqual(await example.locator('.pt-example-cell [data-example-field]').allTextContents(),[
+    await carbon.locator('.pt-z').textContent(),await carbon.locator('.pt-mass').textContent(),
+    await carbon.locator('.pt-symbol').textContent(),await carbon.locator('.pt-name').textContent()
+  ]);
+  assert.deepEqual(await example.locator('dd').allTextContents(),['Atomnummer (antall protoner)','Atommasse i u','Grunnstoffsymbol','Grunnstoffnavn']);
+  assert.equal(await categories.getByRole('button').count(),10);
+  const exampleBounds=await example.boundingBox();
+  const categoriesBounds=await categories.boundingBox();
+  const keyBounds=await page.locator('.pt-key').boundingBox();
+  assert.ok(categoriesBounds.y+categoriesBounds.height<=keyBounds.y+keyBounds.height,'all category buttons fit in the legend');
+  if(page.viewportSize().width>800){
+    assert.ok(exampleBounds.x+exampleBounds.width<categoriesBounds.x,'the example sits to the left of the category buttons');
+    const massLayout=await page.locator('#pt-grid .pt-tile').evaluateAll(tiles=>tiles.map(tile=>{
+      const mass=tile.querySelector('.pt-mass'), atomic=tile.querySelector('.pt-z');
+      const range=document.createRange();
+      range.selectNodeContents(mass);
+      return {
+        size:parseFloat(getComputedStyle(mass).fontSize),
+        gap:range.getBoundingClientRect().left-atomic.getBoundingClientRect().right,
+        clipped:mass.scrollWidth>mass.clientWidth+1
+      };
+    }));
+    assert.ok(massLayout.some(row=>row.size>10),'masses have room to grow beyond their former cap');
+    assert.ok(massLayout.every(row=>row.gap>=3&&!row.clipped),'number and mass fit even on the densest cards');
+  }
   await page.locator('.pt-tile[data-z="26"]').click();
   assert.equal(await details.isVisible(),false);
   await info.press('Enter');
@@ -87,7 +115,6 @@ async function checkPhysics(page) {
   await info.click();
   assert.equal(await info.getAttribute('aria-expanded'),'false');
   const markers=page.locator('.pt-series-marker');
-  const categories=page.locator('#pt-category-key');
   await categories.locator('[data-cat="alkali"]').click();
   assert.equal(await markers.count(),2);
   assert.equal(await page.locator('.pt-series-marker.pt-dim').count(),2);
