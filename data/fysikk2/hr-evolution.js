@@ -252,6 +252,8 @@ const clusterStars = (() => {
   }));
 })();
 
+export const clusterStarCount = clusterStars.length;
+
 function clusterPoint(star,age) {
   const {id,stages,collapse} = star;
   if (collapse!==undefined && age>=collapse) return null;

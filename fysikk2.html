@@ -365,8 +365,7 @@ html[data-theme="dark"] #periodesystem [data-cat="actinide"]{--pt-tile:#5c354b;-
 #periodesystem button:focus-visible,#periodesystem input:focus-visible,#periodesystem select:focus-visible,#periodesystem a:focus-visible{outline:3px solid var(--pt-accent);outline-offset:2px}
 #periodesystem .pt-toolbar{display:flex;align-items:center;gap:7px;padding:8px 12px;min-height:48px;border-bottom:1px solid var(--pt-line);background:var(--pt-panel);flex:none;white-space:nowrap}
 #periodesystem .pt-tool-scroll{display:flex;align-items:center;gap:7px;min-width:0;flex:1;overflow-x:auto;scrollbar-width:thin}
-#periodesystem #pt-about-open,#periodesystem #pt-details-toggle{flex:none}
-#periodesystem #pt-details-toggle[aria-expanded="true"]{background:var(--pt-soft);border-color:var(--pt-accent);color:var(--pt-accent)}
+#periodesystem #pt-about-open{flex:none}
 #periodesystem .pt-toolbar>strong{font-size:17px;color:var(--pt-accent);white-space:nowrap;margin-right:5px}
 #periodesystem .pt-toolbar form{display:flex;max-width:250px;flex:1 1 220px;min-width:150px;gap:0}
 #periodesystem .pt-toolbar input{width:100%;min-width:0;border:1px solid var(--pt-line);background:var(--pt-paper);border-radius:6px 0 0 6px;padding:7px 9px;font-size:12px}
@@ -376,9 +375,33 @@ html[data-theme="dark"] #periodesystem [data-cat="actinide"]{--pt-tile:#5c354b;-
 #periodesystem .pt-view-controls{display:flex;flex:1 0 auto;justify-content:center;gap:4px;flex-wrap:nowrap;padding-inline:12px}
 #periodesystem .pt-view-controls button{padding:7px 8px}
 #periodesystem .pt-view-controls button[aria-pressed="true"],#periodesystem #pt-toggle-3d[aria-pressed="true"]{background:var(--pt-soft);border-color:var(--pt-accent);color:var(--pt-accent)}
-#periodesystem .pt-workspace{display:flex;flex:1;min-height:0;overflow:hidden}
+#periodesystem .pt-workspace{
+  --pt-info-size:clamp(50px,7cqw,72px);--pt-info-bottom:8px;
+  position:relative;display:flex;flex:1;min-height:0;overflow:hidden;
+  padding-block-end:calc(var(--pt-info-size) + var(--pt-info-bottom) + 4px)
+}
+#periodesystem #pt-details-toggle{
+  --pt-info-ink:#fff;
+  position:absolute;z-index:4;inset-inline-start:clamp(8px,1cqw,14px);inset-block-end:var(--pt-info-bottom);
+  width:var(--pt-info-size);height:var(--pt-info-size);display:grid;place-content:center;justify-items:center;gap:3px;
+  border:1px solid var(--pt-accent);border-radius:6px;padding:2px;
+  background:var(--pt-accent);color:var(--pt-info-ink);
+  font-size:clamp(9px,1.1cqw,11px);line-height:1.1;font-weight:700;text-align:center
+}
+html[data-theme="dark"] #periodesystem #pt-details-toggle{--pt-info-ink:#241432}
+#periodesystem #pt-details-toggle:hover{filter:brightness(1.12)}
+#periodesystem #pt-details-toggle[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--pt-info-ink)}
+#periodesystem #pt-details-toggle .pt-info-icon{
+  display:grid;place-items:center;width:18px;height:18px;border:1px solid currentColor;border-radius:50%;font:700 13px/1 system-ui
+}
 #periodesystem .pt-chart-scroll,#periodesystem .pt-3d-stage{flex:1}
 #periodesystem .pt-details{flex:0 0 clamp(218px,20vw,248px);min-height:0;overflow:auto;padding:12px 10px 16px;border-right:1px solid var(--pt-line);background:var(--pt-panel);scrollbar-width:thin}
+@media(min-height:541px){
+  @container pt-app (min-width:850px){
+    #periodesystem .pt-app[data-dimension="2"] .pt-workspace{--pt-info-bottom:24px;padding-block-end:0}
+    #periodesystem .pt-app[data-dimension="2"] .pt-details{padding-block-end:calc(var(--pt-info-size) + var(--pt-info-bottom) + 8px)}
+  }
+}
 #periodesystem .pt-preview{background:var(--pt-tile);border:1px solid var(--pt-border);border-left:5px solid var(--pt-border);padding:8px 12px 10px;min-height:146px;margin:0 0 10px;border-radius:3px;color:var(--pt-ink)}
 #periodesystem .pt-preview-top{display:flex;justify-content:space-between;gap:7px;font-size:17px;font-variant-numeric:tabular-nums}
 #periodesystem #pt-shells-mini{font-size:11px;text-align:right;line-height:1.4;align-self:center}
@@ -412,7 +435,7 @@ html[data-theme="dark"] #periodesystem [data-cat="actinide"]{--pt-tile:#5c354b;-
 #periodesystem .pt-tile{position:relative;container-type:inline-size;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;overflow:hidden;gap:0;border:1px solid var(--pt-border);border-radius:2px;background:var(--pt-tile);color:var(--pt-ink);padding:2px 3px;text-align:left;transition:opacity .12s,box-shadow .12s;font-weight:400;box-shadow:none}
 #periodesystem .pt-tile:hover{box-shadow:inset 0 0 0 2px var(--pt-accent);z-index:1}
 #periodesystem .pt-tile[aria-pressed="true"]{outline:2px solid var(--pt-accent);outline-offset:1px;z-index:2;box-shadow:inset 0 0 0 1px var(--pt-panel)}
-#periodesystem .pt-tile.pt-dim{opacity:.23}
+#periodesystem :is(.pt-tile,.pt-series-marker).pt-dim{opacity:.23}
 #periodesystem .pt-tile>span{flex-shrink:0}
 #periodesystem .pt-tile .pt-z{font-size:9px;line-height:11px}
 #periodesystem .pt-tile .pt-symbol{font-size:min(clamp(12px,2.6cqw,30px),calc(var(--pt-cell-h)*.38));font-weight:600;line-height:1.05}
@@ -452,7 +475,8 @@ html[data-theme="dark"] #periodesystem .pt-app[data-view="phase"] .pt-tile,html[
 #periodesystem .pt-state-gas{color:var(--pt-gas)}
 #periodesystem .pt-state-unknown{color:var(--pt-unknown)}
 #periodesystem .pt-axis{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--pt-muted);font-variant-numeric:tabular-nums}
-#periodesystem .pt-series-marker{display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1.35;text-align:center;border:1px solid var(--pt-border);background:var(--pt-tile);color:var(--pt-ink);border-radius:2px}
+#periodesystem .pt-series-marker{display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1.35;text-align:center;border:1px dashed var(--pt-line);background:var(--pt-panel);color:var(--pt-muted);border-radius:2px}
+#periodesystem .pt-series-marker.pt-series-match{border-color:var(--pt-border);border-style:solid;background:var(--pt-tile);color:var(--pt-ink)}
 #periodesystem .pt-series-label{display:flex;align-items:center;justify-content:flex-end;padding-right:7px;font-size:11px;color:var(--pt-muted)}
 #periodesystem .pt-key{grid-column:4/14;grid-row:2/5;align-self:center;padding:3px 5px;min-width:0;max-height:100%;overflow:auto;scrollbar-width:thin}
 #periodesystem .pt-category-key{width:min(100%,395px);margin-inline:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
@@ -577,7 +601,7 @@ html[data-theme="dark"] #periodesystem .pt-en-scale{background:linear-gradient(9
  #periodesystem .pt-toolbar>strong{margin:0}
 }
 @container pt-app (max-width: 790px){
- #periodesystem .pt-toolbar{display:grid;grid-template-columns:1fr auto auto}
+ #periodesystem .pt-toolbar{display:grid;grid-template-columns:1fr auto}
  #periodesystem .pt-tool-scroll{grid-column:1/-1;grid-row:2;padding:2px}
  #periodesystem .pt-view-controls{padding-inline:4px}
 }
@@ -936,7 +960,6 @@ body.dark .mc-size-value{color:#c99bea}
 <div class="pt-app" id="pt-app">
   <header class="pt-toolbar">
     <strong>Periodesystem</strong>
-    <button type="button" id="pt-details-toggle" aria-expanded="false" aria-controls="pt-details">Grunnstoffinfo</button>
     <div class="pt-tool-scroll">
       <form id="pt-search-form" role="search">
         <label class="pt-sr" for="pt-search">Søk etter grunnstoff, symbol eller atomnummer</label>
@@ -956,6 +979,10 @@ body.dark .mc-size-value{color:#c99bea}
     <button type="button" id="pt-about-open" data-info-native aria-haspopup="dialog" aria-controls="pt-about" aria-label="Om dataene i periodesystemet" title="Data og kilder">i</button>
   </header>
   <div class="pt-workspace">
+    <button type="button" id="pt-details-toggle" aria-label="Grunnstoffinfo" aria-expanded="false" aria-controls="pt-details">
+      <span class="pt-info-icon" aria-hidden="true">i</span>
+      <span aria-hidden="true">Grunnstoff<br>info</span>
+    </button>
     <aside id="pt-details" class="pt-details" aria-label="Valgt grunnstoff" hidden>
       <div id="pt-preview" class="pt-preview" data-cat="noble">
         <div class="pt-preview-top"><span id="pt-number"></span><span id="pt-shells-mini"></span></div>
@@ -1243,7 +1270,7 @@ function ensureHrDiagram(){
   if(frame.dataset.loaded)return;
   frame.addEventListener('load',()=>syncHrTheme(frame));
   frame.dataset.loaded='true';
-  frame.src='data/fysikk2/hr-diagram.html?embed=1&v=20261203-naos';
+  frame.src='data/fysikk2/hr-diagram.html?embed=1&v=20261203-stjernehop';
 }
 
 function setPhysicsMenu(open){
@@ -1333,6 +1360,11 @@ window.addEventListener('hashchange',showPhysicsRoute);
 document.getElementById('hr-diagram-link').addEventListener('click',event=>{
   if(location.hash==='#hr-diagram'&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){
     setPhysicsMenu(false);
+  }
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&document.body.classList.contains('hr-diagram-view')){
+    document.getElementById('frame-hr-diagram').contentWindow?.postMessage({type:'fys2-hr-dismiss-help'},location.origin);
   }
 });
 
@@ -2413,7 +2445,7 @@ function ensurePeriodicTable(){
   const categories={alkali:'Alkalimetaller',alkaline:'Jordalkalimetaller',transition:'Innskuddsmetaller',post:'Andre metaller',metalloid:'Halvmetaller',nonmetal:'Andre ikke-metaller',halogen:'Halogener',noble:'Edelgasser',lanthanide:'Lantanoider',actinide:'Aktinoider'};
   const phaseNames={solid:'Fast stoff',liquid:'Væske',gas:'Gass',unknown:'Ukjent'};
   const $=id=>document.getElementById('pt-'+id);
-  const grid=$('grid'),tiles=new Map();
+  const grid=$('grid'),tiles=new Map(),seriesMarkers=new Map();
   const detailsToggle=$('details-toggle'),details=$('details');
   detailsToggle.addEventListener('click',()=>{
     details.hidden=!details.hidden;
@@ -2447,6 +2479,7 @@ function ensurePeriodicTable(){
   for(const [row,label] of [[10,'6 · Lantanoider'],[11,'7 · Aktinoider']])place(make('span','pt-series-label',label),1,row,4);
   for(const [cat,label,row] of [['lanthanide','57–71',7],['actinide','89–103',8]]){
     const marker=make('div','pt-series-marker',label);marker.dataset.cat=cat;marker.title=categories[cat]+' vises på egen rad nedenfor';place(marker,4,row);
+    seriesMarkers.set(cat,marker);
   }
   for(const [cat,label] of Object.entries(categories)){
     const button=make('button','',label.replace('Jordalkalimetaller','Jordalkali\u00admetaller').replace('Innskuddsmetaller','Innskudds\u00admetaller'));button.type='button';button.dataset.cat=cat;button.setAttribute('aria-pressed','false');
@@ -2578,7 +2611,17 @@ function ensurePeriodicTable(){
   const matches=e=>!query||normalize(e.name).includes(query)||normalize(e.symbol)===query||String(e.z)===query||normalize(e.english).includes(query);
   function filter(){
     let count=0;
-    for(const e of data){const match=matches(e)&&(!categoryFilter||e.category===categoryFilter);tiles.get(e.z).classList.toggle('pt-dim',!match);if(match)count++;}
+    const matchedCategories=new Set();
+    for(const e of data){
+      const match=matches(e)&&(!categoryFilter||e.category===categoryFilter);
+      tiles.get(e.z).classList.toggle('pt-dim',!match);
+      if(match){count++;matchedCategories.add(e.category);}
+    }
+    for(const [category,marker] of seriesMarkers){
+      const match=matchedCategories.has(category);
+      marker.classList.toggle('pt-dim',!match);
+      marker.classList.toggle('pt-series-match',Boolean((query||categoryFilter)&&match));
+    }
     for(const button of $('category-key').children)button.setAttribute('aria-pressed',String(button.dataset.cat===categoryFilter));
     text('search-status',query||categoryFilter?count+' treff':'');
     schedule3D();

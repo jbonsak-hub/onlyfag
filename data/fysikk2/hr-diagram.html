@@ -6,7 +6,7 @@
 <meta name="description" content="Utforsk HR-diagrammet med temperatur, luminositet, spektralklasser, kjente stjerner og radiuslinjer.">
 <title>HR-diagrammet · OnlyFag</title>
 <script src="/assets/analytics.js" defer></script>
-<link rel="stylesheet" href="hr-diagram.css?v=20261201-layout2">
+<link rel="stylesheet" href="hr-diagram.css?v=20261203-stjernehop">
 
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
@@ -19,7 +19,10 @@
     <div class="hr-heading"><a class="hr-back" id="hr-back" href="/fysikk2.html#hr-diagram" aria-label="Til HR-diagrammet på fysikksiden">← Fysikk</a><h1><span class="hr-title-full">Hertzsprung–Russell-diagrammet</span><span class="hr-title-short">HR-diagrammet</span></h1></div>
     <div class="hr-modes" role="group" aria-label="Diagrammodus">
       <button type="button" id="hr-field-mode" aria-pressed="true">Stjernefelt</button>
-      <button type="button" id="hr-cluster-mode" aria-pressed="false">Stjernehop</button>
+      <div class="hr-cluster-mode">
+        <button type="button" id="hr-cluster-mode" aria-pressed="false" aria-describedby="hr-cluster-help">Stjernehop</button>
+        <div class="hr-tip hr-cluster-help" id="hr-cluster-help" role="tooltip" hidden></div>
+      </div>
     </div>
     <div class="hr-actions">
       <button type="button" class="hr-fullscreen" id="hr-fullscreen" data-nav-tool="fullscreen" aria-pressed="false">Fullskjerm</button>
@@ -107,6 +110,6 @@
 </div>
 <div id="hr-printout"></div>
 
-<script type="module" src="hr-diagram.js?v=20261203-naos"></script>
+<script type="module" src="hr-diagram.js?v=20261203-stjernehop"></script>
 </body>
 </html>

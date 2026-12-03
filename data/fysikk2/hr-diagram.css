@@ -49,8 +49,9 @@ html[data-theme=dark]{background:#15121a;color-scheme:dark}
   min-width:0;max-height:100%;overflow:auto;padding:12px;display:grid;gap:11px;background:var(--panel);border:1px solid var(--border);border-radius:12px;
 }
 #of-hr .hr-modes{
-  justify-self:center;padding:3px;display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--bg);border:1px solid var(--border);border-radius:9px;
+  position:relative;z-index:11;justify-self:center;padding:3px;display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--bg);border:1px solid var(--border);border-radius:9px;
 }
+#of-hr .hr-cluster-mode{display:grid}
 #of-hr .hr-modes button{min-height:31px;padding:3px 12px;border-color:transparent;background:transparent;font-size:13px}
 #of-hr .hr-modes [aria-pressed=true]{background:var(--wash);border-color:var(--border);color:var(--brand);font-weight:700}
 #of-hr .hr-field-options{display:grid;gap:9px}
@@ -92,6 +93,10 @@ html[data-theme=dark]{background:#15121a;color-scheme:dark}
 #of-hr .hr-tip{
   pointer-events:none;position:absolute;z-index:2;max-width:100%;background:var(--panel);color:var(--ink);
   border:1px solid var(--border);box-shadow:0 2px 8px #100d2e24;border-radius:6px;padding:4px 7px;font-size:12px;
+}
+#of-hr .hr-cluster-help{
+  pointer-events:auto;inset-block-start:calc(100% - 3px);left:50%;transform:translateX(-50%);
+  width:min(300px,calc(100vw - 24px));max-width:none;padding:9px 11px;font-size:14px;
 }
 #of-hr .hr-readout{
   background:var(--panel);display:flex;align-items:center;gap:7px 19px;padding:10px 13px;flex-wrap:wrap;

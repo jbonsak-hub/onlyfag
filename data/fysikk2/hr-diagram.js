@@ -1,5 +1,5 @@
 import {chartArtwork, stellarRegion, starAppearance} from './hr-chart-style.js?v=20261201-layout2';
-import {evolutionTrack, starWikipedia, clusterAtAge, clusterEpochs, evolutionSourceLinks} from './hr-evolution.js?v=20261203-naos';
+import {evolutionTrack, starWikipedia, clusterAtAge, clusterEpochs, clusterStarCount, evolutionSourceLinks} from './hr-evolution.js?v=20261203-stjernehop';
 
 const namedStars = [
   {name: "Solen", t: 5772, l: 1, spec: "G2 V", group: "main", source: "types-of-stars"},
@@ -607,6 +607,12 @@ playButton.addEventListener('click',()=>{
 });
 
 const compactMode=matchMedia('(max-width:720px)');
+const touchOnly=matchMedia('(hover:none)');
+const clusterModeButton=byId('hr-cluster-mode');
+const clusterHelp=byId('hr-cluster-help');
+const clusterModeControl=clusterModeButton.parentElement;
+clusterHelp.textContent='En stjernehop er en gruppe stjerner som er dannet omtrent samtidig og holdes sammen av tyngdekraften. Simuleringen starter med '+temperatureText(clusterStarCount)+' stjerner. Antallet som vises, synker når de mest massive stjernene kollapser.';
+
 function setMenu(open){
   byId('hr-side').hidden=!open;
   byId('hr-layout').classList.toggle('hr-closed',!open);
@@ -625,7 +631,7 @@ function setClusterMode(active){
   byId('hr-readout').hidden=active;
   byId('hr-cluster').hidden=!active;
   byId('hr-field-mode').setAttribute('aria-pressed',String(!active));
-  byId('hr-cluster-mode').setAttribute('aria-pressed',String(active));
+  clusterModeButton.setAttribute('aria-pressed',String(active));
   if(compactMode.matches)setMenu(false);
   syncControls();
   if(active)updateCluster(clusterAge);
@@ -636,14 +642,37 @@ function setClusterMode(active){
   }
 }
 byId('hr-field-mode').addEventListener('click',()=>setClusterMode(false));
-byId('hr-cluster-mode').addEventListener('click',()=>setClusterMode(true));
+clusterModeButton.addEventListener('click',event=>{
+  setClusterMode(true);
+  if(event.pointerType==='touch'||(!event.pointerType&&event.detail&&touchOnly.matches)){
+    clusterHelp.hidden=!clusterHelp.hidden;
+  }
+});
+clusterModeControl.addEventListener('pointerenter',event=>{
+  if(event.pointerType!=='touch')clusterHelp.hidden=false;
+});
+clusterModeControl.addEventListener('pointerleave',event=>{
+  if(event.pointerType!=='touch'&&!clusterModeButton.matches(':focus-visible'))clusterHelp.hidden=true;
+});
+clusterModeButton.addEventListener('focus',()=>{
+  if(clusterModeButton.matches(':focus-visible'))clusterHelp.hidden=false;
+});
+clusterModeButton.addEventListener('blur',()=>{
+  if(!clusterModeControl.matches(':hover'))clusterHelp.hidden=true;
+});
+document.addEventListener('pointerdown',event=>{
+  if(!clusterModeControl.contains(event.target))clusterHelp.hidden=true;
+});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseCluster();});
 byId('hr-fold').addEventListener('click',()=>{
   setMenu(byId('hr-side').hidden);
   draw();
 });
 document.addEventListener('keydown',event=>{
-  if(event.key==='Escape' && compactMode.matches && !byId('hr-side').hidden){
+  if(event.key!=='Escape')return;
+  if(!clusterHelp.hidden){
+    clusterHelp.hidden=true;
+  }else if(compactMode.matches && !byId('hr-side').hidden){
     setMenu(false);
     byId('hr-fold').focus();
   }
@@ -702,10 +731,11 @@ if(embedded){
   byId('hr-back').hidden=true;
   themeToggle.hidden=true;
   window.addEventListener('message',event=>{
-    if(event.origin===location.origin && event.source===window.parent && event.data?.type==='fys2-theme' && !fixedTheme)setTheme(event.data.theme);
-  });
-  window.addEventListener('message',event=>{
-    if(event.origin===location.origin && event.source===window.parent && event.data?.type==='fys2-hr-deactivate')pauseCluster();
+    if(event.origin!==location.origin||event.source!==window.parent)return;
+    const type=event.data?.type;
+    if(type==='fys2-theme'&&!fixedTheme)setTheme(event.data.theme);
+    if(type==='fys2-hr-deactivate')pauseCluster();
+    if(type==='fys2-hr-deactivate'||type==='fys2-hr-dismiss-help')clusterHelp.hidden=true;
   });
 }else{
   themeToggle.addEventListener('click',()=>{
