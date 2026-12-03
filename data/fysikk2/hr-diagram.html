@@ -6,7 +6,7 @@
 <meta name="description" content="Utforsk HR-diagrammet med temperatur, luminositet, spektralklasser, kjente stjerner og radiuslinjer.">
 <title>HR-diagrammet · OnlyFag</title>
 <script src="/assets/analytics.js" defer></script>
-<link rel="stylesheet" href="hr-diagram.css?v=20261203-stjernehop">
+<link rel="stylesheet" href="hr-diagram.css?v=20261203-knekkpunkt">
 
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
@@ -21,7 +21,10 @@
       <button type="button" id="hr-field-mode" aria-pressed="true">Stjernefelt</button>
       <div class="hr-cluster-mode">
         <button type="button" id="hr-cluster-mode" aria-pressed="false" aria-describedby="hr-cluster-help">Stjernehop</button>
-        <div class="hr-tip hr-cluster-help" id="hr-cluster-help" role="tooltip" hidden></div>
+        <div class="hr-tip hr-cluster-help" id="hr-cluster-help" role="tooltip" hidden>
+          <p>En stjernehop er en gruppe stjerner som er dannet omtrent samtidig og holdes sammen av tyngdekraften. Simuleringen starter med <span id="hr-cluster-count"></span> stjerner. Antallet som vises, synker når de mest massive stjernene kollapser.</p>
+          <p>Legg merke til knekkpunktet der stjernene forlater hovedserien. Når hopen eldes, flytter knekkpunktet seg mot lavere temperatur og lysstyrke. Astronomer bruker plasseringen til å anslå alderen på hopen.</p>
+        </div>
       </div>
     </div>
     <div class="hr-actions">
@@ -110,6 +113,6 @@
 </div>
 <div id="hr-printout"></div>
 
-<script type="module" src="hr-diagram.js?v=20261203-stjernehop"></script>
+<script type="module" src="hr-diagram.js?v=20261203-knekkpunkt"></script>
 </body>
 </html>

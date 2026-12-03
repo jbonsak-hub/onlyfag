@@ -71,10 +71,14 @@ async function checkPhysics(page) {
   const workspace=await page.locator('.pt-workspace').boundingBox();
   const chartBounds=await page.locator('#pt-chart-scroll').boundingBox();
   const infoBounds=await info.boundingBox();
-  assert.equal(chartBounds.width,workspace.width,'the closed details panel leaves the whole width for the table');
-  assert.equal(infoBounds.width,infoBounds.height,'the info control is square');
-  assert.ok(infoBounds.x-workspace.x<16&&workspace.y+workspace.height-infoBounds.y-infoBounds.height<=25,
-    'the info control sits at the lower left');
+  const findBounds=await page.getByRole('button',{name:'Finn',exact:true}).boundingBox();
+  const standardBounds=await page.locator('#pt-view-controls [data-view="standard"]').boundingBox();
+  assert.deepEqual(chartBounds,workspace,'the closed details panel leaves the whole workspace for the table');
+  assert.equal(infoBounds.height,standardBounds.height,'the info button uses the toolbar controls’ height');
+  assert.ok(infoBounds.y+infoBounds.height<=workspace.y,'the info button sits in the toolbar');
+  const gapBefore=infoBounds.x-findBounds.x-findBounds.width;
+  const gapAfter=standardBounds.x-infoBounds.x-infoBounds.width;
+  assert.ok(gapBefore>=0&&gapAfter>=0&&Math.abs(gapBefore-gapAfter)<=1,'the info button is centered between Finn and Standard');
   await page.locator('.pt-tile[data-z="26"]').click();
   assert.equal(await details.isVisible(),false);
   await info.press('Enter');
@@ -107,6 +111,7 @@ async function checkPhysics(page) {
   await cluster.hover();
   await clusterHelp.waitFor();
   assert.match(await clusterHelp.innerText(),/tyngdekraften.*165 stjerner/);
+  assert.match(await clusterHelp.innerText(),/knekkpunktet.*hovedserien.*anslå alderen/is);
   assert.equal(await cluster.getAttribute('aria-pressed'),'false','the explanation leaves the mode unselected');
   await page.keyboard.press('Escape');
   await clusterHelp.waitFor({state:'hidden'});

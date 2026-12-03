@@ -372,36 +372,22 @@ html[data-theme="dark"] #periodesystem [data-cat="actinide"]{--pt-tile:#5c354b;-
 #periodesystem .pt-toolbar button:not([data-info-native]){border:1px solid var(--pt-line);border-radius:6px;background:var(--pt-paper);padding:7px 10px;font-size:12px;font-weight:600;white-space:nowrap}
 #periodesystem .pt-toolbar form button{border-radius:0 6px 6px 0;background:var(--pt-soft);color:var(--pt-accent);border-left:0}
 #periodesystem .pt-search-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#periodesystem .pt-view-controls{display:flex;flex:1 0 auto;justify-content:center;gap:4px;flex-wrap:nowrap;padding-inline:12px}
+#periodesystem #pt-details-toggle{
+  flex:none;margin-inline:auto;
+  border-color:color-mix(in srgb,var(--pt-accent) 52%,var(--pt-line));
+  background:var(--pt-soft);color:var(--pt-accent);font-weight:700
+}
+#periodesystem #pt-details-toggle:is(:hover,[aria-expanded="true"]){
+  border-color:var(--pt-accent);
+  background:color-mix(in srgb,var(--pt-accent) 18%,var(--pt-panel))
+}
+#periodesystem #pt-details-toggle:focus-visible{outline-offset:-3px}
+#periodesystem .pt-view-controls{display:flex;flex:none;gap:4px;flex-wrap:nowrap}
 #periodesystem .pt-view-controls button{padding:7px 8px}
 #periodesystem .pt-view-controls button[aria-pressed="true"],#periodesystem #pt-toggle-3d[aria-pressed="true"]{background:var(--pt-soft);border-color:var(--pt-accent);color:var(--pt-accent)}
-#periodesystem .pt-workspace{
-  --pt-info-size:clamp(50px,7cqw,72px);--pt-info-bottom:8px;
-  position:relative;display:flex;flex:1;min-height:0;overflow:hidden;
-  padding-block-end:calc(var(--pt-info-size) + var(--pt-info-bottom) + 4px)
-}
-#periodesystem #pt-details-toggle{
-  --pt-info-ink:#fff;
-  position:absolute;z-index:4;inset-inline-start:clamp(8px,1cqw,14px);inset-block-end:var(--pt-info-bottom);
-  width:var(--pt-info-size);height:var(--pt-info-size);display:grid;place-content:center;justify-items:center;gap:3px;
-  border:1px solid var(--pt-accent);border-radius:6px;padding:2px;
-  background:var(--pt-accent);color:var(--pt-info-ink);
-  font-size:clamp(9px,1.1cqw,11px);line-height:1.1;font-weight:700;text-align:center
-}
-html[data-theme="dark"] #periodesystem #pt-details-toggle{--pt-info-ink:#241432}
-#periodesystem #pt-details-toggle:hover{filter:brightness(1.12)}
-#periodesystem #pt-details-toggle[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--pt-info-ink)}
-#periodesystem #pt-details-toggle .pt-info-icon{
-  display:grid;place-items:center;width:18px;height:18px;border:1px solid currentColor;border-radius:50%;font:700 13px/1 system-ui
-}
+#periodesystem .pt-workspace{display:flex;flex:1;min-height:0;overflow:hidden}
 #periodesystem .pt-chart-scroll,#periodesystem .pt-3d-stage{flex:1}
 #periodesystem .pt-details{flex:0 0 clamp(218px,20vw,248px);min-height:0;overflow:auto;padding:12px 10px 16px;border-right:1px solid var(--pt-line);background:var(--pt-panel);scrollbar-width:thin}
-@media(min-height:541px){
-  @container pt-app (min-width:850px){
-    #periodesystem .pt-app[data-dimension="2"] .pt-workspace{--pt-info-bottom:24px;padding-block-end:0}
-    #periodesystem .pt-app[data-dimension="2"] .pt-details{padding-block-end:calc(var(--pt-info-size) + var(--pt-info-bottom) + 8px)}
-  }
-}
 #periodesystem .pt-preview{background:var(--pt-tile);border:1px solid var(--pt-border);border-left:5px solid var(--pt-border);padding:8px 12px 10px;min-height:146px;margin:0 0 10px;border-radius:3px;color:var(--pt-ink)}
 #periodesystem .pt-preview-top{display:flex;justify-content:space-between;gap:7px;font-size:17px;font-variant-numeric:tabular-nums}
 #periodesystem #pt-shells-mini{font-size:11px;text-align:right;line-height:1.4;align-self:center}
@@ -603,7 +589,6 @@ html[data-theme="dark"] #periodesystem .pt-en-scale{background:linear-gradient(9
 @container pt-app (max-width: 790px){
  #periodesystem .pt-toolbar{display:grid;grid-template-columns:1fr auto}
  #periodesystem .pt-tool-scroll{grid-column:1/-1;grid-row:2;padding:2px}
- #periodesystem .pt-view-controls{padding-inline:4px}
 }
 </style>
 <style id="new-exam-practice-styles">
@@ -966,6 +951,7 @@ body.dark .mc-size-value{color:#c99bea}
         <input id="pt-search" type="search" placeholder="Navn, symbol eller atomnummer" autocomplete="off" spellcheck="false">
         <button type="submit" title="Finn grunnstoff">Finn</button>
       </form>
+      <button type="button" id="pt-details-toggle" aria-expanded="false" aria-controls="pt-details">Grunnstoffinfo</button>
       <div class="pt-view-controls" id="pt-view-controls" role="group" aria-label="Visning av periodesystemet">
         <button type="button" data-view="standard" aria-pressed="true">Standard</button>
         <button type="button" data-view="radius" aria-pressed="false">Atomstørrelse</button>
@@ -979,10 +965,6 @@ body.dark .mc-size-value{color:#c99bea}
     <button type="button" id="pt-about-open" data-info-native aria-haspopup="dialog" aria-controls="pt-about" aria-label="Om dataene i periodesystemet" title="Data og kilder">i</button>
   </header>
   <div class="pt-workspace">
-    <button type="button" id="pt-details-toggle" aria-label="Grunnstoffinfo" aria-expanded="false" aria-controls="pt-details">
-      <span class="pt-info-icon" aria-hidden="true">i</span>
-      <span aria-hidden="true">Grunnstoff<br>info</span>
-    </button>
     <aside id="pt-details" class="pt-details" aria-label="Valgt grunnstoff" hidden>
       <div id="pt-preview" class="pt-preview" data-cat="noble">
         <div class="pt-preview-top"><span id="pt-number"></span><span id="pt-shells-mini"></span></div>
@@ -1258,7 +1240,7 @@ function toggleMenu(header){
   header.setAttribute('aria-expanded',String(open));
 }
 function syncNuclideTheme(frame=document.getElementById('frame-nuklidekart')){if(!frame||!frame.contentDocument)return;try{const dark=document.documentElement.dataset.theme==='dark';const doc=frame.contentDocument;doc.documentElement.dataset.theme=dark?'dark':'light';const button=doc.getElementById('theme-toggle');if(button){button.textContent=dark?'☀':'◐';button.title=dark?'Bruk lys modus':'Bruk mørk modus'}const meta=doc.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute('content',dark?'#17141b':'#5b2d90');if(typeof frame.contentWindow.draw==='function')frame.contentWindow.draw()}catch(error){}}
-function ensureNuclideChart(){const frame=document.getElementById('frame-nuklidekart');if(!frame||frame.dataset.loaded)return;frame.addEventListener('load',()=>syncNuclideTheme(frame),{once:true});frame.src='data/fysikk2/nuklidekart.html?v=20261202-detaljer';frame.dataset.loaded='true';}
+function ensureNuclideChart(){const frame=document.getElementById('frame-nuklidekart');if(!frame||frame.dataset.loaded)return;frame.addEventListener('load',()=>syncNuclideTheme(frame),{once:true});frame.src='data/fysikk2/nuklidekart.html?v=20261203-datasjekk';frame.dataset.loaded='true';}
 function syncHrTheme(frame=document.getElementById('frame-hr-diagram')){
   if(!frame?.dataset.loaded || !frame.contentWindow)return;
   const theme=document.documentElement.dataset.theme==='dark'?'dark':'light';
@@ -1270,7 +1252,7 @@ function ensureHrDiagram(){
   if(frame.dataset.loaded)return;
   frame.addEventListener('load',()=>syncHrTheme(frame));
   frame.dataset.loaded='true';
-  frame.src='data/fysikk2/hr-diagram.html?embed=1&v=20261203-stjernehop';
+  frame.src='data/fysikk2/hr-diagram.html?embed=1&v=20261203-knekkpunkt';
 }
 
 function setPhysicsMenu(open){

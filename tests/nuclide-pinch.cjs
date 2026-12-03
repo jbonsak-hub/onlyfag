@@ -107,6 +107,7 @@ async function main() {
     await page.waitForFunction(() => state.initialized);
     const client = await page.context().newCDPSession(page);
     // With the details drawer open, the tall strip beside it still accepts a pinch.
+    await page.locator('#details-toggle[aria-expanded=false]').tap();
     const strip = await page.locator('#chart').boundingBox();
     const x = Math.round(strip.x + 42), y = Math.round(strip.y + strip.height / 2);
     const vertical = gap => [{ id: 1, x, y: y - gap }, { id: 2, x, y: y + gap }];

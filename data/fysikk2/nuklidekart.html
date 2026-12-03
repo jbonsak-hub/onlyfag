@@ -252,7 +252,7 @@ button,input,select{font:inherit}button{color:inherit}
       <div class="about-stat"><strong id="about-source">–</strong><span>datakilde</span></div>
       <div class="about-stat"><strong id="about-date">–</strong><span>lokal kopi</span></div>
     </div>
-    <p>Kartet bruker <strong>grunntilstander</strong>. Detaljer fra IAEA LiveChart bygger blant annet på ENSDF, NUBASE og AME. Når data er lastet fra nettet, lagres en lokal kopi i nettleseren slik at samme fil kan brukes uten nett senere.</p>
+    <p>Kartet bruker <strong>grunntilstander</strong>. Detaljer fra IAEA LiveChart bygger blant annet på ENSDF, NUBASE og AME. Ved feil i IAEA-oppdateringen beholdes de vurderte IAEA-radene, og reservekilden kan legge til manglende nuklider. Når data er lastet fra nettet, lagres en lokal kopi i nettleseren slik at samme fil kan brukes uten nett senere.</p>
     <p><strong>Fissile</strong> markerer de fire vanlige termisk fissile isotopene U-233, U-235, Pu-239 og Pu-241. Markeringen er ment som en pedagogisk visning.</p>
     <div class="about-actions">
       <button class="primary" id="refresh-data" type="button">Oppdater fra nettet</button>
@@ -280,7 +280,7 @@ const FALLBACK_URL="https://raw.githubusercontent.com/Orciument/nuclide-data/mai
 const U_KEV=931494.10242, M_H_ATOM=1.00782503223, M_NEUTRON=1.00866491595;
 const MAGIC=[2,8,20,28,50,82,126];
 const FISSILE_KEYS=new Set(["92-141","92-143","94-145","94-147"]);
-const CACHE_KEY="nuklide-data-cache-v3";
+const CACHE_KEY="nuklide-data-cache-v4";
 let dataMeta={source:"–",savedAt:null,cache:false};
 const LEGACY_EXTRA=(()=>{
   try{
@@ -343,7 +343,7 @@ function parseCSV(text){
     }
   }
   if(field.length||row.length){row.push(field);rows.push(row)}
-  const headers=rows.shift()||[];
+  const headers=(rows.shift()||[]).map(h=>h.trim());
   return rows.filter(r=>r.length>1).map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??""])));
 }
 
@@ -377,11 +377,46 @@ function fallbackToNuclide(r){
   return {
     z,n,a:z+n,symbol:String(r.name||"?").replace(/^Nn$/,"n"),
     abundance:null,jp:"",halfLife:stable?"STABLE":"",operator:"",unit:"",
-    halfLifeSec:stable?Infinity:num(String(r.life||"").trim()),
+    halfLifeSec:num(String(r.life||"").trim()),
     decay1:stable?"":String(r.mode||"").trim(),decay1p:null,decay2:"",decay2p:null,decay3:"",decay3p:null,
     qBetaMinus:null,qAlpha:null,qEC:null,sn:null,sp:null,
     binding:null,atomicMass:null,massExcess:null,discovery:"",source:"fallback"
   }
+}
+
+function positiveHalfLife(row){
+  return Number.isFinite(row?.halfLifeSec)&&row.halfLifeSec>0 ? row.halfLifeSec : null;
+}
+function checkDataset(data,reference=[]){
+  if(!Array.isArray(data)||data.length<2500)throw new Error("ufullstendig datasett");
+  const known=new Map(reference.map(x=>[x.z+"-"+x.n,x]));
+  const seen=new Set();
+  let corrected=0;
+  const checked=data.map(x=>{
+    if(!x||!Number.isInteger(x.z)||x.z<0||x.z>118||!Number.isInteger(x.n)||x.n<0||x.a!==x.z+x.n||x.a===0)
+      throw new Error("ugyldig nuklide");
+    const key=x.z+"-"+x.n;
+    if(seen.has(key))throw new Error("gjentatt nuklide");
+    seen.add(key);
+    const ref=known.get(key),seconds=positiveHalfLife(x),referenceSeconds=positiveHalfLife(ref);
+    const stable=String(x.halfLife||"").trim().toUpperCase()==="STABLE"||x.halfLifeSec===Infinity;
+    // Reservekilden kan skrive S selv når den oppgir en endelig levetid.
+    const conflict=stable&&(seconds!==null||x.z===0||x.z>=83||(x.source==="fallback"&&referenceSeconds!==null));
+    if(conflict)corrected++;
+    const sameTime=seconds!==null&&referenceSeconds!==null&&Math.abs(seconds-referenceSeconds)<=referenceSeconds*1e-8;
+    if(ref?.halfLife&&ref.halfLife!=="STABLE"&&(
+      (sameTime&&(conflict||x.source==="fallback"))||(conflict&&seconds===null&&referenceSeconds!==null)
+    )){
+      // Behold en kjent øvre/nedre grense når reservekilden bare har tallet i sekunder.
+      return {...x,halfLife:ref.halfLife,operator:ref.operator,unit:ref.unit,halfLifeSec:seconds??referenceSeconds};
+    }
+    if(stable&&!conflict)return {...x,halfLife:"STABLE",halfLifeSec:null};
+    const reportedTime=num(x.halfLife);
+    const invalidText=reportedTime!==null&&reportedTime<=0;
+    if(conflict||invalidText)return {...x,halfLife:"",operator:"",unit:"",halfLifeSec:seconds};
+    return {...x,halfLifeSec:seconds};
+  });
+  return {data:checked,corrected};
 }
 
 function tryEmbeddedData(){
@@ -389,48 +424,57 @@ function tryEmbeddedData(){
     const raw=document.getElementById("embedded-data")?.textContent?.trim();
     if(!raw||raw==="[]")return null;
     const data=JSON.parse(raw);
-    return Array.isArray(data)&&data.length>2500?data:null;
+    return checkDataset(data).data;
   }catch{return null}
 }
-function tryCachedData(){
+function tryCachedData(reference){
   try{
     const raw=localStorage.getItem(CACHE_KEY);if(!raw)return null;
-    const pack=JSON.parse(raw);if(!pack||!Array.isArray(pack.data)||pack.data.length<2500)return null;
+    const pack=JSON.parse(raw);
+    const {data}=checkDataset(pack.data,reference);
     dataMeta={source:pack.source||"lokal",savedAt:pack.savedAt||null,cache:true};
-    return pack.data;
+    return data;
   }catch{return null}
 }
 function saveCache(source){
   try{
-    const pack={source,savedAt:new Date().toISOString(),data:NUC};
+    const data=NUC.map(({key,type,massHeight,bindingHeight,colors,...row})=>row);
+    const pack={source,savedAt:new Date().toISOString(),data};
     localStorage.setItem(CACHE_KEY,JSON.stringify(pack));
     dataMeta={source,savedAt:pack.savedAt,cache:true};return true;
   }catch{return false}
 }
-async function fetchOnlineData(){
+async function fetchOnlineData(reference=[]){
   try{
     const res=await fetch(IAEA_URL,{cache:"no-store"});
     if(!res.ok)throw new Error("IAEA "+res.status);
-    const rows=parseCSV(await res.text()),data=rows.map(rowToNuclide).filter(Boolean);
-    if(data.length<2500)throw new Error("for få IAEA-rader");
-    return {data,source:"IAEA"};
+    const rows=parseCSV(await res.text());
+    if(!["z","n","symbol","half_life","half_life_sec"].every(field=>Object.hasOwn(rows[0]||{},field)))
+      throw new Error("ukjente IAEA-kolonner");
+    return {...checkDataset(rows.map(rowToNuclide),reference),source:"IAEA"};
   }catch(err){
     const res=await fetch(FALLBACK_URL,{cache:"no-store"});
     if(!res.ok)throw err;
-    const data=(await res.json()).map(fallbackToNuclide).filter(Boolean);
-    if(data.length<2500)throw new Error("for få reserve-rader");
-    return {data,source:"reserve"};
+    const rows=await res.json();
+    const pack=checkDataset(rows.map(fallbackToNuclide),reference);
+    const combined=new Map(pack.data.map(x=>[x.z+"-"+x.n,x]));
+    // Reservekilden supplerer vurderte IAEA-rader og kan mangle enkelte av dem.
+    for(const x of reference){
+      const key=x.z+"-"+x.n;
+      if(x.source==="IAEA"||!combined.has(key))combined.set(key,{...x});
+    }
+    return {...pack,data:[...combined.values()],source:"reserve"};
   }
 }
 async function loadData(){
   const txt=document.getElementById("loading-text");
   const embedded=tryEmbeddedData();
-  if(embedded){
-    NUC=embedded;dataMeta={source:"innebygd",savedAt:null,cache:false};txt.textContent="innebygd datasett";finishData();return
-  }
-  const cached=tryCachedData();
+  const cached=location.protocol==="file:"?null:tryCachedData(embedded||[]);
   if(cached){
     NUC=cached;txt.textContent="lokal kopi";finishData();return
+  }
+  if(embedded){
+    NUC=embedded;dataMeta={source:"innebygd",savedAt:null,cache:false};txt.textContent="innebygd datasett";finishData();return
   }
   try{
     txt.textContent="laster fra nettet første gang …";
@@ -441,11 +485,22 @@ async function loadData(){
   }
 }
 async function refreshOnlineData(){
+  const button=document.getElementById("refresh-data");
+  if(button.disabled)return;
+  button.disabled=true;
   aboutStatus.textContent="Oppdaterer …";
   try{
-    const pack=await fetchOnlineData();NUC=pack.data;saveCache(pack.source);
-    state.initialized=false;finishData(true);aboutStatus.textContent="Oppdatert og lagret lokalt.";
-  }catch(err){aboutStatus.textContent="Kunne ikke oppdatere data fra nettet."}
+    const pack=await fetchOnlineData(NUC);NUC=pack.data;
+    const saved=saveCache(pack.source);
+    if(!saved)dataMeta={source:pack.source,savedAt:null,cache:false};
+    state.initialized=false;finishData(true);
+    const source=pack.source==="IAEA"?"Oppdatert fra IAEA LiveChart.":pack.data.some(x=>x.source==="IAEA")
+      ?"IAEA-dataene er supplert fra reservekilden.":"Oppdatert fra reservekilden.";
+    const corrections=pack.corrected ? " Ugyldig stabilitetsmerking avvist for "+pack.corrected+(pack.corrected===1?" nuklide.":" nuklider.") : "";
+    aboutStatus.textContent=source+(saved?" Lagret lokalt.":" Kunne ikke lagre lokalt.")+corrections;
+  }catch(err){
+    aboutStatus.textContent="Kunne ikke oppdatere data fra nettet. Kartet beholder gjeldende datasett.";
+  }finally{button.disabled=false}
 }
 function finishData(keepLoading=false){
   mesh3D=fallback3D=null;
@@ -1341,7 +1396,8 @@ function updateViewUI(){
 function updateAbout(){
   const count=document.getElementById("about-count"),source=document.getElementById("about-source"),date=document.getElementById("about-date");
   if(count)count.textContent=NUC.length?new Intl.NumberFormat("nb-NO").format(NUC.length):"–";
-  if(source)source.textContent=dataMeta.source||"–";
+  if(source)source.textContent=dataMeta.source==="reserve"&&NUC.some(x=>x.source==="IAEA")
+    ?"IAEA + reserve":dataMeta.source||"–";
   if(date)date.textContent=dataMeta.savedAt?new Date(dataMeta.savedAt).toLocaleDateString("nb-NO"):(dataMeta.source==="innebygd"?"innebygd":"–");
 }
 function openAbout(){updateAbout();aboutModal.showModal()}

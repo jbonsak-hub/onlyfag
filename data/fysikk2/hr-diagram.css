@@ -96,8 +96,10 @@ html[data-theme=dark]{background:#15121a;color-scheme:dark}
 }
 #of-hr .hr-cluster-help{
   pointer-events:auto;inset-block-start:calc(100% - 3px);left:50%;transform:translateX(-50%);
-  width:min(300px,calc(100vw - 24px));max-width:none;padding:9px 11px;font-size:14px;
+  width:min(510px,calc(100vw - 24px));max-width:none;padding:9px 11px;font-size:14px;
 }
+#of-hr .hr-cluster-help p{margin:0}
+#of-hr .hr-cluster-help p+p{margin-block-start:7px}
 #of-hr .hr-readout{
   background:var(--panel);display:flex;align-items:center;gap:7px 19px;padding:10px 13px;flex-wrap:wrap;
 }

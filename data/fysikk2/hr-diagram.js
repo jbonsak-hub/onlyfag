@@ -611,7 +611,7 @@ const touchOnly=matchMedia('(hover:none)');
 const clusterModeButton=byId('hr-cluster-mode');
 const clusterHelp=byId('hr-cluster-help');
 const clusterModeControl=clusterModeButton.parentElement;
-clusterHelp.textContent='En stjernehop er en gruppe stjerner som er dannet omtrent samtidig og holdes sammen av tyngdekraften. Simuleringen starter med '+temperatureText(clusterStarCount)+' stjerner. Antallet som vises, synker når de mest massive stjernene kollapser.';
+byId('hr-cluster-count').textContent=temperatureText(clusterStarCount);
 
 function setMenu(open){
   byId('hr-side').hidden=!open;
