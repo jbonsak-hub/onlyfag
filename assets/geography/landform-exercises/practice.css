@@ -1,13 +1,32 @@
-.land-practice-toolbar, .land-practice-actions {
+.content:has(> .page-section.active > .land-practice-panel.active) {
+  max-width: none;
+  min-width: 0;
+  padding: clamp(.45rem, 1vw, .9rem);
+}
+
+.page-section:has(> .land-practice-panel.active) {
+  padding: clamp(.65rem, 1.25vw, 1.1rem);
+}
+
+.page-section:has(> .land-practice-panel.active) > :is(h2, .test-mode-grid) {
+  display: none;
+}
+
+.land-session-header, .land-session-navigation, .land-practice-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: .5rem;
 }
 
-.land-practice-toolbar { margin: 0 0 .9rem; }
-.land-practice-toolbar > label { font-weight: 700; }
-.land-practice-toolbar select, .land-practice-writing textarea {
+.land-session-header {
+  margin-bottom: .75rem;
+  padding-bottom: .62rem;
+  border-bottom: 1px solid var(--land-line);
+}
+.land-session-header h2 { margin: 0 .25rem 0 0; font-size: 1.35rem; }
+.land-session-navigation { margin-inline-start: auto; }
+.land-practice-writing textarea {
   box-sizing: border-box;
   max-width: 100%;
   color: var(--land-ink);
@@ -16,9 +35,10 @@
   border-radius: .45rem;
   font: inherit;
 }
-.land-practice-toolbar select { width: min(100%, 24rem); min-height: 36px; padding: .35rem .5rem; }
 .land-practice-count { color: var(--land-muted); min-width: 3rem; text-align: center; }
 .land-practice-layout { display: grid; align-items: start; gap: .9rem; }
+.land-practice-heading { min-width: 0; }
+.land-practice-heading h3 { margin: 0 0 .5rem; }
 .land-practice-work { min-width: 0; max-width: 44rem; }
 .land-practice-prompt { margin: 0; max-width: 44rem; font-weight: 650; line-height: 1.5; }
 .land-practice-writing label { display: block; color: var(--land-muted); margin-bottom: .25rem; }
@@ -58,24 +78,32 @@
   border-radius: .6rem;
   background: var(--land-soft);
 }
-.land-practice-map { height: clamp(21rem, 52vh, 30rem); }
+.land-practice-map { height: clamp(18rem, 52svh, 25rem); }
 .land-practice-map iframe, .land-practice-figure img { display: block; width: 100%; }
 .land-practice-map iframe { height: 100%; border: 0; }
-.land-practice-figure img { max-height: 23rem; object-fit: contain; }
-.land-practice :is(select, textarea):focus-visible {
+.land-practice-figure { margin: 0; }
+.land-practice-figure img { max-height: clamp(18rem, 73svh, 50rem); object-fit: contain; }
+.land-practice-figure figcaption { padding: .25rem .55rem; font-size: .8rem; text-align: end; }
+.land-practice-figure figcaption a { color: var(--land-muted); }
+.land-practice-writing textarea:focus-visible {
   outline: 2px solid var(--land-focus);
   outline-offset: 2px;
 }
 
 @container (min-width: 43rem) {
   .land-practice-layout.has-media {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    grid-template-columns: minmax(14rem, 29%) minmax(0, 1fr);
     grid-template-rows: auto auto 1fr;
     grid-template-areas: 'prompt visual' 'answer visual' '. visual';
   }
-  .land-practice-layout.has-media .land-practice-prompt { grid-area: prompt; }
+  .land-practice-layout.has-media .land-practice-heading { grid-area: prompt; }
   .land-practice-layout.has-media .land-practice-work { grid-area: answer; }
   .land-practice-layout.has-media :is(.land-practice-map, .land-practice-figure) { grid-area: visual; }
+  .land-practice-map { height: clamp(22rem, calc(100dvh - 7.25rem), 54rem); }
+}
+
+@container (max-width: 33rem) {
+  .land-session-navigation { width: 100%; justify-content: flex-end; margin-inline-start: 0; }
 }
 
 .geo-flash-control, .geo-flash-card {

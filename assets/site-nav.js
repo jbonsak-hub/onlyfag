@@ -261,9 +261,11 @@
 
   function setupMenuWidth(separator) {
     const root = document.documentElement;
-    const min = 240;
+    const geography = document.body.hasAttribute('data-geography-page');
+    const min = geography ? 176 : 240;
     const limit = 680;
-    const key = 'onlyfag-menu-width';
+    const sharedKey = 'onlyfag-menu-width';
+    const key = geography ? 'onlyfag-geografi-menu-width' : sharedKey;
     const oldKeys = {
       fysikk: 'fys2-sidebar-width', geografi: 'geoSidebarWidth',
       naturfag: 'naturfagSidebarWidthV40', matematikk: 'onlyfag-math-sidebar'
@@ -277,8 +279,8 @@
       try { localStorage.setItem(key, String(preferred)); } catch {}
     }
     try {
-      // Pick one existing preference when upgrading. Later subjects use the same value.
-      const keys = [key, oldKeys[document.body.dataset.subject], ...Object.values(oldKeys)];
+      // Inherit the existing width when no preference is saved for this layout.
+      const keys = new Set([key, sharedKey, oldKeys[document.body.dataset.subject], ...Object.values(oldKeys)]);
       for (const oldKey of keys) {
         const value = Number(localStorage.getItem(oldKey));
         if (Number.isFinite(value) && value > 0) {

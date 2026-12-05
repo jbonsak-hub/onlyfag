@@ -57,28 +57,23 @@ body.dark-mode .geo-landforms, [data-theme="dark"] .geo-landforms {
 }
 .geo-landforms button:disabled { cursor: default; opacity: .45; }
 .land-exercise { min-width: 0; }
-.land-exercise-picker, .land-filters, .land-row-picker, .land-actions {
+.land-filters, .land-row-picker, .land-actions {
   display: flex;
   gap: .4rem;
   flex-wrap: wrap;
   align-items: center;
 }
-.land-exercise-picker {
-  padding-bottom: .75rem;
-  border-bottom: 1px solid var(--land-line);
-  margin-bottom: .9rem;
-}
-.land-action, .land-exercise-choice, .land-filter, .land-sort-target {
+.land-action, .land-filter, .land-sort-target {
   padding: .45em .72em;
   border: 1px solid var(--land-line);
   border-radius: .45rem;
   background: var(--land-bg);
   min-height: 36px;
 }
-.land-action:hover, .land-exercise-choice:hover, .land-filter:hover, .land-sort-target:hover {
+.land-action:hover, .land-filter:hover, .land-sort-target:hover {
   border-color: var(--land-accent);
 }
-.geo-landforms .land-primary, .geo-landforms .land-exercise-choice[aria-pressed=true] {
+.geo-landforms .land-primary {
   background: var(--land-accent);
   border-color: var(--land-accent);
   color: var(--land-bg);

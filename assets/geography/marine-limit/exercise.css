@@ -1,27 +1,10 @@
-.exercise-map .toolbar {
-  min-height: 0;
-  gap: 6px;
-  padding: 5px 8px;
-}
-.exercise-map .toolbar h1,
-.exercise-map .toolbar #about,
-.exercise-map .intro {
+.exercise-map .toolbar,
+.exercise-map .intro,
+.exercise-map .background-controls,
+.exercise-map .layer-controls label[for="map-layer"],
+.exercise-map #map-layer,
+.exercise-map[data-topography="true"] .geology-context {
   display: none;
-}
-.exercise-map .toolbar form {
-  order: 0;
-  flex: 0 1 250px;
-  margin: 0;
-}
-.exercise-map .toolbar input {
-  flex: 1;
-  width: 100%;
-  font-size: 13px;
-  padding: 4px 8px;
-}
-.exercise-map .toolbar button {
-  min-height: 32px;
-  padding: 4px 10px;
 }
 .exercise-map .layers,
 .exercise-map .zoom {
@@ -62,6 +45,41 @@
 }
 .exercise-map .credit {
   padding: 1px 5px;
+}
+.exercise-map-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  isolation: isolate;
+  padding: 2px 5px;
+  margin-top: -25px;
+  margin-left: 7px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.exercise-map-marker::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  left: -8px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #284c47;
+  box-shadow: 0 0 1px 1px #26353272;
+  translate: -50% -50%;
+}
+.exercise-map-marker:empty {
+  background: none;
+  border-color: transparent;
+  padding: 0;
 }
 .marine-exercise-key {
   display: none;

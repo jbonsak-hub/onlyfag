@@ -1,18 +1,23 @@
 import {geographicToUTM} from '../marine-limit/projection.js?v=20261101-2';
 import {createTileLayer,TILE_RESOLUTION,MAX_LEVEL} from '../marine-limit/tiles.js?v=20261101-3';
 import {createGeologyOverlay} from './overlay.js?v=20261101-1';
-import {exerciseMapView} from '../marine-limit/exercise-view.js?v=20261205-1';
+import {exerciseMapOptions,setupExerciseMap} from '../marine-limit/exercise-view.js?v=20261205-3';
 
 const $=selector=>document.querySelector(selector),canvas=$('#map'),wrap=$('#map-wrap'),ctx=canvas.getContext('2d');
 const params = new URLSearchParams(location.search);
 const exercise = params.get('embed') === 'exercise';
 const embedded = parent !== window && (exercise || params.get('embedded') === '1');
-const exerciseView = exerciseMapView(params, exercise && embedded);
+const exerciseOptions = exerciseMapOptions(params, 'geology');
+const exerciseView = exerciseOptions?.view;
+const positionExerciseMarker = setupExerciseMap(exerciseOptions, wrap);
+const topographyOnly = exerciseOptions?.layers.length === 0;
 let exerciseViewPending = Boolean(exerciseView);
 document.body.classList.toggle('embedded',embedded);
-if (exercise && ['losmasser', 'both'].includes(params.get('layer'))) {
-  $('#bedrock-layer').checked = params.get('layer') === 'both';
-  $('#superficial-layer').checked = true;
+if (topographyOnly) {
+  document.body.dataset.topography = 'true';
+  document.title = 'Topografisk kart | OnlyFag';
+  $('#about-title').textContent = 'Om kartet';
+  wrap.setAttribute('aria-label', 'Topografisk kart');
 }
 let dark=false;
 try{dark=localStorage.getItem('onlyfag.geology.dark')==='true';}catch{}
@@ -92,8 +97,9 @@ function draw(){
  ctx.save();ctx.globalAlpha=backgroundOpacity;ctx.drawImage(backgroundScene,0,0,w,h);ctx.restore();
  const tileState=tiles.snapshot();$('#relief-credit').hidden=backgroundOpacity===0||(layer!=='relief'&&!tileState.fallback);$('#basemap-source').hidden=backgroundOpacity===0||layer==='relief';
  const controls=Object.fromEntries(['bedrock','superficial'].map(key=>[key,{show:$('#'+key+'-layer').checked,opacity:Number($('#'+key+'-opacity').value)/100}]));
- geologyOverlay.draw(ctx,{width:w,height:h,dpr,scale:scale(),world,screen,controls});
+ geologyOverlay?.draw(ctx,{width:w,height:h,dpr,scale:scale(),world,screen,controls});
  if(marker){const [x,y]=screen(...marker);ctx.beginPath();ctx.arc(x,y,7,0,2*Math.PI);ctx.strokeStyle=dark?'#ffcf70':'#a94916';ctx.lineWidth=3;ctx.stroke();}
+ positionExerciseMarker?.(screen,w,h);
  const metres=100/scale();$('#scale').textContent=metres>=1000?`${new Intl.NumberFormat('nb-NO',{maximumFractionDigits:1}).format(metres/1000)} km`:`${Math.round(metres)} m`;$('#scale').style.width='100px';
 }
 function setZoom(next,x=w/2,y=h/2){
@@ -111,7 +117,8 @@ function resetView() {
 function home(){if(!ready||w<=34||h<=24)return;status('');$('#place').value='';resetView();marker=null;$('#info').hidden=true;schedule();}
 if (exerciseView) $('#home').setAttribute('aria-label', 'Tilbake til oppgavens kartutsnitt');
 function inspect(x,y){
- if(!ready)return;const point=world(x,y);ctx.save();ctx.setTransform(1,0,0,1,0,0);const found=geologyOverlay.hit(point,ctx);ctx.restore();marker=point;
+ if(!ready||!geologyOverlay||(exercise&&!$('#bedrock-layer').checked&&!$('#superficial-layer').checked))return;
+ const point=world(x,y);ctx.save();ctx.setTransform(1,0,0,1,0,0);const found=geologyOverlay.hit(point,ctx);ctx.restore();marker=point;
  if(w<720)$('#legend').open=false;
  $('#info-title').textContent=found.length?'Geologi ved punktet':'Ingen synlig geologisk flate her';
  const info=$('#info-text');info.replaceChildren();
@@ -122,7 +129,7 @@ function inspect(x,y){
 $('#zoom-in').onclick=()=>zoom(1.5);$('#zoom-out').onclick=()=>zoom(1/1.5);$('#home').onclick=home;
 $('#close-info').onclick=()=>{$('#info').hidden=true;marker=null;schedule();};
 $('#legend').addEventListener('toggle',()=>{if(w<720&&$('#legend').open){$('#info').hidden=true;marker=null;schedule();}});
-for(const key of ['bedrock','superficial'])$('#'+key+'-layer').onchange=()=>{geologyOverlay?.retry(key);syncLegend();schedule();};
+for(const key of ['bedrock','superficial'])$('#'+key+'-layer').onchange=()=>{geologyOverlay?.retry(key);syncLegend();if(exercise){$('#info').hidden=true;marker=null;}schedule();};
  for(const key of ['bedrock','superficial','background'])$('#'+key+'-opacity').addEventListener('input',()=>{const value=$('#'+key+'-opacity-value');value.textContent=$('#'+key+'-opacity').value+' %';if(key==='background'){tiles.setVisible(hostVisible&&Number($('#background-opacity').value)>0);mapStatus($('#map-status').textContent);}schedule();});
 $('#map-layer').onchange=()=>{const layer=$('#map-layer').value;document.body.dataset.mapLayer=layer;const credit=$('#basemap-credit');if(credit)credit.hidden=layer==='local';tiles.change(layer);};
 $('#retry-map')?.addEventListener('click',()=>{tiles.change($('#map-layer').value);for(const key of ['bedrock','superficial'])geologyOverlay?.retry(key);});
@@ -164,13 +171,23 @@ function legend(manifest){
 function syncLegend(){let active=false;for(const section of document.querySelectorAll('[data-legend-layer]')){const show=$('#'+section.dataset.legendLayer+'-layer').checked;section.hidden=!show;active=active||show;}const empty=$('#legend-empty');if(empty)empty.hidden=active;}
 try{
  const base='../assets/geography/';
- const [registration,countyData,bg,manifest]=await Promise.all([json(base+'sources/norway-county-registration.json'),json(base+'norway-counties.json'),json(base+'marine-limit/background.json?v=20261101-1'),json(base+'geology/data/manifest.json?v=20261101-1')]);
+ const [registration,countyData,bg,manifest]=await Promise.all([json(base+'sources/norway-county-registration.json'),json(base+'norway-counties.json'),json(base+'marine-limit/background.json?v=20261101-1'),topographyOnly?null:json(base+'geology/data/manifest.json?v=20261101-1')]);
  counties=countyData.map(feature=>countyPath(feature.d,registration));background=bg.features.map(feature=>geometryPath(feature.geometry));
- places=bg.places.map(p=>({...p,point:project(p.lon,p.lat)})).sort((a,b)=>a.name.localeCompare(b.name,'nb'));
- for(const place of places){const option=document.createElement('option');option.value=place.name;$('#places').append(option);}
- const layers={};for(const [key,layer] of Object.entries(manifest.layers))layers[key]={...layer,overview:new URL(layer.overview,location.href),detailIndex:layer.detailIndex?new URL(layer.detailIndex,location.href):null};
- geologyOverlay=createGeologyOverlay({layers,repaint:schedule,status:detailStatus});geologyOverlay.setVisible(hostVisible);
- legend(manifest);$('#source-description').textContent=manifest.description;
+ if(!exercise){
+  places=bg.places.map(p=>({...p,point:project(p.lon,p.lat)})).sort((a,b)=>a.name.localeCompare(b.name,'nb'));
+  for(const place of places){const option=document.createElement('option');option.value=place.name;$('#places').append(option);}
+ }
+ if(manifest){
+  const layers={};
+  for(const [key,layer] of Object.entries(manifest.layers)){
+   if(exerciseOptions&&!exerciseOptions.layers.includes(key))continue;
+   layers[key]={...layer,overview:new URL(layer.overview,location.href),detailIndex:layer.detailIndex?new URL(layer.detailIndex,location.href):null};
+  }
+  geologyOverlay=createGeologyOverlay({layers,repaint:schedule,status:detailStatus});geologyOverlay.setVisible(hostVisible);
+  legend({...manifest,layers});$('#source-description').textContent=manifest.description;
+ }else{
+  $('#source-description').textContent='Topografisk kart fra Kartverket. Terrengrelieff brukes som reservekart.';
+ }
  ready=true;status('');resize();
- window.geologyMap={project:(lon,lat)=>screen(...project(lon,lat)),utm:geographicToUTM,getView:()=>({...view}),getTileState:()=>tiles.snapshot(),getOverlayState:()=>geologyOverlay.snapshot(),featureCounts:Object.fromEntries(Object.entries(manifest.layers).map(([key,l])=>[key,l.overviewFeatures]))};
+ window.geologyMap={project:(lon,lat)=>screen(...project(lon,lat)),utm:geographicToUTM,getView:()=>({...view}),getTileState:()=>tiles.snapshot(),getOverlayState:()=>geologyOverlay?.snapshot()??{},featureCounts:Object.fromEntries(Object.entries(manifest?.layers??{}).map(([key,l])=>[key,l.overviewFeatures]))};
 }catch(error){status('Kartet kunne ikke lastes. Last siden på nytt.');console.error(error);}

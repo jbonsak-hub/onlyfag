@@ -24,6 +24,36 @@ export const practiceQuestions = {
       },
     },
     {
+      id: 'andes-relief',
+      title: 'Spor i terrenget ved Andes',
+      prompt: 'Sammenlign havbunnen ved punkt 1 med terrenget på land ved punkt 2. Hva slags plategrense passer best med kombinasjonen av de to landformene? Forklar hvordan platebevegelsen kan danne begge.',
+      answer: 'Punkt 1 ligger i ei lang, smal dyphavsgrop, og punkt 2 ligger i den høye Andesfjellkjeden. Nazcaplata bøyer seg ned og synker under den søramerikanske plata. Bøyingen danner gropa. Sammenpressing og heving av jordskorpa, sammen med vulkanisme, har bygd opp Andes. Gropa og fjellbeltet parallelt med kysten passer med kollisjon mellom ei havbunnsplate og et kontinent.',
+      map: {
+        path: tectonicMap + 'andes-relief',
+        title: 'Fysisk kart over vestkysten av Sør-Amerika med to markerte punkter',
+      },
+    },
+    {
+      id: 'japan-relief',
+      title: 'Fra dypt hav til fjell i Japan',
+      prompt: 'Se på terrenget fra punkt 1 utenfor Japan til punkt 2 på land. Hvilken type plategrense passer med terrenget? Hvis ei plate synker ned her, hvilken vei heller den? Hvordan kunne jordskjelvdata sjekke hypotesen?',
+      answer: 'Den lange, dype gropa øst for Japan og fjellene lenger vest passer med en kollisjonsgrense. Stillehavsplata synker ned mot vest under plata Japan ligger på. Jordskjelvene langs den synkende plata bør derfor generelt ligge dypere når vi går fra gropa og inn mot Japan. Det er et mønster man kan lete etter i et snitt av jordskjelvdybdene.',
+      map: {
+        path: tectonicMap + 'japan-relief',
+        title: 'Fysisk kart over Japan og Stillehavet med to markerte punkter',
+      },
+    },
+    {
+      id: 'iceland-relief',
+      title: 'En rygg gjennom Island',
+      prompt: 'Start ved punkt 1 og se etter et mønster i havbunnen videre mot punkt 2 og 3. Er det du følger høyere eller dypere enn havbunnen rundt? Hvilken platebevegelse kan forklare denne formen?',
+      answer: 'Punktene følger en midthavsrygg fra sørvest mot nordøst, via Island. Ryggen ligger grunnere enn den omkringliggende dyphavsbunnen. Her går den nordamerikanske og den eurasiske plata fra hverandre. Oppstigende mantel kan delvis smelte når trykket synker. Magmaen danner ny havbunnsskorpe. Ved Island bidrar ekstra magmatilførsel fra et varmepunkt til at terrenget også når over havflata.',
+      map: {
+        path: tectonicMap + 'iceland-relief',
+        title: 'Fysisk kart over Nord-Atlanteren med tre markerte punkter',
+      },
+    },
+    {
       id: 'east-africa',
       title: 'En plategrense på land',
       prompt: 'Følg plategrensene på land øst i Afrika. Bruk tegnforklaringen og plasseringen til vulkanene. Hvilken forklaring passer best med mønsteret i kartet?',
@@ -66,6 +96,26 @@ export const practiceQuestions = {
       answer: 'Magma kan bygge opp en vulkan over et varmepunkt. Når plata fører vulkanen bort, avtar tilførselen av magma, og en ny vulkan kan vokse opp over varmepunktet. Hvis varmepunktet har ligget omtrent i ro, viser de eldre øyene øst for den aktive at plata har beveget seg østover.',
     },
     {
+      id: 'hawaii-relief',
+      title: 'Øyrekka som fortsetter under vann',
+      prompt: 'Følg punkt 1, 2 og 3. Ved punkt 1 er vulkanene aktive. Hvordan skiller terrenget ved punkt 3 seg fra øya ved punkt 2? Forklar hvordan ei vulkanøy som ved punkt 2 kan ende opp som et undersjøisk fjell.',
+      answer: 'Punkt 2 ligger på vulkanøya Kauaʻi, mens punkt 3 ligger på et fjell i den delen av rekka som er under vann. Når Stillehavsplata fører en vulkan bort fra varmepunktet, avtar tilførselen av magma. Da kan hav og elver erodere øya uten at ny lava bygger den opp. Havbunnen rundt kan også synke etter hvert som den avkjøles. Over lang tid kan det bli igjen et undersjøisk fjell.',
+      map: {
+        path: tectonicMap + 'hawaii-relief',
+        title: 'Fysisk kart over øyer og havbunn i Stillehavet med tre markerte punkter',
+      },
+    },
+    {
+      id: 'indonesia-labels',
+      title: 'Fire landformer rundt Indonesia',
+      prompt: 'Koble A, B, C og D til hver sin landform. Bruk dyphavsbasseng, dyphavsgrop, kontinentalsokkel og vulkansk øybue. Hvilke to henger sammen i samme subduksjonssone, og hvordan danner platebevegelsen begge?',
+      answer: 'A er Sundagropa, ei smal dyphavsgrop sør for Java. B ligger på den vulkanske øybuen. C ligger på den grunne kontinentalsokkelen i Javahavet. D ligger i det dype havbunnsbassenget i Bandahavet. A og B skyldes subduksjon. Havbunnsplata bøyer seg ned ved A, og vann fra plata bidrar til delvis smelting i mantelen over den. Magma stiger og danner vulkaner ved B.',
+      map: {
+        path: tectonicMap + 'indonesia-labels',
+        title: 'Fysisk kart over Sørøst-Asia med fire steder markert A til D',
+      },
+    },
+    {
       id: 'lithosphere',
       title: 'Sitter platene i jordskorpa?',
       prompt: 'En elev sier at litosfæreplatene består av jordskorpe, og at de beveger seg på et hav av flytende stein. Bruk jordas oppbygning til å korrigere begge delene av forklaringen.',
@@ -90,6 +140,41 @@ export const practiceQuestions = {
       },
     },
     {
+      id: 'selenga-photo',
+      title: 'Hva viser elvemunningen?',
+      prompt: 'Følg elveløpene i astronautfotoet fram til det åpne vannet. Hvilken landform ser du? Bruk to trekk på bildet som bevis, og forklar hvorfor elva kan legge igjen ulike typer sediment på ulike steder.',
+      answer: 'Selenga har bygd et delta ut i Bajkalsjøen. Flere elveløp forgrener seg utover, og elva har bygd ut land foran den opprinnelige bredden. Der vannet mister fart, kan sand avsettes ved munningene og danne grunner. Finere silt og leire kan holde seg svevende lenger og først synke til bunns lenger ute.',
+      figure: {
+        src: 'https://upload.wikimedia.org/wikipedia/commons/8/8f/Snowfall_on_the_Selenga_River_Delta%2C_Russia_-_NASA_Earth_Observatory.jpg',
+        fallbackSrc: 'https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/76000/76521/iss029e37915_lrg.jpg',
+        alt: 'Astronautfoto ovenfra. Vannløp deler seg mot et stort sammenhengende vannområde. Utenfor flere av munningene ses mørke grunner.',
+        credit: {
+          label: 'Foto fra ISS · NASA/JSC',
+          href: 'https://science.nasa.gov/earth/earth-observatory/snowfall-on-the-selenga-river-delta-russia-76521/',
+        },
+      },
+    },
+    {
+      id: 'oyeren-delta',
+      title: 'Elveløp som deler seg ved Øyeren',
+      prompt: 'Følg elveløpene inn mot nordenden av Øyeren. Finn et sted der vannet deler seg, og et sted der land stikker ut i innsjøen. Hvordan kan de to observasjonene henge sammen? Hva kan en flom endre?',
+      answer: 'Glomma deler seg i flere løp i deltaet. Når elva møter det roligere innsjøvannet, avsettes sand og annet materiale. Bankene som bygges opp, kan lede vannet til hver sin side, og avsetninger ved munningene kan bygge land lenger ut. Under flom kan vannet erodere noen banker, flytte sediment og avsette det på nye steder der strømmen svekkes.',
+      map: {
+        path: '/geografi/geologiske-kart.html?embed=exercise&layer=topography&lon=11.16&lat=59.904&km=7',
+        title: 'Topografisk kart over nordenden av Øyeren',
+      },
+    },
+    {
+      id: 'leira-oxbow',
+      title: 'Det gamle elveløpet ved Leira',
+      prompt: 'Finn vannflata ved det markerte punktet, og sammenlign formen med svingene i Leira øst for den. Hvordan kan vannet ha blitt skilt fra elva? Bruk erosjon og avsetning i forklaringen.',
+      answer: 'Ringstilla er en kroksjø. Den buede vannflata ligner en avsnørt elvesving. Elva eroderte i yttersvingene og avsatte sand og grus i innersvingene. Etter hvert kan elva ha brutt gjennom den smale landtunga mellom to svinger. Da strømmen tok snarveien, kunne avsetninger stenge det gamle løpet i begge ender.',
+      map: {
+        path: '/geografi/geologiske-kart.html?embed=exercise&layer=topography&lon=11.086&lat=59.973&km=2.6&mark=11.084683,59.972289',
+        title: 'Topografisk kart langs Leira med en markert vannflate',
+      },
+    },
+    {
       id: 'three-processes',
       title: 'En steins vei ned fjellet',
       prompt: 'Vann fryser i en sprekk i fjellet. Senere tar en flom med seg en steinbit, og etter flommen ligger den på ei grusbanke. Forklar hvor forvitring, erosjon, transport og avsetning kommer inn i historien.',
@@ -111,7 +196,7 @@ export const practiceQuestions = {
       prompt: 'Utforsk kartet i nedre Gauldalen. Finn et lavt område kartet viser under marin grense, og sammenlign med ei høyere dalside. Hvordan kan lavlandet ha ligget under havet og senere blitt tørt, selv om havet globalt steg da innlandsisen smeltet?',
       answer: 'Den tykke innlandsisen presset landet ned. Da isen trakk seg tilbake, kunne havet dekke lavlandet. Etter at isens vekt forsvant, hevet landet seg. Der landhevingen over tid var større enn havstigningen, ble gammel havbunn liggende over havet. Marin grense viser hvor høyt havet på det meste nådde lokalt etter avisingen.',
       map: {
-        path: '/geografi/marin-grense.html?embed=exercise&lon=10.29&lat=63.23&km=16',
+        path: '/geografi/marin-grense.html?embed=exercise&case=gauldalen',
         title: 'Nedre Gauldalen · marin grense',
       },
     },
@@ -127,17 +212,17 @@ export const practiceQuestions = {
       correct: 2,
       answer: 'Breerosjon gravde ut dalen. Kartet viser breelv- og bresjøavsetninger ved Hæreid. Smeltevann fraktet og sorterte sand og grus da brefronten lå ved Eidfjordvatnet. Det bygde opp et isranddelta som dannet terskelen ved utløpet. Eio har senere skåret seg ned i avsetningen.',
       map: {
-        path: '/geografi/geologiske-kart.html?embed=exercise&layer=losmasser&lon=7.09&lat=60.466&km=8',
+        path: '/geografi/geologiske-kart.html?embed=exercise&case=eidfjord',
         title: 'Eidfjord · løsmasser',
       },
     },
     {
       id: 'marine-clay',
       title: 'Hva kan kartet fortelle om leira?',
-      prompt: 'Bruk tegnforklaringen til å finne en hav- eller fjordavsetning rundt Ask i Gjerdrum. Se for deg at en bekk graver i foten av en skråning i slike løsmasser. Forklar hvordan leira kan bli følsom, og hva kartet alene kan fortelle oss om skredfare.',
+      prompt: 'Finn en hav- eller fjordavsetning nær punktet ved Ask. Bruk tegnforklaringen og zoom inn for å se bekker og skråninger. Forklar hvordan leira kan bli følsom, og hvordan en bekk som graver i foten av en skråning kan svekke den. Hva må undersøkes for å vurdere skredfare?',
       answer: 'Leira ble avsatt i saltvann. Saltet stabiliserte en åpen struktur av leirpartikler. Etter landhevingen kan ferskt grunnvann vaske ut salt. I kvikkleire kan strukturen kollapse ved omrøring, slik at leira blir flytende. Erosjon ved foten av en skråning kan svekke stabiliteten. Kartet viser avsetningstype. Grunnundersøkelser kan vise om det finnes kvikkleire og hvor stabil grunnen er.',
       map: {
-        path: '/geografi/geologiske-kart.html?embed=exercise&layer=losmasser&lon=11.04&lat=60.066&km=12',
+        path: '/geografi/geologiske-kart.html?embed=exercise&case=ask',
         title: 'Ask i Gjerdrum · løsmasser',
       },
     },

@@ -1,7 +1,3 @@
-import { practiceQuestions } from './practice-data.js?v=20261205-2';
-
-export const practiceLabel = 'Kart og forklaring';
-
 function element(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
   for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
@@ -37,21 +33,23 @@ function mapFrame(map) {
   return { surface, sendTheme, dispose: () => observer.disconnect() };
 }
 
-function renderQuestion(question, state, sectionId) {
+export function renderPracticeQuestion(question, state, sectionId) {
   const responseId = sectionId + '-response';
   const answerId = sectionId + '-fasit';
-  const prompt = element('p', { class: 'land-practice-prompt' }, question.prompt);
+  const heading = element('div', { class: 'land-practice-heading' },
+    element('h3', { tabindex: '-1' }, question.title),
+    element('p', { class: 'land-practice-prompt' }, question.prompt));
   const feedback = element('p', { class: 'land-practice-feedback', role: 'status' });
   const answer = element('div', { class: 'land-practice-answer', id: answerId });
   answer.append(element('strong', {}, 'Fasit'), element('p', {}, question.answer));
 
   const toggle = element('button', { type: 'button', class: 'land-action land-primary', 'aria-controls': answerId });
-  const choices = [];
+  const choices = new Map();
   const isChoice = Boolean(question.choices);
   let response;
   if (isChoice) {
     response = element('fieldset', { class: 'land-practice-choices' }, element('legend', {}, 'Velg ett svar'));
-    question.choices.forEach((choice, index) => {
+    state.choiceOrder.forEach(index => {
       const field = element('input', { type: 'radio', name: responseId, value: String(index) });
       field.checked = state.choice === index;
       field.addEventListener('change', () => {
@@ -59,15 +57,15 @@ function renderQuestion(question, state, sectionId) {
         state.revealed = false;
         update();
       });
-      choices.push(field);
-      response.append(element('label', {}, field, element('span', {}, choice)));
+      choices.set(index, field);
+      response.append(element('label', {}, field, element('span', {}, question.choices[index])));
     });
   } else {
     const input = element('textarea', { id: responseId, rows: '2' });
     input.value = state.draft ?? '';
     input.addEventListener('input', () => { state.draft = input.value; });
     response = element('div', { class: 'land-practice-writing' },
-      element('label', { for: responseId }, 'Skriv et svar hvis du vil'), input);
+      element('label', { for: responseId }, 'Ditt svar (valgfritt)'), input);
   }
 
   function update() {
@@ -92,52 +90,22 @@ function renderQuestion(question, state, sectionId) {
   const work = element('div', { class: 'land-practice-work' }, response,
     element('div', { class: 'land-practice-actions' }, toggle, feedback), answer);
   const map = question.map ? mapFrame(question.map) : null;
-  const figure = question.figure
-    ? element('div', { class: 'land-practice-figure' },
-        element('img', { src: question.figure.src, alt: question.figure.alt, loading: 'lazy', decoding: 'async' }))
-    : null;
+  const figure = question.figure ? renderFigure(question.figure) : null;
   const media = map?.surface ?? figure;
-  const layout = element('div', { class: 'land-practice-layout' + (media ? ' has-media' : '') }, prompt);
+  const layout = element('div', { class: 'land-practice-layout' + (media ? ' has-media' : '') }, heading);
   if (media) layout.append(media);
   layout.append(work);
   return { layout, map };
 }
 
-export function practice(topic) {
-  const questions = practiceQuestions[topic];
-  const states = new Map();
-  const id = 'land-practice-' + topic;
-  const select = element('select', { id: id + '-select' },
-    ...questions.map((question, index) => element('option', { value: String(index) }, question.title)));
-  const previous = element('button', { type: 'button', class: 'land-action', 'aria-label': 'Forrige spørsmål' }, '←');
-  const next = element('button', { type: 'button', class: 'land-action', 'aria-label': 'Neste spørsmål' }, '→');
-  const count = element('span', { class: 'land-practice-count', role: 'status' });
-  const controls = element('div', { class: 'land-practice-toolbar' },
-    element('label', { for: id + '-select' }, 'Spørsmål'), select, previous, count, next);
-  const stage = element('div');
-  const panel = element('section', { class: 'land-practice', 'aria-label': practiceLabel }, controls, stage);
-  let index = 0;
-  let activeMap;
-
-  function show() {
-    const question = questions[index];
-    select.value = String(index);
-    count.textContent = (index + 1) + ' av ' + questions.length;
-    previous.disabled = index === 0;
-    next.disabled = index === questions.length - 1;
-    if (!states.has(question.id)) states.set(question.id, {});
-    activeMap?.dispose();
-    const view = renderQuestion(question, states.get(question.id), id);
-    activeMap = view.map;
-    stage.replaceChildren(view.layout);
+function renderFigure({ src, fallbackSrc, alt, credit }) {
+  const image = element('img', { alt, decoding: 'async' });
+  if (fallbackSrc) image.addEventListener('error', () => { image.src = fallbackSrc; }, { once: true });
+  image.src = src;
+  const figure = element('figure', { class: 'land-practice-figure' }, image);
+  if (credit) {
+    const link = element('a', { href: credit.href, target: '_blank', rel: 'noopener' }, credit.label);
+    figure.append(element('figcaption', {}, link));
   }
-
-  const themeObserver = new MutationObserver(() => activeMap?.sendTheme());
-  themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  select.addEventListener('change', () => { index = Number(select.value); show(); });
-  previous.addEventListener('click', () => { index--; show(); });
-  next.addEventListener('click', () => { index++; show(); });
-  show();
-  return panel;
+  return figure;
 }

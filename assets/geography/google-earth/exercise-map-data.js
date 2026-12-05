@@ -105,13 +105,18 @@ async function age() {
   });
 }
 
-const loaders = { base: baseMap, boundaries, quakes, volcanoes, age };
+async function terrain() {
+  const bytes = await localAsset('../physical-globe/earth-relief.webp');
+  return createImageBitmap(new Blob([bytes], { type: 'image/webp' }));
+}
+
+const loaders = { base: baseMap, boundaries, quakes, volcanoes, age, terrain };
 self.addEventListener('message', async event => {
   const layer = event.data;
   if (!Object.hasOwn(loaders, layer)) return;
   try {
     const data = await loaders[layer]();
-    const transfer = layer === 'age' ? [data] : layer === 'quakes' ? [data.buffer] : [];
+    const transfer = layer === 'age' || layer === 'terrain' ? [data] : layer === 'quakes' ? [data.buffer] : [];
     self.postMessage({ layer, data }, transfer);
   } catch (error) {
     console.error(error);

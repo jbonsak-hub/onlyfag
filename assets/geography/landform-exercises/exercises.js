@@ -1,7 +1,8 @@
 import { earthFigure, earthLabels } from './earth.js?v=20261203-1';
 import { plateColumns, plateRows } from './plates.js?v=20261203-1';
 import { landscapeTimeline, landformSorts } from './outer.js?v=20261205-1';
-import { practice, practiceLabel } from './practice.js?v=20261205-2';
+import { renderPracticeQuestion } from './practice.js?v=20261205-3';
+import { practiceQuestions } from './practice-data.js?v=20261205-3';
 
 const make = (tag, attrs = {}, ...children) => {
   const node = document.createElement(tag);
@@ -458,26 +459,74 @@ function orderExercise() {
   return panel;
 }
 
-function mount(id, options) {
-  const root = document.getElementById(id);
-  if (!root) return;
-  const nav = make('div', { class: 'land-exercise-picker', role: 'group', 'aria-label': 'Velg oppgave' });
-  const panels = [];
-  options.forEach(([label, create], index) => {
-    const toggle = button(label, 'land-exercise-choice',
-      { 'aria-pressed': String(index === 0), 'aria-controls': id + '-oppgave-' + index });
-    toggle.addEventListener('click', () => panels.forEach((panel, i) => {
-      panel.hidden = i !== index;
-      nav.children[i].setAttribute('aria-pressed', String(i === index));
-    }));
-    nav.append(toggle);
-    const panel = create();
-    panel.id = id + '-oppgave-' + index;
-    panel.hidden = index !== 0;
-    panels.push(panel);
+function mount(topic, interactiveTasks, setTestMode) {
+  const root = document.getElementById('landform-' + topic);
+  const launcher = document.querySelector('[data-land-practice="' + topic + '"]');
+  if (!root || !launcher) return;
+
+  const id = 'land-practice-' + topic;
+  const tasks = practiceQuestions[topic].map(question => {
+    const state = { choiceOrder: question.choices && shuffle(question.choices.map((_, i) => i)) };
+    return () => renderPracticeQuestion(question, state, id);
   });
-  root.append(nav, ...panels);
+  for (const create of interactiveTasks) {
+    let layout;
+    tasks.push(() => ({ layout: layout ??= create() }));
+  }
+
+  const heading = make('h2', { tabindex: '-1' }, 'Oppgaver');
+  const back = button('← Tilbake til test deg selv', 'land-action land-session-back');
+  const previous = button('← Forrige', 'land-action', { 'aria-label': 'Forrige spørsmål' });
+  const next = button('Neste spørsmål →', 'land-action land-primary', { 'aria-label': 'Neste spørsmål' });
+  const count = make('span', { class: 'land-practice-count', role: 'status' });
+  const navigation = make('div', { class: 'land-session-navigation', role: 'group', 'aria-label': 'Bla i oppgavene' },
+    previous, count, next);
+  const stage = make('div', { id: id + '-current' });
+  root.append(make('header', { class: 'land-session-header' }, heading, back, navigation), stage);
+
+  let index = 0;
+  let rendered = false;
+  let activeMap;
+
+  function show() {
+    activeMap?.dispose();
+    const view = tasks[index]();
+    activeMap = view.map;
+    stage.replaceChildren(view.layout);
+    count.textContent = (index + 1) + ' av ' + tasks.length;
+    previous.disabled = index === 0;
+    next.disabled = index === tasks.length - 1;
+    rendered = true;
+  }
+
+  launcher.addEventListener('click', () => {
+    if (!rendered) show();
+    window.scrollTo(0, 0);
+    heading.focus({ preventScroll: true });
+  });
+  back.addEventListener('click', () => {
+    setTestMode('intro');
+    window.scrollTo(0, 0);
+    launcher.focus({ preventScroll: true });
+  });
+  previous.addEventListener('click', () => {
+    index--;
+    show();
+    window.scrollTo(0, 0);
+    if (previous.disabled) next.focus({ preventScroll: true });
+  });
+  next.addEventListener('click', () => {
+    index++;
+    show();
+    window.scrollTo(0, 0);
+    if (next.disabled) previous.focus({ preventScroll: true });
+  });
+
+  const themeObserver = new MutationObserver(() => activeMap?.sendTheme());
+  themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 }
 
-mount('landform-indre', [[practiceLabel, () => practice('indre')], ['Jordas oppbygning', earthExercise], ['De store landformene', platesExercise]]);
-mount('landform-ytre', [[practiceLabel, () => practice('ytre')], ['Norges landskap gjennom tidene', orderExercise], ...landformSorts.map(exercise => [exercise.title, () => buildSort(exercise)])]);
+mount('indre', [earthExercise, platesExercise], mode => window.showIndreTestMode(mode));
+mount('ytre', [orderExercise, ...landformSorts.map(exercise => () => buildSort(exercise))],
+  mode => window.showYtreTestMode(mode));

@@ -1,15 +1,17 @@
 (() => {
   const params = new URLSearchParams(location.search);
   document.documentElement.dataset.embed = params.get('embed') === 'exercise' ? 'exercise' : '';
+  const allLayers = ['boundaries', 'quakes', 'volcanoes', 'age'];
   const cases = {
     world: {
       lon: 0, lat: 10, width: 360, height: 168,
       layers: ['boundaries'],
+      allowed: allLayers,
       labels: [[-100, 43, 'Nord-Amerika'], [-60, -16, 'Sør-Amerika'], [18, 12, 'Afrika'], [83, 48, 'Asia']]
     },
     'south-atlantic': {
       lon: -14, lat: -24, width: 77, height: 52,
-      layers: ['age', 'boundaries'],
+      layers: ['age'],
       labels: [[-50, -15, 'Sør-Amerika'], [17, -15, 'Afrika'], [-17, -39, 'Sør-Atlanteren']]
     },
     'central-america': {
@@ -24,8 +26,33 @@
     },
     sumatra: {
       lon: 88, lat: 6, width: 43, height: 29,
-      layers: ['boundaries', 'quakes', 'volcanoes'],
+      layers: ['boundaries'],
       labels: [[78, 15.2, 'India'], [79.4, 5.6, 'Sri Lanka'], [98, 4, 'Sumatra'], [89.5, -6, 'Indiahavet'], [95, 12, 'Andamanhavet']]
+    },
+    'andes-relief': {
+      lon: -70.7, lat: -23.6, width: 18, height: 13,
+      terrain: true, layers: [],
+      markers: [[-71.5, -24.1, '1'], [-68.2, -23.5, '2']]
+    },
+    'japan-relief': {
+      lon: 141.8, lat: 38.6, width: 14, height: 11,
+      terrain: true, layers: [],
+      markers: [[143.7, 38, '1'], [139.7, 37.9, '2']]
+    },
+    'iceland-relief': {
+      lon: -22, lat: 63.7, width: 29, height: 14,
+      terrain: true, layers: [],
+      markers: [[-29.4, 60, '1'], [-20, 64.7, '2'], [-18.3, 67.5, '3']]
+    },
+    'hawaii-relief': {
+      lon: -160, lat: 21.6, width: 14, height: 9,
+      terrain: true, layers: [],
+      markers: [[-155.5, 19.6, '1'], [-159.6, 22.05, '2'], [-164, 23.8, '3']]
+    },
+    'indonesia-labels': {
+      lon: 116.5, lat: -6.8, width: 26, height: 14,
+      terrain: true, layers: [],
+      markers: [[109, -10.2, 'A'], [110.45, -7.54, 'B'], [111.5, -4.55, 'C'], [125.8, -5.1, 'D']]
     }
   };
   const preset = Object.hasOwn(cases, params.get('case')) ? cases[params.get('case')] : cases.world;
@@ -36,14 +63,17 @@
   const status = document.querySelector('#status');
   const selection = document.querySelector('#selection');
   const inputs = [...document.querySelectorAll('.layers input')];
+  const allowed = new Set(preset.allowed ?? preset.layers);
   const enabled = new Set(preset.layers);
+  const background = preset.terrain ? 'terrain' : 'base';
+  const layersForm = document.querySelector('.layers');
   const data = new Map();
   const loading = new Set();
   const failed = new Set();
-  const layerNames = { base: 'bakgrunnskart', boundaries: 'plategrenser', quakes: 'jordskjelv', volcanoes: 'vulkaner', age: 'havbunnens alder' };
+  const layerNames = { base: 'kystlinjer', terrain: 'terreng og havbunn', boundaries: 'plategrenser', quakes: 'jordskjelv', volcanoes: 'vulkaner', age: 'havbunnens alder' };
   const lineDashes = { convergent: [], divergent: [6, 3], transform: [2, 3], other: [9, 4, 2, 4] };
   const depthColors = ['shallow', 'intermediate', 'deep'];
-  const worker = new Worker(new URL('exercise-map-data.js?v=20261205', document.currentScript.src));
+  const worker = new Worker(new URL('exercise-map-data.js?v=20261205-2', document.currentScript.src));
   let width = 0;
   let height = 0;
   let dpr = 1;
@@ -51,7 +81,7 @@
   let visible = true;
 
   function updateStatus() {
-    const relevant = layer => layer === 'base' || enabled.has(layer);
+    const relevant = layer => layer === background || layer === 'base' || enabled.has(layer);
     const missing = [...failed].filter(relevant).map(layer => layerNames[layer]);
     const waiting = [...loading].filter(relevant).map(layer => layerNames[layer]);
     status.textContent = missing.length
@@ -104,6 +134,7 @@
     loading.delete(layer);
     if (unavailable) {
       failed.add(layer);
+      if (layer === 'terrain') requestLayer('base');
     } else {
       if (layer === 'base') value = landPath(value);
       if (layer === 'boundaries') value = Object.entries(value).map(([kind, lines]) => [kind, pathWithLines(lines)]);
@@ -121,7 +152,7 @@
   function applyLayers() {
     for (const input of inputs) {
       const layer = input.value;
-      const selected = input.checked;
+      const selected = allowed.has(layer) && input.checked;
       if (selected) {
         enabled.add(layer);
         requestLayer(layer);
@@ -136,11 +167,24 @@
   }
 
   for (const input of inputs) {
+    const available = allowed.has(input.value);
     input.checked = enabled.has(input.value);
+    input.disabled = !available;
+    input.closest('label').hidden = !available;
     input.addEventListener('change', applyLayers);
   }
-  document.querySelector('.layers').addEventListener('submit', event => event.preventDefault());
-  requestLayer('base');
+  for (const source of document.querySelectorAll('[data-source]')) {
+    const layer = source.dataset.source;
+    source.hidden = layer !== background && !allowed.has(layer);
+  }
+  document.querySelector('[data-layer="terrain"]').hidden = !preset.terrain;
+  layersForm.hidden = !allowed.size;
+  layersForm.addEventListener('submit', event => event.preventDefault());
+  if (preset.markers) {
+    const markers = new Intl.ListFormat('nb').format(preset.markers.map(([, , label]) => label));
+    canvas.setAttribute('aria-label', 'Terrengkart med punktene ' + markers + '. Dra eller bruk piltastene for å flytte kartet. Bruk pluss og minus for å zoome.');
+  }
+  requestLayer(background);
   applyLayers();
 
   function measure() {
@@ -210,9 +254,11 @@
 
   function drawBase(pixels, offsets, color) {
     const land = data.get('base');
+    const terrain = data.get('terrain');
     const age = enabled.has('age') && data.get('age');
     for (const offset of offsets) {
       setWorldTransform(pixels, offset);
+      if (terrain) ctx.drawImage(terrain, -180, -90, 360, 180);
       if (age) ctx.drawImage(age, -180, -90, 360, 180);
       if (land) {
         ctx.fillStyle = color('--land');
@@ -296,13 +342,33 @@
     ctx.font = '600 12px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.lineWidth = 3;
-    for (const [lon, lat, text] of preset.labels) {
+    for (const [lon, lat, text] of preset.labels ?? []) {
       const [x, y] = screen(lon, lat, pixels);
       if (x > 20 && x < width - 20 && y > 17 && y < height - 8) {
         ctx.strokeText(text, x, y);
         ctx.fillText(text, x, y);
       }
     }
+  }
+
+  function drawMarkers(pixels) {
+    ctx.font = 'bold 14px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const [lon, lat, label] of preset.markers ?? []) {
+      const [x, y] = screen(lon, lat, pixels);
+      if (x < 0 || x > width || y < 0 || y > height) continue;
+      ctx.beginPath();
+      ctx.arc(x, y, 12, 0, 2 * Math.PI);
+      ctx.fillStyle = '#143e35';
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.fillText(label, x, y + .3);
+    }
+    ctx.textBaseline = 'alphabetic';
   }
 
   function draw() {
@@ -316,11 +382,12 @@
     ctx.fillRect(0, 0, width, height);
     drawBase(pixels, offsets, color);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawGrid(pixels, color);
+    if (!preset.terrain) drawGrid(pixels, color);
     drawLines(pixels, offsets, color);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawPoints(pixels, color);
     drawLabels(pixels, color);
+    if (preset.markers) drawMarkers(pixels);
   }
 
   function schedule() {

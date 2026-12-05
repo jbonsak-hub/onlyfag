@@ -1,13 +1,15 @@
 import {geographicToUTM} from './projection.js?v=20261101-2';
 import {createTileLayer,TILE_RESOLUTION,MAX_LEVEL} from './tiles.js?v=20261101-3';
 import {createMarineOverlay} from './overlay.js?v=20261101-2';
-import {exerciseMapView} from './exercise-view.js?v=20261205-1';
+import {exerciseMapOptions,setupExerciseMap} from './exercise-view.js?v=20261205-3';
 
 const $=selector=>document.querySelector(selector),canvas=$('#map'),wrap=$('#map-wrap'),ctx=canvas.getContext('2d');
 const params = new URLSearchParams(location.search);
 const exercise = params.get('embed') === 'exercise';
 const embedded = parent !== window && (exercise || params.get('embedded') === '1');
-const exerciseView = exerciseMapView(params, exercise && embedded);
+const exerciseOptions = exerciseMapOptions(params, 'marine');
+const exerciseView = exerciseOptions?.view;
+const positionExerciseMarker = setupExerciseMap(exerciseOptions, wrap);
 let exerciseViewPending = Boolean(exerciseView);
 document.body.classList.toggle('embedded',embedded);
 let dark=false;
@@ -97,6 +99,7 @@ function draw(){
   }
  }
  if(marker){const [x,y]=screen(...marker);ctx.beginPath();ctx.arc(x,y,7,0,2*Math.PI);ctx.strokeStyle=dark?'#ffcf70':'#a94916';ctx.lineWidth=3;ctx.stroke();}
+ positionExerciseMarker?.(screen,w,h);
  const metres=100/scale();$('#scale').textContent=metres>=1000?`${new Intl.NumberFormat('nb-NO',{maximumFractionDigits:1}).format(metres/1000)} km`:`${Math.round(metres)} m`;$('#scale').style.width='100px';
 }
 function setZoom(next,x=w/2,y=h/2){
@@ -114,14 +117,15 @@ function resetView() {
 function home(){if(!ready||w<=34||h<=24)return;status('');$('#place').value='';resetView();marker=null;$('#info').hidden=true;schedule();}
 if (exerciseView) $('#home').setAttribute('aria-label', 'Tilbake til oppgavens kartutsnitt');
 function inspect(x,y){
- if(!ready)return;const point=world(x,y);ctx.save();ctx.setTransform(1,0,0,1,0,0);const found=marineOverlay.hit(point,{ctx,features:overview});ctx.restore();marker=point;
+ if(!ready||(exercise&&!$('#marine-layer').checked))return;
+ const point=world(x,y);ctx.save();ctx.setTransform(1,0,0,1,0,0);const found=marineOverlay.hit(point,{ctx,features:overview});ctx.restore();marker=point;
  $('#info-title').textContent=found?'Kartlagt under marin grense':'Ingen blå flate her';
  $('#info-text').textContent=found?'Dette punktet ligger i NGUs kartlag «Areal under marin grense». Blåfargen viser tidligere havbunn, ikke påvist marin leire.':'Punktet ligger utenfor flatene i dette kartuttrekket. Kartdekning og forenkling må tas med i vurderingen; fravær av blåfarge er ikke alene en avklaring.';
  $('#info').hidden=false;schedule();
 }
 $('#zoom-in').onclick=()=>zoom(1.5);$('#zoom-out').onclick=()=>zoom(1/1.5);$('#home').onclick=home;
 $('#close-info').onclick=()=>{$('#info').hidden=true;marker=null;schedule();};
-$('#marine-layer').onchange=()=>{marineOverlay?.retry();schedule();};
+$('#marine-layer').onchange=()=>{marineOverlay?.retry();if(exercise){$('#info').hidden=true;marker=null;}schedule();};
 $('#marine-opacity').addEventListener('input',()=>{const value=$('#marine-opacity-value');if(value)value.textContent=$('#marine-opacity').value+' %';schedule();});
 $('#map-layer').onchange=()=>{const layer=$('#map-layer').value;document.body.dataset.mapLayer=layer;const credit=$('#basemap-credit');if(credit)credit.hidden=layer==='local';tiles.change(layer);};
 $('#retry-map')?.addEventListener('click',()=>{tiles.change($('#map-layer').value);marineOverlay?.retry();});
@@ -155,7 +159,7 @@ try{
  const [registration,countyData,bg,marine,metadata]=await Promise.all([json(base+'sources/norway-county-registration.json'),json(base+'norway-counties.json'),json(base+'marine-limit/background.json?v=20261101-1'),json(base+'marine-limit/data/under-marine-limit.geojson?v=20261101-1'),json(base+'marine-limit/data/metadata.json?v=20261101-1')]);
  counties=countyData.map(feature=>countyPath(feature.d,registration));background=bg.features.map(feature=>geometryPath(feature.geometry));
  places=bg.places.map(p=>({...p,point:project(p.lon,p.lat)})).sort((a,b)=>Number(major.has(b.name))-Number(major.has(a.name))||a.name.localeCompare(b.name,'nb'));
- for(const place of [...places].sort((a,b)=>a.name.localeCompare(b.name,'nb'))){const option=document.createElement('option');option.value=place.name;$('#places').append(option);}
+ if(!exercise)for(const place of [...places].sort((a,b)=>a.name.localeCompare(b.name,'nb'))){const option=document.createElement('option');option.value=place.name;$('#places').append(option);}
  if(!marine.features?.length)throw Error('Kartlaget mangler flater.');overview=marine.features.map(feature=>geometryPath(feature.geometry));
  marineOverlay=createMarineOverlay({overview,repaint:schedule,status:detailStatus,indexURL:new URL('./data/detail/index.json?v=20261101-2',import.meta.url)});
  const date=value=>new Intl.DateTimeFormat('nb-NO',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(value+'T00:00:00Z'));

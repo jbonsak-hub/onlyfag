@@ -7,9 +7,9 @@
   <title>Berggrunn og løsmasser | OnlyFag</title>
   <link rel="stylesheet" href="../assets/geography/marine-limit/map.css?v=20261122-canvas">
   <link rel="stylesheet" href="../assets/geography/geology/map.css?v=20261101-1">
-  <link rel="stylesheet" href="../assets/geography/marine-limit/exercise.css?v=20261205-1">
+  <link rel="stylesheet" href="../assets/geography/marine-limit/exercise.css?v=20261205-3">
   <script src="../assets/analytics.js" defer></script>
-  <script type="module" src="../assets/geography/geology/map.js?v=20261205-1"></script>
+  <script type="module" src="../assets/geography/geology/map.js?v=20261205-3"></script>
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
@@ -51,16 +51,16 @@
     <div class="map-messages"><div id="status" role="status">Laster kart …</div><div id="map-status" role="status" hidden></div><div id="detail-status" role="status" hidden></div></div>
     <section id="info" class="info" hidden aria-live="polite"><button id="close-info" aria-label="Lukk kartopplysning">×</button><h2 id="info-title"></h2><p id="info-text"></p></section>
     <span class="scale" id="scale"></span>
-    <div class="credit">Geologi: NGU · <span id="basemap-credit"><a id="basemap-source" href="https://www.kartverket.no/api-og-data/vilkar-for-bruk" target="_blank" rel="noopener">© Kartverket</a><span id="relief-credit" hidden><a href="https://www.arcgis.com/home/item.html?id=abb42430fb5e4841b0d92eec3882946a" target="_blank" rel="noopener">Terreng © Esri m.fl.</a></span> · </span><span class="local-credit">Kart: <a href="https://commons.wikimedia.org/wiki/File:Vestland_in_Norway_2024.svg" target="_blank" rel="noopener">NordNordWest</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/de/" target="_blank" rel="noopener">CC BY-SA 3.0 DE</a>, bearbeidet · </span><button id="sources" type="button">Kilder</button></div>
+    <div class="credit"><span class="geology-context">Geologi: NGU · </span><span id="basemap-credit"><a id="basemap-source" href="https://www.kartverket.no/api-og-data/vilkar-for-bruk" target="_blank" rel="noopener">© Kartverket</a><span id="relief-credit" hidden><a href="https://www.arcgis.com/home/item.html?id=abb42430fb5e4841b0d92eec3882946a" target="_blank" rel="noopener">Terreng © Esri m.fl.</a></span> · </span><span class="local-credit">Kart: <a href="https://commons.wikimedia.org/wiki/File:Vestland_in_Norway_2024.svg" target="_blank" rel="noopener">NordNordWest</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/de/" target="_blank" rel="noopener">CC BY-SA 3.0 DE</a>, bearbeidet · </span><button id="sources" type="button">Kilder</button></div>
   </main>
   <dialog id="about-dialog" aria-labelledby="about-title">
     <div class="dialog-heading"><h2 id="about-title">Om kartet</h2><button id="close-about" aria-label="Lukk">×</button></div>
-    <p><strong>Berggrunn</strong> viser bergartene under løsmassene. <strong>Løsmasser</strong> viser materialet over berggrunnen, som morene, sand og leire.</p>
-    <p>Huk av for ett eller begge geologiske lag. Når begge vises, ligger løsmassene øverst. Juster synligheten på hvert lag og på bakgrunnskartet for å sammenligne geologien med landskapet.</p>
-    <p>Berggrunn har landsoversikt og detaljer i 1:250 000 og, der det er kartlagt, 1:50 000. Løsmasser har landsoversikt i 1:1 000 000 og et begrenset detaljuttrekk via Statens vegvesen. Grensene er forenklet, og detaljdekningen varierer.</p>
+    <p class="geology-context"><strong>Berggrunn</strong> viser bergartene under løsmassene. <strong>Løsmasser</strong> viser materialet over berggrunnen, som morene, sand og leire.</p>
+    <p class="geology-context">Juster synligheten på kartlagene for å sammenligne geologien med landskapet.</p>
+    <p class="geology-context">Berggrunn har landsoversikt og detaljer i 1:250 000 og, der det er kartlagt, 1:50 000. Løsmasser har landsoversikt i 1:1 000 000 og et begrenset detaljuttrekk via Statens vegvesen. Grensene er forenklet, og detaljdekningen varierer.</p>
     <h3>Kilder og kartgrunnlag</h3><p id="source-description">Laster kildeopplysninger …</p>
-    <p>Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Norges geologiske undersøkelse (NGU). Fagdataene er lagret på OnlyFag.</p>
-    <ul><li>Geologiske kartdata: <a href="https://www.ngu.no/geologiske-kart" target="_blank" rel="noopener">Norges geologiske undersøkelse (NGU)</a>. Oversikter via Geodata og berggrunnsdetaljer via Placepoint. <a href="https://www.arcgis.com/home/item.html?id=6772578bd7ed493fb0b70e57f73b35d6" target="_blank" rel="noopener">Løsmasser – begrenset detaljuttrekk (Statens vegvesen)</a>.</li><li>Topografisk kart og turkart: Kartverket WMTS. Terrengrelieff: <a href="https://www.arcgis.com/home/item.html?id=abb42430fb5e4841b0d92eec3882946a" target="_blank" rel="noopener">Esri World Hillshade WGS84</a>. Reservekartet bruker Natural Earth og bearbeidet fylkesgeometri fra NordNordWest.</li><li>Kommunesøk viser kommunens administrasjonssenter, basert på Kartverket SSR og Wikidata.</li></ul>
+    <p class="geology-context">Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Norges geologiske undersøkelse (NGU). Fagdataene er lagret på OnlyFag.</p>
+    <ul><li class="geology-context">Geologiske kartdata: <a href="https://www.ngu.no/geologiske-kart" target="_blank" rel="noopener">Norges geologiske undersøkelse (NGU)</a>. Oversikter via Geodata og berggrunnsdetaljer via Placepoint. <a href="https://www.arcgis.com/home/item.html?id=6772578bd7ed493fb0b70e57f73b35d6" target="_blank" rel="noopener">Løsmasser – begrenset detaljuttrekk (Statens vegvesen)</a>.</li><li>Topografisk kart og turkart: Kartverket WMTS. Terrengrelieff: <a href="https://www.arcgis.com/home/item.html?id=abb42430fb5e4841b0d92eec3882946a" target="_blank" rel="noopener">Esri World Hillshade WGS84</a>. Reservekartet bruker Natural Earth og bearbeidet fylkesgeometri fra NordNordWest.</li><li class="geology-context">Kommunesøk viser kommunens administrasjonssenter, basert på Kartverket SSR og Wikidata.</li></ul>
     <p>Panorer ved å dra. Zoom med hjul, knappene eller to fingre. Med tastatur: piltaster, +/− og Home. Trykk i kartet for å undersøke et område.</p>
   </dialog>
   <noscript>Du må aktivere JavaScript for å bruke kartet.</noscript>

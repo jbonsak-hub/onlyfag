@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tektonisk verdenskart – OnlyFag</title>
   <link rel="stylesheet" href="../assets/geography/google-earth/exercise-map.css?v=20261205">
-  <script src="../assets/geography/google-earth/exercise-map.js?v=20261205" defer></script>
+  <script src="../assets/geography/google-earth/exercise-map.js?v=20261205-2" defer></script>
 </head>
 <body>
   <header class="map-heading">
@@ -44,15 +44,17 @@
       </li>
       <li data-layer="volcanoes" hidden><span><i class="volcano"></i>Vulkaner aktive i holocen</span></li>
       <li data-layer="age" hidden><span>Yngst <i class="age-ramp"></i> Eldst</span></li>
+      <li data-layer="terrain" hidden><span>Terreng og havbunn</span></li>
     </ul>
     <details class="sources">
       <summary>Kilder</summary>
       <div>
-        <a href="https://earthref.org/ERDA/1367/" target="_blank" rel="noopener">EarthRef · plategrenser</a>
-        <a href="https://serc.carleton.edu/sp/library/google_earth/examples/49004.html" target="_blank" rel="noopener">SERC · havbunnens alder</a>
-        <a href="https://volcano.si.edu/" target="_blank" rel="noopener">Smithsonian GVP · vulkaner</a>
-        <a href="https://earthquake.usgs.gov/earthquakes/search/" target="_blank" rel="noopener">USGS · jordskjelv M5+, 1994–2023</a>
-        <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth · kystlinjer</a>
+        <a data-source="boundaries" href="https://earthref.org/ERDA/1367/" target="_blank" rel="noopener">EarthRef · plategrenser</a>
+        <a data-source="age" href="https://serc.carleton.edu/sp/library/google_earth/examples/49004.html" target="_blank" rel="noopener">SERC · havbunnens alder</a>
+        <a data-source="volcanoes" href="https://volcano.si.edu/" target="_blank" rel="noopener">Smithsonian GVP · vulkaner</a>
+        <a data-source="quakes" href="https://earthquake.usgs.gov/earthquakes/search/" target="_blank" rel="noopener">USGS · jordskjelv M5+, 1994–2023</a>
+        <a data-source="base" href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth · kystlinjer</a>
+        <a data-source="terrain" href="../assets/geography/physical-globe/sources.txt" target="_blank" rel="noopener">NOAA ETOPO1, NASA og Natural Earth</a>
       </div>
     </details>
   </footer>

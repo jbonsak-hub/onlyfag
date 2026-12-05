@@ -152,6 +152,10 @@ body [data-menu-trigger] .of-icon {width:15px; height:15px}
     display:flex; align-items:center; margin:0 0 6px; min-height:60px; padding:10px 13px;
     border-bottom:1px solid var(--of-line); box-sizing:border-box;
   }
+  body[data-geography-page] #geography-navigation>h1 {column-gap:4px; padding-inline:6px}
+  body[data-geography-page] #geography-navigation>h1>[data-subject-home] {gap:5px}
+  body[data-geography-page] #geography-navigation>h1>[data-subject-home] .of-icon {width:18px; height:18px}
+  body[data-geography-page] #geography-navigation :is([data-nav-group], .submenu-item) {overflow-wrap:anywhere}
   body .nf-sidebar-title-row {width:100%}
   body .nf-sidebar-title-row>h1 {flex:1 1 auto}
   body :is(#math-nav-links, .nf-menu-panel):has([data-site-back]) {display:flex; flex:1 0 auto; flex-direction:column}
