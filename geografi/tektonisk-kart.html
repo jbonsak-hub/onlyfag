@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tektonisk verdenskart – OnlyFag</title>
+  <link rel="stylesheet" href="../assets/geography/google-earth/exercise-map.css?v=20261205">
+  <script src="../assets/geography/google-earth/exercise-map.js?v=20261205" defer></script>
+</head>
+<body>
+  <header class="map-heading">
+    <a href="../geografi.html#indre-fagstoff">‹ Geografi</a>
+    <h1>Tektonisk verdenskart</h1>
+  </header>
+  <form class="layers" aria-label="Kartlag">
+    <label><input type="checkbox" value="boundaries"> Plategrenser</label>
+    <label><input type="checkbox" value="quakes"> Jordskjelv</label>
+    <label><input type="checkbox" value="volcanoes"> Vulkaner</label>
+    <label><input type="checkbox" value="age"> Havbunnens alder</label>
+  </form>
+  <main class="map" aria-label="Tektonisk verdenskart">
+    <canvas tabindex="0" aria-label="Dra eller bruk piltastene for å flytte kartet. Scroll, klyp eller bruk pluss og minus for å zoome."></canvas>
+    <div class="zoom" role="group" aria-label="Kartutsnitt">
+      <button id="zoom-in" type="button" aria-label="Zoom inn">+</button>
+      <button id="zoom-out" type="button" aria-label="Zoom ut">−</button>
+      <button id="reset" type="button" aria-label="Tilbake til startutsnitt">⌂</button>
+    </div>
+    <p id="status" role="status" hidden></p>
+    <output id="selection" aria-live="polite" hidden></output>
+  </main>
+  <footer class="map-footer">
+    <ul class="legend" aria-label="Tegnforklaring">
+      <li data-layer="boundaries" hidden>
+        <span><i class="line convergent"></i>Kollisjonsgrense</span>
+        <span><i class="line divergent"></i>Spredningsgrense</span>
+        <span><i class="line transform"></i>Glidegrense</span>
+        <span><i class="line other"></i>Annen grense</span>
+      </li>
+      <li data-layer="quakes" hidden>
+        <span title="Magnitude 5 og høyere, 1994–2023">Skjelvdybde</span>
+        <span><i class="dot shallow"></i>under 70 km</span>
+        <span><i class="dot intermediate"></i>70–299 km</span>
+        <span><i class="dot deep"></i>300 km og dypere</span>
+      </li>
+      <li data-layer="volcanoes" hidden><span><i class="volcano"></i>Vulkaner aktive i holocen</span></li>
+      <li data-layer="age" hidden><span>Yngst <i class="age-ramp"></i> Eldst</span></li>
+    </ul>
+    <details class="sources">
+      <summary>Kilder</summary>
+      <div>
+        <a href="https://earthref.org/ERDA/1367/" target="_blank" rel="noopener">EarthRef · plategrenser</a>
+        <a href="https://serc.carleton.edu/sp/library/google_earth/examples/49004.html" target="_blank" rel="noopener">SERC · havbunnens alder</a>
+        <a href="https://volcano.si.edu/" target="_blank" rel="noopener">Smithsonian GVP · vulkaner</a>
+        <a href="https://earthquake.usgs.gov/earthquakes/search/" target="_blank" rel="noopener">USGS · jordskjelv M5+, 1994–2023</a>
+        <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth · kystlinjer</a>
+      </div>
+    </details>
+  </footer>
+  <noscript>Kartet krever JavaScript.</noscript>
+</body>
+</html>

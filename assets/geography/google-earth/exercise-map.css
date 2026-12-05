@@ -1,0 +1,154 @@
+:root {
+  color-scheme: light;
+  font: 13px/1.35 system-ui, sans-serif;
+  --ink: #192e2c;
+  --muted: #4a615d;
+  --paper: #ffffff;
+  --panel: #ecf4f0;
+  --border: #c7d9d2;
+  --land: #e0e6d4;
+  --water: #c5dce6;
+  --coast: #809993;
+  --grid: #536f782d;
+  --convergent: #bf2849;
+  --divergent: #086691;
+  --transform: #54439b;
+  --other: #455960;
+  --shallow: #7e4609;
+  --intermediate: #14668e;
+  --deep: #672aa2;
+  --volcano: #ae2616;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e8f3ec;
+  --muted: #bacfca;
+  --paper: #192b29;
+  --panel: #213734;
+  --border: #47615c;
+  --land: #31473d;
+  --water: #203c49;
+  --coast: #8aa598;
+  --grid: #aecbd133;
+  --convergent: #ff8f9d;
+  --divergent: #71ccf2;
+  --transform: #c3a8ff;
+  --other: #c3c7c9;
+  --shallow: #ffc35b;
+  --intermediate: #89d4ff;
+  --deep: #e4a7ff;
+  --volcano: #ff9d83;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+}
+.map-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .85rem;
+  padding: .6rem .9rem;
+}
+.map-heading h1 { margin: 0; font-size: 1.35rem; }
+html[data-embed="exercise"] .map-heading { display: none; }
+a { color: inherit; }
+.layers {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: .85rem;
+  padding: .18rem .65rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+.layers label {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  min-height: 29px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.layers input { margin: 0; accent-color: #146752; }
+.map { position: relative; flex: 1; min-height: 150px; overflow: hidden; background: var(--water); }
+.map canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.map canvas:focus-visible { outline: 3px solid #4d8be8; outline-offset: -3px; }
+.map canvas[data-dragging] { cursor: grabbing; }
+.zoom { display: grid; gap: .2rem; position: absolute; top: .45rem; right: .48rem; }
+.zoom button {
+  width: 33px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--paper);
+  color: inherit;
+  cursor: pointer;
+  font: 700 17px/1 system-ui, sans-serif;
+}
+.zoom button:hover { background: var(--panel); }
+#status, #selection {
+  position: absolute;
+  margin: 0;
+  pointer-events: none;
+  max-width: calc(100% - 56px);
+  border-radius: 5px;
+  padding: .3rem .5rem;
+  background: var(--paper);
+  border: 1px solid var(--border);
+}
+#status { top: .45rem; left: .48rem; }
+#selection { bottom: .45rem; left: .48rem; }
+.map-footer {
+  display: flex;
+  position: relative;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: .35rem;
+  color: var(--muted);
+  padding: .26rem .55rem;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+}
+.legend { list-style: none; margin: 0; padding: 0; }
+.legend li { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .65rem; min-height: 16px; }
+.legend span { display: inline-flex; align-items: center; gap: .25rem; }
+.legend i { display: inline-block; }
+.legend .line { width: 13px; height: 0; border-top: 2px solid; }
+.legend .convergent { color: var(--convergent); }
+.legend .divergent { color: var(--divergent); border-top-style: dashed; }
+.legend .transform { color: var(--transform); border-top-style: dotted; }
+.legend .other { color: var(--other); }
+.legend .dot { width: 8px; height: 8px; border-radius: 50%; }
+.legend .shallow { background: var(--shallow); }
+.legend .intermediate { background: var(--intermediate); }
+.legend .deep { background: var(--deep); }
+.legend .volcano { border-inline: 5px solid transparent; border-bottom: 9px solid var(--volcano); }
+.legend .age-ramp {
+  width: clamp(78px, 34vw, 155px);
+  height: 8px;
+  border: 1px solid var(--border);
+  background: linear-gradient(90deg, #f00000, #ff8c00, #e5ff00, #00ed72, #29dfff, #0720ec, #b100de, #89002e);
+}
+.sources summary { cursor: pointer; }
+.sources div {
+  position: absolute;
+  z-index: 1;
+  right: .5rem;
+  bottom: calc(100% + 4px);
+  display: grid;
+  gap: .2rem;
+  padding: .4rem .6rem;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+@media (pointer: coarse) {
+  .zoom button { width: 38px; height: 37px; }
+}

@@ -25,13 +25,13 @@ const landforms = {
   'ice-margin-delta': 'Isranddelta',
   'dammed-fjord-lake': 'Fjordsjø med løsmasseterskel',
   'v-valley': 'V-dal',
-  canyon: 'Canyon (elvegjel)',
+  canyon: 'Canyon',
   pothole: 'Jettegryte',
   ravine: 'Ravine',
   fan: 'Elvevifte',
-  delta: 'Delta ved en elvemunning',
+  delta: 'Delta',
   meander: 'Meandersving',
-  floodplain: 'Elveslette langs en meanderelv',
+  floodplain: 'Elveslette',
   oxbow: 'Kroksjø',
 };
 

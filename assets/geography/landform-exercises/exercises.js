@@ -1,6 +1,7 @@
 import { earthFigure, earthLabels } from './earth.js?v=20261203-1';
 import { plateColumns, plateRows } from './plates.js?v=20261203-1';
-import { landscapeTimeline, landformSorts } from './outer.js?v=20261203-1';
+import { landscapeTimeline, landformSorts } from './outer.js?v=20261205-1';
+import { practice, practiceLabel } from './practice.js?v=20261205-1';
 
 const make = (tag, attrs = {}, ...children) => {
   const node = document.createElement(tag);
@@ -193,15 +194,17 @@ function placement(exercise, build) {
   function render(preferred, preserveBank = false) {
     const bankScroll = preserveBank ? panel.querySelector('.land-options')?.scrollTop || 0 : 0;
     const bank = make('div', { class: 'land-bank', 'data-drop': 'bank' });
-    const heading = make('div', { class: 'land-bank-header' }, make('strong', {}, 'Alternativer'));
+    const heading = make('div', { class: 'land-bank-header' });
+    if (!exercise.columnFilter) heading.append(make('strong', {}, 'Alternativer'));
     if (selected && placed.has(selected)) {
       const returnButton = button('Legg tilbake valgt brikke', 'land-action', { 'data-key': 'return' });
       returnButton.addEventListener('click', () => move(selected, 'bank'));
       heading.append(returnButton);
     }
-    bank.append(heading);
+    if (heading.hasChildNodes()) bank.append(heading);
+    let categories;
     if (exercise.columnFilter) {
-      const filters = make('div', { class: 'land-filters', role: 'group', 'aria-label': 'Velg kolonne' });
+      categories = make('div', { class: 'land-filters land-categories', role: 'group', 'aria-label': 'Velg kategori' });
       exercise.columnFilter.forEach((label, index) => {
         const option = button(label, 'land-filter', { 'data-key': keyed('column', index), 'aria-pressed': String(filter === index) });
         option.addEventListener('click', () => {
@@ -211,13 +214,13 @@ function placement(exercise, build) {
           feedback = '';
           render(keyed('column', index));
         });
-        filters.append(option);
+        categories.append(option);
       });
-      bank.append(filters);
     }
     const available = order.filter(card => !placed.has(card.id) && (!exercise.columnFilter || card.column === filter));
     const options = make('div', { class: 'land-options' },
-      ...(available.length ? available.map(card => chip(card)) : [make('span', { class: 'land-empty' }, 'Alle alternativene er plassert.')]));
+      ...(available.length ? available.map(card => chip(card)) : [make('span', { class: 'land-empty' },
+        exercise.columnFilter ? 'Alle brikkene i denne kategorien er plassert.' : 'Alle alternativene er plassert.')]));
     bank.append(options);
     const state = controls(placed.size + ' av ' + cards.size + ' plassert', feedback, details);
     state.check.addEventListener('click', () => {
@@ -254,7 +257,7 @@ function placement(exercise, build) {
     });
     const controlsInBank = exercise.columnFilter || exercise.controlsInBank;
     if (controlsInBank) bank.append(state.node);
-    const board = build({ bank, at, targetButton, chip, correct, checked, activate, render,
+    const board = build({ bank, categories, at, targetButton, chip, correct, checked, activate, render,
       cancelTarget: () => { activeSlot = null; } });
     update(content, [make('h3', {}, exercise.title), make('p', { class: 'land-prompt' }, exercise.prompt),
       board, ...(controlsInBank ? [] : [state.node])], preferred);
@@ -337,9 +340,9 @@ function platesExercise() {
 
   return placement({
     title: 'De store landformene',
-    prompt: 'Én rute er gitt i hver rad. Velg en kolonne for å se alternativene. Dra en brikke til en rute, eller velg brikken og trykk på ruten.',
+    prompt: 'Hver rad har én ledetråd. Velg en kategori og dra en brikke til riktig rute, eller trykk på brikken og deretter på ruten.',
     cards, targets, columnFilter: plateColumns
-  }, ({ bank, targetButton, render, cancelTarget }) => {
+  }, ({ bank, categories, targetButton, render, cancelTarget }) => {
     const rowPicker = make('div', { class: 'land-row-picker', role: 'group', 'aria-label': 'Velg rad' }, make('strong', {}, 'Rad'));
     plateRows.forEach((row, index) => {
       const key = keyed('rad', index);
@@ -361,7 +364,8 @@ function platesExercise() {
           ] : [targetButton(byId.get(slotId(row, column)))])
         );
       }))));
-    return make('div', { class: 'land-table-board' }, rowPicker, bank, make('table', { class: 'land-table', 'aria-label': 'Fyll inn tabellen om plategrenser og landformer' },
+    const choices = make('div', { class: 'land-table-choices' }, categories, bank);
+    return make('div', { class: 'land-table-board' }, choices, rowPicker, make('table', { class: 'land-table', 'aria-label': 'Fyll inn tabellen om plategrenser og landformer' },
       make('thead', {}, header), body));
   });
 }
@@ -457,7 +461,7 @@ function orderExercise() {
 function mount(id, options) {
   const root = document.getElementById(id);
   if (!root) return;
-  const nav = make('div', { class: 'land-exercise-picker', role: 'group', 'aria-label': 'Velg interaktiv oppgave' });
+  const nav = make('div', { class: 'land-exercise-picker', role: 'group', 'aria-label': 'Velg oppgave' });
   const panels = [];
   options.forEach(([label, create], index) => {
     const toggle = button(label, 'land-exercise-choice',
@@ -475,5 +479,5 @@ function mount(id, options) {
   root.append(nav, ...panels);
 }
 
-mount('landform-indre', [['Jordas oppbygning', earthExercise], ['De store landformene', platesExercise]]);
-mount('landform-ytre', [['Norges landskap gjennom tidene', orderExercise], ...landformSorts.map(exercise => [exercise.title, () => buildSort(exercise)])]);
+mount('landform-indre', [[practiceLabel, () => practice('indre')], ['Jordas oppbygning', earthExercise], ['De store landformene', platesExercise]]);
+mount('landform-ytre', [[practiceLabel, () => practice('ytre')], ['Norges landskap gjennom tidene', orderExercise], ...landformSorts.map(exercise => [exercise.title, () => buildSort(exercise)])]);

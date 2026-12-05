@@ -1,5 +1,14 @@
-.geo-landform-grid.four {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+.test-mode-grid.geo-landform-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: .65rem;
+  margin: .85rem 0 1rem;
+}
+.geo-landform-grid .test-mode-card { padding: .7rem .8rem; }
+.geo-landform-grid .test-mode-card strong { font-size: 1rem; margin-bottom: .25rem; }
+.geo-landform-grid .test-mode-card span { font-size: .86rem; line-height: 1.4; }
+
+#indre-sporsmal:has(.geo-landform-grid) > h2, #ytre-sporsmal:has(.geo-landform-grid) > h2 {
+  margin-bottom: .4rem;
 }
 
 .geo-landforms {
@@ -117,10 +126,10 @@ body.dark-mode .geo-landforms, [data-theme="dark"] .geo-landforms {
 }
 .land-sort-zone {
   background: var(--land-soft);
-  padding: .75rem;
+  padding: .65rem;
   border: 1px solid var(--land-line);
   border-radius: .65rem;
-  min-height: 8rem;
+  min-height: 6.75rem;
 }
 .geo-landforms .land-sort-zone h4 { margin: 0 0 .45rem; font-size: 1rem; }
 .land-sort-target { color: var(--land-muted); }
@@ -247,23 +256,52 @@ body.dark-mode .geo-landforms, [data-theme="dark"] .geo-landforms {
 .land-earth-figure figcaption { grid-column: 1 / -1; margin: 0; color: var(--land-muted); font-size: .85rem; }
 
 .land-table-board { min-width: 0; }
-.land-table-board .land-bank {
+.land-table-choices {
   position: sticky;
   top: 0;
   z-index: 2;
-  margin-bottom: .65rem;
+  margin-bottom: .6rem;
+  background: var(--land-bg);
 }
+.land-categories { gap: .25rem; margin: 0; padding: 0 .25rem; }
+.land-categories .land-filter {
+  flex: 1 1 auto;
+  min-height: 34px;
+  padding: .4rem .6rem;
+  border-radius: .45rem .45rem 0 0;
+  font-size: .87rem;
+  font-weight: 700;
+}
+.geo-landforms .land-categories .land-filter[aria-pressed=true] {
+  background: var(--land-accent);
+  border-color: var(--land-accent);
+  color: var(--land-bg);
+  box-shadow: none;
+}
+.land-table-choices .land-bank { padding: .45rem .55rem; border-radius: .38rem; }
 .land-table-board .land-options {
-  max-height: min(27vh, 12rem);
-  overflow-y: auto;
-  padding: 3px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: .3rem;
+  padding: 2px 0;
 }
-.land-table-board .land-chip { max-width: min(100%, 21rem); }
-.land-table-board .land-chip:has(.land-visual) { width: min(100%,9rem); }
-.land-table-board .land-controls { margin-top: .55rem; }
+.land-table-board .land-chip { min-height: 34px; padding: .26rem .5rem; font-size: .86rem; }
+.land-table-board .land-chip:has(.land-visual) { display: grid; place-items: center; }
+.land-table-board .land-visual svg { height: auto; max-height: 70px; }
+.land-table-board .land-empty { grid-column: 1 / -1; font-size: .85rem; }
+.land-table-board .land-controls {
+  display: flex;
+  gap: .35rem .65rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: .38rem;
+}
+.land-table-board .land-controls .land-action { min-height: 33px; padding: .3rem .55rem; font-size: .84rem; }
+.geo-landforms .land-table-board .land-controls p { margin: 0; font-size: .85rem; }
+.land-table-board .land-details { flex-basis: 100%; }
 .geo-landforms .land-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0; }
 .geo-landforms .land-table th, .geo-landforms .land-table td {
-  padding: .36rem;
+  padding: .24rem .34rem;
   word-break: normal;
   overflow-wrap: anywhere;
   vertical-align: middle;
@@ -273,12 +311,14 @@ body.dark-mode .geo-landforms, [data-theme="dark"] .geo-landforms {
   background: var(--land-bg);
 }
 .geo-landforms .land-table thead th, .geo-landforms .land-table th[scope=row] { background: var(--land-soft); font-size: .86rem; }
-.geo-landforms .land-table thead th:first-child { width: 2.8rem; }
+.geo-landforms .land-table thead th:first-child { width: 2.25rem; }
+.geo-landforms .land-table thead th:nth-child(3) { width: 14%; }
+.geo-landforms .land-table thead th:nth-child(4) { width: 25%; }
 .geo-landforms .land-table .land-given { background: var(--land-paper); }
-.land-clue { font-size: .88rem; line-height: 1.42; }
+.land-clue { font-size: .85rem; line-height: 1.35; }
 .land-clue-label {
   display: block;
-  margin-bottom: .2rem;
+  margin-bottom: .08rem;
   font-size: .73rem;
   font-weight: 700;
   color: var(--land-muted);
@@ -289,8 +329,8 @@ body.dark-mode .geo-landforms, [data-theme="dark"] .geo-landforms {
   background: var(--land-soft);
   display: block;
   width: 100%;
-  min-height: 38px;
-  padding: .38em;
+  min-height: 30px;
+  padding: .26rem .38rem;
   text-align: left;
   font-size: .86rem;
 }
@@ -308,7 +348,13 @@ body.dark-mode .geo-landforms, [data-theme="dark"] .geo-landforms {
   .land-earth-values { display: block; }
 }
 @container (max-width: 660px) {
-  .land-table-board .land-bank { position: static; }
+  .land-table-choices { position: static; }
+  .land-table-board .land-options {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+    max-height: min(28vh, 10rem);
+    overflow-y: auto;
+  }
+  .land-table-board .land-chip, .land-categories .land-filter { min-height: 37px; }
   .land-row-picker { display: flex; margin-bottom: .65rem; }
   .land-row-picker .land-filter { min-width: 36px; }
   .geo-landforms .land-table { display: block; }
@@ -330,6 +376,7 @@ body.dark-mode .geo-landforms, [data-theme="dark"] .geo-landforms {
     border-bottom-width: 0;
   }
   .geo-landforms .land-table td:last-child { border-bottom-width: 1px; }
+  .geo-landforms .land-slot { min-height: 36px; }
   .land-mobile-column { display: block; font-size: .83rem; font-weight: 700; }
   .land-clue .land-visual, .land-slot .land-visual { max-width: 10rem; }
 }

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 350">
+<title>En hoveddal og en sidedal</title>
+<desc>En sidedal med en bekk munner ut over bunnen av en bred hoveddal.</desc>
+<rect width="800" height="350" rx="14" fill="#ecf4f1"/>
+<path d="m27 174 45-55 35 22 52-64 37 35 24-9 62 61 35-26 30-46 54 57 51-12 31-39 35 29 44-42 41 28 33-30 36 43 30-11 68 61v113H27Z" fill="#d8e2d6"/>
+<path d="m27 185 35-43 27 13 38 36 44-25 34 1 36 22 31-12 23 24 20 9 21 30 24 22 46 14 47 7 65-13 29-19 22-57 36-37 21-11 22 6 38-31 39 30 35-11 55 35v121H27Z" fill="#b6bf94" stroke="#617565" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M27 207c28-6 56-28 86-30 47-4 76 17 119 17 37 0 65 6 83 15 15 7 14 30 30 45 21 20 49 22 70 25-37 7-58 5-70-5l-38-32-29-20-59-16c-77-11-108-13-192 4Z" fill="#dce4c9"/>
+<path d="M41 207c38-5 55-21 86-18 22 3 35 11 60 15s58-2 82 4c18 5 30 8 39 18 15 15 15 35 40 46 9 4 22 5 29 8m-2 1c43 0 79 1 137 20 48 16 121 24 260 20" fill="none" stroke="#1e6f90" stroke-width="5" stroke-linecap="round"/>
+<path d="M311 228c9 13 16 31 30 40" fill="none" stroke="#abdfeb" stroke-width="2.5" stroke-linecap="round"/>
+<g fill="#244a41" font-family="system-ui,sans-serif" font-size="28" font-weight="700">
+ <text x="138" y="82" paint-order="stroke" stroke="#ecf4f1" stroke-width="5">Sidedal</text>
+ <path d="m184 91 16 79" fill="none" stroke="#244a41" stroke-width="2" stroke-linecap="round"/>
+ <text x="536" y="95" paint-order="stroke" stroke="#ecf4f1" stroke-width="5">Hoveddal</text>
+ <path d="m569 104-93 163" fill="none" stroke="#244a41" stroke-width="2" stroke-linecap="round"/>
+</g>
+</svg>

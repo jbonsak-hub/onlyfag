@@ -1,9 +1,14 @@
 import {geographicToUTM} from './projection.js?v=20261101-2';
 import {createTileLayer,TILE_RESOLUTION,MAX_LEVEL} from './tiles.js?v=20261101-3';
 import {createMarineOverlay} from './overlay.js?v=20261101-2';
+import {exerciseMapView} from './exercise-view.js?v=20261205-1';
 
 const $=selector=>document.querySelector(selector),canvas=$('#map'),wrap=$('#map-wrap'),ctx=canvas.getContext('2d');
-const embedded=new URLSearchParams(location.search).get('embedded')==='1'&&parent!==window;
+const params = new URLSearchParams(location.search);
+const exercise = params.get('embed') === 'exercise';
+const embedded = parent !== window && (exercise || params.get('embedded') === '1');
+const exerciseView = exerciseMapView(params, exercise && embedded);
+let exerciseViewPending = Boolean(exerciseView);
 document.body.classList.toggle('embedded',embedded);
 let dark=false;
 try{dark=localStorage.getItem('onlyfag.marine-limit.dark')==='true';}catch{}
@@ -20,7 +25,8 @@ function theme(value){dark=value;document.body.classList.toggle('dark',dark);$('
 $('#theme').hidden=embedded;
 $('#theme').onclick=()=>{theme(!dark);try{localStorage.setItem('onlyfag.marine-limit.dark',String(dark));}catch{}};
 window.addEventListener('message',event=>{
- if(!embedded||event.source!==parent||event.origin!==location.origin||event.data?.type!=='marine-limit-host')return;
+ const hostMessage = exercise ? 'geo-exercise-map-host' : 'marine-limit-host';
+ if(!embedded||event.source!==parent||event.origin!==location.origin||event.data?.type!==hostMessage)return;
  if(typeof event.data.dark==='boolean')theme(event.data.dark);
  if(typeof event.data.visible==='boolean')tiles.setVisible(event.data.visible);
 });
@@ -54,7 +60,9 @@ function screen(x,y){const s=scale();return [(x-view.x)*s+w/2,(y-view.y)*s+h/2];
 function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw();});}
 function resize(){
  const rect=wrap.getBoundingClientRect();w=rect.width;h=rect.height;
+ if (w <= 34 || h <= 24) return;
  fit=Math.min((w-34)/(national.bounds[2]-national.bounds[0]),(h-24)/(national.bounds[3]-national.bounds[1]));
+ if (ready && exerciseViewPending) resetView();
  const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);schedule();
 }
 function drawLocal(color,dpr){
@@ -96,7 +104,15 @@ function setZoom(next,x=w/2,y=h/2){
  view.z=Math.max(.4,Math.min(maximum,next));view.x=anchor[0]-(x-w/2)/scale();view.y=anchor[1]-(y-h/2)/scale();schedule();
 }
 function zoom(factor,x=w/2,y=h/2){setZoom(view.z*factor,x,y);}
-function home(){if(!ready)return;status('');$('#place').value='';Object.assign(view,{x:national.x,y:national.y,z:1});marker=null;$('#info').hidden=true;schedule();}
+function resetView() {
+ const preset = exerciseView ?? national;
+ const maxScale = 2 ** MAX_LEVEL / TILE_RESOLUTION;
+ const scale = exerciseView ? Math.min(maxScale, Math.min(w, h) / preset.metres) : fit;
+ Object.assign(view, {x: preset.x, y: preset.y, z: Math.max(.4, scale / fit)});
+ exerciseViewPending = false;
+}
+function home(){if(!ready||w<=34||h<=24)return;status('');$('#place').value='';resetView();marker=null;$('#info').hidden=true;schedule();}
+if (exerciseView) $('#home').setAttribute('aria-label', 'Tilbake til oppgavens kartutsnitt');
 function inspect(x,y){
  if(!ready)return;const point=world(x,y);ctx.save();ctx.setTransform(1,0,0,1,0,0);const found=marineOverlay.hit(point,{ctx,features:overview});ctx.restore();marker=point;
  $('#info-title').textContent=found?'Kartlagt under marin grense':'Ingen blå flate her';

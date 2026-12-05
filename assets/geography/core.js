@@ -38,6 +38,7 @@ function toggleMenu(header){
 }
 function showContent(id, item){
   stopOpenGuessr();
+  Object.values(topicJeopardyGames).forEach(game => game.stopTimer());
   document.body.classList.remove('quiz-fullscreen','jeopardy-fullscreen','weather-jeopardy-fullscreen','inner-jeopardy-fullscreen','outer-jeopardy-fullscreen','resource-jeopardy-fullscreen','demography-jeopardy-fullscreen','sidebar-open');
   document.querySelectorAll('.quiz-mode-content').forEach(el => el.classList.remove('active'));
   const shell0 = document.getElementById('jeopardy-shell'); if(shell0) shell0.classList.remove('playing');
@@ -1798,6 +1799,7 @@ function startJeopardyGame(){
   const selected = selectedJeopardyCategories();
   const status = document.getElementById('jeopardy-status');
   const board = document.getElementById('jeopardy-board');
+  if (!board) return;
   closeJeopardyCard();
   if(selected.length < 3 || selected.length > 5){
     if(status) status.textContent = `Du har valgt ${selected.length}. Velg mellom 3 og 5 kategorier.`;
@@ -1815,14 +1817,19 @@ function startJeopardyGame(){
   board.style.gridTemplateColumns = `repeat(${activeJeopardyCategories.length}, minmax(0, 1fr))`;
   let cells = activeJeopardyCategories.map(cat => `<div class="jeopardy-cell jeopardy-head">${cat.name}</div>`).join('');
   for(let r=0;r<5;r++){
-    cells += activeJeopardyCategories.map(cat => `<button class="jeopardy-cell jeopardy-value" onclick="openJeopardyQuestion('${cat.id}', ${r}, this)">${cat.questions[r].value}</button>`).join('');
+    cells += activeJeopardyCategories.map(cat => {
+      const item = cat.questions[r];
+      return item
+        ? `<button type="button" class="jeopardy-cell jeopardy-value" aria-label="${escapeJeopardyHtml(cat.name)}, ${item.value} poeng" onclick="openJeopardyQuestion('${cat.id}', ${r}, this)">${item.value}</button>`
+        : '<button type="button" class="jeopardy-cell jeopardy-value used" disabled>–</button>';
+    }).join('');
   }
   board.innerHTML = cells;
 }
 function renderScoreboard(){
   const board = document.getElementById('jeopardy-scoreboard');
   if(!board) return;
-  board.innerHTML = jeopardyTeams.map(t => `<div class="score-card"><strong>${t.name}</strong><span>${t.score}</span></div>`).join('');
+  board.innerHTML = jeopardyTeams.map(t => `<div class="score-card"><strong>${escapeJeopardyHtml(t.name)}</strong><span>${t.score}</span></div>`).join('');
 }
 function returnToJeopardySetup(clearSelections=true){
   const shell = document.getElementById('jeopardy-shell');
@@ -2058,7 +2065,6 @@ const INNER_CONTROL_QUESTIONS = [
 {cat:"Bergarter og Norge",q:"Hvordan kan indre krefter både skape farer og ressurser?",a:"De kan gi jordskjelv, tsunamier og vulkanutbrudd, men også mineraler, geotermisk energi, fruktbar jord og olje- og gassfeller."}
 ];
 
-const INNER_JEOPARDY_VALUES=[100,200,300,400,500];
 const INNER_JEOPARDY_CATEGORIES=[
 {name:"Jordas indre",questions:[
 {q:"Hva består litosfæren av?",a:"Jordskorpa og den stive øverste delen av mantelen."},
@@ -2101,9 +2107,6 @@ let innerFindErrorCurrent=null;
 let innerTermSelectedTerm=null;
 let innerTermSelectedDef=null;
 let innerTermMatches=0;
-let innerJeopardyTeams=[];
-let innerJeopardyCurrent=null;
-let innerJeopardyTimerInterval=null;
 let innerControlRendered=false;
 function showIndreTestMode(mode,btn){
   document.querySelectorAll("#indre-sporsmal .test-mode-panel").forEach(function(el){el.classList.remove("active");});
@@ -2118,7 +2121,7 @@ function showIndreTestMode(mode,btn){
     document.body.classList.remove("quiz-fullscreen","jeopardy-fullscreen","weather-jeopardy-fullscreen","outer-jeopardy-fullscreen","resource-jeopardy-fullscreen","demography-jeopardy-fullscreen","sidebar-open");
     const section=document.getElementById("indre-sporsmal");
     if(section) section.classList.add("active");
-    resetInnerJeopardy(false);
+    resetInnerJeopardy();
   }else{
     document.body.classList.remove("inner-jeopardy-fullscreen","sidebar-open");
   }
@@ -2128,7 +2131,7 @@ function showIndreTestMode(mode,btn){
 }
 function exitInnerJeopardyMode(){
   document.body.classList.remove("inner-jeopardy-fullscreen","sidebar-open");
-  resetInnerJeopardy(true);
+  resetInnerJeopardy();
   document.querySelectorAll("#indre-sporsmal .test-mode-panel").forEach(function(el){el.classList.remove("active");});
   document.querySelectorAll("#indre-sporsmal .test-mode-card").forEach(function(el){el.classList.remove("active");});
   const intro=document.getElementById("indre-test-intro");
@@ -2233,127 +2236,6 @@ function renderInnerControlQuestions(){
     article.appendChild(title);article.appendChild(button);article.appendChild(answer);box.appendChild(article);
   });
   innerControlRendered=true;
-}
-function renderInnerTeamInputs(){
-  const count=parseInt(document.getElementById("inner-team-count")?.value||"2",10);
-  const box=document.getElementById("inner-team-inputs");
-  if(!box) return;
-  box.innerHTML="";
-  for(let i=1;i<=count;i++){
-    const field=document.createElement("div");field.className="setup-field";
-    const label=document.createElement("label");label.htmlFor="inner-team-name-"+i;label.textContent="Lagnavn "+i;
-    const input=document.createElement("input");input.id="inner-team-name-"+i;input.className="inner-team-name";input.value="Lag "+i;
-    field.appendChild(label);field.appendChild(input);box.appendChild(field);
-  }
-}
-function startInnerJeopardyGame(){
-  innerJeopardyTeams=Array.from(document.querySelectorAll(".inner-team-name")).map(function(input,index){
-    return {name:input.value.trim()||("Lag "+(index+1)),score:0};
-  });
-  const setup=document.getElementById("inner-jeopardy-setup");
-  const game=document.getElementById("inner-jeopardy-game");
-  if(setup) setup.style.display="none";
-  if(game) game.style.display="block";
-  const status=document.getElementById("inner-jeopardy-status");
-  if(status) status.textContent=INNER_JEOPARDY_CATEGORIES.length+" kategorier · "+innerJeopardyTeams.length+" lag";
-  renderInnerScoreboard();buildInnerJeopardyBoard();closeInnerJeopardyCard();
-}
-function buildInnerJeopardyBoard(){
-  const board=document.getElementById("inner-jeopardy-board");
-  if(!board) return;
-  board.style.gridTemplateColumns="repeat("+INNER_JEOPARDY_CATEGORIES.length+", minmax(105px,1fr))";
-  board.innerHTML="";
-  INNER_JEOPARDY_CATEGORIES.forEach(function(category){
-    const head=document.createElement("div");head.className="jeopardy-category";head.textContent=category.name;board.appendChild(head);
-  });
-  for(let row=0;row<5;row++){
-    INNER_JEOPARDY_CATEGORIES.forEach(function(category){
-      const question=category.questions[row];const value=INNER_JEOPARDY_VALUES[row];
-      const button=document.createElement("button");button.className="jeopardy-cell jeopardy-value";button.textContent=String(value);
-      button.addEventListener("click",function(){openInnerJeopardyQuestion(button,category,question,value);});
-      board.appendChild(button);
-    });
-  }
-}
-function openInnerJeopardyQuestion(button,category,question,value){
-  if(!button||button.classList.contains("used")) return;
-  button.classList.add("used");
-  innerJeopardyCurrent={button:button,category:category.name,q:question.q,a:question.a,value:value};
-  const card=document.getElementById("inner-question-card");
-  if(!card) return;
-  card.innerHTML="";
-  const meta=document.createElement("div");meta.className="jeopardy-question-meta";
-  const catPill=document.createElement("span");catPill.textContent=category.name;
-  const valuePill=document.createElement("span");valuePill.textContent=value+" poeng";
-  const timerPill=document.createElement("span");timerPill.id="inner-timer-pill";timerPill.style.display="none";
-  meta.appendChild(catPill);meta.appendChild(valuePill);meta.appendChild(timerPill);
-  const questionText=document.createElement("div");questionText.className="jeopardy-question-text";questionText.textContent=question.q;
-  const reveal=document.createElement("button");reveal.className="jeopardy-reveal";reveal.textContent="Vis fasit";reveal.addEventListener("click",revealInnerJeopardyAnswer);
-  const answer=document.createElement("div");answer.className="jeopardy-answer";answer.id="inner-jeopardy-answer";
-  card.appendChild(meta);card.appendChild(questionText);card.appendChild(reveal);card.appendChild(answer);
-  startInnerJeopardyTimer();
-}
-function startInnerJeopardyTimer(){
-  clearInterval(innerJeopardyTimerInterval);
-  const seconds=parseInt(document.getElementById("inner-timer")?.value||"0",10);
-  const pill=document.getElementById("inner-timer-pill");
-  if(!pill||!seconds) return;
-  let remaining=seconds;pill.style.display="inline-block";pill.textContent=remaining+" sek";
-  innerJeopardyTimerInterval=setInterval(function(){
-    remaining--;pill.textContent=remaining>0?remaining+" sek":"Tiden er ute";
-    if(remaining<=0) clearInterval(innerJeopardyTimerInterval);
-  },1000);
-}
-function revealInnerJeopardyAnswer(){
-  if(!innerJeopardyCurrent) return;
-  clearInterval(innerJeopardyTimerInterval);
-  const answer=document.getElementById("inner-jeopardy-answer");
-  if(!answer) return;
-  answer.innerHTML="";
-  const strong=document.createElement("strong");strong.textContent="Fasit: ";
-  answer.appendChild(strong);answer.appendChild(document.createTextNode(innerJeopardyCurrent.a));
-  const actions=document.createElement("div");actions.className="score-actions";
-  innerJeopardyTeams.forEach(function(team,index){
-    const plus=document.createElement("button");plus.className="score-button";plus.textContent="+"+innerJeopardyCurrent.value+" til "+team.name;
-    plus.addEventListener("click",function(){awardInnerJeopardy(index,innerJeopardyCurrent.value);});
-    const minus=document.createElement("button");minus.className="score-button minus";minus.textContent="−"+innerJeopardyCurrent.value+" fra "+team.name;
-    minus.addEventListener("click",function(){awardInnerJeopardy(index,-innerJeopardyCurrent.value);});
-    actions.appendChild(plus);actions.appendChild(minus);
-  });
-  const close=document.createElement("button");close.className="jeopardy-close";close.textContent="Ferdig";close.addEventListener("click",closeInnerJeopardyCard);
-  actions.appendChild(close);answer.appendChild(actions);answer.classList.add("open");
-}
-function awardInnerJeopardy(index,delta){
-  if(!innerJeopardyTeams[index]) return;
-  innerJeopardyTeams[index].score+=delta;renderInnerScoreboard();
-}
-function renderInnerScoreboard(){
-  const board=document.getElementById("inner-scoreboard");
-  if(!board) return;
-  board.innerHTML="";
-  innerJeopardyTeams.forEach(function(team){
-    const card=document.createElement("div");card.className="score-card";
-    const name=document.createElement("strong");name.textContent=team.name;
-    const score=document.createElement("span");score.textContent=String(team.score);
-    card.appendChild(name);card.appendChild(score);board.appendChild(card);
-  });
-}
-function closeInnerJeopardyCard(){
-  clearInterval(innerJeopardyTimerInterval);innerJeopardyCurrent=null;
-  const card=document.getElementById("inner-question-card");
-  if(card){
-    card.innerHTML="";
-    const placeholder=document.createElement("div");placeholder.className="jeopardy-placeholder";placeholder.textContent="Velg en rute i brettet.";
-    card.appendChild(placeholder);
-  }
-}
-function resetInnerJeopardy(){
-  clearInterval(innerJeopardyTimerInterval);innerJeopardyCurrent=null;innerJeopardyTeams=[];
-  const setup=document.getElementById("inner-jeopardy-setup");const game=document.getElementById("inner-jeopardy-game");
-  if(setup) setup.style.display="block";if(game) game.style.display="none";
-  const board=document.getElementById("inner-jeopardy-board");const score=document.getElementById("inner-scoreboard");
-  if(board) board.innerHTML="";if(score) score.innerHTML="";
-  closeInnerJeopardyCard();renderInnerTeamInputs();
 }
 
 const OUTER_FIND_ERROR_ROUNDS=[
@@ -2501,7 +2383,6 @@ const OUTER_CORE_CONTROL_QUESTIONS=[
 {cat:"Sammenheng",q:"Hvorfor er fjorder vanlige i Norge, men ikke langs de fleste middelhavskyster?",a:"Fjorder krever dype daler erodert av store isbreer og senere fylt av hav. De fleste middelhavskyster var ikke dekket av slike dalbreer i kvartærtidens istider."}
 ];
 
-const OUTER_JEOPARDY_VALUES=[100,200,300,400,500];
 const OUTER_JEOPARDY_CATEGORIES=[
 {name:"Grunnprosesser",questions:[
 {q:"Hva er forvitring?",a:"Nedbryting av fjell og stein på stedet."},
@@ -2542,7 +2423,7 @@ const OUTER_JEOPARDY_CATEGORIES=[
 ];
 
 let outerFindErrorCurrent=null,outerTermSelectedTerm=null,outerTermSelectedDef=null,outerTermMatches=0;
-let outerJeopardyTeams=[],outerJeopardyCurrent=null,outerJeopardyTimerInterval=null,outerControlRendered=false;
+let outerControlRendered=false;
 function showYtreTestMode(mode,btn){
   document.querySelectorAll("#ytre-sporsmal .test-mode-panel").forEach(function(el){el.classList.remove("active");});
   document.querySelectorAll("#ytre-sporsmal .test-mode-card").forEach(function(el){el.classList.remove("active");});
@@ -2551,14 +2432,14 @@ function showYtreTestMode(mode,btn){
   if(mode==="jeopardy"){
     document.body.classList.add("outer-jeopardy-fullscreen");
     document.body.classList.remove("quiz-fullscreen","jeopardy-fullscreen","weather-jeopardy-fullscreen","inner-jeopardy-fullscreen","resource-jeopardy-fullscreen","demography-jeopardy-fullscreen","sidebar-open");
-    document.getElementById("ytre-sporsmal")?.classList.add("active");resetOuterJeopardy(false);
+    document.getElementById("ytre-sporsmal")?.classList.add("active");resetOuterJeopardy();
   }else document.body.classList.remove("outer-jeopardy-fullscreen","sidebar-open");
   if(mode==="feil") newOuterFindErrorRound();
   if(mode==="begrep") startOuterTermMatchGame();
   if(mode==="kontroll") renderOuterControlQuestions();
 }
 function exitOuterJeopardyMode(){
-  document.body.classList.remove("outer-jeopardy-fullscreen","sidebar-open");resetOuterJeopardy(true);
+  document.body.classList.remove("outer-jeopardy-fullscreen","sidebar-open");resetOuterJeopardy();
   document.querySelectorAll("#ytre-sporsmal .test-mode-panel").forEach(function(el){el.classList.remove("active");});
   document.querySelectorAll("#ytre-sporsmal .test-mode-card").forEach(function(el){el.classList.remove("active");});
   document.getElementById("ytre-test-intro")?.classList.add("active");
@@ -2609,37 +2490,6 @@ function renderOuterControlQuestions(){
   if(outerControlRendered)return;const box=document.getElementById("outer-control-questions");if(!box)return;
   getOuterControlQuestions().forEach(function(item,index){const article=document.createElement("article");article.className="q-card";const title=document.createElement("div");title.className="q-title";const badge=document.createElement("span");badge.className="badge";badge.textContent=String(index+1);title.appendChild(badge);title.appendChild(document.createTextNode(item.q));const button=document.createElement("button");button.className="answer-toggle";button.textContent="Vis fasit";button.addEventListener("click",function(){toggleAnswer(button);});const answer=document.createElement("div");answer.className="answer-box";answer.textContent=item.a;article.appendChild(title);article.appendChild(button);article.appendChild(answer);box.appendChild(article);});outerControlRendered=true;
 }
-function renderOuterTeamInputs(){
-  const count=parseInt(document.getElementById("outer-team-count")?.value||"2",10),box=document.getElementById("outer-team-inputs");if(!box)return;box.innerHTML="";
-  for(let i=1;i<=count;i++){const f=document.createElement("div");f.className="setup-field";const l=document.createElement("label");l.htmlFor="outer-team-name-"+i;l.textContent="Lagnavn "+i;const input=document.createElement("input");input.id="outer-team-name-"+i;input.className="outer-team-name";input.value="Lag "+i;f.appendChild(l);f.appendChild(input);box.appendChild(f);}
-}
-function startOuterJeopardyGame(){
-  outerJeopardyTeams=Array.from(document.querySelectorAll(".outer-team-name")).map(function(input,index){return{name:input.value.trim()||("Lag "+(index+1)),score:0};});
-  const setup=document.getElementById("outer-jeopardy-setup"),game=document.getElementById("outer-jeopardy-game");if(setup)setup.style.display="none";if(game)game.style.display="block";
-  const status=document.getElementById("outer-jeopardy-status");if(status)status.textContent=OUTER_JEOPARDY_CATEGORIES.length+" kategorier · "+outerJeopardyTeams.length+" lag";renderOuterScoreboard();buildOuterJeopardyBoard();closeOuterJeopardyCard();
-}
-function buildOuterJeopardyBoard(){
-  const board=document.getElementById("outer-jeopardy-board");if(!board)return;board.style.gridTemplateColumns="repeat("+OUTER_JEOPARDY_CATEGORIES.length+", minmax(105px,1fr))";board.innerHTML="";
-  OUTER_JEOPARDY_CATEGORIES.forEach(function(cat){const h=document.createElement("div");h.className="jeopardy-category";h.textContent=cat.name;board.appendChild(h);});
-  for(let row=0;row<5;row++)OUTER_JEOPARDY_CATEGORIES.forEach(function(cat){const q=cat.questions[row],value=OUTER_JEOPARDY_VALUES[row],b=document.createElement("button");b.className="jeopardy-cell jeopardy-value";b.textContent=String(value);b.addEventListener("click",function(){openOuterJeopardyQuestion(b,cat,q,value);});board.appendChild(b);});
-}
-function openOuterJeopardyQuestion(button,category,question,value){
-  if(!button||button.classList.contains("used"))return;button.classList.add("used");outerJeopardyCurrent={button:button,category:category.name,q:question.q,a:question.a,value:value};const card=document.getElementById("outer-question-card");if(!card)return;card.innerHTML="";
-  const meta=document.createElement("div");meta.className="jeopardy-question-meta";const c=document.createElement("span");c.textContent=category.name;const v=document.createElement("span");v.textContent=value+" poeng";const t=document.createElement("span");t.id="outer-timer-pill";t.style.display="none";meta.appendChild(c);meta.appendChild(v);meta.appendChild(t);
-  const qt=document.createElement("div");qt.className="jeopardy-question-text";qt.textContent=question.q;const reveal=document.createElement("button");reveal.className="jeopardy-reveal";reveal.textContent="Vis fasit";reveal.addEventListener("click",revealOuterJeopardyAnswer);const answer=document.createElement("div");answer.className="jeopardy-answer";answer.id="outer-jeopardy-answer";card.appendChild(meta);card.appendChild(qt);card.appendChild(reveal);card.appendChild(answer);startOuterJeopardyTimer();
-}
-function startOuterJeopardyTimer(){
-  clearInterval(outerJeopardyTimerInterval);const seconds=parseInt(document.getElementById("outer-timer")?.value||"0",10),pill=document.getElementById("outer-timer-pill");if(!pill||!seconds)return;let remaining=seconds;pill.style.display="inline-block";pill.textContent=remaining+" sek";outerJeopardyTimerInterval=setInterval(function(){remaining--;pill.textContent=remaining>0?remaining+" sek":"Tiden er ute";if(remaining<=0)clearInterval(outerJeopardyTimerInterval);},1000);
-}
-function revealOuterJeopardyAnswer(){
-  if(!outerJeopardyCurrent)return;clearInterval(outerJeopardyTimerInterval);const answer=document.getElementById("outer-jeopardy-answer");if(!answer)return;answer.innerHTML="";const strong=document.createElement("strong");strong.textContent="Fasit: ";answer.appendChild(strong);answer.appendChild(document.createTextNode(outerJeopardyCurrent.a));const actions=document.createElement("div");actions.className="score-actions";
-  outerJeopardyTeams.forEach(function(team,index){const plus=document.createElement("button");plus.className="score-button";plus.textContent="+"+outerJeopardyCurrent.value+" til "+team.name;plus.addEventListener("click",function(){awardOuterJeopardy(index,outerJeopardyCurrent.value);});const minus=document.createElement("button");minus.className="score-button minus";minus.textContent="−"+outerJeopardyCurrent.value+" fra "+team.name;minus.addEventListener("click",function(){awardOuterJeopardy(index,-outerJeopardyCurrent.value);});actions.appendChild(plus);actions.appendChild(minus);});
-  const close=document.createElement("button");close.className="jeopardy-close";close.textContent="Ferdig";close.addEventListener("click",closeOuterJeopardyCard);actions.appendChild(close);answer.appendChild(actions);answer.classList.add("open");
-}
-function awardOuterJeopardy(index,delta){if(!outerJeopardyTeams[index])return;outerJeopardyTeams[index].score+=delta;renderOuterScoreboard();}
-function renderOuterScoreboard(){const board=document.getElementById("outer-scoreboard");if(!board)return;board.innerHTML="";outerJeopardyTeams.forEach(function(team){const card=document.createElement("div");card.className="score-card";const name=document.createElement("strong");name.textContent=team.name;const score=document.createElement("span");score.textContent=String(team.score);card.appendChild(name);card.appendChild(score);board.appendChild(card);});}
-function closeOuterJeopardyCard(){clearInterval(outerJeopardyTimerInterval);outerJeopardyCurrent=null;const card=document.getElementById("outer-question-card");if(card){card.innerHTML="";const p=document.createElement("div");p.className="jeopardy-placeholder";p.textContent="Velg en rute i brettet.";card.appendChild(p);}}
-function resetOuterJeopardy(){clearInterval(outerJeopardyTimerInterval);outerJeopardyCurrent=null;outerJeopardyTeams=[];const setup=document.getElementById("outer-jeopardy-setup"),game=document.getElementById("outer-jeopardy-game");if(setup)setup.style.display="block";if(game)game.style.display="none";const board=document.getElementById("outer-jeopardy-board"),score=document.getElementById("outer-scoreboard");if(board)board.innerHTML="";if(score)score.innerHTML="";closeOuterJeopardyCard();renderOuterTeamInputs();}
 
 
 const RESOURCE_FIND_ERROR_ROUNDS=[
@@ -2826,7 +2676,6 @@ const RESOURCE_CORE_CONTROL_QUESTIONS=[
 {cat:"Konflikter",q:"Hvordan bør en geografisk drøfting av en interessekonflikt bygges opp?",a:"Identifiser aktører, verdier og rettigheter; vis fordeling av nytte og kostnad i rom og tid; vurder lovverk, makt, alternativer, samlet belastning og mulige avbøtende tiltak."}
 ];
 
-const RESOURCE_JEOPARDY_VALUES=[100,200,300,400,500];
 const RESOURCE_JEOPARDY_CATEGORIES=[
 {name:"Ressurser og bærekraft",questions:[
 {q:"Når blir en naturforekomst en naturressurs?",a:"Når mennesker har behov for den og kunnskap, teknologi, økonomi og rammer som gjør utnyttelse mulig."},
@@ -2867,7 +2716,7 @@ const RESOURCE_JEOPARDY_CATEGORIES=[
 ];
 
 let resourceFindErrorCurrent=null,resourceTermSelectedTerm=null,resourceTermSelectedDef=null,resourceTermMatches=0;
-let resourceJeopardyTeams=[],resourceJeopardyCurrent=null,resourceJeopardyTimerInterval=null,resourceControlRendered=false;
+let resourceControlRendered=false;
 function showResourceTestMode(mode,btn){
   document.querySelectorAll("#ressurs-sporsmal .test-mode-panel").forEach(function(el){el.classList.remove("active");});
   document.querySelectorAll("#ressurs-sporsmal .test-mode-card").forEach(function(el){el.classList.remove("active");});
@@ -2876,14 +2725,14 @@ function showResourceTestMode(mode,btn){
   if(mode==="jeopardy"){
     document.body.classList.add("resource-jeopardy-fullscreen");
     document.body.classList.remove("quiz-fullscreen","jeopardy-fullscreen","weather-jeopardy-fullscreen","inner-jeopardy-fullscreen","outer-jeopardy-fullscreen","demography-jeopardy-fullscreen","sidebar-open");
-    document.getElementById("ressurs-sporsmal")?.classList.add("active");resetResourceJeopardy(false);
+    document.getElementById("ressurs-sporsmal")?.classList.add("active");resetResourceJeopardy();
   }else document.body.classList.remove("resource-jeopardy-fullscreen","sidebar-open");
   if(mode==="feil")newResourceFindErrorRound();
   if(mode==="begrep")startResourceTermMatchGame();
   if(mode==="kontroll")renderResourceControlQuestions();
 }
 function exitResourceJeopardyMode(){
-  document.body.classList.remove("resource-jeopardy-fullscreen","sidebar-open");resetResourceJeopardy(true);
+  document.body.classList.remove("resource-jeopardy-fullscreen","sidebar-open");resetResourceJeopardy();
   document.querySelectorAll("#ressurs-sporsmal .test-mode-panel").forEach(function(el){el.classList.remove("active");});
   document.querySelectorAll("#ressurs-sporsmal .test-mode-card").forEach(function(el){el.classList.remove("active");});
   document.getElementById("ressurs-test-intro")?.classList.add("active");
@@ -2934,37 +2783,6 @@ function renderResourceControlQuestions(){
   if(resourceControlRendered)return;const box=document.getElementById("resource-control-questions");if(!box)return;
   getResourceControlQuestions().forEach(function(item,index){const article=document.createElement("article");article.className="q-card";const title=document.createElement("div");title.className="q-title";const badge=document.createElement("span");badge.className="badge";badge.textContent=String(index+1);title.appendChild(badge);title.appendChild(document.createTextNode(item.q));const button=document.createElement("button");button.className="answer-toggle";button.textContent="Vis fasit";button.addEventListener("click",function(){toggleAnswer(button);});const answer=document.createElement("div");answer.className="answer-box";answer.textContent=item.a;article.appendChild(title);article.appendChild(button);article.appendChild(answer);box.appendChild(article);});resourceControlRendered=true;
 }
-function renderResourceTeamInputs(){
-  const count=parseInt(document.getElementById("resource-team-count")?.value||"2",10),box=document.getElementById("resource-team-inputs");if(!box)return;box.innerHTML="";
-  for(let i=1;i<=count;i++){const f=document.createElement("div");f.className="setup-field";const l=document.createElement("label");l.htmlFor="resource-team-name-"+i;l.textContent="Lagnavn "+i;const input=document.createElement("input");input.id="resource-team-name-"+i;input.className="resource-team-name";input.value="Lag "+i;f.appendChild(l);f.appendChild(input);box.appendChild(f);}
-}
-function startResourceJeopardyGame(){
-  resourceJeopardyTeams=Array.from(document.querySelectorAll(".resource-team-name")).map(function(input,index){return{name:input.value.trim()||("Lag "+(index+1)),score:0};});
-  const setup=document.getElementById("resource-jeopardy-setup"),game=document.getElementById("resource-jeopardy-game");if(setup)setup.style.display="none";if(game)game.style.display="block";
-  const status=document.getElementById("resource-jeopardy-status");if(status)status.textContent=RESOURCE_JEOPARDY_CATEGORIES.length+" kategorier · "+resourceJeopardyTeams.length+" lag";renderResourceScoreboard();buildResourceJeopardyBoard();closeResourceJeopardyCard();
-}
-function buildResourceJeopardyBoard(){
-  const board=document.getElementById("resource-jeopardy-board");if(!board)return;board.style.gridTemplateColumns="repeat("+RESOURCE_JEOPARDY_CATEGORIES.length+", minmax(105px,1fr))";board.innerHTML="";
-  RESOURCE_JEOPARDY_CATEGORIES.forEach(function(cat){const h=document.createElement("div");h.className="jeopardy-category";h.textContent=cat.name;board.appendChild(h);});
-  for(let row=0;row<5;row++)RESOURCE_JEOPARDY_CATEGORIES.forEach(function(cat){const q=cat.questions[row],value=RESOURCE_JEOPARDY_VALUES[row],b=document.createElement("button");b.className="jeopardy-cell jeopardy-value";b.textContent=String(value);b.addEventListener("click",function(){openResourceJeopardyQuestion(b,cat,q,value);});board.appendChild(b);});
-}
-function openResourceJeopardyQuestion(button,category,question,value){
-  if(!button||button.classList.contains("used"))return;button.classList.add("used");resourceJeopardyCurrent={button:button,category:category.name,q:question.q,a:question.a,value:value};const card=document.getElementById("resource-question-card");if(!card)return;card.innerHTML="";
-  const meta=document.createElement("div");meta.className="jeopardy-question-meta";const c=document.createElement("span");c.textContent=category.name;const v=document.createElement("span");v.textContent=value+" poeng";const t=document.createElement("span");t.id="resource-timer-pill";t.style.display="none";meta.appendChild(c);meta.appendChild(v);meta.appendChild(t);
-  const qt=document.createElement("div");qt.className="jeopardy-question-text";qt.textContent=question.q;const reveal=document.createElement("button");reveal.className="jeopardy-reveal";reveal.textContent="Vis fasit";reveal.addEventListener("click",revealResourceJeopardyAnswer);const answer=document.createElement("div");answer.className="jeopardy-answer";answer.id="resource-jeopardy-answer";card.appendChild(meta);card.appendChild(qt);card.appendChild(reveal);card.appendChild(answer);startResourceJeopardyTimer();
-}
-function startResourceJeopardyTimer(){
-  clearInterval(resourceJeopardyTimerInterval);const seconds=parseInt(document.getElementById("resource-timer")?.value||"0",10),pill=document.getElementById("resource-timer-pill");if(!pill||!seconds)return;let remaining=seconds;pill.style.display="inline-block";pill.textContent=remaining+" sek";resourceJeopardyTimerInterval=setInterval(function(){remaining--;pill.textContent=remaining>0?remaining+" sek":"Tiden er ute";if(remaining<=0)clearInterval(resourceJeopardyTimerInterval);},1000);
-}
-function revealResourceJeopardyAnswer(){
-  if(!resourceJeopardyCurrent)return;clearInterval(resourceJeopardyTimerInterval);const answer=document.getElementById("resource-jeopardy-answer");if(!answer)return;answer.innerHTML="";const strong=document.createElement("strong");strong.textContent="Fasit: ";answer.appendChild(strong);answer.appendChild(document.createTextNode(resourceJeopardyCurrent.a));const actions=document.createElement("div");actions.className="score-actions";
-  resourceJeopardyTeams.forEach(function(team,index){const plus=document.createElement("button");plus.className="score-button";plus.textContent="+"+resourceJeopardyCurrent.value+" til "+team.name;plus.addEventListener("click",function(){awardResourceJeopardy(index,resourceJeopardyCurrent.value);});const minus=document.createElement("button");minus.className="score-button minus";minus.textContent="−"+resourceJeopardyCurrent.value+" fra "+team.name;minus.addEventListener("click",function(){awardResourceJeopardy(index,-resourceJeopardyCurrent.value);});actions.appendChild(plus);actions.appendChild(minus);});
-  const close=document.createElement("button");close.className="jeopardy-close";close.textContent="Ferdig";close.addEventListener("click",closeResourceJeopardyCard);actions.appendChild(close);answer.appendChild(actions);answer.classList.add("open");
-}
-function awardResourceJeopardy(index,delta){if(!resourceJeopardyTeams[index])return;resourceJeopardyTeams[index].score+=delta;renderResourceScoreboard();}
-function renderResourceScoreboard(){const board=document.getElementById("resource-scoreboard");if(!board)return;board.innerHTML="";resourceJeopardyTeams.forEach(function(team){const card=document.createElement("div");card.className="score-card";const name=document.createElement("strong");name.textContent=team.name;const score=document.createElement("span");score.textContent=String(team.score);card.appendChild(name);card.appendChild(score);board.appendChild(card);});}
-function closeResourceJeopardyCard(){clearInterval(resourceJeopardyTimerInterval);resourceJeopardyCurrent=null;const card=document.getElementById("resource-question-card");if(card){card.innerHTML="";const p=document.createElement("div");p.className="jeopardy-placeholder";p.textContent="Velg en rute i brettet.";card.appendChild(p);}}
-function resetResourceJeopardy(){clearInterval(resourceJeopardyTimerInterval);resourceJeopardyCurrent=null;resourceJeopardyTeams=[];const setup=document.getElementById("resource-jeopardy-setup"),game=document.getElementById("resource-jeopardy-game");if(setup)setup.style.display="block";if(game)game.style.display="none";const board=document.getElementById("resource-jeopardy-board"),score=document.getElementById("resource-scoreboard");if(board)board.innerHTML="";if(score)score.innerHTML="";closeResourceJeopardyCard();renderResourceTeamInputs();}
 
 
 const DEMOGRAPHY_FIND_ERROR_ROUNDS=[
@@ -3181,7 +2999,6 @@ const DEMOGRAPHY_CORE_CONTROL_QUESTIONS=[
 {cat:"Sammenheng",q:"Drøft påstanden «fattigdom skyldes for mange mennesker» ved hjelp av Malthus, Marx og Boserup.",a:"Malthus framhever naturgrenser, Marx fordeling og makt, og Boserup innovasjon under press. En god drøfting ser på både folketall, forbruk, teknologi, institusjoner, handel og fordeling."}
 ];
 
-const DEMOGRAPHY_JEOPARDY_VALUES=[100,200,300,400,500];
 const DEMOGRAPHY_JEOPARDY_CATEGORIES=[
 {name:"Tall og modeller",questions:[
 {q:"Hva er naturlig tilvekst?",a:"Fødselstall minus dødstall."},
@@ -3222,7 +3039,7 @@ const DEMOGRAPHY_JEOPARDY_CATEGORIES=[
 ];
 
 let demographyFindErrorCurrent=null,demographyTermSelectedTerm=null,demographyTermSelectedDef=null,demographyTermMatches=0;
-let demographyJeopardyTeams=[],demographyJeopardyCurrent=null,demographyJeopardyTimerInterval=null,demographyControlRendered=false;
+let demographyControlRendered=false;
 function showDemographyTestMode(mode,btn){
   document.querySelectorAll("#demografi-sporsmal .test-mode-panel").forEach(function(el){el.classList.remove("active");});
   document.querySelectorAll("#demografi-sporsmal .test-mode-card").forEach(function(el){el.classList.remove("active");});
@@ -3231,14 +3048,14 @@ function showDemographyTestMode(mode,btn){
   if(mode==="jeopardy"){
     document.body.classList.add("demography-jeopardy-fullscreen");
     document.body.classList.remove("quiz-fullscreen","jeopardy-fullscreen","weather-jeopardy-fullscreen","inner-jeopardy-fullscreen","outer-jeopardy-fullscreen","resource-jeopardy-fullscreen","sidebar-open");
-    document.getElementById("demografi-sporsmal")?.classList.add("active");resetDemographyJeopardy(false);
+    document.getElementById("demografi-sporsmal")?.classList.add("active");resetDemographyJeopardy();
   }else document.body.classList.remove("demography-jeopardy-fullscreen","sidebar-open");
   if(mode==="feil")newDemographyFindErrorRound();
   if(mode==="begrep")startDemographyTermMatchGame();
   if(mode==="kontroll")renderDemographyControlQuestions();
 }
 function exitDemographyJeopardyMode(){
-  document.body.classList.remove("demography-jeopardy-fullscreen","sidebar-open");resetDemographyJeopardy(true);
+  document.body.classList.remove("demography-jeopardy-fullscreen","sidebar-open");resetDemographyJeopardy();
   document.querySelectorAll("#demografi-sporsmal .test-mode-panel").forEach(function(el){el.classList.remove("active");});
   document.querySelectorAll("#demografi-sporsmal .test-mode-card").forEach(function(el){el.classList.remove("active");});
   document.getElementById("demografi-test-intro")?.classList.add("active");document.getElementById("demografi-sporsmal")?.classList.add("active");window.scrollTo({top:0,behavior:"smooth"});
@@ -3261,16 +3078,6 @@ function checkDemographyTermMatch(){const feedback=document.getElementById("demo
 function normalizeDemographyText(value){return String(value||"").toLocaleLowerCase("nb-NO").replace(/[–—]/g,"-").replace(/\s+/g," ").trim();}
 function getDemographyControlQuestions(){const questions=DEMOGRAPHY_CORE_CONTROL_QUESTIONS.slice();const corpus=normalizeDemographyText(questions.map(function(x){return x.q+" "+x.a;}).join(" "));getDemographyTermPairs().forEach(function(pair){const alternatives=pair.term.split("/").map(normalizeDemographyText);if(!alternatives.some(function(term){return corpus.includes(term);})){questions.push({cat:"Begreper",q:"Hva betyr "+pair.term+"?",a:pair.def});}});return questions;}
 function renderDemographyControlQuestions(){if(demographyControlRendered)return;const box=document.getElementById("demography-control-questions");if(!box)return;getDemographyControlQuestions().forEach(function(item,index){const article=document.createElement("article");article.className="q-card";const title=document.createElement("div");title.className="q-title";const badge=document.createElement("span");badge.className="badge";badge.textContent=String(index+1);title.appendChild(badge);title.appendChild(document.createTextNode(item.q));const button=document.createElement("button");button.className="answer-toggle";button.textContent="Vis fasit";button.addEventListener("click",function(){toggleAnswer(button);});const answer=document.createElement("div");answer.className="answer-box";answer.textContent=item.a;article.appendChild(title);article.appendChild(button);article.appendChild(answer);box.appendChild(article);});demographyControlRendered=true;}
-function renderDemographyTeamInputs(){const count=parseInt(document.getElementById("demography-team-count")?.value||"2",10),box=document.getElementById("demography-team-inputs");if(!box)return;box.innerHTML="";for(let i=1;i<=count;i++){const f=document.createElement("div");f.className="setup-field";const l=document.createElement("label");l.htmlFor="demography-team-name-"+i;l.textContent="Lagnavn "+i;const input=document.createElement("input");input.id="demography-team-name-"+i;input.className="demography-team-name";input.value="Lag "+i;f.appendChild(l);f.appendChild(input);box.appendChild(f);}}
-function startDemographyJeopardyGame(){demographyJeopardyTeams=Array.from(document.querySelectorAll(".demography-team-name")).map(function(input,index){return{name:input.value.trim()||("Lag "+(index+1)),score:0};});const setup=document.getElementById("demography-jeopardy-setup"),game=document.getElementById("demography-jeopardy-game");if(setup)setup.style.display="none";if(game)game.style.display="block";const status=document.getElementById("demography-jeopardy-status");if(status)status.textContent=DEMOGRAPHY_JEOPARDY_CATEGORIES.length+" kategorier · "+demographyJeopardyTeams.length+" lag";renderDemographyScoreboard();buildDemographyJeopardyBoard();closeDemographyJeopardyCard();}
-function buildDemographyJeopardyBoard(){const board=document.getElementById("demography-jeopardy-board");if(!board)return;board.style.gridTemplateColumns="repeat("+DEMOGRAPHY_JEOPARDY_CATEGORIES.length+", minmax(105px,1fr))";board.innerHTML="";DEMOGRAPHY_JEOPARDY_CATEGORIES.forEach(function(cat){const h=document.createElement("div");h.className="jeopardy-category";h.textContent=cat.name;board.appendChild(h);});for(let row=0;row<5;row++)DEMOGRAPHY_JEOPARDY_CATEGORIES.forEach(function(cat){const q=cat.questions[row],value=DEMOGRAPHY_JEOPARDY_VALUES[row],b=document.createElement("button");b.className="jeopardy-cell jeopardy-value";b.textContent=String(value);b.addEventListener("click",function(){openDemographyJeopardyQuestion(b,cat,q,value);});board.appendChild(b);});}
-function openDemographyJeopardyQuestion(button,category,question,value){if(!button||button.classList.contains("used"))return;button.classList.add("used");demographyJeopardyCurrent={button:button,category:category.name,q:question.q,a:question.a,value:value};const card=document.getElementById("demography-question-card");if(!card)return;card.innerHTML="";const meta=document.createElement("div");meta.className="jeopardy-question-meta";const c=document.createElement("span");c.textContent=category.name;const v=document.createElement("span");v.textContent=value+" poeng";const t=document.createElement("span");t.id="demography-timer-pill";t.style.display="none";meta.appendChild(c);meta.appendChild(v);meta.appendChild(t);const qt=document.createElement("div");qt.className="jeopardy-question-text";qt.textContent=question.q;const reveal=document.createElement("button");reveal.className="jeopardy-reveal";reveal.textContent="Vis fasit";reveal.addEventListener("click",revealDemographyJeopardyAnswer);const answer=document.createElement("div");answer.className="jeopardy-answer";answer.id="demography-jeopardy-answer";card.appendChild(meta);card.appendChild(qt);card.appendChild(reveal);card.appendChild(answer);startDemographyJeopardyTimer();}
-function startDemographyJeopardyTimer(){clearInterval(demographyJeopardyTimerInterval);const seconds=parseInt(document.getElementById("demography-timer")?.value||"0",10),pill=document.getElementById("demography-timer-pill");if(!pill||!seconds)return;let remaining=seconds;pill.style.display="inline-block";pill.textContent=remaining+" sek";demographyJeopardyTimerInterval=setInterval(function(){remaining--;pill.textContent=remaining>0?remaining+" sek":"Tiden er ute";if(remaining<=0)clearInterval(demographyJeopardyTimerInterval);},1000);}
-function revealDemographyJeopardyAnswer(){if(!demographyJeopardyCurrent)return;clearInterval(demographyJeopardyTimerInterval);const answer=document.getElementById("demography-jeopardy-answer");if(!answer)return;answer.innerHTML="";const strong=document.createElement("strong");strong.textContent="Fasit: ";answer.appendChild(strong);answer.appendChild(document.createTextNode(demographyJeopardyCurrent.a));const actions=document.createElement("div");actions.className="score-actions";demographyJeopardyTeams.forEach(function(team,index){const plus=document.createElement("button");plus.className="score-button";plus.textContent="+"+demographyJeopardyCurrent.value+" til "+team.name;plus.addEventListener("click",function(){awardDemographyJeopardy(index,demographyJeopardyCurrent.value);});const minus=document.createElement("button");minus.className="score-button minus";minus.textContent="−"+demographyJeopardyCurrent.value+" fra "+team.name;minus.addEventListener("click",function(){awardDemographyJeopardy(index,-demographyJeopardyCurrent.value);});actions.appendChild(plus);actions.appendChild(minus);});const close=document.createElement("button");close.className="jeopardy-close";close.textContent="Ferdig";close.addEventListener("click",closeDemographyJeopardyCard);actions.appendChild(close);answer.appendChild(actions);answer.classList.add("open");}
-function awardDemographyJeopardy(index,delta){if(!demographyJeopardyTeams[index])return;demographyJeopardyTeams[index].score+=delta;renderDemographyScoreboard();}
-function renderDemographyScoreboard(){const board=document.getElementById("demography-scoreboard");if(!board)return;board.innerHTML="";demographyJeopardyTeams.forEach(function(team){const card=document.createElement("div");card.className="score-card";const name=document.createElement("strong");name.textContent=team.name;const score=document.createElement("span");score.textContent=String(team.score);card.appendChild(name);card.appendChild(score);board.appendChild(card);});}
-function closeDemographyJeopardyCard(){clearInterval(demographyJeopardyTimerInterval);demographyJeopardyCurrent=null;const card=document.getElementById("demography-question-card");if(card){card.innerHTML="";const p=document.createElement("div");p.className="jeopardy-placeholder";p.textContent="Velg en rute i brettet.";card.appendChild(p);}}
-function resetDemographyJeopardy(){clearInterval(demographyJeopardyTimerInterval);demographyJeopardyCurrent=null;demographyJeopardyTeams=[];const setup=document.getElementById("demography-jeopardy-setup"),game=document.getElementById("demography-jeopardy-game");if(setup)setup.style.display="block";if(game)game.style.display="none";const board=document.getElementById("demography-jeopardy-board"),score=document.getElementById("demography-scoreboard");if(board)board.innerHTML="";if(score)score.innerHTML="";closeDemographyJeopardyCard();renderDemographyTeamInputs();}
 
 
 const FIND_ERROR_ROUNDS = [
@@ -3304,8 +3111,7 @@ function showKlimaTestMode(mode, btn){
     document.body.classList.remove('quiz-fullscreen','jeopardy-fullscreen','inner-jeopardy-fullscreen','outer-jeopardy-fullscreen','resource-jeopardy-fullscreen','demography-jeopardy-fullscreen','sidebar-open');
     const klimaSection = document.getElementById('klima-sporsmal');
     if(klimaSection) klimaSection.classList.add('active');
-    renderWeatherTeamInputs();
-    resetWeatherJeopardy(false);
+    resetWeatherJeopardy();
   } else {
     document.body.classList.remove('weather-jeopardy-fullscreen','sidebar-open');
   }
@@ -3316,7 +3122,7 @@ function showKlimaTestMode(mode, btn){
 
 function exitWeatherJeopardyMode(){
   document.body.classList.remove('weather-jeopardy-fullscreen','sidebar-open');
-  resetWeatherJeopardy(true);
+  resetWeatherJeopardy();
   document.querySelectorAll('#klima-sporsmal .test-mode-panel').forEach(el=>el.classList.remove('active'));
   document.querySelectorAll('#klima-sporsmal .test-mode-card').forEach(el=>el.classList.remove('active'));
   const intro = document.getElementById('klima-test-intro'); if(intro) intro.classList.add('active');
@@ -3388,80 +3194,13 @@ function checkTermMatch(){
   termGameSelectedTerm=null; termGameSelectedDef=null;
 }
 
-const WEATHER_JEOPARDY_VALUES = [100,200,300,400,500];
 const WEATHER_JEOPARDY_CATEGORIES = [{"id": "grunnbegreper", "name": "Vær, klima og årstider", "questions": [{"q": "Hva er forskjellen på vær og klima?", "a": "Vær er forholdene i atmosfæren på et bestemt sted og tidspunkt. Klima er typiske værmønstre over lang tid, vanligvis en 30-årsperiode."}, {"q": "Hvorfor bruker vi en normalperiode på 30 år når vi beskriver klima?", "a": "Fordi vær varierer mye fra år til år. En periode på 30 år gir et mer stabilt bilde av mønstre og variasjon."}, {"q": "Hvilke deler består klimasystemet av?", "a": "Atmosfæren, havet, landområdene, snø og is (kryosfæren) og biosfæren."}, {"q": "Hvor skjer været i atmosfæren?", "a": "I troposfæren, det nederste laget av atmosfæren."}, {"q": "Hva er drivkraften bak de fleste vær- og klimaprosesser på jorda?", "a": "Energien fra sola."}, {"q": "Hvorfor er det varmere ved ekvator enn ved polene?", "a": "Ved ekvator treffer solstrålene mer direkte, slik at mer energi treffer hver kvadratmeter. Ved polene kommer solstrålene skrått inn og energien fordeles over større areal."}, {"q": "Hvorfor har vi årstider?", "a": "Fordi jordaksen er skråstilt. Det gjør at solhøyde og daglengde varierer gjennom året."}, {"q": "Hva skjer ved vårjevndøgn?", "a": "Dag og natt er omtrent like lange. På nordlige halvkule skjer det rundt 20.–21. mars."}, {"q": "Hva skjer ved høstjevndøgn?", "a": "Dag og natt er omtrent like lange. På nordlige halvkule skjer det rundt 22.–23. september."}, {"q": "Hva er sommersolverv?", "a": "Årets lengste dag på nordlige halvkule, rundt 20.–22. juni."}, {"q": "Hva er vintersolverv?", "a": "Årets korteste dag på nordlige halvkule, rundt 21.–22. desember."}, {"q": "Hva mener vi med jordas energibalanse?", "a": "Balansen mellom energien jorda mottar fra sola og energien jorda sender ut igjen som varmestråling."}, {"q": "Hva skjer med temperaturen dersom jorda mottar mer energi enn den sender ut?", "a": "Jordas gjennomsnittstemperatur øker."}, {"q": "Hva er kortbølget stråling?", "a": "Stråling fra sola, hovedsakelig synlig lys."}, {"q": "Hva er langbølget stråling?", "a": "Varmestråling (infrarødt lys) som jorda sender ut etter å ha blitt varmet opp."}, {"q": "Hvordan fungerer drivhuseffekten?", "a": "Drivhusgasser absorberer langbølget varmestråling fra jorda og sender stråling videre i flere retninger, blant annet tilbake mot jordoverflata."}, {"q": "Nevn tre viktige drivhusgasser.", "a": "Vanndamp, karbondioksid (CO₂) og metan (CH₄)."}, {"q": "Hvorfor er naturlig drivhuseffekt viktig?", "a": "Den holder på noe av varmen fra jorda og gjør temperaturen levelig. Uten naturlig drivhuseffekt ville jorda vært langt kaldere."}]}, {"id": "vind", "name": "Trykk, vind og fronter", "questions": [{"q": "Hva skjer med luft som varmes opp?", "a": "Når luft varmes opp, utvider den seg, får lavere tetthet og kan stige dersom lufta rundt er kaldere."}, {"q": "Hvordan dannes lavtrykk ved bakken?", "a": "Når luft varmes opp og stiger, blir det mindre luftmasse ved bakken. Det gir lavere lufttrykk."}, {"q": "Hvordan dannes høytrykk ved bakken?", "a": "Når kald luft synker og samles ved bakken, blir det mer luftmasse der. Det gir høyere lufttrykk."}, {"q": "Hva er vind?", "a": "Luft i bevegelse. Ved bakken strømmer luft i hovedsak fra områder med høytrykk mot områder med lavtrykk."}, {"q": "Hva er corioliseffekten?", "a": "Jordrotasjonens avbøying av bevegelser som vind og havstrømmer."}, {"q": "Hvordan bøyes vind på nordlige halvkule?", "a": "Mot høyre i bevegelsesretningen på nordlige halvkule."}, {"q": "Hvordan beveger vinden seg rundt lavtrykk på nordlige halvkule?", "a": "Mot klokka og inn mot lavtrykket."}, {"q": "Hvordan beveger vinden seg rundt høytrykk på nordlige halvkule?", "a": "Med klokka og ut fra høytrykket."}, {"q": "Hvorfor oppstår pålandsvind om dagen?", "a": "Land varmes raskere opp enn hav. Luft stiger over land, trykket blir lavere der, og luft strømmer inn fra havet."}, {"q": "Hvorfor oppstår fralandsvind om natta?", "a": "Land avkjøles raskere enn hav. Det blir relativt høyere trykk over land, og luft strømmer ut mot sjøen."}, {"q": "Hva må skje med fuktig luft for at nedbør skal dannes?", "a": "Lufta må stige og avkjøles, slik at vanndamp kondenserer til skydråper."}, {"q": "Hva er kondensasjon?", "a": "Når vanndamp går over til flytende vann."}, {"q": "Hva er kondensasjonskjerner?", "a": "Små partikler i lufta, for eksempel støv eller havsalt, som vanndamp kan kondensere på når skyer dannes."}, {"q": "Hva avgjør om nedbør faller som regn eller snø?", "a": "Temperaturen ved bakken og i luftlaget ned mot bakken."}, {"q": "Hva er konvektiv nedbør?", "a": "Nedbør som dannes når sola varmer bakken, luft stiger raskt og avkjøles. Vanlig som sommerbyger, ofte med kraftig regn."}, {"q": "Hva er orografisk nedbør?", "a": "Nedbør som dannes når fuktig luft presses opp over fjell, avkjøles og kondenserer."}, {"q": "Hvorfor får Vestlandet ofte mye nedbør?", "a": "Fuktig luft fra havet presses opp av fjellene, avkjøles og gir orografisk nedbør."}, {"q": "Hva er regnskygge?", "a": "Et tørrere område på lesiden av fjell fordi lufta har mistet mye fuktighet på losiden."}, {"q": "Hva er fønvind?", "a": "Varm og tørr vind på lesiden av fjell. Lufta har ofte mistet fuktighet på losiden og varmes opp når den synker på lesiden."}, {"q": "Hva er frontnedbør?", "a": "Nedbør som oppstår når varme og kalde luftmasser møtes, slik at varm luft løftes og avkjøles."}, {"q": "Hva skjer ved en kaldfront?", "a": "Kald luft presser varm luft raskt opp. Det gir ofte kraftig, men kortvarig nedbør og kan gi byger."}, {"q": "Hva skjer ved en varmfront?", "a": "Varm luft glir opp over kaldere luft. Det gir ofte mer langvarig og jevn nedbør."}, {"q": "Hva er en okklusjon?", "a": "Når en kaldfront tar igjen en varmfront, slik at varm luft løftes opp fra bakken."}, {"q": "Hvorfor er frontnedbør vanlig i Norge?", "a": "Norge ligger nær polarfronten, der milde luftmasser fra sør ofte møter kaldere luftmasser fra nord."}]}, {"id": "nedbor", "name": "Nedbør og skyer", "questions": [{"q": "Hva må skje med fuktig luft for at nedbør skal dannes?", "a": "Lufta må stige og avkjøles, slik at vanndamp kondenserer til skydråper."}, {"q": "Hva er kondensasjon?", "a": "Når vanndamp går over til flytende vann."}, {"q": "Hva er kondensasjonskjerner?", "a": "Små partikler i lufta, for eksempel støv eller havsalt, som vanndamp kan kondensere på når skyer dannes."}, {"q": "Hva avgjør om nedbør faller som regn eller snø?", "a": "Temperaturen ved bakken og i luftlaget ned mot bakken."}, {"q": "Hva er konvektiv nedbør?", "a": "Nedbør som dannes når sola varmer bakken, luft stiger raskt og avkjøles. Vanlig som sommerbyger, ofte med kraftig regn."}, {"q": "Hva er orografisk nedbør?", "a": "Nedbør som dannes når fuktig luft presses opp over fjell, avkjøles og kondenserer."}, {"q": "Hvorfor får Vestlandet ofte mye nedbør?", "a": "Fuktig luft fra havet presses opp av fjellene, avkjøles og gir orografisk nedbør."}, {"q": "Hva er regnskygge?", "a": "Et tørrere område på lesiden av fjell fordi lufta har mistet mye fuktighet på losiden."}, {"q": "Hva er fønvind?", "a": "Varm og tørr vind på lesiden av fjell. Lufta har ofte mistet fuktighet på losiden og varmes opp når den synker på lesiden."}, {"q": "Hva er frontnedbør?", "a": "Nedbør som oppstår når varme og kalde luftmasser møtes, slik at varm luft løftes og avkjøles."}, {"q": "Hva skjer ved en kaldfront?", "a": "Kald luft presser varm luft raskt opp. Det gir ofte kraftig, men kortvarig nedbør og kan gi byger."}, {"q": "Hva skjer ved en varmfront?", "a": "Varm luft glir opp over kaldere luft. Det gir ofte mer langvarig og jevn nedbør."}, {"q": "Hva er en okklusjon?", "a": "Når en kaldfront tar igjen en varmfront, slik at varm luft løftes opp fra bakken."}, {"q": "Hvorfor er frontnedbør vanlig i Norge?", "a": "Norge ligger nær polarfronten, der milde luftmasser fra sør ofte møter kaldere luftmasser fra nord."}, {"q": "Hva er konvektiv nedbør?", "a": "Nedbør som dannes når sola varmer bakken, luft stiger raskt og avkjøles. Vanlig som sommerbyger, ofte med kraftig regn."}, {"q": "Hva er orografisk nedbør?", "a": "Nedbør som dannes når fuktig luft presses opp over fjell, avkjøles og kondenserer."}, {"q": "Hvorfor får Vestlandet ofte mye nedbør?", "a": "Fuktig luft fra havet presses opp av fjellene, avkjøles og gir orografisk nedbør."}, {"q": "Hva er regnskygge?", "a": "Et tørrere område på lesiden av fjell fordi lufta har mistet mye fuktighet på losiden."}, {"q": "Hva er fønvind?", "a": "Varm og tørr vind på lesiden av fjell. Lufta har ofte mistet fuktighet på losiden og varmes opp når den synker på lesiden."}, {"q": "Hva er frontnedbør?", "a": "Nedbør som oppstår når varme og kalde luftmasser møtes, slik at varm luft løftes og avkjøles."}, {"q": "Hva skjer ved en kaldfront?", "a": "Kald luft presser varm luft raskt opp. Det gir ofte kraftig, men kortvarig nedbør og kan gi byger."}, {"q": "Hva skjer ved en varmfront?", "a": "Varm luft glir opp over kaldere luft. Det gir ofte mer langvarig og jevn nedbør."}, {"q": "Hva er en okklusjon?", "a": "Når en kaldfront tar igjen en varmfront, slik at varm luft løftes opp fra bakken."}, {"q": "Hvorfor er frontnedbør vanlig i Norge?", "a": "Norge ligger nær polarfronten, der milde luftmasser fra sør ofte møter kaldere luftmasser fra nord."}]}, {"id": "globalt", "name": "Global sirkulasjon og hav", "questions": [{"q": "Hva driver den globale vindsirkulasjonen?", "a": "Ulik oppvarming mellom ekvator og polene, kombinert med jordrotasjon og trykkforskjeller."}, {"q": "Hva er passatvindene?", "a": "Vinder som blåser fra øst mot vest mellom ekvator og omtrent 30° nord og sør."}, {"q": "Hva er vestavindene?", "a": "Vinder mellom omtrent 30° og 60° breddegrad som blåser fra vest mot øst."}, {"q": "Hva er polare østavinder?", "a": "Kalde vinder i polare områder som blåser fra øst mot vest mellom omtrent 60° og 90°."}, {"q": "Hva er ITCZ?", "a": "Den intertropiske konvergenssonen: et lavtrykksbelte nær ekvator der passatvindene møtes, luft stiger og det ofte dannes kraftig nedbør."}, {"q": "Hvorfor finnes mange ørkener rundt 30° nord og sør?", "a": "Her synker tørr luft i subtropiske høytrykksbelter. Synkende luft gir lite skyer og nedbør."}, {"q": "Hvorfor tok seilskip ofte vestover med passatvindene og østover med vestavindene?", "a": "De utnyttet de store vindbeltene: passatvindene mot vest i tropene og vestavindene mot øst lenger nord."}, {"q": "Hva er monsun?", "a": "Årstidsvind som skifter retning gjennom året, styrt av ulik oppvarming av land og hav."}, {"q": "Hvorfor gir sommermonsunen mye regn i deler av Asia?", "a": "Land varmes sterkt opp, luft stiger over land, og fuktig luft trekkes inn fra havet."}, {"q": "Hva driver havstrømmer?", "a": "Vind, jordrotasjon og forskjeller i vannets tetthet. Tettheten påvirkes særlig av temperatur og saltinnhold."}, {"q": "Hva er forskjellen på overflatestrømmer og dypvannsstrømmer?", "a": "Overflatestrømmer drives særlig av vind, mens dypvannsstrømmer drives av tetthetsforskjeller knyttet til temperatur og saltinnhold."}, {"q": "Hvordan påvirker Golfstrømmen klimaet i Norge?", "a": "Den transporterer varmt vann nordover og bidrar til mildere klima enn breddegraden alene skulle tilsi."}, {"q": "Hva er Den nordatlantiske strømmen?", "a": "Forlengelsen av Golfstrømmen videre inn i Nord-Atlanteren og Norskehavet, viktig for klimaet i Norge."}, {"q": "Hva er dypvannsdannelse?", "a": "Kaldt og salt havvann får høy tetthet og synker. Dette bidrar til å drive havsirkulasjonen."}, {"q": "Hvordan kan global oppvarming svekke havsirkulasjonen i Nord-Atlanteren?", "a": "Varmere hav og mer ferskvann fra issmelting kan redusere tettheten i overflatevannet og svekke nedsynkingen som driver havsirkulasjonen."}, {"q": "Hva er oppvelling?", "a": "Når kaldt, næringsrikt dypvann strømmer opp mot overflaten, ofte langs kyster eller ved ekvator."}, {"q": "Hvorfor gir oppvelling ofte godt fiske?", "a": "Næringsstoffer fra dypet gir mye plankton, som gir næring til fisk."}, {"q": "Hva skjer ved El Niño i Stillehavet?", "a": "Vind- og havstrømmene endres slik at varmt vann flyttes østover mot Sør-Amerika, og oppvellingen svekkes."}, {"q": "Hvordan kan El Niño påvirke fisket utenfor Peru?", "a": "Oppvellingen av kaldt, næringsrikt vann svekkes, planktonmengden minker og fisket blir ofte dårligere."}, {"q": "Hvordan kan El Niño påvirke global temperatur?", "a": "Varmt havvann varmer opp lufta over, og varmen spres gjennom atmosfæren. Det kan øke global gjennomsnittstemperatur midlertidig."}, {"q": "Hva er La Niña?", "a": "En kaldere tilstand i det tropiske Stillehavet der passatvindene og oppvellingen gjerne er sterkere enn normalt."}, {"q": "Hvorfor kan små endringer i Stillehavet få globale konsekvenser?", "a": "Hav og atmosfære er koblet sammen. Endringer i temperatur og vind kan forplante seg gjennom globale sirkulasjonsmønstre."}, {"q": "Hva menes med kystklima?", "a": "Klima med mye nedbør og små temperaturforskjeller gjennom året, fordi havet jevner ut temperaturen."}, {"q": "Hva menes med innlandsklima?", "a": "Klima med større temperaturforskjeller mellom sommer og vinter og ofte mindre nedbør enn ved kysten."}, {"q": "Hvorfor har Bergen og Røros ulikt klima?", "a": "Bergen påvirkes av havet og fuktige luftmasser fra vest, mens Røros ligger lenger inn i landet og har større temperaturforskjeller."}, {"q": "Hvorfor kan steder på samme breddegrad ha ulikt klima?", "a": "Havstrømmer, avstand til havet, høyde over havet, vindretning, fjell og nedbørsmønstre kan gi store forskjeller."}, {"q": "Hva er naturlige årsaker til klimaendringer?", "a": "Blant annet solaktivitet, Milanković-sykluser, vulkanutbrudd, asteroidenedslag og platedrift. El Niño og La Niña gir særlig naturlig klimavariasjon fra år til år."}]}, {"id": "endring", "name": "Klimaendringer og tilpasning", "questions": [{"q": "Hva er Milanković-sykluser?", "a": "Regelmessige endringer i jordas bane rundt sola, jordaksens helning og jordaksens retning. De påvirker hvor solinnstrålingen treffer sterkest."}, {"q": "Hvorfor kan Milanković-sykluser bidra til istider?", "a": "De endrer fordelingen av solinnstråling. Kalde somre kan gjøre at snø og is ikke smelter bort, og isdekket vokser."}, {"q": "Hvorfor kan store vulkanutbrudd gi midlertidig avkjøling?", "a": "Aske og svovelpartikler kan reflektere solstråling tilbake til verdensrommet."}, {"q": "Hvorfor kan ikke Milanković-sykluser forklare den raske oppvarmingen nå?", "a": "De virker over svært lange tidsrom, mens dagens oppvarming skjer raskt og passer best med økte klimagassutslipp fra mennesker."}, {"q": "Hva er hovedårsaken til den globale oppvarmingen i vår tid?", "a": "Økte utslipp av klimagasser fra menneskelig aktivitet, særlig forbrenning av kull, olje og gass."}, {"q": "Hva er karbonets kretsløp?", "a": "Karbonets bevegelse mellom atmosfæren, havet, levende organismer, jord, permafrost og berggrunn."}, {"q": "Hva er et karbonlager?", "a": "Et sted der karbon er lagret, for eksempel hav, skog, jordsmonn, permafrost eller fossile brensler."}, {"q": "Hvordan påvirker forbrenning av fossile brensler karbonkretsløpet?", "a": "Karbon som har vært lagret i jordskorpa i millioner av år, flyttes raskt til atmosfæren som CO₂."}, {"q": "Hvordan påvirker avskoging klimaet?", "a": "Mindre skog tar opp mindre CO₂. I tillegg kan karbon slippes ut når skog brennes eller brytes ned."}, {"q": "Hva er metan, og hvorfor er det viktig i klimasammenheng?", "a": "Metan (CH₄) er en kraftig klimagass. Den slippes blant annet ut fra husdyr, risdyrking, avfall og tinende permafrost."}, {"q": "Hvordan kan forskere bruke iskjerner til å undersøke fortidens klima?", "a": "Isen inneholder luftbobler og kjemiske spor som kan gi informasjon om tidligere CO₂-innhold, temperatur og atmosfæreforhold."}, {"q": "Hva er klimamodeller?", "a": "Datamodeller som bruker fysiske sammenhenger og måledata til å beregne mulige framtidige klimaendringer ved ulike utslippsbaner."}, {"q": "Hva er en tilbakekobling i klimasystemet?", "a": "En prosess der en klimaendring enten forsterker eller demper seg selv."}, {"q": "Gi et eksempel på positiv tilbakekobling.", "a": "Når is smelter, synker albedo. Mørkere hav absorberer mer energi, som gir mer oppvarming og mer issmelting."}, {"q": "Gi et eksempel på negativ tilbakekobling.", "a": "Når jorda blir varmere, sender den ut mer varmestråling. Det kan dempe videre oppvarming."}, {"q": "Hva er et vippepunkt?", "a": "En grense der en endring i klimasystemet kan bli selvforsterkende og vanskelig å reversere."}, {"q": "Hvorfor er tining av permafrost viktig?", "a": "Permafrost lagrer mye organisk karbon. Når den tiner, kan organisk materiale brytes ned og slippe ut CO₂ og metan."}, {"q": "Hvorfor stiger havnivået når klimaet blir varmere?", "a": "Havvann utvider seg når det varmes opp, og isbreer og innlandsis på land smelter og tilfører mer vann til havet."}, {"q": "Hvorfor vil havnivåstigning ramme ulike områder forskjellig?", "a": "Landheving, kystform, bosetning, økonomi og infrastruktur varierer. Lavtliggende deltaer og øystater er særlig utsatt."}, {"q": "Hva er havforsuring?", "a": "Når havet tar opp CO₂ fra atmosfæren og blir surere. Det kan skade organismer som bygger kalkskall og korallrev."}, {"q": "Hvordan kan varmere hav påvirke fiskebestander?", "a": "Fisk kan flytte nordover eller dypere for å finne kaldere vann, og næringskjeder kan endres."}, {"q": "Hva menes med ekstremvær?", "a": "Vær som er uvanlig kraftig eller kan gi fare for liv, helse og store skader, for eksempel ekstremnedbør, storm, hetebølge eller flom."}, {"q": "Hvorfor kan varmere luft gi mer ekstremnedbør?", "a": "Varmere luft kan holde på mer vanndamp. Når lufta løftes og avkjøles, kan mer fuktighet gi kraftigere nedbør."}, {"q": "Hvorfor kan klimaendringer gi både mer tørke og mer flom?", "a": "Høyere temperatur gir mer fordampning og tørke noen steder, mens mer fuktighet i lufta kan gi kraftigere nedbør andre steder."}, {"q": "Hvorfor er Bangladesh sårbart for klimaendringer?", "a": "Landet er lavtliggende, tett befolket og utsatt for elveflom, havnivåstigning og tropiske stormer."}, {"q": "Hvorfor er Norge også utsatt for klimaendringer?", "a": "Norge kan få mer ekstremnedbør, flom, skred, havnivåstigning, bretilbakegang og endringer i natur og økosystemer."}, {"q": "Hva er klimatilpasning?", "a": "Tiltak som gjør samfunn og natur bedre forberedt på klimaendringer, for eksempel flomsikring, arealplanlegging og varslingssystemer."}, {"q": "Hva er forskjellen på utslippskutt og klimatilpasning?", "a": "Utslippskutt reduserer årsaken til klimaendringene. Klimatilpasning handler om å håndtere virkningene."}, {"q": "Hvorfor rammes fattige land ofte hardere av ekstremvær?", "a": "De har ofte svakere infrastruktur, mindre økonomiske ressurser og færre muligheter til å forebygge, varsle og reparere skader."}, {"q": "Hvorfor kan rike lands forbruk gi utslipp i andre land?", "a": "Mange varer produseres i andre land. Utslippene skjer der produksjonen foregår, selv om varene kjøpes og brukes i rike land."}, {"q": "Hva er samvariasjon mellom CO₂ og temperatur?", "a": "At CO₂-nivå og temperatur ofte endrer seg i samme retning over tid. Samvariasjon alene beviser ikke årsak, men passer med den fysiske mekanismen bak drivhuseffekten."}]}];
-let weatherJeopardyTeams = [];
-let weatherJeopardyCurrent = null;
-let weatherJeopardyTimerInterval = null;
-function renderWeatherTeamInputs(){
-  const n = parseInt(document.getElementById('weather-team-count')?.value || '2',10);
-  const box = document.getElementById('weather-team-inputs'); if(!box) return;
-  box.innerHTML = '';
-  for(let i=1;i<=n;i++) box.insertAdjacentHTML('beforeend', `<div class="setup-field"><label for="weather-team-name-${i}">Lagnavn ${i}</label><input id="weather-team-name-${i}" class="weather-team-name" value="Lag ${i}"></div>`);
-}
-function startWeatherJeopardyGame(){
-  renderWeatherTeamInputs();
-  weatherJeopardyTeams = Array.from(document.querySelectorAll('.weather-team-name')).map((input,i)=>({name:input.value.trim()||`Lag ${i+1}`, score:0}));
-  const setup=document.getElementById('weather-jeopardy-setup'); const game=document.getElementById('weather-jeopardy-game');
-  if(setup) setup.style.display='none'; if(game) game.style.display='block';
-  const status=document.getElementById('weather-jeopardy-status'); if(status) status.textContent = '5 kategorier · ' + weatherJeopardyTeams.length + ' lag';
-  renderWeatherScoreboard();
-  buildWeatherJeopardyBoard();
-  closeWeatherJeopardyCard();
-}
-function buildWeatherJeopardyBoard(){
-  const board=document.getElementById('weather-jeopardy-board'); if(!board) return;
-  const active=WEATHER_JEOPARDY_CATEGORIES.map(cat=>({ ...cat, questions: shuffleArray(cat.questions).slice(0,5).map((q,i)=>({...q, value:WEATHER_JEOPARDY_VALUES[i]})) }));
-  board.style.gridTemplateColumns=`repeat(${active.length}, minmax(120px,1fr))`;
-  board.innerHTML='';
-  active.forEach(cat=>board.insertAdjacentHTML('beforeend', `<div class="jeopardy-category">${cat.name}</div>`));
-  for(let r=0;r<5;r++){
-    active.forEach((cat,c)=>{
-      const q=cat.questions[r]; const payload=encodeURIComponent(JSON.stringify({...q, cat:cat.name, row:r, col:c}));
-      board.insertAdjacentHTML('beforeend', `<button class="jeopardy-cell jeopardy-value" data-payload="${payload}" onclick="openWeatherJeopardyQuestion(this)">${q.value}</button>`);
-    });
-  }
-}
-function openWeatherJeopardyQuestion(btn){
-  btn.classList.add('used');
-  weatherJeopardyCurrent = { ...JSON.parse(decodeURIComponent(btn.dataset.payload)), btn };
-  const card=document.getElementById('weather-question-card'); if(!card) return;
-  card.innerHTML = `<div class="jeopardy-question-meta"><span>${weatherJeopardyCurrent.cat}</span><span>${weatherJeopardyCurrent.value} poeng</span></div><div class="jeopardy-question-text">${weatherJeopardyCurrent.q}</div><button class="jeopardy-reveal" onclick="revealWeatherJeopardyAnswer()">Vis fasit</button><div class="jeopardy-answer" id="weather-jeopardy-answer" style="display:none"></div>`;
-}
-function revealWeatherJeopardyAnswer(){
-  if(!weatherJeopardyCurrent) return;
-  const ans=document.getElementById('weather-jeopardy-answer'); if(!ans) return;
-  ans.style.display='block';
-  ans.innerHTML = `<strong>Fasit:</strong> ${weatherJeopardyCurrent.a}<div class="score-actions">${weatherJeopardyTeams.map((t,i)=>`<button class="score-button" onclick="awardWeatherJeopardy(${i},${weatherJeopardyCurrent.value})">+${weatherJeopardyCurrent.value} til ${t.name}</button><button class="score-button minus" onclick="awardWeatherJeopardy(${i},-${weatherJeopardyCurrent.value})">−${weatherJeopardyCurrent.value} fra ${t.name}</button>`).join('')}<button class="jeopardy-close" onclick="closeWeatherJeopardyCard(true)">Ferdig</button></div>`;
-}
-function awardWeatherJeopardy(i,delta){
-  if(!weatherJeopardyTeams[i]) return;
-  weatherJeopardyTeams[i].score += delta;
-  renderWeatherScoreboard();
-}
-function renderWeatherScoreboard(){
-  const board=document.getElementById('weather-scoreboard'); if(!board) return;
-  board.innerHTML = weatherJeopardyTeams.map(t=>`<div class="score-card"><strong>${t.name}</strong><span>${t.score}</span></div>`).join('');
-}
-function closeWeatherJeopardyCard(markUsed){
-  if(markUsed && weatherJeopardyCurrent?.btn) weatherJeopardyCurrent.btn.classList.add('used');
-  weatherJeopardyCurrent=null;
-  const card=document.getElementById('weather-question-card'); if(card) card.innerHTML='<div class="jeopardy-placeholder">Velg en rute i brettet.</div>';
-}
-function resetWeatherJeopardy(showSetup=true){
-  clearInterval(weatherJeopardyTimerInterval);
-  weatherJeopardyCurrent=null; weatherJeopardyTeams=[];
-  const setup=document.getElementById('weather-jeopardy-setup'); const game=document.getElementById('weather-jeopardy-game');
-  if(setup) setup.style.display='block'; if(game) game.style.display='none';
-  const board=document.getElementById('weather-jeopardy-board'); if(board) board.innerHTML='';
-  const score=document.getElementById('weather-scoreboard'); if(score) score.innerHTML='';
-  closeWeatherJeopardyCard();
-}
 
 function escapeJeopardyHtml(value){
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
 function openJeopardyQuestion(catId, index, button){
+  if (button?.getAttribute('aria-disabled') === 'true' || jeopardyCurrent) return;
   const cat = activeJeopardyCategories.find(c => c.id === catId) || jeopardyCategories.find(c => c.id === catId);
   if(!cat || !cat.questions || !cat.questions[index]) return;
   const item = cat.questions[index];
@@ -3486,17 +3225,22 @@ function openJeopardyQuestion(catId, index, button){
   const actions = document.getElementById('score-actions');
   if(actions) actions.innerHTML = '';
   const closeBtn = document.getElementById('jeopardy-card-close');
-  if(closeBtn){ closeBtn.style.display = 'none'; closeBtn.textContent = 'Ferdig'; }
+  if(closeBtn){ closeBtn.style.display = 'inline-flex'; closeBtn.textContent = 'Til brettet'; }
   const card = document.getElementById('jeopardy-card');
   if(card) card.classList.add('open');
   if (questionEl && card) {
     questionEl.focus({preventScroll:true});
     card.scrollIntoView({block:'nearest'});
   }
-  if(button) button.classList.add('done');
+  if (button) {
+    button.classList.add('done');
+    button.setAttribute('aria-disabled','true');
+  }
   startQuestionTimer();
 }
 function revealJeopardyAnswer(){
+  if (!jeopardyCurrent) return;
+  stopQuestionTimer();
   const answer = document.getElementById('jeopardy-answer');
   if(answer){
     const fasit = jeopardyCurrent ? jeopardyCurrent.answer : answer.textContent;
@@ -3505,7 +3249,7 @@ function revealJeopardyAnswer(){
   }
   if(jeopardyCurrent) renderScoreActions(jeopardyCurrent.value);
   const closeBtn = document.getElementById('jeopardy-card-close');
-  if(closeBtn) closeBtn.style.display = 'inline-flex';
+  if(closeBtn) closeBtn.textContent = 'Ferdig';
 }
 function renderScoreActions(value){
   const wrap = document.getElementById('score-actions');
@@ -3524,38 +3268,210 @@ function closeJeopardyCard(){
   const closeBtn = document.getElementById('jeopardy-card-close');
   if(closeBtn) closeBtn.style.display = 'none';
   if (returnToCell) jeopardyCurrent?.button?.focus();
+  jeopardyCurrent = null;
   stopQuestionTimer();
 }
-function buildWeatherJeopardyBoard(){
-  const board=document.getElementById('weather-jeopardy-board'); if(!board) return;
-  const active=WEATHER_JEOPARDY_CATEGORIES.map(cat=>({ ...cat, questions: shuffleArray(cat.questions).slice(0,5).map((q,i)=>({...q, value:WEATHER_JEOPARDY_VALUES[i]})) }));
-  board.style.gridTemplateColumns=`repeat(${active.length}, minmax(105px,1fr))`;
-  board.innerHTML='';
-  active.forEach(cat=>board.insertAdjacentHTML('beforeend', `<div class="jeopardy-category">${escapeJeopardyHtml(cat.name)}</div>`));
-  for(let r=0;r<5;r++){
-    active.forEach((cat,c)=>{
-      const q=cat.questions[r]; const payload=encodeURIComponent(JSON.stringify({...q, cat:cat.name, row:r, col:c}));
-      board.insertAdjacentHTML('beforeend', `<button class="jeopardy-cell jeopardy-value" data-payload="${payload}" onclick="openWeatherJeopardyQuestion(this)">${q.value}</button>`);
-    });
+
+function createTopicJeopardy(prefix, categories, randomize = false) {
+  const el = suffix => document.getElementById(prefix + '-' + suffix);
+  const makeElement = (tag, className, label) => {
+    const element = document.createElement(tag);
+    element.className = className;
+    if (label) element.textContent = label;
+    return element;
+  };
+  const makeButton = (className, label, action) => {
+    const button = makeElement('button', className, label);
+    button.type = 'button';
+    button.addEventListener('click', action);
+    return button;
+  };
+
+  let teams = [];
+  let currentTile = null;
+  let timer = null;
+
+  function renderTeamInputs() {
+    const fields = el('team-inputs');
+    if (!fields) return;
+    const names = Array.from(fields.querySelectorAll('input'), input => input.value);
+    const count = Number(el('team-count').value);
+    fields.replaceChildren();
+    for (let index = 0; index < count; index++) {
+      const field = makeElement('div', 'setup-field');
+      const input = makeElement('input', prefix + '-team-name');
+      input.id = prefix + '-team-name-' + (index + 1);
+      input.value = names[index] ?? 'Lag ' + (index + 1);
+      const label = document.createElement('label');
+      label.htmlFor = input.id;
+      label.textContent = 'Lagnavn ' + (index + 1);
+      field.append(label, input);
+      fields.append(field);
+    }
   }
+
+  function renderScores() {
+    const scoreboard = el('scoreboard');
+    scoreboard.replaceChildren(...teams.map(team => {
+      const score = makeElement('div', 'score-card');
+      const name = document.createElement('strong');
+      name.textContent = team.name;
+      const points = document.createElement('span');
+      points.textContent = team.score;
+      score.append(name, points);
+      return score;
+    }));
+  }
+
+  function stopTimer() {
+    clearInterval(timer);
+    timer = null;
+  }
+
+  function startTimer(pill) {
+    stopTimer();
+    const seconds = Number(el('timer').value);
+    if (!seconds) return;
+    const deadline = Date.now() + seconds * 1000;
+    pill.hidden = false;
+    function paint() {
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      pill.textContent = remaining ? remaining + ' s' : 'TID!';
+      pill.classList.toggle('timer-warning', remaining > 0 && remaining <= 5);
+      pill.classList.toggle('timer-expired', remaining === 0);
+      if (!remaining) stopTimer();
+    }
+    paint();
+    timer = setInterval(paint, 200);
+  }
+
+  function closeQuestion(returnToBoard = false) {
+    stopTimer();
+    const tile = currentTile;
+    currentTile = null;
+    const card = el('question-card');
+    card.replaceChildren(makeElement('div', 'jeopardy-placeholder', 'Velg en rute i brettet.'));
+    card.closest('.jeopardy-play-area').classList.remove('has-question');
+    if (returnToBoard && tile) tile.focus();
+  }
+
+  function openQuestion(tile, category, item, points, board) {
+    if (tile.getAttribute('aria-disabled') === 'true' || currentTile) return;
+    currentTile = tile;
+    tile.classList.add('used');
+    tile.setAttribute('aria-disabled', 'true');
+
+    const card = el('question-card');
+    card.closest('.jeopardy-play-area').classList.add('has-question');
+    const metadata = makeElement('div', 'jeopardy-question-meta');
+    const pill = makeElement('span', 'topic-jeopardy-timer');
+    pill.hidden = true;
+    metadata.append(makeElement('span', '', category), makeElement('span', '', points + ' poeng'), pill);
+
+    const question = makeElement('h4', 'jeopardy-question-text', item.q);
+    question.tabIndex = -1;
+    const answer = makeElement('div', 'jeopardy-answer');
+    answer.id = prefix + '-jeopardy-answer';
+    answer.hidden = true;
+    const controls = makeElement('div', 'topic-jeopardy-question-actions');
+    const back = makeButton('jeopardy-close', 'Til brettet', () => {
+      closeQuestion(true);
+      const unused = board.querySelector('.jeopardy-value:not(:disabled):not([aria-disabled="true"])');
+      if (!unused) el('jeopardy-status').textContent = 'Spillet er ferdig. Se sluttstillingen.';
+    });
+    const reveal = makeButton('jeopardy-reveal', 'Vis fasit', () => {
+      stopTimer();
+      reveal.hidden = true;
+      answer.hidden = false;
+      answer.classList.add('open');
+      answer.textContent = item.a;
+      const actions = makeElement('div', 'score-actions');
+      for (const team of teams) {
+        const plus = makeButton('score-button', '+' + points + ' til ' + team.name, () => {
+          team.score += points;
+          renderScores();
+        });
+        const minus = makeButton('score-button minus', '−' + points + ' fra ' + team.name, () => {
+          team.score -= points;
+          renderScores();
+        });
+        actions.append(plus, minus);
+      }
+      answer.append(actions);
+      back.textContent = 'Ferdig';
+      actions.querySelector('button')?.focus();
+    });
+    reveal.setAttribute('aria-controls', answer.id);
+    controls.append(reveal, back);
+    card.replaceChildren(metadata, question, answer, controls);
+    card.scrollTop = 0;
+    question.focus({preventScroll:true});
+    card.scrollIntoView({block:'nearest'});
+    startTimer(pill);
+  }
+
+  function start() {
+    const fields = el('team-inputs');
+    const board = el('jeopardy-board');
+    if (!fields || !board) return;
+    if (!fields.firstElementChild) renderTeamInputs();
+    teams = Array.from(fields.querySelectorAll('input'), (input, index) => ({
+      name: input.value.trim() || 'Lag ' + (index + 1),
+      score: 0
+    }));
+    closeQuestion();
+    board.style.gridTemplateColumns = 'repeat(' + categories.length + ', minmax(0, 1fr))';
+    board.replaceChildren(...categories.map(category => makeElement('div', 'jeopardy-category', category.name)));
+    const packs = categories.map(category => randomize ? shuffleArray(category.questions) : category.questions);
+    JEOPARDY_VALUES.forEach((value, row) => categories.forEach((category, index) => {
+      const item = packs[index][row];
+      const tile = makeButton('jeopardy-cell jeopardy-value', item ? String(value) : '–', () => {
+        if (item) openQuestion(tile, category.name, item, value, board);
+      });
+      tile.disabled = !item;
+      tile.setAttribute('aria-label', category.name + ', ' + value + ' poeng');
+      board.append(tile);
+    }));
+    el('jeopardy-setup').style.display = 'none';
+    el('jeopardy-game').style.display = 'block';
+    el('jeopardy-status').textContent = categories.length + ' kategorier · ' + teams.length + ' lag';
+    renderScores();
+    board.querySelector('button:not(:disabled)')?.focus();
+  }
+
+  function reset() {
+    const setup = el('jeopardy-setup');
+    if (!setup) return;
+    setup.style.display = 'block';
+    el('jeopardy-game').style.display = 'none';
+    el('jeopardy-board').replaceChildren();
+    el('scoreboard').replaceChildren();
+    teams = [];
+    closeQuestion();
+    renderTeamInputs();
+  }
+
+  return {start, reset, renderTeamInputs, stopTimer};
 }
-function openWeatherJeopardyQuestion(btn){
-  if(!btn || !btn.dataset.payload) return;
-  btn.classList.add('used');
-  weatherJeopardyCurrent = { ...JSON.parse(decodeURIComponent(btn.dataset.payload)), btn };
-  const card=document.getElementById('weather-question-card'); if(!card) return;
-  card.innerHTML = `<div class="jeopardy-question-meta"><span>${escapeJeopardyHtml(weatherJeopardyCurrent.cat)}</span><span>${weatherJeopardyCurrent.value} poeng</span></div><div class="jeopardy-question-text">${escapeJeopardyHtml(weatherJeopardyCurrent.q)}</div><button class="jeopardy-reveal" onclick="revealWeatherJeopardyAnswer()">Vis fasit</button><div class="jeopardy-answer" id="weather-jeopardy-answer"></div>`;
-}
-function revealWeatherJeopardyAnswer(){
-  if(!weatherJeopardyCurrent) return;
-  const ans=document.getElementById('weather-jeopardy-answer'); if(!ans) return;
-  ans.classList.add('open');
-  ans.style.display='block';
-  ans.innerHTML = `<strong>Fasit:</strong> ${escapeJeopardyHtml(weatherJeopardyCurrent.a)}<div class="score-actions">${weatherJeopardyTeams.map((t,i)=>`<button class="score-button" onclick="awardWeatherJeopardy(${i},${weatherJeopardyCurrent.value})">+${weatherJeopardyCurrent.value} til ${escapeJeopardyHtml(t.name)}</button><button class="score-button minus" onclick="awardWeatherJeopardy(${i},-${weatherJeopardyCurrent.value})">−${weatherJeopardyCurrent.value} fra ${escapeJeopardyHtml(t.name)}</button>`).join('')}<button class="jeopardy-close" onclick="closeWeatherJeopardyCard(true)">Ferdig</button></div>`;
-}
-function closeWeatherJeopardyCard(markUsed){
-  if(markUsed && weatherJeopardyCurrent?.btn) weatherJeopardyCurrent.btn.classList.add('used');
-  weatherJeopardyCurrent=null;
-  const card=document.getElementById('weather-question-card');
-  if(card) card.innerHTML='<div class="jeopardy-placeholder">Velg en rute i brettet.</div>';
-}
+const topicJeopardyGames = {
+  inner: createTopicJeopardy('inner', INNER_JEOPARDY_CATEGORIES),
+  outer: createTopicJeopardy('outer', OUTER_JEOPARDY_CATEGORIES),
+  resource: createTopicJeopardy('resource', RESOURCE_JEOPARDY_CATEGORIES),
+  demography: createTopicJeopardy('demography', DEMOGRAPHY_JEOPARDY_CATEGORIES),
+  weather: createTopicJeopardy('weather', WEATHER_JEOPARDY_CATEGORIES, true)
+};
+function renderInnerTeamInputs() { topicJeopardyGames.inner.renderTeamInputs(); }
+function startInnerJeopardyGame() { topicJeopardyGames.inner.start(); }
+function resetInnerJeopardy() { topicJeopardyGames.inner.reset(); }
+function renderOuterTeamInputs() { topicJeopardyGames.outer.renderTeamInputs(); }
+function startOuterJeopardyGame() { topicJeopardyGames.outer.start(); }
+function resetOuterJeopardy() { topicJeopardyGames.outer.reset(); }
+function renderResourceTeamInputs() { topicJeopardyGames.resource.renderTeamInputs(); }
+function startResourceJeopardyGame() { topicJeopardyGames.resource.start(); }
+function resetResourceJeopardy() { topicJeopardyGames.resource.reset(); }
+function renderDemographyTeamInputs() { topicJeopardyGames.demography.renderTeamInputs(); }
+function startDemographyJeopardyGame() { topicJeopardyGames.demography.start(); }
+function resetDemographyJeopardy() { topicJeopardyGames.demography.reset(); }
+function renderWeatherTeamInputs() { topicJeopardyGames.weather.renderTeamInputs(); }
+function startWeatherJeopardyGame() { topicJeopardyGames.weather.start(); }
+function resetWeatherJeopardy() { topicJeopardyGames.weather.reset(); }

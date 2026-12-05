@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 325">
+<title>Elva fra fjellet til innsjøen</title>
+<desc>A ligger i det bratte øvre elveløpet. Ved B blir det flatere. Ved C renner elva inn i en innsjø.</desc>
+<rect width="800" height="325" rx="14" fill="#eff5f1"/>
+<path d="M28 207 113 70l88 77 64-38 94 105 55 22 82-5 157 33 118 29v13H28Z" fill="#dce5d6"/>
+<path d="M28 88c40 11 61 25 89 61s66 41 107 60 74 51 126 53l117-2 85 7 53 13 65 19h101v11H28Z" fill="#c9ab7f"/>
+<path d="M279 254c26-8 46-23 73-19 35 6 105 17 133 23l-18 8-120-1c-23-1-45-6-68-11Z" fill="#e3c798" stroke="#9e6f49" stroke-width="2"/>
+<path d="M545 265h226v34H670l-65-19Z" fill="#94c9d4"/>
+<path d="M542 265h43l20 15 65 19h-49l-66-16Z" fill="#e6c68e" stroke="#9e6f49" stroke-width="2"/>
+<path d="M28 88c40 11 61 25 89 61s66 41 107 60 74 51 126 53l117-2 85 7 53 13 65 19h101" fill="none" stroke="#70533e" stroke-width="3"/>
+<path d="M28 85c40 11 61 25 89 61s66 41 107 60 74 51 126 53l117-2 85 7h219" fill="none" stroke="#267c91" stroke-width="5"/>
+<g font-family="system-ui,sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#27473f">
+  <text x="709" y="246">Innsjø</text>
+  <path d="M333 87h135l-13-10m13 10-13 10" fill="none" stroke="#267c91" stroke-width="3"/>
+  <text x="402" y="67" fill="#24667a" font-size="24">Strømretning</text>
+</g>
+<g font-family="system-ui,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">
+  <path d="m153 161-1 21m214 22 0 43m186-39 0 42" stroke="#145c4e" stroke-width="3"/>
+  <circle cx="153" cy="142" r="18" fill="#145c4e"/><text x="153" y="150">A</text>
+  <circle cx="366" cy="190" r="18" fill="#145c4e"/><text x="366" y="198">B</text>
+  <circle cx="552" cy="192" r="18" fill="#145c4e"/><text x="552" y="200">C</text>
+</g></svg>
