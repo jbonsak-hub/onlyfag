@@ -1,8 +1,8 @@
 import { earthFigure, earthLabels } from './earth.js?v=20261203-1';
 import { plateColumns, plateRows } from './plates.js?v=20261203-1';
 import { landscapeTimeline, landformSorts } from './outer.js?v=20261205-1';
-import { renderPracticeQuestion } from './practice.js?v=20261205-3';
-import { practiceQuestions } from './practice-data.js?v=20261205-3';
+import { renderPracticeQuestion } from './practice.js?v=20261205-4';
+import { practiceQuestions } from './practice-data.js?v=20261205-4';
 
 const make = (tag, attrs = {}, ...children) => {
   const node = document.createElement(tag);
@@ -466,12 +466,16 @@ function mount(topic, interactiveTasks, setTestMode) {
 
   const id = 'land-practice-' + topic;
   const tasks = practiceQuestions[topic].map(question => {
-    const state = { choiceOrder: question.choices && shuffle(question.choices.map((_, i) => i)) };
-    return () => renderPracticeQuestion(question, state, id);
+    const parts = question.parts ?? [question];
+    const states = parts.map(part => ({ choiceOrder: part.choices && shuffle(part.choices.map((_, i) => i)) }));
+    return {
+      size: parts.length,
+      create: () => renderPracticeQuestion(question, parts, states, id, selectPart),
+    };
   });
   for (const create of interactiveTasks) {
     let layout;
-    tasks.push(() => ({ layout: layout ??= create() }));
+    tasks.push({ size: 1, create: () => ({ layout: layout ??= create() }) });
   }
 
   const heading = make('h2', { tabindex: '-1' }, 'Oppgaver');
@@ -485,22 +489,37 @@ function mount(topic, interactiveTasks, setTestMode) {
   root.append(make('header', { class: 'land-session-header' }, heading, back, navigation), stage);
 
   let index = 0;
-  let rendered = false;
-  let activeMap;
+  let partIndex = 0;
+  let activeView;
 
-  function show() {
-    activeMap?.dispose();
-    const view = tasks[index]();
-    activeMap = view.map;
-    stage.replaceChildren(view.layout);
+  function show(part) {
+    activeView?.map?.dispose();
+    activeView = tasks[index].create();
+    stage.replaceChildren(activeView.layout);
     count.textContent = (index + 1) + ' av ' + tasks.length;
-    previous.disabled = index === 0;
-    next.disabled = index === tasks.length - 1;
-    rendered = true;
+    selectPart(part);
+  }
+
+  function selectPart(part) {
+    partIndex = part;
+    activeView.selectPart?.(partIndex);
+    previous.disabled = index === 0 && partIndex === 0;
+    next.disabled = index === tasks.length - 1 && partIndex === tasks[index].size - 1;
+  }
+
+  function step(offset) {
+    const part = partIndex + offset;
+    if (part >= 0 && part < tasks[index].size) {
+      selectPart(part);
+    } else {
+      index += offset;
+      show(offset === 1 ? 0 : tasks[index].size - 1);
+    }
+    window.scrollTo(0, 0);
   }
 
   launcher.addEventListener('click', () => {
-    if (!rendered) show();
+    if (!activeView) show(0);
     window.scrollTo(0, 0);
     heading.focus({ preventScroll: true });
   });
@@ -510,19 +529,15 @@ function mount(topic, interactiveTasks, setTestMode) {
     launcher.focus({ preventScroll: true });
   });
   previous.addEventListener('click', () => {
-    index--;
-    show();
-    window.scrollTo(0, 0);
+    step(-1);
     if (previous.disabled) next.focus({ preventScroll: true });
   });
   next.addEventListener('click', () => {
-    index++;
-    show();
-    window.scrollTo(0, 0);
+    step(1);
     if (next.disabled) previous.focus({ preventScroll: true });
   });
 
-  const themeObserver = new MutationObserver(() => activeMap?.sendTheme());
+  const themeObserver = new MutationObserver(() => activeView?.map?.sendTheme());
   themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 }

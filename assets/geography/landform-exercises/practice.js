@@ -33,12 +33,50 @@ function mapFrame(map) {
   return { surface, sendTheme, dispose: () => observer.disconnect() };
 }
 
-export function renderPracticeQuestion(question, state, sectionId) {
+export function renderPracticeQuestion(question, parts, states, sectionId, choosePart) {
+  const prompt = element('p', { class: 'land-practice-prompt' });
+  const heading = element('div', { class: 'land-practice-heading' },
+    element('h3', { tabindex: '-1' }, question.title));
+  const partTitle = element('h4', { class: 'land-practice-part-title', 'aria-live': 'polite' });
+  const partButtons = parts.length > 1 ? parts.map((part, index) => {
+    const letter = String.fromCharCode(97 + index);
+    const button = element('button', {
+      type: 'button',
+      class: 'land-action land-practice-part',
+      'aria-label': letter + ') ' + part.label,
+      title: part.label,
+    }, letter);
+    button.addEventListener('click', () => choosePart(index));
+    return button;
+  }) : [];
+  if (partButtons.length) {
+    heading.append(element('div', { class: 'land-practice-parts', role: 'group', 'aria-label': 'Deloppgaver' },
+      element('span', {}, 'Deloppgave'), ...partButtons), partTitle);
+  }
+  heading.append(prompt);
+
+  const work = element('div', { class: 'land-practice-work' });
+  const map = question.map ? mapFrame(question.map) : null;
+  const figure = question.figure ? renderFigure(question.figure) : null;
+  const media = map?.surface ?? figure;
+  const layout = element('div', { class: 'land-practice-layout' + (media ? ' has-media' : '') }, heading);
+  if (media) layout.append(media);
+  layout.append(work);
+
+  function selectPart(index) {
+    const part = parts[index];
+    partButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    partTitle.textContent = part.label ?? '';
+    prompt.textContent = part.prompt;
+    work.replaceChildren(...renderResponse(part, states[index], sectionId));
+  }
+
+  return { layout, map, selectPart };
+}
+
+function renderResponse(question, state, sectionId) {
   const responseId = sectionId + '-response';
   const answerId = sectionId + '-fasit';
-  const heading = element('div', { class: 'land-practice-heading' },
-    element('h3', { tabindex: '-1' }, question.title),
-    element('p', { class: 'land-practice-prompt' }, question.prompt));
   const feedback = element('p', { class: 'land-practice-feedback', role: 'status' });
   const answer = element('div', { class: 'land-practice-answer', id: answerId });
   answer.append(element('strong', {}, 'Fasit'), element('p', {}, question.answer));
@@ -87,15 +125,7 @@ export function renderPracticeQuestion(question, state, sectionId) {
   toggle.addEventListener('click', () => { state.revealed = !state.revealed; update(); });
   update();
 
-  const work = element('div', { class: 'land-practice-work' }, response,
-    element('div', { class: 'land-practice-actions' }, toggle, feedback), answer);
-  const map = question.map ? mapFrame(question.map) : null;
-  const figure = question.figure ? renderFigure(question.figure) : null;
-  const media = map?.surface ?? figure;
-  const layout = element('div', { class: 'land-practice-layout' + (media ? ' has-media' : '') }, heading);
-  if (media) layout.append(media);
-  layout.append(work);
-  return { layout, map };
+  return [response, element('div', { class: 'land-practice-actions' }, toggle, feedback), answer];
 }
 
 function renderFigure({ src, fallbackSrc, alt, credit }) {

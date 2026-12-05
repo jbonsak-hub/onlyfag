@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 485" role="img" aria-labelledby="title desc">
+  <title id="title">Målinger av en brefront og en stake i isen</title>
+  <desc id="desc">Samme dal sett fra siden ved to målinger, med høyere terreng til venstre. Ved første måling står staken ved 205 meter og fronten ved 440 meter. Ved andre måling står staken ved 245 meter og fronten ved 390 meter.</desc>
+  <defs>
+    <linearGradient id="ice" x2="0" y2="1">
+      <stop stop-color="#def6fc"/>
+      <stop offset="1" stop-color="#83c7db"/>
+    </linearGradient>
+    <pattern id="rock" width="29" height="17" patternUnits="userSpaceOnUse">
+      <path d="M0 13 7 9m8 2 4-2m5-6 5-2" fill="none" stroke="#726448" stroke-width="1" opacity=".5"/>
+    </pattern>
+    <path id="ground" d="M65 95 105 97 155 107 205 120 255 129 315 137 370 142 430 146 485 154 535 158 580 164 645 168 725 174V183H65Z"/>
+    <path id="groundLine" d="M65 95 105 97 155 107 205 120 255 129 315 137 370 142 430 146 485 154 535 158 580 164 645 168 725 174"/>
+    <g id="scale" font-size="15" text-anchor="middle" fill="#55636a">
+      <path d="M65 184H725m-660 0v6m132-6v6m132-6v6m132-6v6m132-6v6m132-6v6" fill="none" stroke="#8c9b9e" stroke-width="1.2"/>
+      <text x="65" y="208">0</text><text x="197" y="208">100</text><text x="329" y="208">200</text><text x="461" y="208">300</text><text x="593" y="208">400</text><text x="725" y="208">500 m</text>
+    </g>
+    <g id="stake">
+      <path d="M0 0V-31" stroke="#55246f" stroke-width="3" stroke-linecap="round"/>
+      <circle r="4.8" fill="#6b3b87" stroke="#fff" stroke-width="1.4"/>
+    </g>
+    <g id="front">
+      <circle r="4.8" fill="#15566b" stroke="#fff" stroke-width="1.4"/>
+    </g>
+  </defs>
+  <rect width="800" height="485" rx="8" fill="#f8faf8"/>
+  <g font-family="system-ui, sans-serif" fill="#223d40">
+    <text x="65" y="27" font-size="18" font-weight="600">Høyere i dalen</text>
+    <text x="725" y="27" text-anchor="end" font-size="18" font-weight="600">Nedover dalen →</text>
+    <g>
+      <rect x="42" y="44" width="712" height="205" rx="9" fill="#eef5f4" stroke="#c7d6d3"/>
+      <text x="65" y="70" font-size="20" font-weight="700">Første måling</text>
+      <use href="#ground" x="0" y="25" fill="#c5ab82"/>
+      <use href="#ground" x="0" y="25" fill="url(#rock)"/>
+      <path d="M65 97C117 87 164 99 205 107S291 119 336 128 423 147 478 151 572 167 615 175Q638 180 647 193L645 193 580 189 535 183 485 179 430 171 370 167 315 162 255 154 205 145 155 132 105 122 65 120Z" fill="url(#ice)" stroke="#286d83" stroke-width="1.8"/>
+      <use href="#groundLine" x="0" y="25" fill="none" stroke="#725b43" stroke-width="1.5"/>
+      <path d="M336 129v76m311-13v13" fill="none" stroke="#74898c" stroke-dasharray="4 4"/>
+      <use href="#stake" x="336" y="128"/>
+      <use href="#front" x="647" y="193"/>
+      <text x="348" y="96" font-size="18" font-weight="600" fill="#55246f">Stake · 205 m</text>
+      <path d="M648 178v-18h-10" fill="none" stroke="#15566b" stroke-width="1.5"/>
+      <text x="635" y="164" text-anchor="end" font-size="18" font-weight="600" fill="#15566b">Front · 440 m</text>
+      <use href="#scale" x="0" y="24"/>
+    </g>
+    <g transform="translate(0 217)">
+      <rect x="42" y="44" width="712" height="205" rx="9" fill="#eef5f4" stroke="#c7d6d3"/>
+      <text x="65" y="70" font-size="20" font-weight="700">Andre måling</text>
+      <use href="#ground" x="0" y="25" fill="#c5ab82"/>
+      <use href="#ground" x="0" y="25" fill="url(#rock)"/>
+      <path d="M65 100C117 90 163 102 205 111S285 126 319 135 368 141 389 147 431 154 474 163 535 172 558 175Q574 178 581 189L580 189 535 183 485 179 430 171 370 167 315 162 255 154 205 145 155 132 105 122 65 120Z" fill="url(#ice)" stroke="#286d83" stroke-width="1.8"/>
+      <use href="#groundLine" x="0" y="25" fill="none" stroke="#725b43" stroke-width="1.5"/>
+      <path d="M389 146v59m192-16v16" fill="none" stroke="#74898c" stroke-dasharray="4 4"/>
+      <use href="#stake" x="389" y="147"/>
+      <use href="#front" x="581" y="189"/>
+      <text x="402" y="114" font-size="18" font-weight="600" fill="#55246f">Stake · 245 m</text>
+      <path d="M581 175v-21h10" fill="none" stroke="#15566b" stroke-width="1.5"/>
+      <text x="596" y="159" font-size="18" font-weight="600" fill="#15566b">Front · 390 m</text>
+      <use href="#scale" x="0" y="24"/>
+    </g>
+    <text x="65" y="479" font-size="15" fill="#47595b">Skjematisk lengdesnitt. Begge målingene regnes fra samme punkt i dalen.</text>
+  </g>
+</svg>

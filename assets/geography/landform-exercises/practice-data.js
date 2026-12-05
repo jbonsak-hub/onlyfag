@@ -1,3 +1,6 @@
+import { innerCases } from './inner-cases.js?v=20261205-1';
+import { outerCases } from './outer-cases.js?v=20261205-1';
+
 const figureFolder = '/assets/geography/landform-exercises/practice-figures';
 const tectonicMap = '/geografi/tektonisk-kart.html?embed=exercise&case=';
 
@@ -6,8 +9,18 @@ export const practiceQuestions = {
     {
       id: 'south-atlantic',
       title: 'Spor etter havbunnsspredning',
-      prompt: 'Bruk alderskartet i Sør-Atlanteren. Sammenlign havbunnen på hver side av midthavsryggen. Hvilket mønster finner du, og hvordan kan platebevegelse forklare det?',
-      answer: 'Havbunnen er yngst ved ryggen og blir eldre utover på begge sider. Belter med omtrent samme alder ligger ofte på hver sin side av ryggen. Ny havbunnsskorpe dannes der magma størkner ved spredningsryggen. Platene fører deretter skorpen bort fra ryggen, slik at den eldre skorpen ligger lenger ute.',
+      parts: [
+        {
+          label: 'Finn mønsteret',
+          prompt: 'Følg en tenkt linje fra kysten av Sør-Amerika over til Afrika. Beskriv hvordan alderen på havbunnen endres, og bruk fargene til å begrunne hvor du vil plassere spredningsryggen.',
+          answer: 'Havbunnen er eldre ute mot kontinentene og blir yngre mot et smalt belte midt i havet. Der ligger spredningsryggen. På den andre siden av ryggen blir havbunnen eldre igjen. Aldersbelter på hver side av ryggen ligner ofte hverandre, selv om bredden og formen varierer.',
+        },
+        {
+          label: 'Forklar hvordan mønsteret oppstår',
+          prompt: 'Velg to områder med omtrent samme farge, ett på hver side av ryggen. Forklar hvordan de kan ha omtrent samme alder selv om de ligger langt fra hverandre. Hvor ligger de i forhold til ryggen om ti millioner år hvis spredningen fortsetter?',
+          answer: 'De to områdene ble dannet omtrent samtidig ved ryggen, der magma størknet til ny havbunnsskorpe. Platene har siden fraktet skorpen i hver sin retning, mens det har kommet ny skorpe mellom dem. Hvis spredningen fortsetter, ligger begge områdene lenger fra ryggen. De er fremdeles omtrent like gamle som hverandre.',
+        },
+      ],
       map: {
         path: tectonicMap + 'south-atlantic',
         title: 'Sør-Atlanteren · havbunnens alder',
@@ -15,14 +28,30 @@ export const practiceQuestions = {
     },
     {
       id: 'central-america',
-      title: 'Vulkanrekken i Mellom-Amerika',
-      prompt: 'Følg stillehavskysten fra Guatemala til Costa Rica. Sammenlign plasseringen til plategrensa, vulkanene og jordskjelvene. Hvorfor ligger mange av vulkanene et stykke innenfor plategrensa?',
-      answer: 'Jordskjelv markerer sonen der Cocosplata synker ned under den karibiske plata. Vulkanene ligger i et belte på oversiden av den synkende plata, innenfor kysten. Når den synkende plata kommer langt nok ned, frigjøres vann. Det gjør at noe av mantelen over plata smelter. Magmaen stiger og kan bygge opp vulkaner ved overflaten.',
+      title: 'Jordskjelv og vulkaner i Mellom-Amerika',
+      parts: [
+        {
+          label: 'Jordskjelv i dybden',
+          prompt: 'Se bort fra vulkanene først. Følg en tenkt linje fra Stillehavet inn over Guatemala. Bruk tegnforklaringen til å sammenligne dybden til skjelvene nær plategrensa og lenger inn på land. Hva tyder mønsteret på om hvordan havbunnsplata heller?',
+          answer: 'Mange av skjelvene nær plategrensa utenfor kysten er grunne. Lenger inn under Guatemala finner vi flere dypere skjelv. Sett i snitt danner skjelvene et belte som heller inn under land. Det passer med at Cocosplata synker under plata på landsiden. Når spenninger utløses langs platekontakten eller inne i den synkende plata, kan det gi skjelv.',
+        },
+        {
+          label: 'Fra synkende plate til vulkanrekke',
+          prompt: 'Ta nå med vulkanene. Følg rekka fra Guatemala mot Costa Rica. Hvor ligger vulkanene i forhold til skjelvene ved plategrensa? Bruk den skrå plata du fant i a til å forklare hvorfor de fleste vulkanene ligger innenfor kysten.',
+          answer: 'Vulkanene danner et belte et stykke innenfor plategrensa og stort sett parallelt med den. Når Cocosplata synker dypt nok, frigjøres vann fra mineraler i plata. Vannet gjør at deler av mantelen over plata kan smelte. Magma stiger og kan danne vulkaner på land, over området der plata har kommet ned til denne dybden.',
+        },
+        {
+          label: 'Sammenlign med en glidegrense',
+          prompt: 'Følg den lilla glidegrensa sør for Cuba, mot Jamaica. Sammenlign skjelvdybden og vulkanmønsteret med stillehavskysten. Forklar hvorfor begge grensene kan ha skjelv, mens bare den ene har ei tydelig vulkanrekke langs denne strekningen.',
+          answer: 'Ved glidegrensa sør for Cuba er skjelvene stort sett grunne, og kartet viser ingen tilsvarende vulkanrekke langs grensa. Når plater glir sidelengs, kan forkastningen låse seg. Spenning bygger seg opp til det blir et plutselig brudd. Ved stillehavskysten synker en plate ned i mantelen. Det gir både skjelv i større dybder og betingelser for smelting over plata.',
+        },
+      ],
       map: {
         path: tectonicMap + 'central-america',
         title: 'Mellom-Amerika · plategrenser, skjelv og vulkaner',
       },
     },
+    ...innerCases,
     {
       id: 'andes-relief',
       title: 'Spor i terrenget ved Andes',
@@ -142,8 +171,18 @@ export const practiceQuestions = {
     {
       id: 'selenga-photo',
       title: 'Hva viser elvemunningen?',
-      prompt: 'Følg elveløpene i astronautfotoet fram til det åpne vannet. Hvilken landform ser du? Bruk to trekk på bildet som bevis, og forklar hvorfor elva kan legge igjen ulike typer sediment på ulike steder.',
-      answer: 'Selenga har bygd et delta ut i Bajkalsjøen. Flere elveløp forgrener seg utover, og elva har bygd ut land foran den opprinnelige bredden. Der vannet mister fart, kan sand avsettes ved munningene og danne grunner. Finere silt og leire kan holde seg svevende lenger og først synke til bunns lenger ute.',
+      parts: [
+        {
+          label: 'Les elvemunningen',
+          prompt: 'Følg elveløpene i astronautfotoet fra innlandet fram til det åpne vannet. Bruk to trekk på bildet til å begrunne hvilken landform du ser. Forklar hva som må ha skjedd med løsmassene for å bygge den opp.',
+          answer: 'Selenga har bygd et delta ut i Bajkalsjøen. Elva deler seg i flere løp mot innsjøen, og landområdet stikker ut fra den øvrige bredden. Når elvevannet sprer seg i den roligere innsjøen, mister det fart og legger igjen sediment. Over tid kan avsetningene bygge nytt land.',
+        },
+        {
+          label: 'Undersøk sorteringen',
+          prompt: 'Du kan ta én prøve av bunnen rett utenfor en munning og én lenger ut i rolig vann. Hvilken forskjell i kornstørrelse vil du forvente? Forklar hvorfor, og vurder om bildet alene kan avgjøre om du har rett.',
+          answer: 'Rett ved en munning forventer vi ofte mer sand, og lenger ute en større andel silt og leire. Grovere korn synker raskere når strømmen avtar. Finkornet materiale kan holde seg svevende lenger og fraktes videre. Bildet viser grunner og vannløp, men vi trenger sedimentprøvene for å avgjøre kornstørrelsen på de to stedene.',
+        },
+      ],
       figure: {
         src: 'https://upload.wikimedia.org/wikipedia/commons/8/8f/Snowfall_on_the_Selenga_River_Delta%2C_Russia_-_NASA_Earth_Observatory.jpg',
         fallbackSrc: 'https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/76000/76521/iss029e37915_lrg.jpg',
@@ -157,13 +196,24 @@ export const practiceQuestions = {
     {
       id: 'oyeren-delta',
       title: 'Elveløp som deler seg ved Øyeren',
-      prompt: 'Følg elveløpene inn mot nordenden av Øyeren. Finn et sted der vannet deler seg, og et sted der land stikker ut i innsjøen. Hvordan kan de to observasjonene henge sammen? Hva kan en flom endre?',
-      answer: 'Glomma deler seg i flere løp i deltaet. Når elva møter det roligere innsjøvannet, avsettes sand og annet materiale. Bankene som bygges opp, kan lede vannet til hver sin side, og avsetninger ved munningene kan bygge land lenger ut. Under flom kan vannet erodere noen banker, flytte sediment og avsette det på nye steder der strømmen svekkes.',
+      parts: [
+        {
+          label: 'Se etter spor av avsetning',
+          prompt: 'Følg elveløpene til nordenden av Øyeren. Finn et sted der vannet deler seg, og et sted der land stikker ut i innsjøen. Forklar hvordan avsetning av sediment kan bidra til begge mønstrene.',
+          answer: 'Glomma deler seg i flere løp i deltaet. Når elva møter det roligere innsjøvannet, avsettes sand og annet materiale. Banker i elveløpet kan lede strømmen til hver side. Avsetninger ved munningene kan bygge ut grunner og etter hvert land i innsjøen.',
+        },
+        {
+          label: 'Hva kan flommen flytte på?',
+          prompt: 'Velg en banke eller ei lita øy mellom to løp. Forklar hvordan en stor flom kan fjerne materiale fra ett sted og bygge opp et annet. Hva ville du sammenlignet på to flyfoto for å undersøke om elva faktisk har endret seg?',
+          answer: 'Når vannføringen øker, kan sterk strøm erodere kanten av en banke og transportere sediment videre. Der strømmen avtar, for eksempel i le eller ved munningen, kan sedimentet avsettes igjen. Sammenlign bankenes omriss, plasseringen av strandlinjer og bredden på elveløp før og etter flommen. Bruk helst foto med omtrent samme vannstand, så en midlertidig oversvømmelse ikke tolkes som varig endring.',
+        },
+      ],
       map: {
         path: '/geografi/geologiske-kart.html?embed=exercise&layer=topography&lon=11.16&lat=59.904&km=7',
         title: 'Topografisk kart over nordenden av Øyeren',
       },
     },
+    ...outerCases,
     {
       id: 'leira-oxbow',
       title: 'Det gamle elveløpet ved Leira',
@@ -193,8 +243,18 @@ export const practiceQuestions = {
     {
       id: 'marine-limit',
       title: 'Før havbunn, nå dalbunn',
-      prompt: 'Utforsk kartet i nedre Gauldalen. Finn et lavt område kartet viser under marin grense, og sammenlign med ei høyere dalside. Hvordan kan lavlandet ha ligget under havet og senere blitt tørt, selv om havet globalt steg da innlandsisen smeltet?',
-      answer: 'Den tykke innlandsisen presset landet ned. Da isen trakk seg tilbake, kunne havet dekke lavlandet. Etter at isens vekt forsvant, hevet landet seg. Der landhevingen over tid var større enn havstigningen, ble gammel havbunn liggende over havet. Marin grense viser hvor høyt havet på det meste nådde lokalt etter avisingen.',
+      parts: [
+        {
+          label: 'Spor etter et gammelt havnivå',
+          prompt: 'Bruk tegnforklaringen til å følge det fargede området i nedre Gauldalen. Pek ut et lavt sted innenfor markeringen og ei høyere dalside utenfor. Hvor ville du lett etter spor etter havet, og hva kunne du sett etter i terrenget eller løsmassene?',
+          answer: 'Dalbunnen er i stor grad markert som areal under marin grense, mens deler av dalsidene ligger høyere enn havet nådde. Nede i dalen kan vi lete etter marine sedimenter eller rester etter skjell i dem. Nær den tidligere strandsonen kan vi lete etter strandavsetninger. Kartet viser hvor havet kan ha nådd, så faktiske spor må kontrolleres i felt eller med løsmassekart.',
+        },
+        {
+          label: 'Når både havet og landet stiger',
+          prompt: 'Området du pekte ut i a, ligger på land i dag. Forklar hvordan det kan ha ligget under havet og senere blitt tørt, selv om det globale havnivået steg da innlandsisen smeltet.',
+          answer: 'Den tykke innlandsisen presset landet ned. Da isen trakk seg tilbake, kunne havet dekke lavlandet. Etter at isens vekt forsvant, hevet landet seg. Der landhevingen over tid var større enn havstigningen, ble gammel havbunn liggende over havet. Marin grense viser hvor høyt havet på det meste nådde lokalt etter avisingen.',
+        },
+      ],
       map: {
         path: '/geografi/marin-grense.html?embed=exercise&case=gauldalen',
         title: 'Nedre Gauldalen · marin grense',

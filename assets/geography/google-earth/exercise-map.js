@@ -17,7 +17,7 @@
     'central-america': {
       lon: -87, lat: 13, width: 34, height: 20,
       layers: ['boundaries', 'quakes', 'volcanoes'],
-      labels: [[-100, 20, 'Mexico'], [-90.8, 16.5, 'Guatemala'], [-84, 10.3, 'Costa Rica'], [-78, 16, 'Karibiske hav'], [-101, 5.7, 'Stillehavet']]
+      labels: [[-100, 20, 'Mexico'], [-90.8, 16.5, 'Guatemala'], [-84, 10.3, 'Costa Rica'], [-79.2, 22, 'Cuba'], [-77.3, 18, 'Jamaica'], [-78, 15.5, 'Karibiske hav'], [-101, 5.7, 'Stillehavet']]
     },
     'east-africa': {
       lon: 35, lat: 0, width: 26, height: 30,
