@@ -1,4 +1,4 @@
-import { practiceQuestions } from './practice-data.js?v=20261205-1';
+import { practiceQuestions } from './practice-data.js?v=20261205-2';
 
 export const practiceLabel = 'Kart og forklaring';
 

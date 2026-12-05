@@ -1,0 +1,138 @@
+/* Keep the board, current question and scores in view on classroom screens. */
+body:is(.inner-jeopardy-fullscreen, .outer-jeopardy-fullscreen, .weather-jeopardy-fullscreen, .resource-jeopardy-fullscreen, .demography-jeopardy-fullscreen) {
+  & .content,
+  & :is(#indre-sporsmal, #ytre-sporsmal, #klima-sporsmal, #ressurs-sporsmal, #demografi-sporsmal).page-section,
+  & :is(#indre-test-jeopardy, #ytre-test-jeopardy, #klima-test-jeopardy, #ressurs-test-jeopardy, #demografi-test-jeopardy) {
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  & .weather-jeopardy-shell {
+    flex: 1;
+    height: auto;
+  }
+
+  & .weather-jeopardy-setup {
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+
+  & .weather-jeopardy-game .jeopardy-play-area {
+    grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr) !important;
+    grid-template-rows: minmax(0, 1fr);
+    gap: clamp(8px, 1.2vw, 16px) !important;
+    overflow: hidden !important;
+  }
+
+  & .weather-jeopardy-game :is(#inner-jeopardy-board, #outer-jeopardy-board, #weather-jeopardy-board, #resource-jeopardy-board, #demography-jeopardy-board) {
+    min-width: 0;
+    gap: 5px !important;
+    grid-template-rows: minmax(min-content, 1fr) repeat(5, minmax(38px, 1fr)) !important;
+    overflow: auto !important;
+  }
+
+  & .weather-jeopardy-game .jeopardy-board .jeopardy-category {
+    min-width: 0;
+    padding: 5px !important;
+    font-size: clamp(.68rem, 1.11vw, .96rem) !important;
+    line-height: 1.15 !important;
+    overflow-wrap: anywhere;
+  }
+
+  & .weather-jeopardy-game .jeopardy-board .jeopardy-value {
+    min-width: 0;
+    padding: 4px !important;
+    font-size: clamp(.95rem, 2vw, 1.45rem) !important;
+  }
+
+  & .weather-jeopardy-game .jeopardy-board .jeopardy-value.used::after {
+    content: none;
+  }
+
+  & .weather-jeopardy-game .jeopardy-board .jeopardy-value[aria-disabled="true"] {
+    cursor: default !important;
+  }
+
+  & .weather-jeopardy-game .jeopardy-side {
+    min-width: 0;
+    min-height: 0 !important;
+    overflow: auto !important;
+  }
+
+  & .weather-jeopardy-game .jeopardy-question-text:focus {
+    outline: none;
+  }
+
+  & .weather-jeopardy-game .score-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  & .weather-jeopardy-game .score-actions::before {
+    grid-column: 1 / -1;
+  }
+
+  & .weather-jeopardy-game .score-button {
+    overflow-wrap: anywhere;
+  }
+
+  & .topic-jeopardy-question-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  & .topic-jeopardy-question-actions .jeopardy-reveal {
+    flex: 1;
+  }
+
+  & .topic-jeopardy-question-actions .jeopardy-close {
+    flex: none;
+  }
+
+  & .weather-jeopardy-game :is(.topic-jeopardy-timer, .jeopardy-reveal, .jeopardy-answer)[hidden] {
+    display: none !important;
+  }
+}
+
+@media (max-width: 680px) {
+  body:is(.inner-jeopardy-fullscreen, .outer-jeopardy-fullscreen, .weather-jeopardy-fullscreen, .resource-jeopardy-fullscreen, .demography-jeopardy-fullscreen) {
+    & .weather-jeopardy-game .jeopardy-play-area {
+      grid-template-columns: minmax(0, 1fr) !important;
+      grid-template-rows: auto auto;
+      align-content: start;
+      overflow: auto !important;
+    }
+
+    & .weather-jeopardy-game .jeopardy-board {
+      height: auto !important;
+    }
+
+    & .weather-jeopardy-game .has-question .jeopardy-side {
+      grid-row: 1;
+      max-height: none !important;
+    }
+
+    & .weather-jeopardy-game .jeopardy-board .jeopardy-category {
+      padding-inline: 3px !important;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  body:is(.inner-jeopardy-fullscreen, .outer-jeopardy-fullscreen, .weather-jeopardy-fullscreen, .resource-jeopardy-fullscreen, .demography-jeopardy-fullscreen) {
+    & .weather-jeopardy-game .jeopardy-board {
+      --topic-jeopardy-columns: 5;
+      grid-template-columns: repeat(var(--topic-jeopardy-columns), minmax(92px, 1fr)) !important;
+      overscroll-behavior-inline: contain;
+    }
+
+    & .weather-jeopardy-game .jeopardy-board:has(> .jeopardy-category:nth-child(6)) {
+      --topic-jeopardy-columns: 6;
+    }
+
+    & .weather-jeopardy-game .jeopardy-board .jeopardy-category {
+      overflow-wrap: normal;
+    }
+  }
+}

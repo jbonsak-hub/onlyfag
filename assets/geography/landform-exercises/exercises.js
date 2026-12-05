@@ -1,7 +1,7 @@
 import { earthFigure, earthLabels } from './earth.js?v=20261203-1';
 import { plateColumns, plateRows } from './plates.js?v=20261203-1';
 import { landscapeTimeline, landformSorts } from './outer.js?v=20261205-1';
-import { practice, practiceLabel } from './practice.js?v=20261205-1';
+import { practice, practiceLabel } from './practice.js?v=20261205-2';
 
 const make = (tag, attrs = {}, ...children) => {
   const node = document.createElement(tag);

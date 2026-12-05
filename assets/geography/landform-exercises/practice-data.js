@@ -118,11 +118,11 @@ export const practiceQuestions = {
     {
       id: 'eidfjord',
       title: 'Terskelen ved Eidfjordvatnet',
-      prompt: 'Finn Hæreid mellom Eidfjordvatnet og fjorden. Bruk kartet og tegnforklaringen. Hvilken rekkefølge passer best med løsmassene ved terskelen utenfor innsjøen?',
+      prompt: 'Finn Hæreid mellom Eidfjordvatnet og fjorden. En bre gravde ut dalen. Bruk løsmassekartet og tegnforklaringen. Hva bygde opp terskelen ved Hæreid?',
       choices: [
-        'En bre gravde ut dalen. Da breen stanset, la isen selv igjen en rygg av usortert morenemateriale.',
-        'En bre gravde ut dalen. Etter at isen forsvant, la Eio igjen en barriere av elveavsetninger som demmet opp innsjøen.',
-        'En bre gravde ut dalen. Smeltevann avsatte løsmasser ved brefronten og bygde opp terskelen.',
+        'Breen la igjen en rygg av usortert morenemateriale.',
+        'Eio la igjen elvesedimenter etter at isen forsvant.',
+        'Smeltevann avsatte løsmasser ved brefronten.',
       ],
       correct: 2,
       answer: 'Breerosjon gravde ut dalen. Kartet viser breelv- og bresjøavsetninger ved Hæreid. Smeltevann fraktet og sorterte sand og grus da brefronten lå ved Eidfjordvatnet. Det bygde opp et isranddelta som dannet terskelen ved utløpet. Eio har senere skåret seg ned i avsetningen.',

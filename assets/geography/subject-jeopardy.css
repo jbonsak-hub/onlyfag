@@ -118,3 +118,21 @@ body:is(.inner-jeopardy-fullscreen, .outer-jeopardy-fullscreen, .weather-jeopard
     }
   }
 }
+
+@media (max-width: 480px) {
+  body:is(.inner-jeopardy-fullscreen, .outer-jeopardy-fullscreen, .weather-jeopardy-fullscreen, .resource-jeopardy-fullscreen, .demography-jeopardy-fullscreen) {
+    & .weather-jeopardy-game .jeopardy-board {
+      --topic-jeopardy-columns: 5;
+      grid-template-columns: repeat(var(--topic-jeopardy-columns), minmax(92px, 1fr)) !important;
+      overscroll-behavior-inline: contain;
+    }
+
+    & .weather-jeopardy-game .jeopardy-board:has(> .jeopardy-category:nth-child(6)) {
+      --topic-jeopardy-columns: 6;
+    }
+
+    & .weather-jeopardy-game .jeopardy-board .jeopardy-category {
+      overflow-wrap: normal;
+    }
+  }
+}
