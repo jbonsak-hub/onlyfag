@@ -221,6 +221,7 @@ body.dark-mode .geo-flash-open, [data-theme="dark"] .geo-flash-open {
 .land-practice-match label { font-weight: 650; }
 .land-practice-match figure { grid-column: 1 / -1; align-self: start; }
 .land-practice-match img { height: clamp(8.5rem, 15vw, 12rem); object-fit: contain; }
+.land-practice-matches:has(> .land-practice-match:nth-child(2):last-child) img { height: clamp(10rem, 38svh, 19rem); }
 .land-practice-match.correct-choice { border-color: var(--land-correct); background: var(--land-correct-bg); }
 .land-practice-match.incorrect-choice { border-color: var(--land-wrong); background: var(--land-wrong-bg); }
 .land-practice-figure:has(.land-pointed-image) {

@@ -3,6 +3,7 @@ import { outerCases } from './outer-cases.js?v=20261206-2';
 import { innerWorksheetCases, spreadingSpeedCase } from './inner-worksheet.js?v=20261206-3';
 import { outerWorksheetCases } from './outer-worksheet.js?v=20261206-2';
 import { glacierAnatomyCase, glacierTypesCase } from './glacier-cases.js';
+import { sedimentCase } from './sediment-case.js';
 
 const figureFolder = '/assets/geography/landform-exercises/practice-figures';
 const tectonicMap = '/geografi/tektonisk-kart.html?embed=exercise&case=';
@@ -349,5 +350,6 @@ export const practiceQuestions = {
     },
     ...outerWorksheetCases,
     glacierTypesCase,
+    sedimentCase,
   ],
 };
