@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" role="img" aria-labelledby="title desc">
+  <title id="title">Havoverflaten like etter jordskjelvet vest for Sumatra</title>
+  <desc id="desc">Skjematisk snitt. Havoverflaten er hevet i vest og senket i øst sammenlignet med vannstanden før skjelvet. Bølgene beveger seg ut fra kildeområdet.</desc>
+  <defs>
+    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#a2d8e2"/><stop offset="1" stop-color="#4a91a6"/></linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="m0 0 10 5-10 5z" fill="#315762"/></marker>
+  </defs>
+  <rect width="680" height="300" fill="#f9faf6"/>
+  <g font-family="system-ui, sans-serif" fill="#203c46">
+    <text x="340" y="36" text-anchor="middle" font-size="23" font-weight="650">Havoverflaten like etter skjelvet</text>
+    <g font-size="17" font-weight="600"><text x="28" y="81">Mot Sri Lanka (vest)</text><text x="652" y="81" text-anchor="end">Mot Phuket (øst)</text></g>
+    <path d="M27 157C142 157 173 157 213 135S280 91 316 133S370 208 421 192S469 157 533 157H653V234H27Z" fill="url(#water)"/>
+    <path d="M27 157C142 157 173 157 213 135S280 91 316 133S370 208 421 192S469 157 533 157H653" stroke="#166777" stroke-width="4" fill="none"/>
+    <path d="M27 157H653" stroke="#38545d" stroke-width="1.8" stroke-dasharray="7 6"/>
+    <g stroke="#315762" stroke-width="3" marker-end="url(#arrow)"><path d="M207 112H127"/><path d="M475 125H555"/></g>
+    <path d="M29 258H70" stroke="#38545d" stroke-width="2" stroke-dasharray="7 6"/>
+    <text x="80" y="264" font-size="16">Vannstand før skjelvet</text>
+    <text x="652" y="264" text-anchor="end" font-size="16">Forenklet snitt</text>
+  </g>
+</svg>

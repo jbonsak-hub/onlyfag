@@ -110,7 +110,9 @@ function zoom(factor,x=w/2,y=h/2){setZoom(view.z*factor,x,y);}
 function resetView() {
  const preset = exerciseView ?? national;
  const maxScale = 2 ** MAX_LEVEL / TILE_RESOLUTION;
- const scale = exerciseView ? Math.min(maxScale, Math.min(w, h) / preset.metres) : fit;
+ const heightKm = Number(params.get('heightKm'));
+ const exerciseScale = heightKm >= 2 && heightKm <= 1800 ? h / (heightKm * 1000) : Math.min(w, h) / preset.metres;
+ const scale = exerciseView ? Math.min(maxScale, exerciseScale) : fit;
  Object.assign(view, {x: preset.x, y: preset.y, z: Math.max(.4, scale / fit)});
  exerciseViewPending = false;
 }

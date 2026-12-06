@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img"><desc>Et stort sammenhengende isdekke fyller nesten hele øya fra høylandet i midten og ut mot kystene.</desc>
+<defs>
+  <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox" gradientTransform="scale(1)"><stop stop-color="#96c6d3"/><stop offset="1" stop-color="#e8eee1"/></linearGradient>
+  <linearGradient id="rock" x2=".8" y2=".85"><stop stop-color="#7e8d88"/><stop offset=".45" stop-color="#63756f"/><stop offset="1" stop-color="#465950"/></linearGradient>
+  <linearGradient id="ice" x1=".4" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset=".38" stop-color="#edf8fb"/><stop offset=".8" stop-color="#98cfdb"/><stop offset="1" stop-color="#64aabd"/></linearGradient>
+  <linearGradient id="earth" x2=".3" y2="1"><stop stop-color="#88966d"/><stop offset="1" stop-color="#546d50"/></linearGradient>
+</defs>
+<rect width="480" height="320" fill="url(#sky)"/>
+<rect width="480" height="320" fill="#26536b"/>
+<g fill="none" stroke="#3b6a7d" stroke-width="1.4"><path d="M64 0q47 102 5 155t10 165M42 0q48 98 6 151T56 320M396 0q-35 75 11 150t-9 170m24-320q-31 77 8 152t-3 168"/></g>
+<path fill="#9c9b78" d="m178 12 25 7 28-11 21 5 18-7 19 6 23-5 24 9-2 8 28 3 25 14-19 4 13 9-25 4 17 10-28 5 15 7-25 7 10 8-18 6 9 8-20 1 5 12-24 7 9 9-15 3 6 9-15 7 6 9-15 4 1 9-13 9 3 12-12 6 7 9-10 4 2 10-10 4-2 13-9 5 2 12-13 9 1 11-11 9-3 15-8 9-6-4-5-15 4-11-12-9 6-8-8-11 5-9-6-3 2-11-12-6 5-9-9-7 3-10-10-5 12-10-5-13 5-13-17-8 4-6-16-7 13-4-18-12 12-5-25-8 11-3-19-12 13-5-19-3 4-9-29-5 6-7-18-5 1-11 24 3-13-12 31 4-8-11 24 4-4-8 26 1z"/>
+<path fill="url(#ice)" d="M149 36q39 0 77-13 42-11 68-3l31 4-5 8 26 4 15 9-13 4 6 8-11 4 7 5-18 2-2 12-16 8 5 5-19 17 5 8-15 10 4 11-20 24 3 8-18 22-1 12-12 16-3 11-10 10-5 10-6 2-4-13-6-17 3-12-6-12 1-15-8-13 5-11-10-13 1-17-12-13 2-16-14-12 7-4-20-12 2-6-21-13 1-7-23-8-5-7-14-8z"/>
+<g fill="none" stroke="#b3d9de" stroke-width="2"><path d="M169 45q50-9 74-18 39-9 68 2M192 64q40-21 82-23 34 0 48 11M226 193q5-53 24-88 18-34 30-38M232 194q11-39 30-70"/></g>
+<g fill="#dbeaec" opacity=".85"><path d="m115 43-11-4-3 3 13 5zm249 44 10-3 3 3-9 2zm-57 124 8-4 2 3-8 4zm-108 48-6-2-3 3 7 3z"/></g>
+<g fill="#203b43" font-family="system-ui,sans-serif" font-size="13"><rect x="12" y="287" width="85" height="22" rx="4" fill="#fff" opacity=".92"/><text x="20" y="303">Prinsippskisse</text></g>
+</svg>

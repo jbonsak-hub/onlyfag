@@ -10,9 +10,9 @@
       labels: [[-100, 43, 'Nord-Amerika'], [-60, -16, 'Sør-Amerika'], [18, 12, 'Afrika'], [83, 48, 'Asia']]
     },
     'south-atlantic': {
-      lon: -14, lat: -24, width: 77, height: 52,
+      lon: -63, lat: -15, width: 219, height: 101,
       layers: ['age'],
-      labels: [[-50, -15, 'Sør-Amerika'], [17, -15, 'Afrika'], [-17, -39, 'Sør-Atlanteren']]
+      labels: [[-57, -12, 'Sør-Amerika'], [19, -8, 'Afrika'], [-25, -37, 'Sør-Atlanteren'], [-131, -21, 'Stillehavet']]
     },
     'central-america': {
       lon: -87, lat: 13, width: 34, height: 20,
@@ -27,7 +27,7 @@
     },
     sumatra: {
       lon: 88, lat: 6, width: 43, height: 29,
-      layers: ['boundaries'],
+      terrain: true, layers: ['boundaries'],
       labels: [[78, 15.2, 'India'], [80.8, 7.5, 'Sri Lanka'], [98.35, 7.9, 'Phuket'], [98, 4, 'Sumatra'], [89.5, -6, 'Indiahavet'], [95, 12, 'Andamanhavet']]
     },
     'nepal-myanmar': {
@@ -60,6 +60,10 @@
       lon: 116.5, lat: -6.8, width: 26, height: 14,
       terrain: true, layers: [],
       markers: [[109, -10.2, 'A'], [110.45, -7.54, 'B'], [111.5, -4.55, 'C'], [125.8, -5.1, 'D']]
+    },
+    selenga: {
+      lon: 106.39, lat: 52.31, width: .69, height: .36,
+      terrain: true, satellite: true, layers: []
     }
   };
   const preset = Object.hasOwn(cases, params.get('case')) ? cases[params.get('case')] : cases.world;
@@ -81,6 +85,11 @@
   const lineDashes = { convergent: [], divergent: [6, 3], transform: [2, 3], other: [9, 4, 2, 4] };
   const depthColors = ['shallow', 'intermediate', 'deep'];
   const worker = new Worker(new URL('exercise-map-data.js?v=20261205-2', document.currentScript.src));
+  const earthLink = document.querySelector('#earth-link');
+  const tileNotice = document.querySelector('#tile-notice');
+  const tileCache = new Map();
+  const latitudeFactor = preset.terrain ? Math.cos(preset.lat * Math.PI / 180) : 1;
+  let activeTiles = 0;
   let width = 0;
   let height = 0;
   let dpr = 1;
@@ -184,7 +193,39 @@
     const layer = source.dataset.source;
     source.hidden = layer !== background && !allowed.has(layer);
   }
-  document.querySelector('[data-layer="terrain"]').hidden = !preset.terrain;
+  document.querySelector('[data-layer="terrain"]').hidden = !preset.terrain || preset.satellite;
+  document.querySelector('#satellite-credit').hidden = !preset.satellite;
+  let photoVisible = false;
+  if (preset.satellite) {
+    const switcher = document.querySelector('#selenga-views');
+    const mapButton = document.querySelector('#show-map');
+    const photoButton = document.querySelector('#show-photo');
+    const photo = document.querySelector('#selenga-photo');
+    const picture = photo.querySelector('img');
+    switcher.hidden = false;
+    document.querySelector('#gebco-credit').hidden = true;
+    viewport.setAttribute('aria-label', 'Selengas utløp i Bajkalsjøen');
+    tileNotice.textContent = 'Deler av satellittkartet er utilgjengelige. Du kan se stedet på flyfotoet.';
+    function setPhoto(show) {
+      photoVisible = show;
+      if (show && !picture.hasAttribute('src')) {
+        picture.src = 'https://imaggeo.egu.eu/media/thumbs/previews/2014/02/25/2049/2049.webp.960x720_q85.webp';
+      }
+      photo.hidden = !show;
+      canvas.hidden = show;
+      viewport.querySelector('.zoom').hidden = show;
+      tileNotice.hidden = true;
+      earthLink.hidden = show;
+      document.querySelector('#satellite-credit').hidden = show;
+      document.querySelector('.sources').hidden = show;
+      mapButton.setAttribute('aria-pressed', String(!show));
+      photoButton.setAttribute('aria-pressed', String(show));
+      if (!show) measure();
+    }
+    mapButton.onclick = () => setPhoto(false);
+    photoButton.onclick = () => setPhoto(true);
+  }
+  earthLink.hidden = !preset.terrain;
   layersForm.hidden = !allowed.size;
   layersForm.addEventListener('submit', event => event.preventDefault());
   if (preset.markers) {
@@ -204,7 +245,7 @@
   }
 
   function scale() {
-    return camera.zoom * Math.min(width / preset.width, height / preset.height);
+    return camera.zoom * Math.min(width / preset.width, height * latitudeFactor / preset.height);
   }
 
   function unwrap(lon, near) {
@@ -217,12 +258,12 @@
   }
 
   function screen(lon, lat, pixels) {
-    return [(unwrap(lon, camera.lon) - camera.lon) * pixels + width / 2, (camera.lat - lat) * pixels + height / 2];
+    return [(unwrap(lon, camera.lon) - camera.lon) * pixels + width / 2, (camera.lat - lat) * pixels / latitudeFactor + height / 2];
   }
 
   function world(x, y) {
     const pixels = scale();
-    return [camera.lon + (x - width / 2) / pixels, camera.lat - (y - height / 2) / pixels];
+    return [camera.lon + (x - width / 2) / pixels, camera.lat - (y - height / 2) * latitudeFactor / pixels];
   }
 
   function worldOffsets(pixels) {
@@ -235,8 +276,9 @@
   }
 
   function setWorldTransform(pixels, offset) {
-    ctx.setTransform(dpr * pixels, 0, 0, dpr * pixels,
-      dpr * (width / 2 - (camera.lon - offset) * pixels), dpr * (height / 2 + camera.lat * pixels));
+    const vertical = pixels / latitudeFactor;
+    ctx.setTransform(dpr * pixels, 0, 0, dpr * vertical,
+      dpr * (width / 2 - (camera.lon - offset) * pixels), dpr * (height / 2 + camera.lat * vertical));
   }
 
   function drawGrid(pixels, color) {
@@ -275,6 +317,94 @@
         ctx.stroke(land);
       }
     }
+  }
+
+  // Both services use a geographic grid with its origin at 180°W, 90°N.
+  // Keep the bundled world relief underneath while higher resolution tiles load.
+  function tileUrl(level, column, row, span) {
+    if (preset.satellite) {
+      return 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless/default/WGS84/' +
+        [level, row, column].join('/') + '.jpg';
+    }
+    const west = -180 + column * span;
+    const north = 90 - row * span;
+    const query = new URLSearchParams({
+      SERVICE: 'WMS', VERSION: '1.3.0', REQUEST: 'GetMap', LAYERS: 'GEBCO_LATEST',
+      STYLES: '', CRS: 'EPSG:4326', BBOX: [north - span, west, north, west + span].join(','),
+      WIDTH: '256', HEIGHT: '256', FORMAT: 'image/jpeg'
+    });
+    return 'https://wms.gebco.net/mapserv?' + query;
+  }
+
+  function fetchTile(key, url, attempts) {
+    const image = new Image();
+    const entry = { image, ready: false, failedAt: 0, attempts };
+    tileCache.set(key, entry);
+    activeTiles++;
+    image.onload = image.onerror = event => {
+      activeTiles--;
+      entry.ready = event.type === 'load' && image.naturalWidth > 0;
+      if (!entry.ready) {
+        entry.failedAt = Date.now();
+        if (attempts < 2) setTimeout(schedule, 12500);
+      }
+      schedule();
+    };
+    image.src = url;
+  }
+
+  function drawDetail(pixels) {
+    const level = Math.max(0, Math.min(preset.satellite ? 15 : 8,
+      Math.round(Math.log2(pixels * Math.min(dpr, 1.5) * 180 / (256 * latitudeFactor)))));
+    const rows = 2 ** level, cols = 2 * rows, span = 180 / rows;
+    const [west, north] = world(0, 0), [east, south] = world(width, height);
+    const startRow = Math.max(0, Math.floor((90 - north) / span));
+    const endRow = Math.min(rows - 1, Math.ceil((90 - south) / span) - 1);
+    const requests = [];
+    let failedCount = 0;
+    for (let row = startRow; row <= endRow; row++) {
+      for (let col = Math.floor((west + 180) / span); col < Math.ceil((east + 180) / span); col++) {
+        const column = ((col % cols) + cols) % cols;
+        const key = [level, column, row].join('/');
+        const entry = tileCache.get(key);
+        const left = Math.round((col * span - 180 - west) * pixels * dpr) / dpr;
+        const right = Math.round(((col + 1) * span - 180 - west) * pixels * dpr) / dpr;
+        const top = Math.round((north - 90 + row * span) * pixels * dpr / latitudeFactor) / dpr;
+        const bottom = Math.round((north - 90 + (row + 1) * span) * pixels * dpr / latitudeFactor) / dpr;
+        if (entry?.ready) {
+          ctx.drawImage(entry.image, left, top, right - left, bottom - top);
+          tileCache.delete(key);
+          tileCache.set(key, entry);
+          continue;
+        }
+        if (entry?.failedAt) failedCount++;
+        if (!entry || (entry.failedAt && entry.attempts < 2 && Date.now() - entry.failedAt > 12000)) {
+          requests.push({ key, column, row, attempts: (entry?.attempts || 0) + 1,
+            distance: Math.hypot((left + right - width) / 2, (top + bottom - height) / 2) });
+        }
+        for (let steps = 1; steps <= level; steps++) {
+          const factor = 2 ** steps;
+          const parentTile = tileCache.get([level - steps, Math.floor(column / factor), Math.floor(row / factor)].join('/'));
+          if (!parentTile?.ready) continue;
+          const tileSize = 256 / factor;
+          ctx.drawImage(parentTile.image, (column % factor) * tileSize, (row % factor) * tileSize,
+            tileSize, tileSize, left, top, right - left, bottom - top);
+          break;
+        }
+      }
+    }
+    for (const request of requests.sort((a, b) => a.distance - b.distance)) {
+      if (activeTiles >= 6) break;
+      fetchTile(request.key, tileUrl(level, request.column, request.row, span), request.attempts);
+    }
+    for (const [key, entry] of tileCache) {
+      if (tileCache.size <= 144) break;
+      if (entry.ready || entry.failedAt) tileCache.delete(key);
+    }
+    tileNotice.hidden = failedCount === 0;
+    const viewMetres = Math.max(300, Math.round(111320 * height * latitudeFactor / pixels * 1.55));
+    earthLink.href = 'https://earth.google.com/web/@' + camera.lat.toFixed(5) + ',' +
+      camera.lon.toFixed(5) + ',0a,' + viewMetres + 'd,35y,0h,0t,0r';
   }
 
   function drawLines(pixels, offsets, color) {
@@ -379,7 +509,7 @@
   }
 
   function draw() {
-    if (!width || !height || !visible) return;
+    if (!width || !height || !visible || photoVisible) return;
     const css = getComputedStyle(document.documentElement);
     const color = name => css.getPropertyValue(name).trim();
     const pixels = scale();
@@ -389,7 +519,8 @@
     ctx.fillRect(0, 0, width, height);
     drawBase(pixels, offsets, color);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (!preset.terrain) drawGrid(pixels, color);
+    if (preset.terrain) drawDetail(pixels);
+    else drawGrid(pixels, color);
     drawLines(pixels, offsets, color);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawPoints(pixels, color);
@@ -411,7 +542,7 @@
     camera.zoom = Math.min(14, Math.max(minZoom, camera.zoom * factor));
     const pixels = scale();
     camera.lon = lon - (nextX - width / 2) / pixels;
-    camera.lat = lat + (nextY - height / 2) / pixels;
+    camera.lat = lat + (nextY - height / 2) * latitudeFactor / pixels;
     clampCamera();
     selection.hidden = true;
     schedule();
@@ -421,7 +552,7 @@
     const pixels = scale();
     if (!pixels) return;
     camera.lon -= dx / pixels;
-    camera.lat += dy / pixels;
+    camera.lat += dy * latitudeFactor / pixels;
     clampCamera();
     selection.hidden = true;
     schedule();

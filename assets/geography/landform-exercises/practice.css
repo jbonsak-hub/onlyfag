@@ -188,3 +188,65 @@ body.dark-mode .geo-flash-open, [data-theme="dark"] .geo-flash-open {
 .geo-flash-term { font-size: 1.25rem; font-weight: 700; }
 .geo-flash-definition { font-size: .95rem; }
 .geo-flash-counter { min-width: 3.25rem; text-align: center; }
+
+.land-task-picker, .land-practice-match select {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 36px;
+  padding: .35rem .45rem;
+  border: 1px solid var(--land-line);
+  border-radius: .45rem;
+  background: var(--land-bg);
+  color: var(--land-ink);
+  font: inherit;
+}
+.land-task-picker { width: clamp(9rem, 19vw, 17rem); text-overflow: ellipsis; }
+.land-practice-media { min-width: 0; }
+.land-practice-media[hidden] { display: none; }
+.land-practice-matches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: .75rem;
+}
+.land-practice-work:has(.land-practice-matches) { max-width: 62rem; }
+.land-practice-match {
+  padding: .5rem;
+  border: 1px solid var(--land-line);
+  border-radius: .5rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: .45rem;
+}
+.land-practice-match label { font-weight: 650; }
+.land-practice-match figure { grid-column: 1 / -1; align-self: start; }
+.land-practice-match img { height: clamp(8.5rem, 15vw, 12rem); object-fit: contain; }
+.land-practice-match.correct-choice { border-color: var(--land-correct); background: var(--land-correct-bg); }
+.land-practice-match.incorrect-choice { border-color: var(--land-wrong); background: var(--land-wrong-bg); }
+.land-pointed-image { position: relative; }
+.land-pointed-image img { width: 100%; height: auto; max-height: none; }
+.land-photo-pointer {
+  position: absolute;
+  width: clamp(18px, 6%, 42px);
+  aspect-ratio: 1.45;
+  transform: translateY(-100%);
+  filter: drop-shadow(0 0 1.5px #152019) drop-shadow(0 0 2px #152019);
+  pointer-events: none;
+}
+.land-photo-pointer::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: #ffff62;
+  clip-path: polygon(0 100%, 16% 35%, 31% 52%, 88% 0, 100% 18%, 45% 69%, 60% 84%);
+}
+@container (min-width: 43rem) {
+  .land-practice-layout.has-media .land-practice-media { grid-area: visual; }
+  .land-practice-layout.has-media:has(input[type="checkbox"]) {
+    grid-template-columns: minmax(16.5rem, 44%) minmax(0, 1fr);
+  }
+}
+@container (max-width: 33rem) {
+  .land-session-navigation { display: grid; grid-template-columns: auto auto auto; justify-content: start; }
+  .land-task-picker { grid-column: 1 / -1; width: min(100%, 17rem); }
+}

@@ -1,8 +1,8 @@
 import { earthFigure, earthLabels } from './earth.js?v=20261203-1';
-import { plateColumns, plateRows } from './plates.js?v=20261203-1';
+import { plateColumns, plateRows } from './plates.js?v=20261206-2';
 import { landscapeTimeline, landformSorts } from './outer.js?v=20261205-1';
-import { renderPracticeQuestion } from './practice.js?v=20261205-4';
-import { practiceQuestions } from './practice-data.js?v=20261206-1';
+import { renderPracticeQuestion } from './practice.js?v=20261206-2';
+import { practiceQuestions } from './practice-data.js?v=20261206-2';
 
 const make = (tag, attrs = {}, ...children) => {
   const node = document.createElement(tag);
@@ -296,11 +296,11 @@ function buildSort(exercise) {
   });
 }
 
-function earthExercise() {
+function earthExercise(title) {
   const targets = earthLabels.map(item => ({ ...item, answer: item.id, single: true }));
   const cards = earthLabels.map(({ id, label }) => ({ id, label, answer: id }));
   return placement({
-    title: 'Jordas oppbygning',
+    title,
     prompt: 'Dra begrepene til riktig plass. Du kan også velge et begrep og deretter trykke på et tall.',
     cards, targets, controlsInBank: true
   }, ({ bank, at, targetButton, correct, checked }) => {
@@ -323,7 +323,7 @@ function earthExercise() {
   });
 }
 
-function platesExercise() {
+function platesExercise(title) {
   const targets = [];
   const cards = [];
   const slotId = (row, column) => row.id + '-' + column;
@@ -340,7 +340,7 @@ function platesExercise() {
   let mobileRow = 0;
 
   return placement({
-    title: 'De store landformene',
+    title,
     prompt: 'Hver rad har én ledetråd. Velg en kategori og dra en brikke til riktig rute, eller trykk på brikken og deretter på ruten.',
     cards, targets, columnFilter: plateColumns
   }, ({ bank, categories, targetButton, render, cancelTarget }) => {
@@ -371,8 +371,7 @@ function platesExercise() {
   });
 }
 
-function orderExercise() {
-  const title = 'Norges landskap gjennom tidene';
+function orderExercise(title) {
   const panel = make('section', { class: 'land-exercise', 'aria-label': title });
   const content = make('div');
   const announcer = make('p', { class: 'land-announcer', role: 'status', 'aria-atomic': 'true' });
@@ -469,13 +468,14 @@ function mount(topic, interactiveTasks, setTestMode) {
     const parts = question.parts ?? [question];
     const states = parts.map(part => ({ choiceOrder: part.choices && shuffle(part.choices.map((_, i) => i)) }));
     return {
+      title: question.title,
       size: parts.length,
       create: () => renderPracticeQuestion(question, parts, states, id, selectPart),
     };
   });
-  for (const create of interactiveTasks) {
+  for (const [title, create] of interactiveTasks) {
     let layout;
-    tasks.push({ size: 1, create: () => ({ layout: layout ??= create() }) });
+    tasks.push({ title, size: 1, create: () => ({ layout: layout ??= create(title) }) });
   }
 
   const heading = make('h2', { tabindex: '-1' }, 'Oppgaver');
@@ -483,8 +483,10 @@ function mount(topic, interactiveTasks, setTestMode) {
   const previous = button('← Forrige', 'land-action', { 'aria-label': 'Forrige spørsmål' });
   const next = button('Neste spørsmål →', 'land-action land-primary', { 'aria-label': 'Neste spørsmål' });
   const count = make('span', { class: 'land-practice-count', role: 'status' });
+  const picker = make('select', { class: 'land-task-picker', 'aria-label': 'Hopp til oppgave', title: 'Hopp til oppgave' },
+    ...tasks.map((task, i) => make('option', { value: String(i) }, (i + 1) + '. ' + task.title)));
   const navigation = make('div', { class: 'land-session-navigation', role: 'group', 'aria-label': 'Bla i oppgavene' },
-    previous, count, next);
+    picker, previous, count, next);
   const stage = make('div', { id: id + '-current' });
   root.append(make('header', { class: 'land-session-header' }, heading, back, navigation), stage);
 
@@ -497,6 +499,7 @@ function mount(topic, interactiveTasks, setTestMode) {
     activeView = tasks[index].create();
     stage.replaceChildren(activeView.layout);
     count.textContent = (index + 1) + ' av ' + tasks.length;
+    picker.value = String(index);
     selectPart(part);
   }
 
@@ -523,6 +526,11 @@ function mount(topic, interactiveTasks, setTestMode) {
     window.scrollTo(0, 0);
     heading.focus({ preventScroll: true });
   });
+  picker.addEventListener('change', () => {
+    index = Number(picker.value);
+    show(0);
+    window.scrollTo(0, 0);
+  });
   back.addEventListener('click', () => {
     setTestMode('intro');
     window.scrollTo(0, 0);
@@ -542,6 +550,6 @@ function mount(topic, interactiveTasks, setTestMode) {
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 }
 
-mount('indre', [earthExercise, platesExercise], mode => window.showIndreTestMode(mode));
-mount('ytre', [orderExercise, ...landformSorts.map(exercise => () => buildSort(exercise))],
+mount('indre', [['Jordas oppbygning', earthExercise], ['De store landformene', platesExercise]], mode => window.showIndreTestMode(mode));
+mount('ytre', [['Norges landskap gjennom tidene', orderExercise], ...landformSorts.map(exercise => [exercise.title, () => buildSort(exercise)])],
   mode => window.showYtreTestMode(mode));

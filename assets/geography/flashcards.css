@@ -1,0 +1,47 @@
+.geo-flash-dialog.geo-flash-positioned {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+}
+
+.geo-flash-move {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.geo-flash-move::before {
+  content: "⠿";
+  margin-inline-end: .3em;
+}
+
+.geo-flash-move:active { cursor: grabbing; }
+
+.geo-flash-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem .65rem;
+  margin: 0 0 .7rem;
+  font-size: .92rem;
+}
+
+.geo-flash-filter[hidden] { display: none; }
+
+.geo-flash-category-select {
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: .35rem;
+  border: 1px solid var(--flash-line);
+  border-radius: .5rem;
+  background: var(--flash-paper);
+  color: var(--flash-ink);
+  font: inherit;
+}
+
+.geo-flash-category-select:focus-visible {
+  outline: 2px solid var(--flash-focus);
+  outline-offset: 2px;
+}

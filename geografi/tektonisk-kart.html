@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tektonisk verdenskart – OnlyFag</title>
-  <link rel="stylesheet" href="../assets/geography/google-earth/exercise-map.css?v=20261205">
-  <script src="../assets/geography/google-earth/exercise-map.js?v=20261206-1" defer></script>
+  <link rel="stylesheet" href="../assets/geography/google-earth/exercise-map.css?v=20261206-2">
+  <script src="../assets/geography/google-earth/exercise-map.js?v=20261206-2" defer></script>
 </head>
 <body>
   <header class="map-heading">
@@ -18,6 +18,10 @@
     <label><input type="checkbox" value="volcanoes"> Vulkaner</label>
     <label><input type="checkbox" value="age"> Havbunnens alder</label>
   </form>
+  <div id="selenga-views" role="group" aria-label="Visning av Selenga" hidden>
+    <button type="button" id="show-map" aria-pressed="true">Satellittkart</button>
+    <button type="button" id="show-photo" aria-pressed="false">Flyfoto fra juli</button>
+  </div>
   <main class="map" aria-label="Tektonisk verdenskart">
     <canvas tabindex="0" aria-label="Dra eller bruk piltastene for å flytte kartet. Scroll, klyp eller bruk pluss og minus for å zoome."></canvas>
     <div class="zoom" role="group" aria-label="Kartutsnitt">
@@ -26,7 +30,12 @@
       <button id="reset" type="button" aria-label="Tilbake til startutsnitt">⌂</button>
     </div>
     <p id="status" role="status" hidden></p>
+    <p id="tile-notice" role="status" hidden>En del av detaljkartet er utilgjengelig. Du kan åpne utsnittet i Google Earth.</p>
     <output id="selection" aria-live="polite" hidden></output>
+    <figure id="selenga-photo" hidden>
+      <img alt="Grønne våtmarker, elveløp og brune striper av sedimentrikt vann der Selenga renner ut i Bajkalsjøen.">
+      <figcaption>Galina Shinkareva, 29. juli 2013 · <a href="https://imaggeo.egu.eu/view/2049/" target="_blank" rel="noopener">Imaggeo, EGU</a> · <a href="https://creativecommons.org/licenses/by-nc-nd/3.0/" target="_blank" rel="noopener">CC BY-NC-ND 3.0</a></figcaption>
+    </figure>
   </main>
   <footer class="map-footer">
     <ul class="legend" aria-label="Tegnforklaring">
@@ -43,9 +52,20 @@
         <span><i class="dot deep"></i>300 km og dypere</span>
       </li>
       <li data-layer="volcanoes" hidden><span><i class="volcano"></i>Vulkaner med utbrudd de siste 12 000 årene</span></li>
-      <li data-layer="age" hidden><span>Yngst <i class="age-ramp"></i> Eldst</span></li>
-      <li data-layer="terrain" hidden><span>Terreng og havbunn · ↑ Nord</span></li>
+      <li data-layer="age" hidden>
+        <span>Havbunnens alder (millioner år)</span>
+        <span class="age-scale">
+          <span style="--swatch:#f30000">0</span><span style="--swatch:#ffcc00">30</span>
+          <span style="--swatch:#6cf900">60</span><span style="--swatch:#00f995">90</span>
+          <span style="--swatch:#0099ff">120</span><span style="--swatch:#3300ff">150</span>
+          <span style="--swatch:#dd00ff">180</span><span style="--swatch:#e900c2">240</span>
+          <span style="--swatch:#760027">270</span>
+        </span>
+      </li>
+      <li data-layer="terrain" hidden><span>Terreng og havbunn · ↑ Nord · <a href="https://www.gebco.net/data-products/gebco-web-services/web-map-service" target="_blank" rel="noopener">GEBCO</a></span></li>
+      <li id="satellite-credit" hidden><small><a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016 &amp; 2017) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small></li>
     </ul>
+    <a id="earth-link" target="_blank" rel="noopener" hidden>Åpne i Google Earth ↗</a>
     <details class="sources">
       <summary>Kilder</summary>
       <div>
@@ -55,6 +75,7 @@
         <a data-source="quakes" href="https://earthquake.usgs.gov/earthquakes/search/" target="_blank" rel="noopener">USGS · jordskjelv M5+, 1994–2023</a>
         <a data-source="base" href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth · kystlinjer</a>
         <a data-source="terrain" href="../assets/geography/physical-globe/sources.txt" target="_blank" rel="noopener">NOAA ETOPO1, NASA og Natural Earth</a>
+        <a id="gebco-credit" data-source="terrain" href="https://doi.org/10.5285/4f68d5c7-45eb-f999-e063-7086abc036fa" target="_blank" rel="noopener">Relieff fra GEBCO_2026 Grid, GEBCO Compilation Group (2026)</a>
       </div>
     </details>
   </footer>

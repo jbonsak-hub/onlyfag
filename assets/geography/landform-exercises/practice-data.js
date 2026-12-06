@@ -1,7 +1,8 @@
 import { innerCases } from './inner-cases.js?v=20261206-1';
-import { outerCases } from './outer-cases.js?v=20261206-1';
-import { innerWorksheetCases } from './inner-worksheet.js?v=20261206-1';
-import { outerWorksheetCases } from './outer-worksheet.js?v=20261206-1';
+import { outerCases } from './outer-cases.js?v=20261206-2';
+import { innerWorksheetCases, spreadingSpeedCase } from './inner-worksheet.js?v=20261206-2';
+import { outerWorksheetCases } from './outer-worksheet.js?v=20261206-2';
+import { glacierAnatomyCase, glacierTypesCase } from './glacier-cases.js';
 
 const figureFolder = '/assets/geography/landform-exercises/practice-figures';
 const tectonicMap = '/geografi/tektonisk-kart.html?embed=exercise&case=';
@@ -13,28 +14,34 @@ export const practiceQuestions = {
       title: 'Spor etter havbunnsspredning',
       parts: [
         {
-          label: 'Finn mønsteret',
-          prompt: 'Følg en tenkt linje fra kysten av Sør-Amerika over til Afrika. Beskriv hvordan alderen på havbunnen endres, og bruk fargene til å begrunne hvor du vil plassere spredningsryggen.',
-          answer: 'Havbunnen er eldre ute mot kontinentene og blir yngre mot et smalt belte midt i havet. Der ligger spredningsryggen. På den andre siden av ryggen blir havbunnen eldre igjen. Aldersbelter på hver side av ryggen ligner ofte hverandre, selv om bredden og formen varierer.',
+          label: 'Fargene på havbunnen',
+          prompt: 'Forklar fargene i kartet. Hvilken type plategrense finner du i de mørkerøde båndene midt i havene, ved 0 millioner år på fargeskalaen?',
+          answer: 'Fargene viser havbunnens alder i millioner år. Den mørkerøde stripa langs midten av en midthavsrygg viser den yngste havbunnen. Her beveger to plater seg fra hverandre ved en spredningsgrense, og magma størkner til ny havbunnsskorpe. Havbunnen blir eldre utover på begge sider.',
         },
         {
-          label: 'Forklar hvordan mønsteret oppstår',
-          prompt: 'Velg to områder med omtrent samme farge, ett på hver side av ryggen. Forklar hvordan de kan ha omtrent samme alder selv om de ligger langt fra hverandre. Hvor ligger de i forhold til ryggen om ti millioner år hvis spredningen fortsetter?',
-          answer: 'De to områdene ble dannet omtrent samtidig ved ryggen, der magma størknet til ny havbunnsskorpe. Platene har siden fraktet skorpen i hver sin retning, mens det har kommet ny skorpe mellom dem. Hvis spredningen fortsetter, ligger begge områdene lenger fra ryggen. De er fremdeles omtrent like gamle som hverandre.',
+          label: 'Sammenlign to hav',
+          prompt: 'Hvor foregår havbunnsspredningen raskest – i Stillehavet eller i Atlanterhavet? Sammenlign bredden på de samme fargebeltene ved spredningsryggen vest for Sør-Amerika og ved ryggen mellom Sør-Amerika og Afrika.',
+          answer: 'Den går raskest langs ryggen i det østlige Stillehavet. De samme fargebeltene er bredere der enn ved ryggen i Atlanterhavet. Det betyr at havbunnen har beveget seg lenger bort fra ryggen på like lang tid.',
+        },
+        {
+          label: 'Da Sør-Atlanteren åpnet seg',
+          prompt: 'Zoom inn mellom Sør-Amerika og Afrika. Bruk fargeskalaen og den eldste havbunnen utenfor de sørlige delene av kontinentene. Omtrent hvor lenge er det siden Sør-Amerika og Afrika hang sammen her?',
+          answer: 'Et rimelig anslag er omtrent 130 millioner år. Den eldste havbunnen i den sørlige delen av Sør-Atlanteren ligger nær kontinentene og er om lag 120–140 millioner år gammel. Det var da havbunnen her begynte å dannes. Åpningen fortsatte nordover, så andre deler av kysten gir yngre aldre.',
         },
       ],
       map: {
         path: tectonicMap + 'south-atlantic',
-        title: 'Sør-Atlanteren · havbunnens alder',
+        title: 'Havbunnens alder i Stillehavet og Atlanterhavet',
       },
     },
+    spreadingSpeedCase,
     {
       id: 'central-america',
       title: 'Jordskjelv og vulkaner i Mellom-Amerika',
       parts: [
         {
           label: 'Jordskjelv i dybden',
-          prompt: 'Hver prikk viser et jordskjelv. Fargen viser hvor dypt under overflaten skjelvet startet. Følg en linje fra Stillehavet inn over Guatemala. Bruk tegnforklaringen, eller trykk på prikkene for å se dybden. Hvor finner du grunne skjelv, og hvor finner du dypere skjelv? Hvilken vei heller havbunnsplata?',
+          prompt: 'Hver prikk viser et jordskjelv. Fargen viser hvor dypt under overflaten skjelvet startet. Følg en linje fra Stillehavet inn over Guatemala. Bruk tegnforklaringen, eller trykk på prikkene for å se dybden. Hvor finner du grunne skjelv, og hvor finner du dypere skjelv? Hvordan kan vi bruke dette mønsteret i jordskjelvenes dybde til å argumentere for at dette er en subduksjonssone?',
           answer: 'Nær plategrensa utenfor kysten er mange skjelv grunnere enn 70 km. Lenger inn over Guatemala finner vi også skjelv på 70–299 km dyp. Det passer med at havbunnsplata heller fra Stillehavet og ned under landet. Skjelvene viser hvor det har vært brudd langs eller inne i den synkende plata.',
         },
         {
@@ -78,7 +85,7 @@ export const practiceQuestions = {
       id: 'iceland-relief',
       title: 'En rygg gjennom Island',
       prompt: 'Start ved punkt 1 og se etter et mønster i havbunnen videre mot punkt 2 og 3. Er det du følger høyere eller dypere enn havbunnen rundt? Hvilken platebevegelse kan forklare denne formen?',
-      answer: 'Punktene følger en midthavsrygg fra sørvest mot nordøst, via Island. Ryggen ligger grunnere enn den omkringliggende dyphavsbunnen. Her går den nordamerikanske og den eurasiske plata fra hverandre. Oppstigende mantel kan delvis smelte når trykket synker. Magmaen danner ny havbunnsskorpe. Ved Island bidrar ekstra magmatilførsel fra et varmepunkt til at terrenget også når over havflata.',
+      answer: 'Punktene følger en midthavsrygg fra sørvest mot nordøst, via Island. Ryggen ligger grunnere enn den omkringliggende dyphavsbunnen. Her går den nordamerikanske og den eurasiske plata fra hverandre. Oppstigende mantel kan delvis smelte når trykket synker. Magmaen danner ny havbunnsskorpe. Ved Island bidrar ekstra magmatilførsel fra et varmepunkt (hotspot) til at terrenget også når over havflata.',
       map: {
         path: tectonicMap + 'iceland-relief',
         title: 'Fysisk kart over Nord-Atlanteren med tre markerte punkter',
@@ -116,12 +123,16 @@ export const practiceQuestions = {
       parts: [
         {
           label: 'Fra havbunnen til kysten',
-          prompt: 'Finn plategrensa vest for Sumatra. Her startet jordskjelvet som utløste tsunamien i 2004. Hvordan kan et jordskjelv på havbunnen lage en tsunami, og hvorfor kan bølgene bli høyere inn mot kysten?',
+          prompt: 'Finn kollisjonsgrensa i havet like vest for Sumatra. Her presses ei havbunnsplate ned under ei annen plate. Det var et jordskjelv langs denne grensa som utløste tsunamien i 2004. Hvordan kan et jordskjelv på havbunnen lage en tsunami, og hvorfor kan bølgene bli høyere inn mot kysten?',
           answer: 'Under skjelvet ble et stort område av havbunnen brått hevet eller senket. Vannet over flyttet seg, og lange bølger spredte seg over Indiahavet. Når bølgene kommer inn på grunnere vann, går de saktere og bølgelengden blir kortere. Da kan bølgehøyden øke. Formen på kysten og havbunnen påvirker hvor høyt vannet når.',
         },
         {
           label: 'Hvilken del av bølgen kom først?',
-          prompt: 'Finn Phuket i Thailand og Sri Lanka på kartet. Ved Phuket trakk havet seg tilbake før vannet strømmet inn. Flere steder på østkysten av Sri Lanka steg vannet da tsunamien kom. Hvordan kan det samme jordskjelvet forklare begge observasjonene? Bruk ordene bølgedal og bølgetopp.',
+          figure: {
+            src: figureFolder + '/tsunami-indiahavet.svg',
+            alt: 'Forenklet snitt av havoverflaten da jordskjelvet var over. Overflaten er hevet i vest, mot Sri Lanka, og senket i øst, mot Phuket. Pilene viser hvilken vei bølgene går.',
+          },
+          prompt: 'Figuren viser havoverflaten like etter jordskjelvet. Ved Phuket trakk havet seg tilbake før vannet strømmet inn. Flere steder på østkysten av Sri Lanka steg vannet da tsunamien kom. Hvordan kan det samme jordskjelvet forklare begge observasjonene? Bruk ordene bølgedal og bølgetopp.',
           answer: 'Vest i området der skjelvet skjedde, ble havbunnen løftet. Lenger øst ble den senket. Havoverflaten fulgte bevegelsen. Mot Phuket i øst gikk bølgedalen først. Derfor sank vannstanden, og sjøen trakk seg tilbake før bølgetoppen kom. Mot Sri Lanka i vest gikk bølgetoppen først, så vannet steg uten at havet først trakk seg tilbake.',
         },
       ],
@@ -136,13 +147,13 @@ export const practiceQuestions = {
       parts: [
         {
           label: 'Fra vulkanøy til fjell under vann',
-          prompt: 'Ved punkt 1 ligger det aktive vulkaner. Ved punkt 2 ligger ei eldre vulkanøy, og ved punkt 3 fortsetter rekka under vann. Hvordan kan ett varmepunkt ha dannet hele rekka? Hvorfor stikker noen av de gamle vulkanene ikke lenger opp av havet?',
-          answer: 'Magma fra varmepunktet bygger opp en vulkan. Når plata fører vulkanen vekk, avtar tilførselen av magma. En ny vulkan kan da vokse opp over varmepunktet. Hav og elver sliter ned de eldre øyene. Havbunnen kan også synke etter hvert som den avkjøles. Til slutt kan bare et undersjøisk fjell være igjen.',
+          prompt: 'Ved punkt 1 ligger det aktive vulkaner. Ved punkt 2 ligger ei eldre vulkanøy, og ved punkt 3 fortsetter rekka under vann. Hvordan kan ett varmepunkt (hotspot) ha dannet hele rekka? Hvorfor stikker noen av de gamle vulkanene ikke lenger opp av havet?',
+          answer: 'Magma fra varmepunktet (hotspot) bygger opp en vulkan. Når plata fører vulkanen vekk, avtar tilførselen av magma. En ny vulkan kan da vokse opp over varmepunktet (hotspot). Hav og elver sliter ned de eldre øyene. Havbunnen kan også synke etter hvert som den avkjøles. Til slutt kan bare et undersjøisk fjell være igjen.',
         },
         {
           label: 'Hvilken vei har plata beveget seg?',
-          prompt: 'Tenk deg at varmepunktet har ligget omtrent i ro. I hvilken himmelretning har Stillehavsplata beveget seg mens denne delen av øyrekka ble dannet? Begrunn svaret med punktene på kartet.',
-          answer: 'Stillehavsplata har beveget seg mot nordvest i forhold til varmepunktet. De aktive vulkanene ved punkt 1 ligger i sørøst. Den eldre øya ved punkt 2 og det undersjøiske fjellet ved punkt 3 ligger stadig lenger mot nordvest. Det er den veien plata har ført de gamle vulkanene.',
+          prompt: 'Tenk deg at varmepunktet (hotspot) har ligget omtrent i ro. I hvilken himmelretning har Stillehavsplata beveget seg mens denne delen av øyrekka ble dannet? Begrunn svaret med punktene på kartet.',
+          answer: 'Stillehavsplata har beveget seg mot nordvest i forhold til varmepunktet (hotspot). De aktive vulkanene ved punkt 1 ligger i sørøst. Den eldre øya ved punkt 2 og det undersjøiske fjellet ved punkt 3 ligger stadig lenger mot nordvest. Det er den veien plata har ført de gamle vulkanene.',
         },
       ],
       map: {
@@ -170,7 +181,7 @@ export const practiceQuestions = {
       id: 'norwegian-bedrock',
       title: 'To spor i norsk berggrunn',
       prompt: 'Geologer finner store bergflak som er skjøvet oppå andre bergarter i den kaledonske fjellkjeden, og gamle lavastrømmer langs forkastninger i Oslofeltet. Hvilken platebevegelse passer best til hvert spor? Forklar forskjellen.',
-      answer: 'Da kontinentene Laurentia og Baltika kolliderte, ble berggrunnen presset sammen, foldet og skjøvet over hverandre som skyvedekker. I Oslofeltet ble jordskorpa senere strukket og sprakk opp langs forkastninger. Tynningen gjorde det mulig å danne magma i dypet. Noe av magmaen nådde overflaten og ble til lava.',
+      answer: 'Den kaledonske fjellkjeden ble bygd opp for omtrent 500–400 millioner år siden. Mot slutten av denne perioden kolliderte Laurentia og Baltika. Berggrunnen ble presset sammen, og store bergflak ble skjøvet oppå hverandre som skyvedekker. I Oslofeltet, for omtrent 310–250 millioner år siden, ble jordskorpa strukket og sprakk opp langs forkastninger. Tynningen gjorde det mulig å danne magma i dypet. Noe av magmaen nådde overflaten og ble til lava.',
     },
     ...innerWorksheetCases,
   ],
@@ -178,11 +189,11 @@ export const practiceQuestions = {
     {
       id: 'river-from-mountain',
       title: 'Fra bratt elv til innsjø',
-      prompt: 'Følg elva fra A til C. Hvor er det mest sannsynlig at elva graver seg ned, hvor kan den bygge ei elvevifte, og hvor kan det vokse fram et delta? Begrunn med vannfart, transport og avsetning.',
-      answer: 'Ved A har elva stort fall og kan erodere ned i underlaget og føre materialet videre. Ved B sprer vannet seg utover flatere terreng og mister fart. Grove masser blir liggende igjen og kan bygge ei elvevifte. Ved C mister vannet mer av transportevnen når det renner inn i innsjøen. Sedimentene avsettes ved utløpet og kan bygge et delta utover i innsjøen.',
+      prompt: 'Følg elva fra A til C. Hvor graver elva seg ned i en bratt dal, hvor finner du meandere, og hvor kan det vokse fram et delta? Forklar hvordan elva former landskapet på hvert sted.',
+      answer: 'Ved A er fallet stort, og elva kan grave seg ned i dalbunnen. Ved B slynger elva seg over ei flat elveslette. Den graver i yttersvingene og legger igjen sand og grus i innersvingene. Slik kan meanderne vokse og flytte seg. Ved C møter elva det roligere vannet i innsjøen. Sedimenter avsettes ved utløpet og bygger et delta.',
       figure: {
         src: figureFolder + '/elv-fra-fjell-til-innsjo.svg',
-        alt: 'A ligger på en bratt elvestrekning, B ligger der elva når et flatere område, og C der elva renner ut i en innsjø.',
+        alt: 'Elva renner fra tettliggende høydekurver ved A, gjennom brede elvesvinger i flatere terreng ved B og ut i en innsjø gjennom flere løp ved C.',
       },
     },
     {
@@ -191,23 +202,18 @@ export const practiceQuestions = {
       parts: [
         {
           label: 'Les elvemunningen',
-          prompt: 'Følg elveløpene i astronautfotoet fra innlandet fram til det åpne vannet. Bruk to trekk på bildet til å begrunne hvilken landform du ser. Forklar hva som må ha skjedd med løsmassene for å bygge den opp.',
+          prompt: 'Utforsk satellittkartet. Følg elva Selenga fra innlandet fram til Bajkalsjøen. Hvilken landform ser du? Bruk to trekk i kartet til å begrunne svaret, og forklar hvordan elva har bygd opp landformen.',
           answer: 'Selenga har bygd et delta ut i Bajkalsjøen. Elva deler seg i flere løp mot innsjøen, og landområdet stikker ut fra den øvrige bredden. Når elvevannet sprer seg i den roligere innsjøen, mister det fart og legger igjen sediment. Over tid kan avsetningene bygge nytt land.',
         },
         {
           label: 'Undersøk sorteringen',
-          prompt: 'Du kan ta én prøve av bunnen rett utenfor en munning og én lenger ut i rolig vann. Hvilken forskjell i kornstørrelse vil du forvente? Forklar hvorfor, og vurder om bildet alene kan avgjøre om du har rett.',
-          answer: 'Rett ved en munning forventer vi ofte mer sand, og lenger ute en større andel silt og leire. Grovere korn synker raskere når strømmen avtar. Finkornet materiale kan holde seg svevende lenger og fraktes videre. Bildet viser grunner og vannløp, men vi trenger sedimentprøvene for å avgjøre kornstørrelsen på de to stedene.',
+          prompt: 'Du tar én prøve av bunnen rett utenfor en av munningene og én lenger ut i rolig vann. Hvilken forskjell i kornstørrelse (størrelse på partiklene) forventer du mellom prøvene? Forklar hvorfor.',
+          answer: 'Rett ved en munning forventer vi gjerne mer sand. Lenger ute er det ofte større andel silt og leire. Når vannet bremses, synker de grove kornene først. De finere partiklene holder seg svevende lenger og kan fraktes lenger ut i innsjøen.',
         },
       ],
-      figure: {
-        src: 'https://upload.wikimedia.org/wikipedia/commons/8/8f/Snowfall_on_the_Selenga_River_Delta%2C_Russia_-_NASA_Earth_Observatory.jpg',
-        fallbackSrc: 'https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/76000/76521/iss029e37915_lrg.jpg',
-        alt: 'Astronautfoto ovenfra. Vannløp deler seg mot et stort sammenhengende vannområde. Utenfor flere av munningene ses mørke grunner.',
-        credit: {
-          label: 'Foto fra ISS · NASA/JSC',
-          href: 'https://science.nasa.gov/earth/earth-observatory/snowfall-on-the-selenga-river-delta-russia-76521/',
-        },
+      map: {
+        path: '/geografi/tektonisk-kart.html?embed=exercise&case=selenga',
+        title: 'Satellittkart over Selenga ved Bajkalsjøen',
       },
     },
     {
@@ -215,18 +221,18 @@ export const practiceQuestions = {
       title: 'Elveløp som deler seg ved Øyeren',
       parts: [
         {
-          label: 'Se etter spor av avsetning',
-          prompt: 'Følg elveløpene til nordenden av Øyeren. Finn et sted der vannet deler seg, og et sted der land stikker ut i innsjøen. Forklar hvordan avsetning av sediment kan bidra til begge mønstrene.',
-          answer: 'Glomma deler seg i flere løp i deltaet. Når elva møter det roligere innsjøvannet, avsettes sand og annet materiale. Banker i elveløpet kan lede strømmen til hver side. Avsetninger ved munningene kan bygge ut grunner og etter hvert land i innsjøen.',
+          label: 'Ved elvemunningene',
+          prompt: 'Kartet viser området der elvene Glomma, Leira og Nitelva renner ut i innsjøen Øyeren. Hva kaller vi et slikt område?',
+          answer: 'Det er et delta. Når deltaet ligger ved en innsjø, kalles det et ferskvannsdelta eller et innlandsdelta.',
         },
         {
-          label: 'Hva kan flommen flytte på?',
-          prompt: 'Velg en banke eller ei lita øy mellom to løp. Forklar hvordan en stor flom kan fjerne materiale fra ett sted og bygge opp et annet. Hva ville du sammenlignet på to flyfoto for å undersøke om elva faktisk har endret seg?',
-          answer: 'Når vannføringen øker, kan sterk strøm erodere kanten av en banke og transportere sediment videre. Der strømmen avtar, for eksempel i le eller ved munningen, kan sedimentet avsettes igjen. Sammenlign bankenes omriss, plasseringen av strandlinjer og bredden på elveløp før og etter flommen. Bruk helst foto med omtrent samme vannstand, så en midlertidig oversvømmelse ikke tolkes som varig endring.',
+          label: 'Hvordan ble området til?',
+          prompt: 'Det vi ser her er Nord-Europas største ferskvannsdelta, et fredet naturreservat med et rikt plante- og dyreliv. Hvordan tror du det har blitt slik? Bruk sedimenter og avsetning i forklaringen din.',
+          answer: 'Elvene frakter sand, silt og leire. Når strømmen avtar ved innsjøen, synker sedimentene til bunns. Gjennom tusenvis av år har avsetning bygd opp grunner og øyer og gitt elvene nye løp. På grunt vann kan vannplanter slå rot. Mudderflater, små dammer og fuktig skog gir ulike leveområder for blant annet insekter, fisk og fugler.',
         },
       ],
       map: {
-        path: '/geografi/geologiske-kart.html?embed=exercise&layer=topography&lon=11.16&lat=59.904&km=7',
+        path: '/geografi/geologiske-kart.html?embed=exercise&layer=topography&lon=11.16&lat=59.904&km=2.2&heightKm=2.2',
         title: 'Topografisk kart over nordenden av Øyeren',
       },
     },
@@ -247,16 +253,7 @@ export const practiceQuestions = {
       prompt: 'Vann fryser i en sprekk i fjellet. Senere tar en flom med seg en steinbit, og etter flommen ligger den på ei grusbanke. Forklar hvor forvitring, erosjon, transport og avsetning kommer inn i historien.',
       answer: 'Frostforvitring utvider sprekken og kan løsne steinbiten på stedet når vann fryser og utvider seg. Flomvannet river biten med seg. Her starter erosjonen, og elva transporterer biten videre. Når strømmen svekkes så mye at den ikke lenger kan flytte biten, avsettes den på grusbanken.',
     },
-    {
-      id: 'two-glaciers',
-      title: 'To daler, én foss',
-      prompt: 'Sidedalen ender over bunnen av hoveddalen. Hvordan kan forskjellen mellom breene som fylte de to dalene, forklare både høydeforskjellen og fossen?',
-      answer: 'Hovedbreen var større og tykkere og kunne erodere hoveddalen dypere enn den mindre breen i sidedalen. Skuring og plukking over tid formet dalene. Etter at isen smeltet, ble bunnen av sidedalen liggende høyere som en hengende dal. Bekken får et brått fall ned til hoveddalen.',
-      figure: {
-        src: figureFolder + '/to-breer.svg',
-        alt: 'Bred hoveddal og mindre sidedal. Sidedalens bekk faller bratt ned til bunnen av hoveddalen.',
-      },
-    },
+    glacierAnatomyCase,
     {
       id: 'marine-limit',
       title: 'Før havbunn, nå dalbunn',
@@ -279,15 +276,25 @@ export const practiceQuestions = {
     },
     {
       id: 'eidfjord',
-      title: 'Terskelen ved Eidfjordvatnet',
-      prompt: 'Finn Hæreid mellom Eidfjordvatnet og fjorden. En bre gravde ut dalen. Bruk løsmassekartet og tegnforklaringen. Hva bygde opp terskelen ved Hæreid?',
-      choices: [
-        'Breen la igjen en rygg av usortert morenemateriale.',
-        'Eio la igjen elvesedimenter etter at isen forsvant.',
-        'Smeltevann avsatte løsmasser ved brefronten.',
+      title: 'Mellom Eidfjordvatnet og Hardangerfjorden',
+      parts: [
+        {
+          label: 'Les løsmassekartet',
+          prompt: 'Finn den flate terrassen på Hæreid mellom Eidfjordvatnet og fjorden. Klikk i kartet for å lese hva grunnen består av. Hvilken forklaring passer best med det du finner?',
+          choices: [
+            'Breen la igjen en rygg av usorterte løsmasser under isen.',
+            'Smeltevann førte sand og grus ut i fjorden og bygde et delta foran breen.',
+            'Bølger skylte steiner opp på ei strand da havet sto høyere.',
+          ],
+          correct: 1,
+          answer: 'Kartet viser avsetninger fra breelver på Hæreid. Da brefronten lå her, rant smeltevann ut i fjorden. Strømmen avtok, og sand og grus ble avsatt i et isfrontdelta. Den gamle deltaflata ligger i dag høyt over havet etter landhevingen.',
+        },
+        {
+          label: 'En innsjø i fjorddalen',
+          prompt: 'Følg dalen fra fjorden og inn til Eidfjordvatnet. Hvorfor kaller vi en innsjø som denne en fjordsjø? Bruk det du vet om breerosjon og avsetningene ved Hæreid.',
+          answer: 'En fjordsjø er en innsjø i en dyp, bregravd dal som fortsetter innover fra en fjord. Isen gravde ut bassenget som nå er Eidfjordvatnet. Avsetningene ved Hæreid og landhevingen skilte etter hvert vannet innenfor fra fjorden. I dag fyller ferskvann bassenget, og elva Eio renner ut til fjorden.',
+        },
       ],
-      correct: 2,
-      answer: 'Breerosjon gravde ut dalen. Kartet viser breelv- og bresjøavsetninger ved Hæreid. Smeltevann fraktet og sorterte sand og grus da brefronten lå ved Eidfjordvatnet. Det bygde opp et isranddelta som dannet terskelen ved utløpet. Eio har senere skåret seg ned i avsetningen.',
       map: {
         path: '/geografi/geologiske-kart.html?embed=exercise&case=eidfjord',
         title: 'Eidfjord · løsmasser',
@@ -341,5 +348,6 @@ export const practiceQuestions = {
       answer: 'Kjølige somre kan gi mindre snøsmelting. Når mer snø faller om vinteren enn det som forsvinner om sommeren, samler snøen seg og presses etter hvert til breis. Endringer i jordas bane og akse forskyver fordelingen av solinnstråling med årstid og breddegrad. Svakere sommerinnstråling på høye breddegrader kan gjøre det lettere for breer å vokse.',
     },
     ...outerWorksheetCases,
+    glacierTypesCase,
   ],
 };

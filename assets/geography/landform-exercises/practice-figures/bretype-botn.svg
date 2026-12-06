@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img"><desc>En liten bre ligger i en skål omsluttet av bratte fjell på tre sider.</desc>
+<defs>
+  <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox" gradientTransform="scale(1)"><stop stop-color="#96c6d3"/><stop offset="1" stop-color="#e8eee1"/></linearGradient>
+  <linearGradient id="rock" x2=".8" y2=".85"><stop stop-color="#7e8d88"/><stop offset=".45" stop-color="#63756f"/><stop offset="1" stop-color="#465950"/></linearGradient>
+  <linearGradient id="ice" x1=".4" x2=".6" y2="1"><stop stop-color="#fff"/><stop offset=".38" stop-color="#edf8fb"/><stop offset=".8" stop-color="#98cfdb"/><stop offset="1" stop-color="#64aabd"/></linearGradient>
+  <linearGradient id="earth" x2=".3" y2="1"><stop stop-color="#88966d"/><stop offset="1" stop-color="#546d50"/></linearGradient>
+</defs>
+<rect width="480" height="320" fill="url(#sky)"/>
+<path fill="#c2c8b5" d="M0 115l66-43 49 17 48-50 49 34 71-39 65 62 40-49 92 62v211H0z"/>
+<path fill="url(#rock)" d="M0 129l54-44 42 12 37-38 29 7 32-39 25 31 36-20 24 14 38-24 18 24 25-6 27 24 31-6 62 47v209H0z"/>
+<g fill="#b0b1a2"><path d="m54 85 42 12 11 54-42 28 18-43zM133 59l29 7 10 64-26 32 5-61zM194 27l25 31-8 59-19 28 6-54zM255 38l24 14-7 74-21 29 8-64zM317 28l18 24-5 66-34 45 24-76zM360 46l27 24-6 49-35 48 23-66zM418 64l62 47v47l-50-32z"/></g>
+<g fill="#dce7dc"><path d="m117 76 16-17 29 7 8 29-21-15-9 10-7-13-15 10zM174 53l20-26 25 31-13-5-8 9-6-15-15 12zM293 43l24-15 18 24-11-8-6 9-5-14-16 12z"/></g>
+<path fill="#364e4d" d="M65 179q42-33 84-43t103 5q55-12 101-32 16 11 20 36-25 52-89 75-79 14-135 2-58-14-84-43z"/>
+<path fill="url(#ice)" d="M81 171q38-25 76-28 42-2 72 7 30 7 64-5 29-9 63-26-17 30-17 40-30 35-82 46-76 14-125-4-32-12-51-30z"/>
+<g stroke="#72aebd" stroke-width="2" fill="none" opacity=".8"><path d="M92 169q87 37 159 23M116 177q47 16 94 13M197 202l8-8m5 8 9-7m45 1 13-12m7 7 12-11m-3-17 11-7"/></g>
+<path fill="url(#earth)" d="M0 154q47 19 95 55 35 19 72 26 44 8 87-6 67-18 128-78 50-46 98-55v224H0z"/>
+<path fill="#7cc4c9" d="M244 230q-10 15-37 21-36 9-25 21t-23 48h10q37-40 23-50-10-8 18-15 36-10 38-26z"/>
+<g fill="none" stroke="#a2b086" stroke-width="2" opacity=".8"><path d="M0 194q67 20 120 56l34 14M8 213q52 16 99 46M306 236q79-33 124-86M319 245q56-27 97-65"/></g>
+<g fill="#203b43" font-family="system-ui,sans-serif" font-size="13"><rect x="12" y="287" width="85" height="22" rx="4" fill="#fff" opacity=".92"/><text x="20" y="303">Prinsippskisse</text></g>
+</svg>

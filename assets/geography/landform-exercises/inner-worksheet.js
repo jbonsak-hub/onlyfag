@@ -1,5 +1,33 @@
 const figures = '/assets/geography/landform-exercises/practice-figures/';
 
+export const spreadingSpeedCase = {
+  id: 'regn-ut-havbunnsspredning',
+  title: 'Hvor raskt åpner havet seg?',
+  figure: {
+    src: figures + 'havbunnsspredning-fart.svg',
+    alt: 'To punkter på hver sin side av en midthavsrygg er 200 km fra hverandre. Havbunnen i begge punktene er 10 millioner år gammel.',
+  },
+  parts: [
+    {
+      label: 'Regn ut spredningsfarten',
+      prompt: 'De to punktene i figuren lå inntil hverandre da havbunnen ble dannet. Hvilke to utregninger viser hvor raskt platene i gjennomsnitt har beveget seg fra hverandre?',
+      choices: [
+        '200 km / 10 millioner år = 20 000 000 cm / 10 000 000 år = 2 cm/år',
+        '200 km / 10 millioner år = 2 000 000 cm / 10 000 000 år = 0,2 cm/år',
+        '200 km / 10 millioner år = 20 km per million år = 20 mm/år',
+        '200 km / 10 millioner år = 200 000 m / 1 000 000 år = 20 cm/år',
+      ],
+      correct: [0, 2],
+      answer: '200 km tilsvarer 20 000 000 cm. Delt på 10 000 000 år blir det 2 cm/år, altså 20 mm/år. Dette er økningen i avstanden mellom platene. I utregningen som gir 0,2 cm/år, mangler en null ved omregningen til centimeter. I utregningen som gir 20 cm/år, mangler en null i antallet år.',
+    },
+    {
+      label: 'Hvor blir gammel havbunn av?',
+      prompt: 'På kontinentene finnes det bergarter som er flere milliarder år gamle. Hvorfor er det så vanskelig å finne like gammel havbunn i verdenshavene når jorda har hatt hav i så lang tid?',
+      answer: 'Ny havbunn dannes ved spredningsryggene. Samtidig synker gammel havbunn ned i mantelen ved mange kollisjonsgrenser. Slik fornyes havbunnen over tid. Kontinentalskorpa har lavere tetthet og kan bli værende ved overflata mye lenger. Derfor kan svært gamle bergarter være bevart på kontinentene.',
+    },
+  ],
+};
+
 export const innerWorksheetCases = [
   {
     id: 'fossiler-og-pangea',
@@ -21,7 +49,7 @@ export const innerWorksheetCases = [
       },
       {
         label: 'Oslo i et varmt hav',
-        prompt: 'I Oslo-området finner vi fossiler av dyr som levde i et varmt, grunt hav. Hvordan kan et sted som ligger på land omtrent 60 grader nord i dag, ha slike fossiler i berggrunnen?',
+        prompt: 'På fossiljakt på Malmøya, i Slemmestad eller ved Heggelia kan vi finne fossiler av dyr som levde i et varmt, grunt hav. Hvordan kan et sted som ligger på land omtrent 60 grader nord i dag, ha slike fossiler i berggrunnen?',
         answer: 'Området som i dag er Oslo, lå en gang under havet, på lavere breddegrader. Rester av dyr ble begravd i havbunnen, og noen ble bevart som fossiler da sedimentene ble til bergarter. Plata har siden flyttet området nordover. Landheving og endringer i havnivå har gjort at den gamle havbunnen nå er på land.',
       },
     ],
@@ -52,37 +80,13 @@ export const innerWorksheetCases = [
     ],
   },
   {
-    id: 'regn-ut-havbunnsspredning',
-    title: 'Hvor raskt åpner havet seg?',
-    figure: {
-      src: figures + 'havbunnsspredning-fart.svg',
-      alt: 'To forenklede målinger på samme skala. Mellom to steder der havbunnen er ti millioner år gammel, er det 200 km ved rygg A i Atlanterhavet og 1 000 km ved rygg B i Stillehavet. Ryggene ligger midt mellom målepunktene.',
-    },
-    parts: [
-      {
-        label: 'Regn ut farten',
-        prompt: 'Ved rygg A ble de to markerte bitene av havbunnen dannet ved siden av hverandre for ti millioner år siden. Finn avstanden mellom dem i figuren. Hvor mange centimeter lenger fra hverandre har de kommet per år i gjennomsnitt?',
-        answer: 'De har kommet 200 km fra hverandre på ti millioner år. 200 km er 20 millioner cm. Når vi deler 20 millioner cm på ti millioner år, får vi 2 cm per år. Det er farten platene har beveget seg fra hverandre med.',
-      },
-      {
-        label: 'Sammenlign havryggene',
-        prompt: 'Bruk de samme ti millioner årene ved rygg B. Hvor mange ganger raskere har havbunnen spredd seg her enn ved A? Hvor raskt har ett av punktene ved B flyttet seg bort fra selve ryggen hvis spredningen har vært lik på de to sidene?',
-        answer: 'Avstanden mellom punktene ved B er 1 000 km, fem ganger så stor som ved A. Platene har altså skilt lag med 10 cm per år. Ved lik spredning på begge sider har hvert punkt beveget seg 500 km bort fra ryggen på ti millioner år, eller 5 cm per år.',
-      },
-      {
-        label: 'Hvor blir gammel havbunn av?',
-        prompt: 'På kontinentene finnes det bergarter som er flere milliarder år gamle. Hvorfor er det så vanskelig å finne like gammel havbunn i verdenshavene når jorda har hatt hav i så lang tid?',
-        answer: 'Ny havbunn dannes ved spredningsryggene. Samtidig synker gammel havbunn ned i mantelen ved mange kollisjonsgrenser. Slik fornyes havbunnen over tid. Kontinentalskorpa har lavere tetthet og kan bli værende ved overflata mye lenger. Derfor kan svært gamle bergarter være bevart på kontinentene.',
-      },
-    ],
-  },
-  {
     id: 'spor-etter-vulkanutbrudd',
     title: 'Hva kommer ut av en vulkan?',
     figure: {
       src: 'https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/148000/148880/lapalma432_oli_2021269_lrg.jpg',
-      fallbackSrc: 'https://eoimages.gsfc.nasa.gov/images/imagerecords/148000/148880/lapalma432_oli_2021269.jpg',
-      alt: 'Satellittbilde av utbruddet på La Palma. Et mørkt belte går vestover nedover den bebygde skråningen. En lys sky strekker seg fra åpningen i en annen retning.',
+      fallbackSrc: 'https://upload.wikimedia.org/wikipedia/commons/d/d5/La_Palma_Landsat8_2021-26-09.jpg',
+      pointer: { x: 51.5, y: 59.5, label: 'Utbruddssted' },
+      alt: 'Satellittbilde av La Palma. Pilen peker på utbruddsstedet på vestsida av øya. Herfra går et mørkt belte vestover ned skråningen, mens en lys sky strekker seg mot nordøst.',
       credit: {
         label: 'Landsat 8, 26. september 2021 · Lauren Dauphin, NASA Earth Observatory / USGS',
         href: 'https://science.nasa.gov/earth/earth-observatory/lava-burns-a-path-through-la-palma-148880/',
@@ -91,7 +95,7 @@ export const innerWorksheetCases = [
     parts: [
       {
         label: 'Fra magma til lava',
-        prompt: 'Finn det mørke beltet som går nedover skråningen fra utbruddet på La Palma. Hva heter den smeltede steinen før og etter at den kommer ut? Hvorfor kan strømmen være mørk på et satellittbilde selv mens lavaen beveger seg?',
+        prompt: 'Pilen viser utbruddsstedet på La Palma. Følg det mørke beltet nedover skråningen. Hva heter den smeltede steinen før og etter at den kommer ut? Hvorfor kan strømmen være mørk på et satellittbilde selv mens lavaen beveger seg?',
         answer: 'Under bakken heter det magma. Når smeltet stein kommer ut på overflata, kaller vi den lava. Overflata av lavastrømmen avkjøles og størkner til en mørk skorpe, mens varm lava fortsatt kan strømme under. Lavastrømmen kan begrave hus, veier og dyrket mark.',
       },
       {

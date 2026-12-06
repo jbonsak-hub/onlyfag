@@ -6,13 +6,13 @@ export const outerWorksheetCases = [
     title: 'Regn på hver sin side av en ås',
     figure: {
       src: figureFolder + '/to-nedborfelt.svg',
-      alt: 'En skisse sett ovenfra. To elver renner ned til samme innsjø ved A og B. P og Q ligger nær hverandre ved hver sin bekk, på hver sin side av åsryggen mellom elvene.',
+      alt: 'Kart med høydekurver og to fargelagte områder. Hvert område har bekker som samles i ei elv og renner ut i en innsjø ved A eller B. P og Q ligger på hver sin side av åsryggen mellom elvene.',
     },
     parts: [
       {
-        label: 'Følg regnet',
-        prompt: 'Det regner ved P og Q. Følg bekkene i kartskissen. Hvilket utløp når vannet fra P, og hvilket når vannet fra Q? Hva kaller vi grensa som følger åsryggen mellom disse to nedbørfeltene?',
-        answer: 'Vannet fra P følger bekken ned i elva som har utløp ved A. Fra Q renner vannet den andre veien, til elva med utløp ved B. Åsryggen er et vannskille. Et nedbørfelt er området der vannet drenerer til samme utløp.',
+        label: 'Les kartet',
+        prompt: 'Hvert av de to fargelagte områdene samler vann til ei elv. Hva kaller vi et slikt område? Hvilke landformer kan vokse fram der elvene renner ut i innsjøen ved A og B? Hva kaller vi grensa som følger åsryggene mellom områdene?',
+        answer: 'De fargelagte områdene er nedbørsfelt. Hvert felt samler vann til ett utløp. Ved A og B kan det dannes deltaer når elvene avsetter sedimenter i innsjøen. Grensa langs åsryggene kalles et vannskille. Regn ved P renner mot A, mens regn ved Q renner mot B.',
       },
       {
         label: 'Flom uten regn ved utløpet',
@@ -30,9 +30,14 @@ export const outerWorksheetCases = [
     },
     parts: [
       {
-        label: 'To daler med elv',
-        prompt: 'A og B er begge gravd ut av ei elv. Hvilken er en V-dal, og hvilken er en canyon? Hva kan forklare at den ene dalen fikk skrå sider mens den andre fikk nesten loddrette vegger?',
-        answer: 'A er en V-dal. Elva graver i bunnen. Forvitring og ras løsner materiale i dalsidene, og elva fører det videre. Da blir sidene skrå. B er en canyon. Her har elva skåret seg ned i fast fjell raskere enn dalsidene er blitt slitt tilbake. Da kan veggene bli stående bratte og nær hverandre.',
+        label: 'Tre dalformer',
+        prompt: 'Hva heter landformene i A, B og C, og hva har skapt hver av dem?',
+        answer: 'A er en V-dal og B er en canyon, også kalt et elvegjel. Begge er formet av rennende vann. C er en U-dal, gravd ut av en isbre.',
+      },
+      {
+        label: 'Hvorfor ble dalene ulike?',
+        prompt: 'Elva har laget landformene i både A og B. Hvorfor har de blitt så ulike?',
+        answer: 'I A graver elva i bunnen mens forvitring og ras løsner materiale i dalsidene. Elva fører materialet bort, og sidene blir skrå. I B har elva skåret seg raskere ned i fast berg enn dalsidene er blitt slitt tilbake. Da kan veggene bli stående bratte og tett inntil elva.',
       },
       {
         label: 'Fra dal til fjord',
@@ -59,6 +64,11 @@ export const outerWorksheetCases = [
         prompt: 'Etter en flom ligger det et tynt lag med sand og finere materiale helt inne på jordet. Følg den stiplede linja i figuren. Hvordan kom materialet dit, og hvordan kan mange slike flommer bygge opp ei elveslette?',
         answer: 'Under flommen gikk elva over breddene og førte løsmasser inn over jordet. Da vannet spredte seg utover, sank farten. Sand og finere korn sank etter hvert til bunns og ble liggende da vannet trakk seg tilbake. Ved gjentatte flommer kan nye lag legge seg oppå de gamle over et stort, flatt område langs elva.',
       },
+      {
+        label: 'Hvordan kan bonden beskytte jordet?',
+        prompt: 'Bonden vil bremse erosjonen ved A. Hva kan bonden la vokse langs elvekanten, og hvordan kan det gjøre at mindre av jordet forsvinner?',
+        answer: 'Bonden kan plante eller bevare trær og busker i et belte langs elva. Røttene binder jorda og gjør bredden mer motstandsdyktig mot erosjon. Vegetasjonen kan også bremse vann nær bredden når elva går stor. En slik kantsone kan redusere erosjonen, selv om elva fortsatt vil endre seg.',
+      },
     ],
   },
   {
@@ -83,7 +93,7 @@ export const outerWorksheetCases = [
   },
   {
     id: 'alpine-former-besseggen',
-    title: 'På ryggen mellom to vann',
+    title: 'Besseggen i Jotunheimen',
     figure: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Besseggen_Bessvatnet_Gjende.jpg/960px-Besseggen_Bessvatnet_Gjende.jpg',
       fallbackSrc: 'https://upload.wikimedia.org/wikipedia/commons/d/d3/Besseggen_Bessvatnet_Gjende.jpg',
@@ -96,12 +106,12 @@ export const outerWorksheetCases = [
     parts: [
       {
         label: 'Ryggen',
-        prompt: 'Følg fjellryggen fra forgrunnen ned mot vannene på bildet. Hvilket ord fra alpine landformer passer på en slik smal rygg? Hvordan kan breer på hver sin side gjøre ryggen smalere?',
+        prompt: 'Bildet viser Besseggen mellom Gjende og Bessvatnet. Hva kaller vi en slik smal fjellrygg? Hvordan har denne landformen blitt dannet?',
         answer: 'En slik smal fjellrygg kalles en egg. Breer kan grave ut terrenget på hver sin side. Når fjell løsner langs sidene og breene frakter det bort, flyttes dalsidene inn mot hverandre. En stadig smalere rygg kan bli stående mellom dem.',
       },
       {
-        label: 'Fra botn til tind',
-        prompt: 'Tenk deg tre små breer rundt én fjelltopp. Hver bre ligger i en skålformet fordypning. Hva kalles en slik fordypning? Hvordan kan breene bidra til at det står igjen en spiss tind mellom dem?',
+        label: 'En spiss fjelltopp',
+        prompt: 'Tenk deg tre små breer rundt én fjelltopp. Hver bre ligger i en skålformet fordypning. Hva heter fordypningene? Hvordan kan breene forme en spiss fjelltopp mellom dem, og hva kaller vi en slik spiss?',
         answer: 'Fordypningen kalles en botn. En botnbre sliper og plukker løs fjell og frakter materiale ut av botnen. Også frost kan løsne stein i fjellveggen. Når flere botner utvides inn mot samme fjellparti fra ulike sider, kan det til slutt stå igjen en spiss topp, en tind.',
       },
     ],

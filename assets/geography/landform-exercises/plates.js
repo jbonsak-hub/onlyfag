@@ -227,7 +227,7 @@ export const plateRows = [
     cells: [
       'Midt på en havbunnsplate.',
       volcanoChain,
-      'Plata beveger seg over et varmepunkt. Over tid dannes en kjede av vulkaner med ulik alder.',
+      'Plata beveger seg over et varmepunkt (hotspot). Over tid dannes en kjede av vulkaner med ulik alder.',
       'Rekke av vulkanske øyer',
       'Hawaii'
     ]
@@ -236,7 +236,7 @@ export const plateRows = [
     id: 'varmepunkt-pa-rygg',
     clue: 4,
     cells: [
-      'På en spredningsrygg som ligger over et varmepunkt.',
+      'På en spredningsrygg som ligger over et varmepunkt (hotspot).',
       raisedRidge,
       'Platene beveger seg fra hverandre der ekstra magma når overflaten. Det vulkanske området bygger seg opp over havet.',
       'Vulkansk øy på en midthavsrygg',

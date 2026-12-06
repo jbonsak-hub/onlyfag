@@ -77,6 +77,12 @@ a { color: inherit; }
   cursor: pointer;
 }
 .layers input { margin: 0; accent-color: #146752; }
+#selenga-views { display: flex; gap: .25rem; padding: .25rem .5rem; background: var(--panel); }
+#selenga-views button { font: inherit; padding: .25rem .65rem; background: var(--paper); color: var(--ink); border: 1px solid var(--border); border-radius: .3rem; cursor: pointer; }
+#selenga-views [aria-pressed="true"] { color: #fff; background: #24624f; }
+#selenga-photo { display: flex; flex-direction: column; position: absolute; inset: 0; margin: 0; background: var(--paper); }
+#selenga-photo img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+#selenga-photo figcaption { padding: .25rem .45rem; font-size: 11px; color: var(--muted); }
 .map { position: relative; flex: 1; min-height: 150px; overflow: hidden; background: var(--water); }
 .map canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
 .map canvas:focus-visible { outline: 3px solid #4d8be8; outline-offset: -3px; }
@@ -93,7 +99,7 @@ a { color: inherit; }
   font: 700 17px/1 system-ui, sans-serif;
 }
 .zoom button:hover { background: var(--panel); }
-#status, #selection {
+#status, #selection, #tile-notice {
   position: absolute;
   margin: 0;
   pointer-events: none;
@@ -105,6 +111,9 @@ a { color: inherit; }
 }
 #status { top: .45rem; left: .48rem; }
 #selection { bottom: .45rem; left: .48rem; }
+#tile-notice { left: .48rem; bottom: .45rem; }
+#earth-link { margin-left: auto; white-space: nowrap; }
+.map-footer small { font-size: inherit; }
 .map-footer {
   display: flex;
   position: relative;
@@ -130,12 +139,9 @@ a { color: inherit; }
 .legend .intermediate { background: var(--intermediate); }
 .legend .deep { background: var(--deep); }
 .legend .volcano { border-inline: 5px solid transparent; border-bottom: 9px solid var(--volcano); }
-.legend .age-ramp {
-  width: clamp(78px, 34vw, 155px);
-  height: 8px;
-  border: 1px solid var(--border);
-  background: linear-gradient(90deg, #f00000, #ff8c00, #e5ff00, #00ed72, #29dfff, #0720ec, #b100de, #89002e);
-}
+.legend .age-scale { display: inline-grid; grid-template-columns: repeat(9, minmax(1.3rem, 1fr)); gap: 1px; }
+.age-scale span { display: grid; gap: .08rem; text-align: center; font-variant-numeric: tabular-nums; }
+.age-scale span::before { content: ''; height: .5rem; background: var(--swatch); }
 .sources summary { cursor: pointer; }
 .sources div {
   position: absolute;
