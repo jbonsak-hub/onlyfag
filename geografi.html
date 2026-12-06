@@ -12,7 +12,6 @@ try {
 @media screen {
   html { background: #e9ede6; color-scheme: light; }
   html[data-theme="dark"] { background: #0d1117; color-scheme: dark; }
-  .page-section:not(:has(> .test-mode-panel.active)) > .geo-study-intro { display: block; }
 }
 </style>
 <script src="assets/geography/quiz-assets/map-symbols-c60796fa54d7.js" defer></script>
@@ -540,9 +539,7 @@ if (document.documentElement.dataset.theme === 'dark') document.body.classList.a
 <button class="test-mode-card" onclick="showIndreTestMode('jeopardy', this)"><strong>Jeopardy</strong><span>Spill Jeopardy med indre krefter og landformer.</span></button>
 <button type="button" class="test-mode-card" data-land-practice="indre" aria-controls="indre-test-interaktiv" onclick="showIndreTestMode('interaktiv', this)"><strong>Oppgaver</strong><span>Tolk kart, forklar og sorter.</span></button>
 </div>
-<div class="test-mode-panel geo-study-intro active" id="indre-test-intro">
-<p><a href="/assets/geography/proveoversikt-indre-ytre-krefter.pdf">Øvingsoversikt til prøve og fagsamtale (PDF)</a></p>
-</div>
+<div class="test-mode-panel active" id="indre-test-intro"></div>
 <div class="test-mode-panel" id="indre-test-feil">
 <h3>Finn en feil</h3>
 <p class="lead">Klikk på begrepet eller eksempelet som ikke passer sammen med de to andre.</p>
@@ -854,9 +851,7 @@ if (document.documentElement.dataset.theme === 'dark') document.body.classList.a
 <h2>Ytre krefter og landformer – Test deg selv</h2>
 <div class="test-mode-grid four geo-landform-grid"><button class="test-mode-card" onclick="showYtreTestMode('feil', this)"><strong>Finn en feil</strong><span>Tre begreper dukker opp. Klikk på begrepet som ikke passer inn.</span></button><button type="button" class="test-mode-card" data-flash-topic="ytre" aria-haspopup="dialog"><strong>Fagbegreper</strong><span>Øv med flashcards.</span></button><button class="test-mode-card" onclick="showYtreTestMode('jeopardy', this)"><strong>Jeopardy</strong><span>Spill Jeopardy med ytre krefter og landformer.</span></button><button type="button" class="test-mode-card" data-land-practice="ytre" aria-controls="ytre-test-interaktiv" onclick="showYtreTestMode('interaktiv', this)"><strong>Oppgaver</strong><span>Tolk kart, forklar og sorter.</span></button>
 </div>
-<div class="test-mode-panel geo-study-intro active" id="ytre-test-intro">
-<p><a href="/assets/geography/proveoversikt-indre-ytre-krefter.pdf">Øvingsoversikt til prøve og fagsamtale (PDF)</a></p>
-</div>
+<div class="test-mode-panel active" id="ytre-test-intro"></div>
 <div class="test-mode-panel" id="ytre-test-feil"><h3>Finn en feil</h3><p class="lead">Klikk på begrepet eller eksempelet som ikke passer sammen med de to andre.</p><div class="find-error-card"><div class="find-error-options" id="outer-find-error-options"></div><div class="find-error-feedback" id="outer-find-error-feedback"></div><button class="answer-toggle" onclick="newOuterFindErrorRound()">Ny runde</button></div></div>
 <div class="test-mode-panel" id="ytre-test-jeopardy"><div class="weather-fullscreen-toolbar"><button class="quiz-menu-button" onclick="toggleQuizSidebar()">☰ Meny</button><span class="weather-toolbar-title">Jeopardy – ytre krefter</span><span class="weather-toolbar-spacer"></span><button class="weather-exit-button" onclick="exitOuterJeopardyMode()">Tilbake til testvalg</button></div><h3>Jeopardy – ytre krefter og landformer</h3><div class="weather-jeopardy-shell" id="outer-jeopardy-shell"><div class="weather-jeopardy-setup" id="outer-jeopardy-setup"><div class="jeopardy-setup-header"><h3>Sett opp Jeopardy</h3></div><div class="jeopardy-setup-grid weather-setup-grid"><div><div class="setup-field"><label for="outer-team-count">Antall lag:</label><select id="outer-team-count" onchange="renderOuterTeamInputs()"><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="team-name-wrap" id="outer-team-inputs"></div><div class="setup-field"><label for="outer-timer">Timer:</label><select id="outer-timer"><option selected="" value="0">∞</option><option value="10">10 sek</option><option value="20">20 sek</option><option value="30">30 sek</option></select></div><div class="jeopardy-actions"><button class="jeopardy-top-button" onclick="startOuterJeopardyGame()">Start spill</button></div><p class="jeopardy-status" id="outer-setup-status"></p></div><div><div class="category-picker-title">Kategorier</div><div class="jeopardy-controls weather-fixed-categories"><div class="jeopardy-option pensum"><span>Grunnprosesser</span></div><div class="jeopardy-option pensum"><span>Elver</span></div><div class="jeopardy-option pensum"><span>Istider og isbreer</span></div><div class="jeopardy-option pensum"><span>Brelandformer</span></div><div class="jeopardy-option pensum"><span>Løsmasser og landheving</span></div><div class="jeopardy-option pensum"><span>Skred og landskapshistorie</span></div></div></div></div></div><div class="weather-jeopardy-game" id="outer-jeopardy-game" style="display:none"><div class="jeopardy-actions"><button onclick="resetOuterJeopardy()">Avbryt / start på nytt</button><span class="jeopardy-status" id="outer-jeopardy-status"></span></div><div class="jeopardy-play-area"><div class="jeopardy-board" id="outer-jeopardy-board"></div><aside class="jeopardy-side"><div class="scoreboard" id="outer-scoreboard"></div><div class="jeopardy-question-card" id="outer-question-card"><div class="jeopardy-placeholder">Velg en rute i brettet.</div></div></aside></div></div></div></div>
 <div class="test-mode-panel geo-landforms land-practice-panel" id="ytre-test-interaktiv"><div id="landform-ytre"></div></div>
