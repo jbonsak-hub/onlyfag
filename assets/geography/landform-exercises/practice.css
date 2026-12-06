@@ -224,6 +224,23 @@ body.dark-mode .geo-flash-open, [data-theme="dark"] .geo-flash-open {
 .land-practice-matches:has(> .land-practice-match:nth-child(2):last-child) img { height: clamp(10rem, 38svh, 19rem); }
 .land-practice-match.correct-choice { border-color: var(--land-correct); background: var(--land-correct-bg); }
 .land-practice-match.incorrect-choice { border-color: var(--land-wrong); background: var(--land-wrong-bg); }
+.land-practice-match-table {
+  width: 100%;
+  max-width: 46rem;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: start;
+}
+.land-practice-match-table .land-practice-match { display: table-row; }
+.land-practice-match-table :is(th, td) {
+  padding: .55rem;
+  border: 1px solid var(--land-line);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.land-practice-match-table th:first-child { width: 30%; }
+.land-practice-match-table thead { background: var(--land-paper); }
+.land-practice-match-table select { width: 100%; min-width: 0; font-size: inherit; }
 .land-practice-figure:has(.land-pointed-image) {
   width: fit-content;
   max-width: 100%;

@@ -99,11 +99,15 @@ function renderResponse(question, state, sectionId) {
   let response;
   if (matching) {
     state.matches ??= Array(matching.items.length).fill(null);
-    response = element('div', { class: 'land-practice-matches' });
+    const headers = matching.headers;
+    const rows = headers ? element('tbody') : element('div', { class: 'land-practice-matches' });
+    response = headers ? element('table', { class: 'land-practice-match-table' },
+      element('thead', {}, element('tr', {}, ...headers.map(header => element('th', { scope: 'col' }, header)))),
+      rows) : rows;
     matching.items.forEach((item, i) => {
       const name = typeof item === 'string' ? item : item.label;
       const select = element('select', { id: responseId + '-' + i },
-        element('option', { value: '' }, 'Velg navn'));
+        element('option', { value: '' }, matching.placeholder ?? 'Velg navn'));
       matching.options.forEach((option, n) => select.append(element('option', { value: String(n) }, option)));
       select.value = state.matches[i] === null ? '' : String(state.matches[i]);
       select.addEventListener('change', () => {
@@ -111,10 +115,15 @@ function renderResponse(question, state, sectionId) {
         state.revealed = false;
         update();
       });
-      const tile = element('div', { class: 'land-practice-match' });
-      if (item.figure) tile.append(renderFigure(item.figure));
-      tile.append(element('label', { for: select.id }, name), select);
-      response.append(tile);
+      const label = element('label', { for: select.id }, name);
+      const tile = element(headers ? 'tr' : 'div', { class: 'land-practice-match' });
+      if (headers) {
+        tile.append(element('th', { scope: 'row' }, label), element('td', {}, select));
+      } else {
+        if (item.figure) tile.append(renderFigure(item.figure));
+        tile.append(label, select);
+      }
+      rows.append(tile);
       matches.push(tile);
     });
   } else if (isChoice) {

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 650" role="img" aria-labelledby="title desc">
+<title id="title">Marianegropa ved Guam</title>
+<desc id="desc">Forenklet oversiktskart med Marianegropa som en bue øst for Marianene, og Challengerdypet sørvest for Guam.</desc>
+<metadata>Forenklet fra NOAA/NCEI, Bathymetric map of Guam, og NOAA How Deep Is the Ocean? Punktplasseringer og gropetrasé er omtrentlige. Ingen dybdeverdier.</metadata>
+<defs><linearGradient id="ocean" x2="0" y2="1"><stop stop-color="#e5f2f7"/><stop offset="1" stop-color="#c6deec"/></linearGradient></defs>
+<rect width="800" height="650" rx="16" fill="url(#ocean)"/>
+<g stroke="#9fbfce" fill="none" opacity=".65"><path d="M80 35v555m160-555v555m160-555v555m160-555v555m160-555v555M26 115h749m-749 120h749m-749 120h749m-749 120h749m-749 120h749"/></g>
+<path d="M276 547 C 333 536 431 519 480 490 C 592 429 629 359 642 286 C 660 198 646 133 620 54" fill="none" stroke="#839fba" stroke-width="33" stroke-opacity=".22" stroke-linecap="round"/>
+<path d="M276 547 C 333 536 431 519 480 490 C 592 429 629 359 642 286 C 660 198 646 133 620 54" fill="none" stroke="#284c70" stroke-width="5" stroke-linecap="round"/>
+<g fill="#6d8c53" stroke="#36513d" stroke-width="2"><path d="M460 378l7-4 3-11 7 2-1 9-7 9-10 3-3-5z"/><path d="M526 273l5-8 4 1 1 6-4 6-5 0z"/><path d="M533 255l4-7 3 2 1 5-4 6-4-2z"/><path d="M562 159l5-4 4 1-3 8-5 1z"/><path d="M560 106l4-5 3 1-1 6-4 2z"/><path d="M78 440l4-4 5 2-2 5-5 2z"/><path d="M57 448l10-5 3 3-5 7-8 1z"/></g>
+<g font-family="system-ui, sans-serif" paint-order="stroke" stroke="#deedf4" stroke-width="4" stroke-linejoin="round">
+<g fill="#325b70" font-size="22" font-style="italic"><text x="120" y="190">Filippinerhavet</text><text x="540" y="570">Stillehavet</text></g>
+<g fill="#1d3b52" font-size="20" font-weight="650"><text x="400" y="368">Guam</text><text x="424" y="236">Marianene</text><text x="647" y="342" transform="rotate(-79 647 342)">Marianegropa</text><text x="110" y="611">Challengerdypet</text></g>
+<text x="57" y="65" fill="#325b70" font-weight="700" font-size="18">N</text>
+</g>
+<path d="M63 104V73l-8 10m8-10 8 10M251 593l68-52" fill="none" stroke="#345b72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="319" cy="541" r="8" fill="#b25434" stroke="white" stroke-width="3"/>
+<text x="758" y="615" text-anchor="end" font-family="system-ui, sans-serif" font-size="15" fill="#325b70">Forenklet oversiktskart</text>
+</svg>

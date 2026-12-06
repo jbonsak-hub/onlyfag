@@ -4,6 +4,7 @@ import { innerWorksheetCases, spreadingSpeedCase } from './inner-worksheet.js?v=
 import { outerWorksheetCases } from './outer-worksheet.js?v=20261206-2';
 import { glacierAnatomyCase, glacierTypesCase } from './glacier-cases.js';
 import { sedimentCase } from './sediment-case.js';
+import { earthProcessCases, iceExtentCase, marineFarmingCase } from './earth-process-cases.js';
 
 const figureFolder = '/assets/geography/landform-exercises/practice-figures';
 const tectonicMap = '/geografi/tektonisk-kart.html?embed=exercise&case=';
@@ -185,6 +186,7 @@ export const practiceQuestions = {
       answer: 'Den kaledonske fjellkjeden ble bygd opp for omtrent 500–400 millioner år siden. Mot slutten av denne perioden kolliderte Laurentia og Baltika. Berggrunnen ble presset sammen, og store bergflak ble skjøvet oppå hverandre som skyvedekker. I Oslofeltet, for omtrent 310–250 millioner år siden, ble jordskorpa strukket og sprakk opp langs forkastninger. Tynningen gjorde det mulig å danne magma i dypet. Noe av magmaen nådde overflaten og ble til lava.',
     },
     ...innerWorksheetCases,
+    ...earthProcessCases,
   ],
   ytre: [
     {
@@ -351,5 +353,7 @@ export const practiceQuestions = {
     ...outerWorksheetCases,
     glacierTypesCase,
     sedimentCase,
+    iceExtentCase,
+    marineFarmingCase,
   ],
 };
