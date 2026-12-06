@@ -85,7 +85,7 @@ export const innerWorksheetCases = [
     figure: {
       src: 'https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/148000/148880/lapalma432_oli_2021269_lrg.jpg',
       fallbackSrc: 'https://upload.wikimedia.org/wikipedia/commons/d/d5/La_Palma_Landsat8_2021-26-09.jpg',
-      pointer: { x: 51.5, y: 59.5, label: 'Utbruddssted' },
+      pointer: { x: 39.6, y: 55.7, label: 'Utbruddssted' },
       alt: 'Satellittbilde av La Palma. Pilen peker på utbruddsstedet på vestsida av øya. Herfra går et mørkt belte vestover ned skråningen, mens en lys sky strekker seg mot nordøst.',
       credit: {
         label: 'Landsat 8, 26. september 2021 · Lauren Dauphin, NASA Earth Observatory / USGS',

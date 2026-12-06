@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tektonisk verdenskart – OnlyFag</title>
-  <link rel="stylesheet" href="../assets/geography/google-earth/exercise-map.css?v=20261206-2">
-  <script src="../assets/geography/google-earth/exercise-map.js?v=20261206-2" defer></script>
+  <link rel="stylesheet" href="../assets/geography/google-earth/exercise-map.css?v=20261206-3">
+  <script src="../assets/geography/google-earth/exercise-map.js?v=20261206-3" defer></script>
 </head>
 <body>
   <header class="map-heading">
@@ -19,11 +19,13 @@
     <label><input type="checkbox" value="age"> Havbunnens alder</label>
   </form>
   <div id="selenga-views" role="group" aria-label="Visning av Selenga" hidden>
-    <button type="button" id="show-map" aria-pressed="true">Satellittkart</button>
-    <button type="button" id="show-photo" aria-pressed="false">Flyfoto fra juli</button>
+    <button type="button" id="show-map" aria-pressed="true">Satellittkart · oversikt</button>
+    <button type="button" id="show-photo" aria-pressed="false">Flyfoto · nærbilde</button>
+    <label id="selenga-channel-control"><input type="checkbox" id="selenga-channels" checked> Fremhev elveløp</label>
   </div>
   <main class="map" aria-label="Tektonisk verdenskart">
     <canvas tabindex="0" aria-label="Dra eller bruk piltastene for å flytte kartet. Scroll, klyp eller bruk pluss og minus for å zoome."></canvas>
+    <button id="selenga-locator" type="button" aria-label="Åpne nærbildet fra dette stedet" hidden>Flyfoto</button>
     <div class="zoom" role="group" aria-label="Kartutsnitt">
       <button id="zoom-in" type="button" aria-label="Zoom inn">+</button>
       <button id="zoom-out" type="button" aria-label="Zoom ut">−</button>
@@ -34,7 +36,7 @@
     <output id="selection" aria-live="polite" hidden></output>
     <figure id="selenga-photo" hidden>
       <img alt="Grønne våtmarker, elveløp og brune striper av sedimentrikt vann der Selenga renner ut i Bajkalsjøen.">
-      <figcaption>Galina Shinkareva, 29. juli 2013 · <a href="https://imaggeo.egu.eu/view/2049/" target="_blank" rel="noopener">Imaggeo, EGU</a> · <a href="https://creativecommons.org/licenses/by-nc-nd/3.0/" target="_blank" rel="noopener">CC BY-NC-ND 3.0</a></figcaption>
+      <figcaption>Nærbilde fra punktet «Flyfoto» i satellittkartet. Bildet er tatt fra 1 500 meters høyde og viser noen få elveløp og øyer i våtmarka.<br>Galina Shinkareva, 29. juli 2013 · <a href="https://imaggeo.egu.eu/view/2049/" target="_blank" rel="noopener">Imaggeo, EGU</a> · <a href="https://creativecommons.org/licenses/by-nc-nd/3.0/" target="_blank" rel="noopener">CC BY-NC-ND 3.0</a></figcaption>
     </figure>
   </main>
   <footer class="map-footer">
@@ -63,7 +65,7 @@
         </span>
       </li>
       <li data-layer="terrain" hidden><span>Terreng og havbunn · ↑ Nord · <a href="https://www.gebco.net/data-products/gebco-web-services/web-map-service" target="_blank" rel="noopener">GEBCO</a></span></li>
-      <li id="satellite-credit" hidden><small><a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016 &amp; 2017) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small></li>
+      <li id="satellite-credit" hidden><small><a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOX Sentinel-2 cloudless</a> · Copernicus 2016–17, justerte farger · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></small></li>
     </ul>
     <a id="earth-link" target="_blank" rel="noopener" hidden>Åpne i Google Earth ↗</a>
     <details class="sources">

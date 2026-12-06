@@ -77,9 +77,21 @@ a { color: inherit; }
   cursor: pointer;
 }
 .layers input { margin: 0; accent-color: #146752; }
-#selenga-views { display: flex; gap: .25rem; padding: .25rem .5rem; background: var(--panel); }
+#selenga-views { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; padding: .25rem .5rem; background: var(--panel); }
 #selenga-views button { font: inherit; padding: .25rem .65rem; background: var(--paper); color: var(--ink); border: 1px solid var(--border); border-radius: .3rem; cursor: pointer; }
 #selenga-views [aria-pressed="true"] { color: #fff; background: #24624f; }
+#selenga-channel-control { display: inline-flex; gap: .3rem; align-items: center; margin-left: auto; padding: .24rem; cursor: pointer; }
+#selenga-channels { margin: 0; accent-color: #146752; }
+#selenga-locator {
+  position: absolute; transform: translate(.55rem, -50%); padding: .16rem .4rem;
+  font: 650 12px/1.2 system-ui, sans-serif; color: #fff; background: #623512;
+  border: 1px solid #ffe3a1; border-radius: .35rem; cursor: pointer;
+}
+#selenga-locator::before {
+  content: ''; position: absolute; top: 50%; left: -.55rem; transform: translate(-50%, -50%);
+  width: .55rem; height: .55rem; border-radius: 50%; background: #ffdc72;
+  border: 1px solid #553211; box-shadow: 0 0 0 1px white;
+}
 #selenga-photo { display: flex; flex-direction: column; position: absolute; inset: 0; margin: 0; background: var(--paper); }
 #selenga-photo img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
 #selenga-photo figcaption { padding: .25rem .45rem; font-size: 11px; color: var(--muted); }

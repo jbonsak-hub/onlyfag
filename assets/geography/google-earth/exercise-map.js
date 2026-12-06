@@ -62,8 +62,9 @@
       markers: [[109, -10.2, 'A'], [110.45, -7.54, 'B'], [111.5, -4.55, 'C'], [125.8, -5.1, 'D']]
     },
     selenga: {
-      lon: 106.39, lat: 52.31, width: .69, height: .36,
-      terrain: true, satellite: true, layers: []
+      lon: 106.46, lat: 52.25, width: .65, height: .30,
+      terrain: true, satellite: true, layers: [],
+      labels: [[106.23, 52.34, 'Bajkalsjøen'], [106.6073, 52.1296, 'Selenga']]
     }
   };
   const preset = Object.hasOwn(cases, params.get('case')) ? cases[params.get('case')] : cases.world;
@@ -196,13 +197,52 @@
   document.querySelector('[data-layer="terrain"]').hidden = !preset.terrain || preset.satellite;
   document.querySelector('#satellite-credit').hidden = !preset.satellite;
   let photoVisible = false;
+  let drawSelenga;
   if (preset.satellite) {
     const switcher = document.querySelector('#selenga-views');
     const mapButton = document.querySelector('#show-map');
     const photoButton = document.querySelector('#show-photo');
     const photo = document.querySelector('#selenga-photo');
     const picture = photo.querySelector('img');
+    const locator = document.querySelector('#selenga-locator');
+    const channelControl = document.querySelector('#selenga-channel-control');
+    const channels = document.querySelector('#selenga-channels');
+    let waterways;
     switcher.hidden = false;
+    const riverData = new URL('selenga-rivers.geojson', document.currentScript.src);
+    fetch(riverData).then(response => {
+      if (!response.ok) throw Error(response.status);
+      return response.json();
+    }).then(feature => {
+      waterways = pathWithLines(feature.geometry.coordinates);
+      schedule();
+    }).catch(() => {
+      channels.disabled = true;
+      channelControl.hidden = true;
+    });
+    channels.addEventListener('change', schedule);
+    drawSelenga = pixels => {
+      if (waterways && channels.checked) {
+        ctx.save();
+        setWorldTransform(pixels, 0);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 2.2 / pixels;
+        ctx.strokeStyle = '#133a52c9';
+        ctx.stroke(waterways);
+        ctx.lineWidth = 1.12 / pixels;
+        ctx.strokeStyle = '#6dcde3ee';
+        ctx.stroke(waterways);
+        ctx.restore();
+      }
+      // Author's geotag for the aerial photograph, not an estimated image footprint.
+      const [x, y] = screen(106.3565, 52.2828, pixels);
+      locator.hidden = x < 1 || x > width - 65 || y < 12 || y > height - 12;
+      if (!locator.hidden) {
+        locator.style.left = x + 'px';
+        locator.style.top = y + 'px';
+      }
+    };
     document.querySelector('#gebco-credit').hidden = true;
     viewport.setAttribute('aria-label', 'Selengas utløp i Bajkalsjøen');
     tileNotice.textContent = 'Deler av satellittkartet er utilgjengelige. Du kan se stedet på flyfotoet.';
@@ -213,6 +253,8 @@
       }
       photo.hidden = !show;
       canvas.hidden = show;
+      locator.hidden = true;
+      channelControl.hidden = show || channels.disabled;
       viewport.querySelector('.zoom').hidden = show;
       tileNotice.hidden = true;
       earthLink.hidden = show;
@@ -224,6 +266,10 @@
     }
     mapButton.onclick = () => setPhoto(false);
     photoButton.onclick = () => setPhoto(true);
+    locator.onclick = () => {
+      setPhoto(true);
+      photoButton.focus();
+    };
   }
   earthLink.hidden = !preset.terrain;
   layersForm.hidden = !allowed.size;
@@ -344,6 +390,15 @@
     image.onload = image.onerror = event => {
       activeTiles--;
       entry.ready = event.type === 'load' && image.naturalWidth > 0;
+      if (entry.ready && preset.satellite) {
+        const enhanced = document.createElement('canvas');
+        enhanced.width = image.naturalWidth;
+        enhanced.height = image.naturalHeight;
+        const raster = enhanced.getContext('2d');
+        raster.filter = 'brightness(1.53) saturate(1.6) contrast(1.06)';
+        raster.drawImage(image, 0, 0);
+        entry.image = enhanced;
+      }
       if (!entry.ready) {
         entry.failedAt = Date.now();
         if (attempts < 2) setTimeout(schedule, 12500);
@@ -521,6 +576,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (preset.terrain) drawDetail(pixels);
     else drawGrid(pixels, color);
+    if (drawSelenga) drawSelenga(pixels);
     drawLines(pixels, offsets, color);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawPoints(pixels, color);

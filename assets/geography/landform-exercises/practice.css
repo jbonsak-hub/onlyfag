@@ -223,8 +223,23 @@ body.dark-mode .geo-flash-open, [data-theme="dark"] .geo-flash-open {
 .land-practice-match img { height: clamp(8.5rem, 15vw, 12rem); object-fit: contain; }
 .land-practice-match.correct-choice { border-color: var(--land-correct); background: var(--land-correct-bg); }
 .land-practice-match.incorrect-choice { border-color: var(--land-wrong); background: var(--land-wrong-bg); }
-.land-pointed-image { position: relative; }
-.land-pointed-image img { width: 100%; height: auto; max-height: none; }
+.land-practice-figure:has(.land-pointed-image) {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.land-pointed-image {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.land-pointed-image img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(72svh, max(8rem, calc(100svh - var(--photo-headroom, 11rem))));
+}
 .land-photo-pointer {
   position: absolute;
   width: clamp(18px, 6%, 42px);
@@ -239,6 +254,16 @@ body.dark-mode .geo-flash-open, [data-theme="dark"] .geo-flash-open {
   height: 100%;
   background: #ffff62;
   clip-path: polygon(0 100%, 16% 35%, 31% 52%, 88% 0, 100% 18%, 45% 69%, 60% 84%);
+}
+@container (min-width: 31rem) and (max-width: 43rem) {
+  .land-practice-layout:has(.land-pointed-image) {
+    --photo-headroom: 13rem;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+  }
+  .land-practice-layout:has(.land-pointed-image) .land-practice-media {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
 }
 @container (min-width: 43rem) {
   .land-practice-layout.has-media .land-practice-media { grid-area: visual; }

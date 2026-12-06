@@ -1,6 +1,6 @@
 import { innerCases } from './inner-cases.js?v=20261206-1';
 import { outerCases } from './outer-cases.js?v=20261206-2';
-import { innerWorksheetCases, spreadingSpeedCase } from './inner-worksheet.js?v=20261206-2';
+import { innerWorksheetCases, spreadingSpeedCase } from './inner-worksheet.js?v=20261206-3';
 import { outerWorksheetCases } from './outer-worksheet.js?v=20261206-2';
 import { glacierAnatomyCase, glacierTypesCase } from './glacier-cases.js';
 
@@ -202,7 +202,7 @@ export const practiceQuestions = {
       parts: [
         {
           label: 'Les elvemunningen',
-          prompt: 'Utforsk satellittkartet. Følg elva Selenga fra innlandet fram til Bajkalsjøen. Hvilken landform ser du? Bruk to trekk i kartet til å begrunne svaret, og forklar hvordan elva har bygd opp landformen.',
+          prompt: 'Finn Selenga på satellittkartet og følg elva ut i Bajkalsjøen. Hva slags landform ser du ved munningen? Bruk to trekk i kartet til å begrunne svaret, og forklar hvordan elva har bygd opp landformen. Punktet «Flyfoto» viser hvor nærbildet ble tatt.',
           answer: 'Selenga har bygd et delta ut i Bajkalsjøen. Elva deler seg i flere løp mot innsjøen, og landområdet stikker ut fra den øvrige bredden. Når elvevannet sprer seg i den roligere innsjøen, mister det fart og legger igjen sediment. Over tid kan avsetningene bygge nytt land.',
         },
         {
@@ -232,7 +232,7 @@ export const practiceQuestions = {
         },
       ],
       map: {
-        path: '/geografi/geologiske-kart.html?embed=exercise&layer=topography&lon=11.16&lat=59.904&km=2.2&heightKm=2.2',
+        path: '/geografi/geologiske-kart.html?embed=exercise&layer=topography&lon=11.176&lat=59.9217&km=9.2&widthKm=12.4&heightKm=9.2',
         title: 'Topografisk kart over nordenden av Øyeren',
       },
     },
