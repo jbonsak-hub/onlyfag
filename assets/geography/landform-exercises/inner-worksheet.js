@@ -80,8 +80,8 @@ export const innerWorksheetCases = [
     id: 'spor-etter-vulkanutbrudd',
     title: 'Hva kommer ut av en vulkan?',
     figure: {
-      src: 'https://eoimages.gsfc.nasa.gov/images/imagerecords/148000/148880/lapalma432_oli_2021269.jpg',
-      fallbackSrc: 'https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/148000/148880/lapalma432_oli_2021269_lrg.jpg',
+      src: 'https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/148000/148880/lapalma432_oli_2021269_lrg.jpg',
+      fallbackSrc: 'https://eoimages.gsfc.nasa.gov/images/imagerecords/148000/148880/lapalma432_oli_2021269.jpg',
       alt: 'Satellittbilde av utbruddet på La Palma. Et mørkt belte går vestover nedover den bebygde skråningen. En lys sky strekker seg fra åpningen i en annen retning.',
       credit: {
         label: 'Landsat 8, 26. september 2021 · Lauren Dauphin, NASA Earth Observatory / USGS',
