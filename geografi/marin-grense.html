@@ -6,9 +6,9 @@
   <meta name="description" content="Utforsk kartlagte områder under marin grense i Norge. Lokalt lagrede NGU-data viser tidligere havbunn etter istiden.">
   <title>Marin grense | OnlyFag</title>
   <link rel="stylesheet" href="../assets/geography/marine-limit/map.css?v=20261122-canvas">
-  <link rel="stylesheet" href="../assets/geography/marine-limit/exercise.css?v=20261205-3">
+  <link rel="stylesheet" href="../assets/geography/marine-limit/exercise.css?v=20261206-1">
   <script src="../assets/analytics.js" defer></script>
-  <script type="module" src="../assets/geography/marine-limit/map.js?v=20261205-3"></script>
+  <script type="module" src="../assets/geography/marine-limit/map.js?v=20261206-1"></script>
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
@@ -34,11 +34,12 @@
         <label class="marine-toggle"><input id="marine-layer" type="checkbox" checked><span class="swatch"></span>Areal under marin grense</label>
         <label class="opacity-label" for="marine-opacity"><span>Synlighet</span><output id="marine-opacity-value" for="marine-opacity">45 %</output></label>
         <input id="marine-opacity" type="range" min="0" max="100" value="45" step="1">
+        <label class="marine-toggle" id="clay-control" hidden><input id="clay-layer" type="checkbox">Kvikkleiresonen Myraløkka</label>
       </div>
     </details>
     <div class="map-messages"><div id="status" role="status">Laster kart …</div><div id="map-status" role="status" hidden></div><div id="detail-status" role="status" hidden></div></div>
     <section id="info" class="info" hidden aria-live="polite"><button id="close-info" aria-label="Lukk kartopplysning">×</button><h2 id="info-title"></h2><p id="info-text"></p></section>
-    <div class="marine-exercise-key"><span class="swatch" aria-hidden="true"></span>Areal under marin grense</div>
+    <div class="marine-exercise-key"><span class="marine-key-row"><i class="swatch" aria-hidden="true"></i>Areal under marin grense</span><span class="clay-key-row"><i class="clay-release" aria-hidden="true"></i>Løsneområde</span><span class="clay-key-row"><i class="clay-runout" aria-hidden="true"></i>Utløpsområde</span></div>
     <span class="scale" id="scale"></span>
     <div class="credit">NGU · <span id="basemap-credit"><a id="basemap-source" href="https://www.kartverket.no/api-og-data/vilkar-for-bruk" target="_blank" rel="noopener">© Kartverket</a><span id="relief-credit" hidden><a href="https://www.arcgis.com/home/item.html?id=abb42430fb5e4841b0d92eec3882946a" target="_blank" rel="noopener">Terreng © Esri m.fl.</a></span> · </span><span class="local-credit">Kart: <a href="https://commons.wikimedia.org/wiki/File:Vestland_in_Norway_2024.svg" target="_blank" rel="noopener">NordNordWest</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/de/" target="_blank" rel="noopener">CC BY-SA 3.0 DE</a>, bearbeidet · </span><button id="sources" type="button">Kilder</button></div>
   </main>
@@ -48,6 +49,7 @@
     <p>Kartlaget viser <strong>areal under marin grense</strong>, ikke målepunkter eller en nøyaktig høydekurve. Blått betyr tidligere havbunn, ikke påvist marin leire.</p>
     <p>De blå flatene er NGU-data lagret på OnlyFag. Kartet kontakter ingen NGU-tjeneste mens du bruker det. Topografisk kart og turkart hentes fra Kartverket; terrengrelieff hentes fra Esri. Bakgrunnen får flere detaljer når du zoomer inn. Marin-grense-laget kan slås av og på, og synligheten kan justeres; manglende blåfarge er ikke alene en avklaring av marin grense på et sted.</p>
     <h3>Kilder og kartgrunnlag</h3><p id="source-description">Laster kildeopplysninger …</p>
+    <p id="clay-source" hidden>De to flatene ved Myraløkka er et utdrag fra <a href="https://kart.nve.no/enterprise/rest/services/SkredKvikkleire2/MapServer/0" target="_blank" rel="noopener">NVEs kvikkleirekart</a> for sone 2609, hentet 6. desember 2026. <a href="https://temakart.nve.no/tema/kvikkleire" target="_blank" rel="noopener">Åpne hele kartet hos NVE.</a></p>
     <ul><li><a href="https://geo.ngu.no/api/features/maringrense/collections" target="_blank" rel="noopener">NGU: Marin grense</a> · <a href="https://data.norge.no/nlod/en/2.0/" target="_blank" rel="noopener">NLOD 2.0</a></li><li>Topografisk kart og turkart: Kartverket WMTS. Terrengrelieff: <a href="https://www.arcgis.com/home/item.html?id=abb42430fb5e4841b0d92eec3882946a" target="_blank" rel="noopener">Esri World Hillshade WGS84</a>. Det enkle reservekartet bruker Natural Earth (public domain) og bearbeidet fylkesgeometri fra NordNordWest (CC BY-SA 3.0 DE).</li><li>Kommunesøk viser kommunens administrasjonssenter, basert på Kartverket SSR og Wikidata.</li></ul>
     <p>Panorer ved å dra. Zoom med hjul, knappene eller to fingre. Med tastatur: piltaster, +/− og Home. Trykk i kartet for å undersøke en flate.</p>
   </dialog>

@@ -16,7 +16,8 @@
     },
     'central-america': {
       lon: -87, lat: 13, width: 34, height: 20,
-      layers: ['boundaries', 'quakes', 'volcanoes'],
+      layers: ['boundaries', 'quakes'],
+      allowed: ['boundaries', 'quakes', 'volcanoes'],
       labels: [[-100, 20, 'Mexico'], [-90.8, 16.5, 'Guatemala'], [-84, 10.3, 'Costa Rica'], [-79.2, 22, 'Cuba'], [-77.3, 18, 'Jamaica'], [-78, 15.5, 'Karibiske hav'], [-101, 5.7, 'Stillehavet']]
     },
     'east-africa': {
@@ -27,7 +28,13 @@
     sumatra: {
       lon: 88, lat: 6, width: 43, height: 29,
       layers: ['boundaries'],
-      labels: [[78, 15.2, 'India'], [79.4, 5.6, 'Sri Lanka'], [98, 4, 'Sumatra'], [89.5, -6, 'Indiahavet'], [95, 12, 'Andamanhavet']]
+      labels: [[78, 15.2, 'India'], [80.8, 7.5, 'Sri Lanka'], [98.35, 7.9, 'Phuket'], [98, 4, 'Sumatra'], [89.5, -6, 'Indiahavet'], [95, 12, 'Andamanhavet']]
+    },
+    'nepal-myanmar': {
+      lon: 90, lat: 25, width: 32, height: 22,
+      layers: ['boundaries'],
+      markers: [[84.731, 28.231, 'A'], [95.926, 21.996, 'B']],
+      labels: [[82, 25.4, 'India'], [80.95, 29.7, 'Nepal'], [96.6, 18.7, 'Myanmar'], [88.5, 16.7, 'Bengalbukta']]
     },
     'andes-relief': {
       lon: -70.7, lat: -23.6, width: 18, height: 13,
@@ -182,7 +189,7 @@
   layersForm.addEventListener('submit', event => event.preventDefault());
   if (preset.markers) {
     const markers = new Intl.ListFormat('nb').format(preset.markers.map(([, , label]) => label));
-    canvas.setAttribute('aria-label', 'Terrengkart med punktene ' + markers + '. Dra eller bruk piltastene for å flytte kartet. Bruk pluss og minus for å zoome.');
+    canvas.setAttribute('aria-label', 'Kart med punktene ' + markers + '. Dra eller bruk piltastene for å flytte kartet. Bruk pluss og minus for å zoome.');
   }
   requestLayer(background);
   applyLayers();

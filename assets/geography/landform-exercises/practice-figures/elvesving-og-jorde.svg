@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 335" role="img" aria-labelledby="title desc">
+  <title id="title">Ei elv i sving mellom et jorde og en grusbanke</title>
+  <desc id="desc">Elva kommer fra venstre og svinger tilbake rundt grusbanken ved B. A ligger på motsatt bredd. En stiplet linje går innover jordet ved A.</desc>
+  <defs>
+    <pattern id="jord" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(14)"><rect width="13" height="13" fill="#e9d698"/><path d="M1 0v13" stroke="#cfbd80" stroke-width="2"/></pattern>
+    <pattern id="grus" width="13" height="10" patternUnits="userSpaceOnUse"><rect width="13" height="10" fill="#d9c9a7"/><circle cx="4" cy="2" r="1.4" fill="#918567"/><ellipse cx="10" cy="8" rx="2" ry="1.2" fill="#b09e7d"/></pattern>
+    <clipPath id="kart"><rect width="620" height="335" rx="12"/></clipPath>
+  </defs>
+  <g clip-path="url(#kart)">
+    <rect width="620" height="335" fill="#e3eacb"/>
+    <path d="M413-6h221v359H503c-32-55-37-88-59-119 36-23 68-61 68-87-1-51-32-97-99-153Z" fill="url(#jord)"/>
+    <path d="M584-9c-25 44 13 82 6 128s19 73-6 118c-20 34-17 61-6 106" fill="none" stroke="#975b37" stroke-dasharray="9 6" stroke-width="3.5"/>
+    <path d="M-24 57c100-15 163 24 262 13 120-12 216-56 257 28 46 95-94 111-187 114C153 218 104 270 68 358" fill="none" stroke="#587f88" stroke-width="43"/>
+    <path d="M-24 57c100-15 163 24 262 13 120-12 216-56 257 28 46 95-94 111-187 114C153 218 104 270 68 358" fill="none" stroke="#84bccb" stroke-width="38"/>
+    <path d="M405 73q50-3 67 30c17 34-2 55-42 70-22 9-51 13-77 16 60-20 90-37 91-62 2-27-13-41-39-54z" fill="url(#grus)" stroke="#a79976" stroke-width="1.5"/>
+  </g>
+  <g fill="#fff" stroke="#1e596e" stroke-width="2" stroke-linejoin="round"><path d="M128 61l50 3 1-6 16 11-18 8v-6l-49-3z"/></g>
+  <g font-family="system-ui,sans-serif" font-size="19" fill="#2e493c">
+    <text x="114" y="33">Strømretning</text><text x="518" y="58">Jorde</text>
+    <path d="M408 262l96 0 76-31" fill="none" stroke="#754f38" stroke-width="1.8"/>
+    <text x="315" y="288">Vannkanten ved flom</text>
+  </g>
+  <g fill="#faf9f2" stroke="#473d2f" stroke-width="1.8"><circle cx="536" cy="127" r="16"/><circle cx="451" cy="127" r="16"/></g>
+  <g font-family="system-ui,sans-serif" text-anchor="middle" font-size="20" font-weight="700" fill="#302b22"><text x="536" y="134">A</text><text x="451" y="134">B</text></g>
+</svg>

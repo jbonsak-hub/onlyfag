@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 385" role="img" aria-labelledby="title desc">
+  <title id="title">To målinger på tvers av en havrygg</title>
+  <desc id="desc">Målepunktene på begge sider av hver rygg markerer ti millioner år gammel havbunn. Punktene ligger 200 kilometer fra hverandre ved A og 1000 kilometer fra hverandre ved B. Begge eksemplene er tegnet i samme målestokk.</desc>
+  <defs>
+    <pattern id="water" width="65" height="20" patternUnits="userSpaceOnUse">
+      <path d="M4 13q9-4 18 0t18 0" fill="none" stroke="#80aaba" stroke-width="1.1" opacity=".5"/>
+    </pattern>
+    <g id="point"><circle r="6.5" fill="#253e46" stroke="white" stroke-width="2.5"/></g>
+    <g id="ridge" fill="none" stroke="#a34c35" stroke-width="2.8"><path d="M0 0v47" stroke-dasharray="3 4"/></g>
+  </defs>
+  <rect width="720" height="385" fill="#f9faf6"/>
+  <g font-family="system-ui, sans-serif" fill="#223c43">
+    <text x="34" y="36" font-size="24" font-weight="700">A · Atlanterhavet</text>
+    <text x="34" y="198" font-size="24" font-weight="700">B · Stillehavet</text>
+    <g fill="#cce3eb">
+      <rect x="34" y="70" width="652" height="46" rx="5"/>
+      <rect x="34" y="232" width="652" height="46" rx="5"/>
+    </g>
+    <g fill="url(#water)">
+      <rect x="34" y="70" width="652" height="46" rx="5"/>
+      <rect x="34" y="232" width="652" height="46" rx="5"/>
+    </g>
+    <g fill="#9ab8ae"><rect x="304" y="70" width="112" height="46"/><rect x="80" y="232" width="560" height="46"/></g>
+    <g fill="#c6ce9e"><rect x="332" y="70" width="56" height="46"/><rect x="220" y="232" width="280" height="46"/></g>
+    <g fill="#e9cd93"><rect x="346" y="70" width="28" height="46"/><rect x="290" y="232" width="140" height="46"/></g>
+    <g fill="#e6ac79"><rect x="353" y="70" width="14" height="46"/><rect x="325" y="232" width="70" height="46"/></g>
+    <use href="#ridge" x="360" y="69"/><use href="#ridge" x="360" y="231"/>
+    <g text-anchor="middle" font-size="17" font-weight="600">
+      <text x="360" y="60">Rygg</text><text x="360" y="222">Rygg</text>
+    </g>
+    <use href="#point" x="304" y="94"/><use href="#point" x="416" y="94"/>
+    <use href="#point" x="80" y="256"/><use href="#point" x="640" y="256"/>
+    <path d="M304 110v35m112-35v35M80 272v40m560-40v40" stroke="#475f66" stroke-width="1.6" stroke-dasharray="3 3"/>
+    <path d="M304 138h112m-112-5v10m112-10v10M80 303h560m-560-5v10m560-10v10" fill="none" stroke="#324d53" stroke-width="2"/>
+    <g font-size="20" font-weight="700" text-anchor="middle">
+      <text x="360" y="163">200 km</text><text x="360" y="329">1 000 km</text>
+    </g>
+    <use href="#point" x="46" y="361"/>
+    <text x="62" y="367" font-size="18">Havbunn dannet for 10 millioner år siden</text>
+    <text x="684" y="367" text-anchor="end" font-size="16">Forenklede målinger</text>
+  </g>
+</svg>

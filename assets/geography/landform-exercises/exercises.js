@@ -2,7 +2,7 @@ import { earthFigure, earthLabels } from './earth.js?v=20261203-1';
 import { plateColumns, plateRows } from './plates.js?v=20261203-1';
 import { landscapeTimeline, landformSorts } from './outer.js?v=20261205-1';
 import { renderPracticeQuestion } from './practice.js?v=20261205-4';
-import { practiceQuestions } from './practice-data.js?v=20261205-4';
+import { practiceQuestions } from './practice-data.js?v=20261206-1';
 
 const make = (tag, attrs = {}, ...children) => {
   const node = document.createElement(tag);

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 338" role="img" aria-labelledby="title desc">
+  <title id="title">Ei bergknaus fra vest mot øst</title>
+  <desc id="desc">En slak side mot vest og en bratt, ujevn side mot øst. Under sidevisningen er en detalj av stripene i berget sett ovenfra.</desc>
+  <rect width="660" height="338" rx="12" fill="#f0f5f1"/>
+  <g font-family="system-ui,sans-serif" fill="#254b42" font-weight="650">
+    <text x="28" y="35" font-size="22">Vest</text><text x="632" y="35" font-size="22" text-anchor="end">Øst</text>
+    <text x="330" y="35" font-size="21" text-anchor="middle">Sett fra siden</text>
+  </g>
+  <path d="M24 166c64-1 113-16 160-40 60-31 123-61 187-61 24 0 47 4 67 10l-2 23 22 1-4 20 19-2 3 20 22 2-3 17 27 0 6 13 105 1v23H24z" fill="#c5bcaa" stroke="#625e53" stroke-width="2.7" stroke-linejoin="round"/>
+  <g fill="none" stroke="#908779" stroke-linecap="round">
+    <path d="M75 161c82-10 141-61 240-80m-166 66c60-22 98-53 168-60m41-7 44 2" stroke-width="2"/>
+    <path d="m431 105-8 15 16 0-5 24m20-12-5 20 13 0m14 2-5 12" stroke-width="1.7"/>
+  </g>
+  <path d="M26 210h608" stroke="#bfcdc5" stroke-width="1.5"/>
+  <text x="330" y="240" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="650" font-size="21" fill="#254b42">Utsnitt av berget sett ovenfra</text>
+  <path d="M105 266q46-11 106-9l234 0q51 1 95 14l-9 33q-45 11-114 9l-220-2-93-13z" fill="#d0c8b8" stroke="#9c9485" stroke-width="1.8"/>
+  <g stroke="#777164" stroke-linecap="round" fill="none">
+    <path d="m135 278 197-6m-122 20 233-7m-158 17 148-5m-16-25 64-1" stroke-width="2.8"/>
+    <path d="m156 284 120-4m51 1 58-1m69 11 57-2m-282 6 62-2" stroke-width="1.5"/>
+  </g>
+</svg>

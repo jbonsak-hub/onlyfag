@@ -1,7 +1,7 @@
 import {geographicToUTM} from './projection.js?v=20261101-2';
 import {createTileLayer,TILE_RESOLUTION,MAX_LEVEL} from './tiles.js?v=20261101-3';
 import {createMarineOverlay} from './overlay.js?v=20261101-2';
-import {exerciseMapOptions,setupExerciseMap} from './exercise-view.js?v=20261205-3';
+import {exerciseMapOptions,setupExerciseMap} from './exercise-view.js?v=20261206-1';
 
 const $=selector=>document.querySelector(selector),canvas=$('#map'),wrap=$('#map-wrap'),ctx=canvas.getContext('2d');
 const params = new URLSearchParams(location.search);
@@ -9,6 +9,9 @@ const exercise = params.get('embed') === 'exercise';
 const embedded = parent !== window && (exercise || params.get('embedded') === '1');
 const exerciseOptions = exerciseMapOptions(params, 'marine');
 const exerciseView = exerciseOptions?.view;
+const showClayZone = exerciseOptions?.layers.includes('clay');
+const clayToggle = $('#clay-layer');
+let clayZones = [];
 const positionExerciseMarker = setupExerciseMap(exerciseOptions, wrap);
 let exerciseViewPending = Boolean(exerciseView);
 document.body.classList.toggle('embedded',embedded);
@@ -86,6 +89,20 @@ function draw(){
  if(kartverketCredit)kartverketCredit.hidden=layer==='relief';
  const opacity=Number($('#marine-opacity').value)/100;
  marineOverlay.draw(ctx,{width:w,height:h,dpr,scale:scale(),world,screen,color:color('--marine'),opacity,show:$('#marine-layer').checked});
+ if (clayToggle.checked) {
+  const s = scale();
+  ctx.save();
+  ctx.setTransform(dpr*s,0,0,dpr*s,dpr*(w/2-view.x*s),dpr*(h/2-view.y*s));
+  ctx.lineWidth = 2/s;
+  for (const zone of clayZones) {
+   ctx.strokeStyle = color('--clay-' + zone.style);
+   ctx.fillStyle = color('--clay-' + zone.style + '-fill');
+   ctx.setLineDash(zone.style === 'runout' ? [5/s, 3/s] : []);
+   ctx.fill(zone.path, 'evenodd');
+   ctx.stroke(zone.path);
+  }
+  ctx.restore();
+ }
  // Tile maps supply their own detailed labels. Reserve labels are useful only
  // when the local overview is explicitly selected.
  if(layer==='local'){
@@ -117,8 +134,20 @@ function resetView() {
 function home(){if(!ready||w<=34||h<=24)return;status('');$('#place').value='';resetView();marker=null;$('#info').hidden=true;schedule();}
 if (exerciseView) $('#home').setAttribute('aria-label', 'Tilbake til oppgavens kartutsnitt');
 function inspect(x,y){
- if(!ready||(exercise&&!$('#marine-layer').checked))return;
- const point=world(x,y);ctx.save();ctx.setTransform(1,0,0,1,0,0);const found=marineOverlay.hit(point,{ctx,features:overview});ctx.restore();marker=point;
+ if(!ready||(exercise&&!$('#marine-layer').checked&&!clayToggle.checked))return;
+ const point=world(x,y);ctx.save();ctx.setTransform(1,0,0,1,0,0);
+ const zone = clayToggle.checked && clayZones.find(area => ctx.isPointInPath(area.path, ...point, 'evenodd'));
+ const found=(!exercise || $('#marine-layer').checked) && marineOverlay.hit(point,{ctx,features:overview});ctx.restore();marker=point;
+ if (zone) {
+  $('#info-title').textContent = zone.style === 'release' ? 'Løsneområde ved Myraløkka' : 'Utløpsområde ved Myraløkka';
+  $('#info-text').textContent = zone.style === 'release' ? 'Her viser NVEs kart hvor et kvikkleireskred kan løsne.' : 'Hit kan skredmasser fra løsneområdet bevege seg ifølge NVEs kart.';
+  $('#info').hidden=false;schedule();return;
+ }
+ if (exercise && !$('#marine-layer').checked) {
+  $('#info-title').textContent = 'Utenfor sonen Myraløkka';
+  $('#info-text').textContent = 'Dette kartutsnittet viser bare NVEs sone 2609.';
+  $('#info').hidden=false;schedule();return;
+ }
  $('#info-title').textContent=found?'Kartlagt under marin grense':'Ingen blå flate her';
  $('#info-text').textContent=found?'Dette punktet ligger i NGUs kartlag «Areal under marin grense». Blåfargen viser tidligere havbunn, ikke påvist marin leire.':'Punktet ligger utenfor flatene i dette kartuttrekket. Kartdekning og forenkling må tas med i vurderingen; fravær av blåfarge er ikke alene en avklaring.';
  $('#info').hidden=false;schedule();
@@ -126,6 +155,7 @@ function inspect(x,y){
 $('#zoom-in').onclick=()=>zoom(1.5);$('#zoom-out').onclick=()=>zoom(1/1.5);$('#home').onclick=home;
 $('#close-info').onclick=()=>{$('#info').hidden=true;marker=null;schedule();};
 $('#marine-layer').onchange=()=>{marineOverlay?.retry();if(exercise){$('#info').hidden=true;marker=null;}schedule();};
+clayToggle.onchange=()=>{$('#info').hidden=true;marker=null;schedule();};
 $('#marine-opacity').addEventListener('input',()=>{const value=$('#marine-opacity-value');if(value)value.textContent=$('#marine-opacity').value+' %';schedule();});
 $('#map-layer').onchange=()=>{const layer=$('#map-layer').value;document.body.dataset.mapLayer=layer;const credit=$('#basemap-credit');if(credit)credit.hidden=layer==='local';tiles.change(layer);};
 $('#retry-map')?.addEventListener('click',()=>{tiles.change($('#map-layer').value);marineOverlay?.retry();});
@@ -154,6 +184,26 @@ $('#place-form').onsubmit=event=>{
 const dialog=$('#about-dialog');for(const id of ['about','sources'])$('#'+id).onclick=()=>dialog.showModal();$('#close-about').onclick=()=>dialog.close();
 new ResizeObserver(resize).observe(wrap);theme(dark);
 async function json(url){const response=await fetch(url);if(!response.ok)throw Error('Kartdata kunne ikke lastes.');return response.json();}
+if (showClayZone) {
+ $('#clay-source').hidden = false;
+ $('#clay-control').hidden = false;
+ const nveCredit = document.createElement('a');
+ nveCredit.href = 'https://temakart.nve.no/tema/kvikkleire';
+ nveCredit.target = '_blank';
+ nveCredit.rel = 'noopener';
+ nveCredit.textContent = 'NVE';
+ $('#map-wrap .credit').prepend(nveCredit, ' · ');
+ clayToggle.disabled = true;
+ json(new URL('./myralokka-2609.geojson?v=20261206-1', import.meta.url)).then(data => {
+  clayZones = data.features.map(feature => ({
+   ...geometryPath(feature.geometry),
+   style: feature.properties.objekttype === 'UtlosningOmr' ? 'release' : 'runout',
+  }));
+  clayToggle.checked = true;
+  clayToggle.disabled = false;
+  schedule();
+ }).catch(() => { $('#clay-control').append(' (kartlaget kunne ikke lastes)'); });
+}
 try{
  const base='../assets/geography/';
  const [registration,countyData,bg,marine,metadata]=await Promise.all([json(base+'sources/norway-county-registration.json'),json(base+'norway-counties.json'),json(base+'marine-limit/background.json?v=20261101-1'),json(base+'marine-limit/data/under-marine-limit.geojson?v=20261101-1'),json(base+'marine-limit/data/metadata.json?v=20261101-1')]);

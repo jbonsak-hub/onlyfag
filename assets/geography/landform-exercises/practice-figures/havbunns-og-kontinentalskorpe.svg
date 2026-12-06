@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 348" role="img" aria-labelledby="title desc">
+  <title id="title">To snitt gjennom jordskorpa på samme dybdeskala</title>
+  <desc id="desc">I snitt A ligger syv kilometer jordskorpe under fire kilometer hav. I snitt B er jordskorpa på land 35 kilometer tykk. Mantelen ligger under jordskorpa i begge snittene.</desc>
+  <defs>
+    <pattern id="mantel" width="22" height="18" patternUnits="userSpaceOnUse">
+      <path d="m2 12 5-3m9-6 3-1" stroke="#925f41" stroke-width="1.5" opacity=".26"/>
+    </pattern>
+    <pattern id="basalt" width="19" height="13" patternUnits="userSpaceOnUse">
+      <path d="m2 3 5 1m7 6 3-2" stroke="#c1d2d2" stroke-width="1.8" opacity=".5"/>
+    </pattern>
+    <pattern id="granitt" width="24" height="18" patternUnits="userSpaceOnUse">
+      <path d="m3 3 3 1m12 4 3-1m-11 7 3-1" stroke="#956949" stroke-width="2" opacity=".48"/>
+    </pattern>
+  </defs>
+  <rect width="680" height="348" fill="#fbfaf4"/>
+  <g font-family="system-ui, sans-serif" fill="#1e3539">
+    <text x="22" y="36" font-size="18" font-weight="650">Dybde</text>
+    <text x="22" y="58" font-size="16">(km)</text>
+    <text x="211" y="40" text-anchor="middle" font-size="25" font-weight="750">A</text>
+    <text x="511" y="40" text-anchor="middle" font-size="25" font-weight="750">B</text>
+    <g stroke="#acb7af" stroke-width="1">
+      <path d="M61 75H649M61 121H649M61 167H649M61 213H649M61 259H649M61 305H649" stroke-dasharray="4 5"/>
+      <path d="M64 75v230m-6-230h6m-6 46h6m-6 46h6m-6 46h6m-6 46h6m-6 46h6"/>
+    </g>
+    <g font-size="17" text-anchor="end">
+      <text x="52" y="81">0</text><text x="52" y="127">10</text><text x="52" y="173">20</text>
+      <text x="52" y="219">30</text><text x="52" y="265">40</text><text x="52" y="311">50</text>
+    </g>
+    <path d="M83 75h259v230H83zM382 75h259v230H382z" fill="#d8ad7e"/>
+    <path d="M83 75h259v230H83zM382 75h259v230H382z" fill="url(#mantel)"/>
+    <path d="M83 75h259v19l-44-2-43 3-55-2-49 1-68-1z" fill="#a6d6e4"/>
+    <path d="m83 93 68 1 49-1 55 2 43-3 44 2v32l-44-2-43 3-55-2-49 1-68-1z" fill="#4a656d"/>
+    <path d="m83 93 68 1 49-1 55 2 43-3 44 2v32l-44-2-43 3-55-2-49 1-68-1z" fill="url(#basalt)"/>
+    <path d="m382 75 43-1 45-2 73 3 48-2 50 2v161l-53-2-50 3-62-2-48 2-46-1z" fill="#e8c6a7"/>
+    <path d="m382 75 43-1 45-2 73 3 48-2 50 2v161l-53-2-50 3-62-2-48 2-46-1z" fill="url(#granitt)"/>
+    <path d="m83 93 68 1 49-1 55 2 43-3 44 2m-259 31 68 1 49-1 55 2 43-3 44 2m40 110 46 1 48-2 62 2 50-3 53 2" fill="none" stroke="#503e34" stroke-width="2"/>
+    <path d="M83 75h259" stroke="#458395" stroke-width="2"/>
+    <path d="m382 75 43-1 45-2 73 3 48-2 50 2" fill="none" stroke="#596a42" stroke-width="3"/>
+    <g font-size="20" font-weight="650" text-anchor="middle" fill="#4b3e31">
+      <text x="212" y="282">Mantel</text><text x="512" y="282">Mantel</text>
+    </g>
+    <g fill="none" stroke-width="2.5"><path d="M126 96v27m-6-27h12m-12 27h12" stroke="#fff"/>
+      <path d="M434 79v154m-7-154h14m-14 154h14" stroke="#59483d"/></g>
+    <text x="144" y="118" font-size="21" font-weight="700" fill="white">7 km</text>
+    <text x="449" y="165" font-size="23" font-weight="700">35 km</text>
+    <text x="362" y="335" text-anchor="middle" font-size="16">Eksempler på tykkelse · samme dybdeskala</text>
+  </g>
+</svg>

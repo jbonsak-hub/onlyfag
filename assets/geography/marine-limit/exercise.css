@@ -84,13 +84,12 @@
 .marine-exercise-key {
   display: none;
 }
-.exercise-map #map-wrap:has(#marine-layer:checked) .marine-exercise-key {
+.exercise-map #map-wrap:has(#marine-layer:checked, #clay-layer:checked) .marine-exercise-key {
   position: absolute;
   bottom: 28px;
   right: 8px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
+  display: grid;
+  gap: 2px;
   background: var(--paper);
   color: var(--ink);
   font-size: 11px;
@@ -98,4 +97,38 @@
   border: 1px solid var(--line);
   border-radius: 4px;
   pointer-events: none;
+}
+.marine-exercise-key > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#clay-control[hidden],
+#map-wrap:not(:has(#marine-layer:checked)) .marine-key-row,
+#map-wrap:not(:has(#clay-layer:checked)) .clay-key-row {
+  display: none;
+}
+.exercise-map {
+  --clay-release: #8a3600;
+  --clay-release-fill: #e98b3a60;
+  --clay-runout: #692d87;
+  --clay-runout-fill: #b98bc170;
+}
+.exercise-map.dark {
+  --clay-release: #ffa661;
+  --clay-runout: #e5adfa;
+}
+.clay-key-row i {
+  display: inline-block;
+  width: 15px;
+  height: 10px;
+  box-sizing: border-box;
+}
+.clay-release {
+  border: 2px solid var(--clay-release);
+  background: var(--clay-release-fill);
+}
+.clay-runout {
+  border: 2px dashed var(--clay-runout);
+  background: var(--clay-runout-fill);
 }

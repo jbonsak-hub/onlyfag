@@ -50,14 +50,14 @@ export const outerCases = [
         answer: 'Mange steiner på bildet er avrundede, og overflata har mye grovt materiale. Bølgene kan vaske ut finere materiale mellom steinene. Når steiner blir rullet mot hverandre og mot bunnen, kan de slipes og avrundes ytterligere. Fotoet viser det bølgepåvirkede topplaget. Det sier lite om blandingen under.',
       },
       {
-        label: 'Rekonstruer historien',
-        prompt: 'I et tenkt snitt gjennom ryggen finner du et grovt topplag. Under ligger store steiner spredt i sand, grus og leire. Bruk de to lagene til å rekonstruere hva breen gjorde først, og hva bølgene gjorde senere.',
-        answer: 'Den usorterte blandingen kan ha blitt avsatt direkte ved brefronten. Da brefronten lå omtrent på samme sted en tid, kunne løsmasser hope seg opp og bygge en endemorene. Bølgene bearbeidet siden overflata der ryggen møtte havet. De tok med seg finere materiale og lot et grovt lag ligge igjen over morenen.',
+        label: 'Hva er Raet?',
+        prompt: 'Under rullesteinene på Mølen ligger store steiner blandet med sand, grus og leire. Hva er Raet, og hva forteller denne blandingen om hvordan ryggen ble dannet?',
+        answer: 'Raet er et langt belte av avsetninger som viser hvor kanten av innlandsisen lå mot slutten av siste istid. Ved Mølen ligger en endemorene. Da brefronten holdt seg omtrent på samme sted en tid, samlet det seg løsmasser langs iskanten. Breen kunne frakte og legge igjen alt fra leire til store steiner sammen. Det forklarer den usorterte blandingen under rullesteinene.',
       },
       {
         label: 'Vurder et nytt spor',
         prompt: 'Høyere i terrenget finner du et belte med rund stein. Hvordan kan landheving forklare plasseringen? Hvilke spor i terrenget ville du sett etter for å undersøke om beltet viser ei gammel strandlinje?',
-        answer: 'Havet kan tidligere ha nådd opp til beltet og sortert steinene der. Dersom landet siden har hevet seg mer enn havnivået steg, ligger den gamle stranda nå over havet. Et sammenhengende belte som følger omtrent samme høyde lokalt, særlig langs en tydelig strandvoll eller et eldre bølgeskår, ville støtte forklaringen. En enkelt samling runde steiner kan ha andre forklaringer.',
+        answer: 'Havet kan tidligere ha nådd opp til beltet og sortert steinene der. Dersom landet siden har hevet seg mer enn havnivået steg, ligger den gamle stranda nå over havet. Se om beltet fortsetter langs dalsida i omtrent samme høyde. En sammenhengende rygg av avrundede steiner kan være en strandvoll som ble bygd opp av bølgene. En enkelt samling runde steiner kan ha andre forklaringer.',
       },
     ],
   },

@@ -8,6 +8,7 @@ const presetsByMap = {
   },
   marine: {
     gauldalen: { center: [10.29, 63.23], km: 9, layers: ['marine'], opacity: 39 },
+    myralokka: { center: [10.7575, 59.933], km: 2.4, marker: [10.757414, 59.935817, 'Myraløkka'], layers: ['marine', 'clay'], opacity: 35 },
   },
 };
 

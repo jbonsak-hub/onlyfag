@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 372" role="img" aria-labelledby="title desc">
+  <title id="title">To elver med utløp i en innsjø</title>
+  <desc id="desc">Hver elv mottar små bekker fra siden. Punkt P ligger ved bekken vest for åsryggen, og Q ved bekken øst for ryggen. Pilene i elvene peker ned mot innsjøen.</desc>
+  <defs>
+    <clipPath id="ramme"><rect width="640" height="372" rx="12"/></clipPath>
+    <marker id="pil" markerWidth="10" markerHeight="9" refX="6" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0l9 4.5L0 9l2-4.5z" fill="#21566f"/></marker>
+  </defs>
+  <g clip-path="url(#ramme)">
+    <rect width="640" height="372" fill="#e6ebd1"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M270-40q13 86 43 133t4 89q-27 57 29 141" stroke="#d0d6b4" stroke-width="98"/>
+      <path d="M270-40q13 86 43 133t4 89q-27 57 29 141" stroke="#c3c9a9" stroke-width="52"/>
+      <path d="M270-40q13 86 43 133t4 89q-27 57 29 141" stroke="#929e82" stroke-width="2.4" stroke-dasharray="7 6"/>
+    </g>
+    <g fill="none" stroke="#5895a4" stroke-width="3.5" stroke-linecap="round">
+      <path d="M35 49q38 26 46 45t41 29M246 71q-11 27-25 33l-38 20-29 16q-16 9-18 17M59 192q28 5 41 22t51 9M264 195q-11 19-35 29t-31 40"/>
+      <path d="M370 71q14 18 21 16 17 7 24 26t34 45M569 33q-8 30-26 40t-41 28M563 139q-20 19-27 41t-62 28M378 212q24 8 33 27t35 28"/>
+    </g>
+    <g fill="none" stroke="#4a8799" stroke-width="7" stroke-linecap="round">
+      <path d="M115 22q-18 48-6 75t26 57q4 35 16 68 2 22 47 42 26 13 12 52"/>
+      <path d="M487 16q-10 24 6 51t5 38q-40 14-48 52t24 51q23 27-28 59-18 19-13 51"/>
+    </g>
+    <path d="M-2 308q48-13 90-7l67 10q39 9 77-2 42-13 81-9t73 4q27-5 44 6l50-9q63-11 99 0t70 2v77H-2z" fill="#a9d5e2" stroke="#659aa9" stroke-width="2"/>
+    <g fill="none" stroke="#21566f" stroke-width="2" marker-end="url(#pil)">
+      <path d="M138 165l4 18"/><path d="M473 128l-11 13"/><path d="M204 111l-13 8"/><path d="M407 99l6 13"/>
+    </g>
+    <g fill="#7c4933" stroke="#fff9e8" stroke-width="1.5"><circle cx="237" cy="91" r="5"/><circle cx="380" cy="82" r="5"/></g>
+    <g font-family="system-ui,sans-serif" font-weight="700" fill="#563221" font-size="22" style="paint-order:stroke;stroke:#f3f2de;stroke-width:4px">
+      <text x="218" y="83">P</text><text x="385" y="77">Q</text>
+    </g>
+    <g fill="#f2f6eb" stroke="#345a65" stroke-width="1.5"><circle cx="210" cy="309" r="13"/><circle cx="432" cy="309" r="13"/></g>
+    <g font-size="18" font-weight="700" fill="#264b56" text-anchor="middle" font-family="system-ui,sans-serif"><text x="210" y="315">A</text><text x="432" y="315">B</text></g>
+    <g font-size="20" font-family="system-ui,sans-serif" fill="#33493b" text-anchor="middle"><text x="322" y="37" style="paint-order:stroke;stroke:#e8ecd8;stroke-width:4px">Åsrygg</text><text x="320" y="351" fill="#2b5669">Innsjø</text></g>
+  </g>
+</svg>

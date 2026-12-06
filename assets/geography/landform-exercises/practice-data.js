@@ -1,5 +1,7 @@
-import { innerCases } from './inner-cases.js?v=20261205-1';
-import { outerCases } from './outer-cases.js?v=20261205-1';
+import { innerCases } from './inner-cases.js?v=20261206-1';
+import { outerCases } from './outer-cases.js?v=20261206-1';
+import { innerWorksheetCases } from './inner-worksheet.js?v=20261206-1';
+import { outerWorksheetCases } from './outer-worksheet.js?v=20261206-1';
 
 const figureFolder = '/assets/geography/landform-exercises/practice-figures';
 const tectonicMap = '/geografi/tektonisk-kart.html?embed=exercise&case=';
@@ -32,12 +34,12 @@ export const practiceQuestions = {
       parts: [
         {
           label: 'Jordskjelv i dybden',
-          prompt: 'Se bort fra vulkanene først. Følg en tenkt linje fra Stillehavet inn over Guatemala. Bruk tegnforklaringen til å sammenligne dybden til skjelvene nær plategrensa og lenger inn på land. Hva tyder mønsteret på om hvordan havbunnsplata heller?',
-          answer: 'Mange av skjelvene nær plategrensa utenfor kysten er grunne. Lenger inn under Guatemala finner vi flere dypere skjelv. Sett i snitt danner skjelvene et belte som heller inn under land. Det passer med at Cocosplata synker under plata på landsiden. Når spenninger utløses langs platekontakten eller inne i den synkende plata, kan det gi skjelv.',
+          prompt: 'Hver prikk viser et jordskjelv. Fargen viser hvor dypt under overflaten skjelvet startet. Følg en linje fra Stillehavet inn over Guatemala. Bruk tegnforklaringen, eller trykk på prikkene for å se dybden. Hvor finner du grunne skjelv, og hvor finner du dypere skjelv? Hvilken vei heller havbunnsplata?',
+          answer: 'Nær plategrensa utenfor kysten er mange skjelv grunnere enn 70 km. Lenger inn over Guatemala finner vi også skjelv på 70–299 km dyp. Det passer med at havbunnsplata heller fra Stillehavet og ned under landet. Skjelvene viser hvor det har vært brudd langs eller inne i den synkende plata.',
         },
         {
           label: 'Fra synkende plate til vulkanrekke',
-          prompt: 'Ta nå med vulkanene. Følg rekka fra Guatemala mot Costa Rica. Hvor ligger vulkanene i forhold til skjelvene ved plategrensa? Bruk den skrå plata du fant i a til å forklare hvorfor de fleste vulkanene ligger innenfor kysten.',
+          prompt: 'Slå på kartlaget Vulkaner. Følg vulkanrekka fra Guatemala mot Costa Rica. Hvor ligger vulkanene i forhold til de grunne jordskjelvene ved plategrensa? Bruk det du fant i a til å forklare hvorfor vulkanrekka ligger et stykke inn på land.',
           answer: 'Vulkanene danner et belte et stykke innenfor plategrensa og stort sett parallelt med den. Når Cocosplata synker dypt nok, frigjøres vann fra mineraler i plata. Vannet gjør at deler av mantelen over plata kan smelte. Magma stiger og kan danne vulkaner på land, over området der plata har kommet ned til denne dybden.',
         },
         {
@@ -92,7 +94,7 @@ export const practiceQuestions = {
         'Platene glir sidelengs. Friksjon på grensa smelter bergartene og gir vulkaner.',
       ],
       correct: 1,
-      answer: 'Øst-Afrika har en kontinental rift. Jordskorpa strekkes og tynnes, og blokker kan synke langs forkastninger og danne riftdaler. Mantelmateriale som stiger under riften, kan delvis smelte fordi trykket avtar. Det forklarer vulkanisme langs deler av spredningssonen.',
+      answer: 'Øst i Afrika trekkes deler av kontinentet fra hverandre. Jordskorpa strekkes og sprekker opp. Noen steder synker bakken mellom sprekkene og danner en lang dal, en riftdal. Når varm stein i mantelen stiger, synker trykket. Da kan noe av steinen smelte. Magma som når overflaten, kan bygge opp vulkaner.',
       map: {
         path: tectonicMap + 'east-africa',
         title: 'Øst-Afrika · plategrenser og vulkaner',
@@ -101,7 +103,7 @@ export const practiceQuestions = {
     {
       id: 'volcano-profiles',
       title: 'To vulkanprofiler',
-      prompt: 'Sammenlign profil A og B. Hvordan har lavaens viskositet bidratt til de ulike formene? Forklar også hvilken av dem som oftest kan gi kraftige eksplosive utbrudd.',
+      prompt: 'Den ene profilen ligner en skjoldvulkan på Hawaii, den andre ligner Fuji i Japan. Hvilken er hvilken? Hva forteller formen om hvor flytende lavaen var? Forklar hvilken vulkantype som oftest har eksplosive utbrudd.',
       answer: 'A er en skjoldvulkan. Tyntflytende lava kan renne langt og bygge en bred vulkan med slake sider. B er en stratovulkan. Seigere lava renner kortere, og gjentatte utbrudd bygger vekslende lag av lava og løst vulkansk materiale. Gass slipper vanskeligere ut av seig magma. Hvis trykket bygger seg opp, kan vulkan B få eksplosive utbrudd.',
       figure: {
         src: figureFolder + '/vulkanprofiler.svg',
@@ -110,25 +112,39 @@ export const practiceQuestions = {
     },
     {
       id: 'ocean-quakes',
-      title: 'Fra havbunnen til kysten',
-      prompt: 'Finn plategrensa vest for Sumatra. Se for deg at et jordskjelv her løfter et stort område av havbunnen. Finn én kyst nær kilden og én lenger unna som bølgene kan nå. Hvorfor kan bølgen bli høyere inn mot kysten?',
-      answer: 'Vestkysten av Sumatra ligger nær. Sri Lanka eller østkysten av India ligger lenger unna på andre siden av Indiahavet. Når havbunnen løftes, forskyves vannsøylen over den, og lange bølger sprer seg. På grunnere vann avtar bølgefarten og bølgelengden blir kortere. Bølgehøyden kan øke kraftig, avhengig av blant annet formen på havbunnen og kysten.',
+      title: 'Tsunamien i Indiahavet i 2004',
+      parts: [
+        {
+          label: 'Fra havbunnen til kysten',
+          prompt: 'Finn plategrensa vest for Sumatra. Her startet jordskjelvet som utløste tsunamien i 2004. Hvordan kan et jordskjelv på havbunnen lage en tsunami, og hvorfor kan bølgene bli høyere inn mot kysten?',
+          answer: 'Under skjelvet ble et stort område av havbunnen brått hevet eller senket. Vannet over flyttet seg, og lange bølger spredte seg over Indiahavet. Når bølgene kommer inn på grunnere vann, går de saktere og bølgelengden blir kortere. Da kan bølgehøyden øke. Formen på kysten og havbunnen påvirker hvor høyt vannet når.',
+        },
+        {
+          label: 'Hvilken del av bølgen kom først?',
+          prompt: 'Finn Phuket i Thailand og Sri Lanka på kartet. Ved Phuket trakk havet seg tilbake før vannet strømmet inn. Flere steder på østkysten av Sri Lanka steg vannet da tsunamien kom. Hvordan kan det samme jordskjelvet forklare begge observasjonene? Bruk ordene bølgedal og bølgetopp.',
+          answer: 'Vest i området der skjelvet skjedde, ble havbunnen løftet. Lenger øst ble den senket. Havoverflaten fulgte bevegelsen. Mot Phuket i øst gikk bølgedalen først. Derfor sank vannstanden, og sjøen trakk seg tilbake før bølgetoppen kom. Mot Sri Lanka i vest gikk bølgetoppen først, så vannet steg uten at havet først trakk seg tilbake.',
+        },
+      ],
       map: {
         path: tectonicMap + 'sumatra',
         title: 'Sumatra · plategrenser og kystene rundt Indiahavet',
       },
     },
     {
-      id: 'hotspot-track',
-      title: 'En rekke av vulkanøyer',
-      prompt: 'En aktiv vulkanøy har to eldre vulkanøyer på rad øst for seg. Den østligste øya er eldst. Alle tre ligger langt fra plategrenser. Hvordan kan de ha blitt dannet ved det samme varmepunktet, og hvilken vei må plata ha beveget seg i denne modellen?',
-      answer: 'Magma kan bygge opp en vulkan over et varmepunkt. Når plata fører vulkanen bort, avtar tilførselen av magma, og en ny vulkan kan vokse opp over varmepunktet. Hvis varmepunktet har ligget omtrent i ro, viser de eldre øyene øst for den aktive at plata har beveget seg østover.',
-    },
-    {
       id: 'hawaii-relief',
-      title: 'Øyrekka som fortsetter under vann',
-      prompt: 'Følg punkt 1, 2 og 3. Ved punkt 1 er vulkanene aktive. Hvordan skiller terrenget ved punkt 3 seg fra øya ved punkt 2? Forklar hvordan ei vulkanøy som ved punkt 2 kan ende opp som et undersjøisk fjell.',
-      answer: 'Punkt 2 ligger på vulkanøya Kauaʻi, mens punkt 3 ligger på et fjell i den delen av rekka som er under vann. Når Stillehavsplata fører en vulkan bort fra varmepunktet, avtar tilførselen av magma. Da kan hav og elver erodere øya uten at ny lava bygger den opp. Havbunnen rundt kan også synke etter hvert som den avkjøles. Over lang tid kan det bli igjen et undersjøisk fjell.',
+      title: 'Vulkanøyene på Hawaii',
+      parts: [
+        {
+          label: 'Fra vulkanøy til fjell under vann',
+          prompt: 'Ved punkt 1 ligger det aktive vulkaner. Ved punkt 2 ligger ei eldre vulkanøy, og ved punkt 3 fortsetter rekka under vann. Hvordan kan ett varmepunkt ha dannet hele rekka? Hvorfor stikker noen av de gamle vulkanene ikke lenger opp av havet?',
+          answer: 'Magma fra varmepunktet bygger opp en vulkan. Når plata fører vulkanen vekk, avtar tilførselen av magma. En ny vulkan kan da vokse opp over varmepunktet. Hav og elver sliter ned de eldre øyene. Havbunnen kan også synke etter hvert som den avkjøles. Til slutt kan bare et undersjøisk fjell være igjen.',
+        },
+        {
+          label: 'Hvilken vei har plata beveget seg?',
+          prompt: 'Tenk deg at varmepunktet har ligget omtrent i ro. I hvilken himmelretning har Stillehavsplata beveget seg mens denne delen av øyrekka ble dannet? Begrunn svaret med punktene på kartet.',
+          answer: 'Stillehavsplata har beveget seg mot nordvest i forhold til varmepunktet. De aktive vulkanene ved punkt 1 ligger i sørøst. Den eldre øya ved punkt 2 og det undersjøiske fjellet ved punkt 3 ligger stadig lenger mot nordvest. Det er den veien plata har ført de gamle vulkanene.',
+        },
+      ],
       map: {
         path: tectonicMap + 'hawaii-relief',
         title: 'Fysisk kart over øyer og havbunn i Stillehavet med tre markerte punkter',
@@ -147,8 +163,8 @@ export const practiceQuestions = {
     {
       id: 'lithosphere',
       title: 'Sitter platene i jordskorpa?',
-      prompt: 'En elev sier at litosfæreplatene består av jordskorpe, og at de beveger seg på et hav av flytende stein. Bruk jordas oppbygning til å korrigere begge delene av forklaringen.',
-      answer: 'Platene består av jordskorpa og den stive, øverste delen av mantelen. Til sammen kalles dette litosfæren. Under ligger astenosfæren, som hovedsakelig består av fast bergart. Den gir etter og kan deformeres over lang tid, slik at den stive litosfæren kan bevege seg i forhold til den.',
+      prompt: 'En elev sier at platene bare består av jordskorpe, og at de flyter på et hav av smeltet stein. Hvordan ville du forklart hva ei plate består av, og hvordan laget under kan bevege seg?',
+      answer: 'Platene består av jordskorpa og den stive, øverste delen av mantelen. Til sammen kalles dette litosfæren. I mantelen under er steinen så varm at den kan gi etter og bevege seg langsomt, selv om den stort sett er fast.',
     },
     {
       id: 'norwegian-bedrock',
@@ -156,6 +172,7 @@ export const practiceQuestions = {
       prompt: 'Geologer finner store bergflak som er skjøvet oppå andre bergarter i den kaledonske fjellkjeden, og gamle lavastrømmer langs forkastninger i Oslofeltet. Hvilken platebevegelse passer best til hvert spor? Forklar forskjellen.',
       answer: 'Da kontinentene Laurentia og Baltika kolliderte, ble berggrunnen presset sammen, foldet og skjøvet over hverandre som skyvedekker. I Oslofeltet ble jordskorpa senere strukket og sprakk opp langs forkastninger. Tynningen gjorde det mulig å danne magma i dypet. Noe av magmaen nådde overflaten og ble til lava.',
     },
+    ...innerWorksheetCases,
   ],
   ytre: [
     {
@@ -287,6 +304,31 @@ export const practiceQuestions = {
       },
     },
     {
+      id: 'myralokka',
+      title: 'Kvikkleire langs Akerselva',
+      map: {
+        path: '/geografi/marin-grense.html?embed=exercise&case=myralokka',
+        title: 'Marin grense i Oslo og NVEs kartlagte kvikkleiresone ved Myraløkka',
+      },
+      parts: [
+        {
+          label: 'Kunne det ha ligget marin leire her?',
+          prompt: 'Finn Myraløkka ved Akerselva og et annet sted du kjenner, for eksempel skolen din. Ligger de innenfor det blå området? Hva forteller det om muligheten for å finne leire fra havet i bakken?',
+          answer: 'Myraløkka ligger under marin grense. Her kunne små leirpartikler synke til bunns da havet dekket området. For det andre stedet avhenger svaret av hvor du peker. Blått viser hvor havet har vært. Innenfor samme blå område kan bakken i dag bestå av både marin leire, andre løsmasser og bart fjell.',
+        },
+        {
+          label: 'Hvor kan et skred begynne og ende?',
+          prompt: 'Zoom inn på Myraløkka. Bruk tegnforklaringen til å finne løsneområdet og utløpsområdet. Hva er forskjellen på dem? Hvorfor er det viktig å kjenne begge når man vurderer et bygg nede ved elva?',
+          answer: 'Løsneområdet er terrenget der massene kan gli ut. Utløpsområdet er terrenget som kan bli truffet av massene på veien videre. Et bygg kan dermed rammes selv om bakken rett under bygget ligger utenfor løsneområdet. Kartet viser hva som kan skje ved et skred i denne sonen.',
+        },
+        {
+          label: 'Hvor skal massene legges?',
+          prompt: 'Ved Myraløkka ble det lagt masser nederst i skråningen som støtte. Hvorfor kan det gjøre skråningen mer stabil? Hva kunne skjedd om den samme vekta ble lagt øverst i stedet?',
+          answer: 'En fylling ved foten støtter opp skråningen og holder igjen masser som ellers kunne gli ut. Ekstra vekt øverst vil derimot øke belastningen som presser massene nedover. Hvor mye støtte som trengs, avhenger blant annet av terrenget og hva grunnundersøkelsene viser.',
+        },
+      ],
+    },
+    {
       id: 'old-and-young',
       title: 'Gammel vidde, ung fjord',
       prompt: 'Fra ei jevn høyfjellsvidde ser du ned i en dyp fjord med bratte sider. Forklar hvordan to så ulike landformer kan ligge ved siden av hverandre, og hvorfor alderen til landformen kan være ulik alderen til berggrunnen.',
@@ -298,5 +340,6 @@ export const practiceQuestions = {
       prompt: 'Somrene i et fjellområde blir gradvis kjøligere, mens snøfallet om vinteren endrer seg lite. Forklar hvordan det kan få en bre til å vokse. Hvordan kan langsomme endringer i jordas bane og akse påvirke dette over tusener av år?',
       answer: 'Kjølige somre kan gi mindre snøsmelting. Når mer snø faller om vinteren enn det som forsvinner om sommeren, samler snøen seg og presses etter hvert til breis. Endringer i jordas bane og akse forskyver fordelingen av solinnstråling med årstid og breddegrad. Svakere sommerinnstråling på høye breddegrader kan gjøre det lettere for breer å vokse.',
     },
+    ...outerWorksheetCases,
   ],
 };

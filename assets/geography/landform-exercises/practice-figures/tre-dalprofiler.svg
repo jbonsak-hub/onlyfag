@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 387" role="img" aria-labelledby="title desc">
+  <title id="title">Tre tverrsnitt gjennom en dal</title>
+  <desc id="desc">Vann er tegnet i blått. A har skrå dalsider, B har en trang åpning med bratte vegger, og C har bred, avrundet bunn.</desc>
+  <defs>
+    <pattern id="berg" patternUnits="userSpaceOnUse" width="43" height="17" patternTransform="rotate(-9)">
+      <rect width="43" height="17" fill="#d6bc98"/>
+      <path d="M0 16h43M13 0v4m22 3v3" fill="none" stroke="#b69872" stroke-width="1.4"/>
+    </pattern>
+  </defs>
+  <rect width="660" height="387" rx="12" fill="#eef5f3"/>
+  <g fill="url(#berg)" stroke="#6d604b" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M78 33q28-7 60-1l42-3 35 6 34 23 34 25 29 20q10 7 19 8l16-9 27-21 40-28 35-22 41 2 42-4q36-2 76 2v91H78z"/>
+    <path d="M78 165l48-6 48 2 60-3 55 5 6 14 3 37 4 12 27 1 9-11 6-46 6-8 42-4 67 2 66-3 53 5v82H78z"/>
+    <path d="M78 286l40-5 36 2 23 3 10 13q8 33 30 49 18 13 52 16 40 5 87 1 47-3 68-19 19-17 26-45l8-14 30-5 55 2 44-4 21 3v94H78z"/>
+  </g>
+  <g fill="#5daac2" stroke="#326d85" stroke-width="1.4">
+    <path d="M313 105l25 0-8 6-8-2z"/>
+    <path d="M300 221h33l-4 6-27-1z"/>
+    <path d="M305 365h37q-19 5-37 0z"/>
+  </g>
+  <g fill="#e3ecdf"><rect x="17" y="43" width="39" height="39" rx="6"/><rect x="17" y="165" width="39" height="39" rx="6"/><rect x="17" y="290" width="39" height="39" rx="6"/></g>
+  <g font-family="system-ui,sans-serif" font-size="27" font-weight="700" text-anchor="middle" fill="#264839"><text x="36" y="72">A</text><text x="36" y="194">B</text><text x="36" y="319">C</text></g>
+</svg>
