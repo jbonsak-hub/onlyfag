@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 610">
+  <title>Snitt fra kontinent til havbunn</title>
+  <desc>Jordskorpa er markert som et tynt blågrønt bånd over et fast lag av øvre mantel. En stiplet linje går under begge. Snittet er skjematisk.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#b9e0e9"/>
+      <stop offset="1" stop-color="#e9f4ed"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#4da8c7"/>
+      <stop offset="1" stop-color="#20628b"/>
+    </linearGradient>
+    <linearGradient id="mantle" x2="0" y2="1">
+      <stop stop-color="#c16642"/>
+      <stop offset="1" stop-color="#723a45"/>
+    </linearGradient>
+    <pattern id="grain" width="41" height="31" patternUnits="userSpaceOnUse">
+      <path d="M2 16l7-3 7 4m12 8 7-3m-7-17 8-2M13 30l3-1" stroke="#fff" stroke-opacity=".17" stroke-width="2" fill="none"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1000" height="610" rx="16"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1000" height="610" fill="url(#sky)"/>
+    <rect x="442" y="161" width="558" height="152" fill="url(#water)"/>
+    <path d="M476 172h90m36 0h74m67 2h82m48-3h87m-453 26h56m107-1h100m62 3h84" stroke="#d8f5f8" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+    <path d="M0 174 59 153 112 111 160 146 217 98 279 140 338 151 388 169
+      C449 177 441 207 479 221S561 242 607 248 754 245 817 250 937 261 1000 255
+      V610H0Z" fill="url(#mantle)"/>
+    <path d="M0 188 59 170 112 126 160 160 217 111 279 155 338 167 388 189
+      C449 193 452 221 485 237S560 254 606 260 754 257 817 262 937 273 1000 267
+      L1000 288C934 288 873 293 806 289S677 278 613 294 548 314 518 321
+      C455 333 398 318 361 312 242 299 173 313 115 313S56 306 0 309Z" fill="#537774"/>
+    <path d="M0 174 59 153 112 111 160 146 217 98 279 140 338 151 388 169
+      C449 177 441 207 479 221S561 242 607 248 754 245 817 250 937 261 1000 255
+      L1000 267C937 273 880 266 817 262S652 265 606 260 518 253 485 237
+      S449 193 388 189L338 167 279 155 217 111 160 160 112 126 59 170 0 188Z" fill="#97b479"/>
+    <path d="M0 310C56 308 59 319 115 317S247 303 361 318C414 325 452 337 518 326S567 307 613 300
+      705 281 806 296 960 292 1000 296V404C951 409 911 410 860 412 734 413 664 411 544 424
+      S343 432 268 425 93 421 0 439Z" fill="#d19a60"/>
+    <path d="M0 310C56 308 59 319 115 317S247 303 361 318C414 325 452 337 518 326S567 307 613 300
+      705 281 806 296 960 292 1000 296V404C951 409 911 410 860 412 734 413 664 411 544 424
+      S343 432 268 425 93 421 0 439Z" fill="url(#grain)"/>
+    <path d="M0 439C93 421 193 418 268 425S424 437 544 424 734 413 860 412 955 411 1000 404"
+      fill="none" stroke="#ffe2a5" stroke-width="4" stroke-dasharray="11 9"/>
+    <path d="M0 174 59 153 112 111 160 146 217 98 279 140 338 151 388 169C449 177 441 207 479 221
+      S561 242 607 248 754 245 817 250 937 261 1000 255" stroke="#394c3d" stroke-width="3" fill="none"/>
+    <g font-family="system-ui,sans-serif" font-weight="700" fill="#183a3f" font-size="27">
+      <text x="55" y="60">Kontinent</text>
+      <text x="704" y="125">Hav</text>
+      <text x="111" y="235" fill="#f8fcf2">Jordskorpe</text>
+      <path d="M77 220l-28-14-14-22" fill="none" stroke="#f8fcf2" stroke-width="3"/>
+      <text x="111" y="381" fill="#4b311f">Øvre mantel</text>
+      <text x="112" y="510" fill="#fff3db">Mantel under den stive delen</text>
+    </g>
+    <text x="944" y="570" text-anchor="end" fill="#fff3db" font-family="system-ui,sans-serif" font-size="19">Skjematisk snitt · ikke i målestokk</text>
+  </g>
+</svg>

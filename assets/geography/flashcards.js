@@ -9,13 +9,13 @@
     return node;
   }
 
-  const title = make('h3', { id: 'geo-flashcard-title' });
-  const move = make('button', {
-    type: 'button', class: 'geo-flash-control geo-flash-move',
-    title: 'Dra for å flytte. Bruk piltastene for å finjustere. Trykk for å sentrere.',
-    'aria-label': 'Flytt kortboksen med piltastene, eller trykk for å sentrere'
-  }, 'Flytt');
+  const title = make('h3', {
+    id: 'geo-flashcard-title',
+    tabindex: '0',
+    'aria-description': 'Flytt vinduet med piltastene. Trykk Home for å sentrere.'
+  });
   const close = make('button', { type: 'button', class: 'geo-flash-control' }, 'Lukk');
+  const header = make('div', { class: 'geo-flash-header' }, title, close);
   const category = make('select', { class: 'geo-flash-category-select' });
   const filter = make('label', { class: 'geo-flash-filter' }, 'Kategori', category);
   const counter = make('span', { class: 'geo-flash-counter', 'aria-live': 'polite' });
@@ -26,7 +26,7 @@
   const next = make('button', { type: 'button', class: 'geo-flash-control', 'aria-label': 'Neste kort' }, '→');
   const shuffle = make('button', { type: 'button', class: 'geo-flash-control' }, 'Bland kortene');
   const dialog = make('dialog', { class: 'geo-flash-dialog', 'aria-labelledby': title.id },
-    make('div', { class: 'geo-flash-header' }, title, move, close), filter, flip,
+    header, filter, flip,
     make('div', { class: 'geo-flash-footer' }, previous, counter, next, shuffle));
   document.body.append(dialog);
 
@@ -38,7 +38,6 @@
   let suppressTapUntil = 0;
   let trigger = null;
   let drag = null;
-  let moved = false;
 
   function resetPosition() {
     dialog.classList.remove('geo-flash-positioned');
@@ -62,29 +61,30 @@
     }
   }
 
-  move.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
+  header.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || close.contains(event.target)) return;
     const { left, top } = dialog.getBoundingClientRect();
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left, top };
-    moved = false;
-    move.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left, top, moved: false };
+    header.setPointerCapture(event.pointerId);
   });
-  move.addEventListener('pointermove', event => {
+  header.addEventListener('pointermove', event => {
     if (!drag || event.pointerId !== drag.id) return;
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
-    if (!moved && Math.hypot(dx, dy) < 4) return;
-    moved = true;
+    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    drag.moved = true;
     place(drag.left + dx, drag.top + dy);
   });
-  move.addEventListener('lostpointercapture', () => { drag = null; });
-  move.addEventListener('click', event => {
-    if (!moved || event.detail === 0) resetPosition();
-    moved = false;
-  });
-  move.addEventListener('keydown', event => {
+  header.addEventListener('lostpointercapture', () => { drag = null; });
+  title.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'Home') {
+      event.preventDefault();
+      resetPosition();
+      return;
+    }
     const offsets = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-    if (!offsets[event.key] || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!offsets[event.key]) return;
     event.preventDefault();
     const [dx, dy] = offsets[event.key];
     const { left, top } = dialog.getBoundingClientRect();
@@ -168,7 +168,7 @@
     showCard();
   });
   dialog.addEventListener('keydown', event => {
-    if (event.target === category || event.target === move || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target === category || event.target === title || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       step(event.key === 'ArrowLeft' ? -1 : 1);

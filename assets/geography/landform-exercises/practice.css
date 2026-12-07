@@ -112,6 +112,9 @@
 .land-practice-figure img { max-height: clamp(18rem, 73svh, 50rem); object-fit: contain; }
 .land-practice-figure figcaption { padding: .25rem .55rem; font-size: .8rem; text-align: end; }
 .land-practice-figure figcaption a { color: var(--land-muted); }
+.land-activity-with-figure { display: grid; align-items: start; gap: .9rem; }
+.land-activity-work { min-width: 0; }
+.land-activity-with-figure img { max-height: 22rem; }
 .land-practice-writing textarea:focus-visible {
   outline: 2px solid var(--land-focus);
   outline-offset: 2px;
@@ -127,6 +130,12 @@
   .land-practice-layout.has-media .land-practice-work { grid-area: answer; }
   .land-practice-layout.has-media :is(.land-practice-map, .land-practice-figure) { grid-area: visual; }
   .land-practice-map { height: clamp(22rem, calc(100dvh - 7.25rem), 54rem); }
+}
+
+@container (min-width: 49rem) {
+  .land-activity-with-figure { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .land-activity-with-figure > .land-practice-figure { grid-column: 2; grid-row: 1; }
+  .land-activity-work { grid-column: 1; grid-row: 1; }
 }
 
 @container (max-width: 33rem) {

@@ -5,11 +5,13 @@ import { outerWorksheetCases } from './outer-worksheet.js?v=20261206-2';
 import { glacierAnatomyCase, glacierTypesCase } from './glacier-cases.js';
 import { sedimentCase } from './sediment-case.js';
 import { earthProcessCases, iceExtentCase, marineFarmingCase } from './earth-process-cases.js';
+import { innerPracticeMedia } from './inner-practice-media.js';
+import { outerPracticeMedia } from './outer-practice-media.js';
 
 const figureFolder = '/assets/geography/landform-exercises/practice-figures';
 const tectonicMap = '/geografi/tektonisk-kart.html?embed=exercise&case=';
 
-export const practiceQuestions = {
+const questions = {
   indre: [
     {
       id: 'south-atlantic',
@@ -356,4 +358,27 @@ export const practiceQuestions = {
     iceExtentCase,
     marineFarmingCase,
   ],
+};
+
+function supplementalMedia(media) {
+  if (media?.map) return { map: media.map };
+  return media?.src ? { figure: media } : {};
+}
+
+function addMedia(question, additions) {
+  const media = additions[question.id];
+  if (!media || question.map || question.figure) return question;
+  if (!media.parts) return { ...question, ...supplementalMedia(media) };
+
+  const parts = question.parts.map((part, index) =>
+    part.map || part.figure ? part : {
+      ...part,
+      ...supplementalMedia(media.parts[String.fromCharCode(97 + index)]),
+    });
+  return { ...question, parts };
+}
+
+export const practiceQuestions = {
+  indre: questions.indre.map(question => addMedia(question, innerPracticeMedia)),
+  ytre: questions.ytre.map(question => addMedia(question, outerPracticeMedia)),
 };

@@ -1,3 +1,14 @@
+const figureFolder = '/assets/geography/landform-exercises/practice-figures/';
+
+export const landscapeFigure = {
+  src: figureFolder + 'activity-geiranger.jpg',
+  alt: 'Den smale Geirangerfjorden slynger seg mellom bratte fjellsider.',
+  credit: {
+    label: 'Geirangerfjorden · Svein Magne Tunli, CC BY-SA 4.0',
+    href: 'https://commons.wikimedia.org/wiki/File:View_over_Geirangerfjorden,_M%C3%B8re_og_Romsdal,_Norway.jpg#Licensing',
+  },
+};
+
 export const landscapeTimeline = [
   { id: 'old-surface', label: 'Ved starten av jordas oldtid var store deler av det som i dag er Norge, slitt ned til et lavt slettelandskap.' },
   { id: 'collision', label: 'Landområdene som i dag omfatter Norge og Grønland, kolliderte. Store bergflak ble skjøvet inn over landet og dannet skyvedekker i den kaledonske fjellkjeden.' },
@@ -55,6 +66,14 @@ export const landformSorts = [
   {
     id: 'river-or-glacier',
     title: 'Elv eller isbre?',
+    figure: {
+      src: figureFolder + 'activity-nigardsbreen.jpg',
+      alt: 'Nigardsbreen strekker seg ned i fjelldalen bak det blågrønne Nigardsbrevatnet.',
+      credit: {
+        label: 'Nigardsbreen og Nigardsbrevatnet · Palickap, CC BY-SA 4.0',
+        href: 'https://commons.wikimedia.org/wiki/File:Nigardsbreen_(34).jpg#Licensing',
+      },
+    },
     prompt: 'Hva har i hovedsak formet hver landform? Plasser begrepene under elv eller isbre.',
     groups: [
       { id: 'river', label: 'Dannet av elver' },
@@ -69,6 +88,14 @@ export const landformSorts = [
   {
     id: 'glacial-processes',
     title: 'Landformer etter isbreer',
+    figure: {
+      src: figureFolder + 'activity-aletsch.jpg',
+      alt: 'Den brede Aletschbreen fyller dalbunnen. Lange, mørke steinbånd ligger oppå isen.',
+      credit: {
+        label: 'Aletschbreen · GabrielleMerk, CC BY-SA 4.0',
+        href: 'https://commons.wikimedia.org/wiki/File:AletschGlacier_Konkordia.jpg#Licensing',
+      },
+    },
     prompt: 'Sorter etter hvordan isbreene og smeltevannet formet landskapet.',
     groups: processes,
     items: [
@@ -81,6 +108,14 @@ export const landformSorts = [
   {
     id: 'river-processes',
     title: 'Landformer dannet av elver',
+    figure: {
+      src: figureFolder + 'activity-beni.jpg',
+      alt: 'Satellittbilde av elva Beni i Bolivia. Det aktive elveløpet slynger seg over en slette med bueformede innsjøer.',
+      credit: {
+        label: 'Elva Beni i Bolivia · Landsat 8, USGS',
+        href: 'https://www.usgs.gov/media/images/oxbows-bolivia',
+      },
+    },
     prompt: 'Sorter etter om elva gravde ut formen, bygde den opp med løsmasser eller gjorde begge deler.',
     groups: processes,
     items: [

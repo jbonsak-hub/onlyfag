@@ -189,7 +189,7 @@ function renderResponse(question, state, sectionId) {
   return [response, element('div', { class: 'land-practice-actions' }, toggle, feedback), answer];
 }
 
-function renderFigure({ src, fallbackSrc, alt, credit, pointer }) {
+export function renderFigure({ src, fallbackSrc, alt, credit, pointer }) {
   const image = element('img', { alt, decoding: 'async' });
   const figure = element('figure', { class: 'land-practice-figure' });
   if (pointer) {

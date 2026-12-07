@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 552" role="img" aria-labelledby="title description">
+  <title id="title">Den oransje steinens vei fra fjellet til elva</title>
+  <desc id="description">Fire scener: først en stein i en isfylt sprekk, så løs ved elva, videre med vannet og til sist liggende på en grusbanke.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b5d9e7"/><stop offset="1" stop-color="#e6efe8"/></linearGradient>
+    <linearGradient id="stream" x2=".4" y2="1"><stop stop-color="#9abcc5"/><stop offset="1" stop-color="#487e91"/></linearGradient>
+    <linearGradient id="rock" x2=".65" y2="1"><stop stop-color="#9b9a92"/><stop offset="1" stop-color="#635f59"/></linearGradient>
+    <clipPath id="frame"><rect width="442" height="246" rx="12"/></clipPath>
+    <g id="stone" stroke="#6d412b" stroke-width="2" stroke-linejoin="round">
+      <path d="m-26 3 10-18 32-6 15 14-9 20-34 5Z" fill="#b9744d"/>
+      <path d="m-26 3 10-18 32-6 15 14-37 10Z" fill="#e0a073"/>
+      <path d="m-26 3 20 0-6 15Z" fill="#a96746"/>
+    </g>
+    <path id="bend" d="M-20 190C44 143 108 126 171 138c40 8 76 22 113 27 40 5 105-2 178-39v142H-20Z"/>
+  </defs>
+  <rect width="960" height="552" rx="18" fill="#e9eee6"/>
+  <g transform="translate(24 19)" clip-path="url(#frame)">
+    <rect width="442" height="246" fill="url(#sky)"/>
+    <path d="M0 185 52 101l47 26 51-60 49 60 46-38 58 61 63-43 76 71v68H0Z" fill="#91a3a3"/>
+    <path d="M0 222 37 161l68-11 52-61 62-18 33 19 47-39 65 16 78-32v211H0Z" fill="url(#rock)"/>
+    <path d="m157 89 62-18 33 19 47-39 65 16 78-32-97 52-49-2-38 26-41-11-52 12Z" fill="#c6c6b8"/>
+    <g fill="none" stroke="#424d4e" stroke-linecap="round">
+      <path d="m130 137 46-22 45 12 35-9m-187 47 71-13 38 11 38-8m-88 33 52-9 50 10M325 97l28-4 49-20" stroke-width="2" opacity=".5"/>
+      <path d="m264 84 13 37-8 21 17 22-2 36 23 45" stroke-width="7"/>
+    </g>
+    <path d="m267 86 23 27-9 27 16 22-5 38 17 36-22-38-1-24-15-30 9-21Z" fill="#c7f0fa" stroke="#e7faff" stroke-width="1.5"/>
+    <use href="#stone" transform="translate(246 134) rotate(-33)"/>
+  </g>
+  <g transform="translate(494 19)" clip-path="url(#frame)">
+    <rect width="442" height="246" fill="url(#sky)"/>
+    <path d="M0 149 40 103l48 22 84-64 66 62 44-39 60 42 57-25 43 40v105H0Z" fill="#9aa99e"/>
+    <path d="M0 154 57 139l41-17 74 1 41 15 47-13 67 22 115-14v113H0Z" fill="#9a9a7a"/>
+    <use href="#bend" fill="url(#stream)"/>
+    <path d="M-12 174 52 155l25 16 35-6 29 17 40 5-9 35-140 21-44-4Z" fill="#a99a79"/>
+    <path d="m-10 199 35-12 31 2 28-9 36 15 41-2" fill="none" stroke="#d1bca0" stroke-width="3" opacity=".75"/>
+    <path d="M89 158q21-11 43-11m32 12q21-1 45 5m8 18q41 11 73 9m52-5q51-12 100-36m-257 69q45-7 80-2m63-2q21-4 64-20" fill="none" stroke="#d3eeee" stroke-width="3" opacity=".83" stroke-linecap="round"/>
+    <use href="#stone" transform="translate(149 191) rotate(12) scale(.8)"/>
+  </g>
+  <g transform="translate(24 287)" clip-path="url(#frame)">
+    <rect width="442" height="246" fill="#a6b389"/>
+    <path d="M-14 16C99 55 182 102 283 118 351 127 398 112 458 92v130c-116 27-254 5-346-49C70 149 31 133-14 135Z" fill="#c3ad90"/>
+    <path d="M-14 28C81 58 176 121 275 134 336 144 399 132 461 108v105c-128 24-241 11-337-54C76 127 33 120-14 120Z" fill="url(#stream)"/>
+    <path d="M-3 52q37 3 81 28m-39-9q32 9 64 29m36 10q29 22 66 30m-48 4q27 14 59 23m40-15q35 5 63 6m-38 27q46 10 76-2m-22-31q33-1 107-16m-53 53 37-9" fill="none" stroke="#effbf2" stroke-width="3" stroke-linecap="round" opacity=".72"/>
+    <path d="m222 166 47 15m-30 8 30 9" stroke="#dfefeb" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <use href="#stone" transform="translate(286 173) rotate(19) scale(.73)"/>
+  </g>
+  <g transform="translate(494 287)" clip-path="url(#frame)">
+    <rect width="442" height="246" fill="url(#sky)"/>
+    <path d="M0 115 61 85l60 17 81-21 82 18 65-17 93 35v129H0Z" fill="#aeb792"/>
+    <path d="M0 134c74-22 126-3 191 6 83 12 161-27 251-17v123H0Z" fill="url(#stream)"/>
+    <path d="M442 145c-54-5-143 14-196 26-52 11-111 31-115 75h311Z" fill="#c7b79c"/>
+    <path d="M442 158c-85-6-230 42-263 88h263Z" fill="#d8caac"/>
+    <path d="M-6 188q29-6 61-3m10 14q32 6 72 4m-15-30q56 9 91 1m-191 49q51 6 85-1m254-78q38-9 81-7" fill="none" stroke="#dcf0ef" stroke-opacity=".7" stroke-width="2.8" stroke-linecap="round"/>
+    <g stroke="#7e7667" stroke-width="1.2">
+      <path d="m179 233 10-10 18 3 5 13-11 10-21-5Z" fill="#9c9a8b"/>
+      <path d="m235 229 9-14 21-6 9 16-12 14-17 5Z" fill="#a39179"/>
+      <path d="m332 205 8-13 24-1 11 11-9 18-20-3Z" fill="#98978c"/>
+      <path d="m392 202 9-10 20 3 7 10-16 12-17-4Z" fill="#b89d81"/>
+      <path d="m302 242 10-11 18 2 7 12-19 5Z" fill="#aa9b82"/>
+      <path d="m360 226 14-10 15 7 2 12-22 4Z" fill="#b5ac98"/>
+      <path d="m304 190 9-10 21 2 2 12-15 4Z" fill="#b1a38d"/>
+      <path d="m398 236 5-11 19 1 15 10-6 12h-32Z" fill="#9d9887"/>
+    </g>
+    <use href="#stone" transform="translate(290 212) rotate(-5) scale(.8)"/>
+  </g>
+  <g fill="#234f46" stroke="#fff" stroke-width="2.5">
+    <circle cx="54" cy="50" r="19"/><circle cx="524" cy="50" r="19"/>
+    <circle cx="54" cy="318" r="19"/><circle cx="524" cy="318" r="19"/>
+  </g>
+  <g fill="#fff" font-family="system-ui,sans-serif" font-size="21" font-weight="700" text-anchor="middle">
+    <text x="54" y="57">1</text><text x="524" y="57">2</text>
+    <text x="54" y="325">3</text><text x="524" y="325">4</text>
+  </g>
+</svg>

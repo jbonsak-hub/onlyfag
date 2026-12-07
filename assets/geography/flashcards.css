@@ -4,18 +4,18 @@
   margin: 0;
 }
 
-.geo-flash-move {
+.geo-flash-header {
   cursor: grab;
   touch-action: none;
   user-select: none;
 }
 
-.geo-flash-move::before {
-  content: "⠿";
-  margin-inline-end: .3em;
-}
+.geo-flash-header:active { cursor: grabbing; }
 
-.geo-flash-move:active { cursor: grabbing; }
+.geo-flash-header h3:focus-visible {
+  outline: 2px solid var(--flash-focus);
+  outline-offset: 2px;
+}
 
 .geo-flash-filter {
   display: flex;

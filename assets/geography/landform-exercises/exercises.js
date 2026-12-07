@@ -1,8 +1,8 @@
 import { earthFigure, earthLabels } from './earth.js?v=20261203-1';
 import { plateColumns, plateRows } from './plates.js?v=20261206-2';
-import { landscapeTimeline, landformSorts } from './outer.js?v=20261205-1';
-import { renderPracticeQuestion } from './practice.js?v=20261206-5';
-import { practiceQuestions } from './practice-data.js?v=20261206-5';
+import { landscapeFigure, landscapeTimeline, landformSorts } from './outer.js?v=20261207-2';
+import { renderFigure, renderPracticeQuestion } from './practice.js?v=20261207-2';
+import { practiceQuestions } from './practice-data.js?v=20261207-2';
 
 const make = (tag, attrs = {}, ...children) => {
   const node = document.createElement(tag);
@@ -93,9 +93,16 @@ function visual(markup, label) {
   return graphic;
 }
 
+function activityContent(figure, ...children) {
+  if (!figure) return children;
+  return [make('div', { class: 'land-activity-with-figure' },
+    figure, make('div', { class: 'land-activity-work' }, ...children))];
+}
+
 function placement(exercise, build) {
   const panel = make('section', { class: 'land-exercise', 'aria-label': exercise.title });
   const content = make('div');
+  const figure = exercise.figure && renderFigure(exercise.figure);
   const announcer = make('p', { class: 'land-announcer', role: 'status', 'aria-atomic': 'true' });
   panel.append(announcer, content);
   const cards = new Map(exercise.cards.map(card => [card.id, card]));
@@ -261,7 +268,7 @@ function placement(exercise, build) {
     const board = build({ bank, categories, at, targetButton, chip, correct, checked, activate, render,
       cancelTarget: () => { activeSlot = null; } });
     update(content, [make('h3', {}, exercise.title), make('p', { class: 'land-prompt' }, exercise.prompt),
-      board, ...(controlsInBank ? [] : [state.node])], preferred);
+      ...activityContent(figure, board, ...(controlsInBank ? [] : [state.node]))], preferred);
     options.scrollTop = bankScroll;
     announcer.textContent = feedback;
   }
@@ -374,6 +381,7 @@ function platesExercise(title) {
 function orderExercise(title) {
   const panel = make('section', { class: 'land-exercise', 'aria-label': title });
   const content = make('div');
+  const figure = renderFigure(landscapeFigure);
   const announcer = make('p', { class: 'land-announcer', role: 'status', 'aria-atomic': 'true' });
   panel.append(announcer, content);
   const expected = landscapeTimeline.map(event => event.id);
@@ -449,7 +457,7 @@ function orderExercise(title) {
     });
     update(content, [make('h3', {}, title),
       make('p', { class: 'land-prompt' }, 'Start med den eldste hendelsen. Dra kortene, bruk pilene eller velg to kort for å flytte. Noen av prosessene foregikk samtidig.'),
-      list, state.node], focus);
+      ...activityContent(figure, list, state.node)], focus);
     announcer.textContent = feedback;
   }
 

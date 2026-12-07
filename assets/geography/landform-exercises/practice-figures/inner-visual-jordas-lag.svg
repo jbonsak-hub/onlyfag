@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 610">
+  <title>Snitt gjennom jorda</title>
+  <desc>Snitt gjennom jorda med bergmantelen i oransje, ytre kjerne i rødoransje og indre kjerne i gult. Etiketter viser omtrentlige dybder ved overgangen til kjernen.</desc>
+  <defs>
+    <linearGradient id="space" x2="1" y2="1"><stop stop-color="#0d2436"/><stop offset="1" stop-color="#071018"/></linearGradient>
+    <radialGradient id="stone" cx=".38" cy=".38" r=".73"><stop stop-color="#ffd081"/><stop offset=".68" stop-color="#e87942"/><stop offset="1" stop-color="#9d3f35"/></radialGradient>
+    <radialGradient id="metal" cx=".4" cy=".4" r=".7"><stop stop-color="#ffe581"/><stop offset=".78" stop-color="#ed8d34"/><stop offset="1" stop-color="#c45528"/></radialGradient>
+    <radialGradient id="center" cx=".4" cy=".4" r=".65"><stop stop-color="#fff9cf"/><stop offset="1" stop-color="#f9d65a"/></radialGradient>
+    <pattern id="dots" width="47" height="37" patternUnits="userSpaceOnUse"><circle cx="5" cy="12" r="1.3" fill="#e6eff2" opacity=".17"/><circle cx="30" cy="29" r=".8" fill="#e6eff2" opacity=".2"/></pattern>
+    <clipPath id="frame"><rect width="1000" height="610" rx="16"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1000" height="610" fill="url(#space)"/>
+    <rect width="1000" height="610" fill="url(#dots)"/>
+    <circle cx="339" cy="307" r="241" fill="#8ba99d"/>
+    <circle cx="339" cy="307" r="238.5" fill="url(#stone)"/>
+    <circle cx="339" cy="307" r="131" fill="url(#metal)" stroke="#8e3327" stroke-width="2"/>
+    <circle cx="339" cy="307" r="46.2" fill="url(#center)" stroke="#fff6c8" stroke-width="1.5"/>
+    <g fill="none" stroke="#fdf0d1" stroke-opacity=".76" stroke-width="2" stroke-linejoin="round">
+      <path d="m535 168 32-40h44"/>
+      <path d="m460 257 48-16h103"/>
+      <path d="m363 347 82 44h166"/>
+    </g>
+    <g fill="#fdf0d1">
+      <circle cx="535" cy="168" r="4.5"/><circle cx="460" cy="257" r="4.5"/><circle cx="363" cy="347" r="4.5"/>
+    </g>
+    <g font-family="system-ui,sans-serif" fill="#f7efe2">
+      <text x="622" y="135" font-weight="750" font-size="31">Mantel</text>
+      <text x="622" y="167" font-size="22" fill="#b8d1d9">Bergmateriale</text>
+      <text x="622" y="247" font-weight="750" font-size="31">Ytre kjerne</text>
+      <text x="622" y="279" font-size="22" fill="#b8d1d9">Fra ca. 2 900 km dyp</text>
+      <text x="622" y="398" font-weight="750" font-size="31">Indre kjerne</text>
+      <text x="622" y="430" font-size="22" fill="#b8d1d9">Fra ca. 5 150 km dyp</text>
+    </g>
+  </g>
+</svg>
