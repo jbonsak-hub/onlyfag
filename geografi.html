@@ -74,12 +74,14 @@ try {
 <link rel="stylesheet" href="assets/geography/geology/embed.css?v=e1900aeae66f">
 <script src="assets/geography/geology/embed.js?v=f1e31fe6d184" defer></script>
 <link rel="stylesheet" href="assets/geography/quiz-assets/inner-forces-b7ca636d82aa.css">
-<link rel="stylesheet" href="assets/geography/landform-exercises/exercises.css?v=20261205-3">
-<link rel="stylesheet" href="assets/geography/landform-exercises/practice.css?v=20261206-5">
+<link rel="stylesheet" href="assets/geography/landform-exercises/exercises.css?v=20261207-1">
+<link rel="stylesheet" href="assets/geography/landform-exercises/practice.css?v=20261207-1">
 <link rel="stylesheet" href="assets/geography/quiz-assets/subject-jeopardy-e7cb5f7c5d1e.css">
 <script type="module" src="assets/geography/landform-exercises/exercises.js?v=20261206-5"></script>
 <link rel="stylesheet" href="assets/geography/flashcards.css?v=20261206-2">
 <script src="assets/geography/flashcards.js?v=20261206-2" defer></script>
+<link rel="stylesheet" href="assets/geography/readiness.css?v=20261207-1">
+<script type="module" src="assets/geography/readiness.js?v=20261207-1"></script>
 <link rel="stylesheet" href="assets/geography/earth-layers/model.css?v=190bce194b1c">
 <script src="assets/geography/earth-layers/model.js?v=36bf7abadd41" defer></script>
 <link rel="stylesheet" href="assets/geography/global-circulation/embed.css?v=4f9d123a08b0">
@@ -533,11 +535,11 @@ if (document.documentElement.dataset.theme === 'dark') document.body.classList.a
 </section>
 <section class="page-section" id="indre-sporsmal">
 <h2>Indre krefter og landformer – Test deg selv</h2>
-<div class="test-mode-grid four geo-landform-grid">
-<button class="test-mode-card" onclick="showIndreTestMode('feil', this)"><strong>Finn en feil</strong><span>Tre begreper dukker opp. Klikk på begrepet som ikke passer inn.</span></button>
+<div class="test-mode-grid geo-landform-grid">
+<button type="button" class="test-mode-card" data-land-practice="indre" aria-controls="indre-test-interaktiv" onclick="showIndreTestMode('interaktiv', this)"><strong>Oppgaver til temaet</strong><span>Tolk kart, forklar og sorter.</span></button>
 <button type="button" class="test-mode-card" data-flash-topic="indre" aria-haspopup="dialog"><strong>Fagbegreper</strong><span>Øv med flashcards.</span></button>
-<button class="test-mode-card" onclick="showIndreTestMode('jeopardy', this)"><strong>Jeopardy</strong><span>Spill Jeopardy med indre krefter og landformer.</span></button>
-<button type="button" class="test-mode-card" data-land-practice="indre" aria-controls="indre-test-interaktiv" onclick="showIndreTestMode('interaktiv', this)"><strong>Oppgaver</strong><span>Tolk kart, forklar og sorter.</span></button>
+<button type="button" class="test-mode-card" aria-controls="indre-test-feil" onclick="showIndreTestMode('feil', this)"><strong>Finn en feil</strong><span>Velg begrepet eller eksempelet som ikke passer inn.</span></button>
+<button type="button" class="test-mode-card" aria-controls="indre-test-prov" onclick="showIndreTestMode('prov', this)"><strong>Er du klar for prøven?</strong><span>Kryss av det du kan.</span></button>
 </div>
 <div class="test-mode-panel active" id="indre-test-intro"></div>
 <div class="test-mode-panel" id="indre-test-feil">
@@ -549,45 +551,7 @@ if (document.documentElement.dataset.theme === 'dark') document.body.classList.a
 <button class="answer-toggle" onclick="newInnerFindErrorRound()">Ny runde</button>
 </div>
 </div>
-<div class="test-mode-panel" id="indre-test-jeopardy">
-<div class="weather-fullscreen-toolbar"><button class="quiz-menu-button" onclick="toggleQuizSidebar()">☰ Meny</button><span class="weather-toolbar-title">Jeopardy – indre krefter</span><span class="weather-toolbar-spacer"></span><button class="weather-exit-button" onclick="exitInnerJeopardyMode()">Tilbake til testvalg</button></div>
-<h3>Jeopardy – indre krefter og landformer</h3>
-<div class="weather-jeopardy-shell" id="inner-jeopardy-shell">
-<div class="weather-jeopardy-setup" id="inner-jeopardy-setup">
-<div class="jeopardy-setup-header"><h3>Sett opp Jeopardy</h3></div>
-<div class="jeopardy-setup-grid weather-setup-grid">
-<div>
-<div class="setup-field"><label for="inner-team-count">Antall lag:</label><select id="inner-team-count" onchange="renderInnerTeamInputs()"><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
-<div class="team-name-wrap" id="inner-team-inputs"></div>
-<div class="setup-field"><label for="inner-timer">Timer:</label><select id="inner-timer"><option selected="" value="0">∞</option><option value="10">10 sek</option><option value="20">20 sek</option><option value="30">30 sek</option></select></div>
-<div class="jeopardy-actions"><button class="jeopardy-top-button" onclick="startInnerJeopardyGame()">Start spill</button></div>
-<p class="jeopardy-status" id="inner-setup-status"></p>
-</div>
-<div>
-<div class="category-picker-title">Kategorier</div>
-<div class="jeopardy-controls weather-fixed-categories">
-<div class="jeopardy-option pensum"><span>Jordas indre</span></div>
-<div class="jeopardy-option pensum"><span>Platedrift</span></div>
-<div class="jeopardy-option pensum"><span>Plategrenser</span></div>
-<div class="jeopardy-option pensum"><span>Jordskjelv og tsunami</span></div>
-<div class="jeopardy-option pensum"><span>Vulkaner</span></div>
-<div class="jeopardy-option pensum"><span>Bergarter og Norge</span></div>
-</div>
-</div>
-</div>
-</div>
-<div class="weather-jeopardy-game" id="inner-jeopardy-game" style="display:none">
-<div class="jeopardy-actions"><button onclick="resetInnerJeopardy()">Avbryt / start på nytt</button><span class="jeopardy-status" id="inner-jeopardy-status"></span></div>
-<div class="jeopardy-play-area">
-<div class="jeopardy-board" id="inner-jeopardy-board"></div>
-<aside class="jeopardy-side">
-<div class="scoreboard" id="inner-scoreboard"></div>
-<div class="jeopardy-question-card" id="inner-question-card"><div class="jeopardy-placeholder">Velg en rute i brettet.</div></div>
-</aside>
-</div>
-</div>
-</div>
-</div>
+<div class="test-mode-panel geo-landforms geo-readiness" id="indre-test-prov" data-geo-readiness="indre"></div>
 <div class="test-mode-panel geo-landforms land-practice-panel" id="indre-test-interaktiv"><div id="landform-indre"></div></div>
 </section>
 <section class="page-section" id="ytre-marin-grense" aria-label="Marin grense – kart over Norge">
@@ -849,11 +813,15 @@ if (document.documentElement.dataset.theme === 'dark') document.body.classList.a
 </table></section>
 <section class="page-section" id="ytre-sporsmal">
 <h2>Ytre krefter og landformer – Test deg selv</h2>
-<div class="test-mode-grid four geo-landform-grid"><button class="test-mode-card" onclick="showYtreTestMode('feil', this)"><strong>Finn en feil</strong><span>Tre begreper dukker opp. Klikk på begrepet som ikke passer inn.</span></button><button type="button" class="test-mode-card" data-flash-topic="ytre" aria-haspopup="dialog"><strong>Fagbegreper</strong><span>Øv med flashcards.</span></button><button class="test-mode-card" onclick="showYtreTestMode('jeopardy', this)"><strong>Jeopardy</strong><span>Spill Jeopardy med ytre krefter og landformer.</span></button><button type="button" class="test-mode-card" data-land-practice="ytre" aria-controls="ytre-test-interaktiv" onclick="showYtreTestMode('interaktiv', this)"><strong>Oppgaver</strong><span>Tolk kart, forklar og sorter.</span></button>
+<div class="test-mode-grid geo-landform-grid">
+<button type="button" class="test-mode-card" data-land-practice="ytre" aria-controls="ytre-test-interaktiv" onclick="showYtreTestMode('interaktiv', this)"><strong>Oppgaver til temaet</strong><span>Tolk kart, forklar og sorter.</span></button>
+<button type="button" class="test-mode-card" data-flash-topic="ytre" aria-haspopup="dialog"><strong>Fagbegreper</strong><span>Øv med flashcards.</span></button>
+<button type="button" class="test-mode-card" aria-controls="ytre-test-feil" onclick="showYtreTestMode('feil', this)"><strong>Finn en feil</strong><span>Velg begrepet eller eksempelet som ikke passer inn.</span></button>
+<button type="button" class="test-mode-card" aria-controls="ytre-test-prov" onclick="showYtreTestMode('prov', this)"><strong>Er du klar for prøven?</strong><span>Kryss av det du kan.</span></button>
 </div>
 <div class="test-mode-panel active" id="ytre-test-intro"></div>
 <div class="test-mode-panel" id="ytre-test-feil"><h3>Finn en feil</h3><p class="lead">Klikk på begrepet eller eksempelet som ikke passer sammen med de to andre.</p><div class="find-error-card"><div class="find-error-options" id="outer-find-error-options"></div><div class="find-error-feedback" id="outer-find-error-feedback"></div><button class="answer-toggle" onclick="newOuterFindErrorRound()">Ny runde</button></div></div>
-<div class="test-mode-panel" id="ytre-test-jeopardy"><div class="weather-fullscreen-toolbar"><button class="quiz-menu-button" onclick="toggleQuizSidebar()">☰ Meny</button><span class="weather-toolbar-title">Jeopardy – ytre krefter</span><span class="weather-toolbar-spacer"></span><button class="weather-exit-button" onclick="exitOuterJeopardyMode()">Tilbake til testvalg</button></div><h3>Jeopardy – ytre krefter og landformer</h3><div class="weather-jeopardy-shell" id="outer-jeopardy-shell"><div class="weather-jeopardy-setup" id="outer-jeopardy-setup"><div class="jeopardy-setup-header"><h3>Sett opp Jeopardy</h3></div><div class="jeopardy-setup-grid weather-setup-grid"><div><div class="setup-field"><label for="outer-team-count">Antall lag:</label><select id="outer-team-count" onchange="renderOuterTeamInputs()"><option>2</option><option>3</option><option>4</option><option>5</option></select></div><div class="team-name-wrap" id="outer-team-inputs"></div><div class="setup-field"><label for="outer-timer">Timer:</label><select id="outer-timer"><option selected="" value="0">∞</option><option value="10">10 sek</option><option value="20">20 sek</option><option value="30">30 sek</option></select></div><div class="jeopardy-actions"><button class="jeopardy-top-button" onclick="startOuterJeopardyGame()">Start spill</button></div><p class="jeopardy-status" id="outer-setup-status"></p></div><div><div class="category-picker-title">Kategorier</div><div class="jeopardy-controls weather-fixed-categories"><div class="jeopardy-option pensum"><span>Grunnprosesser</span></div><div class="jeopardy-option pensum"><span>Elver</span></div><div class="jeopardy-option pensum"><span>Istider og isbreer</span></div><div class="jeopardy-option pensum"><span>Brelandformer</span></div><div class="jeopardy-option pensum"><span>Løsmasser og landheving</span></div><div class="jeopardy-option pensum"><span>Skred og landskapshistorie</span></div></div></div></div></div><div class="weather-jeopardy-game" id="outer-jeopardy-game" style="display:none"><div class="jeopardy-actions"><button onclick="resetOuterJeopardy()">Avbryt / start på nytt</button><span class="jeopardy-status" id="outer-jeopardy-status"></span></div><div class="jeopardy-play-area"><div class="jeopardy-board" id="outer-jeopardy-board"></div><aside class="jeopardy-side"><div class="scoreboard" id="outer-scoreboard"></div><div class="jeopardy-question-card" id="outer-question-card"><div class="jeopardy-placeholder">Velg en rute i brettet.</div></div></aside></div></div></div></div>
+<div class="test-mode-panel geo-landforms geo-readiness" id="ytre-test-prov" data-geo-readiness="ytre"></div>
 <div class="test-mode-panel geo-landforms land-practice-panel" id="ytre-test-interaktiv"><div id="landform-ytre"></div></div>
 </section>
 <section class="page-section" id="klima-fagstoff"><span class="topic-label">Fagstoff</span><h2>Vær og klima</h2><p class="lead">Vær og klima handler om samspillet mellom solenergi, atmosfære, hav, is, land og levende organismer.</p><div class="card-grid"><article class="info-card"><strong>1. Vær og klima</strong><p>Vær er de konkrete forholdene i atmosfæren på et bestemt tidspunkt, som temperatur, vind, skydekke, nedbør og lufttrykk. Klima er typiske værmønstre i et område over lang tid, vanligvis en normalperiode på 30 år.</p></article><article class="info-card"><strong>2. Klimasystemet</strong><p>Klimasystemet består av atmosfæren, havet, landområdene, snø og is og biosfæren. Delene er koblet sammen ved at energi, vann og stoffer beveger seg mellom dem.</p></article><article class="info-card"><strong>3. Sola og energibalansen</strong><p>Sola er drivkraften bak vær- og klimaprosessene. Temperaturen på jorda avhenger av balansen mellom kortbølget stråling inn fra sola og langbølget varmestråling ut fra jorda.</p></article><article class="info-card"><strong>4. Drivhuseffekten</strong><p>Drivhusgasser som vanndamp, CO₂ og metan absorberer langbølget varmestråling fra jorda og sender noe av energien tilbake. Naturlig drivhuseffekt gjør jorda levelig, mens økte utslipp forsterker oppvarmingen.</p></article><article class="info-card"><strong>5. Årstider</strong><p>Årstidene skyldes at jordaksen står på skrå. Når sola står høyt på himmelen, fordeles energien på et mindre areal og oppvarmingen blir sterkere. Når sola står lavt, fordeles energien over et større areal.</p></article><article class="info-card"><strong>6. Trykk og vind</strong><p>Varm luft stiger og danner lavtrykk ved bakken. Kald luft synker og danner høytrykk. Vind er luft i bevegelse fra høytrykk mot lavtrykk, men jordrotasjonen bøyer vindretningen gjennom corioliseffekten.</p></article><article class="info-card"><strong>7. Skyer og nedbør</strong><p>Nedbør dannes når fuktig luft stiger og avkjøles slik at vanndamp kondenserer til skydråper. De viktigste nedbørstypene er konvektiv nedbør, orografisk nedbør og frontnedbør.</p></article><article class="info-card"><strong>8. Fronter og lavtrykk</strong><p>Frontnedbør oppstår der varme og kalde luftmasser møtes. Kaldfronter gir ofte rask og kraftig nedbør, mens varmfronter ofte gir mer langvarig nedbør. Okklusjon oppstår når en kaldfront tar igjen en varmfront.</p></article><article class="info-card"><strong>9. Global sirkulasjon</strong><p>Ekvator mottar mer solenergi enn polene. Temperaturforskjellen setter luft i bevegelse og danner store vindbelter: passatvinder, vestavinder og polare østavinder. Systemet flytter varme og fuktighet på jorda.</p></article><article class="info-card"><strong>10. Havstrømmer</strong><p>Havstrømmer drives av vind, jordrotasjon og forskjeller i temperatur og saltinnhold. De flytter store mengder varme. Golfstrømmen og Den nordatlantiske strømmen bidrar til et mildere klima i Norge.</p></article><article class="info-card"><strong>11. El Niño og La Niña</strong><p>El Niño oppstår når hav- og vindsystemet i Stillehavet endres slik at varmt vann samler seg østover mot Sør-Amerika. Oppvellingen utenfor Peru svekkes, fisket kan bli dårligere, og værmønstre påvirkes globalt. La Niña virker ofte motsatt.</p></article><article class="info-card"><strong>12. Naturlige klimaendringer</strong><p>Klimaet har variert gjennom jordas historie. Solaktivitet, Milanković-sykluser, platedrift, vulkanutbrudd, asteroidenedslag og El Niño/La Niña kan påvirke temperaturen. Slike forhold forklarer ikke den raske oppvarmingen i vår tid.</p></article><article class="info-card"><strong>13. Menneskeskapte klimaendringer</strong><p>Etter den industrielle revolusjonen har utslipp av klimagasser økt sterkt, særlig fra olje, gass og kull. Arealbruk, avskoging, jordbruk og industri endrer også karbonkretsløpet og jordas albedo.</p></article><article class="info-card"><strong>14. Karbonets kretsløp</strong><p>Karbon lagres i atmosfæren, havet, vegetasjon, jordsmonn, permafrost og berggrunn. Når fossile brensler hentes opp og forbrennes, flyttes karbon fra jordskorpa til atmosfæren som CO₂.</p></article><article class="info-card"><strong>15. Tilbakekoblinger og vippepunkter</strong><p>En tilbakekobling er en prosess som forsterker eller demper en klimaendring. Mindre is gir lavere albedo og mer oppvarming. Tining av permafrost kan slippe ut metan. Vippepunkter er grenser der endringer kan bli vanskelige å reversere.</p></article><article class="info-card"><strong>16. Konsekvenser og tilpasning</strong><p>Klimaendringer kan gi mer ekstremnedbør, flom, tørke, hetebølger, havnivåstigning, havforsuring, smelting av is og endrede økosystemer. Samfunn må både redusere utslipp og tilpasse seg endringene.</p></article></div><h3>Sentrale sammenhenger</h3><table><tr><th>Fenomen</th><th>Kort forklaring</th><th>Typisk konsekvens</th></tr><tr><td>Lavtrykk</td><td>Luft stiger, avkjøles og kan gi skyer og nedbør.</td><td>Ustabilt vær, ofte nedbør.</td></tr><tr><td>Høytrykk</td><td>Luft synker og varmes opp.</td><td>Ofte klart og tørt vær.</td></tr><tr><td>Orografisk nedbør</td><td>Fuktig luft presses opp over fjell.</td><td>Mye nedbør på losiden, regnskygge på lesiden.</td></tr><tr><td>Frontnedbør</td><td>Varm og kald luft møtes.</td><td>Vanlig nedbørstype i Norge.</td></tr><tr><td>Golfstrømmen</td><td>Varm havstrøm transporterer varme nordover.</td><td>Mildere klima i Nordvest-Europa.</td></tr><tr><td>El Niño</td><td>Varmt vann flyttes østover i Stillehavet og oppvelling svekkes.</td><td>Dårligere fiske ved Peru og globale værutslag.</td></tr><tr><td>Økte klimagasser</td><td>Mer langbølget stråling holdes tilbake i atmosfæren.</td><td>Global oppvarming.</td></tr><tr><td>Smelting av is</td><td>Lyse flater erstattes av mørkere hav eller land.</td><td>Lavere albedo og sterkere oppvarming.</td></tr><tr><td>Havforsuring</td><td>Havet tar opp CO₂ fra atmosfæren.</td><td>Kalkdannende organismer får dårligere vilkår.</td></tr><tr><td>Havnivåstigning</td><td>Havvann utvider seg når det varmes opp, og is på land smelter.</td><td>Kystområder, øystater og elvedeltaer blir mer utsatt.</td></tr></table>

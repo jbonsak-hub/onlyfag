@@ -1,0 +1,87 @@
+.geo-readiness {
+  max-width: 55rem;
+}
+
+.page-section:has(> .geo-readiness.active) > :is(h2, .test-mode-grid) {
+  display: none;
+}
+
+.geo-readiness-topic {
+  margin-block-start: .85rem;
+  padding: .85rem clamp(.8rem, 2.5vw, 1.25rem);
+  border: 1px solid var(--land-line);
+  border-radius: .7rem;
+  background: var(--land-bg);
+}
+
+.geo-landforms .geo-readiness-topic h3 {
+  font-size: 1.1rem;
+  margin: 0 0 .35rem;
+}
+
+.geo-readiness-checks {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 .4rem;
+}
+
+.geo-readiness-checks > li {
+  margin: 0;
+}
+
+.geo-readiness-check {
+  display: grid;
+  grid-template-columns: 1.15rem minmax(0, 1fr);
+  align-items: start;
+  gap: .6rem;
+  padding: .5rem 0;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.geo-readiness-check input {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  margin: .16rem 0 0;
+  accent-color: var(--land-accent);
+  cursor: pointer;
+}
+
+.geo-readiness-questions {
+  margin-block-start: .5rem;
+  padding: .55rem .7rem;
+  border-radius: .4rem;
+  background: var(--land-soft);
+}
+
+.geo-readiness-questions > summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--land-accent);
+}
+
+.geo-readiness-hint {
+  margin: .65rem 0 .2rem;
+  color: var(--land-muted);
+}
+
+.geo-readiness-figure {
+  display: block;
+  width: min(100%, 35rem);
+  margin-block-start: .65rem;
+  border-radius: .35rem;
+}
+
+.geo-readiness :is(input, summary):focus-visible {
+  outline: 2px solid var(--land-focus);
+  outline-offset: 2px;
+}
+
+.geo-readiness-questions ol {
+  margin: .65rem 0 .2rem;
+  padding-inline-start: 1.55rem;
+}
+
+.geo-readiness-questions li + li {
+  margin-block-start: .35rem;
+}
