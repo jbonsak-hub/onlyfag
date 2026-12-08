@@ -5,11 +5,11 @@ export const bedrockCase = {
   title: 'To spor i norsk berggrunn',
   parts: [
     {
-      label: 'Kollisjon eller oppsprekking?',
-      prompt: 'Finn de kaledonske skyvedekkene og Oslofeltet på kartet. I skyvedekkene finner geologer store flak av berggrunn som er skjøvet oppå andre bergarter. I Oslofeltet finner de gamle lavastrømmer og forkastninger. Hvilke spor viser at jordskorpa ble presset sammen, og hvilke viser at den ble strukket? Forklar forskjellen.',
+      label: 'Spor etter to hendelser',
+      prompt: 'Finn de kaledonske skyvedekkene og Oslofeltet på kartet. I skyvedekkene finner geologer store flak av berggrunn som er skjøvet oppå andre bergarter. I Oslofeltet finner de gamle lavastrømmer og forkastninger. Hvilke hendelser i Norges geologiske historie stammer disse sporene fra? Omtrent når skjedde de, og hvilke platebevegelser var involvert?',
       answer: 'Da kontinentene Baltika og Laurentia kolliderte for over 400 millioner år siden, ble jordskorpa presset sammen. Store flak av berggrunn ble skjøvet over hverandre og ligger i dag som kaledonske skyvedekker. Mye senere, for omtrent 300 millioner år siden, ble jordskorpa i Oslofeltet strukket. Den sprakk opp langs forkastninger, og magma kunne stige opp og strømme ut som lava.',
       figure: {
-        src: figures + 'inner-visual-norsk-berggrunn.svg',
+        src: figures + 'inner-visual-norsk-berggrunn.svg?v=20261208-2',
         alt: 'Kart over Fastlands-Norge med de kaledonske skyvedekkene uthevet langs store deler av landet. Oslofeltet er fremhevet med eget utsnitt i sør.',
         credit: {
           label: 'Kartgrunnlag: Norges geologiske undersøkelse (NGU), NLOD',

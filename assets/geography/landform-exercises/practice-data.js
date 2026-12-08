@@ -1,14 +1,14 @@
 import { innerCases } from './inner-cases.js?v=20261206-1';
 import { outerCases } from './outer-cases.js?v=20261206-2';
 import { innerWorksheetCases, spreadingSpeedCase } from './inner-worksheet.js?v=20261206-3';
-import { outerWorksheetCases } from './outer-worksheet.js?v=20261206-2';
+import { outerWorksheetCases } from './outer-worksheet.js?v=20261208-2';
 import { glacierAnatomyCase, glacierTypesCase } from './glacier-cases.js';
 import { sedimentCase } from './sediment-case.js';
 import { earthProcessCases, iceExtentCase, marineFarmingCase } from './earth-process-cases.js';
 import { innerPracticeMedia } from './inner-practice-media.js?v=20261208-1';
 import { outerPracticeMedia } from './outer-practice-media.js';
-import { bedrockCase } from './bedrock-case.js';
-import { eidfjordCase } from './eidfjord-case.js';
+import { bedrockCase } from './bedrock-case.js?v=20261208-2';
+import { eidfjordCase } from './eidfjord-case.js?v=20261208-2';
 
 const figureFolder = '/assets/geography/landform-exercises/practice-figures';
 const tectonicMap = '/geografi/tektonisk-kart.html?embed=exercise&case=';
@@ -321,8 +321,26 @@ const questions = {
     {
       id: 'glacier-growth',
       title: 'Snø som blir liggende',
-      prompt: 'Somrene i et fjellområde blir gradvis kjøligere, mens snøfallet om vinteren endrer seg lite. Forklar hvordan det kan få en bre til å vokse. Hva forårsaker de periodiske istidene vi har sett i jordas historie?',
-      answer: 'Ved kjøligere somre smelter mindre av vintersnøen. Når breen får tilført mer snø enn den mister i løpet av året, kan snøen hope seg opp og presses sammen til breis. Vekslingene mellom istider og mellomistider de siste få millioner årene følger i stor grad langsomme, periodiske endringer i jordas baneform, aksehelning og akseretning. Dette kaller vi Milanković-syklusene. Når sommerinnstrålingen avtar langt nord, kan snø og is bli liggende og breene vokse. Mer is reflekterer mer sollys, noe som kan forsterke avkjølingen.',
+      parts: [
+        {
+          label: 'Når breen vokser',
+          prompt: 'Somrene i et fjellområde blir gradvis kjøligere, mens snøfallet om vinteren endrer seg lite. Forklar hvordan det kan få en bre til å vokse.',
+          answer: 'Ved kjøligere somre smelter mindre av vintersnøen. Når breen får tilført mer snø enn den mister i løpet av året, kan snøen hope seg opp og presses sammen til breis.',
+        },
+        {
+          label: 'Istider og mellomistider',
+          prompt: 'Se først på tidsaksen i den øverste grafen. Hvor lenge har kvartærtiden vart? Finn deretter en kald istid og en varm mellomistid i den nederste grafen. Hva forårsaker de periodiske istidene vi har sett i jordas historie?',
+          answer: 'Kvartærtiden begynte for omtrent 2,6 millioner år siden. Den nederste grafen viser for eksempel en kald periode rundt 20 000 år siden og en mellomistid rundt 125 000 år siden. Vi lever nå i en mellomistid som begynte for omtrent 11 700 år siden. Langsomme endringer i jordas baneform, aksehelning og akseretning kalles Milanković-syklusene. De endrer fordelingen av sollys gjennom året. Når somrene får mindre solinnstråling langt nord, kan mer snø overleve sommeren og innlandsis vokse. Mer is reflekterer mer sollys og kan forsterke avkjølingen.',
+          figure: {
+            src: figureFolder + '/outer-visual-istidskurver.svg',
+            alt: 'To grafer med fortid til venstre og nåtid til høyre. Øverst vises temperaturen i dyphavet gjennom fem millioner år, med starten på kvartærtiden markert ved 2,6 millioner år. Nederst vises temperatursvingningene i Antarktis gjennom omtrent 420 000 år, rekonstruert fra en iskjerne.',
+            credit: {
+              label: 'Kilder står i grafene · åpne i full størrelse',
+              href: figureFolder + '/outer-visual-istidskurver.svg',
+            },
+          },
+        },
+      ],
     },
     ...outerWorksheetCases,
     glacierTypesCase,

@@ -31,9 +31,8 @@
 <text class="unit" x="810" y="145">Kaledonske skyvedekker</text>
 <rect x="770" y="172" width="26" height="20" rx="3" fill="#b34a75"/>
 <text class="unit" x="810" y="189">Oslofeltet</text>
-<text x="810" y="212" font-size="16">Bergarter fra oppsprekkingen</text>
-<rect x="770" y="234" width="26" height="20" rx="3" fill="#f4e7d5" stroke="#ae9b83"/>
-<text class="unit" x="810" y="251">Øvrig norsk berggrunn</text>
+<rect x="770" y="218" width="26" height="20" rx="3" fill="#f4e7d5" stroke="#ae9b83"/>
+<text class="unit" x="810" y="235">Øvrig norsk berggrunn</text>
 <text class="unit" x="770" y="307">Oslofeltet · nærmere utsnitt</text>
 <rect x="763" y="322" width="407" height="415" rx="12" fill="#dbeef1"/>
 <g clip-path="url(#detail)" fill-rule="evenodd">

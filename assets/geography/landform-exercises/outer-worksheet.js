@@ -66,7 +66,7 @@ export const outerWorksheetCases = [
       },
       {
         label: 'Hvordan kan bonden beskytte jordet?',
-        prompt: 'Bonden vil bremse erosjonen ved A. Hva kan bonden la vokse langs elvekanten, og hvordan kan det gjøre at mindre av jordet forsvinner?',
+        prompt: 'Hva kan bonden gjøre slik at mindre av jordet forsvinner?',
         answer: 'Bonden kan plante eller bevare trær og busker i et belte langs elva. Røttene binder jorda og gjør bredden mer motstandsdyktig mot erosjon. Vegetasjonen kan også bremse vann nær bredden når elva går stor. En slik kantsone kan redusere erosjonen, selv om elva fortsatt vil endre seg.',
       },
     ],
