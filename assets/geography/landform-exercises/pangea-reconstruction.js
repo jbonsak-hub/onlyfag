@@ -64,6 +64,7 @@ function drawWater(ctx, trackOslo) {
   ocean.addColorStop(1, '#d1e9ed');
   ctx.fillStyle = ocean;
   ctx.fillRect(0, 0, width, height);
+  ctx.lineWidth = 1;
   for (let lon = -150; lon <= 150; lon += 30) {
     const [x] = project(lon, 0);
     ctx.beginPath();
@@ -91,7 +92,7 @@ function drawLand(ctx, age, showFossils) {
     const rotate = pangeaRotation(plate.id, age);
     for (const ring of plate.polygons) drawRing(path, ring, rotate);
     ctx.fillStyle = showFossils ? '#e9e3d1' : plate.color;
-    ctx.strokeStyle = '#566c5b75';
+    ctx.strokeStyle = ctx.fillStyle;
     ctx.fill(path);
     ctx.stroke(path);
     if (showFossils) drawFossils(ctx, path, plate.id, rotate);

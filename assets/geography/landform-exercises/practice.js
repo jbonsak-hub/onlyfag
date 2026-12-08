@@ -36,7 +36,7 @@ function mapFrame(map) {
 function reconstructionFigure(options) {
   const surface = element('div', { class: 'land-practice-figure' },
     element('p', { class: 'land-reconstruction-status', role: 'status' }, 'Laster tidskartet…'));
-  import('./pangea-reconstruction.js?v=20261208-3').then(({ renderPangea }) => {
+  import('./pangea-reconstruction.js?v=20261208-4').then(({ renderPangea }) => {
     if (surface.isConnected) surface.replaceWith(renderPangea(options));
   }).catch(() => {
     surface.firstChild.textContent = 'Tidskartet kunne ikke lastes. Prøv å åpne deloppgaven på nytt.';
