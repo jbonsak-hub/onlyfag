@@ -1,8 +1,9 @@
 import {chartArtwork, stellarRegion, starAppearance} from './hr-chart-style.js?v=20261201-layout2';
-import {evolutionTrack, starWikipedia, clusterAtAge, clusterEpochs, clusterStarCount, evolutionSourceLinks} from './hr-evolution.js?v=20261203-stjernehop';
+import {evolutionTrack, starWikipedia, clusterAtAge, clusterEpochs, clusterStarCount, evolutionSourceLinks} from './hr-evolution.js?v=20261208-tw-hydrae';
 
 const namedStars = [
   {name: "Solen", t: 5772, l: 1, spec: "G2 V", group: "main", source: "types-of-stars"},
+  {name: "TW Hydrae", t: 4000, l: 0.25, spec: "K7", group: "pre", sourceUrl: "https://www.aanda.org/articles/aa/full_html/2014/04/aa22961-13/aa22961-13.html"},
   {name: "Sirius A", t: 9850, l: 24.7, spec: "A1 V", group: "main", source: "sirius"},
   {name: "Sirius B", t: 25000, l: 0.0245, spec: "DA2", group: "white", source: "sirius"},
   {name: "Procyon A", t: 6530, l: 6.93, spec: "F5 IV-V", group: "subgiant", source: "procyon"},
@@ -119,7 +120,7 @@ const spectrum = [
   ['A',10000,7500,'#a9bdd9'],['F',7500,6000,'#c5c3a7'],
   ['G',6000,5200,'#dcaf62'],['K',5200,3700,'#da965a'],['M',3700,2400,'#c7715d']
 ];
-const priority = ['Solen','Sirius B','Betelgeuse','Rigel','Proxima Centauri','Sirius A','Aldebaran','Deneb','Naos','Procyon B','Vega','Arcturus','Spica B','Altair'];
+const priority = ['Solen','Sirius B','Betelgeuse','Rigel','Proxima Centauri','Sirius A','Aldebaran','Deneb','Naos','TW Hydrae','Procyon B','Vega','Arcturus','Spica B','Altair'];
 const namedByName = new Map(namedStars.map(s => [s.name,s]));
 const fmt = (n,d=3) => new Intl.NumberFormat('nb-NO',{maximumSignificantDigits:d}).format(n);
 const temperatureText = n => Math.round(n).toLocaleString('nb-NO');
@@ -183,7 +184,7 @@ function setReadout(){
     wiki.setAttribute('aria-label',selected.name+' på Wikipedia');
     const source = byId('hr-source');
     source.textContent = 'Stjernedata for '+selected.name;
-    source.href = selected.name==='Solen' ? sunSource : 'https://www.star-facts.com/'+selected.source+'/';
+    source.href = selected.sourceUrl ?? (selected.name==='Solen' ? sunSource : 'https://www.star-facts.com/'+selected.source+'/');
   }
 }
 function setTrack(next){
@@ -357,7 +358,7 @@ function renderChart(w,h,light,live=false){
   const visibleField=!clusterMode&&controls.field.checked?population.filter(inArea):[];
   if(live){
     const legend=controls.colour.value==='group'?Object.keys(groupInfo)
-      .filter(key=>key==='pre'?clusterMode:inArea({group:key}))
+      .filter(key=>inArea({group:key}) && (key!=='pre'||clusterMode||visibleNamed.some(star=>star.group==='pre')))
       .map(key=>'<span><i style="background:'+groupColour(key,light)+'"></i>'+groupInfo[key][0]+'</span>').join('')
       :controls.colour.value==='mono'?'Ensartet farge':'Temperaturfarger · varm → kald';
     const legendBar=byId('hr-legend');

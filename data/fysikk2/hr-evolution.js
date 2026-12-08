@@ -9,6 +9,7 @@ export const evolutionSourceLinks = [
 // Representative initial masses in solar units. A white dwarf's entry uses its progenitor mass.
 const namedModels = {
   'Solen': ['Sun',1],
+  'TW Hydrae': ['TW_Hydrae',.6],
   'Sirius A': ['Sirius',2.1],
   'Sirius B': ['Sirius',5.1],
   'Procyon A': ['Procyon',1.5],
@@ -136,6 +137,11 @@ export function evolutionTrack(star) {
   const main = point(start.t,start.l,'Hovedserien');
   const remnantRadius = Math.max(.008,.014-.0011*(mass-1));
 
+  if (group==='pre') {
+    return track([birth[0]],star,[main,...giantTrack(mass),...whiteDwarfEnd(remnantRadius)],
+      'TW Hydrae er en ung stjerne omgitt av en skive med gass og støv. Stjernen trekker seg fortsatt sammen. På hovedserien vil hydrogenfusjon i kjernen stå for mesteparten av energien.',
+      'Punktet for TW Hydrae bygger på stjernens temperatur og luminositet. Resten av sporet viser en forenklet utvikling for en stjerne med omtrent samme masse. Etter et langt liv på hovedserien kan den bli en rød kjempe og ende som hvit dverg.');
+  }
   if (group==='white') {
     const radius = Math.sqrt(l)*(5772/t)**2;
     const ending = whiteDwarfEnd(radius).slice(0,3);
