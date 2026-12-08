@@ -1,6 +1,6 @@
 import { innerCases } from './inner-cases.js?v=20261206-1';
 import { outerCases } from './outer-cases.js?v=20261206-2';
-import { innerWorksheetCases, spreadingSpeedCase } from './inner-worksheet.js?v=20261206-3';
+import { innerWorksheetCases, spreadingSpeedCase } from './inner-worksheet.js?v=20261208-3';
 import { outerWorksheetCases } from './outer-worksheet.js?v=20261208-2';
 import { glacierAnatomyCase, glacierTypesCase } from './glacier-cases.js';
 import { sedimentCase } from './sediment-case.js';
@@ -329,14 +329,14 @@ const questions = {
         },
         {
           label: 'Istider og mellomistider',
-          prompt: 'Se først på tidsaksen i den øverste grafen. Hvor lenge har kvartærtiden vart? Finn deretter en kald istid og en varm mellomistid i den nederste grafen. Hva forårsaker de periodiske istidene vi har sett i jordas historie?',
+          prompt: 'Vi lever i kvartærtiden, en kjølig periode i jordas historie med mange istider og varmere mellomistider. Bruk tidsaksen i den øverste grafen til å anslå når kvartærtiden begynte. Finn så en istid og en mellomistid i den nederste grafen. Hva forårsaker de periodiske istidene vi har sett i jordas historie?',
           answer: 'Kvartærtiden begynte for omtrent 2,6 millioner år siden. Den nederste grafen viser for eksempel en kald periode rundt 20 000 år siden og en mellomistid rundt 125 000 år siden. Vi lever nå i en mellomistid som begynte for omtrent 11 700 år siden. Langsomme endringer i jordas baneform, aksehelning og akseretning kalles Milanković-syklusene. De endrer fordelingen av sollys gjennom året. Når somrene får mindre solinnstråling langt nord, kan mer snø overleve sommeren og innlandsis vokse. Mer is reflekterer mer sollys og kan forsterke avkjølingen.',
           figure: {
-            src: figureFolder + '/outer-visual-istidskurver.svg',
-            alt: 'To grafer med fortid til venstre og nåtid til høyre. Øverst vises temperaturen i dyphavet gjennom fem millioner år, med starten på kvartærtiden markert ved 2,6 millioner år. Nederst vises temperatursvingningene i Antarktis gjennom omtrent 420 000 år, rekonstruert fra en iskjerne.',
+            src: figureFolder + '/outer-visual-istidskurver.svg?v=20261208-3',
+            alt: 'Øverst vises temperaturen i dyphavet gjennom fem millioner år. En stiplet linje markerer starten på kvartærtiden litt til venstre for 2,5-merket. To linjer knytter de siste rundt 420 000 årene til grafen under, som viser temperaturavvik i Antarktis rekonstruert fra en iskjerne.',
             credit: {
               label: 'Kilder står i grafene · åpne i full størrelse',
-              href: figureFolder + '/outer-visual-istidskurver.svg',
+              href: figureFolder + '/outer-visual-istidskurver.svg?v=20261208-3',
             },
           },
         },

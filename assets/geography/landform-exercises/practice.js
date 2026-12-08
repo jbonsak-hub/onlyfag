@@ -33,6 +33,17 @@ function mapFrame(map) {
   return { surface, sendTheme, dispose: () => observer.disconnect() };
 }
 
+function reconstructionFigure(options) {
+  const surface = element('div', { class: 'land-practice-figure' },
+    element('p', { class: 'land-reconstruction-status', role: 'status' }, 'Laster tidskartet…'));
+  import('./pangea-reconstruction.js?v=20261208-3').then(({ renderPangea }) => {
+    if (surface.isConnected) surface.replaceWith(renderPangea(options));
+  }).catch(() => {
+    surface.firstChild.textContent = 'Tidskartet kunne ikke lastes. Prøv å åpne deloppgaven på nytt.';
+  });
+  return surface;
+}
+
 export function renderPracticeQuestion(question, parts, states, sectionId, choosePart) {
   const prompt = element('p', { class: 'land-practice-prompt' });
   const heading = element('div', { class: 'land-practice-heading' },
@@ -66,13 +77,14 @@ export function renderPracticeQuestion(question, parts, states, sectionId, choos
     partButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
     partTitle.textContent = part.label ?? '';
     prompt.textContent = part.prompt;
-    const partMedia = part.map || part.figure ? part : question;
-    const source = partMedia.map ?? partMedia.figure ?? null;
+    const partMedia = part.map || part.figure || part.reconstruction ? part : question;
+    const source = partMedia.map ?? partMedia.figure ?? partMedia.reconstruction ?? null;
     if (source !== currentMedia) {
       map?.dispose();
       currentMedia = source;
       map = partMedia.map ? mapFrame(partMedia.map) : null;
-      media.replaceChildren(...(source ? [map?.surface ?? renderFigure(source)] : []));
+      const visual = map?.surface ?? (partMedia.reconstruction ? reconstructionFigure(source) : source && renderFigure(source));
+      media.replaceChildren(...(visual ? [visual] : []));
       media.hidden = !source;
       layout.classList.toggle('has-media', Boolean(source));
     }

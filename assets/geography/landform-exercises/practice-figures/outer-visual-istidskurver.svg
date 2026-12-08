@@ -1,31 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 887" width="1240" height="887" role="img" aria-labelledby="climate-title climate-desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 858" width="1240" height="858" role="img" aria-labelledby="climate-title climate-desc">
   <title id="climate-title">Temperatur gjennom istider og mellomistider</title>
-  <desc id="climate-desc">Øverst: beregnet dypvannstemperatur de siste fem millioner årene. Dyphavet blir kaldere over tid, og kvartærtiden starter for omtrent 2,6 millioner år siden. Nederst: beregnet temperaturavvik ved Vostok i Antarktis gjennom cirka 420 000 år. Grafen viser flere vekslinger mellom kalde istider og varme mellomistider. Vår mellomistid begynte for omtrent 11 700 år siden.</desc>
+  <desc id="climate-desc">Øverst: beregnet dypvannstemperatur de siste fem millioner årene. En stiplet linje like til venstre for 2,5-merket viser starten på kvartærtiden. To linjer viser at grafen under dekker det siste tidsrommet i grafen over. Den nederste grafen viser beregnet temperaturavvik ved Vostok i Antarktis gjennom cirka 420 000 år.</desc>
   <metadata>Øverste graf: Lisiecki og Raymo (2005), LR04 bentisk δ18O, doi:10.1029/2004PA001071, omregnet til absolutt dypvannstemperatur med Hansen mfl. (2013), doi:10.1098/rsta.2012.0294, ligning 3.5 og 3.6. Nederste graf: Petit mfl. (1999), doi:10.1038/20859, NOAA NCEI deutnat.txt, Vostok Ice Core Data for 420,000 Years (Data Contribution Series 2001-076) og PANGAEA doi:10.1594/PANGAEA.55505. Temperaturavvik ved Vostok relativt til middelverdien for nyere tid i rekonstruksjonen. Kvartærgrensen 2,58 millioner år: International Commission on Stratigraphy.</metadata>
   <style>
     text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #193631; }
     .heading { font-size: 34px; font-weight: 750; letter-spacing: -0.5px; }
     .subtitle, .axis { font-size: 22px; fill: #46615b; }
-    .tick, .key { font-size: 21px; fill: #46615b; font-variant-numeric: tabular-nums; }
+    .tick { font-size: 21px; fill: #46615b; font-variant-numeric: tabular-nums; }
     .annotation { font-size: 21px; font-weight: 700; }
     .note { font-size: 19px; fill: #46615b; }
-    .warm { fill: #855726; }
-    .cold { fill: #1c6586; }
     .grid { stroke: #dde9e5; stroke-width: 1.4; }
     .frame { stroke: #c7d8d2; stroke-width: 1.5; }
     .zero { stroke: #98aeb7; stroke-width: 1.4; stroke-dasharray: 6 5; }
     .quarter { stroke: #19766a; stroke-width: 2; stroke-dasharray: 6 5; opacity: 0.76; }
+    .zoom-outline { fill: none; stroke: #3d8194; stroke-width: 2.2; stroke-linejoin: round; }
   </style>
   <defs>
     <clipPath id="climate-a"><rect x="123" y="154" width="1044" height="157"/></clipPath>
     <clipPath id="climate-b"><rect x="123" y="557" width="1044" height="178"/></clipPath>
   </defs>
-  <rect width="1240" height="887" fill="#edf4f0"/>
+  <rect width="1240" height="858" fill="#edf4f0"/>
   <g>
     <rect x="26" y="23" width="1188" height="375" rx="19" fill="#fff" stroke="#cfdfd9" stroke-width="1.5"/>
     <text x="60" y="73" class="heading" text-anchor="start">Temperatur i dyphavet</text>
     <text x="61" y="108" class="subtitle" text-anchor="start">De siste 5 millioner årene · beregnet temperatur (°C)</text>
     <rect x="628.3" y="154" width="538.7" height="157" fill="#e7f3ef"/>
+    <rect x="1078.73" y="154" width="88.27" height="157" fill="#dfeef4"/>
     <line x1="123" y1="154" x2="1167" y2="154" class="grid"/>
     <text x="107" y="161" class="tick" text-anchor="end">3</text>
     <line x1="123" y1="185.4" x2="1167" y2="185.4" class="grid"/>
@@ -47,6 +47,8 @@
     <line x1="540.6" y1="154" x2="540.6" y2="311" class="grid"/>
     <line x1="540.6" y1="311" x2="540.6" y2="318" class="frame"/>
     <text x="540.6" y="341" class="tick" text-anchor="middle">3</text>
+    <line x1="645" y1="311" x2="645" y2="318" class="frame"/>
+    <text x="645" y="341" class="tick" text-anchor="middle">2,5</text>
     <line x1="749.4" y1="154" x2="749.4" y2="311" class="grid"/>
     <line x1="749.4" y1="311" x2="749.4" y2="318" class="frame"/>
     <text x="749.4" y="341" class="tick" text-anchor="middle">2</text>
@@ -230,14 +232,17 @@
       L1162.41 291.87 L1162.62 293.25 L1162.82 296.93 L1163.03 295.55 L1163.24 298.31 L1163.45 291.87 L1163.66 285.88 L1163.87 273.91 L1164.08 264.23 L1164.29 254.1 L1164.49 247.66 L1164.7 232.92
       L1164.91 229.23 L1165.12 222.79 L1165.33 224.63 L1165.54 222.33 L1165.75 220.48 L1165.96 217.26 L1166.16 219.1 L1166.37 218.64 L1166.58 210.94 L1166.79 215.13 L1167 215.13" clip-path="url(#climate-a)" stroke="#19766a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
     <line x1="628.3" y1="147" x2="628.3" y2="311" class="quarter"/>
-    <text x="642.3" y="139" class="annotation" text-anchor="start">Kvartærtiden begynner for ca. 2,6 mill. år siden</text>
+    <text x="628.3" y="139" class="annotation" text-anchor="middle">Kvartærtiden begynner</text>
     <text x="645" y="375" class="axis" text-anchor="middle">Millioner år før nå</text>
+    <rect x="1078.73" y="154" width="88.27" height="157" class="zoom-outline"/>
   </g>
+  <path d="M1078.73 311 V358 L123 446 H1167 V311 Z" fill="#dfeef4" opacity=".55"/>
+  <path d="M1078.73 311 V358 L123 446 H1167 V349 M1167 321 V311" class="zoom-outline" opacity=".8"/>
   <g>
-    <rect x="26" y="415" width="1188" height="428" rx="19" fill="#fff" stroke="#cfdfd9" stroke-width="1.5"/>
-    <text x="60" y="465" class="heading" text-anchor="start">Temperatur i Antarktis</text>
-    <text x="61" y="500" class="subtitle" text-anchor="start">De siste ca. 420 000 årene · beregnet temperaturavvik ved Vostok (°C)</text>
-    <rect x="1138.11" y="557" width="28.89" height="178" fill="#faeedb"/>
+    <rect x="26" y="446" width="1188" height="372" rx="19" fill="#fff" stroke="#cfdfd9" stroke-width="1.5"/>
+    <line x1="123" y1="446" x2="1167" y2="446" class="zoom-outline" opacity=".8"/>
+    <text x="60" y="495" class="heading" text-anchor="start">Temperatur i Antarktis</text>
+    <text x="61" y="529" class="subtitle" text-anchor="start">Siste ca. 420 000 år · temperaturavvik fra Vostok-iskjernen (°C)</text>
     <line x1="123" y1="557" x2="1167" y2="557" class="grid"/>
     <text x="107" y="564" class="tick" text-anchor="end">+4</text>
     <line x1="123" y1="607.86" x2="1167" y2="607.86" class="zero"/>
@@ -539,19 +544,7 @@
       L1164.98 610.02 L1165.05 609.13 L1165.13 618.66 L1165.21 627.44 L1165.28 623.5 L1165.36 610.15 L1165.43 608.11 L1165.5 615.49 L1165.57 619.3 L1165.64 628.33 L1165.71 625.53 L1165.78 621.59
       L1165.84 608.87 L1165.9 605.57 L1165.96 603.41 L1166.02 590.95 L1166.07 604.93 L1166.13 617.39 L1166.19 613.96 L1166.25 610.65 L1166.31 617.39 L1166.36 621.72 L1166.42 631.25 L1166.48 619.94
       L1166.53 603.28 L1166.58 607.6 L1166.63 618.16 L1166.68 607.86 L1166.73 607.86 L1166.78 607.86 L1166.82 607.86 L1166.87 607.86 L1166.91 607.86 L1166.96 607.86 L1167 607.86" clip-path="url(#climate-b)" stroke="#1c6586" stroke-width="2.15" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-    <path d="M1138.11 557 L1138.11 735" stroke="#bb9156" stroke-width="1.4" stroke-dasharray="4 4" opacity=".8"/>
-    <path d="M1152.55 556 v-13" stroke="#a17440" stroke-width="2" fill="none"/>
-    <text x="1168" y="536" class="annotation warm" text-anchor="end">Mellomistiden vi lever i</text>
-    <path d="M791 584 H816 L850.03 566.79" fill="none" stroke="#a17440" stroke-width="1.7"/>
-    <circle cx="850.03" cy="566.79" r="5" fill="#855726" stroke="#fff" stroke-width="1.7"/>
-    <text x="782" y="583" class="annotation warm" text-anchor="end">Mellomistid</text>
-    <text x="782" y="603" class="note" text-anchor="end">Ca. 125 000 år siden</text>
-    <path d="M1085 585 H1105 L1117.52 704.74" fill="none" stroke="#1c6586" stroke-width="1.7"/>
-    <circle cx="1117.52" cy="704.74" r="5" fill="#1c6586" stroke="#fff" stroke-width="1.7"/>
-    <text x="1076" y="583" class="annotation cold" text-anchor="end">Kald periode</text>
-    <text x="1076" y="603" class="note" text-anchor="end">Ca. 20 000 år siden</text>
     <text x="645" y="796" class="axis" text-anchor="middle">År før nå</text>
-    <text x="645" y="825" class="note" text-anchor="middle">0 °C avvik tilsvarer referansenivået for nyere tid ved Vostok.</text>
   </g>
-    <text x="620" y="872" class="note" text-anchor="middle">Data fra Lisiecki og Raymo (2005), Hansen mfl. (2013) og Petit mfl. (1999).</text>
+  <text x="620" y="844" class="note" text-anchor="middle">Data fra Lisiecki og Raymo (2005), Hansen mfl. (2013) og Petit mfl. (1999).</text>
 </svg>
