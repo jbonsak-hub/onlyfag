@@ -5,8 +5,10 @@ import { outerWorksheetCases } from './outer-worksheet.js?v=20261206-2';
 import { glacierAnatomyCase, glacierTypesCase } from './glacier-cases.js';
 import { sedimentCase } from './sediment-case.js';
 import { earthProcessCases, iceExtentCase, marineFarmingCase } from './earth-process-cases.js';
-import { innerPracticeMedia } from './inner-practice-media.js';
+import { innerPracticeMedia } from './inner-practice-media.js?v=20261208-1';
 import { outerPracticeMedia } from './outer-practice-media.js';
+import { bedrockCase } from './bedrock-case.js';
+import { eidfjordCase } from './eidfjord-case.js';
 
 const figureFolder = '/assets/geography/landform-exercises/practice-figures';
 const tectonicMap = '/geografi/tektonisk-kart.html?embed=exercise&case=';
@@ -55,8 +57,8 @@ const questions = {
         },
         {
           label: 'Sammenlign med en glidegrense',
-          prompt: 'Følg den lilla glidegrensa sør for Cuba, mot Jamaica. Sammenlign skjelvdybden og vulkanmønsteret med stillehavskysten. Forklar hvorfor begge grensene kan ha skjelv, mens bare den ene har ei tydelig vulkanrekke langs denne strekningen.',
-          answer: 'Ved glidegrensa sør for Cuba er skjelvene stort sett grunne, og kartet viser ingen tilsvarende vulkanrekke langs grensa. Når plater glir sidelengs, kan forkastningen låse seg. Spenning bygger seg opp til det blir et plutselig brudd. Ved stillehavskysten synker en plate ned i mantelen. Det gir både skjelv i større dybder og betingelser for smelting over plata.',
+          prompt: 'Følg den lilla glidegrensa sør for Cuba, mot Jamaica. Sammenlign skjelvdybden og vulkanmønsteret med stillehavskysten. Forklar hvorfor begge grensene kan ha skjelv, mens bare den ene har dype skjelv og en tydelig vulkanrekke langs denne strekningen.',
+          answer: 'Ved begge grensene kan deler av platene låse seg. Når spenningen blir stor nok, kan bevegelsen plutselig rykke til og utløse et jordskjelv. Ved glidegrensa sør for Cuba beveger platene seg sidelengs, og skjelvene er stort sett grunne. Ved stillehavskysten kan det også oppstå skjelv dypt i den synkende Cocosplata. Vann frigjøres fra plata og gjør at deler av mantelen over kan smelte. Magmaen som stiger opp, kan danne en vulkanrekke på land.',
         },
       ],
       map: {
@@ -181,12 +183,7 @@ const questions = {
       prompt: 'En elev sier at platene bare består av jordskorpe, og at de flyter på et hav av smeltet stein. Hvordan ville du forklart hva ei plate består av, og hvordan laget under kan bevege seg?',
       answer: 'Platene består av jordskorpa og den stive, øverste delen av mantelen. Til sammen kalles dette litosfæren. I mantelen under er steinen så varm at den kan gi etter og bevege seg langsomt, selv om den stort sett er fast.',
     },
-    {
-      id: 'norwegian-bedrock',
-      title: 'To spor i norsk berggrunn',
-      prompt: 'Geologer finner store bergflak som er skjøvet oppå andre bergarter i den kaledonske fjellkjeden, og gamle lavastrømmer langs forkastninger i Oslofeltet. Hvilken platebevegelse passer best til hvert spor? Forklar forskjellen.',
-      answer: 'Den kaledonske fjellkjeden ble bygd opp for omtrent 500–400 millioner år siden. Mot slutten av denne perioden kolliderte Laurentia og Baltika. Berggrunnen ble presset sammen, og store bergflak ble skjøvet oppå hverandre som skyvedekker. I Oslofeltet, for omtrent 310–250 millioner år siden, ble jordskorpa strukket og sprakk opp langs forkastninger. Tynningen gjorde det mulig å danne magma i dypet. Noe av magmaen nådde overflaten og ble til lava.',
-    },
+    bedrockCase,
     ...innerWorksheetCases,
     ...earthProcessCases,
   ],
@@ -279,32 +276,7 @@ const questions = {
         title: 'Nedre Gauldalen · marin grense',
       },
     },
-    {
-      id: 'eidfjord',
-      title: 'Mellom Eidfjordvatnet og Hardangerfjorden',
-      parts: [
-        {
-          label: 'Les løsmassekartet',
-          prompt: 'Finn den flate terrassen på Hæreid mellom Eidfjordvatnet og fjorden. Klikk i kartet for å lese hva grunnen består av. Hvilken forklaring passer best med det du finner?',
-          choices: [
-            'Breen la igjen en rygg av usorterte løsmasser under isen.',
-            'Smeltevann førte sand og grus ut i fjorden og bygde et delta foran breen.',
-            'Bølger skylte steiner opp på ei strand da havet sto høyere.',
-          ],
-          correct: 1,
-          answer: 'Kartet viser avsetninger fra breelver på Hæreid. Da brefronten lå her, rant smeltevann ut i fjorden. Strømmen avtok, og sand og grus ble avsatt i et isfrontdelta. Den gamle deltaflata ligger i dag høyt over havet etter landhevingen.',
-        },
-        {
-          label: 'En innsjø i fjorddalen',
-          prompt: 'Følg dalen fra fjorden og inn til Eidfjordvatnet. Hvorfor kaller vi en innsjø som denne en fjordsjø? Bruk det du vet om breerosjon og avsetningene ved Hæreid.',
-          answer: 'En fjordsjø er en innsjø i en dyp, bregravd dal som fortsetter innover fra en fjord. Isen gravde ut bassenget som nå er Eidfjordvatnet. Avsetningene ved Hæreid og landhevingen skilte etter hvert vannet innenfor fra fjorden. I dag fyller ferskvann bassenget, og elva Eio renner ut til fjorden.',
-        },
-      ],
-      map: {
-        path: '/geografi/geologiske-kart.html?embed=exercise&case=eidfjord',
-        title: 'Eidfjord · løsmasser',
-      },
-    },
+    eidfjordCase,
     {
       id: 'marine-clay',
       title: 'Hva kan kartet fortelle om leira?',
@@ -349,8 +321,8 @@ const questions = {
     {
       id: 'glacier-growth',
       title: 'Snø som blir liggende',
-      prompt: 'Somrene i et fjellområde blir gradvis kjøligere, mens snøfallet om vinteren endrer seg lite. Forklar hvordan det kan få en bre til å vokse. Hvordan kan langsomme endringer i jordas bane og akse påvirke dette over tusener av år?',
-      answer: 'Kjølige somre kan gi mindre snøsmelting. Når mer snø faller om vinteren enn det som forsvinner om sommeren, samler snøen seg og presses etter hvert til breis. Endringer i jordas bane og akse forskyver fordelingen av solinnstråling med årstid og breddegrad. Svakere sommerinnstråling på høye breddegrader kan gjøre det lettere for breer å vokse.',
+      prompt: 'Somrene i et fjellområde blir gradvis kjøligere, mens snøfallet om vinteren endrer seg lite. Forklar hvordan det kan få en bre til å vokse. Hva forårsaker de periodiske istidene vi har sett i jordas historie?',
+      answer: 'Ved kjøligere somre smelter mindre av vintersnøen. Når breen får tilført mer snø enn den mister i løpet av året, kan snøen hope seg opp og presses sammen til breis. Vekslingene mellom istider og mellomistider de siste få millioner årene følger i stor grad langsomme, periodiske endringer i jordas baneform, aksehelning og akseretning. Dette kaller vi Milanković-syklusene. Når sommerinnstrålingen avtar langt nord, kan snø og is bli liggende og breene vokse. Mer is reflekterer mer sollys, noe som kan forsterke avkjølingen.',
     },
     ...outerWorksheetCases,
     glacierTypesCase,

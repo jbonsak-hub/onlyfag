@@ -189,8 +189,9 @@ function renderResponse(question, state, sectionId) {
   return [response, element('div', { class: 'land-practice-actions' }, toggle, feedback), answer];
 }
 
-export function renderFigure({ src, fallbackSrc, alt, credit, pointer }) {
+export function renderFigure({ src, fallbackSrc, alt, credit, pointer, filter }) {
   const image = element('img', { alt, decoding: 'async' });
+  if (filter) image.style.filter = filter;
   const figure = element('figure', { class: 'land-practice-figure' });
   if (pointer) {
     const arrow = element('span', { class: 'land-photo-pointer', 'aria-hidden': 'true', title: pointer.label });

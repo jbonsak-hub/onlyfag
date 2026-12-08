@@ -2,16 +2,8 @@ const figures = '/assets/geography/landform-exercises/practice-figures/';
 
 export const innerPracticeMedia = {
   lithosphere: {
-    src: figures + 'inner-visual-plate-og-mantel.svg',
+    src: figures + 'inner-visual-plate-og-mantel.svg?v=20261208-1',
     alt: 'Snitt fra et kontinent til havbunnen. Jordskorpa ligger over mantelen. En stiplet linje skiller den øverste delen av mantelen fra laget under.',
-  },
-  'norwegian-bedrock': {
-    src: figures + 'inner-visual-rombeporfyr.jpg',
-    alt: 'Nærbilde av en brunrød rombeporfyr fra Krokskogen med lyse, kantete feltspatkrystaller. Bergarten stammer fra lava i Oslofeltet.',
-    credit: {
-      href: 'https://commons.wikimedia.org/wiki/File:Rhomb_porphyry.JPG',
-      label: 'Rombeporfyr fra Krokskogen · Foto: Solas, CC BY-SA 3.0',
-    },
   },
   'vulkansk-aske-jordbruk': {
     src: figures + 'inner-visual-merapi.jpg',
