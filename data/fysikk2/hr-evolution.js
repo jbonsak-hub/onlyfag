@@ -24,8 +24,10 @@ const namedModels = {
   'Vega': ['Vega',2.1],
   'Altair': ['Altair',1.8],
   'Fomalhaut': ['Fomalhaut',1.9],
+  'Regulus A': ['Regulus',4.15],
   'Haedus': ['Eta_Aurigae',5.4],
   'Spica B': ['Spica',7.1],
+  'Bellatrix': ['Bellatrix',9],
   'Spica A': ['Spica',11.4],
   'Arcturus': ['Arcturus',1.1],
   'Pollux': ['Pollux_(star)',1.9],
@@ -165,6 +167,11 @@ export function evolutionTrack(star) {
     const after = red
       ? [point(Math.max(3300,t*.94),l*1.17,'Kjernekollaps')]
       : coreCollapseEnding(t,l,mass);
+    if (name==='Bellatrix') {
+      return track(before,star,after,
+        'Spektralklassen B2 III gir Bellatrix kjempeklasse. En modell basert på blant annet stjernens temperatur og radius plasserer den sent på hovedserien, med hydrogenfusjon i kjernen.',
+        'Sporet viser en mulig vei mot kjernekollaps. I dette masseområdet er både kjernekollaps og en massiv hvit dverg mulige utfall.');
+    }
     if (name==='Naos') {
       return track(before,star,after,
         'Naos er allerede en varm, blå superkjempe. I sporet mister den mye av det hydrogenrike ytterlaget gjennom kraftig stjernevind. Da kan dypere, varmere lag komme til syne, og sporet går mot venstre i HR-diagrammet.',
@@ -185,6 +192,11 @@ export function evolutionTrack(star) {
   const alreadySubgiant = group==='subgiant';
   const turn = alreadySubgiant ? [] : [point(t*.90,Math.max(l*1.55,start.l*2),'Underkjempe')];
   const ending = [...giantTrack(mass),...whiteDwarfEnd(remnantRadius)];
+  if (name==='Regulus A') {
+    return track([...birth,main],star,[...turn,...ending],
+      'Regulus A roterer svært raskt. Stjernen er flattrykt, og ekvator er kjøligere enn polene. Punktet i diagrammet bruker én representativ temperatur for hele stjernen.',
+      'Sporet viser et typisk livsløp for en stjerne med omtrent samme masse. Vekselvirkning med den nære ledsageren kan påvirke utviklingen.');
+  }
   const note = name==='Solen'
     ? 'Sola er nå på hovedserien. Om noen milliarder år blir den først en rød kjempe og til slutt en hvit dverg som kjøles.'
     : name==='Spica B'

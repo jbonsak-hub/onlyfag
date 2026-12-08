@@ -1,5 +1,5 @@
 import {chartArtwork, stellarRegion, starAppearance} from './hr-chart-style.js?v=20261201-layout2';
-import {evolutionTrack, starWikipedia, clusterAtAge, clusterEpochs, clusterStarCount, evolutionSourceLinks} from './hr-evolution.js?v=20261208-tw-hydrae';
+import {evolutionTrack, starWikipedia, clusterAtAge, clusterEpochs, clusterStarCount, evolutionSourceLinks} from './hr-evolution.js?v=20261208-regulus-bellatrix';
 
 const namedStars = [
   {name: "Solen", t: 5772, l: 1, spec: "G2 V", group: "main", source: "types-of-stars"},
@@ -18,8 +18,10 @@ const namedStars = [
   {name: "Vega", t: 9600, l: 40.1, spec: "A0 V", group: "main", source: "vega"},
   {name: "Altair", t: 7700, l: 10.6, spec: "A7 V", group: "main", source: "altair"},
   {name: "Fomalhaut", t: 8590, l: 16.6, spec: "A4 V", group: "main", source: "fomalhaut"},
+  {name: "Regulus A", t: 12600, l: 341, spec: "B7 V", group: "main", sourceUrl: "https://doi.org/10.1088/0004-637X/732/2/68"},
   {name: "Haedus", t: 17200, l: 955, spec: "B3 V", group: "main", source: "haedus-eta-aurigae"},
   {name: "Spica B", t: 20900, l: 2250, spec: "B2 V", group: "main", source: "spica"},
+  {name: "Bellatrix", t: 21750, l: 7100, spec: "B2 III", group: "main", sourceUrl: "https://stars.astro.illinois.edu/sow/bellatrix.html"},
   {name: "Spica A", t: 25300, l: 20500, spec: "B1 III-IV", group: "giant", source: "spica"},
   {name: "Arcturus", t: 4290, l: 180, spec: "K1.5 III", group: "giant", source: "arcturus"},
   {name: "Pollux", t: 4670, l: 43, spec: "K0 IIIb", group: "giant", source: "pollux"},
@@ -120,7 +122,7 @@ const spectrum = [
   ['A',10000,7500,'#a9bdd9'],['F',7500,6000,'#c5c3a7'],
   ['G',6000,5200,'#dcaf62'],['K',5200,3700,'#da965a'],['M',3700,2400,'#c7715d']
 ];
-const priority = ['Solen','Sirius B','Betelgeuse','Rigel','Proxima Centauri','Sirius A','Aldebaran','Deneb','Naos','TW Hydrae','Procyon B','Vega','Arcturus','Spica B','Altair'];
+const priority = ['Solen','Sirius B','Betelgeuse','Rigel','Proxima Centauri','Sirius A','Aldebaran','Deneb','Naos','TW Hydrae','Procyon B','Vega','Arcturus','Bellatrix','Regulus A','Spica B','Altair'];
 const namedByName = new Map(namedStars.map(s => [s.name,s]));
 const fmt = (n,d=3) => new Intl.NumberFormat('nb-NO',{maximumSignificantDigits:d}).format(n);
 const temperatureText = n => Math.round(n).toLocaleString('nb-NO');
