@@ -7,7 +7,7 @@ const storeKey = 'onlyfag-periodic-fill-round-v1';
 const scoreKey = 'onlyfag-periodic-fill-top5-v1';
 const input = byId('answer'), board = byId('board'), scroller = byId('board-scroll');
 const feedback = byId('feedback'), tooltip = byId('cell-label');
-const clock = byId('round-time'), leaderboardDialog = byId('leaderboard-dialog');
+const clock = byId('round-time');
 const measure = document.createElement('canvas').getContext('2d');
 if (measure) measure.font='500 100px Arial, sans-serif';
 const cells = new Map(), byNumber = new Map(elements.map(e => [e.z,e]));
@@ -115,18 +115,15 @@ function finishRound() {
   syncClock();
   if(legacyProgress||!found.size) return;
   restoreScores();
-  scores=topFive([...scores,{count:found.size,time:elapsedTime()}]);
+  const time=elapsedTime();
+  window.periodicScores.record('fill',found.size,found.size,time);
+  byId('share-result').hidden=false;
+  scores=topFive([...scores,{count:found.size,time}]);
   try {localStorage.setItem(scoreKey,JSON.stringify(scores));} catch {}
 }
-function renderScores() {
-  byId('leaderboard-empty').hidden=scores.length>0;
-  byId('leaderboard-table').hidden=scores.length===0;
-  const rows=scores.map(({count,time},index)=>{
-    const row=document.createElement('tr');
-    for(const text of [index+1,count+' / '+elements.length,formatTime(time)]) row.insertCell().textContent=text;
-    return row;
-  });
-  byId('leaderboard-results').replaceChildren(...rows);
+function openScores() {
+  restoreScores();
+  window.periodicScores.open('fill',scores.map(({count,time})=>({nickname:'',score:count,elapsed:time})));
 }
 function message(text,tone='') {
   feedback.textContent=text;feedback.dataset.tone=tone;
@@ -220,7 +217,8 @@ byId('restart').addEventListener('click',()=>{
 byId('restart-dialog').addEventListener('close',()=>{
   if(byId('restart-dialog').returnValue==='restart') restart();
 });
-byId('leaderboard-toggle').addEventListener('click',()=>{renderScores();leaderboardDialog.showModal();});
+byId('leaderboard-toggle').addEventListener('click',openScores);
+byId('share-result').addEventListener('click',openScores);
 board.addEventListener('click',event=>{
   const cell=event.target.closest('.tile.found');
   if(!cell) return;
@@ -263,10 +261,6 @@ compact.addEventListener('change',applyView);
 scroller.addEventListener('scroll',hideTip,{passive:true});
 window.addEventListener('resize',hideTip);
 window.addEventListener('storage',event=>{
-  if(event.key===scoreKey) {
-    restoreScores();
-    if(leaderboardDialog.open) renderScores();
-  }
   if(event.key!==storeKey) return;
   try {readRound(event.newValue);} catch {return;}
   message('');drawRound();syncClock();

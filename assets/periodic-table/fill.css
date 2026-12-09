@@ -79,8 +79,6 @@ dialog::backdrop {background:#06150e65}
 dialog h2 {margin:0;font-size:21px;letter-spacing:-.025em}
 dialog p {font-size:14px;line-height:1.5;color:var(--muted)}
 dialog form {display:flex;gap:8px;justify-content:flex-end}
-#leaderboard-table {border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;font-variant-numeric:tabular-nums}
-#leaderboard-table :is(td,th) {padding:6px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 @media(max-width:850px){
   main {padding:12px}
   .board-shell {padding:5px 6px 8px}

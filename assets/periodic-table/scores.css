@@ -1,0 +1,24 @@
+.periodic-scores-dialog {
+  box-sizing:border-box;
+  width:min(420px, calc(100% - 24px));
+  max-height:calc(100% - 24px);
+  overflow:auto;
+  padding:18px;
+  border:1px solid var(--line, #677385);
+  border-radius:12px;
+  background:var(--panel, Canvas);
+  color:var(--ink, var(--text, CanvasText));
+}
+.periodic-scores-dialog::backdrop {background:rgba(0, 0, 0, .45)}
+.periodic-scores-dialog [hidden] {display:none !important}
+.periodic-scores-dialog h2 {margin:0 0 10px}
+.periodic-scores-dialog p {margin:8px 0}
+.periodic-scores-dialog p:empty,
+.periodic-scores-dialog ol:empty {display:none}
+.periodic-scores-dialog ol {padding-inline-start:25px;margin:8px 0 14px}
+.periodic-scores-dialog li {padding:5px 0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.periodic-scores-dialog li strong:not(:empty) {margin-inline-end:6px}
+.periodic-scores-dialog details {margin:10px 0}
+.periodic-scores-dialog form[method="dialog"] {margin-top:12px}
+.periodic-scores-form-row {display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.periodic-scores-form-row input {flex:1 1 120px;min-width:0}

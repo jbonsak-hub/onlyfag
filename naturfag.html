@@ -1708,11 +1708,13 @@ body.dark .v40-context{background:var(--panel2)}
 </style>
 <script src="assets/analytics.js" defer></script>
 <script src="/assets/site-nav.js?v=20261202-sidemeny" defer></script>
-<link rel="stylesheet" href="assets/naturfag-modules.css?v=20261203-periodequiz">
+<link rel="stylesheet" href="assets/naturfag-modules.css?v=20261210-toppliste">
 <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="stylesheet" href="/assets/site-nav.css?v=20261202-sidemeny">
+  <link rel="stylesheet" href="assets/periodic-table/scores.css?v=20261210-toppliste">
+  <script defer src="assets/periodic-table/scores.js?v=20261210-toppliste"></script>
 </head>
 <body data-subject="naturfag" class="nf-subjects-active">
 <script>document.body.classList.toggle('dark', document.documentElement.classList.contains('dark'));</script>
@@ -1744,9 +1746,9 @@ body.dark .v40-context{background:var(--panel2)}
         <details id="nf-periodic-quizzes">
           <summary data-nav-group>Periodesystemquiz</summary>
           <div class="nf-quiz-submenu">
-            <button class="nav-btn" data-page="elementnames" data-quiz-src="naturfag.html?quizembed=1&amp;v=20261203-periodequiz#chemistry/elementnames"><span class="nav-txt">Grunnstoffsymbolene i rekkefølge</span></button>
-            <button class="nav-btn" data-page="periodic-fill" data-quiz-src="naturfag/fyll-ut-periodesystemet.html?embedded=1&amp;v=20261203-periodequiz"><span class="nav-txt">Fyll ut periodesystemet</span></button>
-            <button class="nav-btn" data-page="elementquiz" data-quiz-src="naturfag.html?quizembed=1&amp;v=20261203-periodequiz#chemistry/elementquiz"><span class="nav-txt">Finn grunnstoffenes plassering i periodesystemet</span></button>
+            <button class="nav-btn" data-page="elementnames" data-quiz-src="naturfag.html?quizembed=1&amp;v=20261210-toppliste#chemistry/elementnames"><span class="nav-txt">Grunnstoffsymbolene i rekkefølge</span></button>
+            <button class="nav-btn" data-page="periodic-fill" data-quiz-src="naturfag/fyll-ut-periodesystemet.html?embedded=1&amp;v=20261210-toppliste"><span class="nav-txt">Fyll ut periodesystemet</span></button>
+            <button class="nav-btn" data-page="elementquiz" data-quiz-src="naturfag.html?quizembed=1&amp;v=20261210-toppliste#chemistry/elementquiz"><span class="nav-txt">Finn grunnstoffenes plassering i periodesystemet</span></button>
           </div>
         </details>
       </div>
@@ -3352,10 +3354,11 @@ function startPtIsh(){
 function ptIshScoreFmt(v){
   return (Math.round(v*10)/10).toFixed(1).replace('.',',');
 }
-function ptIshLeaderboard(open=false){
-  const scores=loadPtIshScores();
-  const rows=scores.map(({points,elapsed,answered})=>`<li><strong>${ptIshScoreFmt(points)} poeng</strong> <span>${formatPtQuizTime(elapsed)} · ${answered}/${allElementsV3.length} besvart</span></li>`).join('');
-  return `<details class="pt-ish-scores" id="ptIshScores"${open?' open':''}><summary>Topp 5</summary>${rows?`<ol>${rows}</ol>`:'<p>Ingen resultater ennå.</p>'}</details>`;
+function ptIshLeaderboard(){
+  return '<div class="pt-ish-scores"><button type="button" class="btn secondary small" id="ptIshScores" aria-haspopup="dialog">Topp 5</button></div>';
+}
+function openPtIshScores(){
+  window.periodicScores.open('placement',loadPtIshScores().map(({points,elapsed,answered})=>({nickname:'',score:points,elapsed,answered})));
 }
 function showPtIshBoard(solved,aside,waiting=false,scores=''){
   const area=$('#periodicArea');
@@ -3366,6 +3369,7 @@ function ptIshStats(question,total,elapsed,points,label='Oppgave'){
 }
 function showPtIshStart(){
   showPtIshBoard(new Set(),`<div class="pt-target"><button type="button" class="btn" id="ptIshStart">Start quiz</button></div>${ptIshStats(0,ptSelected.size,0,0)}<p class="pt-instruction">Klikk der du tror grunnstoffet ligger. Du får delpoeng for ruter i nærheten.</p>`,true,ptIshLeaderboard());
+  $('#ptIshScores').onclick=openPtIshScores;
   $('#ptIshStart').onclick=event=>{
     startPtIsh();
     if(event.detail===0) $('#ptIshTable .pt-cell')?.focus({preventScroll:true});
@@ -3374,7 +3378,10 @@ function showPtIshStart(){
 function showPtIshResult(){
   stopPtIshRound();
   const max=ptIsh.order.length;
-  showPtIshBoard(ptIsh.solved,`<div class="pt-target"><strong>Resultat</strong></div>${ptIshStats(ptIsh.i,max,ptIshElapsed(),ptIsh.points,'Besvart')}<div class="pt-ish-feedback"><button type="button" class="btn" id="ptIshStart">Spill igjen</button></div>`,true,ptIshLeaderboard(true));
+  if(max===allElementsV3.length&&ptIsh.i>0) window.periodicScores.record('placement',ptIsh.points,ptIsh.i,ptIshElapsed());
+  showPtIshBoard(ptIsh.solved,`<div class="pt-target"><strong>Resultat</strong></div>${ptIshStats(ptIsh.i,max,ptIshElapsed(),ptIsh.points,'Besvart')}<div class="pt-ish-feedback"><button type="button" class="btn" id="ptIshStart">Spill igjen</button><button type="button" class="btn secondary small" id="ptIshShare" data-periodic-publish="placement"${window.periodicScores.hasResult('placement')?'':' hidden'}>Publiser resultat</button></div>`,true,ptIshLeaderboard());
+  $('#ptIshScores').onclick=openPtIshScores;
+  $('#ptIshShare').onclick=openPtIshScores;
   $('#ptIshStart').onclick=startPtIsh;
   $('#ptIshStart').focus({preventScroll:true});
 }
@@ -8056,6 +8063,10 @@ bindDynamicSeg('solMode', newSolubility);</script>
     try{return Math.max(0,parseInt(localStorage.getItem(BEST_KEY)||'0',10)||0)}catch(e){return 0}
   }
   area.addEventListener('click',e=>{
+    if(e.target.closest('[data-public-symbol-scores]')){
+      window.periodicScores.open('symbols');
+      return;
+    }
     const button=e.target.closest('[data-reset-element-best]');
     if(!button||state.running)return;
     if(!confirm('Nullstille beste resultat i grunnstoffquizen i denne nettleseren?'))return;
@@ -8338,7 +8349,7 @@ bindDynamicSeg('solMode', newSolubility);</script>
       <div class="element-name-pt">${tableHTML()}</div>
       <div class="element-name-console">
         <div class="element-name-ready">
-          <div class="element-name-start"><button class="btn" id="elementNameStart">Start quiz</button></div>
+          <div class="element-name-start"><button class="btn" id="elementNameStart">Start quiz</button> <button type="button" class="btn secondary small" data-public-symbol-scores aria-haspopup="dialog">Topp 5</button></div>
           ${bestCardHTML()}
         </div>
       </div>
@@ -8406,6 +8417,7 @@ bindDynamicSeg('solMode', newSolubility);</script>
     stopElementNameMobileInitialAlign();
     document.body.classList.remove('element-name-mobile-running');
     setBest(allElementsV3.length);
+    window.periodicScores.record('symbols',state.index,state.index);
     setReferenceAllowed(true);
     area.innerHTML=`<div class="element-name-quiz-shell">
       <div class="element-name-pt">${tableHTML()}</div>
@@ -8413,7 +8425,7 @@ bindDynamicSeg('solMode', newSolubility);</script>
         <div class="element-name-ready">
           <div>
             <div class="feedback good">Alle ${allElementsV3.length} riktig.</div>
-            <div class="element-name-start"><button class="btn" id="elementNameRestart">Begynn på nytt</button></div>
+            <div class="element-name-start"><button class="btn" id="elementNameRestart">Begynn på nytt</button> <button type="button" class="btn secondary small" data-public-symbol-scores data-periodic-publish="symbols" aria-haspopup="dialog">Publiser resultat</button></div>
           </div>
           ${bestCardHTML()}
         </div>
@@ -8444,6 +8456,15 @@ bindDynamicSeg('solMode', newSolubility);</script>
     restart.textContent='Begynn på nytt';
     restart.onclick=startQuiz;
     msg.insertAdjacentElement('afterend',restart);
+    window.periodicScores.record('symbols',state.index,state.index);
+    const scores=document.createElement('button');
+    scores.type='button';
+    scores.className='btn secondary small';
+    scores.dataset.publicSymbolScores='';
+    scores.dataset.periodicPublish='symbols';
+    scores.setAttribute('aria-haspopup','dialog');
+    scores.textContent=state.index>0?'Publiser resultat':'Topp 5';
+    restart.insertAdjacentElement('afterend',scores);
     queueFit();
 
     document.addEventListener('keydown',restartOnEnter,{once:true});
