@@ -91,7 +91,7 @@
         <label class="hr-check"><input id="hr-grid" type="checkbox" checked>Rutenett</label>
       </fieldset>
       <fieldset><legend>Akser</legend>
-        <label class="hr-check"><input id="hr-scale" type="checkbox" checked>Logaritmisk Y-akse</label>
+        <label class="hr-check"><input id="hr-scale" type="checkbox" checked>Logaritmiske akser</label>
         <label class="hr-field"><span>Y-akse</span><select id="hr-units"><option value="solar">Luminositet (L☉)</option><option value="watts">Utstrålt effekt (W)</option><option value="mag">Bolometrisk magnitude</option></select></label>
         <p id="hr-axisnote" class="hr-axisnote" hidden>Absolutt bolometrisk magnitude måler lysstyrken på tvers av alle bølgelengder. Lavere tall betyr større utstrålt effekt.</p>
       </fieldset>
@@ -103,7 +103,7 @@
       </div>
       <details><summary>Om punktene og kildene</summary>
         <p>Stjernefeltet er simulert. Antallet punkter i hver gruppe er valgt for lesbarhet. Kjente stjerner har avrundede verdier. Klikk på en stjerne for å lese av data, eller på et tomt sted for å undersøke en tenkt stjerne.</p>
-        <p>Temperaturen avtar mot høyre på en logaritmisk skala. Lineær luminositetsskala starter på null, og lyssvake stjerner samles da nær bunnen. Velg et stjerneområde for å undersøke det nærmere.</p>
+        <p>Temperaturen avtar mot høyre. Lineær luminositetsskala starter på null, og lyssvake stjerner samles da nær bunnen. Velg et stjerneområde for å undersøke det nærmere.</p>
         <p>Fargebåndet viser omtrentlige temperaturintervaller for O–M. Hvite dverger har egne spektraltyper. Luminositeten omfatter alle bølgelengder. Beregnet radius følger Stefan–Boltzmanns lov, R/R☉ = √(L/L☉) · (5 772 K/T)². Størrelsesvisningen bruker en komprimert skala og viser et mindre utvalg av de simulerte stjernene.</p>
         <p><a href="https://snl.no/Hertzsprung-Russell-diagrammet" target="_blank" rel="noopener noreferrer">HR-diagrammet (SNL)</a> · <a href="https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt" target="_blank" rel="noopener noreferrer">Hovedserien (Pecaut og Mamajek)</a> · <a href="https://openstax.org/books/astronomy-2e/pages/17-3-the-spectra-of-stars-and-brown-dwarfs" target="_blank" rel="noopener noreferrer">Spektralklasser (OpenStax)</a><span id="hr-sourcewrap"> · <a id="hr-source" href="https://www.iau.org/common/Uploaded%20files/IAUGA2015-Resolution-B3-recommended-nominal-conversion.pdf" target="_blank" rel="noopener noreferrer">Stjernedata for Solen</a></span></p>
         <p id="hr-model-sources"></p>
@@ -113,6 +113,6 @@
 </div>
 <div id="hr-printout"></div>
 
-<script type="module" src="hr-diagram.js?v=20261209-hr-temperatur"></script>
+<script type="module" src="hr-diagram.js?v=20261209-hr-akser"></script>
 </body>
 </html>

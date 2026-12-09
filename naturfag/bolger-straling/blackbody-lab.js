@@ -1,9 +1,11 @@
 import {blackbodyPhysics, fitComparisonAxes, fitLogComparisonAxes, mountBlackbodyViewport, niceLogTicks, niceTicks} from './blackbody-viewport.js?v=20261130-planck-visning';
-import {mountPlanckColorDialog,planckColorDialogHtml} from './planck-color-dialog.js?v=20261209-varme-stjerner';
+import {mountPlanckColorDialog,planckColorDialogHtml} from './planck-color-dialog.js?v=20261209-log-temperatur';
 
 const minimumTemperature = 250;
 const maximumTemperature = 25000;
 const initialTemperature = 5800;
+const temperatureSliderSteps = 1000;
+const temperatureRatio = maximumTemperature / minimumTemperature;
 const solarExitance = blackbodyPhysics.totalExitance(initialTemperature);
 const presets = [
   [288, 'Jorda'],
@@ -27,7 +29,10 @@ const visibleStart = .38;
 const visibleEnd = .78;
 const visibleMaximum = blackbodyPhysics.visibleExitance(maximumTemperature);
 const format = (value, digits = 0) => value.toLocaleString('nb-NO', {maximumFractionDigits: digits});
-const temperaturePosition = kelvin => (kelvin-minimumTemperature)/(maximumTemperature-minimumTemperature)*100;
+const temperatureFraction = kelvin => Math.log(kelvin/minimumTemperature) / Math.log(temperatureRatio);
+const sliderPosition = kelvin => Math.round(temperatureFraction(kelvin) * temperatureSliderSteps);
+const temperatureAtPosition = position => Math.round(minimumTemperature * temperatureRatio ** (position/temperatureSliderSteps));
+const initialSliderPosition = sliderPosition(initialTemperature);
 
 const frozenStyles = [
   {color:'#76d6f3',dash:'8 4'},
@@ -37,7 +42,11 @@ const frozenStyles = [
   {color:'#efdd88',dash:'2 3 8 3'}
 ];
 const activeColor = '#ffc080';
-const rulerValues = [maximumTemperature,20000,15000,10000,5000,minimumTemperature];
+const rulerValues = [maximumTemperature,10000,5000,2500,1000,500,minimumTemperature];
+const rulerTicks = [...new Set([
+  ...rulerValues,
+  ...[100,1000,10000].flatMap(decade => Array.from({length:9},(_,index)=>(index+1)*decade))
+])].filter(value=>value>=minimumTemperature && value<=maximumTemperature);
 
 const styles = `<style>
 .topic-page .ce-blackbody-model{position:relative;max-width:none;margin:12px 0;padding:clamp(12px,2vw,22px);container-type:inline-size}
@@ -70,13 +79,14 @@ const styles = `<style>
 .ce-bb-tooltip img{display:block;max-width:100%;height:auto;margin:8px auto 0;border-radius:5px}
 .ce-bb-controls{height:var(--ce-bb-chart-height,364px);min-height:330px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);gap:7px 6px;align-items:center;padding-left:14px;border-left:1px solid var(--line)}
 .ce-bb-controls>label{grid-column:1/-1;font-size:13px;color:var(--ink);font-weight:650}
+.ce-bb-temperature-scale-note{color:var(--muted);font-size:11px;font-weight:500}
 .ce-bb-controls output{font-size:19px;line-height:1.2;color:var(--ink);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ce-blackbody-model #ce-temperature-unit{padding:4px 7px;min-height:29px;background:var(--surface);color:var(--green);border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12px;font-weight:650;cursor:pointer}
 .ce-bb-thermometer{grid-column:1/-1;align-self:stretch;position:relative;display:grid;grid-template-columns:37px 28px minmax(0,1fr);align-items:stretch;margin:7px 0 11px}
 .ce-bb-ruler-numbers,.ce-bb-mercury,.ce-bb-scale{position:relative;min-width:0}
 .ce-bb-ruler-numbers span{position:absolute;right:4px;top:var(--ce-bb-tick);translate:0 -50%;color:var(--muted);font-size:10px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ce-bb-mercury-column{position:absolute;left:10px;top:0;bottom:0;width:8px;border:1px solid #a2b7b2;border-radius:8px;background:var(--bg)}
-.ce-bb-mercury-column::before{content:'';position:absolute;inset:auto 1px 0;height:var(--ce-temperature-fill,38%);border-radius:5px;background:linear-gradient(#e39762,#b94436)}
+.ce-bb-mercury-column::before{content:'';position:absolute;inset:auto 1px 0;height:var(--ce-temperature-fill,68%);border-radius:5px;background:linear-gradient(#e39762,#b94436)}
 .ce-bb-mercury-column::after{content:'';position:absolute;left:50%;bottom:-6px;translate:-50%;width:14px;height:14px;border-radius:50%;border:1px solid #983f34;background:#bd4a3c}
 .ce-bb-ticks{position:absolute;inset:0 auto 0 0;width:10px;pointer-events:none}
 .ce-bb-ticks i{position:absolute;right:0;top:var(--ce-bb-tick);width:4px;border-top:1px solid #859994}
@@ -159,7 +169,7 @@ export const blackbodyLabHtml = `${styles}
     </div>
     <div class="ce-bb-side">
       <div class="ce-bb-controls">
-        <label for="ce-temperature">Temperatur</label>
+        <label for="ce-temperature">Temperatur <span class="ce-bb-temperature-scale-note">(logaritmisk skala)</span></label>
         <output id="ce-temperature-value" for="ce-temperature">5 800 K</output>
         <button type="button" id="ce-temperature-unit" aria-label="Vis temperatur i grader celsius" aria-describedby="ce-bb-kelvin-info">°C</button>
         <div class="ce-bb-thermometer">
@@ -167,7 +177,7 @@ export const blackbodyLabHtml = `${styles}
           <div class="ce-bb-mercury">
             <div class="ce-bb-ticks" aria-hidden="true"></div>
             <div class="ce-bb-mercury-column" aria-hidden="true"></div>
-            <input id="ce-temperature" type="range" orient="vertical" aria-orientation="vertical" min="${minimumTemperature}" max="${maximumTemperature}" value="${initialTemperature}" step="1">
+            <input id="ce-temperature" type="range" orient="vertical" aria-orientation="vertical" min="0" max="${temperatureSliderSteps}" value="${initialSliderPosition}" step="1">
           </div>
           <div class="ce-bb-scale" id="ce-temperature-scale">
             <svg class="ce-bb-scale-ruler" aria-hidden="true"></svg>
@@ -209,7 +219,7 @@ export const blackbodyLabHtml = `${styles}
     <p>Alle kurvene tegnes langs de samme aksene. En varm kilde kan derfor få en kjølig kilde til å ligge nesten langs bunnen. Les av tallene på aksene for å sammenlikne kurvene.</p>
     <p>Lysfiguren viser en omtrentlig farge og lysstyrke fra den synlige delen av den aktive kurven. Vi tegner alle kildene like store og komprimerer forskjellen i lysstyrke for å vise den på skjermen. Også kalde kilder stråler, hovedsakelig i infrarødt. Kildetemperaturene er omtrentlige.</p>
   </details>
-  ${planckColorDialogHtml({minimum:minimumTemperature,maximum:maximumTemperature,initial:initialTemperature})}
+  ${planckColorDialogHtml({maximumPosition:temperatureSliderSteps,initialPosition:initialSliderPosition})}
   <div class="ce-bb-tooltip" id="ce-bb-color-info" role="tooltip" hidden><strong>Hvordan får lyset farge?</strong><p>Øyet oppfatter blandingen av alle bølgelengdene gjenstanden sender ut i det synlige området. En bølgelengde bidrar mer når gjenstanden sender ut mer lys ved den bølgelengden. Ultrafiolett og infrarødt lys er usynlig for oss og bidrar derfor ikke til fargen.</p></div>
   <div class="ce-bb-tooltip" id="ce-bb-kelvin-info" role="tooltip" hidden><strong>Kelvin</strong><p>Kelvinskalaen starter ved det absolutte nullpunktet, der 0 K = −273,15 °C. En temperaturøkning på 1 K er like stor som en økning på 1 °C.</p></div>
   ${Object.values(starInfo).map(({id,name,text,map,alt})=>`<div class="ce-bb-tooltip" id="${id}" role="tooltip" hidden><strong>${name}</strong><p>${text}</p>${map?`<img src="${new URL(map,import.meta.url).href}" alt="${alt}" width="240" height="180">`:''}</div>`).join('')}
@@ -497,10 +507,10 @@ export function mountBlackbodyLab(root) {
   const tooltips = mountPlanckTooltips(get('#ce-blackbody-model'));
   const temperatureText = value => `${format(unit==='K'?value:Math.round(value-273.15))} ${unit}`;
   const colorDialog = mountPlanckColorDialog(root,{
-    read:()=>({temperature,label:temperatureText(temperature),glows:source.getAttribute('data-glows')==='true'}),
-    setTemperature
+    read:()=>({temperature,position:sliderPosition(temperature),label:temperatureText(temperature),glows:source.getAttribute('data-glows')==='true'}),
+    setPosition:setTemperatureAtPosition
   });
-  const tickPosition = value => 100-temperaturePosition(value);
+  const tickPosition = value => 100*(1-temperatureFraction(value));
 
   function drawThermometerRuler() {
     const height = scale.clientHeight || 244;
@@ -532,7 +542,7 @@ export function mountBlackbodyLab(root) {
     temperatureOutput.textContent = shown;
     graphTemperature.textContent = shown;
     temperatureControl.setAttribute('aria-valuetext',shown);
-    thermometer.style.setProperty('--ce-temperature-fill',`${temperaturePosition(temperature)}%`);
+    thermometer.style.setProperty('--ce-temperature-fill',`${100*temperatureFraction(temperature)}%`);
     unitControl.textContent = unit === 'K' ? '°C' : 'K';
     unitControl.setAttribute('aria-label',unit === 'K' ? 'Vis temperatur i grader celsius' : 'Vis temperatur i kelvin');
     for (const button of presetButtons) {
@@ -628,14 +638,18 @@ export function mountBlackbodyLab(root) {
     const next = Math.max(minimumTemperature,Math.min(maximumTemperature,Number(value)));
     if (!Number.isFinite(next) || next === temperature) return;
     temperature = next;
-    temperatureControl.value = String(next);
+    temperatureControl.value = String(sliderPosition(next));
     updateTemperatureDisplay();
     updateReadouts();
     automatic = automaticAxes(automatic,temperature);
     repaintComparison();
   }
 
-  const sliderInput = () => setTemperature(temperatureControl.value);
+  function setTemperatureAtPosition(position) {
+    setTemperature(temperatureAtPosition(position));
+  }
+
+  const sliderInput = () => setTemperatureAtPosition(temperatureControl.value);
   const selectPreset = event => setTemperature(event.currentTarget.getAttribute('data-ce-temperature-preset'));
   const freeze = () => {
     if (freezeButton.disabled) return;
@@ -673,7 +687,7 @@ export function mountBlackbodyLab(root) {
     drawThermometerRuler();
     tooltips.place();
   };
-  ticks.innerHTML = [minimumTemperature,...Array.from({length:maximumTemperature/1000},(_,index)=>(index+1)*1000)].map(value=>`<i style="--ce-bb-tick:${tickPosition(value)}%"${rulerValues.includes(value)?' data-major':''}></i>`).join('');
+  ticks.innerHTML = rulerTicks.map(value=>`<i style="--ce-bb-tick:${tickPosition(value)}%"${rulerValues.includes(value)?' data-major':''}></i>`).join('');
   temperatureControl.addEventListener('input',sliderInput);
   presetButtons.forEach(button=>button.addEventListener('click',selectPreset));
   unitControl.addEventListener('click',toggleUnit);

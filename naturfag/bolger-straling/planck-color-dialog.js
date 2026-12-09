@@ -16,7 +16,7 @@ const styles = `<style>
 .ce-bb-color-dialog button:focus-visible,.ce-bb-color-dialog input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 </style>`;
 
-export function planckColorDialogHtml({minimum,maximum,initial}) {
+export function planckColorDialogHtml({maximumPosition,initialPosition}) {
   return `${styles}<dialog class="ce-bb-color-dialog" id="ce-bb-color-dialog" aria-labelledby="ce-bb-color-title" aria-describedby="ce-bb-color-description">
     <div class="ce-bb-color-heading">
       <h3 id="ce-bb-color-title">Glødefarge og temperatur</h3>
@@ -27,15 +27,15 @@ export function planckColorDialogHtml({minimum,maximum,initial}) {
       ${chromaticityFigure({id:'ce-bb-temperature-colors',planck:true,markers:[{key:'planck',kind:'point',label:'Farge ved valgt temperatur'}]})}
     </div>
     <div class="ce-bb-color-controls">
-      <label for="ce-bb-color-temperature">Temperatur</label>
+      <label for="ce-bb-color-temperature">Temperatur <span class="ce-bb-temperature-scale-note">(logaritmisk skala)</span></label>
       <output id="ce-bb-color-temperature-value" for="ce-bb-color-temperature"></output>
-      <input id="ce-bb-color-temperature" type="range" min="${minimum}" max="${maximum}" value="${initial}" step="1">
+      <input id="ce-bb-color-temperature" type="range" min="0" max="${maximumPosition}" value="${initialPosition}" step="1">
     </div>
     <p class="ce-bb-color-dark" data-ce-bb-color-dark hidden>Gjenstanden er for kald til å gløde synlig.</p>
   </dialog>`;
 }
 
-export function mountPlanckColorDialog(root,{read,setTemperature}) {
+export function mountPlanckColorDialog(root,{read,setPosition}) {
   const openButton = root.querySelector('#ce-bb-open-color');
   const dialog = root.querySelector('#ce-bb-color-dialog');
   const closeButton = dialog.querySelector('#ce-bb-close-color');
@@ -44,8 +44,8 @@ export function mountPlanckColorDialog(root,{read,setTemperature}) {
   const darkNote = dialog.querySelector('[data-ce-bb-color-dark]');
 
   function render() {
-    const {temperature,label,glows} = read();
-    slider.value = String(temperature);
+    const {temperature,position,label,glows} = read();
+    slider.value = String(position);
     slider.setAttribute('aria-valuetext',glows?label:`${label}, ingen synlig glød`);
     display.textContent = label;
     darkNote.hidden = glows;
@@ -66,7 +66,7 @@ export function mountPlanckColorDialog(root,{read,setTemperature}) {
     openButton.setAttribute('aria-expanded','false');
     openButton.focus({preventScroll:true});
   };
-  const change = () => setTemperature(slider.value);
+  const change = () => setPosition(slider.value);
   const dismissBackdrop = event => {
     if (event.target!==dialog) return;
     const box = dialog.getBoundingClientRect();

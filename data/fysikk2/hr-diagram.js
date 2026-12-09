@@ -266,12 +266,12 @@ function renderChart(w,h,light,live=false){
     maxL=Math.max(maxL,...track.points.map(point=>point.l*1.2));
   }
   const axis=controls.units.value;
-  const logLuminosity=controls.scale.checked;
-  const left=!logLuminosity?(w<450?75:91):w<450?49:64, right=w-15, top=43, bottom=h-43;
-  const X=makeScale([hot,cool],[left,right],true);
+  const isLog=controls.scale.checked;
+  const left=!isLog?(w<450?75:91):w<450?49:64, right=w-15, top=43, bottom=h-43;
+  const X=makeScale([hot,cool],[left,right],isLog);
   // Magnitude is already logarithmic in L, including negative magnitude values.
   // Mapping positive L with a log transform preserves its usual brighter-at-top direction.
-  const Y=makeScale([logLuminosity?minL:0,maxL],[bottom,top],logLuminosity);
+  const Y=makeScale([isLog?minL:0,maxL],[bottom,top],isLog);
   if(live){geometry={w,h,left,right,top,bottom,X,Y};screenPoints=[];}
   const c = v=>Number(v.toFixed(2));
   const line=(x1,y1,x2,y2,stroke,extra='')=>'<line x1="'+c(x1)+'" y1="'+c(y1)+'" x2="'+c(x2)+'" y2="'+c(y2)+'" stroke="'+stroke+'" '+extra+'/>';
@@ -292,9 +292,9 @@ function renderChart(w,h,light,live=false){
     }
     return false;
   }
-  if(live){svg.dataset.xScale='log';svg.dataset.yScale=logLuminosity?'log':'linear';}
+  if(live)svg.dataset.xScale=svg.dataset.yScale=isLog?'log':'linear';
   chart.push(chartStyles(light));
-  chart.push('<title>Hertzsprung–Russell-diagram</title><desc>Temperaturen avtar mot høyre på en logaritmisk skala. Luminositeten øker oppover. Velg en kjent stjerne fra listen, eller klikk i diagrammet.</desc>');
+  chart.push('<title>Hertzsprung–Russell-diagram</title><desc>Temperaturen avtar mot høyre. Luminositeten øker oppover. Velg en kjent stjerne fra listen, eller klikk i diagrammet.</desc>');
   chart.push(chartArtwork({w,h,left,right,top,bottom},light));
   chart.push('<defs><clipPath id="hr-clip">'+rect(left,top,right-left,bottom-top,'rx="8"')+'</clipPath><clipPath id="hr-spectrum-clip">'+rect(left,17,right-left,19,'rx="4"')+'</clipPath><marker id="hr-track-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="var(--chart-next)" stroke-width="1.5"/></marker><radialGradient id="hr-star-shade" cx=".32" cy=".28" r=".78"><stop stop-color="#fff" stop-opacity=".62"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#050915" stop-opacity=".68"/></radialGradient></defs>');
   chart.push(txt(left,12,'Spektralklasse','hr-tick','start'));
@@ -307,31 +307,22 @@ function renderChart(w,h,light,live=false){
     chart.push(rect(xa,17,xb-xa,19,'fill="'+col+'" clip-path="url(#hr-spectrum-clip)"'));
     if(mid-lastClassX>12 && xb-xa>10) {chart.push(txt(mid,32,sp,'hr-sp'));lastClassX=mid;}
   }
-  const temperatures=[2500,3000,3500,4000,4500,5000,5500,6000,7500,10000,15000,20000,30000,40000,50000,75000,100000,150000];
-  const temperatureTicks=temperatures.filter(t=>t>=cool&&t<=hot).map(t=>{
-    const x=X(t), label=temperatureText(t), width=label.length*7;
-    const anchor=x+width/2>w-2?'end':'middle';
-    const start=anchor==='end'?x-width:x-width/2;
-    return {t,x,label,anchor,start,end:start+width};
-  });
-  // Reserve the hottest label and fit the rest from the cool end of the axis.
-  const hottestTick=temperatureTicks.pop();
-  const xTicks=hottestTick?[hottestTick]:[];
-  let nextLabelStart=Infinity;
-  for(const tick of temperatureTicks){
-    if(tick.start<hottestTick.end+6||tick.end>nextLabelStart-6)continue;
-    xTicks.push(tick);
-    nextLabelStart=tick.start;
+  const candidates=isLog ? [150000,100000,75000,50000,40000,30000,20000,15000,10000,7500,6000,5000,4000,3000,2500] : [150000,100000,75000,50000,40000,30000,20000,10000,7500,5000,3500,2500];
+  const xTicks=[];
+  for(const t of candidates){
+    if(t>hot||t<cool)continue;
+    if(xTicks.length===0 || X(t)-X(xTicks[xTicks.length-1])>=(w<450?65:62))xTicks.push(t);
   }
-  for(const {t,x,label,anchor} of xTicks){
+  for(const t of xTicks){
+    const x=X(t);
     if(controls.grid.checked)grid.push(line(x,top,x,bottom,'var(--chart-grid)'));
     chart.push(line(x,bottom,x,bottom+4,'var(--chart-axis)'));
-    chart.push(txt(x,bottom+17,label,'hr-tick',anchor,'data-temperature-tick="'+t+'"'));
+    chart.push(txt(x,bottom+17,temperatureText(t),'hr-tick',x<left+18?'start':x>right-18?'end':'middle'));
   }
   const yTicks=[];
   if(axis==='mag'){
     for(let m=-12;m<=18;m+=2) yTicks.push([10**((4.74-m)/2.5),String(m).replace('-','−')]);
-  }else if(!logLuminosity){
+  }else if(!isLog){
     // Work in solar units for the geometry. W only changes tick labels.
     const intervals=Math.max(2,Math.min(6,Math.floor((bottom-top)/60)));
     for(let i=0;i<=intervals;i++){
@@ -358,7 +349,7 @@ function renderChart(w,h,light,live=false){
   const yTitle=axis==='solar'?'Luminositet (L☉)':axis==='watts'?'Utstrålt effekt (W)':'Absolutt bolometrisk magnitude';
   const midY=(top+bottom)/2;
   chart.push(txt(13,midY,yTitle,'hr-axis axis-title','middle','data-axis="y" transform="rotate(-90 13 '+c(midY)+')"'));
-  chart.push(txt((left+right)/2,h-5,'Effektiv temperatur (K, logaritmisk skala)','hr-axis axis-title','middle','data-axis="x"'));
+  chart.push(txt((left+right)/2,h-5,'Effektiv temperatur (K)','hr-axis axis-title','middle','data-axis="x"'));
   if(controls.regions.checked){
     for(const region of hrRegions){
       if(!inArea(region))continue;
@@ -397,7 +388,7 @@ function renderChart(w,h,light,live=false){
   const radii=[];
   if(controls.radii.checked){
     for(const r of [.001,.01,.1,1,10,100,1000]){
-      const low=Math.max(cool,logLuminosity?5772*(minL/(r*r))**.25:cool);
+      const low=Math.max(cool,isLog?5772*(minL/(r*r))**.25:cool);
       const high=Math.min(hot,5772*(maxL/(r*r))**.25);
       if(low>=high)continue;
       const curve=[];

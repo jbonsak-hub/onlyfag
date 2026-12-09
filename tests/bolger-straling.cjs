@@ -6,6 +6,7 @@ const moduleNames=['wave-basics','waves','em-spectrum','atom-topic','universe-to
 const {publishedIds,modulePath,moduleUrl,browserModuleUrl,rendererPath}=require('./bolger-straling-paths.cjs');
 const prototypeIds=ids.filter(id=>!publishedIds.includes(id));
 const questionTypes=['mcq','number','open','sort','matrix','diagram'];
+const temperatureSliderPosition=kelvin=>String(Math.round(1000*Math.log(kelvin/250)/Math.log(100)));
 const physicsOneQuestions=['atom-05','atom-12','atom-13'];
 const matrixQuestions=[
  ['bolger','wv-b17',[0,1,0,0]],
@@ -613,11 +614,13 @@ function assertMatrixQuestion(q,correct){
    await options.press('Enter');
    assert.equal(await options.getAttribute('aria-expanded'),'true');
    const diagram=chart.locator('#hr-svg');
-   const logYAxis=chart.getByRole('checkbox',{name:'Logaritmisk Y-akse'});
-   await logYAxis.uncheck();
-   assert.equal(await diagram.getAttribute('data-x-scale'),'log');
+   const logAxes=chart.getByRole('checkbox',{name:'Logaritmiske akser'});
+   await logAxes.uncheck();
+   assert.equal(await diagram.getAttribute('data-x-scale'),'linear');
    assert.equal(await diagram.getAttribute('data-y-scale'),'linear');
-   await logYAxis.check();
+   await logAxes.check();
+   assert.equal(await diagram.getAttribute('data-x-scale'),'log');
+   assert.equal(await diagram.getAttribute('data-y-scale'),'log');
    const showTrack=chart.getByRole('button',{name:'Vis utvikling'});
    await picker.selectOption('Naos');
    await showTrack.click();
@@ -746,7 +749,7 @@ function assertMatrixQuestion(q,correct){
   const thermometer=await slider.boundingBox();
   assert.ok(thermometer&&thermometer.height>thermometer.width);
   assert.equal(await model.locator('select,#ce-auto-scale,#ce-bb-fit,#ce-bb-zoom-in,#ce-bb-zoom-out,.animation-toggle').count(),0);
-  assert.equal(await slider.getAttribute('max'),'25000');
+  assert.equal(await slider.getAttribute('max'),'1000');
   assert.equal(await scale.locator('[data-ce-temperature-preset]').count(),9);
   assert.equal(await preset(5800).getAttribute('aria-pressed'),'true');
   assert.match(await preset(3500).innerText(),/Betelgeuse/);
@@ -761,9 +764,10 @@ function assertMatrixQuestion(q,correct){
   const [firstTemperature,firstMark]=temperatures[0], [lastTemperature,lastMark]=temperatures.at(-1);
   assert.ok(firstMark>lastMark);
   for(const [kelvin,mark] of temperatures){
-   assert.ok(Math.abs((firstMark-mark)/(firstMark-lastMark)-(kelvin-firstTemperature)/(lastTemperature-firstTemperature))<.01);
+   assert.ok(Math.abs((firstMark-mark)/(firstMark-lastMark)-Math.log(kelvin/firstTemperature)/Math.log(lastTemperature/firstTemperature))<.01);
   }
-  assert.equal(await slider.inputValue(),'5800');
+  assert.equal(await slider.inputValue(),temperatureSliderPosition(5800));
+  assert.match(await slider.getAttribute('aria-valuetext'),/5\s*800\s*K/);
   assert.match(await graphTitle.innerText(),/^Utstrålingskurve for gjenstand med temperatur 5\s*800\s*K$/);
   assert.match(await densityUnit.innerText(),/m⁻² nm⁻¹/);
   assert.match(await wavelength.textContent(),/\(nm\)/);
@@ -784,38 +788,45 @@ function assertMatrixQuestion(q,correct){
   await unit.click();
   assert.match(await temperature.innerText(),/5\s*527\s*°C/);
   assert.match(await graphTitle.innerText(),/5\s*527\s*°C$/);
-  assert.equal(await slider.inputValue(),'5800');
+  assert.equal(await slider.inputValue(),temperatureSliderPosition(5800));
+  assert.match(await slider.getAttribute('aria-valuetext'),/5\s*527\s*°C/);
   assert.equal(await curve.getAttribute('d'),sunCurve);
   await unit.click();
   assert.match(await temperature.innerText(),/5\s*800\s*K/);
   await preset(17200).press('Enter');
-  assert.equal(await slider.inputValue(),'17200');
+  assert.equal(await slider.inputValue(),temperatureSliderPosition(17200));
   assert.equal(await plot.locator('.ce-bb-peak').textContent(),'168 nm');
   await page.keyboard.press('Escape');
-  await slider.fill('25000');
+  await slider.press('Home');
+  assert.match(await temperature.innerText(),/^250\s*K$/);
+  await slider.fill('500');
+  assert.match(await temperature.innerText(),/^2\s*500\s*K$/);
+  await slider.press('End');
+  assert.match(await temperature.innerText(),/^25\s*000\s*K$/);
   assert.match(await readout.innerText(),/Toppbølgelengde[\s\S]*116 nm/);
   const hotAxes=await axes(),hotPeak=bb.peakWavelength(25000);
   assert.ok(hotPeak>hotAxes.xMin&&hotPeak<hotAxes.xMax);
-  await slider.fill('5800');
+  await preset(5800).click();
   assert.deepEqual(await frozenTemperatures(),[]);
   await freeze.click();
   assert.deepEqual(await frozenTemperatures(),[5800]);
   assert.equal(await freeze.isDisabled(),true);
   await preset(288).press('Enter');
   const cold=await brightness();
-  assert.equal(await slider.inputValue(),'288');
+  assert.equal(await slider.inputValue(),temperatureSliderPosition(288));
   assert.equal(await preset(288).getAttribute('aria-pressed'),'true');
   assert.match(await wavelength.textContent(),/\(µm\)/);
   assert.match(await densityUnit.innerText(),/m⁻² µm⁻¹/);
   assert.match(await source.getAttribute('aria-label'),/Ingen synlig glød/);
   assert.notEqual(await curve.getAttribute('d'),sunCurve);
-  await slider.fill('12100');
+  await preset(12100).press('Enter');
   assert.equal(await preset(12100).getAttribute('aria-pressed'),'true');
+  await page.keyboard.press('Escape');
   assert.match(await wavelength.textContent(),/\(nm\)/);
   assert.ok(await brightness()>cold);
   await freeze.click();
   await preset(3500).click();
-  assert.equal(await slider.inputValue(),'3500');
+  assert.equal(await slider.inputValue(),temperatureSliderPosition(3500));
   assert.deepEqual(await frozenTemperatures(),[5800,12100]);
   assert.equal(await legend.locator('[data-ce-bb-frozen-legend]').count(),2);
   const frozenSun=legend.locator('[data-ce-bb-frozen-legend="5800"]');
@@ -871,7 +882,7 @@ function assertMatrixQuestion(q,correct){
   assert.deepEqual(await axes(),zoomY);
   await preset(5800).click();
   assert.equal(await plot.getAttribute('data-viewport'),'automatic');
-  assert.equal(await slider.inputValue(),'5800');
+  assert.equal(await slider.inputValue(),temperatureSliderPosition(5800));
   const logAxes=model.locator('#ce-bb-log-axes'),showPeaks=model.locator('#ce-bb-show-peaks');
   const showExitance=model.locator('#ce-bb-show-exitance'),exitance=model.locator('#ce-bb-exitance');
   assert.equal(await logAxes.isChecked(),false);
@@ -2878,11 +2889,11 @@ function assertMatrixQuestion(q,correct){
   await launch.waitFor();
   const sliderBox=await thermometer.boundingBox(),launcherBox=await launch.boundingBox();
   assert.ok(sliderBox&&launcherBox&&launcherBox.y>=sliderBox.y+sliderBox.height-1);
-  await thermometer.fill('288');
+  await thermometer.fill(temperatureSliderPosition(288));
   await launch.press('Enter');
   await dialog.waitFor();
   assert.equal(await launch.getAttribute('aria-expanded'),'true');
-  assert.equal(await control.inputValue(),'288');
+  assert.equal(await control.inputValue(),temperatureSliderPosition(288));
   assert.equal(await dialog.locator('[data-ce-bb-color-dark]').isVisible(),true);
   assert.equal(await marker.isVisible(),false);
   assert.equal(await chart.locator('[data-cie-gamut]').isVisible(),true);
@@ -2890,8 +2901,9 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
   const positions=[];
   for(const kelvin of [2500,5500,12000,15000,25000]){
-   await control.fill(String(kelvin));
-   assert.equal(await thermometer.inputValue(),String(kelvin));
+   const position=temperatureSliderPosition(kelvin);
+   await control.fill(position);
+   assert.equal(await thermometer.inputValue(),position);
    assert.equal(await marker.isVisible(),true);
    positions.push(await coordinates(marker));
   }
@@ -2902,11 +2914,11 @@ function assertMatrixQuestion(q,correct){
   await dialog.waitFor({state:'hidden'});
   await content.locator('#ce-bb-open-color:focus').waitFor();
   assert.equal(await launch.getAttribute('aria-expanded'),'false');
-  assert.equal(await thermometer.inputValue(),'25000');
+  assert.equal(await thermometer.inputValue(),temperatureSliderPosition(25000));
   await content.locator('#ce-temperature-unit').click();
   await launch.click();
   await dialog.waitFor();
-  assert.equal(await control.inputValue(),'25000');
+  assert.equal(await control.inputValue(),temperatureSliderPosition(25000));
   assert.match(await dialog.locator('#ce-bb-color-temperature-value').innerText(),/24\s*727\s*°C/);
   await dialog.locator('#ce-bb-close-color').click();
   await dialog.waitFor({state:'hidden'});
