@@ -606,7 +606,12 @@ function assertMatrixQuestion(q,correct){
    await physicsPage.waitForURL(base+'/fysikk2.html#hr-diagram');
    await physicsPage.locator('#hr-diagram.active').waitFor();
    const chart=physicsPage.frameLocator('#frame-hr-diagram');
+   const options=chart.getByRole('button',{name:'Visningsvalg'});
+   assert.equal(await options.getAttribute('aria-expanded'),'false');
    const picker=chart.locator('#hr-picker');
+   assert.equal(await picker.isVisible(),false);
+   await options.press('Enter');
+   assert.equal(await options.getAttribute('aria-expanded'),'true');
    const showTrack=chart.getByRole('button',{name:'Vis utvikling'});
    await picker.selectOption('Naos');
    await showTrack.click();
@@ -735,15 +740,18 @@ function assertMatrixQuestion(q,correct){
   const thermometer=await slider.boundingBox();
   assert.ok(thermometer&&thermometer.height>thermometer.width);
   assert.equal(await model.locator('select,#ce-auto-scale,#ce-bb-fit,#ce-bb-zoom-in,#ce-bb-zoom-out,.animation-toggle').count(),0);
-  assert.equal(await scale.locator('[data-ce-temperature-preset]').count(),7);
+  assert.equal(await slider.getAttribute('max'),'25000');
+  assert.equal(await scale.locator('[data-ce-temperature-preset]').count(),9);
   assert.equal(await preset(5800).getAttribute('aria-pressed'),'true');
   assert.match(await preset(3500).innerText(),/Betelgeuse/);
   assert.match(await preset(12100).innerText(),/Rigel/);
+  assert.match(await preset(20900).innerText(),/Spica B/);
+  assert.match(await preset(21750).innerText(),/Bellatrix/);
   const temperatures=await scale.locator('[data-ce-preset-mark]').evaluateAll(nodes=>nodes.map(node=>{
    const box=node.getBoundingClientRect();
    return [Number(node.dataset.cePresetMark),box.y+box.height/2];
   }).sort((first,second)=>first[0]-second[0]));
-  assert.deepEqual(temperatures.map(([kelvin])=>kelvin),[288,310,2800,3500,5800,9900,12100]);
+  assert.deepEqual(temperatures.map(([kelvin])=>kelvin),[288,310,2800,3500,5800,9900,12100,20900,21750]);
   const [firstTemperature,firstMark]=temperatures[0], [lastTemperature,lastMark]=temperatures.at(-1);
   assert.ok(firstMark>lastMark);
   for(const [kelvin,mark] of temperatures){
@@ -774,6 +782,11 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await curve.getAttribute('d'),sunCurve);
   await unit.click();
   assert.match(await temperature.innerText(),/5\s*800\s*K/);
+  await slider.fill('25000');
+  assert.match(await readout.innerText(),/Toppbølgelengde[\s\S]*116 nm/);
+  const hotAxes=await axes(),hotPeak=bb.peakWavelength(25000);
+  assert.ok(hotPeak>hotAxes.xMin&&hotPeak<hotAxes.xMax);
+  await slider.fill('5800');
   assert.deepEqual(await frozenTemperatures(),[]);
   await freeze.click();
   assert.deepEqual(await frozenTemperatures(),[5800]);
@@ -911,7 +924,7 @@ function assertMatrixQuestion(q,correct){
    }
   });
  });
- await attempt('Planck explanations can be opened by keyboard and load both Orion maps',async()=>{
+ await attempt('Planck explanations can be opened by keyboard and load the Orion maps',async()=>{
   await page.setViewportSize({width:390,height:844});
   const content=await route('universet');
   await page.reload({waitUntil:'domcontentloaded'});
@@ -932,7 +945,7 @@ function assertMatrixQuestion(q,correct){
   }
   await inspect(model.locator('#ce-source-light'),'#ce-bb-color-info',/blandingen av alle bølgelengdene.*synlige området/i);
   await inspect(model.locator('#ce-temperature-unit'),'#ce-bb-kelvin-info',/0 K = −273,15 °C/);
-  for(const [temp,name,asset] of [[3500,'Betelgeuse','betelgeuse'],[12100,'Rigel','rigel']]){
+  for(const [temp,name,asset] of [[3500,'Betelgeuse','betelgeuse'],[12100,'Rigel','rigel'],[21750,'Bellatrix','bellatrix']]){
    const trigger=model.locator(`[data-ce-temperature-preset="${temp}"]`);
    await inspect(trigger,`#ce-bb-${asset}-info`,new RegExp(`${name}.*Orion`,'s'),async panel=>{
     const image=panel.locator('img');
@@ -2865,7 +2878,7 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await chart.locator('[data-cie-planck-locus]').isVisible(),true);
   assert.equal(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
   const positions=[];
-  for(const kelvin of [2500,5500,12000,15000]){
+  for(const kelvin of [2500,5500,12000,15000,25000]){
    await control.fill(String(kelvin));
    assert.equal(await thermometer.inputValue(),String(kelvin));
    assert.equal(await marker.isVisible(),true);
@@ -2878,12 +2891,12 @@ function assertMatrixQuestion(q,correct){
   await dialog.waitFor({state:'hidden'});
   await content.locator('#ce-bb-open-color:focus').waitFor();
   assert.equal(await launch.getAttribute('aria-expanded'),'false');
-  assert.equal(await thermometer.inputValue(),'15000');
+  assert.equal(await thermometer.inputValue(),'25000');
   await content.locator('#ce-temperature-unit').click();
   await launch.click();
   await dialog.waitFor();
-  assert.equal(await control.inputValue(),'15000');
-  assert.match(await dialog.locator('#ce-bb-color-temperature-value').innerText(),/14\s*727\s*°C/);
+  assert.equal(await control.inputValue(),'25000');
+  assert.match(await dialog.locator('#ce-bb-color-temperature-value').innerText(),/24\s*727\s*°C/);
   await dialog.locator('#ce-bb-close-color').click();
   await dialog.waitFor({state:'hidden'});
  });

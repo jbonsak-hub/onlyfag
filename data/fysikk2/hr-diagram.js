@@ -675,12 +675,11 @@ document.addEventListener('keydown',event=>{
   if(event.key!=='Escape')return;
   if(!clusterHelp.hidden){
     clusterHelp.hidden=true;
-  }else if(compactMode.matches && !byId('hr-side').hidden){
+  }else if(!byId('hr-side').hidden){
     setMenu(false);
     byId('hr-fold').focus();
   }
 });
-compactMode.addEventListener('change',event=>setMenu(!event.matches));
 byId('hr-reset').addEventListener('click',()=>{
   for(const key of ['regions','labels','grid','scale','field','named'])controls[key].checked=true;
   controls.radii.checked=controls.sizes.checked=false;
@@ -755,7 +754,6 @@ const sourceParts=evolutionSourceLinks.flatMap(({label,url},index)=>{
   return index?[' · ',link]:[link];
 });
 byId('hr-model-sources').replaceChildren(...sourceParts);
-setMenu(!compactMode.matches);
 syncControls();setReadout();draw();
 if(typeof ResizeObserver==='function'){
   let lastBounds=wrap.getBoundingClientRect();

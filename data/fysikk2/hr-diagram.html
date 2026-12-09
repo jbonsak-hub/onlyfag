@@ -6,7 +6,7 @@
 <meta name="description" content="Utforsk HR-diagrammet med temperatur, luminositet, spektralklasser, kjente stjerner og radiuslinjer.">
 <title>HR-diagrammet · OnlyFag</title>
 <script src="/assets/analytics.js" defer></script>
-<link rel="stylesheet" href="hr-diagram.css?v=20261203-knekkpunkt">
+<link rel="stylesheet" href="hr-diagram.css?v=20261209-visningsvalg">
 
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
@@ -30,18 +30,18 @@
     <div class="hr-actions">
       <button type="button" class="hr-fullscreen" id="hr-fullscreen" data-nav-tool="fullscreen" aria-pressed="false">Fullskjerm</button>
       <button type="button" class="global-theme-toggle" id="hr-theme-toggle" title="Bruk mørk modus" aria-label="Bruk mørk modus" aria-pressed="false">◐</button>
-      <button type="button" class="hr-fold" id="hr-fold" aria-expanded="true" aria-controls="hr-side">Visningsvalg <b aria-hidden="true" id="hr-foldsign">−</b></button>
     </div>
   </header>
-  <div id="hr-layout" class="hr-layout">
+  <div id="hr-layout" class="hr-layout hr-closed">
+    <div class="hr-chartbar">
+      <div class="hr-legend" id="hr-legend"></div>
+      <div class="hr-size-legend" id="hr-size-legend" hidden aria-label="Størrelsen på symbolene bruker en komprimert skala">
+        <span><i style="--dot:4px"></i>0,01</span><span><i style="--dot:15px"></i>1</span><span><i style="--dot:30px"></i>1 000 R☉</span>
+      </div>
+      <button type="button" class="hr-fold" id="hr-fold" aria-expanded="false" aria-controls="hr-side">Visningsvalg <b aria-hidden="true" id="hr-foldsign">+</b></button>
+    </div>
     <main class="hr-main">
       <div class="hr-firstview">
-        <div class="hr-chartbar">
-          <div class="hr-legend" id="hr-legend"></div>
-          <div class="hr-size-legend" id="hr-size-legend" hidden aria-label="Størrelsen på symbolene bruker en komprimert skala">
-            <span><i style="--dot:4px"></i>0,01</span><span><i style="--dot:15px"></i>1</span><span><i style="--dot:30px"></i>1 000 R☉</span>
-          </div>
-        </div>
         <div class="hr-plotwrap" id="hr-plotwrap">
           <svg class="hr-chart" id="hr-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HR-diagram. Varmere stjerner til venstre og mer lyssterke stjerner øverst."></svg>
           <div class="hr-tip" id="hr-tip" role="tooltip" hidden></div>
@@ -73,7 +73,7 @@
         <p id="hr-track-detail" hidden></p>
       </div>
     </main>
-    <aside id="hr-side" class="hr-side" aria-label="Visningsvalg">
+    <aside id="hr-side" class="hr-side" aria-label="Visningsvalg" hidden>
       <div class="hr-field-options" id="hr-field-options">
       <label class="hr-field"><span>Finn en stjerne</span><select id="hr-picker"><option value="">Velg stjerne …</option></select></label>
       <label class="hr-field"><span>Stjerneutvalg</span><select id="hr-area">
@@ -113,6 +113,6 @@
 </div>
 <div id="hr-printout"></div>
 
-<script type="module" src="hr-diagram.js?v=20261208-regulus-bellatrix"></script>
+<script type="module" src="hr-diagram.js?v=20261209-visningsvalg"></script>
 </body>
 </html>

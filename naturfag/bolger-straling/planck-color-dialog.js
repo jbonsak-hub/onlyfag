@@ -1,4 +1,4 @@
-import {chromaticityFigure,planckChromaticity,setChromaticityMarker} from './cie-chromaticity.js?v=20261130-cie-forenklet';
+import {chromaticityFigure,planckChromaticity,setChromaticityMarker} from './cie-chromaticity.js?v=20261209-varme-stjerner';
 
 const styles = `<style>
 .ce-bb-color-dialog{box-sizing:border-box;width:min(485px,calc(100% - 20px));max-height:calc(100dvh - 20px);overflow:auto;margin:auto;padding:clamp(12px,3vw,20px);border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--ink);box-shadow:0 18px 60px #06151b55}

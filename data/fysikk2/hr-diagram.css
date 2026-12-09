@@ -38,15 +38,19 @@ html[data-theme=dark]{background:#15121a;color-scheme:dark}
 #of-hr button:not([data-nav-tool]):hover{background:var(--wash)}
 #of-hr :is(button,select,input,summary,a):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 #of-hr .global-theme-toggle{min-height:30px;width:30px;padding:0;background:var(--wash);color:var(--brand);font-weight:700}
-#of-hr .hr-fold{display:inline-flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}
-#of-hr .hr-fold b{color:var(--brand);font-size:17px;font-weight:500;line-height:1}
+#of-hr .hr-chartbar .hr-fold{
+  display:inline-flex;align-items:center;gap:8px;flex:none;margin-inline-start:auto;min-height:35px;
+  background:var(--brand);border-color:var(--brand);color:var(--panel);font-size:14px;font-weight:700;white-space:nowrap;
+}
+#of-hr .hr-chartbar .hr-fold:hover{background:color-mix(in srgb,var(--brand),var(--ink) 10%)}
+#of-hr .hr-fold b{font-size:17px;font-weight:500;line-height:1}
 #of-hr .hr-layout{
   width:min(100%,1680px);margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr) clamp(206px,21vw,260px);
-  min-height:0;grid-template-rows:minmax(0,1fr);align-items:start;gap:12px;padding:var(--layout-pad);position:relative;
+  min-height:0;grid-template-rows:auto minmax(0,1fr);align-items:start;column-gap:12px;padding:var(--layout-pad);position:relative;
 }
 #of-hr .hr-layout.hr-closed{grid-template-columns:minmax(0,1fr)}
 #of-hr .hr-side{
-  min-width:0;max-height:100%;overflow:auto;padding:12px;display:grid;gap:11px;background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  min-width:0;max-height:100%;overflow:auto;padding:12px;display:grid;gap:11px;background:var(--panel);border:1px solid var(--border);border-top:0;border-radius:0 0 12px 12px;
 }
 #of-hr .hr-modes{
   position:relative;z-index:11;justify-self:center;padding:3px;display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--bg);border:1px solid var(--border);border-radius:9px;
@@ -73,13 +77,14 @@ html[data-theme=dark]{background:#15121a;color-scheme:dark}
   height:100%;min-width:0;
 }
 #of-hr .hr-firstview{
-  height:100%;min-height:min-content;display:grid;grid-template-rows:auto minmax(160px,1fr) auto;
-  overflow:hidden;background:var(--plot);border:1px solid var(--border);border-radius:13px;
+  height:100%;min-height:min-content;display:grid;grid-template-rows:minmax(160px,1fr) auto;
+  overflow:hidden;background:var(--plot);border:1px solid var(--border);border-top:0;border-radius:0 0 13px 13px;
   box-shadow:0 10px 25px #100d2e14;
 }
 #of-hr .hr-chartbar{
-  min-height:35px;display:flex;align-items:center;justify-content:space-between;gap:5px 12px;flex-wrap:wrap;
-  padding:6px 13px;color:var(--chart-muted);font-size:12px;
+  grid-column:1/-1;min-height:35px;display:flex;align-items:center;gap:5px 12px;flex-wrap:wrap;
+  padding:6px 13px;background:var(--plot);border:1px solid var(--border);border-bottom:0;border-radius:13px 13px 0 0;
+  color:var(--chart-muted);font-size:12px;
 }
 #of-hr .hr-legend,#of-hr .hr-size-legend{display:flex;align-items:center;gap:5px 12px;flex-wrap:wrap}
 #of-hr :is(.hr-legend,.hr-size-legend) span{display:inline-flex;align-items:center;gap:4px}
@@ -138,10 +143,10 @@ html[data-theme=dark]{background:#15121a;color-scheme:dark}
 }
 @media(max-width:720px){
   #of-hr{--layout-pad:5px}
-  #of-hr .hr-layout{display:block}
+  #of-hr .hr-layout{grid-template-columns:minmax(0,1fr)}
   #of-hr .hr-side{
-    position:absolute;right:5px;top:5px;width:min(275px,calc(100% - 10px));max-height:calc(100% - 10px);
-    z-index:10;box-shadow:-5px 8px 23px #070b2350;
+    position:absolute;grid-area:2 / 1 / -1 / -1;inset:0 0 auto auto;width:min(275px,100%);max-height:100%;
+    z-index:10;border-top:1px solid var(--border);border-radius:12px;box-shadow:-5px 8px 23px #070b2350;
   }
   #of-hr header{padding:6px 9px}
   #of-hr .hr-fullscreen{display:none}
@@ -152,7 +157,6 @@ html[data-theme=dark]{background:#15121a;color-scheme:dark}
   #of-hr .hr-id strong{font-size:14px}
   #of-hr .hr-metric{flex:1;min-width:75px}
   #of-hr .hr-star-actions{flex-basis:100%}
-  #of-hr .hr-fold{font-size:12px;padding:5px 7px;gap:6px}
 }
 @media(max-width:560px){
   #of-hr header{grid-template-columns:1fr auto;row-gap:4px}
@@ -168,6 +172,7 @@ html[data-theme=dark]{background:#15121a;color-scheme:dark}
 }
 @media(pointer:coarse){
   #of-hr :is(.hr-check,button:not([data-nav-tool]),select){min-height:38px}
+  #of-hr .hr-chartbar .hr-fold{min-height:44px}
   #of-hr .hr-cluster-scrub input{min-height:38px}
 }
 

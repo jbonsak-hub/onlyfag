@@ -49,7 +49,7 @@ export function planckChromaticity(temperature){
   return normalizedXy(x,y,z);
 }
 const primaries=Object.values(srgbPrimaries);
-const planckPoints=Array.from({length:160},(_,i)=>planckChromaticity(250*(20000/250)**(i/159)));
+const planckPoints=Array.from({length:160},(_,i)=>planckChromaticity(250*(25000/250)**(i/159)));
 const planckPath=outlinePath(planckPoints);
 const gamut=outlinePath(primaries)+' Z';
 const safeText=label=>String(label).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');

@@ -1,8 +1,8 @@
 import {blackbodyPhysics, fitComparisonAxes, fitLogComparisonAxes, mountBlackbodyViewport, niceLogTicks, niceTicks} from './blackbody-viewport.js?v=20261130-planck-visning';
-import {mountPlanckColorDialog,planckColorDialogHtml} from './planck-color-dialog.js?v=20261130-cie-forenklet';
+import {mountPlanckColorDialog,planckColorDialogHtml} from './planck-color-dialog.js?v=20261209-varme-stjerner';
 
 const minimumTemperature = 250;
-const maximumTemperature = 15000;
+const maximumTemperature = 25000;
 const initialTemperature = 5800;
 const solarExitance = blackbodyPhysics.totalExitance(initialTemperature);
 const presets = [
@@ -12,12 +12,16 @@ const presets = [
   [3500, 'Betelgeuse'],
   [5800, 'Sola'],
   [9900, 'Sirius A'],
-  [12100, 'Rigel']
+  [12100, 'Rigel'],
+  [20900, 'Spica B'],
+  [21750, 'Bellatrix']
 ];
 const starInfo = {
   3500:{id:'ce-bb-betelgeuse-info',name:'Betelgeuse',text:'Betelgeuse er en rød superkjempe i stjernebildet Orion. På kartet ser du stjernen ved den øvre venstre skulderen.',map:'orion-betelgeuse.svg',alt:'Stjernekart over Orion med Betelgeuse markert ved den øvre venstre skulderen.'},
   9900:{id:'ce-bb-sirius-info',name:'Sirius A',text:'Sett fra jorda er Sirius den klareste stjernen på nattehimmelen.'},
-  12100:{id:'ce-bb-rigel-info',name:'Rigel',text:'Rigel er en blåhvit superkjempe i stjernebildet Orion. På kartet ser du stjernen nederst til høyre ved foten.',map:'orion-rigel.svg',alt:'Stjernekart over Orion med Rigel markert nederst til høyre.'}
+  12100:{id:'ce-bb-rigel-info',name:'Rigel',text:'Rigel er en blåhvit superkjempe i stjernebildet Orion. På kartet ser du stjernen nederst til høyre ved foten.',map:'orion-rigel.svg',alt:'Stjernekart over Orion med Rigel markert nederst til høyre.'},
+  20900:{id:'ce-bb-spica-info',name:'Spica B',text:'Spica B er den kjøligere av de to stjernene i dobbeltstjernen Spica. Den er likevel langt varmere enn Sola.'},
+  21750:{id:'ce-bb-bellatrix-info',name:'Bellatrix',text:'Bellatrix er en varm, blåhvit stjerne i Orion. På kartet ser du stjernen ved den øvre høyre skulderen.',map:'orion-bellatrix.svg',alt:'Stjernekart over Orion med Bellatrix markert ved den øvre høyre skulderen.'}
 };
 const visibleStart = .38;
 const visibleEnd = .78;
@@ -33,7 +37,7 @@ const frozenStyles = [
   {color:'#efdd88',dash:'2 3 8 3'}
 ];
 const activeColor = '#ffc080';
-const rulerValues = [maximumTemperature,12500,10000,7500,5000,2500,minimumTemperature];
+const rulerValues = [maximumTemperature,20000,15000,10000,5000,minimumTemperature];
 
 const styles = `<style>
 .topic-page .ce-blackbody-model{position:relative;max-width:none;margin:12px 0;padding:clamp(12px,2vw,22px);container-type:inline-size}
@@ -233,14 +237,15 @@ function automaticAxes(previous, temperature) {
   const {yMax} = blackbodyPhysics.adaptiveLimits({xMax:previous.maxX,yMax:previous.maxY}, temperature);
   const peak = blackbodyPhysics.peakWavelength(temperature);
   const peakFraction = peak / previous.maxX;
-  const preferredWidth = peak * 3.6;
+  // Keep visible wavelengths in view even when the peak is in the far ultraviolet.
+  const preferredWidth = Math.max(peak * 3.6, .9);
   const increment = 10 ** Math.floor(Math.log10(preferredWidth)) / 2;
   const width = Math.ceil(preferredWidth / increment) * increment;
   return {minX:0,maxX:peakFraction < .2 || peakFraction > .48 ? width : previous.maxX,minY:0,maxY:yMax};
 }
 
 function sourceColor(temperature) {
-  const stops = [[1000,[255,18,0]],[2000,[255,92,18]],[3000,[255,145,70]],[4000,[255,188,128]],[5800,[255,241,221]],[7000,[233,239,255]],[10000,[199,218,255]],[15000,[174,201,255]]];
+  const stops = [[1000,[255,18,0]],[2000,[255,92,18]],[3000,[255,145,70]],[4000,[255,188,128]],[5800,[255,241,221]],[7000,[233,239,255]],[10000,[199,218,255]],[15000,[174,201,255]],[maximumTemperature,[165,190,255]]];
   const index = stops.findIndex(([kelvin]) => kelvin >= temperature);
   if (index <= 0) return stops[0][1];
   const [low, lower] = stops[index - 1];
@@ -285,7 +290,7 @@ function renderGraph(svg, size, plot, axes, temperature, frozen, {logarithmic,sh
   const clipX = value => Math.max(left,Math.min(right,x(value)));
   const ticks = logarithmic ? niceLogTicks : niceTicks;
   const tickText = logarithmic ? logTickText : value=>axisFormat.format(value);
-  const xTicks = ticks(minX*xScale,maxX*xScale,Math.max(3,Math.floor((right-left)/69)));
+  const xTicks = ticks(minX*xScale,maxX*xScale,Math.max(4,Math.floor((right-left)/69)));
   const yTicks = ticks(minY*yScale,maxY*yScale,Math.max(3,Math.floor((bottom-top)/44)));
   const {path:curve,peakDensity} = curveData(temperature,minX,maxX,x,y,logarithmic);
   const visible = (wavelength,density) => wavelength >= minX && wavelength <= maxX && density >= minY && density <= maxY;
@@ -668,7 +673,7 @@ export function mountBlackbodyLab(root) {
     drawThermometerRuler();
     tooltips.place();
   };
-  ticks.innerHTML = [minimumTemperature,...Array.from({length:30},(_,index)=>(index+1)*500)].map(value=>`<i style="--ce-bb-tick:${tickPosition(value)}%"${rulerValues.includes(value)?' data-major':''}></i>`).join('');
+  ticks.innerHTML = [minimumTemperature,...Array.from({length:maximumTemperature/1000},(_,index)=>(index+1)*1000)].map(value=>`<i style="--ce-bb-tick:${tickPosition(value)}%"${rulerValues.includes(value)?' data-major':''}></i>`).join('');
   temperatureControl.addEventListener('input',sliderInput);
   presetButtons.forEach(button=>button.addEventListener('click',selectPreset));
   unitControl.addEventListener('click',toggleUnit);
