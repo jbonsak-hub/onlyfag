@@ -612,6 +612,12 @@ function assertMatrixQuestion(q,correct){
    assert.equal(await picker.isVisible(),false);
    await options.press('Enter');
    assert.equal(await options.getAttribute('aria-expanded'),'true');
+   const diagram=chart.locator('#hr-svg');
+   const logYAxis=chart.getByRole('checkbox',{name:'Logaritmisk Y-akse'});
+   await logYAxis.uncheck();
+   assert.equal(await diagram.getAttribute('data-x-scale'),'log');
+   assert.equal(await diagram.getAttribute('data-y-scale'),'linear');
+   await logYAxis.check();
    const showTrack=chart.getByRole('button',{name:'Vis utvikling'});
    await picker.selectOption('Naos');
    await showTrack.click();
@@ -745,13 +751,13 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await preset(5800).getAttribute('aria-pressed'),'true');
   assert.match(await preset(3500).innerText(),/Betelgeuse/);
   assert.match(await preset(12100).innerText(),/Rigel/);
-  assert.match(await preset(20900).innerText(),/Spica B/);
+  assert.match(await preset(17200).innerText(),/Haedus/);
   assert.match(await preset(21750).innerText(),/Bellatrix/);
   const temperatures=await scale.locator('[data-ce-preset-mark]').evaluateAll(nodes=>nodes.map(node=>{
    const box=node.getBoundingClientRect();
    return [Number(node.dataset.cePresetMark),box.y+box.height/2];
   }).sort((first,second)=>first[0]-second[0]));
-  assert.deepEqual(temperatures.map(([kelvin])=>kelvin),[288,310,2800,3500,5800,9900,12100,20900,21750]);
+  assert.deepEqual(temperatures.map(([kelvin])=>kelvin),[288,310,2800,3500,5800,9900,12100,17200,21750]);
   const [firstTemperature,firstMark]=temperatures[0], [lastTemperature,lastMark]=temperatures.at(-1);
   assert.ok(firstMark>lastMark);
   for(const [kelvin,mark] of temperatures){
@@ -782,6 +788,10 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await curve.getAttribute('d'),sunCurve);
   await unit.click();
   assert.match(await temperature.innerText(),/5\s*800\s*K/);
+  await preset(17200).press('Enter');
+  assert.equal(await slider.inputValue(),'17200');
+  assert.equal(await plot.locator('.ce-bb-peak').textContent(),'168 nm');
+  await page.keyboard.press('Escape');
   await slider.fill('25000');
   assert.match(await readout.innerText(),/Toppbølgelengde[\s\S]*116 nm/);
   const hotAxes=await axes(),hotPeak=bb.peakWavelength(25000);
@@ -956,6 +966,7 @@ function assertMatrixQuestion(q,correct){
    });
   }
   await inspect(model.locator('[data-ce-temperature-preset="9900"]'),'#ce-bb-sirius-info',/Sirius A.*klareste stjernen på nattehimmelen/s);
+  await inspect(model.locator('[data-ce-temperature-preset="17200"]'),'#ce-bb-haedus-info',/Haedus.*Kusken/s);
  });
  await attempt('Cosmic timeline blends intermediate stages in the same canvas',async()=>{
   await page.setViewportSize({width:1366,height:768});

@@ -13,14 +13,14 @@ const presets = [
   [5800, 'Sola'],
   [9900, 'Sirius A'],
   [12100, 'Rigel'],
-  [20900, 'Spica B'],
+  [17200, 'Haedus'],
   [21750, 'Bellatrix']
 ];
 const starInfo = {
   3500:{id:'ce-bb-betelgeuse-info',name:'Betelgeuse',text:'Betelgeuse er en rød superkjempe i stjernebildet Orion. På kartet ser du stjernen ved den øvre venstre skulderen.',map:'orion-betelgeuse.svg',alt:'Stjernekart over Orion med Betelgeuse markert ved den øvre venstre skulderen.'},
   9900:{id:'ce-bb-sirius-info',name:'Sirius A',text:'Sett fra jorda er Sirius den klareste stjernen på nattehimmelen.'},
   12100:{id:'ce-bb-rigel-info',name:'Rigel',text:'Rigel er en blåhvit superkjempe i stjernebildet Orion. På kartet ser du stjernen nederst til høyre ved foten.',map:'orion-rigel.svg',alt:'Stjernekart over Orion med Rigel markert nederst til høyre.'},
-  20900:{id:'ce-bb-spica-info',name:'Spica B',text:'Spica B er den kjøligere av de to stjernene i dobbeltstjernen Spica. Den er likevel langt varmere enn Sola.'},
+  17200:{id:'ce-bb-haedus-info',name:'Haedus',text:'Haedus er en varm, blåhvit stjerne i stjernebildet Kusken.'},
   21750:{id:'ce-bb-bellatrix-info',name:'Bellatrix',text:'Bellatrix er en varm, blåhvit stjerne i Orion. På kartet ser du stjernen ved den øvre høyre skulderen.',map:'orion-bellatrix.svg',alt:'Stjernekart over Orion med Bellatrix markert ved den øvre høyre skulderen.'}
 };
 const visibleStart = .38;

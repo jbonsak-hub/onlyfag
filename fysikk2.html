@@ -316,6 +316,7 @@ html[data-theme="dark"] #hr-diagram{background:#17141e}
 @media(max-width:860px){
   body.hr-diagram-view{height:auto;overflow:auto}
   body.hr-diagram-view .content{height:auto}
+  #hr-diagram{scroll-margin-block-start:46px}
   #hr-diagram,#frame-hr-diagram{height:100vh;height:100dvh;min-height:520px}
 }
 @media print{
@@ -1344,7 +1345,7 @@ function ensureHrDiagram(){
   if(frame.dataset.loaded)return;
   frame.addEventListener('load',()=>syncHrTheme(frame));
   frame.dataset.loaded='true';
-  frame.src='data/fysikk2/hr-diagram.html?embed=1&v=20261209-visningsvalg';
+  frame.src='data/fysikk2/hr-diagram.html?embed=1&v=20261209-hr-temperatur';
 }
 
 function setPhysicsMenu(open){
