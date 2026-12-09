@@ -1,5 +1,5 @@
 import {blackbodyPhysics, fitComparisonAxes, fitLogComparisonAxes, mountBlackbodyViewport, niceLogTicks, niceTicks} from './blackbody-viewport.js?v=20261130-planck-visning';
-import {mountPlanckColorDialog,planckColorDialogHtml} from './planck-color-dialog.js?v=20261209-log-temperatur';
+import {mountPlanckColorDialog,planckColorDialogHtml} from './planck-color-dialog.js?v=20261209-fargeskala';
 
 const minimumTemperature = 250;
 const maximumTemperature = 25000;

@@ -7,7 +7,7 @@ import {starColorQuestion,starlightInformationQuestion,starTemperatureQuestion} 
 import {stellarLifecycleHtml, mountStellarLifecycle} from './stellar-lifecycle.js?v=20261129-stjerner-univers';
 import {solarSpectraHtml, stellarMotionHtml, mountSolarSpectra, mountStellarMotion} from './stellar-spectra.js?v=20261129-universet';
 
-import {blackbodyLabHtml as ceBlackbodyModel, mountBlackbodyLab} from './blackbody-lab.js?v=20261209-loggskyver';
+import {blackbodyLabHtml as ceBlackbodyModel, mountBlackbodyLab} from './blackbody-lab.js?v=20261209-temperaturskyver';
 
 export {blackbodyPhysics} from './blackbody-viewport.js?v=20261129-planck-sammenlikning';
 
