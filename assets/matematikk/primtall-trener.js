@@ -4,7 +4,7 @@ const section = document.getElementById('primtall');
 const byId = id => document.getElementById(`prime-${id}`);
 const form = byId('form'), input = byId('input'), check = byId('check');
 const restart = byId('reset'), feedback = byId('feedback');
-const display = byId('digits'), trail = byId('trail'), reveal = byId('reveal');
+const trail = byId('trail'), reveal = byId('reveal');
 const cursor = byId('cursor');
 const storageKey = 'onlyfag-prime-best';
 const separator = ', ';
@@ -26,7 +26,6 @@ function showFeedback(message) {
 function render() {
   byId('count').textContent = entered.length;
   trail.textContent = entered.length ? entered.join(separator) + separator : '';
-  requestAnimationFrame(() => { display.scrollTop = display.scrollHeight; });
 }
 
 function fail(value) {
@@ -49,7 +48,7 @@ function fail(value) {
     } catch {}
   }
   render();
-  restart.focus({preventScroll:true});
+  restart.focus();
 }
 
 function reset() {
@@ -86,6 +85,7 @@ form.addEventListener('submit', event => {
   showFeedback('');
   render();
   input.focus({preventScroll:true});
+  input.scrollIntoView({block:'nearest'});
 });
 
 input.addEventListener('keydown', event => {
