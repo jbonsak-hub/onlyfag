@@ -5,5 +5,5 @@
   "compatibility_date": "2026-12-09",
   "workers_dev": true,
   "preview_urls": false,
-  "d1_databases": [{ "binding": "DB", "database_name": "onlyfag-periodic-scores" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "onlyfag-periodic-scores", "database_id": "c596dabe-8809-40a2-822a-06428e1019af" }]
 }
