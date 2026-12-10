@@ -83,7 +83,19 @@
   const loading = new Set();
   const failed = new Set();
   const layerNames = { base: 'kystlinjer', terrain: 'terreng og havbunn', boundaries: 'plategrenser', quakes: 'jordskjelv', volcanoes: 'vulkaner', age: 'havbunnens alder' };
-  const lineDashes = { convergent: [], divergent: [6, 3], transform: [2, 3], other: [9, 4, 2, 4] };
+  const boundaryStrokes = {
+    convergent: { width: 2.8, dash: [] },
+    divergent: { width: 2.7, dash: [11, 6] },
+    transform: { width: 2.6, dash: [1, 6] },
+    other: { width: 1.7, dash: [8, 5, 1, 5] }
+  };
+  for (const path of document.querySelectorAll('[data-boundary-symbol]')) {
+    const kind = path.dataset.boundarySymbol;
+    const style = boundaryStrokes[kind];
+    path.setAttribute('stroke', `var(--${kind})`);
+    path.setAttribute('stroke-width', style.width);
+    if (style.dash.length) path.setAttribute('stroke-dasharray', style.dash.join(' '));
+  }
   const depthColors = ['shallow', 'intermediate', 'deep'];
   const worker = new Worker(new URL('exercise-map-data.js?v=20261205-2', document.currentScript.src));
   const earthLink = document.querySelector('#earth-link');
@@ -354,7 +366,11 @@
     for (const offset of offsets) {
       setWorldTransform(pixels, offset);
       if (terrain) ctx.drawImage(terrain, -180, -90, 360, 180);
-      if (age) ctx.drawImage(age, -180, -90, 360, 180);
+      if (age) {
+        ctx.globalAlpha = enabled.has('boundaries') ? .55 : 1;
+        ctx.drawImage(age, -180, -90, 360, 180);
+        ctx.globalAlpha = 1;
+      }
       if (land) {
         ctx.fillStyle = color('--land');
         ctx.strokeStyle = color('--coast');
@@ -465,21 +481,23 @@
   function drawLines(pixels, offsets, color) {
     const allLines = enabled.has('boundaries') && data.get('boundaries');
     if (!allLines) return;
+    ctx.save();
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     for (const offset of offsets) {
       setWorldTransform(pixels, offset);
       for (const [kind, path] of allLines) {
-        ctx.lineWidth = 3.8 / pixels;
-        ctx.strokeStyle = '#ffffffbf';
+        const style = boundaryStrokes[kind];
+        ctx.setLineDash(style.dash.map(length => length / pixels));
+        ctx.lineWidth = (style.width + 1.6) / pixels;
+        ctx.strokeStyle = color('--boundary-halo');
         ctx.stroke(path);
         ctx.strokeStyle = color('--' + kind);
-        ctx.lineWidth = 1.85 / pixels;
-        ctx.setLineDash(lineDashes[kind].map(length => length / pixels));
+        ctx.lineWidth = style.width / pixels;
         ctx.stroke(path);
-        ctx.setLineDash([]);
       }
     }
+    ctx.restore();
   }
 
   function depthIndex(depth) {

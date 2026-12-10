@@ -10,10 +10,11 @@
   --water: #c5dce6;
   --coast: #809993;
   --grid: #536f782d;
-  --convergent: #bf2849;
-  --divergent: #086691;
-  --transform: #54439b;
+  --convergent: #b0244c;
+  --divergent: #00628f;
+  --transform: #995000;
   --other: #455960;
+  --boundary-halo: #fffffff0;
   --shallow: #7e4609;
   --intermediate: #14668e;
   --deep: #672aa2;
@@ -30,10 +31,11 @@
   --water: #203c49;
   --coast: #8aa598;
   --grid: #aecbd133;
-  --convergent: #ff8f9d;
-  --divergent: #71ccf2;
-  --transform: #c3a8ff;
-  --other: #c3c7c9;
+  --convergent: #ff849e;
+  --divergent: #72d8ff;
+  --transform: #ffc167;
+  --other: #c3cdd0;
+  --boundary-halo: #101919f0;
   --shallow: #ffc35b;
   --intermediate: #89d4ff;
   --deep: #e4a7ff;
@@ -141,11 +143,7 @@ a { color: inherit; }
 .legend li { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .65rem; min-height: 16px; }
 .legend span { display: inline-flex; align-items: center; gap: .25rem; }
 .legend i { display: inline-block; }
-.legend .line { width: 13px; height: 0; border-top: 2px solid; }
-.legend .convergent { color: var(--convergent); }
-.legend .divergent { color: var(--divergent); border-top-style: dashed; }
-.legend .transform { color: var(--transform); border-top-style: dotted; }
-.legend .other { color: var(--other); }
+.legend .boundary-symbol { flex: none; width: 36px; height: 8px; stroke-linecap: round; }
 .legend .dot { width: 8px; height: 8px; border-radius: 50%; }
 .legend .shallow { background: var(--shallow); }
 .legend .intermediate { background: var(--intermediate); }
