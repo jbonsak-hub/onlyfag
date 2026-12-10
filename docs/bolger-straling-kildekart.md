@@ -98,7 +98,7 @@ Denne revisjonen erstatter modellvalgene og størrelsesbegrensningene beskrevet 
 - EM-spekteret oppgir egnede prefikser og standardform; fotonenergi i joule. Formeloversikten har større regneeksempel. RGB-figuren er ikke beskåret. Trådløs kommunikasjon har figurer for signalvei og nettverk/radioveier.
 - atom-lab.js knytter atom og energinivådiagram sammen. Overganger mellom n=1–6 viser absorpsjon/emisjon og UV/synlig/IR. Eksitasjon med ett foton krever passende energi. Én atoms kaskade skilles eksplisitt fra alle mulige linjer for mange atomer.
 - Stjernetemaet starter med absolutt Planck-spekter Mλ=πBλ, termisk effekt σT⁴ og automatisk tilpassing av begge akser. Kurven er ikke normalisert; aksenes tall endres. Visuelt glødelys bruker en fast komprimering av lysstyrkeområdet.
-- Bygg en isotop bruker alle grunntilstandene fra hydrogen til kalsium i nuklidekartets innebygde datasett. `node scripts/build-isotope-data.cjs` oppdaterer øvingsversjonen fra kartet. Sju oppgaver bruker en innfelt versjon av det navigerbare nuklidekartet. Strålingstabellen og modellen viser alfa, beta minus, beta pluss og gamma.
+- Bygg en isotop bruker alle grunntilstandene fra hydrogen til kalsium i nuklidekartets innebygde datasett. `node scripts/build-isotope-data.cjs` oppdaterer øvingsversjonen fra kartet. Fire innledende oppgaver øver på grunnbegrepene. Seks oppgaver lenger ned bruker utsnitt av det navigerbare nuklidekartet. Strålingstabellen og modellen viser alfa, beta minus, beta pluss og gamma.
 
 De nye modellene er opprinnelige SVG-/canvas-illustrasjoner med oppgitte forenklinger. Atomfiguren viser energinivåmarkører, ikke klassiske elektronbaner. Risting er en visuell markør for radioaktivitet og angir ikke et forvarsel om fysisk henfall.
 

@@ -175,7 +175,9 @@ button,input,select{font:inherit}button{color:inherit}
 :root[data-view="exercise"] .chart-mini{top:6px;left:6px;max-width:calc(100% - 12px);max-height:calc(100% - 12px);overflow:auto;overscroll-behavior:contain}
 :root[data-view="exercise"] .chart-mini.collapsed{padding:4px 6px}
 :root[data-view="exercise"] .gesture-hint{display:none}
+:root[data-view="exercise"] .axis-label{padding:1px 3px;border-radius:3px;background:var(--overlay);text-shadow:none}
 :root[data-view="exercise"] .axis-n{left:7px;bottom:8px;transform:none}
+:root[data-view="exercise"] .axis-z{left:9px;transform:translate(-50%,-50%) rotate(-90deg)}
 :root[data-view="exercise"] .chart-card canvas:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
 :root[data-view="exercise"] .exercise-map-tools{position:absolute;z-index:9;right:6px;bottom:6px;display:flex;gap:3px}
 :root[data-view="exercise"] .exercise-map-tools button{height:30px;min-width:30px;padding-inline:5px}
@@ -362,6 +364,18 @@ const state={
 };
 
 const exerciseView=document.documentElement.dataset.view==="exercise";
+const exerciseRegions={
+  carbon:{minN:4,maxN:10,minZ:3,maxZ:9},
+  radon:{minN:124,maxN:136,minZ:81,maxZ:88},
+  phosphorus:{minN:13,maxN:20,minZ:12,maxZ:19},
+  fluorine:{minN:6,maxN:12,minZ:6,maxZ:12},
+  uranium:{minN:135,maxN:147,minZ:84,maxZ:94},
+  astatine:{minN:131,maxN:138,minZ:81,maxZ:88}
+};
+const regionName=exerciseView?new URLSearchParams(location.search).get("region"):null;
+const exerciseRegion=Object.hasOwn(exerciseRegions,regionName)?exerciseRegions[regionName]:null;
+let atExerciseStart=true;
+let exerciseSymbolSample="";
 const canvas=document.getElementById("chart"),card=document.getElementById("chart-card"),ctx=canvas.getContext("2d");
 const glCanvas=document.getElementById("chart-gl");
 const tooltip=document.getElementById("tooltip"),details=document.getElementById("details"),workspace=document.getElementById("workspace");
@@ -581,6 +595,7 @@ function finishData(keepLoading=false){
     x.colors={decay:COLORS[x.type],halfLife:halfLifeColor(x),binding:bindingColor(x)};
   });
   BY_KEY=new Map(NUC.map(x=>[x.key,x]));
+  if(exerciseRegion)exerciseSymbolSample=[...new Set(NUC.map(x=>x.symbol).join(""))].join("");
   SYMBOL_TO_Z=new Map();
   NUC.forEach(x=>{if(!SYMBOL_TO_Z.has(String(x.symbol||"").toLowerCase()))SYMBOL_TO_Z.set(String(x.symbol||"").toLowerCase(),x.z)});
   MAX_N=Math.max(...NUC.map(x=>x.n));MAX_Z=Math.max(...NUC.map(x=>x.z));
@@ -712,7 +727,8 @@ function resize(){
   width=r.width;height=r.height;dpr=nextDpr;
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);canvas.style.width=width+"px";canvas.style.height=height+"px";
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
-  if(NUC.length&&!state.initialized){fitAll();reset3D();state.initialized=true}
+  if(NUC.length&&!state.initialized){fitInitialView();reset3D();state.initialized=true}
+  else if(NUC.length&&exerciseRegion&&atExerciseStart)fitInitialView();
   else if(NUC.length&&state.mode==="3d"&&state.home3D)reset3D();
   draw();requestAnimationFrame(positionMiniPanels);
 }
@@ -721,6 +737,15 @@ function fitAll(){
   state.scale=Math.max(exerciseView ? .75 : 2.2,Math.min((width-margin)/(MAX_N+1),(height-48)/(MAX_Z+1)));
   state.panX=(width-(MAX_N+1)*state.scale)/2;
   state.panY=(height-(MAX_Z+1)*state.scale)/2;
+}
+function fitInitialView(){
+  if(!exerciseRegion){fitAll();return}
+  const {minN,maxN,minZ,maxZ}=exerciseRegion;
+  const horizontalScale=(width-30)/(maxN-minN+1);
+  const verticalScale=(height-62)/(maxZ-minZ+1);
+  state.scale=Math.max(.75,Math.min(44,horizontalScale,verticalScale));
+  state.panX=width/2-(minN+maxN+1)/2*state.scale;
+  state.panY=height/2-(MAX_Z-(minZ+maxZ-1)/2)*state.scale;
 }
 const camera3D={angle:NaN,tilt:NaN,c:0,s:0,sp:0,cp:0};
 function basis3D(){
@@ -778,6 +803,7 @@ function zoomAt(factor,x=width/2,y=height/2,toX=x,toY=y){
     const ratio=state.scale3D/old;
     pan3D(toX-width/2-(x-width/2)*ratio,toY-height/2-(y-height/2)*ratio);
   }else{
+    atExerciseStart=false;
     const old=state.scale;
     state.scale=Math.max(exerciseView ? .75 : 2,Math.min(120,old*factor));
     state.panX=toX-(x-state.panX)*(state.scale/old);
@@ -787,6 +813,7 @@ function zoomAt(factor,x=width/2,y=height/2,toX=x,toY=y){
 }
 function focusNuclides(items){
   if(!items.length)return;
+  atExerciseStart=false;
   if(state.mode==="3d"){
     state.home3D=false;
     const n=items.reduce((s,x)=>s+x.n,0)/items.length,z=items.reduce((s,x)=>s+x.z,0)/items.length;
@@ -854,8 +881,9 @@ function outline(x,color,lineWidth){
 }
 function cellLabelLayout(size){
   if(!state.labels||size<10)return null;
-  const padding=Math.max(1,Math.min(4,size*.065)),available=size-2*padding;
-  const spacing=Math.max(1.5,Math.min(3,size*.06));
+  const compact=exerciseRegion&&size<20;
+  const padding=compact ? .8 : Math.max(1,Math.min(4,size*.065)),available=size-2*padding;
+  const spacing=compact ? .7 : Math.max(1.5,Math.min(3,size*.06));
   ctx.textBaseline="alphabetic";
   function row(weight,fontSize,characters){
     const font=`${weight} ${fontSize}px system-ui`;
@@ -865,10 +893,11 @@ function cellLabelLayout(size){
     return {font,ascent,descent,height:ascent+descent};
   }
   // Measure the ink of our labels once per frame, before assigning a row to each kind.
-  const symbol=row(600,Math.max(8,Math.min(16,Math.floor(size*.43))),"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
+  const symbol=row(600,Math.max(8,Math.min(16,Math.floor(size*.43))),compact?exerciseSymbolSample:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
   if(symbol.height>available)return null;
-  const annotationSize=Math.max(8,Math.min(11,Math.floor(size*.18)));
-  const mass=row(500,annotationSize,"0123456789");
+  const annotationSize=Math.max(8,Math.min(11,Math.floor(size*(exerciseRegion ? .33 : .18))));
+  let mass=row(exerciseRegion?600:500,annotationSize,"0123456789");
+  if(compact&&symbol.height+mass.height+spacing>available)mass=row(600,7,"0123456789");
   const detail=row(500,annotationSize,"0123456789,−+e–stabil årdøgnminµp");
   const showMass=symbol.height+mass.height+spacing<=available;
   const showDetail=state.property!=="decay"&&showMass&&symbol.height+mass.height+detail.height+2*spacing<=available;
@@ -1192,13 +1221,23 @@ function decayPath(){
   return arr
 }
 function arrowSegment(x1,y1,x2,y2,w=1.6){
-  const a=Math.atan2(y2-y1,x2-x1),len=6+w*1.8;ctx.save();ctx.lineCap="round";
+  const dx=x2-x1,dy=y2-y1,a=Math.atan2(dy,dx);
+  const len=exerciseRegion?Math.min(6+w*1.8,Math.hypot(dx,dy)*.85):6+w*1.8;
+  ctx.save();ctx.lineCap="round";
   ctx.strokeStyle="rgba(20,16,24,.7)";ctx.lineWidth=w+2.2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
   ctx.strokeStyle="#f4f1f6";ctx.fillStyle="#f4f1f6";ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
   ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-len*Math.cos(a-.48),y2-len*Math.sin(a-.48));ctx.lineTo(x2-len*Math.cos(a+.48),y2-len*Math.sin(a+.48));ctx.closePath();ctx.fill();ctx.restore()
 }
 function drawChain2D(){
-  if(!state.chain||!state.selected)return;const chain=decayPath();for(let i=0;i<chain.length-1;i++){const a=screenPos(chain[i]),b=screenPos(chain[i+1]),s=state.scale;arrowSegment(a.x+s/2,a.y+s/2,b.x+s/2,b.y+s/2,Math.max(1.3,Math.min(2.8,s*.12)))}
+  if(!state.chain||!state.selected)return;
+  const chain=decayPath(),s=state.scale;
+  for(let i=0;i<chain.length-1;i++){
+    const a=screenPos(chain[i]),b=screenPos(chain[i+1]),dx=b.x-a.x,dy=b.y-a.y;
+    // Keep arrowheads near the cell edges in the exercise view so the labels stay readable.
+    const inset=exerciseRegion ? .34*s/Math.max(Math.abs(dx),Math.abs(dy),s) : 0;
+    const lineWidth=exerciseRegion?Math.max(1.15,Math.min(2.2,s*.065)):Math.max(1.3,Math.min(2.8,s*.12));
+    arrowSegment(a.x+s/2+dx*inset,a.y+s/2+dy*inset,b.x+s/2-dx*inset,b.y+s/2-dy*inset,lineWidth);
+  }
 }
 function topCenter3D(x){
   return project3D(x.n,x.z,height3D(x));
@@ -1538,7 +1577,7 @@ function moveGesture(e){
   if(state.mode==="3d"){
     if(pointer.button===2||e.shiftKey)pan3D(dx,dy);
     else orbit3D(2*Math.PI*dx/width,2*Math.PI*dy/height);
-  }else{state.panX+=dx;state.panY+=dy}
+  }else{atExerciseStart=false;state.panX+=dx;state.panY+=dy}
   scheduleDraw();
 }
 canvas.addEventListener("pointerdown",e=>{
@@ -1595,6 +1634,7 @@ canvas.addEventListener("keydown",e=>{
       const step=24;pan3D(e.key==="ArrowLeft"?step:e.key==="ArrowRight"?-step:0,e.key==="ArrowUp"?step:e.key==="ArrowDown"?-step:0);
     }
   }else{
+    atExerciseStart=false;
     const step=32;if(e.key==="ArrowLeft")state.panX+=step;if(e.key==="ArrowRight")state.panX-=step;if(e.key==="ArrowUp")state.panY+=step;if(e.key==="ArrowDown")state.panY-=step;
   }
   scheduleDraw();
@@ -1617,11 +1657,13 @@ document.getElementById("search-form").addEventListener("submit",e=>{
 });
 function resetChart(){
   if(exerciseView){
+    atExerciseStart=true;
     state.selected=null;renderDetails();setDetailsCollapsed(true);resize();
+    if(exerciseRegion){state.chain=false;document.getElementById("chain-toggle").setAttribute("aria-pressed","false");clearHover()}
     searchNote.classList.remove("show");
     document.getElementById("search-input").value="";
   }
-  if(state.mode==="3d")reset3D();else fitAll();
+  if(state.mode==="3d")reset3D();else fitInitialView();
   state.matches.clear();draw();
 }
 document.getElementById("reset-view").addEventListener("click",resetChart);
@@ -1634,7 +1676,7 @@ function setDetailsCollapsed(collapsed){
 }
 function selectNuclide(nuclide){
   state.selected=nuclide;
-  if(exerciseView)setDetailsCollapsed(false);
+  if(exerciseView){atExerciseStart=false;setDetailsCollapsed(false)}
   renderDetails();
   if(exerciseView)details.scrollTop=0;
 }
@@ -1667,7 +1709,13 @@ document.getElementById("binding3d-toggle").addEventListener("click",e=>{
 });
 
 document.getElementById("magic-toggle").addEventListener("click",e=>{state.magic=!state.magic;e.currentTarget.setAttribute("aria-pressed",String(state.magic));draw()});
-document.getElementById("chain-toggle").addEventListener("click",e=>{state.chain=!state.chain;e.currentTarget.setAttribute("aria-pressed",String(state.chain));renderDetails();draw()});
+document.getElementById("chain-toggle").addEventListener("click",e=>{
+  state.chain=!state.chain;e.currentTarget.setAttribute("aria-pressed",String(state.chain));
+  if(state.chain&&regionName==="radon"&&state.selected?.key==="86-136"){
+    setDetailsCollapsed(true);resize();fitInitialView();
+  }
+  renderDetails();draw();
+});
 document.getElementById("fissile-toggle").addEventListener("click",e=>{state.fissile=!state.fissile;e.currentTarget.setAttribute("aria-pressed",String(state.fissile));draw()});
 document.getElementById("labels-toggle").addEventListener("click",e=>{state.labels=!state.labels;e.currentTarget.setAttribute("aria-pressed",String(state.labels));draw()});
 document.getElementById("property-select").addEventListener("change",e=>{state.property=e.target.value;renderLegend();draw()});

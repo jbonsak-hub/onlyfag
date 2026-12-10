@@ -1,4 +1,4 @@
-import {solutionHtml} from './math-presentation.js?v=20261210-radioaktivitet';
+import {solutionHtml} from './math-presentation.js?v=20261210-isotopoppgaver';
 import {createAnimationClock} from './animation-clock.js?v=20261116-naturfag1';
 
 export function startCourse(topicList,{prototype=false,embedded=false}={}){
@@ -218,10 +218,11 @@ function numberFormHtml(q,draft){
  const values=Array.isArray(draft)?draft:[];
  const fields=q.fields.map((field,index)=>{
   const id=`input-${q.id}-${index}`;
-  return `<div class="q-number-field">
+  const unit=field.unit;
+  return `<div class="q-number-field${unit?'':' q-number-field--unitless'}">
    <label for="${id}">${escapeHtml(field.label)}</label>
-   <input id="${id}" type="text" inputmode="decimal" autocomplete="off" aria-describedby="${id}-unit ${id}-result" value="${escapeHtml(values[index])}">
-   <span id="${id}-unit">${escapeHtml(field.unit)}</span>
+   <input id="${id}" type="text" inputmode="decimal" autocomplete="off" aria-describedby="${unit?id+'-unit ':''}${id}-result" value="${escapeHtml(values[index])}">
+   ${unit?`<span id="${id}-unit">${escapeHtml(unit)}</span>`:''}
    <output class="q-number-result" id="${id}-result" for="${id}"></output>
   </div>`;
  }).join('');

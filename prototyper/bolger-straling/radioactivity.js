@@ -1,6 +1,6 @@
 import {isotopeBuilderHtml, mountIsotopeBuilder} from './isotope-builder.js?v=20261210-radonkjede';
 import {decayLessonHTML, mountDecayLesson} from './decay-lesson.js?v=20261210-radonkjede';
-import {radioactivityQuestions} from './radioactivity-questions.js?v=20261210-radonkjede';
+import {radioactivityQuestions} from './radioactivity-questions.js?v=20261210-isotopoppgaver';
 import {radonSeriesHtml} from './radon-series.js?v=20261210-radonkjede';
 
 const style = `<style>

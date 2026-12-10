@@ -106,7 +106,7 @@ const server=http.createServer((req,res)=>{
 });
 async function attempt(label,fn){try{await fn();coverage.push(label);}catch(e){failures.push(label+': '+e.message);console.error('FAIL '+label+': '+e.message);}}
 function assertNumericQuestion(q){
- if(q.fields)assert.ok(q.fields.length>1&&q.fields.every(field=>field.label&&field.unit),q.id);
+ if(q.fields)assert.ok(q.fields.length>1&&q.fields.every(field=>field.label&&typeof field.unit==='string'),q.id);
  for(const field of q.fields??[q])assert.ok(Number.isFinite(field.value)&&(field.tolerance===undefined||field.tolerance>=0),q.id);
 }
 function assertMatrixQuestion(q,correct){
@@ -123,13 +123,15 @@ function assertMatrixQuestion(q,correct){
  assert.deepEqual(source.map(t=>t.id).sort(),ids.slice().sort());
  const unique=new Set(),numeric=new Map();
  for(const t of source){assert.ok(t.sections.length&&t.terms.length&&t.questions.length>=10,t.id);for(const q of t.questions){assert.ok(!unique.has(q.id)&&q.prompt&&q.answer,q.id);unique.add(q.id);assert.ok(questionTypes.includes(q.type),q.id);if(q.type==='mcq')assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.choices.length,q.id);if(q.type==='number'){assertNumericQuestion(q);numeric.set(q.id,q);}}}
- const expected={'wv-b3':5/2,'wv-b4':1/2.5,'wv-b5':345/440,'wv-b6':4/2,'wv-b9':340*3,'wv-f1':35,'wv-f6':3+3,'em-03':3e8/1e8,'em-04':3e8/(500e-9)/1e14,'em-17':500,'atom-05':-.24-(-.54),'atom-12':6.63e-34*5e14/1e-19,'com-04':5*8,'ra-q2':131-53,'ra-q9':Math.log2(40/5)*5730,'ra-q10':3000*2**(-12/4),'sv-q7':250*20,'sv-q8':2.5*1000,'ce-a-08':340*(1-.3),'ce-a-09':238-230};
+ const expected={'wv-b3':5/2,'wv-b4':1/2.5,'wv-b5':345/440,'wv-b6':4/2,'wv-b9':340*3,'wv-f1':35,'wv-f6':3+3,'em-03':3e8/1e8,'em-04':3e8/(500e-9)/1e14,'em-17':500,'atom-05':-.24-(-.54),'atom-12':6.63e-34*5e14/1e-19,'com-04':5*8,'ra-q9':Math.log2(40/5)*5730,'ra-q10':3000*2**(-12/4),'sv-q7':250*20,'sv-q8':2.5*1000,'ce-a-08':340*(1-.3),'ce-a-09':238-230};
  for(const [id,value]of Object.entries(expected)){const q=numeric.get(id);assert.ok(q,id);assert.ok(Math.abs(q.value-value)<1e-8*Math.max(1,Math.abs(value)),id+' incorrect answer');}
  assert.deepEqual(numeric.get('wv-b13').fields.map(field=>field.value),[10/15,1.5]);
  assert.deepEqual(numeric.get('wv-b14').fields.map(field=>field.value),[2,3,4,.25,.5]);
+ assert.deepEqual(numeric.get('ra-q2').fields.map(({label,value})=>[label,value]),[['Protoner',53],['Nøytroner',78],['Nukleoner',131]]);
  const originalIds=[...Array.from({length:12},(_,i)=>'wv-b'+(i+1)),...Array.from({length:14},(_,i)=>'wv-f'+(i+1)),...['em','atom','com'].flatMap(p=>Array.from({length:12},(_,i)=>p+'-'+String(i+1).padStart(2,'0'))),...Array.from({length:16},(_,i)=>'ra-q'+(i+1)),...Array.from({length:17},(_,i)=>'sv-q'+(i+1)),...['ce-u','ce-a'].flatMap(p=>Array.from({length:14},(_,i)=>p+'-'+String(i+1).padStart(2,'0')))];
- assert.deepEqual([...unique].sort(),[...originalIds.filter(id=>!['atom-09','atom-11','ce-u-06','ce-u-09'].includes(id)),'wv-b13','wv-b14','wv-b17','atom-13','atom-15','atom-16','atom-17','atom-18','atom-19','atom-20','atom-21','atom-22','em-15','em-16','em-17','em-19','ce-u-15','ce-u-16','ce-u-17','ce-u-18'].sort());
- assert.equal(unique.size,139);
+ const starterIds=['ra-q17','ra-q18','ra-q19','ra-q20'];
+ assert.deepEqual([...unique].sort(),[...originalIds.filter(id=>!['atom-09','atom-11','ce-u-06','ce-u-09'].includes(id)),'wv-b13','wv-b14','wv-b17','atom-13','atom-15','atom-16','atom-17','atom-18','atom-19','atom-20','atom-21','atom-22','em-15','em-16','em-17','em-19','ce-u-15','ce-u-16','ce-u-17','ce-u-18',...starterIds].sort());
+ assert.equal(unique.size,143);
  const publicTopics=source.filter(t=>publishedIds.includes(t.id));
  assert.deepEqual(publicTopics.map(t=>t.id),publishedIds);
  assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,12,18,19,17,12]);
@@ -235,7 +237,10 @@ function assertMatrixQuestion(q,correct){
  const carbonDecay=iso.getPreferredDecay(6,8);
  assert.deepEqual([carbonDecay.mode,carbonDecay.daughter.z,carbonDecay.daughter.n],['beta-',7,7]);
  const radioactivity=source.find(topic=>topic.id==='radioaktivitet');
- assert.equal(radioactivity.questions.filter(q=>q.figure?.includes('class="q-nuclide-chart"')).length,7);
+ const usesNuclideChart=q=>q.figure?.includes('class="q-nuclide-chart"');
+ assert.deepEqual(radioactivity.questions.slice(0,4).map(q=>q.id),starterIds);
+ assert.ok(radioactivity.questions.findIndex(usesNuclideChart)>=starterIds.length);
+ assert.equal(radioactivity.questions.filter(usesNuclideChart).length,6);
  assert.ok(radioactivity.questions.filter(q=>q.figure).length>=12);
  const {blackbodyPhysics:bb}=await import(moduleUrl('blackbody-viewport'));
  assert.ok(bb);
@@ -1211,7 +1216,7 @@ function assertMatrixQuestion(q,correct){
   });
  });
  const qAll=data.filter(t=>prototypeIds.includes(t.id)).flatMap(t=>t.questions.map(q=>({...q,topic:t.id})));
- const mcq=qAll.find(q=>q.type==='mcq'),num=qAll.find(q=>q.type==='number'),open=qAll.find(q=>q.type==='open');
+ const mcq=qAll.find(q=>q.type==='mcq'),num=qAll.find(q=>q.type==='number'&&!q.fields),open=qAll.find(q=>q.type==='open');
  const card=q=>page.locator('[data-question="'+q.id+'"]');
  await attempt('MCQ retains mastery while navigating and clears it on reload',async()=>{
   await route(mcq.topic,'oppgaver');
@@ -1246,10 +1251,14 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await input.inputValue(),'');
   assert.equal(await exercise.locator('.q-answer').isVisible(),false);
  });
- await attempt('Both wave calculations check each field and clear inputs on reload',async()=>{
-  const content=await route('bolger','oppgaver');
-  assert.equal(await content.locator('#question-summary').count(),0);
-  for(const [id,values] of [['wv-b13',['0,67','1,5']],['wv-b14',['2','3','4','0,25','0,50']]]){
+ await attempt('Calculations with multiple fields check each field and clear inputs on reload',async()=>{
+  for(const [topic,id,values] of [
+   ['bolger','wv-b13',['0,67','1,5']],
+   ['bolger','wv-b14',['2','3','4','0,25','0,50']],
+   ['radioaktivitet','ra-q2',['53','78','131']]
+  ]){
+   const content=await route(topic,'oppgaver');
+   assert.equal(await content.locator('#question-summary').count(),0);
    const exercise=content.locator(`[data-question="${id}"]`),inputs=exercise.locator('input');
    assert.equal(await inputs.count(),values.length);
    await inputs.first().fill(values[0]);
@@ -1777,7 +1786,8 @@ function assertMatrixQuestion(q,correct){
     assert.equal(await rows.nth(2).getByRole('radio',{name:/c\)\s*Gult lys/i}).count(),1);
    }
    const figure=card.locator('.q-figure svg');
-   assert.equal(await figure.first().isVisible(),Boolean(question.figure));
+   const renderedFigure=card.locator('.q-figure :is(svg, iframe.q-nuclide-chart)');
+   assert.equal(await renderedFigure.first().isVisible(),Boolean(question.figure),id);
    if(topicId==='bolger'){
     assert.ok(await figure.locator('[data-water-region=II] [data-water-crest]').count()>await figure.locator('[data-water-region=I] [data-water-crest]').count());
    }else if(id==='atom-17'){

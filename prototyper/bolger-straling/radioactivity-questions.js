@@ -1,4 +1,5 @@
-import {nuclideChartFigure} from '../../naturfag/bolger-straling/nuclide-chart-figure.js?v=20261210-nuklidezoom';
+import {nuclideChartFigure} from '../../naturfag/bolger-straling/nuclide-chart-figure.js?v=20261210-kartutsnitt';
+import {periodicTableFigure} from '../../naturfag/bolger-straling/periodic-table-figure.js?v=20261210-isotopoppgaver';
 
 const ink='var(--ink,#20352e)', muted='var(--muted,#52685f)', grid='var(--line,#cddbd1)';
 const background='var(--bg,#edf1eb)', surface='var(--surface,#fff)';
@@ -28,10 +29,46 @@ function nucleus(x,y,kinds){
     3:[[0,-9],[-9,7],[9,7]],
     4:[[-9,-9],[9,-9],[-9,9],[9,9]],
     5:[[0,-15],[14,-5],[9,13],[-9,13],[-14,-5]],
+    6:[[0,-18],[16,-9],[16,9],[0,18],[-16,9],[-16,-9]],
     7:[[0,-18],[16,-9],[16,9],[0,18],[-16,9],[-16,-9],[0,0]]
   }[kinds.length];
   return kinds.map((kind,index)=>particle(kind,x+positions[index][0],y+positions[index][1])).join('');
 }
+
+const nucleusParts=figure('ra-q17','Partikler i et atom',
+  'I den avgrensede kjernen er det to protoner og to nøytroner. To elektroner er tegnet utenfor kjernen.',
+  `<ellipse cx="206" cy="75" rx="87" ry="48" fill="none" stroke="${muted}" stroke-width="1.3"/>
+  <circle cx="206" cy="75" r="31" fill="${surface}" stroke="${muted}" stroke-dasharray="4 3"/>
+  ${nucleus(206,75,['p','n','n','p'])}${particle('e',121,84,7)}${particle('e',278,48,7)}
+  ${text(68,55,'Kjernen')}${line(99,52,178,64,muted)}
+  ${particle('p',31,156,7)}${text(69,161,'Proton')}
+  ${particle('n',131,156,7)}${text(180,161,'Nøytron')}
+  ${particle('e',250,156,7)}${text(302,161,'Elektron')}`,181);
+
+const elementModels=figure('ra-q18','Tre atomkjerner med ulike partikler',
+  'Kjerne A har to protoner og to nøytroner. B har to protoner og ett nøytron. C har tre protoner og tre nøytroner.',
+  [58,180,302].map((x,index)=>nucleus(x,53,[['p','p','n','n'],['p','p','n'],['p','n','p','n','p','n']][index])
+    +text(x,100,['A','B','C'][index],'font-weight="700"')).join('')
+  +particle('p',64,129,7)+text(103,135,'Proton')
+  +particle('n',220,129,7)+text(268,135,'Nøytron'),151);
+
+const hydrogenSymbols=figure('ra-q19','Symboler for tre hydrogenisotoper',
+  'Nukleontallene som står ved siden av H, er 1, 2 og 3 fra venstre mot høyre.',
+  [1,2,3].map(value=>{
+    const x=20+(value-1)*110;
+    return `<rect x="${x}" y="17" width="100" height="78" rx="8" fill="${surface}" stroke="${grid}"/>
+    <text x="${x+49}" y="71" font-family="Cambria Math,Georgia,serif" font-size="38"><tspan baseline-shift="super" font-size="22">${value}</tspan>H</text>`;
+  }).join(''),112);
+
+const decayObservations=figure('ra-q20','To observasjoner av atomkjerner',
+  'I rad A ser kjernen lik ut før og etter. I rad B er kjernen blitt endret, og en partikkel er på vei ut.',
+  `${text(115,31,'Før')}${text(252,31,'Senere')}
+  ${text(27,76,'A','font-weight="700"')}${text(27,140,'B','font-weight="700"')}
+  ${line(17,100,343,100)}
+  ${nucleus(115,70,['p','p','n','n'])}${nucleus(252,70,['p','p','n','n'])}
+  ${nucleus(115,134,['p','n','n'])}${nucleus(252,134,['p','n','p'])}
+  <path d="M149 70h61m-8-6 8 6-8 6M149 134h61m-8-6 8 6-8 6M276 133l41-15m-9-2 9 2-5 7" fill="none" stroke="${muted}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  ${particle('e',329,114,7)}`,165);
 
 const atomModels=figure('ra-q3','Tre modeller av et hydrogenatom',
   'A har ett proton i kjernen og ett elektron utenfor. B har ett proton og ett nøytron i kjernen og ett elektron utenfor. C har ett proton i kjernen og ingen elektroner utenfor.',
@@ -125,22 +162,29 @@ const radiationChoices=['Ingen','α','β⁻','β⁺','γ'];
 
 export const radioactivityQuestions=[
   {
-    id:'ra-q1',type:'matrix',layout:'choices',level:'Start',figure:nuclideChartFigure,
-    prompt:'Finn C-12, C-13 og C-14 i nuklidekartet.',
-    rows:[
-      {label:'a) Hvilke av de tre karbonisotopene er stabile?',choices:['C-12 og C-13','C-12 og C-14','Bare C-14','Alle tre'],correct:0},
-      {label:'b) Type stråling fra C-12',choices:radiationChoices,correct:0},
-      {label:'Type stråling fra C-13',choices:radiationChoices,correct:0},
-      {label:'Type stråling fra C-14',choices:radiationChoices,correct:2}
-    ],
-    answer:'<p><strong>a)</strong> C-12 og C-13 er stabile. C-14 er radioaktiv. De tre isotopene har seks protoner. De har henholdsvis seks, sju og åtte nøytroner.</p><p><strong>b)</strong> C-12 og C-13 sender ikke ut radioaktiv stråling. C-14 sender ut <strong>beta minus (β⁻)</strong> når kjernen blir til nitrogen-14.</p>'
+    id:'ra-q17',type:'mcq',level:'Start',figure:nucleusParts,
+    prompt:'Se på atommodellen. Hvilke av partiklene befinner seg i kjernen?',
+    choices:['Protoner og nøytroner','Protoner og elektroner','Nøytroner og elektroner'],
+    correct:0,
+    answer:'Atomkjernen består av <strong>protoner og nøytroner</strong>. Elektronene befinner seg utenfor kjernen.'
   },
   {
-    id:'ra-q2',type:'number',level:'Start',figure:nuclideChartFigure,
-    prompt:'Søk opp I-131 (jod-131) i nuklidekartet. Hvor mange nøytroner har kjernen?',
-    value:78,tolerance:0,unit:'nøytroner',
-    hint:'Se etter antall nøytroner i detaljene. Du kan også trekke protontallet fra nukleontallet.',
-    answer:'Kartet viser at jod-131 har 131 nukleoner, hvorav 53 er protoner. 131 − 53 = <strong>78 nøytroner</strong>.'
+    id:'ra-q18',type:'mcq',level:'Start',figure:elementModels,
+    prompt:'Hvilken av kjernene B og C tilhører samme grunnstoff som kjerne A?',
+    choices:['Bare B','Bare C','Både B og C'],correct:0,
+    answer:'<strong>B.</strong> Grunnstoffet bestemmes av antallet protoner. A og B har to protoner hver, så begge er helium. De har ulike nøytrontall og er derfor ulike isotoper.'
+  },
+  {
+    id:'ra-q19',type:'mcq',level:'Start',figure:hydrogenSymbols,
+    prompt:'Alle hydrogenkjerner har ett proton. Hvilket av symbolene viser hydrogen med ett nøytron?',
+    choices:['H-1','H-2','H-3'],correct:1,
+    answer:'<strong>H-2.</strong> Tallet 2 er nukleontallet. Kjernen har ett proton og ett nøytron, altså to nukleoner.'
+  },
+  {
+    id:'ra-q20',type:'mcq',level:'Start',figure:decayObservations,
+    prompt:'Figuren viser to observasjoner. I hvilken rad ser du et radioaktivt henfall?',
+    choices:['Rad A','Rad B','Begge radene'],correct:1,
+    answer:'<strong>Rad B.</strong> Der omdannes kjernen og sender ut en partikkel. En radioaktiv kjerne kan se uforandret ut en stund før den henfaller.'
   },
   {
     id:'ra-q3',type:'open',level:'Start',figure:atomModels,
@@ -148,21 +192,21 @@ export const radioactivityQuestions=[
     answer:'<strong>B</strong> viser en annen isotop. Kjernen har samme protontall som i A og ett nøytron mer. <strong>C</strong> viser et ion av samme isotop som A. Kjernen er lik, og atomet har mistet elektronet.'
   },
   {
+    id:'ra-q2',type:'number',level:'Start',figure:periodicTableFigure,
+    prompt:'Finn jod (I) i periodesystemet. Hvor mange protoner, nøytroner og nukleoner har kjernen i I-131?',
+    fields:[
+      {label:'Protoner',unit:'',value:53,tolerance:0},
+      {label:'Nøytroner',unit:'',value:78,tolerance:0},
+      {label:'Nukleoner',unit:'',value:131,tolerance:0}
+    ],
+    hint:'Atomnummeret gir antall protoner. Tallet 131 i I-131 gir antall protoner og nøytroner til sammen.',
+    answer:'Atomnummeret til jod er 53, så kjernen har <strong>53 protoner</strong>. I-131 har <strong>131 nukleoner</strong>. Det gir 131 − 53 = <strong>78 nøytroner</strong>.'
+  },
+  {
     id:'ra-q4',type:'mcq',level:'Start',figure:alphaModels,
     prompt:'Hvilken av modellene i figuren viser en alfapartikkel?',
     choices:['Modell 1','Modell 2','Modell 3'],correct:1,
     answer:'<strong>Modell 2.</strong> En alfapartikkel er en heliumkjerne med to protoner og to nøytroner.'
-  },
-  {
-    id:'ra-q5',type:'open',level:'Bruk',figure:nuclideChartFigure,
-    prompt:'Finn Rn-222 i nuklidekartet. Hvordan flytter du deg fra denne ruta ved ett alfahenfall? Finn datterkjernen, og oppgi navnet og nukleontallet.',
-    answer:'Gå <strong>to ruter mot venstre</strong> fordi nøytrontallet minker med to, og <strong>to ned</strong> fordi protontallet minker med to. Du finner <strong>polonium-218</strong> (Po-218). Nukleontallet minker fra 222 til 218.'
-  },
-  {
-    id:'ra-q6',type:'mcq',level:'Bruk',figure:nuclideChartFigure,
-    prompt:'P-32 henfaller til S-32 ved beta minus. Søk opp begge i nuklidekartet. Hvilken endring i kjernen bekrefter at dette er beta minus?',
-    choices:['Et proton blir et nøytron','Et nøytron blir et proton','Kjernen mister to protoner og to nøytroner','Antallet protoner og nøytroner er uendret'],correct:1,
-    answer:'<strong>Ett nøytron blir et proton.</strong> Kartet viser at protontallet øker fra 15 til 16, mens nøytrontallet går fra 17 til 16. Nukleontallet holder seg på 32.'
   },
   {
     id:'ra-q7',type:'open',level:'Bruk',
@@ -174,6 +218,33 @@ export const radioactivityQuestions=[
     prompt:'En eksitert atomkjerne sender ut gammafotonet i figuren. Hva skjer med antallet protoner og nøytroner?',
     choices:['Begge er uendret','Begge minker med to','Protontallet øker med ett, nøytrontallet minker med ett','Protontallet minker med ett, nøytrontallet øker med ett'],correct:0,
     answer:'<strong>Begge er uendret.</strong> Kjernen går til en tilstand med lavere energi og har fortsatt de samme protonene og nøytronene.'
+  },
+  {
+    id:'ra-q1',type:'matrix',layout:'choices',level:'Start',figure:nuclideChartFigure('carbon'),
+    prompt:'Finn C-12, C-13 og C-14 i nuklidekartet.',
+    rows:[
+      {label:'a) Hvilke av de tre karbonisotopene er stabile?',choices:['C-12 og C-13','C-12 og C-14','Bare C-14','Alle tre'],correct:0},
+      {label:'b) Type stråling fra C-12',choices:radiationChoices,correct:0},
+      {label:'Type stråling fra C-13',choices:radiationChoices,correct:0},
+      {label:'Type stråling fra C-14',choices:radiationChoices,correct:2}
+    ],
+    answer:'<p><strong>a)</strong> C-12 og C-13 er stabile. C-14 er radioaktiv. De tre isotopene har seks protoner. De har henholdsvis seks, sju og åtte nøytroner.</p><p><strong>b)</strong> C-12 og C-13 sender ikke ut radioaktiv stråling. C-14 sender ut <strong>beta minus (β⁻)</strong> når kjernen blir til nitrogen-14.</p>'
+  },
+  {
+    id:'ra-q6',type:'mcq',level:'Bruk',figure:nuclideChartFigure('phosphorus'),
+    prompt:'P-32 henfaller til S-32 ved beta minus. Søk opp begge i nuklidekartet. Hvilken endring i kjernen bekrefter at dette er beta minus?',
+    choices:['Et proton blir et nøytron','Et nøytron blir et proton','Kjernen mister to protoner og to nøytroner','Antallet protoner og nøytroner er uendret'],correct:1,
+    answer:'<strong>Ett nøytron blir et proton.</strong> Kartet viser at protontallet øker fra 15 til 16, mens nøytrontallet går fra 17 til 16. Nukleontallet holder seg på 32.'
+  },
+  {
+    id:'ra-q11',type:'open',level:'Bruk',figure:nuclideChartFigure('fluorine'),
+    prompt:'En elev påstår at nukleontallet alltid minker ved radioaktivt henfall. Bruk F-18 i nuklidekartet som eksempel. Finn datterkjernen ved beta pluss, og vurder påstanden.',
+    answer:'Datternukliden er <strong>O-18</strong>. Ved beta pluss blir ett proton til et nøytron. Summen av protoner og nøytroner er fortsatt 18, så eksemplet viser at nukleontallet kan være uendret. Kartet oppgir beta pluss og elektroninnfangning sammen for F-18, siden begge gir O-18.'
+  },
+  {
+    id:'ra-q5',type:'open',level:'Bruk',figure:nuclideChartFigure('radon'),
+    prompt:'<p>Finn Rn-222 i nuklidekartet.</p><p><strong>a)</strong> Hvordan flytter du deg fra denne ruta ved ett alfahenfall? Finn datterkjernen, og oppgi navnet og nukleontallet.</p><p><strong>b)</strong> Velg Rn-222 igjen, og klikk på «Kjede». Hvilken stabil kjerne ender henfallskjeden i?</p>',
+    answer:'<p><strong>a)</strong> Gå <strong>to ruter mot venstre</strong> fordi nøytrontallet minker med to, og <strong>to ned</strong> fordi protontallet minker med to. Du finner <strong>polonium-218</strong> (Po-218). Nukleontallet minker fra 222 til 218.</p><p><strong>b)</strong> Hovedkjeden ender i <strong>bly-206</strong> (Pb-206). Kartet viser den som stabil.</p>'
   },
   {
     id:'ra-q9',type:'number',level:'Bruk',figure:halfLifeBars,
@@ -188,26 +259,9 @@ export const radioactivityQuestions=[
     answer:'12 døgn er tre halveringstider. 3000 → 1500 → 750 → <strong>375 kjerner</strong>. Dette er forventet antall. Faktisk antall kan avvike fordi henfall er tilfeldig.'
   },
   {
-    id:'ra-q11',type:'open',level:'Bruk',figure:nuclideChartFigure,
-    prompt:'En elev påstår at nukleontallet alltid minker ved radioaktivt henfall. Bruk F-18 i nuklidekartet som eksempel. Finn datterkjernen ved beta pluss, og vurder påstanden.',
-    answer:'Datternukliden er <strong>O-18</strong>. Ved beta pluss blir ett proton til et nøytron. Summen av protoner og nøytroner er fortsatt 18, så eksemplet viser at nukleontallet kan være uendret. Kartet oppgir beta pluss og elektroninnfangning sammen for F-18, siden begge gir O-18.'
-  },
-  {
-    id:'ra-q12',type:'open',level:'Utfordring',figure:datingGraph,
-    prompt:'En skjelettbit har 27,4 % C-14 igjen. Kan den stamme fra eldre steinalder (10 000–4000 f.Kr.)? Anslå alderen fra kurven. Bruk 2026 som prøvetidspunkt.',
-    answer:'Den stiplede linja treffer kurven ved omtrent <strong>10 700 år</strong>. Regnet fra 2026 tilsvarer det omtrent 8700 f.Kr., som er innenfor perioden i oppgaven. Virkelige dateringer må kalibreres.'
-  },
-  {
     id:'ra-q13',type:'open',level:'Bruk',figure:trialsGraph,
     prompt:'Figuren viser to forsøk med 16 kjerner av samme isotop. Målingene er gjort med like lange mellomrom i begge forsøk. Hvorfor gir forsøkene ulike kurver? Hva kan vi si om hvilken kjerne som henfaller først?',
     answer:'Hvert henfall skjer på et tilfeldig tidspunkt. Derfor kan antallet kjerner som er igjen, være forskjellig ved samme måling. Vi kan anslå andelen igjen for mange kjerner uten å kunne forutsi hvilken enkeltkjerne som henfaller først.'
-  },
-  {
-    id:'ra-q14',type:'matrix',level:'Utfordring',figure:nuclideChartFigure,
-    prompt:'Finn U-238, og slå på «Kjede» i nuklidekartet. Følg hovedkjeden fram til Rn-222 er dannet. Hvor mange henfall av hver type skjer på veien?',
-    columns:['Én','To','Tre','Fire'],
-    rows:[{label:'Alfa',correct:3},{label:'Beta minus',correct:1}],
-    answer:'<strong>Fire alfahenfall</strong> er U-238 → Th-234, U-234 → Th-230, Th-230 → Ra-226 og Ra-226 → Rn-222. <strong>To beta minus-henfall</strong> ligger fra Th-234 via protaktinium til U-234. Kartet viser grunntilstandene; et trinn i den vanlige kjeden går via den eksiterte tilstanden Pa-234m.'
   },
   {
     id:'ra-q15',type:'open',level:'Bruk',figure:hearthFigure,
@@ -215,7 +269,19 @@ export const radioactivityQuestions=[
     answer:'<strong>Trekullet</strong> stammer fra et tre som tok opp karbon mens det levde. Etter at treet døde, avtok C-14-andelen. Steinene har en annen dannelseshistorie og gir vanligvis ingen C-14-alder for ildstedet.'
   },
   {
-    id:'ra-q16',type:'open',level:'Utfordring',figure:nuclideChartFigure,
+    id:'ra-q12',type:'open',level:'Utfordring',figure:datingGraph,
+    prompt:'En skjelettbit har 27,4 % C-14 igjen. Kan den stamme fra eldre steinalder (10 000–4000 f.Kr.)? Anslå alderen fra kurven. Bruk 2026 som prøvetidspunkt.',
+    answer:'Den stiplede linja treffer kurven ved omtrent <strong>10 700 år</strong>. Regnet fra 2026 tilsvarer det omtrent 8700 f.Kr., som er innenfor perioden i oppgaven. Virkelige dateringer må kalibreres.'
+  },
+  {
+    id:'ra-q14',type:'matrix',level:'Utfordring',figure:nuclideChartFigure('uranium'),
+    prompt:'Finn U-238, og slå på «Kjede» i nuklidekartet. Følg hovedkjeden fram til Rn-222 er dannet. Hvor mange henfall av hver type skjer på veien?',
+    columns:['Én','To','Tre','Fire'],
+    rows:[{label:'Alfa',correct:3},{label:'Beta minus',correct:1}],
+    answer:'<strong>Fire alfahenfall</strong> er U-238 → Th-234, U-234 → Th-230, Th-230 → Ra-226 og Ra-226 → Rn-222. <strong>To beta minus-henfall</strong> ligger fra Th-234 via protaktinium til U-234. Kartet viser grunntilstandene; et trinn i den vanlige kjeden går via den eksiterte tilstanden Pa-234m.'
+  },
+  {
+    id:'ra-q16',type:'open',level:'Utfordring',figure:nuclideChartFigure('astatine'),
     prompt:'Finn At-220 i nuklidekartet. Se på henfallsgrenene under «Henfall». Hvilken datterkjerne får du i hver gren, og hvilken av grenene er vanligst?',
     answer:'Den vanligste grenen er <strong>beta minus til Rn-220</strong> (omtrent 92 %). Ved <strong>alfahenfall blir datterkjernen Bi-216</strong> (omtrent 8 %). Én isotop kan altså ha flere mulige henfall.'
   }
