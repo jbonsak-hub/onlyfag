@@ -1,4 +1,4 @@
-import {elements,getIsotope,getPreferredDecay,maximumNeutrons,maximumProtons,verifiedIsotopes} from './isotope-data.js?v=20261210-isotopbygger';
+import {getIsotope,getPreferredDecay,maximumProtons,verifiedIsotopes} from './isotope-data.js?v=20261210-radonkjede';
 
 const styles = `<style>
 .topic-page .model.ra-builder{max-width:none;container-type:inline-size}
@@ -59,24 +59,29 @@ const styles = `<style>
 }
 </style>`;
 
-const initialProtons = 6;
-const initialNeutrons = 8;
+const initialIsotope = getIsotope(6,8);
 const color = {electron:'#9279c6',positron:'#5abca2'};
 
 const capitalize = text => text[0].toUpperCase()+text.slice(1);
 const isotopeName = ({name,a}) => `${capitalize(name)}-${a}`;
 const charge = value => value < 0 ? '−'+Math.abs(value) : value;
 const nuclide = (a,z,symbol) => `<span class="rb-nuclide" aria-hidden="true"><span>${a}</span><span>${charge(z)}</span><span>${symbol}</span></span>`;
-const selectionOptions = elements.slice(1,maximumProtons+1).map(([,name],index)=>{
-  const options = verifiedIsotopes.filter(({z})=>z===index+1);
-  return `<optgroup label="${capitalize(name)}">${options.map(item=>{
+const isotopesByProtons = new Map();
+for (const isotope of verifiedIsotopes) {
+  if (!isotopesByProtons.has(isotope.z)) isotopesByProtons.set(isotope.z,[]);
+  isotopesByProtons.get(isotope.z).push(isotope);
+}
+for (const options of isotopesByProtons.values()) options.sort((first,second)=>first.n-second.n);
+const initialOptions = isotopesByProtons.get(initialIsotope.z);
+const selectionOptions = Array.from(isotopesByProtons.values(),options=>{
+  return `<optgroup label="${capitalize(options[0].name)}">${options.map(item=>{
     const {z,n}=item;
-    return `<option value="${z},${n}"${z===initialProtons&&n===initialNeutrons?' selected':''}>${isotopeName(item)}</option>`;
+    return `<option value="${z},${n}"${item===initialIsotope?' selected':''}>${isotopeName(item)}</option>`;
   }).join('')}</optgroup>`;
 }).join('');
 
 export const isotopeBuilderHtml = `${styles}
-<div class="model ra-builder" data-model-layout="custom">
+<div class="model ra-builder" data-model-layout="custom" data-no-animation-controls>
   <div class="rb-layout">
     <div class="rb-visual">
       <div class="rb-title">
@@ -98,9 +103,9 @@ export const isotopeBuilderHtml = `${styles}
     </div>
     <div class="rb-panel" role="group" aria-label="Bygg og undersøk kjernen">
       <div class="rb-inputs">
-        <label>Velg en isotop <select id="ra-isotope-preset">${selectionOptions}<option value="egen">Egen kombinasjon</option></select></label>
-        <label>Protoner <input id="ra-protons" type="range" min="1" max="${maximumProtons}" value="${initialProtons}"></label>
-        <label>Nøytroner <input id="ra-neutrons" type="range" min="0" max="${maximumNeutrons}" value="${initialNeutrons}"></label>
+        <label>Velg en isotop <select id="ra-isotope-preset"><option value="" disabled hidden>Velg en ny isotop</option>${selectionOptions}</select></label>
+        <label>Protoner <input id="ra-protons" type="range" min="1" max="${maximumProtons}" value="${initialIsotope.z}"></label>
+        <label>Nøytroner <input id="ra-neutrons" type="range" min="0" max="${initialOptions.length-1}" value="${initialOptions.indexOf(initialIsotope)}"></label>
       </div>
       <div class="rb-status" aria-live="polite">
         <strong id="ra-nuclide-status">Radioaktiv</strong><span id="ra-nuclide-halflife"></span>
@@ -170,11 +175,6 @@ function particleGraphic(particle) {
   return `<circle r="7" fill="${color[type]}" class="rb-fly-particle"/><text class="rb-fly-particle-label" text-anchor="middle" y="-10">${type==='positron'?'e⁺':'e⁻'}</text>`;
 }
 
-function unknownIsotope(z,n) {
-  const [symbol,name] = elements[z];
-  return {z,n,a:z+n,symbol,name,stable:null};
-}
-
 const operation = label => label==='α'||label==='β⁻'||label==='β⁺' ? `${label}-henfall` : label;
 
 export function mountIsotopeBuilder(root,api) {
@@ -185,26 +185,31 @@ export function mountIsotopeBuilder(root,api) {
   const reaction=q('ra-builder-reaction'), status=q('ra-nuclide-status');
   const button=q('ra-builder-decay'), preferred=q('ra-preferred-decay');
   const motion = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
-  let chosen=getIsotope(initialProtons,initialNeutrons), decay=null, transition=null;
+  let chosen=initialIsotope, lastBuildable=initialIsotope, decay=null, transition=null;
   const outputs = [
     ['ra-proton-out','ra-proton-label','proton','protoner'],
     ['ra-neutron-out','ra-neutron-label','nøytron','nøytroner'],
     ['ra-builder-total','ra-builder-total-label','nukleon','nukleoner']
   ].map(([value,label,singular,plural])=>({value:q(value),label:q(label),singular,plural}));
 
-  function paintSelection(z,n) {
-    chosen = getIsotope(z,n) || unknownIsotope(z,n);
-    const {a,symbol,stable,halfLife} = chosen;
-    const allowed = z>=1 && z<=maximumProtons;
-    decay = allowed ? getPreferredDecay(z,n) : null;
-    const name = isotopeName(chosen);
-    pInput.max = String(Math.max(maximumProtons,z));
-    nInput.max = String(Math.max(maximumNeutrons,n));
-    pInput.value = String(z);
-    nInput.value = String(n);
-    preset.value = allowed && getIsotope(z,n) ? z+','+n : 'egen';
-    pInput.setAttribute('aria-valuetext',`${z} ${quantityLabel(z,'proton')}`);
-    nInput.setAttribute('aria-valuetext',`${n} ${quantityLabel(n,'nøytron')}`);
+  function paintSelection(isotope) {
+    chosen = isotope;
+    const {z,n,a,symbol,stable,halfLife} = isotope;
+    const options = isotopesByProtons.get(z);
+    decay = options ? getPreferredDecay(z,n) : null;
+    const name = isotopeName(isotope);
+    if (options) {
+      lastBuildable = isotope;
+      pInput.value = String(z);
+      nInput.setAttribute('max',String(options.length-1));
+      nInput.value = String(options.indexOf(isotope));
+      preset.value = z+','+n;
+      pInput.setAttribute('aria-valuetext',`${z} ${quantityLabel(z,'proton')}`);
+      nInput.setAttribute('aria-valuetext',`${n} ${quantityLabel(n,'nøytron')}`);
+    } else {
+      // Keep the build controls within the calcium limit when displaying a decay product.
+      preset.value = '';
+    }
     q('ra-notation').innerHTML = nuclide(a,z,symbol);
     q('ra-nuclide-name').textContent = name;
     outputs.forEach(({value,label,singular,plural},index)=>{
@@ -220,7 +225,7 @@ export function mountIsotopeBuilder(root,api) {
     button.textContent = decay ? 'Vis '+operation(decay.label) : '';
     const combined = decay && decay.reportedLabel!==decay.label;
     preferred.textContent = combined ? 'Nuklidekartet oppgir '+decay.reportedLabel+' samlet.'
-      : allowed && stable===false && !decay ? 'Henfallstype ikke oppgitt' : '';
+      : options && stable===false && !decay ? 'Henfallstype ikke oppgitt' : '';
     preferred.hidden = !preferred.textContent;
     nucleus.innerHTML = nucleusMarkup(chosen);
     title.textContent = `${name} med ${z} ${quantityLabel(z,'proton')} og ${n} ${quantityLabel(n,'nøytron')}`;
@@ -234,11 +239,12 @@ export function mountIsotopeBuilder(root,api) {
     button.disabled = !decay;
   }
 
-  function select(z,n) {
+  function select(isotope) {
+    if (!isotope || !isotopesByProtons.has(isotope.z)) return;
     clearAnimation();
     reaction.innerHTML = '';
     reaction.hidden = true;
-    paintSelection(z,n);
+    paintSelection(isotope);
     api.repaint(nucleus);
   }
 
@@ -262,7 +268,7 @@ export function mountIsotopeBuilder(root,api) {
     if (!transition.transformed) {
       transition.transformed = true;
       incoming.innerHTML = '';
-      paintSelection(daughter.z,daughter.n);
+      paintSelection(daughter);
       drawing.setAttribute('data-decay-phase','emission');
       outgoing.setAttribute('visibility','visible');
       pulse(time);
@@ -285,19 +291,26 @@ export function mountIsotopeBuilder(root,api) {
     return [...group.querySelectorAll('[data-rb-particle]')];
   }
 
-  const updateInputs = ()=>select(Math.min(maximumProtons,Number(pInput.value)),Math.min(maximumNeutrons,Number(nInput.value)));
-  pInput.addEventListener('input',updateInputs);
-  nInput.addEventListener('input',updateInputs);
+  pInput.addEventListener('input',()=>{
+    const options = isotopesByProtons.get(Number(pInput.value));
+    const distance = isotope => Math.abs(isotope.n-lastBuildable.n);
+    const nearest = options.reduce((closest,isotope)=>distance(isotope)<distance(closest) ? isotope : closest);
+    select(nearest);
+  });
+  nInput.addEventListener('input',()=>{
+    const options = isotopesByProtons.get(lastBuildable.z);
+    select(options[Number(nInput.value)]);
+  });
   preset.addEventListener('change',()=>{
-    if (preset.value==='egen') return;
-    select(...preset.value.split(',').map(Number));
+    const [z,n] = preset.value.split(',').map(Number);
+    select(getIsotope(z,n));
   });
   button.addEventListener('click',()=>{
     if (!decay || transition) return;
     reaction.innerHTML = equationMarkup(decay);
     reaction.hidden = false;
     if (motion?.matches) {
-      paintSelection(decay.daughter.z,decay.daughter.n);
+      paintSelection(decay.daughter);
       drawing.setAttribute('data-decay-phase','complete');
       api.repaint(nucleus);
       return;
@@ -313,6 +326,6 @@ export function mountIsotopeBuilder(root,api) {
     button.disabled = true;
     api.play(nucleus);
   });
-  paintSelection(initialProtons,initialNeutrons);
+  paintSelection(initialIsotope);
   api.onFrame(drawAnimation,nucleus);
 }

@@ -17,6 +17,7 @@ const matrixQuestions=[
  ['universet','ce-u-08',[0,1]],
  ['universet','ce-u-18',[0,0,0,1]],
  ['kommunikasjon','com-09',[1,2,0]],
+ ['radioaktivitet','ra-q1',[0,0,0,2]],
  ['radioaktivitet','ra-q14',[3,1]],
 ];
 const errors=[],failures=[],warnings=[],coverage=[];
@@ -300,6 +301,11 @@ function assertMatrixQuestion(q,correct){
  }finally{basicFixture.destroy();}
  const radioFixture=modelFixture(radioactivity,{reducedMotion:false});
  try{
+  radioFixture.change('ra-isotope-preset','6,14','change');
+  const carbonNeutron = +radioFixture.get('ra-neutrons').value;
+  radioFixture.change('ra-neutrons',carbonNeutron+1);
+  assert.equal(radioFixture.get('ra-neutron-out').textContent,'16','The neutron slider skips an unlisted carbon isotope.');
+  assert.equal(radioFixture.get('ra-isotope-preset').value,'6,16');
   radioFixture.change('ra-isotope-preset','7,8','change');
   assert.equal(radioFixture.get('ra-nuclide-status').getAttribute('data-stability'),'stable');
   assert.equal(radioFixture.get('ra-builder-total').textContent,'15');
@@ -327,7 +333,7 @@ function assertMatrixQuestion(q,correct){
   assert.equal(drawing.getAttribute('data-decay-phase'),'emission');
   assert.equal(radioFixture.get('ra-builder-outgoing').getAttribute('visibility'),'visible');
   assert.equal(+radioFixture.get('ra-protons').value,7);
-  assert.equal(+radioFixture.get('ra-neutrons').value,7);
+  assert.equal(radioFixture.get('ra-neutron-out').textContent,'7');
   for(let i=4;i<=15;i++)radioFixture.tick(i/10);
   assert.equal(drawing.getAttribute('data-decay-phase'),'complete');
   assert.equal(radioFixture.get('ra-nuclide-status').getAttribute('data-stability'),'stable');

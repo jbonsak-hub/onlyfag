@@ -1,4 +1,4 @@
-import {nuclideChartFigure} from '../../naturfag/bolger-straling/nuclide-chart-figure.js?v=20261210-oppgavekart';
+import {nuclideChartFigure} from '../../naturfag/bolger-straling/nuclide-chart-figure.js?v=20261210-nuklidezoom';
 
 const ink='var(--ink,#20352e)', muted='var(--muted,#52685f)', grid='var(--line,#cddbd1)';
 const background='var(--bg,#edf1eb)', surface='var(--surface,#fff)';
@@ -121,13 +121,19 @@ const hearthFigure=figure('ra-q15','Trekull og steiner fra et gammelt ildsted',
   ${line(77,133,158,75,ink)}${line(286,123,253,92,ink)}
   ${text(67,153,'Trekull')}${text(291,149,'Stein')}`,169);
 
+const radiationChoices=['Ingen','α','β⁻','β⁺','γ'];
+
 export const radioactivityQuestions=[
   {
-    id:'ra-q1',type:'mcq',level:'Start',figure:nuclideChartFigure,
-    prompt:'Finn C-12, C-13 og C-14 i nuklidekartet. Hvilke av de tre karbonisotopene er stabile?',
-    choices:['C-12 og C-13','C-12 og C-14','Bare C-14','Alle tre'],
-    correct:0,
-    answer:'<strong>C-12 og C-13</strong> er stabile. C-14 er radioaktiv. De ligger på samme rad fordi de har seks protoner, men de har henholdsvis seks, sju og åtte nøytroner.'
+    id:'ra-q1',type:'matrix',layout:'choices',level:'Start',figure:nuclideChartFigure,
+    prompt:'Finn C-12, C-13 og C-14 i nuklidekartet.',
+    rows:[
+      {label:'a) Hvilke av de tre karbonisotopene er stabile?',choices:['C-12 og C-13','C-12 og C-14','Bare C-14','Alle tre'],correct:0},
+      {label:'b) Type stråling fra C-12',choices:radiationChoices,correct:0},
+      {label:'Type stråling fra C-13',choices:radiationChoices,correct:0},
+      {label:'Type stråling fra C-14',choices:radiationChoices,correct:2}
+    ],
+    answer:'<p><strong>a)</strong> C-12 og C-13 er stabile. C-14 er radioaktiv. De tre isotopene har seks protoner. De har henholdsvis seks, sju og åtte nøytroner.</p><p><strong>b)</strong> C-12 og C-13 sender ikke ut radioaktiv stråling. C-14 sender ut <strong>beta minus (β⁻)</strong> når kjernen blir til nitrogen-14.</p>'
   },
   {
     id:'ra-q2',type:'number',level:'Start',figure:nuclideChartFigure,

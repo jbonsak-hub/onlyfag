@@ -1571,7 +1571,6 @@ canvas.addEventListener("lostpointercapture",endPointer);
 canvas.addEventListener("pointerleave",()=>{if(!chartPointers.size)clearHover()});
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
 canvas.addEventListener("wheel",e=>{
-  if(exerciseView&&!e.ctrlKey)return;
   e.preventDefault();
   if(pinch||e.deltaY===0)return;
   const factor=e.deltaY<0?1.12:.89;

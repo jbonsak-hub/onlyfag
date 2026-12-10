@@ -1,4 +1,4 @@
-import {groundStates} from './isotope-snapshot.js?v=20261210-isotopbygger';
+import {groundStates} from './isotope-snapshot.js?v=20261210-radonkjede';
 
 export const maximumProtons = 20;
 export const elements = [

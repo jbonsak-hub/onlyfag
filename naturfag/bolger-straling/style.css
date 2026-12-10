@@ -280,6 +280,16 @@ body.dark{color-scheme:dark;--bg:#12251f;--surface:#1a3028;--sidebar:#152a22;--i
 .q-matrix-pairs input[type=radio]{flex:none}
 .q-matrix-pairs [data-result=correct] label:has(input:checked){outline:2px solid var(--green);outline-offset:-2px}
 .q-matrix-pairs [data-result=wrong] label:has(input:checked){outline:2px dashed var(--red);outline-offset:-2px}
+.q-matrix-choice-set{min-width:0;margin:0 0 10px;padding:0;border:0}
+.q-matrix-choice-set legend{max-width:100%;margin-bottom:4px;padding:0;font-size:.85rem;font-weight:650;line-height:1.4}
+.q-matrix-choice-set .q-matrix-row-result{display:inline;margin-inline-start:6px}
+.q-matrix-choice-options{display:flex;flex-wrap:wrap;gap:5px}
+.q-matrix-choice-options label{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:.8rem;cursor:pointer}
+.q-matrix-choice-options input{width:16px;height:16px;margin:0;accent-color:var(--green);flex:none}
+.q-matrix-choice-options label:has(input:checked){background:var(--green-soft);border-color:var(--green)}
+.q-matrix-choice-set[data-result=correct] .q-matrix-row-result{color:var(--green)}
+.q-matrix-choice-set[data-result=wrong] .q-matrix-row-result{color:var(--red)}
+.q-matrix-choice-set[data-result=wrong] label:has(input:checked){border-color:var(--red);background:color-mix(in srgb,var(--red) 11%,var(--surface))}
 .q-matrix-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0 0}
 .q-matrix-feedback{margin:0;font-size:.8rem}
 .q-energy-instruction{margin:3px 5px 5px;font-size:.85rem;line-height:1.45}

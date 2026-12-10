@@ -231,27 +231,32 @@ function matrixFormHtml(q,draft){
  const values=Array.isArray(draft)?draft:[];
  const columns=q.columns??[];
  const pairs=!columns.length;
+ const choiceRows=q.layout==='choices';
+ const hiddenLabels=pairs&&!choiceRows?' sr-only':'';
  const columnId=index=>`${q.id}-column-${index}`;
  const headings=columns.map((column,index)=>`<th scope="col" id="${columnId(index)}">${column}</th>`).join('');
  const tableHead=pairs?'':`<colgroup><col class="q-matrix-label"><col span="${columns.length}"></colgroup>
    <thead><tr><td></td>${headings}</tr></thead>`;
  const rows=q.rows.map(({label,choices},index)=>{
   const rowId=`${q.id}-row-${index}`;
-  const rowLabel=`<span id="${rowId}"${pairs?' class="sr-only"':''}>${label}</span><span id="${rowId}-result" class="q-matrix-row-result${pairs?' sr-only':''}"></span>`;
+  const rowLabel=`<span id="${rowId}"${hiddenLabels?' class="sr-only"':''}>${label}</span><span id="${rowId}-result" class="q-matrix-row-result${hiddenLabels}"></span>`;
   const cells=(choices??columns).map((value,column)=>{
    const valueId=pairs?`${rowId}-value-${column}`:columnId(column);
    const cellLabel=pairs&&column===0?rowLabel:'';
    const optionText=pairs?`<span id="${valueId}">${value}</span>`:'';
-   return `<td>${cellLabel}<label><input type="radio" name="${rowId}" value="${column}"
-    aria-labelledby="${rowId} ${valueId}"${pairs?` aria-describedby="${rowId}-result"`:''}${values[index]===String(column)?' checked':''}>${optionText}</label></td>`;
+   const option=`<label><input type="radio" name="${rowId}" value="${column}"
+    aria-labelledby="${rowId} ${valueId}"${pairs?` aria-describedby="${rowId}-result"`:''}${values[index]===String(column)?' checked':''}>${optionText}</label>`;
+   return choiceRows?option:`<td>${cellLabel}${option}</td>`;
   }).join('');
+  if(choiceRows) return `<fieldset class="q-matrix-choice-set" data-matrix-row="${index}"><legend>${rowLabel}</legend><div class="q-matrix-choice-options">${cells}</div></fieldset>`;
   return `<tr data-matrix-row="${index}">${pairs?'':`<th scope="row">${rowLabel}</th>`}${cells}</tr>`;
  }).join('');
- return `<form class="q-matrix-form" autocomplete="off">
-  <table class="q-matrix-table${pairs?' q-matrix-pairs':''}" aria-labelledby="prompt-${q.id}">
+ const exercise=choiceRows?rows:`<table class="q-matrix-table${pairs?' q-matrix-pairs':''}" aria-labelledby="prompt-${q.id}">
    ${tableHead}
    <tbody>${rows}</tbody>
-  </table>
+  </table>`;
+ return `<form class="q-matrix-form" aria-labelledby="prompt-${q.id}" autocomplete="off">
+  ${exercise}
   <div class="q-matrix-actions"><button type="submit">Sjekk</button><p class="q-matrix-feedback" role="status"></p></div>
  </form>`;
 }
@@ -272,8 +277,9 @@ function questionHtml(q){
  const body=q.figure?
   `${prompt}<div class="q-figure">${q.figure}</div><div class="q-controls">${controls}</div>`:
   prompt+controls;
+ const type=q.type==='matrix'&&q.layout==='choices'?'mcq':q.type;
  const course=q.course?`<span class="q-course">(fra ${escapeHtml(q.course)})</span>`:'';
- return `<article class="q-card${q.figure?' q-has-figure':''}${q.type==='matrix'?' q-matrix':''}" data-question="${q.id}"><div class="q-top"><span class="q-number">${String(q.index+1).padStart(2,'0')}</span><span>${escapeHtml(q.level||'Bruk')}</span><span>· ${questionTypes[q.type]}</span>${course}<span class="q-status" ${solved?'':'hidden'}>✓ Mestret</span><span class="q-topic">${escapeHtml(q.topic.title)}</span><button class="q-bookmark" aria-label="${bookmarked?'Fjern bokmerke':'Merk oppgaven'}" aria-pressed="${bookmarked}" title="Merk oppgaven">${bookmarked?'★':'☆'}</button></div>${body}</article>`;
+ return `<article class="q-card${q.figure?' q-has-figure':''}${q.type==='matrix'?' q-matrix':''}" data-question="${q.id}"><div class="q-top"><span class="q-number">${String(q.index+1).padStart(2,'0')}</span><span>${escapeHtml(q.level||'Bruk')}</span><span>· ${questionTypes[type]}</span>${course}<span class="q-status" ${solved?'':'hidden'}>✓ Mestret</span><span class="q-topic">${escapeHtml(q.topic.title)}</span><button class="q-bookmark" aria-label="${bookmarked?'Fjern bokmerke':'Merk oppgaven'}" aria-pressed="${bookmarked}" title="Merk oppgaven">${bookmarked?'★':'☆'}</button></div>${body}</article>`;
 }
 function findQuestion(card){return allQuestions.find(q=>q.id===card.dataset.question);}
 function setSolved(q,card,solved){

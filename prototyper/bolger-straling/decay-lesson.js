@@ -16,7 +16,9 @@ const styles = `<style>
 .rd-nuclide{display:inline-grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:0 .11em;align-items:center;vertical-align:middle;line-height:1}
 .rd-nuclide-top,.rd-nuclide-bottom{font-size:.63em;text-align:right;line-height:1.05}
 .rd-nuclide-symbol{grid-column:2;grid-row:1 / 3}
-.rd-table .rd-reaction{font-size:1.02em}
+.rd-example .rd-reaction{font-size:1.5rem;gap:.28em .35em}
+.rd-example .rd-term{align-items:center}
+.rd-example .rd-nuclide-top,.rd-example .rd-nuclide-bottom{font-size:.74em;font-variant-numeric:tabular-nums}
 .topic-page .rd-model.model{max-width:820px}
 .rd-model .rd-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
 .rd-modes button{min-height:37px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:.89rem;font-weight:700;cursor:pointer}
