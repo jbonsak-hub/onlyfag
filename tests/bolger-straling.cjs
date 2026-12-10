@@ -16,6 +16,7 @@ const matrixQuestions=[
  ['universet','ce-u-17',[1,2,0]],
  ['universet','ce-u-08',[0,1]],
  ['universet','ce-u-18',[0,0,0,1]],
+ ['kommunikasjon','com-09',[1,2,0]],
 ];
 const errors=[],failures=[],warnings=[],coverage=[];
 let fixtureClockFactory;
@@ -120,7 +121,7 @@ function assertMatrixQuestion(q,correct){
  assert.deepEqual(source.map(t=>t.id).sort(),ids.slice().sort());
  const unique=new Set(),numeric=new Map();
  for(const t of source){assert.ok(t.sections.length&&t.terms.length&&t.questions.length>=10,t.id);for(const q of t.questions){assert.ok(!unique.has(q.id)&&q.prompt&&q.answer,q.id);unique.add(q.id);assert.ok(questionTypes.includes(q.type),q.id);if(q.type==='mcq')assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.choices.length,q.id);if(q.type==='number'){assertNumericQuestion(q);numeric.set(q.id,q);}}}
- const expected={'wv-b3':5/2,'wv-b4':1/2.5,'wv-b5':345/440,'wv-b6':4/2,'wv-b9':340*3,'wv-f1':35,'wv-f6':3+3,'em-03':3e8/1e8,'em-04':3e8/(500e-9)/1e14,'em-17':500,'atom-05':-.24-(-.54),'atom-12':6.63e-34*5e14/1e-19,'com-04':5*8,'com-10':36000/300000,'ra-q2':220-85,'ra-q9':Math.log2(40/5)*5730,'ra-q10':3000*2**(-12/4),'ra-q11':Math.log2(100/6.25)*5730,'ra-q16':1000*2**(-360/24),'sv-q7':250*20,'sv-q8':2.5*1000,'ce-a-08':340*(1-.3),'ce-a-09':238-230};
+ const expected={'wv-b3':5/2,'wv-b4':1/2.5,'wv-b5':345/440,'wv-b6':4/2,'wv-b9':340*3,'wv-f1':35,'wv-f6':3+3,'em-03':3e8/1e8,'em-04':3e8/(500e-9)/1e14,'em-17':500,'atom-05':-.24-(-.54),'atom-12':6.63e-34*5e14/1e-19,'com-04':5*8,'ra-q2':220-85,'ra-q9':Math.log2(40/5)*5730,'ra-q10':3000*2**(-12/4),'ra-q11':Math.log2(100/6.25)*5730,'ra-q16':1000*2**(-360/24),'sv-q7':250*20,'sv-q8':2.5*1000,'ce-a-08':340*(1-.3),'ce-a-09':238-230};
  for(const [id,value]of Object.entries(expected)){const q=numeric.get(id);assert.ok(q,id);assert.ok(Math.abs(q.value-value)<1e-8*Math.max(1,Math.abs(value)),id+' incorrect answer');}
  assert.deepEqual(numeric.get('wv-b13').fields.map(field=>field.value),[10/15,1.5]);
  assert.deepEqual(numeric.get('wv-b14').fields.map(field=>field.value),[2,3,4,.25,.5]);
@@ -129,7 +130,7 @@ function assertMatrixQuestion(q,correct){
  assert.equal(unique.size,139);
  const publicTopics=source.filter(t=>publishedIds.includes(t.id));
  assert.deepEqual(publicTopics.map(t=>t.id),publishedIds);
- assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,12,18,19,17]);
+ assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,12,18,19,17,12]);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='sort').map(question=>question.id),['em-15','atom-19']);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='diagram').map(question=>question.id),['em-19','atom-10','atom-21','atom-22']);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='matrix').map(question=>question.id),matrixQuestions.map(([,id])=>id));
@@ -152,7 +153,7 @@ function assertMatrixQuestion(q,correct){
  for(const [questionId,topicId] of [['wv-b8','em'],['wv-f3','em'],['wv-f13','universet']])assert.equal(source.find(t=>t.questions.some(q=>q.id===questionId))?.id,topicId,'Moved question belongs to its current teaching topic: '+questionId);
  const standingTask=publicTopics[0].questions.find(q=>q.id==='wv-b11');assert.ok(standingTask&&!/knut|\bbuk/i.test(standingTask.prompt+' '+standingTask.answer),'Standing-wave reasoning does not require the excluded glossary terms.');
  const publicEntry=fs.readFileSync(path.join(root,'naturfag/bolger-straling/entry.js'),'utf8');
- assert.deepEqual([...publicEntry.matchAll(/import \{(?:topics as \w+|emTopic|atomTopic|universeTopic)\} from ['"]([^'"]+)['"]/g)].map(m=>m[1].split('?')[0]).sort(),['./atom-topic.js','./em-spectrum.js','./universe-topic.js','./wave-basics.js','./waves.js'],'The published entry imports exactly the five released topic modules.');
+ assert.deepEqual([...publicEntry.matchAll(/import \{(?:topics as \w+|emTopic|atomTopic|universeTopic)\} from ['"]([^'"]+)['"]/g)].map(m=>m[1].split('?')[0]).sort(),['./atom-topic.js','./communication.js','./em-spectrum.js','./universe-topic.js','./wave-basics.js','./waves.js'],'The published entry imports all released topic modules.');
  const {atomTopic}=sourceModules['atom-topic'];
  assert.equal(atomTopic.id,'atomer');
  assert.equal(atomTopic.sections[0].title,'Spekteret til hydrogen');
@@ -177,10 +178,10 @@ function assertMatrixQuestion(q,correct){
  const starSpectrum=atomTopic.questions.find(question=>question.id==='atom-07');
  assert.match(starSpectrum.prompt,/målt lyset fra en ukjent stjerne/);
  assert.equal(starSpectrum.choices[starSpectrum.correct],'Hydrogen og helium');
- assert.deepEqual(sourceModules.communication.topics.map(t=>t.id),['kommunikasjon'],'Only communication remains in this prototype module.');
+ assert.deepEqual(sourceModules.communication.topics.map(t=>t.id),['kommunikasjon']);
  assert.deepEqual(sourceModules['cosmos-environment'].topics.map(t=>t.id),['atmosfaeren']);
  const prototypeEntry=fs.readFileSync(path.join(root,'prototyper/bolger-straling/app.js'),'utf8');
- assert.doesNotMatch(prototypeEntry,/naturfag\/bolger-straling\/(?:wave-basics|waves)\.js/);
+ assert.doesNotMatch(prototypeEntry,/(?:wave-basics|waves|communication)\.js/);
  for(const file of ['wave-basics.js','waves.js','em-spectrum.js','absorption.js','em-atoms.js','atom-lab.js','element-spectra.js','element-spectra-data.js','universe-topic.js','blackbody-lab.js','cosmology-timeline.js','bigbang-evidence.js','stellar-lifecycle.js','stellar-spectra.js','green-star-question.js','planck-cmb.webp','sollys-og-syn.webp','stellar-art'])assert.ok(!fs.existsSync(path.join(root,'prototyper/bolger-straling',file)),'Published modules and assets have one canonical source: '+file);
  const appSource=fs.readFileSync(rendererPath,'utf8');
  assert.ok(!appSource.includes('animation-speed'),'The global animation-speed control was removed.');
@@ -192,9 +193,12 @@ function assertMatrixQuestion(q,correct){
  const helperModules={};for(const name of ['atom-lab','waves-rainbow','isotope-data','math-presentation','animation-clock'])helperModules[name]=await import(moduleUrl(name));
  fixtureClockFactory=helperModules['animation-clock'].createAnimationClock;
  const {solutionHtml}=helperModules['math-presentation'];
- assert.equal(numeric.size,25,'All 25 numeric questions receive the shared solution format.');
+ assert.equal(numeric.size,24,'All numeric questions receive the shared solution format.');
  for(const q of numeric.values()){const html=solutionHtml(q);assert.ok(html.includes('calc-lines')&&html.includes('calc-row')&&html.includes('calc-rhs'),q.id+' has aligned calculation rows');assert.notEqual(html,q.answer,q.id+' has the shared mathematical presentation');}
  const fallback={id:'not-a-worked-example',answer:'Keep this explanation.'};assert.equal(solutionHtml(fallback),fallback.answer);
+ const streamQuestion=sourceModules.communication.topics[0].questions.find(question=>question.id==='com-10');
+ assert.equal(streamQuestion.choices[streamQuestion.correct],'340 m');
+ assert.match(solutionHtml(streamQuestion),/340 m[\s\S]*fram samtidig/);
  assert.ok(!topicRender.includes('class="section-links"')&&!topicRender.includes('nextHtml('),'Topic chip navigation and next-topic panels are removed.');
  const pageSource=fs.readFileSync(path.join(root,'prototyper/bolger-straling.html'),'utf8');assert.ok(!pageSource.includes('Utforsk sammenhenger. Bruk fagbegrepene.'),'The footer slogan is removed.');
  const wf=sourceModules['wave-basics'].waveFrequency;assert.equal(wf(6,2),3);assert.equal(wf(.5,8),.0625);
@@ -395,6 +399,9 @@ function assertMatrixQuestion(q,correct){
   assert.equal(comm.get('ema-network-path'),undefined);
   assert.equal(comm.get('ema-network-plot').querySelectorAll('.ema-network-link').length,3);
   assert.deepEqual(comm.get('ema-message-bytes').querySelectorAll('code').map(node=>node.textContent),['01001000','01000101','01001001']);
+  const wholeWave=comm.get('ema-signal-plot');
+  assert.equal(wholeWave.querySelectorAll('[data-ema-wave-character]').length,3);
+  assert.equal(wholeWave.querySelectorAll('.ema-coded-wave').length,24);
   assert.equal(comm.get('ema-byte'),undefined);
   const originalWave=comm.get('ema-signal-plot').querySelector('.ema-coded-wave').getAttribute('d');
   comm.root.querySelector('[data-ema-mode=fsk]').dispatch('click');
@@ -405,10 +412,14 @@ function assertMatrixQuestion(q,correct){
   comm.tick(.8);
   assert.ok(!/NaN|Infinity|undefined/.test(comm.html()));
   const signalTime=comm.now('#ema-signal-plot');assert.ok(signalTime>0);comm.pause('#ema-signal-plot');const signalBefore=comm.get('ema-signal-plot').serialize(),networkBefore=comm.get('ema-network-plot').serialize();comm.tick(.9);assert.equal(comm.get('ema-signal-plot').serialize(),signalBefore);assert.equal(comm.now('#ema-signal-plot'),signalTime);assert.ok(comm.now('#ema-network-plot')>signalTime);assert.notEqual(comm.get('ema-network-plot').serialize(),networkBefore,'Pausing the encoding waveform does not pause the radio network.');
+  const carrierStage=comm.get('ema-flow-plot').querySelector('[data-ema-flow-stage="2"]');
+  carrierStage.dispatch('click');
+  comm.tick(5.1);
+  assert.equal(carrierStage.getAttribute('aria-pressed'),'true','Manual stage selection stops the flow animation.');
  }finally{comm.destroy();}
  const revisionGroups=await require('./bolger-straling-revision.cjs').runRevisionChecks({modelFixture,topics:source});
  assert.ok(revisionGroups.length>=8);
- console.log('Source/model checks passed: 9 distinct topics, 139 questions; 5 published topics, 80 questions; 25 numeric exercises, 7 classification tables and 4 diagram exercises; independent model pause/repaint, Snell constraints, retarded Doppler, swing modes and outcomes, primary/secondary rainbow, atom cascades, isotope decay and absolute Planck units.');
+ console.log(`Source/model checks passed: ${source.length} distinct topics, ${unique.size} questions; ${publicTopics.length} published topics, ${publicTopics.flatMap(topic=>topic.questions).length} questions; ${numeric.size} numeric exercises and ${matrixQuestions.length} classification tables; independent model pause/repaint, Snell constraints, retarded Doppler, swing modes and outcomes, primary/secondary rainbow, atom cascades, isotope decay and absolute Planck units.`);
  if(process.argv.includes('--data-only'))return;
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const base='http://127.0.0.1:'+server.address().port, url=base+'/prototyper/bolger-straling.html';
@@ -1394,13 +1405,15 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await page.locator('.q-card').count(),qAll.length);
   assert.equal(await page.locator('.q-card.q-has-figure').count(),qAll.filter(question=>question.figure).length);
   assert.equal(await page.locator('.filterbar').count(),0);
-  await route('kommunikasjon','oppgaver');
-  assert.equal(await page.locator('.q-card').count(),data.find(t=>t.id==='kommunikasjon').questions.length);
-  assert.equal(await page.locator('.q-card.q-has-figure').count(),0);
-  assert.equal(await page.locator('.filterbar').count(),0);
+  const communication=data.find(t=>t.id==='kommunikasjon');
+  const content=await route('kommunikasjon','oppgaver');
+  assert.equal(await content.locator('.q-card').count(),communication.questions.length);
+  assert.ok(communication.questions.filter(question=>question.figure).length>=4);
+  assert.equal(await content.locator('.q-card.q-has-figure').count(),communication.questions.filter(question=>question.figure).length);
+  assert.equal(await content.locator('.filterbar').count(),0);
   await route('kommunikasjon','begreper');
-  assert.equal(await page.locator('#topic-content > .terms-list').count(),1);
-  assert.equal(await page.locator('.question-summary').count(),0);
+  assert.equal(await content.locator('#topic-content > .terms-list').count(),1);
+  assert.equal(await content.locator('.question-summary').count(),0);
  });
  await attempt('Automatic graphics respect reduced-motion preference',async()=>{const content=await route('fenomener');const svg=content.locator('#wv-interference');const before=await svg.innerHTML();await page.waitForTimeout(180);assert.equal(await svg.innerHTML(),before);await page.emulateMedia({reducedMotion:'no-preference'});await page.reload();const moving=await svg.innerHTML();await page.waitForTimeout(180);assert.notEqual(await svg.innerHTML(),moving);await page.emulateMedia({reducedMotion:'reduce'});await page.reload();const frozen=await svg.innerHTML();await page.waitForTimeout(180);assert.equal(await svg.innerHTML(),frozen);});
  await attempt('Each animated figure has an independent pause button',async()=>{await page.emulateMedia({reducedMotion:'no-preference'});const content=await route('bolger');const travel=content.locator('#wv-travel'),particles=content.locator('#wv-particles');await travel.evaluate(el=>el.closest('.model').querySelector('.animation-toggle').click());const stopped=await travel.innerHTML(),moving=await particles.innerHTML();await page.waitForTimeout(180);assert.equal(await travel.innerHTML(),stopped);assert.notEqual(await particles.innerHTML(),moving);assert.equal(await travel.evaluate(el=>el.closest('.model').querySelector('.animation-toggle').getAttribute('aria-pressed')),'true');await travel.evaluate(el=>el.closest('.model').querySelector('.animation-toggle').click());await page.waitForTimeout(180);assert.notEqual(await travel.innerHTML(),stopped);await page.emulateMedia({reducedMotion:'reduce'});});
@@ -1412,8 +1425,8 @@ function assertMatrixQuestion(q,correct){
    await content.locator('body.dark').waitFor();
   });
  });
- await attempt('Keyboard skip link preserves the current topic',async()=>{await route('kommunikasjon');const before=page.url();await page.locator('.skip').focus();await page.keyboard.press('Enter');assert.equal(page.url(),before);assert.equal(await page.evaluate(()=>document.activeElement.id),'main');});
- for(const width of [390,320])for(const id of [...prototypeIds,'universet'])await attempt('Mobile '+width+' '+id,async()=>{
+ await attempt('Keyboard skip link preserves the current topic',async()=>{await route('radioaktivitet');const before=page.url();await page.locator('.skip').focus();await page.keyboard.press('Enter');assert.equal(page.url(),before);assert.equal(await page.evaluate(()=>document.activeElement.id),'main');});
+ for(const width of [390,320])for(const id of [...prototypeIds,'universet','kommunikasjon'])await attempt('Mobile '+width+' '+id,async()=>{
   await page.setViewportSize({width,height:844});
   for(const [view,selector] of [['fagstoff','.content-section'],['oppgaver','.q-card']]){
    const content=await route(id,view);
@@ -1422,8 +1435,8 @@ function assertMatrixQuestion(q,correct){
    assert.equal(await content.locator('html').evaluate(html=>html.scrollWidth>html.clientWidth+1),false,'Rendered content overflow: '+view);
   }
  });
- await attempt('Mobile navigation opens/closes and route is keyboard reachable',async()=>{await page.setViewportSize({width:390,height:844});await route('kommunikasjon');await page.locator('#menu-button').click();assert.equal(await page.locator('#menu-button').getAttribute('aria-expanded'),'true');await page.keyboard.press('Escape');assert.equal(await page.locator('#menu-button').getAttribute('aria-expanded'),'false');await page.locator('#menu-button').click();await page.locator('[data-route="kommunikasjon/oppgaver"]').first().click();await page.locator('.q-card').first().waitFor();assert.equal(await page.locator('#menu-button').getAttribute('aria-expanded'),'false');});
- await attempt('Prototype lists four unpublished topics and redirects legacy wave routes',async()=>{
+ await attempt('Mobile navigation opens/closes and route is keyboard reachable',async()=>{await page.setViewportSize({width:390,height:844});await route('radioaktivitet');await page.locator('#menu-button').click();assert.equal(await page.locator('#menu-button').getAttribute('aria-expanded'),'true');await page.keyboard.press('Escape');assert.equal(await page.locator('#menu-button').getAttribute('aria-expanded'),'false');await page.locator('#menu-button').click();await page.locator('[data-route="radioaktivitet/oppgaver"]').first().click();await page.locator('.q-card').first().waitFor();assert.equal(await page.locator('#menu-button').getAttribute('aria-expanded'),'false');});
+ await attempt('Prototype lists the unpublished topics and redirects legacy wave routes',async()=>{
   await page.setViewportSize({width:1366,height:768});
   await page.goto(url+'#oversikt');
   await page.locator('.topic-card').first().waitFor();
@@ -1435,7 +1448,7 @@ function assertMatrixQuestion(q,correct){
   const bankIds=await page.locator('.q-card').evaluateAll(cards=>cards.map(card=>card.dataset.question).sort());
   const expectedIds=data.filter(topic=>prototypeIds.includes(topic.id)).flatMap(topic=>topic.questions.map(question=>question.id)).sort();
   assert.deepEqual(bankIds,expectedIds);
-  for(const id of ['bolger','fenomener','universet'])for(const [view,selector] of [['fagstoff','.content-section'],['oppgaver','.q-card'],['begreper','.term']]){
+  for(const id of ['bolger','fenomener','universet','kommunikasjon'])for(const [view,selector] of [['fagstoff','.content-section'],['oppgaver','.q-card'],['begreper','.term']]){
    await page.goto(url+'?legacy-wave=1#'+id+'/'+view);
    await page.waitForURL(new RegExp('/naturfag(?:\\.html)?#waves/'+id+'/'+view+'$'));
    const content=page.frameLocator('#waves-module-frame');
@@ -1447,6 +1460,9 @@ function assertMatrixQuestion(q,correct){
   await page.evaluate(()=>{location.hash='fenomener/fagstoff/to-spalter';});
   await page.waitForURL(/\/naturfag(?:\.html)?#waves\/fenomener\/fagstoff\/to-spalter$/);
   await page.frameLocator('#waves-module-frame').locator('#wave-anchor-to-spalter:focus').waitFor();
+  await page.goto(url+'#kommunikasjon/fagstoff/signalrekkevidde');
+  await page.waitForURL(/\/naturfag(?:\.html)?#waves\/kommunikasjon\/fagstoff\/signalrekkevidde$/);
+  await page.frameLocator('#waves-module-frame').locator('#wave-anchor-signalrekkevidde:focus').waitFor();
  });
  await attempt('The published atom topic supports all views and legacy routes',async()=>{
   await page.setViewportSize({width:1440,height:1000});

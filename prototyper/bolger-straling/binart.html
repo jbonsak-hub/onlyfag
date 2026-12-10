@@ -3,76 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Bygg et binært tall med åtte biter, og se hvordan UTF-8 koder din egen tekst.">
-  <title>Binære tall og tekst – Trådløs kommunikasjon – OnlyFag</title>
-  <style>html.dark { color-scheme:dark; background:#12251f }</style>
-  <script>
-    try {
-      document.documentElement.classList.toggle('dark', JSON.parse(localStorage.getItem('onlyfag-bolger-straling-v1'))?.theme === 'dark');
-    } catch {}
-  </script>
-  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="/naturfag/bolger-straling/style.css?v=20261201-leseavstand">
-  <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
-  <link rel="stylesheet" href="binart.css">
-  <script src="/assets/site-nav.js?v=20261201-2" defer></script>
-  <script src="/assets/analytics.js" defer></script>
-  <script src="binart.js" defer></script>
+  <meta http-equiv="refresh" content="0;url=/naturfag/bolger-straling/binart.html">
+  <link rel="canonical" href="https://onlyfag.no/naturfag/bolger-straling/binart.html">
+  <title>Binære tall og tekst – OnlyFag</title>
 </head>
-<body data-subject="naturfag">
-  <script>document.body.classList.toggle('dark', document.documentElement.classList.contains('dark'));</script>
-  <a href="#main" class="skip">Hopp til innholdet</a>
-  <header class="tool-header">
-    <div class="header-inner">
-      <nav aria-label="Navigasjon">
-        <a href="/" data-site-back>OnlyFag</a>
-        <a href="/naturfag.html" data-subject-home>Naturfag</a>
-      </nav>
-      <div class="header-tools">
-        <button type="button" id="theme-button" class="icon-button" aria-label="Bytt til mørk visning" title="Bytt til mørk visning">◐</button>
-        <button type="button" data-info-trigger aria-label="Om siden"></button>
-      </div>
-    </div>
-  </header>
-  <main id="main">
-    <a class="back-link" id="back" href="/prototyper/bolger-straling.html#kommunikasjon/fagstoff/digital-koding"><span aria-hidden="true">←</span> Til trådløs kommunikasjon</a>
-    <h1>Binære tall og tekst</h1>
-    <p class="lead">En bit kan ha verdien 0 eller 1. Åtte biter utgjør én byte. Det gir 256 mulige bitmønstre.</p>
-    <section class="lesson" aria-labelledby="integer-title">
-      <h2 id="integer-title">Bygg et heltall</h2>
-      <p>Endre tallet eller trykk på bitene. Verdien av hver plass er dobbelt så stor som plassen til høyre. Bare plassene med en 1-er teller med i summen.</p>
-      <div class="integer-model">
-        <div class="decimal-control">
-          <label for="decimal">Titallssystemet</label>
-          <input id="decimal" type="number" min="0" max="255" step="1" value="72" inputmode="numeric" aria-describedby="number-range">
-          <small id="number-range">Heltall fra 0 til 255</small>
-        </div>
-        <div class="binary-control">
-          <p class="control-label" id="bits-label">Totallssystemet</p>
-          <div id="bits" role="group" aria-labelledby="bits-label"></div>
-          <output id="sum" aria-label="Summen av posisjonsverdiene">64 + 8 = 72</output>
-        </div>
-      </div>
-      <p id="number-error" role="status" hidden>Skriv et heltall fra 0 til 255.</p>
-    </section>
-    <section class="lesson" aria-labelledby="text-title">
-      <h2 id="text-title">Fra bokstaver til biter</h2>
-      <p>Unicode gir bokstaver og andre tegn nummer som kalles kodepunkter. UTF-8 skriver hvert kodepunkt med én til fire byter. Hver bokstav i <strong>HEI</strong> bruker én byte. Bytter du til <strong>hei</strong>, skifter biten med posisjonsverdi 32.</p>
-      <table id="examples">
-        <caption class="sr-only">HEI og hei kodet i UTF-8. Den tredje biten fra venstre har posisjonsverdi 32.</caption>
-        <thead class="sr-only"><tr><th scope="col">Tekst</th><th scope="col">Første bokstav</th><th scope="col">Andre bokstav</th><th scope="col">Tredje bokstav</th></tr></thead>
-        <tbody></tbody>
-      </table>
-      <div class="message-controls">
-        <label for="message">Skriv din egen tekst</label>
-        <textarea id="message" rows="2" spellcheck="false">Blå</textarea>
-        <div class="result-heading"><h3>UTF-8</h3><output id="byte-count" for="message"></output></div>
-        <div id="encoded"></div>
-        <button type="button" id="more" class="secondary" hidden>Vis flere tegn</button>
-      </div>
-    </section>
-    <noscript><p>Slå på JavaScript for å endre bitene og kode din egen tekst.</p></noscript>
-  </main>
+<body>
+  <a href="/naturfag/bolger-straling/binart.html">Åpne Binære tall og tekst på OnlyFag</a>
 </body>
 </html>

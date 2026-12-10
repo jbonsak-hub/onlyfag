@@ -4,7 +4,8 @@ const radios = {
   '3g': {label:'3G', band:'2,1 GHz'},
   '4g': {label:'4G', band:'800 MHz'},
   '5g': {label:'5G', band:'3,5 GHz'},
-  wifi: {label:'Wi-Fi', band:'5 GHz'},
+  wifi24: {label:'Wi-Fi', band:'2,4 GHz', showRate:true},
+  wifi5: {label:'Wi-Fi', band:'5 GHz', showRate:true},
   bluetooth: {label:'Bluetooth', band:'2,4 GHz'}
 };
 
@@ -18,27 +19,29 @@ const places = [
     '3g':[0.75,'I dette historiske eksemplet gir 3G dekning ved huset. 3G-nettene i Norge er nå avviklet.'],
     '4g':[10,'Den korte avstanden gir gode forhold for 4G. Mobilen får mer data per sekund enn fra 4G-masten bak åsen.'],
     '5g':[55,'Huset ligger nær 5G-masten og har nesten fri sikt. Et bredt frekvensbånd gir plass til mye data per sekund.']}},
-  {id:'router', label:'Naborommet', distance:'7 m · én vegg', usual:'wifi', equipment:'Ruteren i naborommet er en Wi-Fi-sender.', links:{
-    wifi:[24,'Wi-Fi fra ruteren når gjennom innerveggen. Materialet i veggen og andre nett i nærheten kan påvirke datafarten.']}},
+  {id:'router', label:'Naborommet', distance:'7 m · én vegg', usual:'wifi24', equipment:'Ruteren i naborommet er en Wi-Fi-sender.', links:{
+    wifi24:[12], wifi5:[7]}},
   {id:'laptop', label:'Samme rom', distance:'2 m', usual:'bluetooth', equipment:'Den bærbare PC-en kan sende lokalt med Wi-Fi og Bluetooth.', links:{
-    wifi:[40,'PC-en og mobilen kan dele filer over en direkte Wi-Fi-forbindelse. Ingen vegg står mellom dem.'],
+    wifi24:[16], wifi5:[40],
     bluetooth:[0.12,'PC-en kan overføre en fil direkte til mobilen med Bluetooth. På kort avstand holder det med liten sendeeffekt.']}}
 ];
 const number = new Intl.NumberFormat('nb-NO', {maximumFractionDigits:2});
+const dataRate = (source,tech) => number.format(source.links[tech]?.[0]??0);
+const bluetoothSymbol = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 7l12 10-6 5V2l6 5L6 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 function tree(x,y,s,fill) {
   return `<g transform="translate(${x} ${y}) scale(${s})" fill="${fill}"><path d="M-2 0h4v-9h-4z"/><path d="m0-29-6 11h3l-6 9h4l-5 7H10l-5-7h4l-6-9h3z"/></g>`;
 }
 
-function mast(x,y,s) {
+export function mast(x,y,s) {
   return `<g transform="translate(${x} ${y}) scale(${s})" stroke-linecap="round" stroke-linejoin="round"><path d="m-12 0 10-76 3 0 11 76m-21-11 16-13-13-12 9-11-7-10m-1 20 13 13-18 13m4-14 13 14m-13-25 10-12m-7-11 3-8" fill="none" stroke="#294857" stroke-width="2.1"/><path d="M0-75v-9m-8 7h16M-8-65H8" stroke="#315360" stroke-width="2.4"/><g fill="#eaf1ef" stroke="#3c5965" stroke-width="1.5"><rect x="-11" y="-82" width="5.5" height="18" rx="1.8"/><rect x="5" y="-82" width="5.5" height="18" rx="1.8"/></g><path d="M-14 0h28" stroke="#435f62" stroke-width="3"/></g>`;
 }
 
-function satellite(x,y,s) {
+export function satellite(x,y,s) {
   return `<g transform="translate(${x} ${y}) scale(${s}) rotate(22)" stroke-linejoin="round"><path d="M-24 0h48" stroke="#cfddd9" stroke-width="3"/><g fill="#446a9c" stroke="#abc8d8" stroke-width="1.5"><path d="M-40-9h25v18h-25zM15-9h25v18H15z"/></g><path d="M-32-9V9m8-18V9m47-18V9m8-18V9m-71-9h25m30 0h25" fill="none" stroke="#9bbbd0" stroke-width=".9"/><path d="m-9-8 5-4H7l5 5v14L6 12H-7l-3-5z" fill="#d8ad65" stroke="#e9d6ab" stroke-width="1.2"/><path d="m-7-8 4-3H7l4 4-4 2H-4z" fill="#f5d58f"/><path d="m5 9 7 8" stroke="#e5d7b6" stroke-width="2"/><path d="M5 16q6 10 15 2l-7-7z" fill="#e6e6d7" stroke="#8298a0"/><path d="m13 17 6 9" stroke="#f3e7cb" stroke-width="1.8"/></g>`;
 }
 
-function house(x,y,s) {
+export function house(x,y,s) {
   return `<g transform="translate(${x} ${y}) scale(${s})" stroke-linejoin="round">
   <path d="M0-91h221v91H0z" fill="#f8e8c7" stroke="#665242" stroke-width="2"/>
   <path d="M4-87h99v82H4z" fill="#f0e5c9"/><path d="M109-87h108v82H109z" fill="#ffeac8"/>
@@ -90,20 +93,36 @@ function scene(narrow,source,tech) {
 
 function result(source,tech) {
   const radio=radios[tech], link=source.links[tech];
-  const rate=link?.[0]??0;
-  const reason=link?.[1]??`${source.equipment} Forbindelsen til mobilen støtter derfor ikke ${radio.label} fra denne senderen.`;
-  return `<div class="wr-speed"><span>Datafart til mobilen</span><strong data-range-rate>${number.format(rate)} <small>MB/s</small></strong></div>
-    <div class="wr-description"><strong>${radio.label} · ${radio.band} · ${source.distance}</strong><p>${reason}</p></div>`;
+  const reason=radio.showRate?'':link?.[1]??`${source.equipment} Forbindelsen til mobilen støtter derfor ikke ${radio.label} fra denne senderen.`;
+  return `<div class="wr-speed"><span>Datafart til mobilen</span><strong data-range-rate>${dataRate(source,tech)} <small>MB/s</small></strong></div>
+    <div class="wr-description"><strong>${radio.label} · ${radio.band} · ${source.distance}</strong>${reason?`<p>${reason}</p>`:''}</div>`;
+}
+
+function radioChoice(id,radio,source,activeTech) {
+  const label=radio.showRate?`${radio.label} ${radio.band}`:radio.label;
+  const rate=radio.showRate?`<small data-range-band-rate="${id}">${dataRate(source,id)} MB/s</small>`:'';
+  return `<button type="button" data-range-tech="${id}" aria-pressed="${id===activeTech}">${label}${rate}</button>`;
 }
 
 export function rangeMarkup() {
   const initial=places[2], tech=initial.usual;
-  return `<link rel="stylesheet" href="${new URL('./range.css',import.meta.url).href}">
+  const choice=id=>radioChoice(id,radios[id],initial,tech);
+  return `<link rel="stylesheet" href="${new URL('./range.css?v=20261210-wifi-bluetooth',import.meta.url).href}">
     <div class="model wr-model" id="wireless-range" data-model-layout="custom">
     <div class="wr-picture">${scene(false,initial,tech)}${scene(true,initial,tech)}</div>
+    <div class="wr-picture-tools"><button type="button" class="wr-bluetooth" data-range-bluetooth aria-haspopup="dialog" aria-controls="wr-bluetooth-dialog" aria-label="Om Bluetooth-symbolet" title="Om Bluetooth-symbolet">${bluetoothSymbol}</button></div>
+    <dialog class="wr-bluetooth-dialog" id="wr-bluetooth-dialog" aria-labelledby="wr-bluetooth-title">
+      <div class="wr-bluetooth-heading">${bluetoothSymbol}<h3 id="wr-bluetooth-title">Bluetooth-symbolet</h3></div>
+      <p>Bluetooth er oppkalt etter kong Harald Blåtann. Symbolet setter sammen runene for H og B, initialene hans.</p>
+      <form method="dialog"><button type="submit" class="secondary">Lukk</button></form>
+    </dialog>
     <div class="wr-controls">
       <fieldset><legend>Velg sender</legend><div class="wr-choices">${places.map((place,i)=>`<button type="button" data-range-source="${place.id}" aria-pressed="${place===initial}"><span class="wr-index" aria-hidden="true">${i+1}</span>${place.label}</button>`).join('')}</div></fieldset>
-      <fieldset><legend>Velg radiosamband</legend><div class="wr-choices">${Object.entries(radios).map(([id,radio])=>`<button type="button" data-range-tech="${id}" aria-pressed="${id===tech}">${radio.label}</button>`).join('')}</div></fieldset>
+      <fieldset><legend>Velg radiosamband</legend><div class="wr-choices">
+        ${['satellite','3g','4g','5g'].map(choice).join('')}
+        <div class="wr-wifi-choices">${choice('wifi24')}${choice('wifi5')}</div>
+        ${choice('bluetooth')}
+      </div></fieldset>
     </div>
     <div class="wr-result" data-range-result aria-live="polite" aria-atomic="true">${result(initial,tech)}</div>
     <details class="wr-notes"><summary>Om datafarten i modellen</summary>
@@ -116,6 +135,8 @@ export function bindRange(root) {
   const model=root.querySelector('#wireless-range');
   if (!model) return;
   let source=places[2], tech=source.usual;
+  const bluetoothDialog=model.querySelector('#wr-bluetooth-dialog');
+  model.querySelector('[data-range-bluetooth]').addEventListener('click',()=>bluetoothDialog.showModal());
   model.addEventListener('click',event=>{
     const place=event.target.closest('[data-range-source],[data-range-place]');
     const radio=event.target.closest('[data-range-tech]');
@@ -132,6 +153,8 @@ export function bindRange(root) {
       button.setAttribute('aria-pressed',String(button.dataset.rangeSource===source.id));
     for (const button of model.querySelectorAll('[data-range-tech]'))
       button.setAttribute('aria-pressed',String(button.dataset.rangeTech===tech));
+    for (const rate of model.querySelectorAll('[data-range-band-rate]'))
+      rate.textContent=`${dataRate(source,rate.dataset.rangeBandRate)} MB/s`;
     model.querySelector('.wr-picture').innerHTML=scene(false,source,tech)+scene(true,source,tech);
     model.querySelector('[data-range-result]').innerHTML=result(source,tech);
   });

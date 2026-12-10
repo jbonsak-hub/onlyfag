@@ -1,5 +1,8 @@
 import {renderAntenna, bindAntenna} from './antenna.js?v=20261202-radiobolger';
-import {rangeMarkup, bindRange} from './range.js?v=20261202-radiobolger';
+import {renderElectronField, bindElectronField} from './electron-field.js?v=20261210-elektronfelt';
+import {rangeMarkup, bindRange} from './range.js?v=20261210-wifi-bluetooth';
+import {binaryQuestion, wifiQuestion, wallQuestion, linkQuestion, streamQuestion} from './communication-questions.js?v=20261210-oppgaver';
+import {binaryExerciseHtml, mountBinaryExercise} from './binart.js?v=20261210-binaer-dialog';
 
 const fmt = (x, digits = 2) => x.toLocaleString('nb-NO', {maximumFractionDigits: digits});
 const line = (points) => points.map((p,i) => `${i ? 'L' : 'M'}${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(' ');
@@ -26,6 +29,17 @@ const sharedStyle = `<style>
 .ema-formula-box{padding:18px 20px!important}.ema-formula-grid{display:grid;grid-template-columns:.9fr 1.3fr;gap:26px}.ema-formula-box h3{font-size:16px!important;margin-bottom:10px!important}.ema-formula-box .calc-lines{font-size:17px}.ema-formula-box p{font-size:12px;line-height:1.65;margin:12px 0 0}.ema-formula-box .calc-rhs{white-space:normal}
 .ema-rgb-screen{aspect-ratio:auto!important;height:auto!important;max-height:none!important;overflow:visible!important;background:#000}.ema-rgb-screen>svg{position:static!important;inset:auto!important;width:100%!important;height:auto!important;max-height:none!important;display:block;aspect-ratio:360/210}.ema-rgb-screen output{position:static!important;display:block;text-align:center;margin:0;padding:5px 8px;border-radius:0 0 10px 10px;font-size:11px}
 .ema-flow-buttons{display:flex;gap:6px;flex-wrap:wrap}.ema-flow-readout{display:block;font-size:12px;line-height:1.6;padding:9px 12px;background:var(--sidebar);border-radius:8px}.ema-flow-readout strong{color:var(--green)}.ema-network-readout>div+div{margin-top:5px}.ema-network-svg,.ema-flow-svg{width:100%;height:auto;display:block}
+.ema-flow-model .controls{margin:0 0 10px;padding-top:0;border-top:0}
+.ema-flow-card-grid{--ema-flow-gap:clamp(12px,3vw,34px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px var(--ema-flow-gap);margin-bottom:10px}
+.ema-flow-card-grid .ema-flow-card{position:relative;display:grid;place-items:center;align-content:center;gap:3px;min-width:0;min-height:78px;padding:4px 1px;color:var(--ink);background:var(--sidebar);border:1px solid var(--line);border-radius:8px;text-align:center;font-size:clamp(10px,1.35vw,13px);line-height:1.25}
+.ema-flow-card-grid .ema-flow-card[aria-pressed=true]{color:var(--ink);background:var(--green-soft);border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.ema-flow-card-grid .ema-flow-card:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.ema-flow-card-grid .ema-flow-card svg{display:block;width:min(104px,100%);height:42px;margin:0;overflow:visible}
+.ema-flow-card-grid .ema-flow-card:nth-child(4){grid-area:2/3}.ema-flow-card-grid .ema-flow-card:nth-child(5){grid-area:2/2}.ema-flow-card-grid .ema-flow-card:nth-child(6){grid-area:2/1}
+.ema-flow-card-grid .ema-flow-card::after{position:absolute;color:var(--muted);font:13px/1 system-ui,sans-serif;pointer-events:none;text-align:center}
+.ema-flow-card-grid .ema-flow-card:nth-child(-n+2)::after{content:'→';width:var(--ema-flow-gap);left:100%;top:calc(50% - 6px)}
+.ema-flow-card-grid .ema-flow-card:nth-child(3)::after{content:'↓';width:100%;left:0;top:calc(100% + 3px)}
+.ema-flow-card-grid .ema-flow-card:nth-child(4)::after,.ema-flow-card-grid .ema-flow-card:nth-child(5)::after{content:'←';width:var(--ema-flow-gap);right:100%;top:calc(50% - 6px)}
 @media(max-width:650px){.ema-formula-grid{grid-template-columns:1fr;gap:18px}.ema-formula-box .calc-lines{font-size:15px}.ema-formula-box{padding:14px!important}.ema-rgb-screen{max-width:400px;margin-inline:auto}}
 
 .ema-wave-types{margin:0 0 14px;display:grid;gap:0}.ema-wave-types>div{display:grid;grid-template-columns:190px 1fr;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}.ema-wave-types dt{font-weight:650;color:var(--green);font-size:13px}.ema-wave-types dd{margin:0;font-size:12px;line-height:1.65}
@@ -48,10 +62,12 @@ const sharedStyle = `<style>
 @media(max-width:650px){.topic-page .ema-spectrum-model .ema-spectrum-lower{grid-template-columns:1fr!important;gap:10px!important}.topic-page .ema-spectrum-model .ema-values{grid-template-columns:1fr!important}.topic-page .ema-spectrum-model .ema-values>div{padding:6px 9px!important}.topic-page .ema-spectrum-model .ema-values strong{font-size:14px!important}}
 .ema-formula-box .ema-word-relation{font-size:13px;font-weight:650;line-height:1.5;margin:10px 0 5px}.ema-formula-box .ema-formula-grid>div>p:not(.ema-word-relation){font-size:11px;line-height:1.55;margin:8px 0}
 
-.ema-binary-link{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 14px;margin:10px 0 0;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--surface);text-decoration:none}
-.ema-binary-link:hover,.ema-binary-link:focus-visible{border-color:var(--green);outline-offset:3px}
-.ema-binary-link b{display:block;color:var(--green);font-size:.98rem}.ema-binary-link small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
-.ema-link-bits{padding:7px 8px;border:1px solid var(--line);border-radius:6px;color:var(--green);background:var(--green-soft);font:650 .82rem/1 ui-monospace,monospace}
+.ema-binary-launch{display:inline-flex;align-items:center;gap:8px;margin-top:4px;padding:6px 10px;color:var(--green);background:var(--surface)}
+.ema-binary-launch:hover,.ema-binary-launch:focus-visible{border-color:var(--green);outline-offset:3px}
+.ema-link-bits{padding:5px 6px;border:1px solid var(--line);border-radius:5px;color:var(--green);background:var(--green-soft);font:650 .78rem/1 ui-monospace,monospace}
+.ema-binary-dialog{width:calc(100% - 18px);max-width:680px;max-height:calc(100dvh - 18px);padding:clamp(10px,2.2vw,20px)}
+.ema-binary-dialog .dialog-heading{position:sticky;top:0;z-index:1;margin:0 0 6px;background:var(--surface)}
+.ema-binary-dialog .dialog-heading h2{font-size:clamp(18px,2.5vw,21px);line-height:1.25}
 .topic-page .model.ema-byte-model{display:block;max-width:none}
 .ema-byte-control{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:0 0 9px}
 .ema-byte-control label{display:grid;gap:4px;width:min(210px,100%);font-size:.81rem;font-weight:650}
@@ -72,43 +88,51 @@ const sharedStyle = `<style>
 .ema-mode-explanation{font-size:.79rem;margin:5px 0;color:var(--muted)}
 .ema-byte-model .animation-surface{display:grid}
 .topic-page .ema-byte-model .animation-surface>.animation-toolbar{position:static;grid-row:1;justify-self:end}
-.ema-byte-model #ema-signal-plot{display:block;width:100%;height:auto;max-height:225px;margin:4px 0}
-.ema-bit-highlight{fill:var(--green-soft,#e0efe8)}
-.ema-encoded-bit{fill:var(--ink);font:650 23px ui-monospace,monospace}
-.ema-signal-axis{fill:var(--muted);font:19px system-ui,sans-serif}
-.ema-coded-wave{fill:none;stroke:var(--muted);stroke-width:2.4;vector-effect:non-scaling-stroke}
-.ema-coded-wave[data-bit="1"]{stroke:var(--green);stroke-width:2.8}
+.ema-byte-model #ema-signal-plot{margin:5px 0 8px}
+.ema-signal-characters{display:flex;flex-wrap:wrap;gap:4px}
+.ema-signal-character{flex:var(--ema-signal-bytes) 1 var(--ema-signal-basis);min-width:min(100%,var(--ema-signal-basis));border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.ema-signal-character[data-ema-wave-state="active"]{border-color:var(--green)}
+.ema-signal-letter{display:block;background:var(--sidebar);color:var(--ink);text-align:center;font-weight:700;font-size:12px;line-height:1.55}
+.ema-signal-bits{display:grid;grid-template-columns:repeat(var(--ema-signal-bits),minmax(0,1fr));text-align:center;font:600 9px/1.35 ui-monospace,monospace;color:var(--muted)}
+.ema-byte-model .ema-signal-character svg{display:block;width:100%;height:42px;max-height:none;margin:0}
+.ema-wave-sent,.ema-wave-active{fill:var(--green-soft)}.ema-wave-sent{opacity:.62}
+.ema-wave-indicator{stroke:var(--green);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.ema-signal-axis{display:block;text-align:right;color:var(--muted);font-size:11px;line-height:1.45}
+.ema-coded-wave{fill:none;stroke:var(--muted);stroke-width:1.05;vector-effect:non-scaling-stroke}
+.ema-coded-wave[data-bit="1"]{stroke:var(--green);stroke-width:1.4}
 .ema-byte-result{padding:9px 11px;border-left:3px solid var(--green);background:var(--sidebar);font-size:.85rem;overflow-wrap:anywhere}
 @media(max-width:435px){
- .ema-binary-link{gap:7px;padding:9px}.ema-link-bits{padding:5px}.ema-binary-link small{line-height:1.3}
  .ema-byte-card{min-width:0;padding:5px 6px}.ema-byte-card code{font-size:.79rem}
  .ema-byte-control label{width:min(164px,100%)}.ema-byte-control{gap:7px}
  .ema-modulation-options button{padding:6px 7px;font-size:.79rem}
- .ema-encoded-bit{font-size:34px}.ema-signal-axis{font-size:29px}
 }
 </style>`;
 
 const byteString = value => value.toString(2).padStart(8, '0');
 const bitSeconds = .24;
-const bitWidth = 90;
-const plotInset = 20;
+const bitWidth = 32;
 
-function byteWave(bits, frequencyMode) {
+function characterWave(character, encoded, frequencyMode) {
+  const bits = Array.from(encoded,byteString).join('');
+  const width = bits.length * bitWidth;
   const parts = [...bits].map((bit, index) => {
-    const x = plotInset + index * bitWidth;
-    const cycles = frequencyMode ? (bit === '1' ? 4 : 2) : 3;
-    const amplitude = frequencyMode ? 29 : (bit === '1' ? 41 : 11);
-    const points = Array.from({length:73}, (_, i) => [x + i / 72 * bitWidth, 92 - amplitude * Math.sin(i / 72 * cycles * 2 * Math.PI)]);
-    return `<line x1="${x}" x2="${x}" y1="42" y2="140" class="ema-gridline" stroke-dasharray="3 4"/>
-      <text x="${x + bitWidth / 2}" y="29" text-anchor="middle" class="ema-encoded-bit">${bit}</text>
-      <path d="${line(points)}" class="ema-coded-wave" data-bit="${bit}"/>`;
+    const x = index * bitWidth;
+    const cycles = frequencyMode ? (bit === '1' ? 3 : 1) : 2;
+    const amplitude = frequencyMode ? 12 : (bit === '1' ? 15 : 5);
+    const points = Array.from({length:49}, (_, i) => [x+i/48*bitWidth,20-amplitude*Math.sin(i/48*cycles*2*Math.PI)]);
+    return `<path d="M${x} 0V40" class="ema-gridline" stroke-dasharray="2 3"/><path d="${line(points)}" class="ema-coded-wave" data-bit="${bit}"/>`;
   });
-  return `<title>Åtte biter i en modulert radiobølge</title>
-    <desc>${bits.split('').join(' ')}. Bitene har ${frequencyMode ? 'lik amplitude og to ulike frekvenser' : 'lik frekvens og to ulike amplituder'}.</desc>
-    <rect id="ema-bit-highlight" x="${plotInset}" y="3" width="${bitWidth}" height="138" rx="7" class="ema-bit-highlight"/>
-    <line x1="${plotInset}" x2="${plotInset + 8 * bitWidth}" y1="92" y2="92" class="ema-gridline"/>
-    ${parts.join('')}
-    <text x="740" y="160" text-anchor="end" class="ema-signal-axis">Tid →</text>`;
+  return `<div class="ema-signal-character" data-ema-wave-character style="--ema-signal-bytes:${encoded.length};--ema-signal-basis:${72*encoded.length}px;--ema-signal-bits:${bits.length}">
+    <bdi class="ema-signal-letter">${escape(character === ' ' ? '␠' : character)}</bdi>
+    <div class="ema-signal-bits">${[...bits].map(bit=>`<span>${bit}</span>`).join('')}</div>
+    <svg viewBox="0 0 ${width} 40" preserveAspectRatio="none" aria-hidden="true">
+      <rect class="ema-wave-sent" width="0" height="40"/>
+      <rect class="ema-wave-active" width="${bitWidth}" height="40" visibility="hidden"/>
+      <path d="M0 20H${width}" class="ema-gridline"/>
+      ${parts.join('')}
+      <path class="ema-wave-indicator" d="M0 0V40" visibility="hidden"/>
+    </svg>
+  </div>`;
 }
 
 function bindByteTransmission(root, api) {
@@ -117,8 +141,38 @@ function bindByteTransmission(root, api) {
   const count = q('#ema-byte-count'), status = q('#ema-received'), explanation = q('#ema-mode-explanation');
   const restart = q('#ema-message-restart'), modes = [...root.querySelectorAll('[data-ema-mode]')];
   const encoder = new TextEncoder();
-  let bytes = new Uint8Array(), markers = [], mode = 'ask', origin = 0;
-  let displayedByte = -1, displayedBit = -1, displayedCount = -1;
+  let bytes = new Uint8Array(), characters = [], markers = [], waveSegments = [], mode = 'ask', origin = 0;
+  let displayedSent = -1, displayedCount = -1;
+
+  function drawWave(){
+    const shape = mode === 'fsk' ? 'ulike frekvenser' : 'ulik amplitude';
+    plot.setAttribute('aria-label', bytes.length ? `Hele meldingen som radiobølge. 0 og 1 har ${shape}.` : 'Ingen melding');
+    plot.innerHTML = bytes.length
+      ? `<div class="ema-signal-characters">${characters.map(([character,encoded])=>characterWave(character,encoded,mode==='fsk')).join('')}</div><span class="ema-signal-axis" aria-hidden="true">Tid →</span>`
+      : '<p>Skriv en melding for å se bølgen.</p>';
+    let bitOffset = 0;
+    waveSegments = Array.from(plot.querySelectorAll('[data-ema-wave-character]'), (element,index)=>{
+      const bitCount = characters[index][1].length*8;
+      const segment = {element,bitOffset,bitCount,sent:element.querySelector('.ema-wave-sent'),active:element.querySelector('.ema-wave-active'),indicator:element.querySelector('.ema-wave-indicator')};
+      bitOffset += bitCount;
+      return segment;
+    });
+  }
+
+  function showProgress(sent){
+    for(const segment of waveSegments){
+      const {element,bitOffset,bitCount,active,indicator} = segment;
+      const progress = Math.min(bitCount,Math.max(0,sent-bitOffset));
+      const x = progress*bitWidth;
+      const sending = sent>=bitOffset && sent<bitOffset+bitCount;
+      segment.sent.setAttribute('width',x);
+      active.setAttribute('x',x);
+      active.setAttribute('visibility',sending ? 'visible' : 'hidden');
+      indicator.setAttribute('transform',`translate(${x} 0)`);
+      indicator.setAttribute('visibility',sending ? 'visible' : 'hidden');
+      element.setAttribute('data-ema-wave-state',sending ? 'active' : progress===bitCount ? 'sent' : 'waiting');
+    }
+  }
 
   function render(time) {
     if (!bytes.length) return;
@@ -127,18 +181,10 @@ function bindByteTransmission(root, api) {
     const sent = Math.min(bitCount, Math.floor(elapsed / bitSeconds));
     const done = sent === bitCount;
     const activeByte = Math.min(bytes.length - 1, Math.floor(sent / 8));
-    const activeBit = done ? 8 : sent % 8;
     const received = Math.floor(sent / 8);
-    if (activeByte !== displayedByte) {
-      plot.innerHTML = byteWave(byteString(bytes[activeByte]), mode === 'fsk');
-      displayedByte = activeByte;
-      displayedBit = -1;
-    }
-    if (activeBit !== displayedBit) {
-      const highlight = q('#ema-bit-highlight');
-      highlight.setAttribute('x', plotInset + Math.min(activeBit, 7) * bitWidth);
-      highlight.setAttribute('opacity', done ? '0' : '1');
-      displayedBit = activeBit;
+    if (sent !== displayedSent) {
+      showProgress(sent);
+      displayedSent = sent;
     }
     if (received !== displayedCount) {
       markers.forEach((marker, index) => marker.setAttribute('data-state',
@@ -151,16 +197,16 @@ function bindByteTransmission(root, api) {
 
   function rewind(play) {
     origin = api.now(plot);
-    displayedByte = displayedBit = displayedCount = -1;
+    displayedSent = displayedCount = -1;
     if (play) api.play(plot);
     api.repaint(plot);
   }
 
   function updateMessage() {
     bytes = encoder.encode(input.value);
+    characters = Array.from(input.value,character=>[character,encoder.encode(character)]);
     let index = 0;
-    strip.innerHTML = Array.from(input.value, character => {
-      const encoded = encoder.encode(character);
+    strip.innerHTML = characters.map(([character,encoded])=>{
       const label = character === ' ' ? 'Mellomrom' : character;
       return Array.from(encoded, (byte, part) => `<div class="ema-byte-card" data-ema-byte="${index++}" data-state="waiting">
         <span>${escape(label)}${encoded.length > 1 ? ` · ${part+1}/${encoded.length}` : ''}</span><code>${byteString(byte)}</code>
@@ -170,9 +216,9 @@ function bindByteTransmission(root, api) {
     count.textContent = `${bytes.length} ${bytes.length === 1 ? 'byte' : 'byter'} · ${bytes.length * 8} biter`;
     restart.disabled = !bytes.length;
     if (!bytes.length) {
-      plot.innerHTML = '<title>Ingen melding</title><text x="380" y="90" text-anchor="middle" class="ema-signal-axis">Skriv en melding for å se bølgen.</text>';
       status.textContent = 'Ingen data å sende ennå.';
     }
+    drawWave();
     rewind(false);
   }
 
@@ -182,6 +228,7 @@ function bindByteTransmission(root, api) {
     explanation.textContent = mode === 'fsk'
       ? '0 gir lav frekvens, 1 gir høy frekvens. Amplituden er den samme.'
       : '0 gir lav amplitude, 1 gir høy amplitude. Frekvensen er den samme.';
+    drawWave();
     rewind(false);
   }));
   input.addEventListener('input', updateMessage);
@@ -193,44 +240,129 @@ function bindByteTransmission(root, api) {
 function mountCommunication(root,api){
   bindByteTransmission(root,api);
   mountCommunicationFlow(root,api);
+  mountBinaryDialog(root);
   mountMobileNetwork(root,api);
   bindRange(root);
-  return bindAntenna(root,api);
+  const stopAntenna = bindAntenna(root,api);
+  const stopElectronField = bindElectronField(root,api);
+  return () => {
+    stopAntenna?.();
+    stopElectronField?.();
+  };
 }
 
+const binaryStyles = new URL('./binart.css?v=20261210-binaer-dialog',import.meta.url).href;
+const binaryDialog = `<link rel="stylesheet" href="${binaryStyles}">
+  <button id="digital-koding" class="ema-binary-launch" type="button" aria-haspopup="dialog" aria-controls="ema-binary-dialog" aria-expanded="false">
+    <span class="ema-link-bits" aria-hidden="true">0101</span> Prøv binærspråket
+  </button>
+  <dialog id="ema-binary-dialog" class="ema-binary-dialog" aria-labelledby="ema-binary-title">
+    <div class="dialog-heading"><h2 id="ema-binary-title">Binære tall og tekst</h2><button id="ema-binary-close" class="icon-button" type="button" aria-label="Lukk" autofocus>×</button></div>
+    ${binaryExerciseHtml}
+  </dialog>`;
+
+function mountBinaryDialog(root){
+  const launch = root.querySelector('#digital-koding');
+  const dialog = root.querySelector('#ema-binary-dialog');
+  const close = dialog.querySelector('#ema-binary-close');
+  let ready = false;
+
+  launch.addEventListener('click',()=>{
+    if (!ready) {
+      mountBinaryExercise(dialog);
+      ready = true;
+    }
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+    launch.setAttribute('aria-expanded','true');
+    close.focus({preventScroll:true});
+  });
+  close.addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('close',()=>{
+    launch.setAttribute('aria-expanded','false');
+    launch.focus({preventScroll:true});
+  });
+  dialog.addEventListener('click',event=>{
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX<box.left || event.clientX>box.right || event.clientY<box.top || event.clientY>box.bottom) dialog.close();
+  });
+}
+
+const flowPhone = '<rect x="44" y="2" width="32" height="48" rx="5" fill="var(--surface)" stroke="var(--green)" stroke-width="1.5"/><rect x="48" y="9" width="24" height="29" rx="2" fill="var(--green-soft)"/><text data-ema-flow-message x="60" y="27" text-anchor="middle" fill="var(--ink)" font-size="9">HEI</text><circle cx="60" cy="44" r="2" fill="var(--green)"/>';
+const flowStages = [
+  ['Melding','En melding begynner som tekst, lyd eller bilde i en enhet.',flowPhone],
+  ['Biter','Teksten kodes som biter. Her vises den første byten. Ett tegn kan bruke flere byter i UTF-8.','<text id="ema-flow-bits" x="60" y="31" text-anchor="middle" fill="var(--ink)" font-size="17" font-family="ui-monospace,monospace">01001000</text>'],
+  ['Bærebølge','Senderen lar bitene styre en egenskap ved bærebølgen, for eksempel amplitude eller frekvens.','<path id="ema-flow-wave" fill="none" stroke="var(--blue)" stroke-width="2.4"/>'],
+  ['Antenne','Vekslende elektriske strømmer i antennen gir elektromagnetiske bølger som brer seg ut.','<path d="M60 6v40m-14 0L60 6l14 40m-22-15h16" fill="none" stroke="var(--green)" stroke-width="2"/><path d="M38 10q-13 15 0 30m44-30q13 15 0 30" fill="none" stroke="var(--blue)" stroke-width="2"/>'],
+  ['Basestasjon','Basestasjonen tar imot radiosignalet og kobler informasjonen videre gjennom mobilnettet.','<path d="M54 5v42m-17 0L54 5l17 42m-31-10h28m-24-10h20m-20 10 20-10" fill="none" stroke="var(--green)" stroke-width="2"/><path d="M31 8q-13 15 0 28m46-28q13 15 0 28" fill="none" stroke="var(--blue)" stroke-width="2"/><rect x="76" y="34" width="19" height="13" rx="2" fill="var(--green)"/>'],
+  ['Mottaker','Mottakerens antenne registrerer et signal. Bitene dekodes, og meldingen kan vises eller spilles av.',flowPhone]
+];
+
+const communicationFlow = `<div class="model ema-flow-model" data-model-layout="custom" data-no-animation-controls>
+  <div class="controls"><label class="control" for="ema-flow-stage">Følg informasjonsveien
+    <select id="ema-flow-stage"><option value="auto">Hele signalveien</option>${flowStages.map(([name],i)=>`<option value="${i}">${i+1}. ${name}</option>`).join('')}</select>
+  </label></div>
+  <div id="ema-flow-plot" class="ema-flow-card-grid" role="group" aria-label="Seks ledd fra melding til mottaker">
+    ${flowStages.map(([name,,icon],i)=>`<button class="ema-flow-card" type="button" data-ema-flow-stage="${i}" aria-pressed="${i===0}" aria-controls="ema-flow-readout"><svg viewBox="0 0 120 52" aria-hidden="true">${icon}</svg><span>${i+1}. ${name}</span></button>`).join('')}
+  </div>
+  <div id="ema-flow-readout" class="ema-flow-readout"></div>
+</div>`;
+
 function mountCommunicationFlow(root,api){
-  const q=s=>root.querySelector(s),choice=q('#ema-flow-stage'),input=q('#ema-message');
-  const plot=q('#ema-flow-plot'),encoder=new TextEncoder();
-  const names=['Melding','Biter','Bærebølge','Antenne','Basestasjon','Mottaker'];
-  const explanations=[
-    'En melding begynner som tekst, lyd eller bilde i en enhet.',
-    'Teksten kodes som biter. Den første byten er markert; ett tegn kan bruke flere byter i UTF-8.',
-    'Senderen lar bitene styre en egenskap ved bærebølgen, for eksempel amplitude eller frekvens.',
-    'Vekslende elektriske strømmer i antennen gir elektromagnetiske bølger som brer seg ut.',
-    'Basestasjonen tar imot radiosignalet og kobler informasjonen videre gjennom mobilnettet.',
-    'Mottakerens antenne registrerer et signal. Bitene dekodes, og meldingen kan vises eller spilles av.'
-  ];
-  function render(t){
-    const message=Array.from(input.value).slice(0,3).join('') || '–';
-    const bytes=encoder.encode(input.value),bits=bytes.length?byteString(bytes[0]):'–';
-    const selected=choice.value==='auto'?Math.floor(t*.65)%6:Number(choice.value),positions=[[108,75],[380,75],[650,75],[650,204],[380,204],[108,204]];
-    let graphic='<title>Fra melding til radiobølge og tilbake til melding</title><desc>Seks ledd viser hvordan en digital melding kodes i en bærebølge, sendes med en antenne via en basestasjon og dekodes hos mottakeren.</desc><defs><marker id="ema-flow-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7Z" fill="#7c9f95"/></marker></defs>';
-    const connections=['M185 75H292','M466 75H562','M650 111V160','M563 204H468','M294 204H186'];
-    graphic+=connections.map(d=>`<path d="${d}" fill="none" stroke="#9ab2a7" stroke-width="2" marker-end="url(#ema-flow-arrow)"/>`).join('');
-    positions.forEach(([x,y],i)=>{
-      graphic+=`<rect x="${x-82}" y="${y-38}" width="164" height="76" rx="10" fill="${selected===i?'var(--green-soft,#e7f3e9)':'var(--sidebar,#eff4ef)'}" stroke="${selected===i?'#377b63':'var(--line,#d8e3de)'}" stroke-width="${selected===i?2:1}"/><text x="${x}" y="${i<3?25:258}" text-anchor="middle" class="ema-svg-text">${i+1}. ${names[i]}</text>`;
-      if(i===0||i===5)graphic+=`<rect x="${x-18}" y="${y-26}" width="36" height="52" rx="5" fill="var(--surface,#fff)" stroke="#4b877b" stroke-width="1.5"/><rect x="${x-13}" y="${y-19}" width="26" height="32" rx="2" fill="#d5ece2"/><text x="${x}" y="${y+2}" text-anchor="middle" fill="#275f4e" font-size="10">${escape(message)}</text><circle cx="${x}" cy="${y+20}" r="2" fill="#4b877b"/>`;
-      if(i===1)graphic+=`<text x="${x}" y="${y+5}" text-anchor="middle" fill="var(--ink,#20352e)" font-size="19" font-family="ui-monospace,monospace">${bits}</text>`;
-      if(i===2){const pts=Array.from({length:101},(_,n)=>[x-65+n*1.3,y-18*Math.sin(n/100*6*Math.PI-t*3)]);graphic+=`<path d="${line(pts)}" fill="none" stroke="#287d89" stroke-width="2.3"/>`;}
-      if(i===3)graphic+=`<path d="M${x} ${y-22}v44m-16 0 16-44 16 44m-25-15h18" fill="none" stroke="#448170" stroke-width="2"/><path d="M${x-24} ${y-20}q-13 15 0 30m48-30q13 15 0 30" fill="none" stroke="#489ead" stroke-width="2"/>`;
-      if(i===4)graphic+=`<path d="M${x} ${y-23}v45m-18 0 18-45 18 45m-26-17h16" fill="none" stroke="#448170" stroke-width="2"/><path d="M${x-28} ${y-19}q-14 14 0 28m56-28q14 14 0 28" fill="none" stroke="#489ead" stroke-width="2"/><rect x="${x+30}" y="${y+7}" width="20" height="15" rx="2" fill="#8baaa0"/>`;
-    });
-    plot.innerHTML=graphic;
-    q('#ema-flow-readout').innerHTML=`<div><strong>${names[selected]}:</strong> ${explanations[selected]}</div>`;
+  const q = selector => root.querySelector(selector);
+  const choice = q('#ema-flow-stage'), input = q('#ema-message');
+  const plot = q('#ema-flow-plot'), wave = q('#ema-flow-wave'), readout = q('#ema-flow-readout');
+  const cards = Array.from(plot.querySelectorAll('[data-ema-flow-stage]'));
+  const phones = plot.querySelectorAll('[data-ema-flow-message]'), displayedBits = q('#ema-flow-bits');
+  const encoder = new TextEncoder();
+  const stageSeconds = 4;
+  let selected = -1, firstStage = 0, startedAt = 0;
+
+  function showStage(index){
+    if (index === selected) return;
+    selected = index;
+    cards.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+    const [name,description] = flowStages[index];
+    readout.innerHTML = `<strong>${name}</strong> ${description}`;
   }
-  choice.addEventListener('change',()=>api.repaint(plot));
-  input.addEventListener('input',()=>api.repaint(plot));
-  api.onFrame(render,plot);
+
+  function animate(time){
+    showStage((firstStage + Math.floor((time-startedAt)/stageSeconds)) % flowStages.length);
+    const points = Array.from({length:61},(_,i)=>[8+i*104/60,26-12*Math.sin(i/60*6*Math.PI-time*2)]);
+    wave.setAttribute('d',line(points));
+  }
+
+  let stopAnimation = api.onFrame(animate,plot);
+  function select(value){
+    choice.value = value;
+    if (value === 'auto') {
+      readout.removeAttribute('aria-live');
+      if (!stopAnimation) {
+        firstStage = selected;
+        startedAt = api.now(plot);
+        stopAnimation = api.onFrame(animate,plot);
+      }
+      api.play(plot);
+    } else {
+      stopAnimation?.();
+      stopAnimation = null;
+      readout.setAttribute('aria-live','polite');
+      showStage(Number(value));
+    }
+  }
+
+  function updateMessage(){
+    const preview = Array.from(input.value).slice(0,3).join('') || '–';
+    phones.forEach(phone=>phone.textContent=preview);
+    const [firstByte] = encoder.encode(input.value);
+    displayedBits.textContent = firstByte === undefined ? '–' : byteString(firstByte);
+  }
+
+  choice.addEventListener('change',()=>select(choice.value));
+  cards.forEach((button,i)=>button.addEventListener('click',()=>select(String(i))));
+  input.addEventListener('input',updateMessage);
+  updateMessage();
 }
 
 const relayLegs=[
@@ -322,9 +454,9 @@ function byteTransmissionLesson() {
         </div>
       </fieldset>
       <p id="ema-mode-explanation" class="ema-mode-explanation">0 gir lav amplitude, 1 gir høy amplitude. Frekvensen er den samme.</p>
-      <svg id="ema-signal-plot" viewBox="0 0 760 169" role="img"></svg>
+      <div id="ema-signal-plot" role="img"></div>
       <div id="ema-received" class="ema-byte-result" role="status"></div>
-      <details class="ema-model-details"><summary>Om modellen</summary><p>Det opplyste feltet viser biten som sendes. Bytene sendes i rekkefølge, og mottakeren setter dem sammen til tekst igjen. Modellen er uten støy. Tiden og radiofrekvensene er skjematiske. Wi-Fi og mobilnett bruker mer avansert modulasjon og koding.</p></details>
+      <details class="ema-model-details"><summary>Om modellen</summary><p>Hvert felt viser bølgen for ett tegn. Markøren viser biten som sendes. Bytene sendes i rekkefølge, og mottakeren setter dem sammen til tekst igjen. Modellen er uten støy. Tiden og radiofrekvensene er skjematiske. Wi-Fi og mobilnett bruker mer avansert modulasjon og koding.</p></details>
     </div>`;
 }
 
@@ -333,12 +465,8 @@ export const topics = [
     id:'kommunikasjon',title:'Trådløs kommunikasjon',kicker:'Fra melding til radiobølge',
     summary:'Informasjon kodes i elektromagnetiske bølger. Følg en byte gjennom sender, bærebølge og mottaker.',
     sections:[
-      {title:'Fra melding til mottaker',anchor:'digital-koding',body:sharedStyle+`<p>En antenne sender ut elektromagnetiske bølger. Ved å endre bølgen på en kontrollert måte kan vi overføre lyd, bilder og data. Denne endringen kalles <strong>modulasjon</strong>.</p><div class="model ema-flow-model"><div class="controls"><label class="control" for="ema-flow-stage">Følg informasjonsveien<select id="ema-flow-stage"><option value="auto">Hele signalveien</option><option value="0">1. Melding</option><option value="1">2. Biter</option><option value="2">3. Bærebølge</option><option value="3">4. Antenne</option><option value="4">5. Basestasjon</option><option value="5">6. Mottaker</option></select></label></div><svg id="ema-flow-plot" class="ema-flow-svg" viewBox="0 0 760 280" role="img" aria-label="Seks ledd fra melding via bits og radiobølger til mottaker"></svg><div id="ema-flow-readout" class="ema-flow-readout" aria-live="polite"></div></div><div class="key"><strong>Digital informasjon</strong> er bygd av biter, 0 og 1. De kan kodes med ulike amplituder, frekvenser eller faser. «Digital» betyr ikke at selve radiobølgen er firkantet.</div><a id="digital-koding" class="ema-binary-link" href="/prototyper/bolger-straling/binart.html">
-        <span class="ema-link-bits" aria-hidden="true">0101</span>
-        <span><b>Prøv binærspråket</b><small>Skriv tall, bokstaver og ord med 0 og 1.</small></span>
-        <span aria-hidden="true">→</span>
-      </a>`},
-      {title:'Slik sendes bytene i en melding',body:byteTransmissionLesson()+`<h3 class="ema-communication-heading">Hvordan lager antennen radiobølgen?</h3>`+renderAntenna()},
+      {title:'Fra melding til mottaker',anchor:'digital-koding',body:sharedStyle+`<p>En antenne sender ut elektromagnetiske bølger. Ved å endre bølgen på en kontrollert måte kan vi overføre lyd, bilder og data. Denne endringen kalles <strong>modulasjon</strong>.</p>`+communicationFlow+`<div class="key"><strong>Digital informasjon</strong> er bygd av biter, 0 og 1. De kan kodes med ulike amplituder, frekvenser eller faser. «Digital» betyr ikke at selve radiobølgen er firkantet.</div>`+binaryDialog},
+      {title:'Slik sendes bytene i en melding',body:byteTransmissionLesson()+`<h3 class="ema-communication-heading">Hvordan lager antennen radiobølgen?</h3>`+renderAntenna()+renderElectronField()},
       {title:'Fra A til B via satellitt',body:networkModel},
       {title:'Hvilken forbindelse passer hvor?',anchor:'signalrekkevidde',body:rangeMarkup()+`<h3 class="ema-communication-heading">Hvorfor forsvinner dekningen?</h3><div class="concept-grid ema-three-list"><article class="concept"><h3>Svekkelse og hindringer</h3><p>Avstand, vegger og absorpsjon svekker signalet. Bøyning og refleksjon kan la noe av signalet nå fram selv om senderen ikke er synlig.</p></article><article class="concept"><h3>Flere veier og forstyrrelser</h3><p>Reflekterte bølger kan komme fram med ulike forsinkelser og interferere. Mottakeren må skille ønsket informasjon fra støy og andre sendere.</p></article><article class="concept"><h3>Mobilen tilpasser seg</h3><p>Ved dårlig dekning kan mobilen bruke mer energi på sending og søking etter nett. Batteribruk avhenger også av hvordan telefonen brukes.</p></article></div><p><strong>Frekvens alene avgjør ikke rekkevidde eller datahastighet.</strong> Senderstyrke, båndbredde, antenner, terreng og kodingen spiller også inn.</p>`}
     ],
@@ -357,12 +485,12 @@ export const topics = [
       {id:'com-02',type:'open',level:'Start',prompt:'Forklar kjeden melding → sender → bølge → mottaker med et konkret eksempel.',answer:'For eksempel: En tekstmelding blir kodet som digitale data. Senderen endrer en bærebølge etter dataene, antennen sender bølgen ut, og mottakeren registrerer og dekoder signalet til informasjon igjen.'},
       {id:'com-03',type:'mcq',level:'Start',prompt:'Hva betyr modulasjon?',choices:['At alle bølger fjernes fra signalet','At informasjon kodes ved å endre en egenskap ved bølgen','At signalet alltid forsterkes','At bølgens fart endres i vakuum'],correct:1,answer:'Modulasjon betyr at for eksempel <strong>amplitude, frekvens eller fase</strong> endres slik at bølgen bærer informasjon.'},
       {id:'com-04',type:'number',level:'Bruk',prompt:'En melding består av 5 byter. Hvor mange biter er det, uten ekstra data for kontroll og adressering?',value:40,tolerance:0,unit:'biter',hint:'Én byte er åtte biter.',answer:'5 · 8 = <strong>40 biter</strong>.'},
-      {id:'com-05',type:'open',level:'Bruk',prompt:'Se for deg at en bølge bruker høy amplitude for 1 og lav amplitude for 0. Hvilken egenskap endres, og hva er uendret i denne enkle ASK-modellen?',answer:'<strong>Amplituden</strong> endres med bitene. Bærefrekvensen kan være uendret. Dette er ASK, amplitudeskiftmodulasjon.'},
+      binaryQuestion,
       {id:'com-06',type:'mcq',level:'Bruk',prompt:'Hvilket utsagn om mobiltelefoner og radio er riktig?',choices:['En mobil mottar bare, akkurat som en vanlig radiomottaker','En mobil både sender til og mottar fra mobilnettet','En basestasjon sender lyd gjennom lufta til øret','Mobilen må se basestasjonen direkte for å ha dekning'],correct:1,answer:'En mobil har <strong>toveiskommunikasjon</strong>. En vanlig kringkastingsradio mottar fra en sender uten selv å sende en tilsvarende melding tilbake.'},
-      {id:'com-07',type:'open',level:'Bruk',prompt:'Hvorfor kan en telefon ha Wi-Fi-forbindelse uten tilgang til internett?',answer:'<strong>Wi-Fi er den lokale radioforbindelsen</strong> til et nettverk. Nettverket eller ruteren må også ha en fungerende forbindelse videre til internett.'},
-      {id:'com-08',type:'open',level:'Bruk',prompt:'Nevn to bølgefenomener som kan påvirke en trådløs forbindelse inne i et hus, og forklar kort.',answer:'<strong>Absorpsjon</strong> i vegger svekker signalet. <strong>Refleksjon</strong> lar signalet følge flere veier. <strong>Interferens</strong> mellom disse veiene kan forsterke eller svekke signalet. <strong>Bøyning</strong> kan spre bølgen forbi en kant eller åpning.'},
-      {id:'com-09',type:'mcq',level:'Start',prompt:'Hvilken teknologi er laget for forbindelser på svært kort avstand, som kontaktløs betaling?',choices:['NFC','Satellitt-TV','Kringkastingsradio','Alle radiosamband har samme rekkevidde'],correct:0,answer:'<strong>NFC</strong> virker på svært kort avstand ved elektromagnetisk kobling nær antennen.'},
-      {id:'com-10',type:'number',level:'Bruk',prompt:'Et radiosignal går 36 000 km fra en satellitt til en mottaker. Bruk c = 300 000 km/s. Finn minste reisetid én vei.',value:.12,tolerance:.002,unit:'s',hint:'Tid = avstand/fart.',answer:'t = s/c = 36 000 / 300 000 s = <strong>0,12 s</strong>. Andre deler av forbindelsen kan gi ekstra forsinkelse.'},
+      wifiQuestion,
+      wallQuestion,
+      linkQuestion,
+      streamQuestion,
       {id:'com-11',type:'open',level:'Utfordring',prompt:'«En høyere radiofrekvens gir alltid bedre dekning og raskere internett.» Vurder påstanden.',answer:'Påstanden er for enkel. <strong>Datahastigheten</strong> påvirkes blant annet av båndbredde, koding og signal/støy. <strong>Dekningen</strong> påvirkes av antenner, senderstyrke, terreng, absorpsjon og bøyning. Frekvens er én av flere faktorer.'},
       {id:'com-12',type:'open',level:'Bruk',prompt:'Hvorfor kan dårlig mobildekning føre til at batteriet går fortere tomt?',answer:'Telefonen kan måtte bruke <strong>mer sendeeffekt</strong>, forsøke overføringer på nytt og søke etter nett. Dermed kan energibruken øke, men batteribruken avhenger også av annen aktivitet på telefonen.'}
     ],

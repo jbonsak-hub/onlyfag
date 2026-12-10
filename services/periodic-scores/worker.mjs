@@ -1,4 +1,5 @@
-const boards = new Set(['placement', 'fill', 'symbols']);
+const placementSizes = new Map([['placement',118], ['placement-88',88]]);
+const boards = new Set([...placementSizes.keys(), 'fill', 'symbols']);
 const sites = new Set(['https://onlyfag.no', 'https://www.onlyfag.no']);
 const ranking = 'score DESC, time_ms ASC, created_at ASC, id ASC';
 const rowsQuery = 'SELECT id, nickname, score, answered, time_ms AS elapsed FROM periodic_scores WHERE board = ? ORDER BY ' + ranking + ' LIMIT 5';
@@ -33,9 +34,10 @@ function normalizeResult(board, raw) {
   if (!/^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} ._'-]{0,23}$/u.test(nickname)) return null;
   const {id, score, answered, elapsed} = raw;
   if (typeof id !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id)) return null;
-  if (!Number.isInteger(answered) || answered < 1 || answered > 118) return null;
+  const placementSize = placementSizes.get(board);
+  if (!Number.isInteger(answered) || answered < 1 || answered > (placementSize ?? 118)) return null;
   if (!Number.isInteger(elapsed) || elapsed < 0 || elapsed > 604800000) return null;
-  if (board === 'placement') {
+  if (placementSize) {
     if (!Number.isFinite(score) || score < 0 || score > answered || Math.abs(score * 10 - Math.round(score * 10)) > 1e-8) return null;
   } else if (score !== answered || (board === 'symbols' && elapsed !== 0)) {
     return null;

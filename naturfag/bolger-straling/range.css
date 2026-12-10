@@ -2,6 +2,16 @@
 #wireless-range .wr-picture {background:#a6bbaf;line-height:0}
 #wireless-range .wr-scene {width:100%;max-height:none;height:auto;margin:0;overflow:hidden}
 #wireless-range .wr-narrow {display:none}
+#wireless-range .wr-picture-tools {display:flex;justify-content:flex-end;padding:6px 17px 0}
+#wireless-range .wr-bluetooth {display:grid;place-items:center;width:40px;height:38px;padding:0;color:white;background:#255ca5;border:1px solid #255ca5;border-radius:6px;cursor:pointer}
+#wireless-range .wr-bluetooth:hover {background:#1b477e}
+#wireless-range :is(.wr-bluetooth,.wr-bluetooth-heading) svg {width:24px;height:24px;flex:none;margin:0}
+#wireless-range .wr-bluetooth-dialog {width:min(330px,calc(100% - 24px));margin:auto;padding:17px;border-radius:10px}
+#wireless-range .wr-bluetooth-heading {display:flex;align-items:center;gap:8px}
+#wireless-range .wr-bluetooth-heading svg {color:var(--blue)}
+#wireless-range .wr-bluetooth-heading h3 {margin:0;font-size:16px}
+#wireless-range .wr-bluetooth-dialog p {margin:10px 0;font-size:14px;line-height:1.45}
+#wireless-range .wr-bluetooth-dialog form {display:flex;justify-content:flex-end}
 .wr-pin {cursor:pointer}
 .wr-pin-dot {fill:#f6f6e9;stroke:#355852;stroke-width:1.6}
 .wr-pin-halo {fill:transparent}
@@ -12,8 +22,11 @@
 #wireless-range .wr-controls {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 17px}
 #wireless-range fieldset {min-width:0;margin:0;padding:0;border:0}
 #wireless-range legend {float:left;width:145px;padding:6px 10px 0 0;margin:0;color:var(--ink);font-family:inherit;font-size:13px;font-weight:700;line-height:1.4}
-#wireless-range .wr-choices {display:flex;gap:5px;flex-wrap:wrap}
+#wireless-range .wr-choices {display:flex;align-items:flex-start;gap:5px;flex-wrap:wrap}
+#wireless-range .wr-wifi-choices {display:flex;gap:inherit}
 #wireless-range .wr-choices button {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:4px 10px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;font:inherit;font-weight:600;font-size:12px;line-height:1.35;cursor:pointer}
+#wireless-range .wr-choices button:has([data-range-band-rate]) {flex-direction:column;gap:1px;min-height:43px;white-space:nowrap}
+#wireless-range [data-range-band-rate] {font-size:11px;font-weight:500;font-variant-numeric:tabular-nums}
 #wireless-range .wr-choices button:hover {border-color:var(--green)}
 #wireless-range .wr-choices button[aria-pressed=true] {background:#22675b;color:white;border-color:#22675b}
 #wireless-range button:focus-visible {outline:2px solid var(--green);outline-offset:2px}
@@ -32,6 +45,7 @@
 #wireless-range .wr-notes p {margin:7px 0 2px}
 @container (max-width:650px) {
   #wireless-range legend {float:none;width:auto;padding:0 0 4px}
+  #wireless-range .wr-picture-tools {padding-inline:10px}
   #wireless-range .wr-controls {gap:8px;padding:10px}
   #wireless-range .wr-choices {gap:4px}
   #wireless-range .wr-choices button {padding:5px 8px}

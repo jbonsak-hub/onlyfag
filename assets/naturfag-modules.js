@@ -3,7 +3,7 @@
  'use strict';
  const topicEntries=[['carbs','Karbohydrater'],['protein','Proteiner'],['fat','Fett'],['micro','Vitaminer, mineraler og vann'],['digestion','Fordøyelsen'],['energy','Energi og blodsukker'],['all','Blandet øving'],['flashcards','Begreper flashcards']];
  const validTopics=new Set([...topicEntries.map(([key])=>key),'review']);
- const waveEntries=[['bolger','Bølger og svingninger'],['fenomener','Bølgefenomener'],['em','Det elektromagnetiske spekteret'],['atomer','Stråling fra atomet'],['universet','Stjerner og universet']];
+ const waveEntries=[['bolger','Bølger og svingninger'],['fenomener','Bølgefenomener'],['em','Det elektromagnetiske spekteret'],['atomer','Stråling fra atomet'],['universet','Stjerner og universet'],['kommunikasjon','Trådløs kommunikasjon']];
  const waveViews=[['fagstoff','Fagstoff'],['oppgaver','Oppgavebank'],['begreper','Begreper']];
  const validWaveTopics=new Set(waveEntries.map(([key])=>key)),validWaveViews=new Set(waveViews.map(([key])=>key));
  const $=selector=>document.querySelector(selector);
@@ -52,13 +52,14 @@
   frame.src='naturfag/ernaering.html?embedded=1&topic='+encodeURIComponent(desired.topic)+'&view='+encodeURIComponent(desired.view)+'&v=20261202-temastart';
  }
  frame.addEventListener('load',()=>{if(!frameStarted)return;frameReady=true;sendTheme();sendDesired();});
- function waveAnchor(topic,view,section){return topic==='fenomener'&&view==='fagstoff'&&['interferens','to-spalter'].includes(section)?section:undefined;}
+ const waveAnchors={fenomener:['interferens','to-spalter'],kommunikasjon:['digital-koding','signalrekkevidde']};
+ function waveAnchor(topic,view,section){return view==='fagstoff'&&waveAnchors[topic]?.includes(section)?section:undefined;}
  function sendWavesDesired(){if(wavesReady){wavesAwaitingState=true;wavesFrame.contentWindow.postMessage({type:'onlyfag:waves:topic',...wavesDesired},location.origin);}}
  function sendWavesVisibility(){if(wavesReady)wavesFrame.contentWindow.postMessage({type:'onlyfag:waves:visibility',visible:document.body.classList.contains('nf-waves-active')&&!document.hidden},location.origin);}
  function ensureWavesFrame(){
   if(wavesStarted){sendWavesDesired();sendWavesVisibility();return;}
   wavesStarted=true;
-  wavesFrame.src='naturfag/bolger-straling.html?embedded=1&topic='+encodeURIComponent(wavesDesired.topic)+'&view='+encodeURIComponent(wavesDesired.view)+(wavesDesired.section?'&section='+encodeURIComponent(wavesDesired.section):'')+'&v=20261209-temperaturskyver';
+  wavesFrame.src='naturfag/bolger-straling.html?embedded=1&topic='+encodeURIComponent(wavesDesired.topic)+'&view='+encodeURIComponent(wavesDesired.view)+(wavesDesired.section?'&section='+encodeURIComponent(wavesDesired.section):'')+'&v=20261210-tradlos';
  }
  wavesFrame.addEventListener('load',()=>{if(!wavesStarted)return;wavesReady=true;sendTheme();sendWavesDesired();sendWavesVisibility();});
  document.addEventListener('visibilitychange',sendWavesVisibility);

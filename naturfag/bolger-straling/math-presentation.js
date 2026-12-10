@@ -26,7 +26,6 @@ const worked={
  'atom-05':()=>rows('E<sub>foton</sub>',['−0,24 aJ − (−0,54 aJ)','<strong>0,30 aJ</strong>'])+'<p>Atomet mister energi; fotonet får positiv energi.</p>',
  'atom-12':()=>rows('E',['h · f','6,63 · 10<sup>−34</sup> J s · 5,0 · 10<sup>14</sup> Hz','3,315 · 10<sup>−19</sup> J','<strong>3,3 · 10<sup>−19</sup> J</strong> (avrundet)']),
  'com-04':()=>rows('Antall biter',['5 · 8','<strong>40 biter</strong>']),
- 'com-10':()=>rows('t',[frac('s','c'),frac('36 000 km','300 000 km/s'),'<strong>0,12 s</strong>'])+'<p>Andre deler av forbindelsen kan gi ekstra forsinkelse.</p>',
  'ra-q2':()=>rows('N',['A − Z','220 − 85','<strong>135 nøytroner</strong>']),
  'ra-q9':()=>'<p>40 → 20 → 10 → 5 g: tre halveringer.</p>'+rows('t',['3 · T½','3 · 5730 år','<strong>17 190 år</strong>']),
  'ra-q10':()=>rows('Antall halveringer',[frac('12 døgn','4 døgn'),'3'])+rows('Forventet antall',[frac('3000','2³'),'<strong>375 kjerner</strong>'])+'<p>Faktisk antall kan avvike fordi henfall er tilfeldig.</p>',

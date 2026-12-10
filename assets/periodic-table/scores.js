@@ -1,5 +1,6 @@
 (() => {
   const endpoint = 'https://onlyfag-periodic-scores.jack-bonsak.workers.dev/scores/';
+  const placementSizes = new Map([['placement',118], ['placement-88',88]]);
   const pending = new Map();
   let dialog;
   let active;
@@ -11,9 +12,9 @@
   };
 
   function describe(board, row) {
-    if (board === 'placement') {
+    if (placementSizes.has(board)) {
       return row.score.toFixed(1).replace('.', ',') + ' poeng · ' +
-        formatTime(row.elapsed) + ' · ' + row.answered + '/118 besvart';
+        formatTime(row.elapsed) + ' · ' + row.answered + '/' + placementSizes.get(board) + ' besvart';
     }
     if (board === 'fill') return row.score + '/118 funnet · ' + formatTime(row.elapsed);
     return row.score + '/118 riktige';
@@ -110,6 +111,8 @@
     const list = byId('periodic-scores-list');
     const form = byId('periodic-scores-publish');
     const details = byId('periodic-scores-personal');
+    const placementSize = placementSizes.get(board);
+    byId('periodic-scores-title').textContent = placementSize ? 'Topp 5 · ' + placementSize + ' grunnstoffer' : 'Topp 5';
     status.textContent = 'Laster resultater …';
     list.replaceChildren();
     form.hidden = !result;

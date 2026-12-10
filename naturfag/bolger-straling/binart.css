@@ -1,0 +1,69 @@
+[data-ema-binart-page] .tool-header {
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+[data-ema-binart-page] .header-inner, [data-ema-binart-page] #main {
+  max-width: 996px;
+  margin-inline: auto;
+  padding-inline: clamp(14px, 4vw, 46px);
+}
+[data-ema-binart-page] .header-inner, [data-ema-binart-page] .header-inner nav, [data-ema-binart-page] .header-tools, [data-ema-binart-page] .back-link, .binary-exercise .result-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+[data-ema-binart-page] .header-inner { min-height: 52px; justify-content: space-between }
+[data-ema-binart-page] .header-inner nav a { display: inline-flex; align-items: center; gap: 5px; font-weight: 650; text-decoration: none }
+[data-ema-binart-page] .header-tools { gap: 6px }
+[data-ema-binart-page] #main { padding-block: clamp(12px, 2vw, 24px) 28px }
+[data-ema-binart-page] .back-link { gap: 7px; width: fit-content; margin-bottom: 10px; font-weight: 600; text-decoration: none }
+[data-ema-binart-page] .back-link:hover, [data-ema-binart-page] .header-inner nav a:hover { text-decoration: underline }
+[data-ema-binart-page] .binary-title { margin-bottom: 5px; font-size: clamp(22px, 3vw, 28px); letter-spacing: -.03em; line-height: 1.2 }
+.binary-exercise .binary-lead { max-width: 64ch; margin: 0 0 11px; color: var(--muted) }
+.binary-exercise .lesson { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: clamp(10px, 2vw, 16px) }
+.binary-exercise .lesson + .lesson { margin-top: 8px }
+.binary-exercise .lesson h2 { font-size: 16px; line-height: 1.3; letter-spacing: -.015em; margin-bottom: 4px }
+.binary-exercise .lesson > p { max-width: 76ch; margin-bottom: 8px; font-size: 13px; line-height: 1.5 }
+.binary-exercise .integer-model { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(12px, 3vw, 24px); align-items: start }
+.binary-exercise .decimal-control, .binary-exercise .binary-control { min-width: 0 }
+.binary-exercise .decimal-control label, .binary-exercise .message-controls label, .binary-exercise .control-label { display: block; font-weight: 700; margin: 0 0 6px }
+.binary-exercise #decimal, .binary-exercise #message { color: var(--ink); background: var(--surface); border: 1px solid var(--muted); border-radius: 7px }
+.binary-exercise #decimal { width: 100px; max-width: 100%; font-weight: 650; font-size: 23px; line-height: 1.25; padding: 5px 8px }
+.binary-exercise .decimal-control small { display: block; color: var(--muted); margin-top: 4px }
+.binary-exercise #bits { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(3px, 1vw, 8px) }
+.binary-exercise .bit { min-width: 0; width: 100%; display: grid; justify-items: center; align-content: center; gap: 3px; padding: 5px 0; border-radius: 7px; border-color: var(--line); background: var(--sidebar); color: var(--ink) }
+.binary-exercise .bit .weight { font-size: clamp(11px, 1.5vw, 13px); font-weight: 600; line-height: 1.25 }
+.binary-exercise .bit .digit { font: 650 clamp(19px, 2vw, 24px)/1.12 ui-monospace, monospace }
+.binary-exercise .bit[aria-pressed=true] { background: var(--green); border-color: var(--green); color: var(--surface) }
+.binary-exercise #sum, .binary-exercise .bits-code, .binary-exercise .encoded-bytes { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-variant-numeric: tabular-nums }
+.binary-exercise #sum { display: block; margin-top: 7px; color: var(--green); font-weight: 700; overflow-wrap: anywhere }
+.binary-exercise #number-error { color: var(--red); margin: 8px 0 0 }
+.binary-exercise #examples { width: 100%; border-spacing: 0; margin: 5px 0 9px; text-align: left; border: 1px solid var(--line); border-radius: 8px; overflow: hidden }
+.binary-exercise #examples td, .binary-exercise #examples tbody th { background: var(--sidebar); padding: 4px clamp(4px, 1.2vw, 12px); border: 0 }
+.binary-exercise #examples tbody tr + tr > * { border-top: 1px solid var(--line) }
+.binary-exercise #examples tbody th { width: 15%; color: var(--green); font-size: 16px }
+.binary-exercise #examples td { white-space: nowrap }
+.binary-exercise #examples .letter { display: inline-block; margin-inline-end: 4px; font-size: 12px; font-weight: 700; line-height: 1.25 }
+.binary-exercise .bits-code { white-space: nowrap; font-size: clamp(10px, 1.6vw, 14px); letter-spacing: .02em; color: var(--ink) }
+.binary-exercise .bits-code mark { background: var(--green); color: var(--surface); border-radius: 2px; padding-block: 1px }
+.binary-exercise #message { display: block; width: 100%; padding: 5px 8px; min-height: 40px; resize: vertical; line-height: 1.45 }
+.binary-exercise .result-heading { justify-content: space-between; flex-wrap: wrap; gap: 6px; margin: 7px 0 4px }
+.binary-exercise .result-heading h3 { font-size: 15px; margin: 0 }
+.binary-exercise #byte-count { font-size: 13px; color: var(--muted) }
+.binary-exercise #encoded { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px }
+.binary-exercise .encoded-character { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; padding: 4px 7px; border-radius: 6px; border: 1px solid var(--line); background: var(--sidebar); min-width: 0; max-width: 100% }
+.binary-exercise .character-label { color: var(--green); font-weight: 700 }
+.binary-exercise .encoded-bytes { display: flex; flex-wrap: wrap; gap: 0 6px; color: var(--ink); font-size: 13px }
+.binary-exercise #more { margin-top: 8px }
+@media (max-width: 650px) {
+  .binary-exercise .integer-model { grid-template-columns: 1fr; gap: 12px }
+  .binary-exercise .decimal-control { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px }
+  .binary-exercise .decimal-control label, .binary-exercise .decimal-control small { margin: 0 }
+  .binary-exercise #decimal { width: 80px; font-size: 18px }
+}
+@media (max-width: 420px) {
+  .binary-exercise .lesson { padding: 8px }
+  .binary-exercise #examples tbody th { width: auto; font-size: 13px }
+  .binary-exercise #examples td, .binary-exercise #examples tbody th { padding: 4px 3px }
+  .binary-exercise #examples .bits-code { letter-spacing: 0 }
+}

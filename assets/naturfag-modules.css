@@ -185,20 +185,19 @@ html[data-element-quiz-embed] body > .main > .content:has(#page-elementquiz.acti
 }
 #page-elementquiz #periodicArea .pt-scoreline {grid-area:stats;display:flex;align-items:center;gap:7px;margin:0}
 #page-elementquiz #periodicArea .pt-scoreline .stat {font-variant-numeric:tabular-nums}
-#page-elementquiz #periodicArea :is(.pt-instruction,.pt-ish-feedback) {grid-area:feedback}
+#page-elementquiz #periodicArea :is(.pt-ish-setup,.pt-ish-feedback) {grid-area:feedback}
 #page-elementquiz #periodicArea :is(.pt-instruction,#ptIshFb) {margin:0;font-size:13px;line-height:1.35;color:var(--muted)}
-#page-elementquiz #periodicArea .pt-ish-feedback {display:flex;align-items:center;gap:7px 15px}
+#page-elementquiz #periodicArea .pt-ish-setup {display:grid;gap:5px}
+#page-elementquiz #periodicArea .pt-ish-series {display:flex;align-items:center;gap:7px;width:fit-content;font-size:13px;cursor:pointer}
+#page-elementquiz #periodicArea .pt-ish-series input {margin:0;accent-color:var(--accent)}
+#page-elementquiz #periodicArea .pt-ish-feedback {display:flex;flex-wrap:wrap;align-items:center;gap:7px 15px}
 #page-elementquiz #periodicArea #ptIshFinish {margin-inline-start:auto;width:auto}
+#page-elementquiz #periodicArea #ptIshShare {width:auto}
 #page-elementquiz #periodicArea #ptIshFb:is(.good,.bad) {color:var(--text)}
 #page-elementquiz #ptIshStart {width:max-content;max-width:100%;justify-self:start;flex:none;margin:0;min-height:36px;padding:6px 17px;font:inherit;font-size:15px;font-weight:700}
 #page-elementquiz #ptIshStart:focus-visible {outline:3px solid var(--accent);outline-offset:2px}
 #page-elementquiz #periodicArea .pt-target {grid-area:prompt;order:initial;margin:0;font-size:clamp(16px,2.3vw,22px)}
-#page-elementquiz #periodicArea .pt-ish-scores {justify-self:start;max-width:100%;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
-#page-elementquiz #periodicArea .pt-ish-scores summary {font-weight:700;cursor:pointer}
-#page-elementquiz #periodicArea .pt-ish-scores ol {padding-inline-start:24px}
-#page-elementquiz #periodicArea .pt-ish-scores li {padding-block:3px;font-variant-numeric:tabular-nums}
-#page-elementquiz #periodicArea .pt-ish-scores :is(p,ol) {margin:5px 0 0}
-#page-elementquiz #periodicArea .pt-ish-scores li span {color:var(--muted)}
+#page-elementquiz #periodicArea .pt-ish-scores {justify-self:start;max-width:100%}
 #page-elementquiz #periodicArea .pt-grid {
   --placement-row:clamp(15px,calc((100dvh - 206px)*.8/9),40.8px);
   width:100%;min-width:0;max-width:none;
@@ -206,6 +205,10 @@ html[data-element-quiz-embed] body > .main > .content:has(#page-elementquiz.acti
 }
 #page-elementquiz #periodicArea .pt-wrap {overflow-x:auto;overscroll-behavior-x:contain}
 #page-elementquiz #periodicArea .pt-cell {border-radius:3px}
+#page-elementquiz #periodicArea .pt-ish-without-series :is(.pt-fblock,.pt-placeholder) {
+  background:color-mix(in srgb,var(--panel2) 60%,#909997)!important;
+  color:var(--muted)!important;border-color:var(--line)!important;cursor:default;
+}
 #page-elementquiz #periodicArea .pt-cell:focus-visible {outline:2px solid var(--accent);outline-offset:-3px}
 @media(min-width:861px){
   #page-elementquiz #periodicArea .pt-quiz-side {width:80%;justify-self:center}
@@ -220,6 +223,7 @@ html[data-element-quiz-embed] body > .main > .content:has(#page-elementquiz.acti
   #page-elementquiz #periodicArea .pt-cell .sym {font-size:clamp(8px,2.4vw,12px)!important}
   #page-elementquiz #periodicArea .pt-cell .num {font-size:6px!important}
   #page-elementquiz #periodicArea .pt-head {font-size:8px}
+  #page-elementquiz #ptIshTable .pt-placeholder {font-size:0!important}
 }
 
 @media (min-width:561px) and (max-height:400px) {

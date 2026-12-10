@@ -76,7 +76,7 @@ html[data-theme="dark"] .vector-home { background:#14191e; }
 .hf-summary{max-width:620px;margin:20px auto}.hf-summary-scores{display:flex;gap:42px;margin:18px 0}.hf-summary-scores strong{display:block;font-size:2rem}.hf-summary-scores span{color:var(--muted);font-size:.88rem}
 
 /* Pi */
-#pi-trener{max-width:920px;position:relative}
+#pi-trener,#primtall{max-width:920px;position:relative}
 .pi-shell{max-width:720px;margin:5vh auto 0;text-align:center}
 .pi-symbol{font-family:Georgia,"Times New Roman",serif;font-size:5.3rem;line-height:1;color:var(--purple);margin-bottom:8px;font-weight:400}
 .pi-stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.pi-pill{border:1px solid var(--line);border-radius:999px;padding:6px 10px;background:var(--soft);font-size:.86rem;color:var(--muted)}.pi-pill strong{color:var(--ink)}
@@ -94,13 +94,18 @@ html[data-theme="dark"] .vector-home { background:#14191e; }
 .pi-input{width:min(420px,100%);margin:6px auto 0;display:block;border:2px solid #9d72c5;border-radius:12px;background:var(--paper);color:var(--ink);padding:14px 16px;text-align:center;font-size:1.15rem;font-weight:700;letter-spacing:.08em;outline:none}.pi-input:focus{box-shadow:0 0 0 4px color-mix(in srgb,#7d4cc2 18%,transparent)}
 .pi-actions{margin-top:12px}
 .pi-explore-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;text-decoration:none;position:absolute;top:14px;right:14px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--purple);padding:7px 10px;font-weight:750;font-size:.82rem;cursor:pointer}.pi-explore-btn:hover{background:var(--soft);border-color:#b99bd6}
+.prime-entry{display:flex;gap:8px;width:min(420px,100%);margin:6px auto 0}
+.prime-entry .pi-input{flex:1;min-width:0;margin:0}
+.prime-feedback{margin-top:8px;color:var(--bad);font-size:.88rem}
+#prime-explore svg{width:.85em;height:.85em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){#primtall .pi-cursor{animation:none}}
 
 @media(max-width:760px){
   .content{padding:0 12px 76px;max-width:none}
   .page-section{padding:18px 14px;border-radius:12px}.placeholder{margin-top:12px;padding:26px 20px}
   .hf-examples,.hf-feedback-grid{grid-template-columns:1fr}.hf-options{grid-template-columns:1fr;gap:12px}.hf-options-title{padding-top:0}.hf-options-stack{gap:8px}.hf-startwrap .btn{width:100%}.hf-mode-error{grid-column:auto}.hf-answer-row{flex-direction:column}.hf-problem{font-size:1.7rem}
 
-  #pi-trener.page-section{max-width:none;margin:0;background:transparent;box-shadow:none;border-radius:0;padding:10px 0 0}
+  :is(#pi-trener,#primtall).page-section{max-width:none;margin:0;background:transparent;box-shadow:none;border-radius:0;padding:10px 0 0}
   .pi-shell{max-width:none;margin:0;text-align:center;display:grid;gap:0}
   .pi-symbol{margin:5px 0 5px;font-size:4.5rem}
   .pi-stats{gap:18px;margin:0 0 9px}.pi-pill{padding:0;border:0;background:transparent;font-size:.78rem;color:var(--muted)}.pi-pill strong{font-size:.92rem}
@@ -114,6 +119,8 @@ html[data-theme="dark"] .vector-home { background:#14191e; }
   .pi-input:focus{border-color:#8f62bd;box-shadow:0 0 0 2px color-mix(in srgb,#7d4cc2 13%,transparent)}
   .pi-actions{margin-top:9px}.pi-actions .btn{min-height:43px;padding:9px 15px}
   .pi-explore-btn{top:7px;right:1px;width:36px;height:36px;padding:0;border:0;background:transparent;border-radius:10px;font-size:.82rem;box-shadow:none}.pi-explore-btn:hover{background:var(--soft)}
+  #primtall .pi-explore-btn{width:auto;padding-inline:7px}
+  .prime-entry{width:100%;margin:0}
 }
 
 @media(max-width:430px){
@@ -592,6 +599,7 @@ html[data-theme="dark"] #juniper-green .jg-player-overlay::before{
     <a class="submenu-item direct" data-nav-icon="factor" data-section="hurtigfaktorisering" href="#hurtigfaktorisering">Hurtigfaktorisering</a>
     <a class="submenu-item direct" data-nav-icon="fractal" href="mandelbrot.html">Mandelbrot</a>
     <a class="submenu-item direct" data-nav-icon="circle" data-section="pi-trener" href="#pi-trener">π</a>
+    <a class="submenu-item direct" data-nav-icon="spiral" data-section="primtall" href="#primtall">Primtall</a>
     <a class="submenu-item direct" data-nav-icon="game" data-section="juniper-green" href="#juniper-green">Juniper Green</a>
     <div data-nav-tools>
       <button type="button" data-nav-tool="print" data-icon-only aria-label="Skriv ut" title="Skriv ut"></button>
@@ -692,6 +700,26 @@ html[data-theme="dark"] #juniper-green .jg-player-overlay::before{
       </div>
       <input id="pi-input" class="pi-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Skriv neste desimal av pi" placeholder="Skriv neste siffer">
       <div class="pi-actions" id="pi-actions" hidden><button type="button" class="btn" id="pi-reset">Begynn på nytt</button></div>
+    </div>
+  </section>
+
+  <section class="page-section" id="primtall" aria-label="Primtall">
+    <a class="pi-explore-btn" id="prime-explore" href="/matematikk/primtall.html" target="onlyfagPrimeExplorer" aria-label="Åpne primtallspiralen i et eget vindu" title="Se primtallspiralen">Spiral <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg></a>
+    <div class="pi-shell">
+      <div class="pi-symbol" aria-hidden="true">ℙ</div>
+      <div class="pi-stats" aria-live="polite"><span class="pi-pill">Riktige: <strong id="prime-count">0</strong></span><span class="pi-pill">Beste: <strong id="prime-best">0</strong></span></div>
+      <div class="pi-display">
+        <div class="pi-digits" id="prime-digits">
+          <div class="pi-mainline"><span class="pi-correcttrail" id="prime-trail"></span><span class="pi-cursor" id="prime-cursor" aria-hidden="true"></span><span class="pi-future" id="prime-future" hidden></span></div>
+          <div class="pi-errorline" id="prime-errorline" hidden><span class="pi-error-pad" id="prime-error-pad"></span><span class="pi-wrong-inline" id="prime-wrong"></span></div>
+        </div>
+      </div>
+      <form class="prime-entry" id="prime-form" novalidate>
+        <input id="prime-input" class="pi-input" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off" spellcheck="false" aria-label="Skriv neste primtall" aria-describedby="prime-feedback" placeholder="Skriv neste primtall">
+        <button class="btn" id="prime-check" type="submit">Sjekk</button>
+      </form>
+      <p class="prime-feedback" id="prime-feedback" role="status" hidden></p>
+      <div class="pi-actions" id="prime-actions" hidden><button type="button" class="btn" id="prime-reset">Begynn på nytt</button></div>
     </div>
   </section>
 
@@ -807,7 +835,9 @@ function showContent(id,el){
   document.querySelectorAll('.submenu-item').forEach(i=>i.classList.remove('active'));
   const sec=document.getElementById(id); if(sec)sec.classList.add('active'); if(el)el.classList.add('active');
   if(id==='hurtigfaktorisering')ensureQuickFactorization();
-  if(id==='pi-trener')setTimeout(()=>document.getElementById('pi-input')?.focus({preventScroll:true}),60);
+  if(id==='pi-trener'||id==='primtall')setTimeout(()=>{
+    if(sec?.classList.contains('active'))document.getElementById(id==='pi-trener'?'pi-input':'prime-input')?.focus({preventScroll:true});
+  },60);
   if(id==='juniper-green')window.JuniperGreen?.enter();
   else window.JuniperGreen?.leave();
 }
@@ -1183,6 +1213,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=QuickFactorCore;
 })();
 </script>
 
+<script type="module" src="/assets/matematikk/primtall-trener.js?v=20261210-primtall"></script>
 
 <script id="juniper-green-script">
 window.JuniperGreen=(()=>{
@@ -1549,7 +1580,7 @@ window.JuniperGreen=(()=>{
   const open=()=>{
     const id=location.hash.slice(1);
     document.querySelectorAll('[data-subject-nav] [aria-current]').forEach(link=>link.removeAttribute('aria-current'));
-    if(['hurtigfaktorisering','pi-trener','juniper-green'].includes(id)){
+    if(['hurtigfaktorisering','pi-trener','primtall','juniper-green'].includes(id)){
       const link=document.querySelector('[data-section="'+id+'"]');
       link.setAttribute('aria-current','page');
       showContent(id,link);

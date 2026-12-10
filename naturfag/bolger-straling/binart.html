@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Bygg et binært tall med åtte biter, og se hvordan UTF-8 koder din egen tekst.">
+  <title>Binære tall og tekst – Trådløs kommunikasjon – OnlyFag</title>
+  <style>html.dark { color-scheme:dark; background:#12251f }</style>
+  <script>
+    try {
+      document.documentElement.classList.toggle('dark', JSON.parse(localStorage.getItem('onlyfag-bolger-straling-v1'))?.theme === 'dark');
+    } catch {}
+  </script>
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="/naturfag/bolger-straling/style.css?v=20261201-leseavstand">
+  <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+  <link rel="stylesheet" href="binart.css?v=20261210-binaer-dialog">
+  <script src="/assets/site-nav.js?v=20261201-2" defer></script>
+  <script src="/assets/analytics.js" defer></script>
+  <script type="module" src="binart.js?v=20261210-binaer-dialog"></script>
+</head>
+<body data-subject="naturfag" data-ema-binart-page>
+  <script>document.body.classList.toggle('dark', document.documentElement.classList.contains('dark'));</script>
+  <a href="#main" class="skip">Hopp til innholdet</a>
+  <header class="tool-header">
+    <div class="header-inner">
+      <nav aria-label="Navigasjon">
+        <a href="/" data-site-back>OnlyFag</a>
+        <a href="/naturfag.html" data-subject-home>Naturfag</a>
+      </nav>
+      <div class="header-tools">
+        <button type="button" id="theme-button" class="icon-button" aria-label="Bytt til mørk visning" title="Bytt til mørk visning">◐</button>
+        <button type="button" data-info-trigger aria-label="Om siden"></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <a class="back-link" id="back" href="/naturfag#waves/kommunikasjon/fagstoff/digital-koding"><span aria-hidden="true">←</span> Til trådløs kommunikasjon</a>
+    <h1 class="binary-title">Binære tall og tekst</h1>
+    <div id="ema-binary-standalone"></div>
+    <noscript><p>Slå på JavaScript for å endre bitene og kode din egen tekst.</p></noscript>
+  </main>
+</body>
+</html>
