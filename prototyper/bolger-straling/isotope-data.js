@@ -1,65 +1,101 @@
-// Ground-state teaching subset, checked 2026-11-14. Stable entries are from the
-// IAEA LiveChart snapshot embedded in ../../data/fysikk2/nuklidekart.html.
-// Radioactive examples and preferred branches are checked against NNDC/ENSDF.
-// Absence is deliberately UNKNOWN, never an inferred stability classification.
-export const elements = [null,
-  ['H','hydrogen'],['He','helium'],['Li','litium'],['Be','beryllium'],
+import {groundStates} from './isotope-snapshot.js?v=20261210-isotopbygger';
+
+export const maximumProtons = 20;
+export const elements = [
+  ['n','nøytron'],['H','hydrogen'],['He','helium'],['Li','litium'],['Be','beryllium'],
   ['B','bor'],['C','karbon'],['N','nitrogen'],['O','oksygen'],['F','fluor'],
   ['Ne','neon'],['Na','natrium'],['Mg','magnesium'],['Al','aluminium'],
   ['Si','silisium'],['P','fosfor'],['S','svovel'],['Cl','klor'],['Ar','argon'],
-  ['K','kalium'],['Ca','kalsium']
+  ['K','kalium'],['Ca','kalsium'],['Sc','scandium'],['Ti','titan']
 ];
 
-const stablePairs = [[1,0],[1,1],[2,1],[2,2],[3,3],[3,4],[4,5],[5,5],[5,6],
-  [6,6],[6,7],[7,7],[7,8],[8,8],[8,9],[8,10],[9,10],[10,10],[10,11],[10,12],
-  [11,12],[12,12],[12,13],[12,14],[13,14],[14,14],[14,15],[14,16],[15,16],
-  [16,16],[16,17],[16,18],[16,20],[17,18],[17,20],[18,18],[18,20],[18,22],
-  [19,20],[19,22],[20,20],[20,22],[20,23],[20,24]];
+const units = {Y:'år',D:'døgn',d:'døgn',H:'t',h:'t',M:'min',m:'min',S:'s',s:'s',ms:'ms',us:'µs',ns:'ns',ps:'ps',fs:'fs',as:'as'};
+const operators = {LT:'< ',LE:'≤ ',GT:'> ',GE:'≥ ',AP:'≈ '};
 
-const entries = new Map(stablePairs.map(([z,n]) => [`${z},${n}`,{
-  z,n,a:z+n,symbol:elements[z][0],name:elements[z][1],stable:true,
-  source:'https://nds.iaea.org/relnsd/vcharthtml/VChartHTML.html'
-}]));
-
-const examples = [
-  {z:1,n:2,halfLife:'12,32 år',mode:'beta-',daughter:[2,1],branch:'100 %',
-    source:'https://www.nndc.bnl.gov/ensnds/3/H/adopted.pdf'},
-  {z:4,n:3,halfLife:'53,22 døgn',mode:'ec',daughter:[3,4],branch:'100 % elektroninnfangning',
-    source:'https://www.nndc.bnl.gov/ensnds/7/Be/adopted.pdf',
-    note:'Kjernen fanger inn et elektron. Et proton blir et nøytron; Z minker med én og A er uendret.'},
-  {z:6,n:8,halfLife:'ca. 5700 år',mode:'beta-',daughter:[7,7],branch:'100 %',
-    source:'https://www.nndc.bnl.gov/ensnds/14/C/adopted.pdf',
-    note:'NNDC oppgir 5700 ± 30 år. I regneeksemplene på siden bruker vi lærestoffets verdi 5730 år.'},
-  {z:9,n:9,halfLife:'ca. 110 minutter',mode:'beta+',daughter:[8,10],branch:'β⁺ ca. 96,7 %; resten elektroninnfangning',
-    source:'https://www.nndc.bnl.gov/nudat3/getdecaydataset.jsp?dsid=18f+bP+decay&nucleus=18O',
-    note:'Et proton blir et nøytron. Et positron og et nøytrino sendes ut. Oksygen-18 er stabilt.'},
-  {z:11,n:11,halfLife:'ca. 2,60 år',mode:'beta+',daughter:[10,12],branch:'β⁺ ca. 90 %; også elektroninnfangning',gammaAfter:true,
-    source:'https://www.nndc.bnl.gov/nudat3/getdecaydataset.jsp?dsid=22na+ec+decay&nucleus=22NE',
-    note:'Den dominerende grenen danner eksitert neon-22, som raskt sender ut gamma. Modellen viser sluttkjernen etter denne gammaovergangen.'},
-  {z:15,n:17,halfLife:'ca. 14,27 døgn',mode:'beta-',daughter:[16,16],branch:'100 %',
-    source:'https://www.nndc.bnl.gov/ensnds/32/P/adopted.pdf'},
-  {z:19,n:21,halfLife:'ca. 1,25 milliarder år',mode:'beta-',daughter:[20,20],branch:'β⁻ ca. 89,3 %; andre grener til argon-40',
-    source:'https://www.nndc.bnl.gov/ensnds/40/K/adopted.pdf',
-    note:'Knappen viser den vanligste grenen: beta minus til kalsium-40. Kalium-40 kan også henfalle til argon-40, hovedsakelig ved elektroninnfangning.'}
-];
-
-for(const entry of examples) entries.set(`${entry.z},${entry.n}`,{
-  ...entry,a:entry.z+entry.n,symbol:elements[entry.z][0],name:elements[entry.z][1],stable:false
-});
-
-export const isotopePresets = [[6,8],[6,6],[1,0],[1,1],[1,2],[8,8],[9,9],[11,11],[15,17],[19,21],[4,3]];
-
-export function getIsotope(z,n){
-  if(!Number.isInteger(z)||!Number.isInteger(n)||z<1||z>20||n<0||n>25)return null;
-  return entries.get(`${z},${n}`)||null;
+function readableValue(value) {
+  return value.replace(/e\+?(-?\d+)$/i,(_,power)=>' × 10'+Array.from(power,digit=>digit==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[digit]).join('')).replace('.',',');
 }
 
-export function getPreferredDecay(z,n){
-  const parent=getIsotope(z,n);
-  if(!parent||parent.stable||!parent.daughter)return null;
-  const daughter=getIsotope(...parent.daughter);
-  if(!daughter)return null;
-  return {parent,daughter,mode:parent.mode,gammaAfter:!!parent.gammaAfter};
+function halfLifeLabel(value, operator, unit, seconds) {
+  if (!value && !seconds) return '';
+  const timeUnit = units[unit];
+  if (value && timeUnit) {
+    return {value:readableValue(value),operator:operators[operator]||'',unit:timeUnit};
+  }
+  // The source converts measured energy widths to a time in seconds.
+  if (seconds != null && seconds > 0) {
+    const [factor,label] = [[1,'s'],[1e-3,'ms'],[1e-6,'µs'],[1e-9,'ns'],[1e-12,'ps'],[1e-15,'fs']]
+      .find(([factor])=>seconds>=factor) || [1,'s'];
+    const displayed = factor === 1 && seconds < 1
+      ? seconds.toExponential(2)
+      : (seconds/factor).toLocaleString('nb-NO',{maximumSignificantDigits:3});
+    return {value:readableValue(displayed),operator:timeUnit ? '' : '≈ ',unit:label};
+  }
+  return '';
 }
 
-export const verifiedIsotopes = Object.freeze([...entries.values()].map(x=>Object.freeze({...x})));
+const entries = new Map(groundStates.map(([z,n,symbol,time,operator,unit,seconds,decay])=>{
+  const stable = time === 'STABLE' ? true : time || seconds != null || decay ? false : null;
+  const duration = stable === false ? halfLifeLabel(time,operator,unit,seconds) : '';
+  const entry = Object.freeze({
+    z,n,a:z+n,symbol,name:elements[z][1],stable,decay,
+    halfLife:duration ? duration.operator+duration.value+' '+duration.unit : '',
+    source:'/data/fysikk2/nuklidekart.html'
+  });
+  return [z+','+n,entry];
+}));
+
+export const verifiedIsotopes = Object.freeze([...entries.values()].filter(({z})=>z>=1 && z<=maximumProtons));
+export const maximumNeutrons = Math.max(...verifiedIsotopes.map(({n})=>n));
+export const isotopePresets = verifiedIsotopes.map(({z,n})=>[z,n]);
+
+export function getIsotope(z,n) {
+  if (!Number.isInteger(z) || !Number.isInteger(n)) return null;
+  return entries.get(z+','+n) || null;
+}
+
+const electron = {type:'electron',a:0,z:-1,symbol:'e',name:'elektron'};
+const positron = {type:'positron',a:0,z:1,symbol:'e',name:'positron'};
+const neutrino = {type:'neutrino',a:0,z:0,symbol:'ν',name:'nøytrino'};
+const antineutrino = {type:'antineutrino',a:0,z:0,symbol:'ν',name:'antinøytrino'};
+const alpha = {type:'alpha',a:4,z:2,symbol:'He',name:'alfapartikkel'};
+const neutron = {type:'neutron',a:1,z:0,symbol:'n',name:'nøytron'};
+const proton = {type:'proton',a:1,z:1,symbol:'p',name:'proton'};
+const betaMinus = [electron,antineutrino];
+const betaPlus = [positron,neutrino];
+
+const decayModes = {
+  'B-': {mode:'beta-',label:'β⁻',outgoing:betaMinus},
+  'B+': {mode:'beta+',label:'β⁺',outgoing:betaPlus},
+  'EC+B+': {mode:'beta+',label:'β⁺',reportedLabel:'β⁺ og elektroninnfangning',outgoing:betaPlus},
+  EC: {mode:'ec',label:'elektroninnfangning',incoming:[electron],outgoing:[neutrino]},
+  A: {mode:'alpha',label:'α',outgoing:[alpha]},
+  N: {mode:'neutron',label:'nøytronutslipp',outgoing:[neutron]},
+  '2N': {mode:'neutron',label:'utslipp av to nøytroner',outgoing:[neutron,neutron]},
+  P: {mode:'proton',label:'protonutslipp',outgoing:[proton]},
+  '2P': {mode:'proton',label:'utslipp av to protoner',outgoing:[proton,proton]},
+  'B-N': {mode:'beta-',label:'β⁻ med nøytronutslipp',outgoing:[...betaMinus,neutron]},
+  'B-2N': {mode:'beta-',label:'β⁻ med to nøytroner',outgoing:[...betaMinus,neutron,neutron]},
+  'B+P': {mode:'beta+',label:'β⁺ med protonutslipp',outgoing:[...betaPlus,proton]},
+  'B-A': {mode:'beta-',label:'β⁻ med α-utslipp',outgoing:[...betaMinus,alpha]},
+  '2B-': {mode:'beta-',label:'dobbelt β⁻-henfall',outgoing:[electron,electron,antineutrino,antineutrino]}
+};
+
+export function getPreferredDecay(z,n) {
+  const parent = getIsotope(z,n);
+  if (!parent || parent.stable !== false) return null;
+  // The reported α and 2p modes of Be-6 describe the same fragmentation.
+  const branch = z === 4 && parent.a === 6 && parent.decay === 'A'
+    ? {mode:'alpha',label:'α og to protoner',outgoing:[proton,proton]}
+    : decayModes[parent.decay];
+  if (!branch) return null;
+  const incoming = branch.incoming || [];
+  const {mode,label,reportedLabel=label,outgoing} = branch;
+  const difference = property => incoming.reduce((sum,particle)=>sum+particle[property],0) -
+    outgoing.reduce((sum,particle)=>sum+particle[property],0);
+  const daughterZ = z + difference('z');
+  const daughterN = parent.a + difference('a') - daughterZ;
+  const daughter = getIsotope(daughterZ,daughterN);
+  if (!daughter) return null;
+  return {parent,daughter,mode,label,reportedLabel,incoming,outgoing};
+}

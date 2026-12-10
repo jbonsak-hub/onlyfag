@@ -17,6 +17,7 @@ const matrixQuestions=[
  ['universet','ce-u-08',[0,1]],
  ['universet','ce-u-18',[0,0,0,1]],
  ['kommunikasjon','com-09',[1,2,0]],
+ ['radioaktivitet','ra-q14',[3,1]],
 ];
 const errors=[],failures=[],warnings=[],coverage=[];
 let fixtureClockFactory;
@@ -121,7 +122,7 @@ function assertMatrixQuestion(q,correct){
  assert.deepEqual(source.map(t=>t.id).sort(),ids.slice().sort());
  const unique=new Set(),numeric=new Map();
  for(const t of source){assert.ok(t.sections.length&&t.terms.length&&t.questions.length>=10,t.id);for(const q of t.questions){assert.ok(!unique.has(q.id)&&q.prompt&&q.answer,q.id);unique.add(q.id);assert.ok(questionTypes.includes(q.type),q.id);if(q.type==='mcq')assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.choices.length,q.id);if(q.type==='number'){assertNumericQuestion(q);numeric.set(q.id,q);}}}
- const expected={'wv-b3':5/2,'wv-b4':1/2.5,'wv-b5':345/440,'wv-b6':4/2,'wv-b9':340*3,'wv-f1':35,'wv-f6':3+3,'em-03':3e8/1e8,'em-04':3e8/(500e-9)/1e14,'em-17':500,'atom-05':-.24-(-.54),'atom-12':6.63e-34*5e14/1e-19,'com-04':5*8,'ra-q2':220-85,'ra-q9':Math.log2(40/5)*5730,'ra-q10':3000*2**(-12/4),'ra-q11':Math.log2(100/6.25)*5730,'ra-q16':1000*2**(-360/24),'sv-q7':250*20,'sv-q8':2.5*1000,'ce-a-08':340*(1-.3),'ce-a-09':238-230};
+ const expected={'wv-b3':5/2,'wv-b4':1/2.5,'wv-b5':345/440,'wv-b6':4/2,'wv-b9':340*3,'wv-f1':35,'wv-f6':3+3,'em-03':3e8/1e8,'em-04':3e8/(500e-9)/1e14,'em-17':500,'atom-05':-.24-(-.54),'atom-12':6.63e-34*5e14/1e-19,'com-04':5*8,'ra-q2':131-53,'ra-q9':Math.log2(40/5)*5730,'ra-q10':3000*2**(-12/4),'sv-q7':250*20,'sv-q8':2.5*1000,'ce-a-08':340*(1-.3),'ce-a-09':238-230};
  for(const [id,value]of Object.entries(expected)){const q=numeric.get(id);assert.ok(q,id);assert.ok(Math.abs(q.value-value)<1e-8*Math.max(1,Math.abs(value)),id+' incorrect answer');}
  assert.deepEqual(numeric.get('wv-b13').fields.map(field=>field.value),[10/15,1.5]);
  assert.deepEqual(numeric.get('wv-b14').fields.map(field=>field.value),[2,3,4,.25,.5]);
@@ -193,7 +194,7 @@ function assertMatrixQuestion(q,correct){
  const helperModules={};for(const name of ['atom-lab','waves-rainbow','isotope-data','math-presentation','animation-clock'])helperModules[name]=await import(moduleUrl(name));
  fixtureClockFactory=helperModules['animation-clock'].createAnimationClock;
  const {solutionHtml}=helperModules['math-presentation'];
- assert.equal(numeric.size,24,'All numeric questions receive the shared solution format.');
+ assert.equal(numeric.size,22,'All numeric questions receive the shared solution format.');
  for(const q of numeric.values()){const html=solutionHtml(q);assert.ok(html.includes('calc-lines')&&html.includes('calc-row')&&html.includes('calc-rhs'),q.id+' has aligned calculation rows');assert.notEqual(html,q.answer,q.id+' has the shared mathematical presentation');}
  const fallback={id:'not-a-worked-example',answer:'Keep this explanation.'};assert.equal(solutionHtml(fallback),fallback.answer);
  const streamQuestion=sourceModules.communication.topics[0].questions.find(question=>question.id==='com-10');
@@ -210,9 +211,31 @@ function assertMatrixQuestion(q,correct){
  for(const order of [1,2])for(const n of [1.331,1.343]){const ray=rainbow.traceRainbow(n,null,order);assert.equal(ray.reflectionPoints.length,order);assert.ok(Math.abs(ray.angleDeg-rainbow.rainbowAngles(n,order).rainbowDeg)<1e-8);for(const p of [ray.entry,...ray.reflectionPoints,ray.exit])assert.ok(Math.abs(Math.hypot(...p)-1)<1e-9);}assert.ok(rainbow.rainbowAngles(1.343,2).rainbowDeg>rainbow.rainbowAngles(1.331,2).rainbowDeg,'Secondary rainbow reverses the primary color order.');
  assert.ok(rainbow.tracePrism(1.53,18).deviationDeg>rainbow.tracePrism(1.50,18).deviationDeg,'Violet is deflected more than red by the prism.');
  const H=6.62607015e-34,C=299792458;
- const iso=helperModules['isotope-data'];assert.equal(iso.verifiedIsotopes.length,51);
- for(const item of iso.verifiedIsotopes){assert.equal(item.a,item.z+item.n);const decay=iso.getPreferredDecay(item.z,item.n);if(item.stable){assert.equal(decay,null);continue;}assert.ok(decay&&decay.daughter.stable);assert.equal(decay.parent.a,decay.daughter.a);assert.equal(decay.daughter.z-decay.parent.z,decay.mode==='beta-'?1:-1);}
- assert.equal(iso.getIsotope(6,5),null,'An unlisted nucleus has unknown status, never inferred stability.');assert.equal(iso.getPreferredDecay(6,5),null);assert.equal(iso.getIsotope(6,6).stable,true);assert.equal(iso.getIsotope(6,8).stable,false);
+ const iso=helperModules['isotope-data'];
+ const chartSource=fs.readFileSync(path.join(root,'data/fysikk2/nuklidekart.html'),'utf8');
+ const embeddedNuclides=JSON.parse(chartSource.match(/<script id="embedded-data"[^>]*>(.*?)<\/script>/s)[1]);
+ const lightNuclides=embeddedNuclides.filter(({z})=>z>=1&&z<=20);
+ assert.deepEqual(iso.verifiedIsotopes.map(({z,n})=>[z,n]),lightNuclides.map(({z,n})=>[z,n]));
+ for(const item of iso.verifiedIsotopes){
+  assert.equal(item.a,item.z+item.n);
+  const decay=iso.getPreferredDecay(item.z,item.n);
+  if(item.stable!==false||!item.decay){assert.equal(decay,null);continue;}
+  assert.ok(decay,item.symbol+'-'+item.a+' has a modelled daughter');
+  for(const property of ['a','z']){
+   const count=particles=>particles.reduce((sum,particle)=>sum+particle[property],0);
+   assert.equal(count([decay.parent,...decay.incoming]),count([decay.daughter,...decay.outgoing]),item.symbol+'-'+item.a+' conserves '+property);
+  }
+ }
+ assert.equal(iso.getIsotope(1,99),null,'An unlisted nucleus has unknown status.');
+ assert.equal(iso.getPreferredDecay(1,99),null);
+ assert.equal(iso.getIsotope(6,6).stable,true);
+ assert.equal(iso.getIsotope(6,8).stable,false);
+ assert.equal(iso.getIsotope(11,6).stable,null);
+ const carbonDecay=iso.getPreferredDecay(6,8);
+ assert.deepEqual([carbonDecay.mode,carbonDecay.daughter.z,carbonDecay.daughter.n],['beta-',7,7]);
+ const radioactivity=source.find(topic=>topic.id==='radioaktivitet');
+ assert.equal(radioactivity.questions.filter(q=>q.figure?.includes('class="q-nuclide-chart"')).length,7);
+ assert.ok(radioactivity.questions.filter(q=>q.figure).length>=12);
  const {blackbodyPhysics:bb}=await import(moduleUrl('blackbody-viewport'));
  assert.ok(bb);
  const universe=source.find(topic=>topic.id==='universet');
@@ -275,9 +298,47 @@ function assertMatrixQuestion(q,correct){
   const travel=basicFixture.get('wv-travel'),particles=basicFixture.get('wv-particles');basicFixture.pause(travel);const travelBefore=travel.serialize(),particlesBefore=particles.serialize(),frozenTime=basicFixture.now(travel);basicFixture.tick(1.1);assert.equal(travel.serialize(),travelBefore,'Pausing the travel model freezes only that figure.');assert.notEqual(particles.serialize(),particlesBefore,'Other model clocks keep running.');basicFixture.change('wv-amplitude',1);assert.equal(basicFixture.now(travel),frozenTime);assert.notEqual(travel.serialize(),travelBefore,'Paused controls repaint the same simulation time.');basicFixture.pause(travel,false);basicFixture.tick(1.2);assert.ok(Math.abs(basicFixture.now(travel)-frozenTime-.1)<1e-10);
   for(const t of [2,20]){basicFixture.tick(t);assert.ok(!/NaN|Infinity|undefined/.test(basicFixture.html()));}
  }finally{basicFixture.destroy();}
- const radioFixture=modelFixture(source.find(t=>t.id==='radioaktivitet'));
- try{let radioTime=0;for(const item of iso.verifiedIsotopes.filter(x=>!x.stable)){radioFixture.change('ra-isotope-preset',item.z+','+item.n,'change');assert.equal(radioFixture.get('ra-nuclide-status').getAttribute('data-stability'),'radioactive');const before=radioFixture.get('ra-built-nucleus').getAttribute('transform');radioFixture.tick(radioTime+=.47);assert.notEqual(radioFixture.get('ra-built-nucleus').getAttribute('transform'),before);radioFixture.click('ra-builder-decay');const daughter=iso.getPreferredDecay(item.z,item.n).daughter;assert.equal(+radioFixture.get('ra-protons').value,daughter.z);assert.equal(+radioFixture.get('ra-neutrons').value,daughter.n);assert.equal(radioFixture.get('ra-nuclide-status').getAttribute('data-stability'),'stable');assert.equal(radioFixture.get('ra-builder-decay').disabled,true);}
-  radioFixture.change('ra-isotope-preset','6,8','change');radioFixture.pause('#ra-decay-type');const frozenEmission=radioFixture.get('ra-emission').serialize(),movingNucleus=radioFixture.get('ra-built-nucleus').serialize();radioFixture.get('ra-half-run').checked=true;radioFixture.get('ra-half-run').dispatch('change');const halfBefore=+radioFixture.get('ra-half-time').value;radioFixture.tick(radioTime+=.1);assert.equal(radioFixture.get('ra-emission').serialize(),frozenEmission,'The decay animation pauses independently of the builder.');assert.notEqual(radioFixture.get('ra-built-nucleus').serialize(),movingNucleus);assert.ok(+radioFixture.get('ra-half-time').value>halfBefore,'Half-life keeps its own running clock.');
+ const radioFixture=modelFixture(radioactivity,{reducedMotion:false});
+ try{
+  radioFixture.change('ra-isotope-preset','7,8','change');
+  assert.equal(radioFixture.get('ra-nuclide-status').getAttribute('data-stability'),'stable');
+  assert.equal(radioFixture.get('ra-builder-total').textContent,'15');
+  radioFixture.change('ra-isotope-preset','11,6','change');
+  assert.equal(radioFixture.get('ra-nuclide-status').getAttribute('data-stability'),'unknown');
+  radioFixture.change('ra-isotope-preset','6,8','change');
+  assert.equal(radioFixture.get('ra-nuclide-status').getAttribute('data-stability'),'radioactive');
+
+  const drawing=radioFixture.get('ra-builder-drawing');
+  const nucleus=radioFixture.get('ra-built-nucleus');
+  radioFixture.pause('#rd-decay-model');
+  const frozenEmission=radioFixture.get('rd-particles').serialize(), movingNucleus=nucleus.serialize();
+  radioFixture.get('ra-half-run').checked=true;
+  radioFixture.get('ra-half-run').dispatch('change');
+  const halfBefore=+radioFixture.get('ra-half-time').value;
+  radioFixture.tick(.1);
+  assert.equal(radioFixture.get('rd-particles').serialize(),frozenEmission,'Decay lesson pauses independently of the isotope builder.');
+  assert.notEqual(nucleus.serialize(),movingNucleus);
+  assert.ok(+radioFixture.get('ra-half-time').value>halfBefore,'Half-life keeps its own running clock.');
+
+  radioFixture.click('ra-builder-decay');
+  assert.equal(drawing.getAttribute('data-decay-phase'),'start');
+  assert.match(radioFixture.get('ra-builder-reaction').textContent,/antinøytrino/);
+  radioFixture.tick(.2);radioFixture.tick(.3);
+  assert.equal(drawing.getAttribute('data-decay-phase'),'emission');
+  assert.equal(radioFixture.get('ra-builder-outgoing').getAttribute('visibility'),'visible');
+  assert.equal(+radioFixture.get('ra-protons').value,7);
+  assert.equal(+radioFixture.get('ra-neutrons').value,7);
+  for(let i=4;i<=15;i++)radioFixture.tick(i/10);
+  assert.equal(drawing.getAttribute('data-decay-phase'),'complete');
+  assert.equal(radioFixture.get('ra-nuclide-status').getAttribute('data-stability'),'stable');
+  assert.equal(radioFixture.get('ra-builder-decay').disabled,true);
+
+  radioFixture.root.querySelector('[data-rd-mode="beta+"]').dispatch('click');
+  assert.equal(radioFixture.get('rd-decay-model').getAttribute('data-rd-active'),'beta+');
+  assert.match(radioFixture.get('rd-current-equation').textContent,/F[\s\S]*→[\s\S]*O[\s\S]*ν/);
+  radioFixture.root.querySelector('[data-rd-detail="beta+"]').dispatch('click');
+  assert.equal(radioFixture.get('rd-decay-dialog').open,true);
+  assert.match(radioFixture.get('rd-dialog-body').textContent,/positron/i);
  }finally{radioFixture.destroy();}
  const {spectrumReadouts}=sourceModules['em-spectrum'];for(const region of [2,3,4])assert.match(spectrumReadouts(5e14,region).wavelength,/nm/);assert.match(spectrumReadouts(5e14,3).energy,/J$/);assert.ok(!/eV/.test(spectrumReadouts(5e14,3).energy));
  const {skyScatteringState}=await import('../naturfag/bolger-straling/sky-scattering.js');

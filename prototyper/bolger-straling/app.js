@@ -1,5 +1,5 @@
-import {startCourse} from '../../naturfag/bolger-straling/app.js?v=20261210-tradlos';
-import {topics as radioTopics} from './radioactivity.js?v=20261116-naturfag2';
+import {startCourse} from '../../naturfag/bolger-straling/app.js?v=20261210-radioaktivitet';
+import {topics as radioTopics} from './radioactivity.js?v=20261210-radioaktivitet';
 import {topics as atmosphereTopics} from './cosmos-environment.js?v=20261129-universet';
 const publishedTopics = ['bolger', 'fenomener', 'em', 'atomer', 'universet', 'kommunikasjon'];
 const anchors = {fenomener:['interferens', 'to-spalter'], kommunikasjon:['digital-koding', 'signalrekkevidde']};
