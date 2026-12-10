@@ -1,4 +1,4 @@
-import {solutionHtml} from './math-presentation.js?v=20261210-isotopoppgaver';
+import {solutionHtml} from './math-presentation.js?v=20261210-radioaktiv-oving';
 import {createAnimationClock} from './animation-clock.js?v=20261116-naturfag1';
 
 export function startCourse(topicList,{prototype=false,embedded=false}={}){
@@ -225,8 +225,11 @@ function numberFormHtml(q,draft){
    ${unit?`<span id="${id}-unit">${escapeHtml(unit)}</span>`:''}
    <output class="q-number-result" id="${id}-result" for="${id}"></output>
   </div>`;
- }).join('');
- return `<form class="q-number-form q-number-form--multi">${fields}<button type="submit">Sjekk</button></form>`;
+ });
+ const inputs=q.fieldParts?.map(({label,start},index)=>
+  `<fieldset class="q-number-part"><legend>${escapeHtml(label)}</legend>${fields.slice(start,q.fieldParts[index+1]?.start).join('')}</fieldset>`
+ ).join('')??fields.join('');
+ return `<form class="q-number-form q-number-form--multi">${inputs}<button type="submit">Sjekk</button></form>`;
 }
 function matrixFormHtml(q,draft){
  const values=Array.isArray(draft)?draft:[];
@@ -238,8 +241,17 @@ function matrixFormHtml(q,draft){
  const headings=columns.map((column,index)=>`<th scope="col" id="${columnId(index)}">${column}</th>`).join('');
  const tableHead=pairs?'':`<colgroup><col class="q-matrix-label"><col span="${columns.length}"></colgroup>
    <thead><tr><td></td>${headings}</tr></thead>`;
- const rows=q.rows.map(({label,choices},index)=>{
+ const rows=q.rows.map(({label,choices,suffix},index)=>{
   const rowId=`${q.id}-row-${index}`;
+  if(suffix) return `<div class="q-matrix-sentence" data-matrix-row="${index}">
+    <label><span>${escapeHtml(label)}</span>
+      <select aria-describedby="${rowId}-result">
+        <option value="">Velg</option>${choices.map((choice,choiceIndex)=>`<option value="${choiceIndex}"${values[index]===String(choiceIndex)?' selected':''}>${escapeHtml(choice)}</option>`).join('')}
+      </select>
+      <span>${escapeHtml(suffix)}</span>
+    </label>
+    <span id="${rowId}-result" class="q-matrix-row-result"></span>
+   </div>`;
   const rowLabel=`<span id="${rowId}"${hiddenLabels?' class="sr-only"':''}>${label}</span><span id="${rowId}-result" class="q-matrix-row-result${hiddenLabels}"></span>`;
   const cells=(choices??columns).map((value,column)=>{
    const valueId=pairs?`${rowId}-value-${column}`:columnId(column);
@@ -322,7 +334,7 @@ function matrixRows(form){
  return [...form.querySelectorAll('[data-matrix-row]')];
 }
 function matrixValue(row){
- return row.querySelector('input:checked')?.value ?? '';
+ return row.querySelector('input:checked,select')?.value ?? '';
 }
 function checkMatrix(card,form){
  const question=findQuestion(card), rows=matrixRows(form), selected=rows.map(matrixValue);
@@ -371,7 +383,7 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('input',e=>{
  const card=e.target.closest('.q-card');
- if(!card||!e.target.matches('textarea,input'))return;
+ if(!card||!e.target.matches('textarea,input,.q-matrix-sentence select'))return;
  const matrix=e.target.closest('.q-matrix-form');
  if(matrix){
   const row=e.target.closest('[data-matrix-row]');

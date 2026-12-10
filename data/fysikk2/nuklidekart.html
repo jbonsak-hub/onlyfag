@@ -6,7 +6,15 @@
 <meta name="theme-color" content="#5b2d90">
 <title>Nuklidekart</title>
 <script>
-if(new URLSearchParams(location.search).get("view")==="exercise")document.documentElement.dataset.view="exercise";
+{
+  const query=new URLSearchParams(location.search);
+  if(query.get("view")==="exercise"){
+    const settings=document.documentElement.dataset;
+    settings.view="exercise";
+    if(query.get("details")==="1")settings.exerciseDetails="true";
+    if(query.get("legend")==="0")settings.exerciseLegend="false";
+  }
+}
 </script>
 <style>
 
@@ -161,17 +169,32 @@ button,input,select{font:inherit}button{color:inherit}
 :root[data-view="exercise"] .topbar #about-toggle{position:static;box-shadow:none}
 :root[data-view="exercise"] .about-actions{display:none}
 :root[data-view="exercise"] .search-note{left:7px;top:47px}
-:root[data-view="exercise"] .workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) min(156px,44%)}
-:root[data-view="exercise"] .workspace.details-collapsed{grid-template-rows:minmax(0,1fr)}
-:root[data-view="exercise"] .details-wrap{position:static;width:auto;min-height:0;border-left:0;border-top:1px solid var(--line);box-shadow:none}
-:root[data-view="exercise"] .workspace.details-collapsed .details-wrap{display:none}
-:root[data-view="exercise"] #details-toggle{position:static;flex:none;width:auto;height:34px;padding-inline:6px;border:1px solid var(--line);border-radius:7px;box-shadow:none}
-:root[data-view="exercise"] .details{padding:8px 10px}
+:root[data-view="exercise"] .workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+:root[data-view="exercise"] .details-wrap,:root[data-view="exercise"] #details-toggle{display:none}
+:root[data-exercise-details="true"] .details{padding:11px 13px;overscroll-behavior:contain}
+:root[data-exercise-details="true"] .details:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
 :root[data-view="exercise"] .nuclide-head{padding:0 0 5px}
 :root[data-view="exercise"] .nuclide-symbol{font-size:1.65rem}
 :root[data-view="exercise"] .data-grid{margin:6px 0}
 :root[data-view="exercise"] .datum{padding:3px 4px}
 :root[data-view="exercise"] .section-title{margin-top:7px}
+:root[data-exercise-details="true"] .decay-row{font-size:.84rem;line-height:1.35}
+:root[data-exercise-details="true"] .section-title{font-size:.77rem}
+:root[data-exercise-details="true"] .fact{font-size:.76rem}
+:root[data-exercise-details="true"] .exercise-details-dialog{padding:10px}
+.exercise-details-card{display:grid;grid-template-rows:auto minmax(0,1fr);width:min(460px,100%);max-height:min(550px,calc(100dvh - 20px));overflow:hidden;border:1px solid var(--line);border-radius:11px;background:var(--panel);box-shadow:var(--shadow)}
+.exercise-details-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px 7px 13px;border-bottom:1px solid var(--line)}
+.exercise-details-head h2{margin:0;color:var(--purple);font-size:1rem}
+.exercise-details-head .tool-button{width:38px;height:38px;font-size:1.05rem}
+.exercise-details-card .details{height:auto;min-height:0}
+@media(min-width:650px){
+  :root[data-exercise-details="true"] .workspace{grid-template-columns:minmax(0,1fr) clamp(225px,35vw,310px)}
+  :root[data-exercise-details="true"] .details-wrap{display:block;position:static;width:auto;min-height:0;border-left:1px solid var(--line);box-shadow:none}
+}
+@media(max-width:649px){
+  :root[data-exercise-details="true"] #details-toggle{display:block;position:static;flex:none;width:auto;height:34px;padding-inline:6px}
+}
+:root[data-exercise-legend="false"] .chart-mini{display:none}
 :root[data-view="exercise"] .chart-mini{top:6px;left:6px;max-width:calc(100% - 12px);max-height:calc(100% - 12px);overflow:auto;overscroll-behavior:contain}
 :root[data-view="exercise"] .chart-mini.collapsed{padding:4px 6px}
 :root[data-view="exercise"] .gesture-hint{display:none}
@@ -296,6 +319,15 @@ button,input,select{font:inherit}button{color:inherit}
   </section>
 </main>
 
+<dialog class="modal-backdrop exercise-details-dialog" id="exercise-details-dialog" aria-labelledby="exercise-details-title">
+  <div class="exercise-details-card" id="exercise-details-card">
+    <div class="exercise-details-head">
+      <h2 id="exercise-details-title">Detaljer</h2>
+      <button class="tool-button" id="exercise-details-close" type="button" aria-label="Lukk detaljer" autofocus>×</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog class="modal-backdrop" id="about-modal" aria-labelledby="about-title">
   <div class="about-card">
     <div class="about-head"><h2 id="about-title">Om nuklidekartet</h2><button class="about-close" id="about-close" type="button" aria-label="Lukk informasjonen om nuklidekartet">×</button></div>
@@ -364,6 +396,9 @@ const state={
 };
 
 const exerciseView=document.documentElement.dataset.view==="exercise";
+const exerciseDetails=document.documentElement.dataset.exerciseDetails==="true";
+const exerciseLegend=document.documentElement.dataset.exerciseLegend!=="false";
+const smallExerciseDetails=exerciseDetails?matchMedia("(max-width:649px)"):null;
 const exerciseRegions={
   carbon:{minN:4,maxN:10,minZ:3,maxZ:9},
   radon:{minN:124,maxN:136,minZ:81,maxZ:88},
@@ -379,6 +414,7 @@ let exerciseSymbolSample="";
 const canvas=document.getElementById("chart"),card=document.getElementById("chart-card"),ctx=canvas.getContext("2d");
 const glCanvas=document.getElementById("chart-gl");
 const tooltip=document.getElementById("tooltip"),details=document.getElementById("details"),workspace=document.getElementById("workspace");
+const detailsDialog=document.getElementById("exercise-details-dialog"),detailsButton=document.getElementById("details-toggle");
 const searchNote=document.getElementById("search-note"),loading=document.getElementById("loading");
 const aboutModal=document.getElementById("about-modal"),aboutStatus=document.getElementById("about-status");
 let width=0,height=0,dpr=1,noteTimer=0;
@@ -728,7 +764,7 @@ function resize(){
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);canvas.style.width=width+"px";canvas.style.height=height+"px";
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
   if(NUC.length&&!state.initialized){fitInitialView();reset3D();state.initialized=true}
-  else if(NUC.length&&exerciseRegion&&atExerciseStart)fitInitialView();
+  else if(NUC.length&&exerciseView&&atExerciseStart)fitInitialView();
   else if(NUC.length&&state.mode==="3d"&&state.home3D)reset3D();
   draw();requestAnimationFrame(positionMiniPanels);
 }
@@ -1338,10 +1374,13 @@ function hit3D(mx,my){
   return best||muted;
 }
 function tooltipHtml(x){
+  const identity=`<strong><sup>${x.a}</sup>${esc(x.symbol)}</strong><div class="sub">${esc(elementName(x))}-${x.a}</div>`;
+  if(!exerciseLegend)return identity;
   const mpn=massPerNucleon3D(x),bind=bindingPerNucleonMeV(x);
-  return `<strong><sup>${x.a}</sup>${esc(x.symbol)}</strong><div class="sub">${esc(elementName(x))}-${x.a}</div><div>Z=${x.z} · N=${x.n}</div><div>${esc(TYPE_LABELS[x.type])}</div><div>t½: ${esc(halfLifeText(x))}</div><div>masse/nukleon: ${nb(mpn,6)} u</div><div>binding: ${nb(bind,4)} MeV/nukleon</div>${isFissile(x)?'<div style="color:#ff7bb3;font-weight:800">fissil ved termiske nøytroner</div>':""}`
+  return `${identity}<div>Z=${x.z} · N=${x.n}</div><div>${esc(TYPE_LABELS[x.type])}</div><div>t½: ${esc(halfLifeText(x))}</div><div>masse/nukleon: ${nb(mpn,6)} u</div><div>binding: ${nb(bind,4)} MeV/nukleon</div>${isFissile(x)?'<div style="color:#ff7bb3;font-weight:800">fissil ved termiske nøytroner</div>':""}`
 }
 function renderDetails(){
+  if(exerciseView&&!exerciseDetails)return;
   const x=state.selected;
   if(!x){details.innerHTML='<div class="empty-details">Klikk på en nuklide for detaljer.</div>';return}
   const stable=x.type==="stable",status=stable?"Stabil":TYPE_LABELS[x.type];
@@ -1368,17 +1407,7 @@ function renderDetails(){
     fact("Nøytronseparasjon, Sₙ",fmtMeVfromKeV(x.sn)),
     fact("Protonseparasjon, Sₚ",fmtMeVfromKeV(x.sp))
   ].join("");
-  details.innerHTML=`
-    <div class="nuclide-head">
-      <div><div class="nuclide-symbol"><sup>${x.a}</sup>${esc(x.symbol)}</div><div class="nuclide-name">${esc(elementName(x))}-${x.a}</div></div>
-      <span class="status" style="background:${COLORS[x.type]};color:${textColorOn(COLORS[x.type])}">${esc(status)}</span>
-    </div>
-    <div class="data-grid">
-      <div class="datum"><strong>${x.z}</strong><span>protoner, Z</span></div>
-      <div class="datum"><strong>${x.n}</strong><span>nøytroner, N</span></div>
-      <div class="datum"><strong>${x.a}</strong><span>massetall, A</span></div>
-    </div>
-
+  const properties=`
     <div class="section-title">Egenskaper</div>
     <dl class="fact-list">
       ${fact("Halveringstid",esc(halfLifeText(x)))}
@@ -1392,12 +1421,26 @@ function renderDetails(){
       ${x.z===26&&x.a===56?fact("Stjernefusjon","jern-gruppen"):""}
       ${fact("Oppdaget",x.discovery?esc(x.discovery):null)}
     </dl>
-
+  `;
+  const decays=`
     <div class="section-title">Henfall</div>
     <div class="decays">${decayRows}</div>
     <dl class="fact-list">
       ${fact("Første datterkjerne",firstDaughter?`<sup>${firstDaughter.a}</sup>${esc(firstDaughter.symbol)}`:null)}
     </dl>
+  `;
+  details.innerHTML=`
+    <div class="nuclide-head">
+      <div><div class="nuclide-symbol"><sup>${x.a}</sup>${esc(x.symbol)}</div><div class="nuclide-name">${esc(elementName(x))}-${x.a}</div></div>
+      <span class="status" style="background:${COLORS[x.type]};color:${textColorOn(COLORS[x.type])}">${esc(status)}</span>
+    </div>
+    <div class="data-grid">
+      <div class="datum"><strong>${x.z}</strong><span>protoner, Z</span></div>
+      <div class="datum"><strong>${x.n}</strong><span>nøytroner, N</span></div>
+      <div class="datum"><strong>${x.a}</strong><span>massetall, A</span></div>
+    </div>
+
+    ${exerciseDetails?decays+properties:properties+decays}
 
     ${energySection?`<div class="section-title">Energitall</div><dl class="fact-list">${energySection}</dl>`:""}
 
@@ -1405,6 +1448,7 @@ function renderDetails(){
   `;
 }
 function renderLegend(){
+  if(!exerciseLegend)return;
   const legend=document.getElementById("legend"),title=document.getElementById("legend-title"),extra=document.getElementById("legend-extra");
   if(state.property==="decay"){
     title.textContent="Henfallstype";
@@ -1644,7 +1688,7 @@ document.getElementById("search-form").addEventListener("submit",e=>{
   e.preventDefault();const items=searchNuclides(document.getElementById("search-input").value);
   if(exerciseView){
     searchNote.classList.remove("show");
-    if(items.length!==1){state.selected=null;setDetailsCollapsed(true);renderDetails();resize()}
+    if(items.length!==1){state.selected=null;renderDetails()}
   }
   state.matches=new Set(items.map(x=>x.key));
   if(!items.length){showNote("Ingen treff.");draw();return}
@@ -1658,7 +1702,7 @@ document.getElementById("search-form").addEventListener("submit",e=>{
 function resetChart(){
   if(exerciseView){
     atExerciseStart=true;
-    state.selected=null;renderDetails();setDetailsCollapsed(true);resize();
+    state.selected=null;renderDetails();
     if(exerciseRegion){state.chain=false;document.getElementById("chain-toggle").setAttribute("aria-pressed","false");clearHover()}
     searchNote.classList.remove("show");
     document.getElementById("search-input").value="";
@@ -1668,17 +1712,44 @@ function resetChart(){
 }
 document.getElementById("reset-view").addEventListener("click",resetChart);
 function setDetailsCollapsed(collapsed){
-  const button=document.getElementById("details-toggle");
   workspace.classList.toggle("details-collapsed",collapsed);
-  button.textContent=exerciseView?"Detaljer":collapsed?"‹":"›";
-  button.title=collapsed?"Vis detaljer":"Minimer detaljer";
-  button.setAttribute("aria-expanded",String(!collapsed));
+  detailsButton.textContent=collapsed?"‹":"›";
+  detailsButton.title=collapsed?"Vis detaljer":"Minimer detaljer";
+  detailsButton.setAttribute("aria-expanded",String(!collapsed));
+}
+function openExerciseDetails(){
+  if(!smallExerciseDetails?.matches||detailsDialog.open)return;
+  clearHover();
+  detailsDialog.showModal();
+  detailsButton.setAttribute("aria-expanded","true");
+  details.scrollTop=0;
+}
+function mountExerciseDetails(){
+  const sidePanel=details.parentElement,dialogCard=document.getElementById("exercise-details-card");
+  workspace.classList.remove("details-collapsed");
+  document.getElementById("about-toggle").before(detailsButton);
+  detailsButton.classList.replace("details-toggle","tool-button");
+  detailsButton.textContent="Detaljer";
+  detailsButton.setAttribute("aria-haspopup","dialog");
+  detailsButton.setAttribute("aria-controls",detailsDialog.id);
+  details.tabIndex=0;
+  const syncPanel=()=>{
+    if(smallExerciseDetails.matches){dialogCard.append(details);return}
+    if(detailsDialog.open)detailsDialog.close();
+    sidePanel.append(details);
+  };
+  smallExerciseDetails.addEventListener("change",syncPanel);
+  syncPanel();
+  document.getElementById("exercise-details-close").addEventListener("click",()=>detailsDialog.close());
+  detailsDialog.addEventListener("click",event=>{if(event.target===detailsDialog)detailsDialog.close()});
+  detailsDialog.addEventListener("close",()=>detailsButton.setAttribute("aria-expanded","false"));
 }
 function selectNuclide(nuclide){
   state.selected=nuclide;
-  if(exerciseView){atExerciseStart=false;setDetailsCollapsed(false)}
+  if(exerciseView)atExerciseStart=false;
   renderDetails();
-  if(exerciseView)details.scrollTop=0;
+  if(exerciseDetails){details.scrollTop=0;openExerciseDetails()}
+  else if(exerciseView)showNote(`${nuclide.symbol}-${nuclide.a}`);
 }
 document.getElementById("view-toggle").addEventListener("click",e=>{
   state.mode=state.mode==="2d"?"3d":"2d";e.currentTarget.textContent=state.mode==="3d"?"2D":"3D";e.currentTarget.setAttribute("aria-pressed",String(state.mode==="3d"));
@@ -1712,7 +1783,7 @@ document.getElementById("magic-toggle").addEventListener("click",e=>{state.magic
 document.getElementById("chain-toggle").addEventListener("click",e=>{
   state.chain=!state.chain;e.currentTarget.setAttribute("aria-pressed",String(state.chain));
   if(state.chain&&regionName==="radon"&&state.selected?.key==="86-136"){
-    setDetailsCollapsed(true);resize();fitInitialView();
+    resize();fitInitialView();
   }
   renderDetails();draw();
 });
@@ -1728,7 +1799,8 @@ document.querySelectorAll("[data-pan]").forEach(b=>b.addEventListener("click",()
   const p=b.dataset.pan;if(p==="home"){reset3D();draw();return}const s=25;pan3D(p==="left"?s:p==="right"?-s:0,p==="up"?s:p==="down"?-s:0);scheduleDraw()
 }));
 document.querySelectorAll("[data-rot]").forEach(b=>b.addEventListener("click",()=>{orbit3D(b.dataset.rot==="left"?.09:-.09,0);scheduleDraw()}));
-document.getElementById("details-toggle").addEventListener("click",()=>{
+detailsButton.addEventListener("click",()=>{
+  if(exerciseView){openExerciseDetails();return}
   setDetailsCollapsed(!workspace.classList.contains("details-collapsed"));
 });
 document.getElementById("theme-toggle").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
@@ -1745,14 +1817,12 @@ if(exerciseView){
   reset.textContent="↺";
   reset.setAttribute("aria-label","Standardvisning");
   document.getElementById("chain-toggle").setAttribute("aria-label","Vis henfallskjede");
-  const detailsToggle=document.getElementById("details-toggle");
-  document.getElementById("about-toggle").before(detailsToggle);
-  detailsToggle.classList.replace("details-toggle","tool-button");
-  details.tabIndex=0;
-  setDetailsCollapsed(true);
-  const legendToggle=document.getElementById("legend-collapse");
-  legendToggle.setAttribute("aria-label","Fargeforklaring");
-  legendToggle.click();
+  if(exerciseDetails)mountExerciseDetails();
+  if(exerciseLegend){
+    const legendToggle=document.getElementById("legend-collapse");
+    legendToggle.setAttribute("aria-label","Fargeforklaring");
+    legendToggle.click();
+  }
   document.getElementById("exercise-zoom-out").addEventListener("click",()=>zoomAt(.75));
   document.getElementById("exercise-zoom-in").addEventListener("click",()=>zoomAt(1.33));
   const dragToggle=document.getElementById("exercise-pan");

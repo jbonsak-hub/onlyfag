@@ -1,4 +1,6 @@
-export function nuclideChartFigure(region) {
+export function nuclideChartFigure(region, {details=false,legend=true} = {}) {
   const regionQuery = region ? `&amp;region=${encodeURIComponent(region)}` : '';
-  return `<iframe class="q-nuclide-chart" title="Interaktivt nuklidekart" src="/data/fysikk2/nuklidekart.html?view=exercise&amp;v=20261210-kartutsnitt${regionQuery}" loading="lazy" width="620" height="450"></iframe>`;
+  const detailsQuery = details ? '&amp;details=1' : '';
+  const legendQuery = legend ? '' : '&amp;legend=0';
+  return `<iframe class="q-nuclide-chart"${details?' data-details':''}${legend?'':' data-overview'} title="Interaktivt nuklidekart" src="/data/fysikk2/nuklidekart.html?view=exercise&amp;v=20261210-radioaktiv-oving${regionQuery}${detailsQuery}${legendQuery}" loading="lazy" width="620" height="450"></iframe>`;
 }

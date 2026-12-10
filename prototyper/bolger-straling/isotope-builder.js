@@ -38,10 +38,8 @@ const styles = `<style>
 .ra-builder .rb-connector,.ra-builder .rb-species-mark{font-size:21px;line-height:1.3}
 .ra-builder .rb-species{min-width:0;display:grid;justify-items:center;gap:2px}
 .ra-builder .rb-species-mark{display:flex;align-items:center;white-space:nowrap;height:28px}
-.ra-builder .rb-neutrino{font-size:19px;font-weight:650}
-.ra-builder .rb-neutrino sub{font-size:.65em}
-.ra-builder .rb-overbar{text-decoration:overline;padding-top:2px}
 .ra-builder .rb-species-name{color:var(--muted);font-size:10px;line-height:1.3;text-align:center}
+.ra-builder .rb-particle-note{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.4}
 @container (max-width:590px){
   .ra-builder .rb-layout{grid-template-columns:minmax(0,1fr);gap:10px}
   .ra-builder .rb-panel{border-inline-start:0;border-block-start:1px solid var(--line);padding-inline-start:0;padding-block-start:10px}
@@ -139,13 +137,11 @@ function nucleusMarkup({z,a}) {
 }
 
 const quantityLabel = (count, singular, plural=singular+'er')=>count===1?singular:plural;
-const neutrinoMarkup = type => `<span class="rb-neutrino"><span${type==='antineutrino'?' class="rb-overbar"':''}>ν</span><sub>e</sub></span>`;
 
 function speciesMarkup(species, count=1) {
   const {type,a,z,symbol,name} = species;
   const label = type ? quantityLabel(count,name,name==='alfapartikkel'?'alfapartikler':name+'er') : isotopeName(species);
-  const mark = type==='neutrino'||type==='antineutrino' ? neutrinoMarkup(type)
-    : nuclide(a,type==='positron'?'+1':z,symbol);
+  const mark = nuclide(a,type==='positron'?'+1':z,symbol);
   return `<span class="rb-species"><span class="rb-species-mark">${count>1?count+' ':''}${mark}</span><span class="rb-species-name">${label}</span></span>`;
 }
 
@@ -171,7 +167,6 @@ function particleGraphic(particle) {
   const {type} = particle;
   if (type==='alpha') return '<circle class="rb-proton rb-fly-particle" cx="-5" cy="-5" r="6"/><circle class="rb-neutron rb-fly-particle" cx="5" cy="-5" r="6"/><circle class="rb-neutron rb-fly-particle" cx="-5" cy="5" r="6"/><circle class="rb-proton rb-fly-particle" cx="5" cy="5" r="6"/>';
   if (type==='neutron'||type==='proton') return `<circle r="6" class="rb-${type} rb-fly-particle"/>`;
-  if (type==='neutrino'||type==='antineutrino') return `<text class="rb-fly-particle-label" text-anchor="middle" y="5">ν<tspan font-size="9" baseline-shift="sub">e</tspan></text>${type==='antineutrino'?'<path d="M-7-7h8" stroke="var(--ink)" stroke-width="1.2"/>':''}`;
   return `<circle r="7" fill="${color[type]}" class="rb-fly-particle"/><text class="rb-fly-particle-label" text-anchor="middle" y="-10">${type==='positron'?'e⁺':'e⁻'}</text>`;
 }
 
@@ -307,7 +302,10 @@ export function mountIsotopeBuilder(root,api) {
   });
   button.addEventListener('click',()=>{
     if (!decay || transition) return;
-    reaction.innerHTML = equationMarkup(decay);
+    const visibleProducts = decay.outgoing.filter(({type})=>type!=='neutrino' && type!=='antineutrino');
+    const positronNote = visibleProducts.some(({type})=>type==='positron')
+      ? '<p class="rb-particle-note">Et positron har samme masse som et elektron og positiv ladning.</p>' : '';
+    reaction.innerHTML = equationMarkup({...decay,outgoing:visibleProducts}) + positronNote;
     reaction.hidden = false;
     if (motion?.matches) {
       paintSelection(decay.daughter);
@@ -318,7 +316,7 @@ export function mountIsotopeBuilder(root,api) {
     const departAt = decay.incoming.length ? .48 : .14;
     transition = {
       entering:placeParticles(incoming,decay.incoming),
-      emitted:placeParticles(outgoing,decay.outgoing),
+      emitted:placeParticles(outgoing,visibleProducts),
       started:api.now(nucleus),daughter:decay.daughter,departAt,finishedAt:departAt+1.15
     };
     outgoing.setAttribute('visibility','hidden');

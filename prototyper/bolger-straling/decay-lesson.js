@@ -7,6 +7,7 @@ const styles = `<style>
 .rd-table tbody tr+tr{border-top:1px solid var(--line)}
 .rd-table tbody th{min-width:96px}
 .rd-table .rd-help{display:block;margin-top:5px}
+.rd-table .rd-particle-note{display:block;color:var(--muted);font-size:.88em;line-height:1.4}
 .rd-help,.rd-dialog button{border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--green);padding:5px 8px;font:inherit;font-size:.84em;font-weight:700;cursor:pointer}
 .rd-help:hover,.rd-dialog button:hover{background:var(--green-soft);border-color:var(--green)}
 .rd-type{display:inline-block;margin-right:.26em;color:var(--green);font-size:1.23em}
@@ -83,8 +84,6 @@ function nuclideHtml({symbol, mass, protons, name}) {
 }
 const electron = '<span aria-label="elektron">e<sup>−</sup></span>';
 const positron = '<span aria-label="positron">e<sup>+</sup></span>';
-const neutrino = '<span aria-label="elektronnøytrino">ν<sub>e</sub></span>';
-const antineutrino = '<span aria-label="elektronantinøytrino">ν̄<sub>e</sub></span>';
 const gamma = '<span aria-label="gammafoton">γ</span>';
 function equation(first, ...products) {
   return `<div class="rd-reaction"><span>${first}</span>${products.map((item, i) => `<span class="rd-term"><span>${i === 0 ? '→' : '+'}</span>${item}</span>`).join('')}</div>`;
@@ -103,17 +102,17 @@ const decayExamples = {
   },
   'beta-':{
     symbol:'β⁻', label:'Beta minus', parent:phosphorus, daughter:sulfur, protonChange:'+1', neutronChange:'−1',
-    emitted:'Elektron og antinøytrino', reaction:reaction(phosphorus, sulfur, electron, antineutrino),
-    short:'Ett nøytron i kjernen blir til et proton. Elektronet og antinøytrinoet dannes og sendes ut.',
+    emitted:'Elektron', reaction:reaction(phosphorus, sulfur, electron),
+    short:'Ett nøytron i kjernen blir til et proton. Et elektron dannes og sendes ut.',
     title:'Hvordan blir et nøytron til et proton?',
-    detail:'Et nøytron i kjernen omdannes til et proton gjennom den svake kjernekraften. Det dannes samtidig et elektron og et elektronantinøytrino, som begge forlater kjernen.'
+    detail:'Den svake kjernekraften gjør at et nøytron i kjernen kan bli til et proton. Et nytt elektron dannes i henfallet og forlater kjernen.'
   },
   'beta+':{
     symbol:'β⁺', label:'Beta pluss', parent:fluorine, daughter:oxygen, protonChange:'−1', neutronChange:'+1',
-    emitted:'Positron og nøytrino', reaction:reaction(fluorine, oxygen, positron, neutrino),
-    short:'Ett proton i kjernen blir til et nøytron. Positronet og nøytrinoet dannes og sendes ut.',
+    emitted:'Positron', particleNote:'Samme masse som et elektron, med positiv ladning.', reaction:reaction(fluorine, oxygen, positron),
+    short:'Ett proton i kjernen blir til et nøytron. Et positron dannes og sendes ut.',
     title:'Hvordan blir et proton til et nøytron?',
-    detail:'I enkelte kjerner er det nok energi til at et proton omdannes til et nøytron. Samtidig dannes et positron, som har samme masse som elektronet og positiv ladning, og et elektronnøytrino. Begge sendes ut.'
+    detail:'I enkelte kjerner er det nok energi til at et proton kan bli til et nøytron. Samtidig dannes et positron som forlater kjernen. Positronet har samme masse som et elektron og positiv ladning.'
   },
   gamma:{
     symbol:'γ', label:'Gamma', parent:excitedNickel, daughter:nickel, protonChange:'uendret', neutronChange:'uendret',
@@ -128,7 +127,7 @@ const modes = Object.entries(decayExamples);
 const selectorHtml = modes.map(([key, d], i) => `<button type="button" data-rd-mode="${key}" aria-pressed="${i === 0}"><span aria-hidden="true">${d.symbol}</span>${d.label}</button>`).join('');
 const tableHtml = modes.map(([key,d]) => `<tr role="row">
   <th role="rowheader" scope="row"><span class="rd-type">${d.symbol}</span>${d.label}</th>
-  <td role="cell">${d.emitted}<button type="button" class="rd-help" data-rd-detail="${key}" aria-haspopup="dialog" aria-label="Se hvordan ${d.label.toLowerCase()} skjer">Se forklaring</button></td>
+  <td role="cell">${d.emitted}${d.particleNote ? `<span class="rd-particle-note">${d.particleNote}</span>` : ''}<button type="button" class="rd-help" data-rd-detail="${key}" aria-haspopup="dialog" aria-label="Se hvordan ${d.label.toLowerCase()} skjer">Se forklaring</button></td>
   <td class="rd-counts" role="cell"><span>Protontall <strong>${d.protonChange}</strong></span><span>Nøytrontall <strong>${d.neutronChange}</strong></span></td>
   <td class="rd-example" role="cell">${d.reaction}</td>
 </tr>`).join('');
@@ -138,7 +137,7 @@ export const decayLessonHTML = `${styles}
   <p>Ved et radioaktivt henfall endrer kjernen seg og sender ut stråling. En datterkjerne med ekstra energi kan sende ut gammastråling etterpå.</p>
   <div class="rd-table-wrap">
     <table role="table" class="rd-table" aria-label="Fire typer radioaktiv stråling">
-      <thead role="rowgroup"><tr role="row"><th scope="col">Type</th><th scope="col">Det som sendes ut</th><th scope="col">Endring i kjernen</th><th scope="col">Eksempel på kjernereaksjon</th></tr></thead>
+      <thead role="rowgroup"><tr role="row"><th scope="col">Type</th><th scope="col">Utsendt stråling</th><th scope="col">Endring i kjernen</th><th scope="col">Eksempel på kjernereaksjon</th></tr></thead>
       <tbody role="rowgroup">${tableHtml}</tbody>
     </table>
   </div>
@@ -205,12 +204,11 @@ function sceneHtml(d, key) {
   const glow = key === 'gamma' ? '<circle data-rd-glow cx="115" cy="95" r="49" fill="none" stroke="#f8cc6f" stroke-width="2" stroke-dasharray="3 5"/>' : '';
   const focus = core.converting ? `<circle data-rd-focus cx="${core.converting.x}" cy="${core.converting.y}" r="${core.dotRadius + 4}" stroke="#ffe8ad" stroke-width="1.7" fill="none" />` : '';
   const alpha = key === 'alpha' ? `<g data-rd-emit-a>${alphaCluster()}<text y="-19" class="rd-eject-label">α</text></g>` : '';
-  const betaParticles = beta ? `<g data-rd-emit-a><circle r="7" fill="#c9a5f4" stroke="#f4e7ff" stroke-width="1.3"/><text y="-14" class="rd-eject-label">e${key === 'beta+' ? '⁺' : '⁻'}</text></g>
-    <g data-rd-emit-b><path d="M0 -5 5 0 0 5 -5 0Z" fill="#172942" stroke="#b4f4e1" stroke-width="1.8"/><text y="-12" class="rd-eject-label">${key === 'beta+' ? 'νₑ' : 'ν̄ₑ'}</text></g>` : '';
+  const betaParticle = beta ? `<g data-rd-emit-a><circle r="7" fill="#c9a5f4" stroke="#f4e7ff" stroke-width="1.3"/><text y="-14" class="rd-eject-label">e${key === 'beta+' ? '⁺' : '⁻'}</text></g>` : '';
   const rays = key === 'gamma' ? `<g data-rd-emit-a><path d="${rayPath}" class="rd-ray"/><text y="-17" class="rd-eject-label">γ</text></g>
     <g data-rd-emit-b><path d="${rayPath}" class="rd-ray rd-ray-secondary"/><text y="-17" class="rd-eject-label">γ</text></g>` : '';
   const tracks = '<path data-rd-track-a class="rd-track" stroke="#be95f0"/><path data-rd-track-b class="rd-track" stroke="#a8ded8"/>';
-  return {html:`${tracks}<g data-rd-core>${glow}${focus}${core.ordinary}${core.change}</g>${alpha}${betaParticles}${rays}`, from:core.converting || {x:158,y:95}};
+  return {html:`${tracks}<g data-rd-core>${glow}${focus}${core.ordinary}${core.change}</g>${alpha}${betaParticle}${rays}`, from:core.converting || {x:158,y:95}};
 }
 
 const limit = x => Math.min(1, Math.max(0, x));
@@ -243,14 +241,13 @@ function alphaDetails() {
 function betaDetails(minus) {
   const starting = minus ? ['n','rd-neutron'] : ['p','rd-proton'];
   const ending = minus ? ['p','rd-proton'] : ['n','rd-neutron'];
-  return `<svg viewBox="0 0 295 82" role="img" aria-label="${minus ? 'Nøytron blir til proton' : 'Proton blir til nøytron'} og sender ut to partikler">
+  return `<svg viewBox="0 0 295 82" role="img" aria-label="${minus ? 'Et nøytron blir til et proton, og et elektron sendes ut' : 'Et proton blir til et nøytron, og et positron sendes ut'}">
     <circle cx="38" cy="40" r="18" fill="var(--${starting[1]})"/><text x="38" y="44" text-anchor="middle" style="fill:#182b42;font-size:16px">${starting[0]}</text>
     <path d="M66 40h42m-7-6 7 6-7 6" fill="none" stroke="var(--ink)" stroke-width="2"/>
     <circle cx="141" cy="40" r="18" fill="var(--${ending[1]})"/><text x="141" y="44" text-anchor="middle" style="fill:#182b42;font-size:16px">${ending[0]}</text>
-    <path d="M170 40L217 22m-8-3 8 3-4 7M170 40l47 17m-4-7 4 7-8 3" fill="none" stroke="var(--muted)" stroke-width="1.6"/>
-    <circle cx="230" cy="19" r="6.5" fill="var(--rd-particle)"/><text x="244" y="23">${minus ? 'e⁻' : 'e⁺'}</text>
-    <path d="M230 53 236 59 230 65 224 59Z" fill="none" stroke="var(--green)" stroke-width="1.6"/><text x="244" y="63">${minus ? 'ν̄ₑ' : 'νₑ'}</text>
-  </svg>${minus ? equation('n','p',electron,antineutrino) : equation('p','n',positron,neutrino)}`;
+    <path d="M171 40h12m-6-6v12" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+    <circle cx="205" cy="40" r="6.5" fill="var(--rd-particle)"/><text x="219" y="44">${minus ? 'e⁻' : 'e⁺'}</text>
+  </svg>${minus ? equation('n','p',electron) : equation('p','n',positron)}`;
 }
 
 function gammaDetails() {
@@ -265,7 +262,7 @@ function gammaDetails() {
 
 function detailHtml(key,d) {
   const figures = key === 'alpha' ? alphaDetails() : key === 'gamma' ? gammaDetails() : betaDetails(key === 'beta-');
-  const steps = key === 'gamma' ? `<div class="rd-step"><strong>Først beta minus</strong>${reaction(cobalt,excitedNickel,electron,antineutrino)}<strong>Så to gammaoverganger</strong>${d.reaction}</div>` : '';
+  const steps = key === 'gamma' ? `<div class="rd-step"><strong>Først beta minus</strong>${reaction(cobalt,excitedNickel,electron)}<strong>Så to gammaoverganger</strong>${d.reaction}</div>` : '';
   return `<div class="rd-detail-figure">${figures}</div><p>${d.detail}</p>${steps}`;
 }
 
@@ -285,7 +282,6 @@ export function mountDecayLesson(root, api) {
     if (!decay) return;
     const release = 1.4, second = 2.28, period = 6.7;
     const elapsed = (reducedMotion?.matches || api.isPaused?.(scope)) && now === start ? 5 : (now - start) % period;
-    const isBeta = selected === 'beta-' || selected === 'beta+';
     const products = elapsed >= release;
     const recoil = ease(limit((elapsed - release) / 1.4));
     translate(elements.core,-10 * recoil,2 * recoil);
@@ -298,10 +294,9 @@ export function mountDecayLesson(root, api) {
       const light = elapsed < release ? 1 : elapsed < second ? .5 : 0;
       elements.glow.setAttribute('opacity', String(light));
     }
-    const pointA = {x:390,y:isBeta ? 63 : selected === 'gamma' ? 65 : 95};
+    const pointA = {x:390,y:selected === 'gamma' ? 65 : 95};
     moveParticle(elements.a,elements.trackA,scene.from,pointA,elapsed,release,2.05,selected === 'alpha');
-    const pointB = {x:365,y:isBeta ? 138 : 128};
-    moveParticle(elements.b,elements.trackB,scene.from,pointB,elapsed,isBeta ? release : second,1.9);
+    moveParticle(elements.b,elements.trackB,scene.from,{x:365,y:128},elapsed,second,1.9);
     const stage = !products ? 'before' : selected === 'gamma' && elapsed < second ? 'middle' : 'after';
     if (stage === lastStage) return;
     lastStage = stage;

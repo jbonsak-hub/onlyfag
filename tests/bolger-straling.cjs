@@ -17,6 +17,7 @@ const matrixQuestions=[
  ['universet','ce-u-08',[0,1]],
  ['universet','ce-u-18',[0,0,0,1]],
  ['kommunikasjon','com-09',[1,2,0]],
+ ['radioaktivitet','ra-q21',[1,0,1,0]],
  ['radioaktivitet','ra-q1',[0,0,0,2]],
  ['radioaktivitet','ra-q14',[3,1]],
 ];
@@ -127,15 +128,15 @@ function assertMatrixQuestion(q,correct){
  for(const [id,value]of Object.entries(expected)){const q=numeric.get(id);assert.ok(q,id);assert.ok(Math.abs(q.value-value)<1e-8*Math.max(1,Math.abs(value)),id+' incorrect answer');}
  assert.deepEqual(numeric.get('wv-b13').fields.map(field=>field.value),[10/15,1.5]);
  assert.deepEqual(numeric.get('wv-b14').fields.map(field=>field.value),[2,3,4,.25,.5]);
- assert.deepEqual(numeric.get('ra-q2').fields.map(({label,value})=>[label,value]),[['Protoner',53],['Nøytroner',78],['Nukleoner',131]]);
+ assert.deepEqual(numeric.get('ra-q2').fields.map(({label,value})=>[label,value]),[['Protoner',26],['Nøytroner',30],['Nukleoner',56],['Protoner',53],['Nøytroner',78],['Nukleoner',131]]);
  const originalIds=[...Array.from({length:12},(_,i)=>'wv-b'+(i+1)),...Array.from({length:14},(_,i)=>'wv-f'+(i+1)),...['em','atom','com'].flatMap(p=>Array.from({length:12},(_,i)=>p+'-'+String(i+1).padStart(2,'0'))),...Array.from({length:16},(_,i)=>'ra-q'+(i+1)),...Array.from({length:17},(_,i)=>'sv-q'+(i+1)),...['ce-u','ce-a'].flatMap(p=>Array.from({length:14},(_,i)=>p+'-'+String(i+1).padStart(2,'0')))];
- const starterIds=['ra-q17','ra-q18','ra-q19','ra-q20'];
- assert.deepEqual([...unique].sort(),[...originalIds.filter(id=>!['atom-09','atom-11','ce-u-06','ce-u-09'].includes(id)),'wv-b13','wv-b14','wv-b17','atom-13','atom-15','atom-16','atom-17','atom-18','atom-19','atom-20','atom-21','atom-22','em-15','em-16','em-17','em-19','ce-u-15','ce-u-16','ce-u-17','ce-u-18',...starterIds].sort());
- assert.equal(unique.size,143);
+ const newRadioactivityIds=['ra-q18','ra-q19','ra-q21'];
+ assert.deepEqual([...unique].sort(),[...originalIds.filter(id=>!['atom-09','atom-11','ce-u-06','ce-u-09','ra-q3'].includes(id)),'wv-b13','wv-b14','wv-b17','atom-13','atom-15','atom-16','atom-17','atom-18','atom-19','atom-20','atom-21','atom-22','em-15','em-16','em-17','em-19','ce-u-15','ce-u-16','ce-u-17','ce-u-18',...newRadioactivityIds].sort());
+ assert.equal(unique.size,141);
  const publicTopics=source.filter(t=>publishedIds.includes(t.id));
  assert.deepEqual(publicTopics.map(t=>t.id),publishedIds);
  assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,12,18,19,17,12]);
- assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='sort').map(question=>question.id),['em-15','atom-19']);
+ assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='sort').map(question=>question.id),['em-15','atom-19','ra-q18']);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='diagram').map(question=>question.id),['em-19','atom-10','atom-21','atom-22']);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='matrix').map(question=>question.id),matrixQuestions.map(([,id])=>id));
  for(const [topicId,id,correct] of matrixQuestions)assertMatrixQuestion(source.find(topic=>topic.id===topicId).questions.find(q=>q.id===id),correct);
@@ -238,9 +239,12 @@ function assertMatrixQuestion(q,correct){
  assert.deepEqual([carbonDecay.mode,carbonDecay.daughter.z,carbonDecay.daughter.n],['beta-',7,7]);
  const radioactivity=source.find(topic=>topic.id==='radioaktivitet');
  const usesNuclideChart=q=>q.figure?.includes('class="q-nuclide-chart"');
- assert.deepEqual(radioactivity.questions.slice(0,4).map(q=>q.id),starterIds);
- assert.ok(radioactivity.questions.findIndex(usesNuclideChart)>=starterIds.length);
- assert.equal(radioactivity.questions.filter(usesNuclideChart).length,6);
+ assert.deepEqual(radioactivity.questions.slice(0,7).map(q=>q.id),['ra-q18','ra-q19','ra-q2','ra-q4','ra-q7','ra-q8','ra-q21']);
+ const mapQuestions=radioactivity.questions.filter(usesNuclideChart);
+ assert.equal(mapQuestions.length,7);
+ assert.equal(mapQuestions[0].id,'ra-q21');
+ assert.match(mapQuestions[0].figure,/legend=0/);
+ assert.deepEqual(mapQuestions.filter(q=>q.figure.includes('data-details')).map(q=>q.id),['ra-q16']);
  assert.ok(radioactivity.questions.filter(q=>q.figure).length>=12);
  const {blackbodyPhysics:bb}=await import(moduleUrl('blackbody-viewport'));
  assert.ok(bb);
@@ -333,7 +337,8 @@ function assertMatrixQuestion(q,correct){
 
   radioFixture.click('ra-builder-decay');
   assert.equal(drawing.getAttribute('data-decay-phase'),'start');
-  assert.match(radioFixture.get('ra-builder-reaction').textContent,/antinøytrino/);
+  assert.match(radioFixture.get('ra-builder-reaction').textContent,/elektron/);
+  assert.doesNotMatch(radioFixture.get('ra-builder-reaction').textContent,/nøytrino|ν/);
   radioFixture.tick(.2);radioFixture.tick(.3);
   assert.equal(drawing.getAttribute('data-decay-phase'),'emission');
   assert.equal(radioFixture.get('ra-builder-outgoing').getAttribute('visibility'),'visible');
@@ -346,7 +351,8 @@ function assertMatrixQuestion(q,correct){
 
   radioFixture.root.querySelector('[data-rd-mode="beta+"]').dispatch('click');
   assert.equal(radioFixture.get('rd-decay-model').getAttribute('data-rd-active'),'beta+');
-  assert.match(radioFixture.get('rd-current-equation').textContent,/F[\s\S]*→[\s\S]*O[\s\S]*ν/);
+  assert.match(radioFixture.get('rd-current-equation').textContent,/F[\s\S]*→[\s\S]*O[\s\S]*e/);
+  assert.doesNotMatch(radioFixture.get('rd-current-equation').textContent,/nøytrino|ν/);
   radioFixture.root.querySelector('[data-rd-detail="beta+"]').dispatch('click');
   assert.equal(radioFixture.get('rd-decay-dialog').open,true);
   assert.match(radioFixture.get('rd-dialog-body').textContent,/positron/i);
@@ -1255,7 +1261,7 @@ function assertMatrixQuestion(q,correct){
   for(const [topic,id,values] of [
    ['bolger','wv-b13',['0,67','1,5']],
    ['bolger','wv-b14',['2','3','4','0,25','0,50']],
-   ['radioaktivitet','ra-q2',['53','78','131']]
+   ['radioaktivitet','ra-q2',['26','30','56','53','78','131']]
   ]){
    const content=await route(topic,'oppgaver');
    assert.equal(await content.locator('#question-summary').count(),0);
@@ -1771,9 +1777,19 @@ function assertMatrixQuestion(q,correct){
    assert.equal(await rows.count(),correct.length);
    const question=data.find(topic=>topic.id===topicId).questions.find(q=>q.id===id);
    const choiceCount=row=>(question.rows[row].choices??question.columns).length;
+   const select=row=>rows.nth(row).getByRole('combobox');
+   const choose=(row,column)=>question.rows[row].suffix
+    ?select(row).selectOption(String(column))
+    :option(row,column).press('Space');
+   const picked=(row,column)=>question.rows[row].suffix
+    ?select(row).inputValue().then(value=>value===String(column))
+    :option(row,column).isChecked();
    assert.equal(await form.getByRole('columnheader').count(),question.columns?.length??0);
    assert.equal(await form.getByRole('rowheader').count(),question.columns?.length?correct.length:0);
-   for(let index=0;index<correct.length;index++)assert.equal(await rows.nth(index).getByRole('radio').count(),choiceCount(index));
+   for(let index=0;index<correct.length;index++){
+    if(question.rows[index].suffix)assert.equal(await select(index).locator('option').count(),choiceCount(index)+1);
+    else assert.equal(await rows.nth(index).getByRole('radio').count(),choiceCount(index));
+   }
    if(id==='atom-20'){
     const choices=[['470 nm','650 nm'],['4,0 · 1014 Hz','7,0 · 1014 Hz'],['Grønt lys','Gult lys']];
     assert.equal(await form.locator('thead,th').count(),0);
@@ -1823,24 +1839,25 @@ function assertMatrixQuestion(q,correct){
    assert.equal(await status.isVisible(),false);
    assert.equal(await card.locator('.solution').isVisible(),false);
    assert.match(await feedback.innerText(),/rad/i);
-   await option(0,correct[0]).press('Space');
-   assert.equal(await option(0,correct[0]).isChecked(),true);
+   await choose(0,correct[0]);
+   assert.equal(await picked(0,correct[0]),true);
    const wrong=(correct[0]+1)%choiceCount(0);
-   await option(0,wrong).press('Space');
-   assert.equal(await option(0,correct[0]).isChecked(),false);
-   assert.equal(await option(0,wrong).isChecked(),true);
+   await choose(0,wrong);
+   assert.equal(await picked(0,correct[0]),false);
+   assert.equal(await picked(0,wrong),true);
    await page.reload();
    await form.waitFor();
    assert.equal(await form.locator('input:checked').count(),0);
-   await option(0,wrong).press('Space');
-   for(let index=1;index<correct.length;index++)await option(index,correct[index]).click();
+   assert.ok((await form.locator('select').evaluateAll(fields=>fields.map(field=>field.value))).every(value=>value===''));
+   await choose(0,wrong);
+   for(let index=1;index<correct.length;index++)await choose(index,correct[index]);
 
    await check.click();
    assert.equal(await status.isVisible(),false);
    assert.equal(await rows.nth(0).getAttribute('data-result'),'wrong');
    assert.equal(await rows.nth(0).locator('.q-matrix-row-result').innerText(),'Prøv igjen');
    assert.equal(await rows.and(form.locator('[data-result=correct]')).count(),correct.length-1);
-   await option(0,correct[0]).press('Space');
+   await choose(0,correct[0]);
    await check.click();
    assert.equal(await status.isVisible(),true);
    assert.match(await feedback.innerText(),/riktig/i);
@@ -1850,6 +1867,7 @@ function assertMatrixQuestion(q,correct){
    await form.waitFor();
    assert.equal(await status.isVisible(),false);
    assert.equal(await form.locator('input:checked').count(),0);
+   assert.ok((await form.locator('select').evaluateAll(fields=>fields.map(field=>field.value))).every(value=>value===''));
    assert.equal(await form.locator('[data-matrix-row][data-result]').count(),0);
    assert.equal(await card.locator('.solution').isVisible(),false);
   }

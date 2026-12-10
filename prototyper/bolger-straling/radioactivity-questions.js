@@ -1,5 +1,6 @@
-import {nuclideChartFigure} from '../../naturfag/bolger-straling/nuclide-chart-figure.js?v=20261210-kartutsnitt';
+import {nuclideChartFigure} from '../../naturfag/bolger-straling/nuclide-chart-figure.js?v=20261210-radioaktiv-oving';
 import {periodicTableFigure} from '../../naturfag/bolger-straling/periodic-table-figure.js?v=20261210-isotopoppgaver';
+import {isotopeGroupingFigure, mountIsotopeGrouping} from './isotope-grouping.js?v=20261210-radioaktiv-oving';
 
 const ink='var(--ink,#20352e)', muted='var(--muted,#52685f)', grid='var(--line,#cddbd1)';
 const background='var(--bg,#edf1eb)', surface='var(--surface,#fff)';
@@ -17,10 +18,10 @@ const text=(x,y,value,style='')=>`<text x="${x}" y="${y}" ${style}>${value}</tex
 const line=(x1,y1,x2,y2,color=grid)=>`<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${color}" stroke-width="1.3"/>`;
 
 function particle(kind,x,y,r=9){
-  const color={p:'#b55325',n:'#246b99',e:'#27764f'}[kind];
+  const color=kind==='p'?'#b55325':'#246b99';
   return `<g transform="translate(${x} ${y})" aria-hidden="true">
     <circle r="${r}" fill="${color}" stroke="${background}" stroke-width="1.3"/>
-    ${kind==='n'?'':`<path d="M-3 0h6${kind==='p'?'M0-3v6':''}" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>`}
+    ${kind==='p'?`<path d="M-3 0h6M0-3v6" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>`:''}
   </g>`;
 }
 
@@ -35,23 +36,6 @@ function nucleus(x,y,kinds){
   return kinds.map((kind,index)=>particle(kind,x+positions[index][0],y+positions[index][1])).join('');
 }
 
-const nucleusParts=figure('ra-q17','Partikler i et atom',
-  'I den avgrensede kjernen er det to protoner og to nøytroner. To elektroner er tegnet utenfor kjernen.',
-  `<ellipse cx="206" cy="75" rx="87" ry="48" fill="none" stroke="${muted}" stroke-width="1.3"/>
-  <circle cx="206" cy="75" r="31" fill="${surface}" stroke="${muted}" stroke-dasharray="4 3"/>
-  ${nucleus(206,75,['p','n','n','p'])}${particle('e',121,84,7)}${particle('e',278,48,7)}
-  ${text(68,55,'Kjernen')}${line(99,52,178,64,muted)}
-  ${particle('p',31,156,7)}${text(69,161,'Proton')}
-  ${particle('n',131,156,7)}${text(180,161,'Nøytron')}
-  ${particle('e',250,156,7)}${text(302,161,'Elektron')}`,181);
-
-const elementModels=figure('ra-q18','Tre atomkjerner med ulike partikler',
-  'Kjerne A har to protoner og to nøytroner. B har to protoner og ett nøytron. C har tre protoner og tre nøytroner.',
-  [58,180,302].map((x,index)=>nucleus(x,53,[['p','p','n','n'],['p','p','n'],['p','n','p','n','p','n']][index])
-    +text(x,100,['A','B','C'][index],'font-weight="700"')).join('')
-  +particle('p',64,129,7)+text(103,135,'Proton')
-  +particle('n',220,129,7)+text(268,135,'Nøytron'),151);
-
 const hydrogenSymbols=figure('ra-q19','Symboler for tre hydrogenisotoper',
   'Nukleontallene som står ved siden av H, er 1, 2 og 3 fra venstre mot høyre.',
   [1,2,3].map(value=>{
@@ -60,29 +44,9 @@ const hydrogenSymbols=figure('ra-q19','Symboler for tre hydrogenisotoper',
     <text x="${x+49}" y="71" font-family="Cambria Math,Georgia,serif" font-size="38"><tspan baseline-shift="super" font-size="22">${value}</tspan>H</text>`;
   }).join(''),112);
 
-const decayObservations=figure('ra-q20','To observasjoner av atomkjerner',
-  'I rad A ser kjernen lik ut før og etter. I rad B er kjernen blitt endret, og en partikkel er på vei ut.',
-  `${text(115,31,'Før')}${text(252,31,'Senere')}
-  ${text(27,76,'A','font-weight="700"')}${text(27,140,'B','font-weight="700"')}
-  ${line(17,100,343,100)}
-  ${nucleus(115,70,['p','p','n','n'])}${nucleus(252,70,['p','p','n','n'])}
-  ${nucleus(115,134,['p','n','n'])}${nucleus(252,134,['p','n','p'])}
-  <path d="M149 70h61m-8-6 8 6-8 6M149 134h61m-8-6 8 6-8 6M276 133l41-15m-9-2 9 2-5 7" fill="none" stroke="${muted}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  ${particle('e',329,114,7)}`,165);
-
-const atomModels=figure('ra-q3','Tre modeller av et hydrogenatom',
-  'A har ett proton i kjernen og ett elektron utenfor. B har ett proton og ett nøytron i kjernen og ett elektron utenfor. C har ett proton i kjernen og ingen elektroner utenfor.',
-  [54,180,306].map((x,index)=>`<circle cx="${x}" cy="62" r="36" fill="none" stroke="${muted}" stroke-width="1.2"/>
-    ${index===1?particle('p',x-9,62)+particle('n',x+9,62):particle('p',x,62)}
-    ${index===2?'':particle('e',x+26,37,6)}
-    ${text(x,125,['A','B','C'][index],'font-weight="700"')}`).join('')
-  +particle('p',31,149,7)+text(69,155,'Proton')
-  +particle('n',131,149,7)+text(180,155,'Nøytron')
-  +particle('e',250,149,7)+text(302,155,'Elektron'),174);
-
-const alphaModels=figure('ra-q4','Tre modeller av partikler',
-  'Modell 1 har ett proton og to nøytroner. Modell 2 har to protoner og to nøytroner. Modell 3 har to protoner og tre nøytroner.',
-  [56,180,304].map((x,index)=>nucleus(x,48,[['p','n','n'],['p','p','n','n'],['p','p','n','n','n']][index])
+const alphaModels=figure('ra-q4','Fire modeller av partikler',
+  'Modell 1 har to protoner og tre nøytroner. Modell 2 har ett proton og tre nøytroner. Modell 3 har to protoner og to nøytroner. Modell 4 har tre protoner og ett nøytron.',
+  [51,137,223,309].map((x,index)=>nucleus(x,48,[['p','n','p','n','n'],['p','n','n','n'],['p','n','n','p'],['p','n','p','p']][index])
     +text(x,91,index+1,'font-weight="700"')).join('')
   +particle('p',64,117,7)+text(103,123,'Proton')
   +particle('n',220,117,7)+text(268,123,'Nøytron'),141);
@@ -159,20 +123,20 @@ const hearthFigure=figure('ra-q15','Trekull og steiner fra et gammelt ildsted',
   ${text(67,153,'Trekull')}${text(291,149,'Stein')}`,169);
 
 const radiationChoices=['Ingen','α','β⁻','β⁺','γ'];
+const decayChoices=[
+  'Et proton omdannes til et nøytron, og et positron sendes ut (beta pluss).',
+  'Et nøytron omdannes til et proton, og et elektron sendes ut (beta minus).',
+  'Kjernen kvitter seg med to protoner og to nøytroner (alfa).',
+  'Kjernen sender ut et gammafoton.'
+];
+const neutronChoices=['for få','for mange'];
+const neutronSuffix='nøytroner til å ha en stabil atomkjerne.';
 
 export const radioactivityQuestions=[
   {
-    id:'ra-q17',type:'mcq',level:'Start',figure:nucleusParts,
-    prompt:'Se på atommodellen. Hvilke av partiklene befinner seg i kjernen?',
-    choices:['Protoner og nøytroner','Protoner og elektroner','Nøytroner og elektroner'],
-    correct:0,
-    answer:'Atomkjernen består av <strong>protoner og nøytroner</strong>. Elektronene befinner seg utenfor kjernen.'
-  },
-  {
-    id:'ra-q18',type:'mcq',level:'Start',figure:elementModels,
-    prompt:'Hvilken av kjernene B og C tilhører samme grunnstoff som kjerne A?',
-    choices:['Bare B','Bare C','Både B og C'],correct:0,
-    answer:'<strong>B.</strong> Grunnstoffet bestemmes av antallet protoner. A og B har to protoner hver, så begge er helium. De har ulike nøytrontall og er derfor ulike isotoper.'
+    id:'ra-q18',type:'sort',level:'Start',figure:isotopeGroupingFigure,mountFigure:mountIsotopeGrouping,
+    prompt:'Dra atomkjerner som er isotoper av samme grunnstoff, inntil hverandre. Lag tre par og én gruppe med tre kjerner. Én kjerne blir alene.',
+    answer:'<p>Samme protontall betyr samme grunnstoff. Ulikt antall nøytroner gir ulike isotoper.</p><ul><li>B og G er hydrogen med ett proton hver.</li><li>D og I er helium med to protoner hver.</li><li>C og H er litium med tre protoner hver.</li><li>A, E og J er beryllium med fire protoner hver.</li><li>F er bor og har fem protoner. Den står alene.</li></ul>'
   },
   {
     id:'ra-q19',type:'mcq',level:'Start',figure:hydrogenSymbols,
@@ -181,43 +145,47 @@ export const radioactivityQuestions=[
     answer:'<strong>H-2.</strong> Tallet 2 er nukleontallet. Kjernen har ett proton og ett nøytron, altså to nukleoner.'
   },
   {
-    id:'ra-q20',type:'mcq',level:'Start',figure:decayObservations,
-    prompt:'Figuren viser to observasjoner. I hvilken rad ser du et radioaktivt henfall?',
-    choices:['Rad A','Rad B','Begge radene'],correct:1,
-    answer:'<strong>Rad B.</strong> Der omdannes kjernen og sender ut en partikkel. En radioaktiv kjerne kan se uforandret ut en stund før den henfaller.'
-  },
-  {
-    id:'ra-q3',type:'open',level:'Start',figure:atomModels,
-    prompt:'Bruk atom A som utgangspunkt. Hvilken av de andre modellene viser en annen isotop av samme grunnstoff? Hvilken viser et ion med samme kjerne som A? Forklar begge valgene.',
-    answer:'<strong>B</strong> viser en annen isotop. Kjernen har samme protontall som i A og ett nøytron mer. <strong>C</strong> viser et ion av samme isotop som A. Kjernen er lik, og atomet har mistet elektronet.'
-  },
-  {
     id:'ra-q2',type:'number',level:'Start',figure:periodicTableFigure,
-    prompt:'Finn jod (I) i periodesystemet. Hvor mange protoner, nøytroner og nukleoner har kjernen i I-131?',
+    prompt:'Bruk periodesystemet. Finn antall protoner, nøytroner og nukleoner i hver av de to kjernene.',
+    fieldParts:[{label:'a) Jern-56 (Fe-56)',start:0},{label:'b) Jod-131 (I-131)',start:3}],
     fields:[
+      {label:'Protoner',unit:'',value:26,tolerance:0},
+      {label:'Nøytroner',unit:'',value:30,tolerance:0},
+      {label:'Nukleoner',unit:'',value:56,tolerance:0},
       {label:'Protoner',unit:'',value:53,tolerance:0},
       {label:'Nøytroner',unit:'',value:78,tolerance:0},
       {label:'Nukleoner',unit:'',value:131,tolerance:0}
     ],
-    hint:'Atomnummeret gir antall protoner. Tallet 131 i I-131 gir antall protoner og nøytroner til sammen.',
-    answer:'Atomnummeret til jod er 53, så kjernen har <strong>53 protoner</strong>. I-131 har <strong>131 nukleoner</strong>. Det gir 131 − 53 = <strong>78 nøytroner</strong>.'
+    hint:'Atomnummeret gir antall protoner. Tallet etter symbolet gir antall protoner og nøytroner til sammen.',
+    answer:'<p><strong>a)</strong> Fe-56 har 26 protoner og 56 nukleoner. 56 − 26 = <strong>30 nøytroner</strong>.</p><p><strong>b)</strong> I-131 har 53 protoner og 131 nukleoner. 131 − 53 = <strong>78 nøytroner</strong>.</p>'
   },
   {
     id:'ra-q4',type:'mcq',level:'Start',figure:alphaModels,
-    prompt:'Hvilken av modellene i figuren viser en alfapartikkel?',
-    choices:['Modell 1','Modell 2','Modell 3'],correct:1,
-    answer:'<strong>Modell 2.</strong> En alfapartikkel er en heliumkjerne med to protoner og to nøytroner.'
+    prompt:'En Po-210-kjerne henfaller til Pb-206. Protontallet går fra 84 til 82. Hvilken modell viser partikkelen som forlater kjernen?',
+    choices:['Modell 1','Modell 2','Modell 3','Modell 4'],correct:2,
+    answer:'<strong>Modell 3.</strong> Kjernen mister 210 − 206 = 4 nukleoner, der 84 − 82 = 2 er protoner. De to andre må være nøytroner. To protoner og to nøytroner danner en alfapartikkel.'
   },
   {
     id:'ra-q7',type:'open',level:'Bruk',
     prompt:'En elev sier: «Betastråling oppstår når et elektron løsner fra elektronskallet.» Forklar hva som faktisk skjer ved beta minus.',
-    answer:'Et nøytron <strong>i kjernen</strong> blir til et proton. Samtidig dannes det et elektron og et antinøytrino som sendes ut. Hvis et elektron løsner fra elektronskallet, blir atomet et ion.'
+    answer:'Et nøytron <strong>i kjernen</strong> blir til et proton. Samtidig dannes og sendes det ut et elektron. Hvis et elektron løsner fra elektronskallet, blir atomet et ion.'
   },
   {
     id:'ra-q8',type:'mcq',level:'Start',figure:gammaFigure,
     prompt:'En eksitert atomkjerne sender ut gammafotonet i figuren. Hva skjer med antallet protoner og nøytroner?',
     choices:['Begge er uendret','Begge minker med to','Protontallet øker med ett, nøytrontallet minker med ett','Protontallet minker med ett, nøytrontallet øker med ett'],correct:0,
     answer:'<strong>Begge er uendret.</strong> Kjernen går til en tilstand med lavere energi og har fortsatt de samme protonene og nøytronene.'
+  },
+  {
+    id:'ra-q21',type:'matrix',layout:'choices',level:'Bruk',figure:nuclideChartFigure(null,{legend:false}),
+    prompt:'Den mørkeblå linja i nuklidekartet viser de stabile isotopene. Antall nøytroner øker mot høyre.',
+    rows:[
+      {label:'a) Isotopene til høyre for linja har generelt',suffix:neutronSuffix,choices:neutronChoices,correct:1},
+      {label:'Isotopene til venstre for linja har generelt',suffix:neutronSuffix,choices:neutronChoices,correct:0},
+      {label:'b) Hva skjer vanligvis med de grønne kjernene?',choices:decayChoices,correct:1},
+      {label:'c) Hvilken reaksjon passer for de lyseblå kjernene?',choices:decayChoices,correct:0}
+    ],
+    answer:'<p><strong>a)</strong> For samme protontall er det generelt for mange nøytroner til høyre og for få til venstre.</p><p><strong>b)</strong> De grønne kjernene sender ut beta minus. Et nøytron blir til et proton, og et elektron sendes ut.</p><p><strong>c)</strong> Ved beta pluss blir et proton til et nøytron, og et positron sendes ut. Lyseblå ruter kan også bety elektroninnfanging. I begge tilfeller blir et proton til et nøytron.</p>'
   },
   {
     id:'ra-q1',type:'matrix',layout:'choices',level:'Start',figure:nuclideChartFigure('carbon'),
@@ -281,8 +249,8 @@ export const radioactivityQuestions=[
     answer:'<strong>Fire alfahenfall</strong> er U-238 → Th-234, U-234 → Th-230, Th-230 → Ra-226 og Ra-226 → Rn-222. <strong>To beta minus-henfall</strong> ligger fra Th-234 via protaktinium til U-234. Kartet viser grunntilstandene; et trinn i den vanlige kjeden går via den eksiterte tilstanden Pa-234m.'
   },
   {
-    id:'ra-q16',type:'open',level:'Utfordring',figure:nuclideChartFigure('astatine'),
-    prompt:'Finn At-220 i nuklidekartet. Se på henfallsgrenene under «Henfall». Hvilken datterkjerne får du i hver gren, og hvilken av grenene er vanligst?',
-    answer:'Den vanligste grenen er <strong>beta minus til Rn-220</strong> (omtrent 92 %). Ved <strong>alfahenfall blir datterkjernen Bi-216</strong> (omtrent 8 %). Én isotop kan altså ha flere mulige henfall.'
+    id:'ra-q16',type:'open',level:'Utfordring',figure:nuclideChartFigure('astatine',{details:true}),
+    prompt:'<p>Søk opp kjernene i kartet og bruk detaljpanelet.</p><p><strong>a) At-220.</strong> Hva blir datterkjernen i hver henfallsgren, og hvilken gren er vanligst?</p><p><strong>b) Am-241</strong> finnes i noen røykvarslere. Bruk halveringstiden til å forklare hvorfor den radioaktive kilden varer mye lenger enn batteriet.</p><p><strong>c) K-40</strong> finnes naturlig i kaliumet i blant annet bananer. Hvor stor andel av kaliumatomene er K-40? Omtrent hvor mange av 10 000 kaliumatomer er da K-40?</p>',
+    answer:'<p><strong>a)</strong> Omtrent 92 % av henfallene er beta minus til <strong>Rn-220</strong>. Omtrent 8 % er alfa til <strong>Bi-216</strong>.</p><p><strong>b)</strong> Halveringstiden er omtrent <strong>433 år</strong>. I løpet av noen få år henfaller bare en liten del av kjernene i kilden.</p><p><strong>c)</strong> Andelen er <strong>0,0117 %</strong>. Det tilsvarer omtrent ett K-40-atom per 10 000 kaliumatomer.</p>'
   }
 ];
