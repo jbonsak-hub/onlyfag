@@ -1,4 +1,21 @@
 const style = `<style>
+.topic-page .ema-electron-details {
+  max-width: 900px;
+  margin: 12px auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.topic-page .ema-electron-details > summary {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 11px;
+  font-size: .9rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.topic-page .ema-electron-details > summary:hover {background: var(--green-soft);}
+.topic-page .ema-electron-details[open] > summary {border-bottom: 1px solid var(--line); border-radius: 11px 11px 0 0;}
 .model.ema-electron-field {
   --electron-field-ink: #244d65;
   --electron-field-line: #087899;
@@ -10,7 +27,13 @@ const style = `<style>
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
   align-items: center;
   gap: .85rem 1.25rem;
-  margin-top: 1rem;
+}
+.topic-page .ema-electron-details > .ema-electron-field {
+  max-width: none;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 body.dark .model.ema-electron-field {
   --electron-field-ink: #daeffc;
@@ -20,7 +43,6 @@ body.dark .model.ema-electron-field {
   --electron-field-surface: #132632;
   --electron-field-core: #237caf;
 }
-.ema-electron-title {grid-column: 1 / -1; margin: 0;}
 .ema-electron-visual {min-width: 0;}
 .ema-electron-plot {
   display: block;
@@ -53,8 +75,9 @@ body.dark .model.ema-electron-field {
 </style>`;
 
 export function renderElectronField() {
-  return `${style}<div class="model ema-electron-field" data-model-layout="custom">
-    <h3 class="ema-electron-title">Hvorfor gir et gyngende elektron radiobølger?</h3>
+  return `${style}<details class="ema-electron-details">
+  <summary>Hvorfor gir et gyngende elektron radiobølger?</summary>
+  <div class="model ema-electron-field" data-model-layout="custom">
     <div class="model-visual ema-electron-visual">
       <svg id="ema-electron-plot" class="ema-electron-plot" viewBox="0 0 400 280" role="group" aria-labelledby="ema-electron-svg-title" aria-describedby="ema-electron-svg-desc">
         <title id="ema-electron-svg-title">Det elektriske feltet rundt et elektron</title>
@@ -85,7 +108,8 @@ export function renderElectronField() {
       <p>Når elektronet er i ro, peker feltlinjene inn mot det. Når elektronet endrer fart eller retning, brer <strong>endringen i feltet</strong> seg utover med lysfarten. Tenk på krusningene fra en badeball du gynger i vannet. I en antenne svinger mange elektroner sammen og sender ut radiobølger. Modellen viser feltet skjematisk i sakte film.</p>
       <p><strong>Kobling til Bohrs atommodell.</strong> Der sendes et foton ut når et elektron går til et lavere energinivå. Fotonets energi er lik forskjellen mellom nivåene.</p>
     </div>
-  </div>`;
+  </div>
+</details>`;
 }
 
 const originX = 200;

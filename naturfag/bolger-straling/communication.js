@@ -1,5 +1,5 @@
 import {renderAntenna, bindAntenna} from './antenna.js?v=20261202-radiobolger';
-import {renderElectronField, bindElectronField} from './electron-field.js?v=20261210-elektronfelt';
+import {renderElectronField, bindElectronField} from './electron-field.js?v=20261210-elektronboks';
 import {rangeMarkup, bindRange} from './range.js?v=20261210-wifi-bluetooth';
 import {binaryQuestion, wifiQuestion, wallQuestion, linkQuestion, streamQuestion} from './communication-questions.js?v=20261210-oppgaver';
 import {binaryExerciseHtml, mountBinaryExercise} from './binart.js?v=20261210-binaer-dialog';

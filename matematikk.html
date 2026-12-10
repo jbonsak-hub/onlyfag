@@ -97,6 +97,10 @@ html[data-theme="dark"] .vector-home { background:#14191e; }
 .prime-entry{display:flex;gap:8px;width:min(420px,100%);margin:6px auto 0}
 .prime-entry .pi-input{flex:1;min-width:0;margin:0}
 .prime-feedback{margin-top:8px;color:var(--bad);font-size:.88rem}
+#prime-digits{width:100%;max-height:5lh;overflow:hidden auto;scrollbar-width:thin;font-size:clamp(1rem,3vw,1.42rem);line-height:1.5;letter-spacing:0}
+#prime-reveal{color:var(--muted)}
+.prime-error-pair{display:inline-grid;max-width:100%;justify-items:start;vertical-align:top}
+.prime-error-pair .pi-wrong-inline{overflow-wrap:anywhere;min-width:0;max-width:100%}
 #prime-explore svg{width:.85em;height:.85em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 @media(prefers-reduced-motion:reduce){#primtall .pi-cursor{animation:none}}
 
@@ -120,6 +124,7 @@ html[data-theme="dark"] .vector-home { background:#14191e; }
   .pi-actions{margin-top:9px}.pi-actions .btn{min-height:43px;padding:9px 15px}
   .pi-explore-btn{top:7px;right:1px;width:36px;height:36px;padding:0;border:0;background:transparent;border-radius:10px;font-size:.82rem;box-shadow:none}.pi-explore-btn:hover{background:var(--soft)}
   #primtall .pi-explore-btn{width:auto;padding-inline:7px}
+  #prime-digits{max-height:7lh}
   .prime-entry{width:100%;margin:0}
 }
 
@@ -709,10 +714,7 @@ html[data-theme="dark"] #juniper-green .jg-player-overlay::before{
       <div class="pi-symbol" aria-hidden="true">ℙ</div>
       <div class="pi-stats" aria-live="polite"><span class="pi-pill">Riktige: <strong id="prime-count">0</strong></span><span class="pi-pill">Beste: <strong id="prime-best">0</strong></span></div>
       <div class="pi-display">
-        <div class="pi-digits" id="prime-digits">
-          <div class="pi-mainline"><span class="pi-correcttrail" id="prime-trail"></span><span class="pi-cursor" id="prime-cursor" aria-hidden="true"></span><span class="pi-future" id="prime-future" hidden></span></div>
-          <div class="pi-errorline" id="prime-errorline" hidden><span class="pi-error-pad" id="prime-error-pad"></span><span class="pi-wrong-inline" id="prime-wrong"></span></div>
-        </div>
+        <div class="pi-digits" id="prime-digits"><span class="pi-correcttrail" id="prime-trail"></span><span class="pi-cursor" id="prime-cursor" aria-hidden="true"></span><span id="prime-reveal" hidden><span class="prime-error-pair"><span id="prime-expected"></span><span class="pi-wrong-inline" id="prime-wrong"></span></span> <span id="prime-future"></span></span></div>
       </div>
       <form class="prime-entry" id="prime-form" novalidate>
         <input id="prime-input" class="pi-input" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off" spellcheck="false" aria-label="Skriv neste primtall" aria-describedby="prime-feedback" placeholder="Skriv neste primtall">
@@ -1213,7 +1215,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=QuickFactorCore;
 })();
 </script>
 
-<script type="module" src="/assets/matematikk/primtall-trener.js?v=20261210-primtall"></script>
+<script type="module" src="/assets/matematikk/primtall-trener.js?v=20261210-linjebryting"></script>
 
 <script id="juniper-green-script">
 window.JuniperGreen=(()=>{

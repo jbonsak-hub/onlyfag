@@ -4,10 +4,10 @@ const section = document.getElementById('primtall');
 const byId = id => document.getElementById(`prime-${id}`);
 const form = byId('form'), input = byId('input'), check = byId('check');
 const restart = byId('reset'), feedback = byId('feedback');
-const display = byId('digits'), trail = byId('trail'), future = byId('future');
-const cursor = byId('cursor'), errorLine = byId('errorline');
+const display = byId('digits'), trail = byId('trail'), reveal = byId('reveal');
+const cursor = byId('cursor');
 const storageKey = 'onlyfag-prime-best';
-const separator = ',\u00a0';
+const separator = ', ';
 let entered = [], expected = 2, ended = false, best = 0;
 
 try {
@@ -26,7 +26,7 @@ function showFeedback(message) {
 function render() {
   byId('count').textContent = entered.length;
   trail.textContent = entered.length ? entered.join(separator) + separator : '';
-  requestAnimationFrame(() => { display.scrollLeft = display.scrollWidth; });
+  requestAnimationFrame(() => { display.scrollTop = display.scrollHeight; });
 }
 
 function fail(value) {
@@ -34,13 +34,11 @@ function fail(value) {
   input.disabled = true;
   check.disabled = true;
   cursor.hidden = true;
-  future.hidden = false;
   const second = nextPrime(expected);
-  future.textContent = [expected, second, nextPrime(second)].join(separator);
-  errorLine.hidden = false;
-  const gap = parseFloat(getComputedStyle(future).marginLeft) || 0;
-  byId('error-pad').style.width = (trail.getBoundingClientRect().width + gap) + 'px';
+  byId('expected').textContent = `${expected},`;
+  byId('future').textContent = [second, nextPrime(second)].join(separator);
   byId('wrong').textContent = value;
+  reveal.hidden = false;
   byId('actions').hidden = false;
   showFeedback(`Riktig primtall var ${expected}.`);
   if (entered.length > best) {
@@ -61,11 +59,7 @@ function reset() {
   input.disabled = false;
   check.disabled = false;
   input.value = '';
-  future.hidden = true;
-  future.textContent = '';
-  errorLine.hidden = true;
-  byId('wrong').textContent = '';
-  byId('error-pad').style.width = '0';
+  reveal.hidden = true;
   byId('actions').hidden = true;
   cursor.hidden = false;
   showFeedback('');
