@@ -135,7 +135,7 @@ const neutronSuffix='nøytroner til å ha en stabil atomkjerne.';
 export const radioactivityQuestions=[
   {
     id:'ra-q18',type:'sort',level:'Start',figure:isotopeGroupingFigure,mountFigure:mountIsotopeGrouping,
-    prompt:'Dra atomkjerner som er isotoper av samme grunnstoff, inntil hverandre. Lag tre par og én gruppe med tre kjerner. Én kjerne blir alene.',
+    prompt:'Dra atomkjerner som er isotoper av samme grunnstoff, inntil hverandre.',
     answer:'<p>Samme protontall betyr samme grunnstoff. Ulikt antall nøytroner gir ulike isotoper.</p><ul><li>B og G er hydrogen med ett proton hver.</li><li>D og I er helium med to protoner hver.</li><li>C og H er litium med tre protoner hver.</li><li>A, E og J er beryllium med fire protoner hver.</li><li>F er bor og har fem protoner. Den står alene.</li></ul>'
   },
   {

@@ -1,7 +1,7 @@
-import {isotopeBuilderHtml, mountIsotopeBuilder} from './isotope-builder.js?v=20261210-radioaktiv-oving';
-import {decayLessonHTML, mountDecayLesson} from './decay-lesson.js?v=20261210-radioaktiv-oving';
-import {radioactivityQuestions} from './radioactivity-questions.js?v=20261210-radioaktiv-oving';
-import {radonSeriesHtml} from './radon-series.js?v=20261210-radonkjede';
+import {isotopeBuilderHtml, mountIsotopeBuilder} from './isotope-builder.js?v=20261210-radonpiler';
+import {decayLessonHTML, mountDecayLesson} from './decay-lesson.js?v=20261210-radonpiler';
+import {radioactivityQuestions} from './radioactivity-questions.js?v=20261210-radonpiler';
+import {radonSeriesHtml} from './radon-series.js?v=20261210-radonpiler';
 
 const style = `<style>
 .ra-graphic,.sv-graphic{display:block;width:100%;height:auto;color:var(--ink,#17233b)}

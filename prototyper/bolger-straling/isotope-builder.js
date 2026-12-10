@@ -106,7 +106,7 @@ export const isotopeBuilderHtml = `${styles}
         <label>Nøytroner <input id="ra-neutrons" type="range" min="0" max="${initialOptions.length-1}" value="${initialOptions.indexOf(initialIsotope)}"></label>
       </div>
       <div class="rb-status" aria-live="polite">
-        <strong id="ra-nuclide-status">Radioaktiv</strong><span id="ra-nuclide-halflife"></span>
+        <strong id="ra-nuclide-status">Radioaktiv</strong> <span id="ra-nuclide-halflife"></span>
       </div>
       <p class="rb-preferred" id="ra-preferred-decay" hidden></p>
       <button type="button" id="ra-builder-decay" hidden>Vis henfall</button>
@@ -214,7 +214,7 @@ export function mountIsotopeBuilder(root,api) {
     });
     status.textContent = stable===true?'Stabil':stable===false?'Radioaktiv':'Stabilitet ikke oppgitt';
     status.setAttribute('data-stability',stable===true?'stable':stable===false?'radioactive':'unknown');
-    q('ra-nuclide-halflife').textContent = halfLife ? 'T½ '+halfLife : '';
+    q('ra-nuclide-halflife').textContent = halfLife ? `(halveringstid: ${halfLife})` : '';
     button.hidden = !decay;
     button.disabled = !decay || !!transition;
     button.textContent = decay ? 'Vis '+operation(decay.label) : '';

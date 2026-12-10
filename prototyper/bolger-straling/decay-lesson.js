@@ -7,7 +7,7 @@ const styles = `<style>
 .rd-table tbody tr+tr{border-top:1px solid var(--line)}
 .rd-table tbody th{min-width:96px}
 .rd-table .rd-help{display:block;margin-top:5px}
-.rd-table .rd-particle-note{display:block;color:var(--muted);font-size:.88em;line-height:1.4}
+.rd-table .rd-particle-note{color:var(--muted);font-size:.88em;line-height:1.4}
 .rd-help,.rd-dialog button{border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--green);padding:5px 8px;font:inherit;font-size:.84em;font-weight:700;cursor:pointer}
 .rd-help:hover,.rd-dialog button:hover{background:var(--green-soft);border-color:var(--green)}
 .rd-type{display:inline-block;margin-right:.26em;color:var(--green);font-size:1.23em}
@@ -40,7 +40,6 @@ const styles = `<style>
 .rd-proton{background:var(--rd-proton)}.rd-neutron{background:var(--rd-neutron)}
 .rd-model .rd-reaction{justify-content:center;margin:12px 0 5px;color:var(--ink);font-size:clamp(1.05rem,2.3vw,1.32rem)}
 .rd-model .rd-short{margin:6px 0;color:var(--ink);text-align:center;font-size:.89rem}
-.rd-model .rd-note{margin:7px 0 0;color:var(--muted);text-align:center;font-size:.79rem}
 .rd-dialog{max-width:515px;padding:18px 21px}
 .rd-dialog .rd-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .rd-dialog h3{margin:0;font-size:1.14rem}
@@ -109,7 +108,7 @@ const decayExamples = {
   },
   'beta+':{
     symbol:'β⁺', label:'Beta pluss', parent:fluorine, daughter:oxygen, protonChange:'−1', neutronChange:'+1',
-    emitted:'Positron', particleNote:'Samme masse som et elektron, med positiv ladning.', reaction:reaction(fluorine, oxygen, positron),
+    emitted:'Positron', particleNote:'samme masse som et elektron og positiv ladning', reaction:reaction(fluorine, oxygen, positron),
     short:'Ett proton i kjernen blir til et nøytron. Et positron dannes og sendes ut.',
     title:'Hvordan blir et proton til et nøytron?',
     detail:'I enkelte kjerner er det nok energi til at et proton kan bli til et nøytron. Samtidig dannes et positron som forlater kjernen. Positronet har samme masse som et elektron og positiv ladning.'
@@ -127,7 +126,7 @@ const modes = Object.entries(decayExamples);
 const selectorHtml = modes.map(([key, d], i) => `<button type="button" data-rd-mode="${key}" aria-pressed="${i === 0}"><span aria-hidden="true">${d.symbol}</span>${d.label}</button>`).join('');
 const tableHtml = modes.map(([key,d]) => `<tr role="row">
   <th role="rowheader" scope="row"><span class="rd-type">${d.symbol}</span>${d.label}</th>
-  <td role="cell">${d.emitted}${d.particleNote ? `<span class="rd-particle-note">${d.particleNote}</span>` : ''}<button type="button" class="rd-help" data-rd-detail="${key}" aria-haspopup="dialog" aria-label="Se hvordan ${d.label.toLowerCase()} skjer">Se forklaring</button></td>
+  <td role="cell">${d.emitted}${d.particleNote ? ` <span class="rd-particle-note">(${d.particleNote})</span>` : ''}<button type="button" class="rd-help" data-rd-detail="${key}" aria-haspopup="dialog" aria-label="Se hvordan ${d.label.toLowerCase()} skjer">Se forklaring</button></td>
   <td class="rd-counts" role="cell"><span>Protontall <strong>${d.protonChange}</strong></span><span>Nøytrontall <strong>${d.neutronChange}</strong></span></td>
   <td class="rd-example" role="cell">${d.reaction}</td>
 </tr>`).join('');
@@ -164,7 +163,6 @@ export const decayLessonHTML = `${styles}
     </div>
     <div id="rd-current-equation" aria-live="polite">${decayExamples.alpha.reaction}</div>
     <p class="rd-short" id="rd-current-short">${decayExamples.alpha.short}</p>
-    <p class="rd-note">Kjernene er skjematiske. Størrelser og bevegelse er forstørret for å gjøre henfallet synlig.</p>
   </div>
   <dialog class="rd-dialog" id="rd-decay-dialog" aria-labelledby="rd-dialog-title">
     <div class="rd-dialog-head"><h3 id="rd-dialog-title"></h3><form method="dialog"><button type="submit">Lukk</button></form></div>
