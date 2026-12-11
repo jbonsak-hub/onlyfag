@@ -1,0 +1,234 @@
+import {periodicTableFigure} from '../../naturfag/bolger-straling/periodic-table-figure.js?v=20261210-isotopoppgaver';
+
+const styles = `<style>
+.q-card:has(.ra-reaction-practice){display:block}
+.q-card:has(.ra-reaction-practice) .q-figure{margin-bottom:12px}
+.ra-reaction-practice{container:reaction-practice / inline-size;color:var(--ink);padding:3px}
+.ra-reaction-practice .rp-nuclide{display:inline-grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:0 .16em;align-items:center;vertical-align:middle;font-size:1.18em;font-weight:700;line-height:1}
+.ra-reaction-practice .rp-nuclide span:nth-child(-n+2){grid-column:1;justify-self:end;font-size:.66em;font-variant-numeric:tabular-nums}
+.ra-reaction-practice .rp-nuclide span:nth-child(2){grid-row:2}
+.ra-reaction-practice .rp-nuclide span:last-child{grid-area:1/2/3/3}
+.ra-reaction-practice .rp-equations,.ra-reaction-practice .rp-chain{margin:0;padding:0;list-style:none}
+.ra-reaction-practice .rp-equations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:6px 12px}
+.ra-reaction-practice .rp-equations>li{display:grid;grid-template-columns:1.45em minmax(0,1fr);align-items:center;gap:6px;padding:5px 7px;border-bottom:1px solid var(--line)}
+.ra-reaction-practice .rp-part-label{font-size:.85rem;color:var(--muted)}
+.ra-reaction-practice .rp-equation{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;font-size:1rem}
+.ra-reaction-practice .rp-term{display:inline-flex;align-items:center;gap:6px}
+.ra-reaction-practice .rp-radiation{font-size:1.08em;font-weight:650}
+.ra-reaction-practice .rp-field{display:inline-flex;position:relative;min-width:0;align-items:center}
+.ra-reaction-practice :is(input,select){width:100%;min-height:36px;min-width:0;border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:var(--surface);color:var(--ink);font:inherit;font-size:.88rem}
+.ra-reaction-practice input{width:5.2rem}
+.ra-reaction-practice .rp-equations input{width:6.4rem}
+.ra-reaction-practice .rp-equations select{width:8.6rem;max-width:100%}
+.ra-reaction-practice :is(input,select):focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.ra-reaction-practice [data-result=correct] :is(input,select){border-color:var(--green)}
+.ra-reaction-practice [data-result=wrong] :is(input,select){border-color:var(--red)}
+.ra-reaction-practice .rp-mark:not(:empty){position:absolute;inset-block-start:-.45rem;inset-inline-end:-.35rem;z-index:1;pointer-events:none;border:1px solid currentColor;border-radius:50%;background:var(--surface);width:1rem;height:1rem;text-align:center;font-size:.73rem;font-weight:750;line-height:.94rem;color:var(--green)}
+.ra-reaction-practice [data-result=wrong] .rp-mark{color:var(--red)}
+.ra-reaction-practice .rp-chain{display:grid;justify-content:center;gap:1px;margin:4px 0 8px}
+.ra-reaction-practice .rp-chain>li{display:grid;grid-template-columns:5.2rem 4.2rem;align-items:center}
+.ra-reaction-practice .rp-node{display:grid;justify-items:center;align-items:center;min-height:36px;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.ra-reaction-practice .rp-chain>li>.rp-field{grid-column:1}
+.ra-reaction-practice .rp-edge{display:grid;grid-column:1/-1;grid-template-columns:5.2rem 4.2rem;align-items:center;min-height:25px;text-align:center}
+.ra-reaction-practice .rp-edge .rp-arrow{grid-area:1/1;font-size:1.55rem;line-height:1;color:var(--muted);transform:rotate(90deg)}
+.ra-reaction-practice .rp-edge .rp-field{width:3.8rem;justify-self:center}
+.ra-reaction-practice .rp-edge .rp-radiation{color:var(--green)}
+.ra-reaction-practice .rp-edge select{cursor:pointer}
+.ra-reaction-practice .rp-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 11px;margin-top:10px}
+.ra-reaction-practice .rp-tools button{min-height:35px;padding:4px 10px;font-size:.86rem}
+.ra-reaction-practice .rp-feedback{margin:0;color:var(--muted);font-size:.86rem;line-height:1.35}
+.ra-reaction-practice .rp-feedback[data-result=correct]{color:var(--green)}
+.ra-reaction-practice .rp-periodic{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.ra-reaction-practice .rp-periodic summary{cursor:pointer;color:var(--green);font-size:.86rem}
+.ra-reaction-practice .rp-periodic[open] summary{margin-bottom:8px}
+@container reaction-practice (min-width:900px){
+ .ra-reaction-practice .rp-chain{display:flex;align-items:center;justify-content:center;gap:3px;padding-top:2.45rem}
+ .ra-reaction-practice .rp-chain>li{display:flex;align-items:center;gap:3px}
+ .ra-reaction-practice .rp-node{width:3.6rem}
+ .ra-reaction-practice .rp-edge{grid-template-columns:1fr;position:relative;width:3.8rem;min-height:0}
+ .ra-reaction-practice .rp-edge .rp-arrow{transform:none}
+ .ra-reaction-practice .rp-edge>:not(.rp-arrow){position:absolute;top:0;left:50%;transform:translate(-50%,-100%)}
+}
+</style>`;
+
+const nuclides = {
+  rn:{symbol:'Rn', mass:222, protons:86, name:'radon'},
+  ra:{symbol:'Ra', mass:226, protons:88, name:'radium'},
+  po:{symbol:'Po', mass:218, protons:84, name:'polonium'},
+  p:{symbol:'P', mass:32, protons:15, name:'fosfor'},
+  s:{symbol:'S', mass:32, protons:16, name:'svovel'},
+  f:{symbol:'F', mass:18, protons:9, name:'fluor'},
+  o:{symbol:'O', mass:18, protons:8, name:'oksygen'},
+  tc:{symbol:'Tc', mass:99, protons:43, name:'teknetium'},
+  tcStar:{symbol:'Tc', mass:99, protons:43, name:'teknetium', excited:true},
+  h:{symbol:'H', mass:3, protons:1, name:'hydrogen'},
+  he:{symbol:'He', mass:3, protons:2, name:'helium'},
+  am:{symbol:'Am', mass:241, protons:95, name:'americium'},
+  np:{symbol:'Np', mass:237, protons:93, name:'neptunium'},
+  pa:{symbol:'Pa', mass:233, protons:91, name:'protaktinium'},
+  u:{symbol:'U', mass:233, protons:92, name:'uran'},
+  thStar:{symbol:'Th', mass:229, protons:90, name:'thorium', excited:true},
+  th:{symbol:'Th', mass:229, protons:90, name:'thorium'},
+  ra225:{symbol:'Ra', mass:225, protons:88, name:'radium'},
+  ac:{symbol:'Ac', mass:225, protons:89, name:'actinium'},
+  fr:{symbol:'Fr', mass:221, protons:87, name:'francium'}
+};
+
+const radiation = {
+  alpha:{symbol:'α', particle:'⁴₂He', name:'Alfa', label:'Alfapartikkel'},
+  'beta-':{symbol:'β⁻', particle:'e⁻', name:'Beta minus', label:'Elektron'},
+  'beta+':{symbol:'β⁺', particle:'e⁺', name:'Beta pluss', label:'Positron'},
+  gamma:{symbol:'γ', particle:'γ', name:'Gamma', label:'Gammafoton'}
+};
+
+const isotopeName = ({symbol,mass,excited}) => `${symbol}-${mass}${excited?'*':''}`;
+const periodicReference = `<details class="rp-periodic"><summary>Vis periodesystemet</summary>${periodicTableFigure}</details>`;
+
+function nuclideNotation({symbol,mass,protons,name,excited}) {
+  return `<span class="rp-nuclide" role="img" aria-label="${excited?'Eksitert ':''}${name}-${mass}, protontall ${protons}"><span aria-hidden="true">${mass}</span><span aria-hidden="true">${protons}</span><span aria-hidden="true">${symbol}${excited?'*':''}</span></span>`;
+}
+
+function radiationLabel(key,particle) {
+  const {symbol,particle:mark,name,label} = radiation[key];
+  const description=particle && key==='alpha'?'Alfapartikkel, fire nukleoner og to protoner':particle?label:name;
+  return `<span class="rp-radiation" role="img" aria-label="${description}">${particle?mark:symbol}</span>`;
+}
+
+function practice(id,render,reference='') {
+  const fields=[];
+  function field(label, key, kind) {
+    const index=fields.length, elementId=`${id}-field-${index}`;
+    fields.push({key,kind});
+    const attributes=`id="${elementId}" data-rp-field aria-label="${label}" aria-describedby="${elementId}-result"`;
+    const answer = kind==='nuclide' ? `<input ${attributes} type="text" autocapitalize="off" spellcheck="false" placeholder="Nuklide">`
+      : `<select ${attributes}><option value="">Velg</option>${Object.entries(radiation).map(([value,entry])=>
+        `<option value="${value}"${kind==='radiation'?` aria-label="${entry.name}"`:''}>${kind==='particle'?`${entry.label} (${entry.particle})`:entry.symbol}</option>`).join('')}</select>`;
+    return `<span class="rp-field">${answer}<span class="rp-mark" aria-hidden="true"></span><span class="sr-only" id="${elementId}-result"></span></span>`;
+  }
+  const content=render(field);
+  return {
+    figure:`${styles}<div class="ra-reaction-practice"><form aria-labelledby="prompt-${id}" autocomplete="off">
+      ${content}<div class="rp-tools"><button type="submit">Sjekk</button><p class="rp-feedback" role="status"></p></div>
+      </form>${reference}</div>`,
+    mountFigure:(root,options)=>mountPractice(root,fields,options)
+  };
+}
+
+function normalize(value) {
+  return value.normalize('NFKC').toLowerCase().replace(/[\s\-‐‑‒–—−^_{}()]/g,'');
+}
+
+function matchesField(value,{key,kind}) {
+  if(kind!=='nuclide')return value===key;
+  const {symbol,mass,protons,name} = nuclides[key];
+  const isotopicSymbol=symbol.toLowerCase();
+  return [`${isotopicSymbol}${mass}`,`${mass}${isotopicSymbol}`,`${name}${mass}`,`${mass}${protons}${isotopicSymbol}`].includes(normalize(value));
+}
+
+function mountPractice(root,fields,{draft,onDraft,onCheck}={}) {
+  const form=root.querySelector('form');
+  const inputs=[...form.querySelectorAll('[data-rp-field]')];
+  const feedback=form.querySelector('.rp-feedback');
+  if(Array.isArray(draft))inputs.forEach((input,index)=>{input.value=draft[index]??'';});
+
+  function mark(input,result) {
+    const {parentElement:wrapper}=input;
+    const symbol=wrapper.querySelector('.rp-mark');
+    const status=wrapper.querySelector('.sr-only');
+    if(result===null){
+      delete wrapper.dataset.result;
+      input.removeAttribute('aria-invalid');
+      symbol.textContent='';
+      status.textContent='';
+      return;
+    }
+    wrapper.dataset.result=result?'correct':'wrong';
+    input.setAttribute('aria-invalid',String(!result));
+    symbol.textContent=result?'✓':'×';
+    status.textContent=result?'Riktig':'Prøv igjen';
+  }
+
+  form.addEventListener('input',event=>{
+    event.stopPropagation();
+    mark(event.target,null);
+    feedback.textContent='';
+    delete feedback.dataset.result;
+    onDraft?.(inputs.map(input=>input.value));
+  });
+  form.addEventListener('submit',event=>{
+    event.preventDefault();
+    const results=inputs.map((input,index)=>input.value.trim()?matchesField(input.value,fields[index]):null);
+    results.forEach((result,index)=>mark(inputs[index],result));
+    const correct=results.filter(Boolean).length;
+    if(results.includes(null)){
+      feedback.textContent='Fyll ut alle feltene før du sjekker.';
+      delete feedback.dataset.result;
+      return;
+    }
+    const solved=correct===inputs.length;
+    feedback.dataset.result=solved?'correct':'wrong';
+    feedback.textContent=solved?'Riktig! Alle feltene stemmer.':`${correct} av ${inputs.length} riktige.`;
+    onCheck?.(solved);
+  });
+}
+
+const equations = [
+  {parent:'rn',daughter:'po',emission:'alpha',missing:'daughter',reason:'Ved alfa minker nukleontallet med fire og protontallet med to.'},
+  {parent:'p',daughter:'s',emission:'beta-',missing:'parent',reason:'Ved beta minus har startkjernen ett proton mindre enn datterkjernen.'},
+  {parent:'f',daughter:'o',emission:'beta+',missing:'emission',reason:'Protontallet minker med ett, og et positron sendes ut.'},
+  {parent:'tcStar',daughter:'tc',emission:'gamma',missing:'daughter',reason:'Et gammafoton tar med seg energi. Kjernen beholder protonene og nøytronene.'},
+  {parent:'h',daughter:'he',emission:'beta-',missing:'emission',reason:'Protontallet øker med ett, og et elektron sendes ut.'},
+  {parent:'am',daughter:'np',emission:'alpha',missing:'parent',reason:'Legg fire til nukleontallet og to til protontallet for å finne startkjernen.'}
+];
+
+const equationPractice = practice('ra-q23',field=>`<ol class="rp-equations" role="list">${equations.map(({parent,daughter,emission,missing},index)=>{
+  const part=String.fromCharCode(97+index);
+  const start=missing==='parent'?field(`${part}) Startkjerne`,parent,'nuclide'):nuclideNotation(nuclides[parent]);
+  const end=missing==='daughter'?field(`${part}) Datterkjerne`,daughter,'nuclide'):nuclideNotation(nuclides[daughter]);
+  const particle=missing==='emission'?field(`${part}) Utsendt partikkel`,emission,'particle'):radiationLabel(emission,true);
+  return `<li><span class="rp-part-label">${part})</span><span class="rp-equation">${start}<span class="rp-term">→ ${end}</span><span class="rp-term">+ ${particle}</span></span></li>`;
+}).join('')}</ol>`, periodicReference);
+
+const series = [
+  {nuclide:'np',emission:'alpha'},
+  {nuclide:'pa',blank:true,emission:'beta-',chooseEmission:true},
+  {nuclide:'u',emission:'alpha',chooseEmission:true},
+  {nuclide:'thStar',emission:'gamma',chooseEmission:true},
+  {nuclide:'th',emission:'alpha'},
+  {nuclide:'ra225',blank:true,emission:'beta-'},
+  {nuclide:'ac',blank:true,emission:'alpha',chooseEmission:true},
+  {nuclide:'fr'}
+];
+
+const chainPractice = practice('ra-q24',field=>`<ol class="rp-chain" role="list" aria-label="Henfallskjede fra neptunium-237">${series.map(({nuclide,blank,emission,chooseEmission},index)=>{
+  const node=blank?field(`Kjerne ${index+1} i kjeden`,nuclide,'nuclide'):`<span class="rp-node">${nuclideNotation(nuclides[nuclide])}</span>`;
+  const arrow=emission?`<span class="rp-edge"><span class="rp-arrow" aria-hidden="true">→</span>${chooseEmission?field(`Strålingstype i overgang ${index+1}`,emission,'radiation'):radiationLabel(emission,false)}</span>`:'';
+  return `<li>${node}${arrow}</li>`;
+}).join('')}</ol>`, periodicReference);
+
+export const alphaDaughter = {
+  id:'ra-q22',type:'mcq',level:'Start',
+  prompt:'En radium-226-kjerne (88 protoner) sender ut alfastråling. Hvilken atomkjerne er igjen?',
+  choices:['Ra-222 (88 protoner)','Rn-222 (86 protoner)','Rn-224 (86 protoner)','Po-222 (84 protoner)'],
+  correct:1,
+  answer:'<strong>Radon-222 (Rn-222).</strong> Alfapartikkelen tar med seg to protoner og to nøytroner. Da blir det 88 − 2 = 86 protoner og 226 − 4 = 222 nukleoner igjen.'
+};
+
+export const missingReactions = {
+  id:'ra-q23',type:'reaction',level:'Bruk',...equationPractice,
+  prompt:'<p>Fyll inn startkjernen, datterkjernen eller den utsendte partikkelen som mangler i hver kjernereaksjon.</p><p>Skriv kjernesvar med symbol og nukleontall, som C-14. Stjernen (*) betyr at kjernen har ekstra energi.</p>',
+  answer:equations.map(({parent,daughter,emission,reason},index)=>
+    `<p><strong>${String.fromCharCode(97+index)}) ${isotopeName(nuclides[parent])} → ${isotopeName(nuclides[daughter])} + ${radiation[emission].particle}.</strong> ${reason}</p>`).join('')
+};
+
+export const neptuniumChain = {
+  id:'ra-q24',type:'reaction',level:'Bruk',...chainPractice,
+  prompt:'<p>Fullfør denne delen av henfallskjeden til neptunium-237. Skriv manglende nuklider med symbol og nukleontall, og velg strålingstype ved de tomme pilene.</p><p>Bruk periodesystemet ved behov. Stjernen (*) betyr at kjernen har ekstra energi.</p>',
+  answer:`<p>${series.map(({nuclide,emission})=>`${isotopeName(nuclides[nuclide])}${emission?` <strong>→<sub>${radiation[emission].symbol}</sub></strong> `:''}`).join('')}</p><p>Alfahenfall gir to færre protoner og to færre nøytroner. Beta minus gir ett proton mer og ett nøytron mindre. I den viste grenen dannes Th-229 med ekstra energi. Etter gammaovergangen er proton- og nøytrontallet uendret.</p>`
+};
+
+export const ionisation = {
+  id:'ra-q25',type:'open',level:'Start',
+  prompt:'Radioaktive atomkjerner er ustabile. Når de henfaller, kan de sende ut stråling med så høy energi at den er ioniserende. Hva betyr det?',
+  answer:'Strålingen har nok energi til å rive løs elektroner fra atomer eller molekyler. Når et nøytralt atom mister et elektron, sitter vi igjen med et positivt ladd ion.'
+};

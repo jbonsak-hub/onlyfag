@@ -4,7 +4,7 @@ import {createAnimationClock} from './animation-clock.js?v=20261116-naturfag1';
 export function startCourse(topicList,{prototype=false,embedded=false}={}){
 let hostVisible=true;
 const order=['bolger','fenomener','em','atomer','universet','kommunikasjon','radioaktivitet','stralevern','atmosfaeren'];
-const questionTypes={mcq:'Flervalg',number:'Regn ut',sort:'Sorter',matrix:'Tabelloppgave',diagram:'Diagramoppgave',open:'Forklar og drøft'};
+const questionTypes={mcq:'Flervalg',number:'Regn ut',sort:'Sorter',matrix:'Tabelloppgave',reaction:'Fyll inn',diagram:'Diagramoppgave',open:'Forklar og drøft'};
 const topics=[...topicList].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
 const allQuestions=topics.flatMap(topic=>topic.questions.map((q,index)=>({...q,topic,index})));
 const byId=new Map(topics.map(t=>[t.id,t]));
@@ -208,7 +208,12 @@ function renderBank(){
  for(const q of questions){
   if(!q.mountFigure)continue;
   const card=bank.querySelector(`[data-question="${q.id}"]`);
-  const dispose=q.mountFigure(card.querySelector('.q-figure'),{onCheck:solved=>setSolved(q,card,solved)});
+  const scope=q.reaction?card:card.querySelector('.q-figure');
+  const dispose=q.mountFigure(scope,{
+   onCheck:solved=>setSolved(q,card,solved),
+   draft:drafts[q.id],
+   onDraft:values=>{drafts[q.id]=values;}
+  });
   if(typeof dispose==='function')figureCleanups.push(dispose);
  }
  cleanup=()=>figureCleanups.forEach(dispose=>dispose());
@@ -280,6 +285,7 @@ function questionHtml(q){
  const input=q.type==='mcq'?`<div class="q-choices" role="group" aria-labelledby="prompt-${q.id}">${shuffledChoices(q).map(({choice:c,index},i)=>`<button class="q-choice" data-choice="${index}" aria-pressed="false"><span class="choice-letter">${String.fromCharCode(65+i)}</span><span>${c}</span></button>`).join('')}</div>`:
   q.type==='number'?numberFormHtml(q,draft):
   q.type==='matrix'?matrixFormHtml(q,draft):
+  q.type==='reaction'?(q.reaction||''):
   q.type==='open'?`<label class="sr-only" for="input-${q.id}">Ditt svar</label><textarea id="input-${q.id}" class="q-open" autocomplete="off" rows="2" placeholder="Skriv et kort svar, eller forklar muntlig før du ser løsningsforslaget.">${escapeHtml(draft)}</textarea>`:'';
  const explanationButton=q.hideExplanation?'':`<button class="show-answer">${q.type==='open'?'Vis veiledende svar':'Vis forklaring'}</button>`;
  const hintButton=q.hint?`<button class="hint-button" aria-expanded="false" aria-controls="hint-${q.id}">Et hint</button>`:'';
@@ -384,6 +390,7 @@ document.addEventListener('submit',e=>{
 document.addEventListener('input',e=>{
  const card=e.target.closest('.q-card');
  if(!card||!e.target.matches('textarea,input,.q-matrix-sentence select'))return;
+ if(e.target.closest('.q-figure')||findQuestion(card)?.type==='reaction')return;
  const matrix=e.target.closest('.q-matrix-form');
  if(matrix){
   const row=e.target.closest('[data-matrix-row]');

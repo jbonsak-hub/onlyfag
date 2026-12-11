@@ -271,6 +271,25 @@ body.dark{color-scheme:dark;--bg:#12251f;--surface:#1a3028;--sidebar:#152a22;--i
 .q-matrix-table thead th{padding:7px 2px;text-align:center}
 .q-matrix-table tbody th{padding:5px 7px;text-align:start;font-weight:600}
 .q-matrix-table td{padding:0}
+.q-lead-grid{container-type:inline-size}
+.q-lead-grid .q-lead-grid-narrow{display:none}
+@container (max-width:439px){
+ .q-lead-grid .q-lead-grid-wide{display:none}
+ .q-lead-grid .q-lead-grid-narrow{display:block}
+}
+.q-chart-practice{display:grid;gap:8px}
+.q-chart-practice p{margin:0}
+.q-chart-note{color:var(--muted);font-size:.85em}
+.q-chart-practice textarea{margin:0}
+.q-chart-practice fieldset{min-width:0;margin:0;padding:0;border:0}
+.q-chart-practice input,.q-chart-practice select{width:100%;min-width:0;min-height:36px;padding:5px 6px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);font:inherit}
+.q-chart-practice [aria-invalid="true"]{border-color:var(--red);outline:1px solid var(--red)}
+.q-chart-table th:first-child{width:24%}
+.q-chart-table th:nth-child(2){width:39%}
+.q-chart-table td{padding:3px}
+.q-chart-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.q-chart-counts label{display:grid;gap:4px}
+.q-chart-check{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .q-matrix-table td label{display:grid;min-height:42px;place-items:center;cursor:pointer}
 .q-matrix-table input[type=radio]{width:16px;height:16px;margin:0;accent-color:var(--green);cursor:pointer}
 .q-matrix-table td:has(input:checked){background:var(--green-soft)}

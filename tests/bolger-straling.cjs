@@ -5,7 +5,7 @@ const ids=['bolger','fenomener','em','atomer','universet','kommunikasjon','radio
 const moduleNames=['wave-basics','waves','em-spectrum','atom-topic','universe-topic','communication','radioactivity','cosmos-environment'];
 const {publishedIds,modulePath,moduleUrl,browserModuleUrl,rendererPath}=require('./bolger-straling-paths.cjs');
 const prototypeIds=ids.filter(id=>!publishedIds.includes(id));
-const questionTypes=['mcq','number','open','sort','matrix','diagram'];
+const questionTypes=['mcq','number','open','sort','matrix','diagram','reaction'];
 const temperatureSliderPosition=kelvin=>String(Math.round(1000*Math.log(kelvin/250)/Math.log(100)));
 const physicsOneQuestions=['atom-05','atom-12','atom-13'];
 const matrixQuestions=[
@@ -17,10 +17,11 @@ const matrixQuestions=[
  ['universet','ce-u-08',[0,1]],
  ['universet','ce-u-18',[0,0,0,1]],
  ['kommunikasjon','com-09',[1,2,0]],
- ['radioaktivitet','ra-q21',[1,0,1,0]],
  ['radioaktivitet','ra-q1',[0,0,0,2]],
- ['radioaktivitet','ra-q14',[3,1]],
+ ['radioaktivitet','ra-q21',[1,0,1,0]],
 ];
+const radioactivityOrder=[19,18,2,25,22,4,8,7,23,24,1,6,21,11,5,9,10,13,15,26,12,14,16].map(id=>'ra-q'+id);
+const reactionIds=['ra-q23','ra-q24','ra-q5','ra-q14'];
 const errors=[],failures=[],warnings=[],coverage=[];
 let fixtureClockFactory;
 // A limited DOM fixture for running the actual model controllers and examining
@@ -130,14 +131,15 @@ function assertMatrixQuestion(q,correct){
  assert.deepEqual(numeric.get('wv-b14').fields.map(field=>field.value),[2,3,4,.25,.5]);
  assert.deepEqual(numeric.get('ra-q2').fields.map(({label,value})=>[label,value]),[['Protoner',26],['Nøytroner',30],['Nukleoner',56],['Protoner',53],['Nøytroner',78],['Nukleoner',131]]);
  const originalIds=[...Array.from({length:12},(_,i)=>'wv-b'+(i+1)),...Array.from({length:14},(_,i)=>'wv-f'+(i+1)),...['em','atom','com'].flatMap(p=>Array.from({length:12},(_,i)=>p+'-'+String(i+1).padStart(2,'0'))),...Array.from({length:16},(_,i)=>'ra-q'+(i+1)),...Array.from({length:17},(_,i)=>'sv-q'+(i+1)),...['ce-u','ce-a'].flatMap(p=>Array.from({length:14},(_,i)=>p+'-'+String(i+1).padStart(2,'0')))];
- const newRadioactivityIds=['ra-q18','ra-q19','ra-q21'];
+ const newRadioactivityIds=['ra-q18','ra-q19','ra-q21','ra-q22','ra-q23','ra-q24','ra-q25','ra-q26'];
  assert.deepEqual([...unique].sort(),[...originalIds.filter(id=>!['atom-09','atom-11','ce-u-06','ce-u-09','ra-q3'].includes(id)),'wv-b13','wv-b14','wv-b17','atom-13','atom-15','atom-16','atom-17','atom-18','atom-19','atom-20','atom-21','atom-22','em-15','em-16','em-17','em-19','ce-u-15','ce-u-16','ce-u-17','ce-u-18',...newRadioactivityIds].sort());
- assert.equal(unique.size,141);
+ assert.equal(unique.size,146);
  const publicTopics=source.filter(t=>publishedIds.includes(t.id));
  assert.deepEqual(publicTopics.map(t=>t.id),publishedIds);
  assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,12,18,19,17,12]);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='sort').map(question=>question.id),['em-15','atom-19','ra-q18']);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='diagram').map(question=>question.id),['em-19','atom-10','atom-21','atom-22']);
+ assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='reaction').map(question=>question.id),reactionIds);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='matrix').map(question=>question.id),matrixQuestions.map(([,id])=>id));
  for(const [topicId,id,correct] of matrixQuestions)assertMatrixQuestion(source.find(topic=>topic.id===topicId).questions.find(q=>q.id===id),correct);
  assert.equal(publicTopics.find(topic=>topic.id==='bolger').questions.at(-1).id,'wv-b17');
@@ -238,13 +240,31 @@ function assertMatrixQuestion(q,correct){
  const carbonDecay=iso.getPreferredDecay(6,8);
  assert.deepEqual([carbonDecay.mode,carbonDecay.daughter.z,carbonDecay.daughter.n],['beta-',7,7]);
  const radioactivity=source.find(topic=>topic.id==='radioaktivitet');
+ const protection=source.find(topic=>topic.id==='stralevern');
+ assert.deepEqual(radioactivity.sections.flatMap(section=>section.anchor?[section.anchor]:[]),['nuklidekart','radon']);
+ assert.match(radioactivity.sections.find(section=>section.anchor==='nuklidekart').body,/guide=1/);
+ const energySection=protection.sections.find(section=>section.anchor==='kjerneenergi');
+ assert.deepEqual([...energySection.body.matchAll(/data-ne-model="([^"]+)"/g)].map(([,mode])=>mode),['fission','fusion']);
  const usesNuclideChart=q=>q.figure?.includes('class="q-nuclide-chart"');
- assert.deepEqual(radioactivity.questions.slice(0,7).map(q=>q.id),['ra-q18','ra-q19','ra-q2','ra-q4','ra-q7','ra-q8','ra-q21']);
+ assert.deepEqual(radioactivity.questions.map(q=>q.id),radioactivityOrder);
+ const radiumReaction=radioactivity.questions.find(q=>q.id==='ra-q22');
+ assert.match(radiumReaction.choices[radiumReaction.correct],/Rn-222/);
+ for(const id of reactionIds){
+  const q=radioactivity.questions.find(q=>q.id===id);
+  assert.ok(q.figure&&typeof q.mountFigure==='function',id+' renders and grades an interactive exercise.');
+ }
+ for(const [id,fields] of [['ra-q23',6],['ra-q24',7]]){
+  const q=radioactivity.questions.find(q=>q.id===id);
+  assert.equal([...q.figure.matchAll(/\bdata-rp-field\b/g)].length,fields);
+  assert.match(q.figure,/Vis periodesystemet/);
+  assert.equal(usesNuclideChart(q),false);
+ }
  const mapQuestions=radioactivity.questions.filter(usesNuclideChart);
- assert.equal(mapQuestions.length,7);
- assert.equal(mapQuestions[0].id,'ra-q21');
- assert.match(mapQuestions[0].figure,/legend=0/);
+ assert.deepEqual(mapQuestions.map(q=>q.id),['ra-q1','ra-q6','ra-q21','ra-q11','ra-q14','ra-q16']);
+ assert.ok(radioactivityOrder.indexOf('ra-q24')<radioactivityOrder.indexOf(mapQuestions[0].id),'Reaction practice precedes the first map exercise.');
+ for(const id of ['ra-q1','ra-q21'])assert.match(mapQuestions.find(q=>q.id===id).figure,/legend=0/);
  assert.deepEqual(mapQuestions.filter(q=>q.figure.includes('data-details')).map(q=>q.id),['ra-q16']);
+ assert.match(radioactivity.questions.find(q=>q.id==='ra-q26').figure,/data-smoke-toggle/);
  assert.ok(radioactivity.questions.filter(q=>q.figure).length>=12);
  const {blackbodyPhysics:bb}=await import(moduleUrl('blackbody-viewport'));
  assert.ok(bb);
@@ -513,7 +533,7 @@ function assertMatrixQuestion(q,correct){
  await page.goto(url);await page.locator('.topic-card').first().waitFor();
  const data=await page.evaluate(async urls=>{const modules=await Promise.all(urls.map(url=>import(url)));return modules.flatMap(m=>m.topics??[m.emTopic??m.atomTopic??m.universeTopic]).map(t=>({id:t.id,title:t.title,sections:t.sections.length,questions:t.questions,terms:t.terms.length}));},moduleNames.map(browserModuleUrl));
  await attempt('Complete, distinct, well-formed question data',async()=>{
- assert.equal(data.length,9);const seen=new Set();for(const t of data){assert.ok(t.sections>0&&t.terms>0);assert.ok(t.questions.length>=10,t.id);for(const q of t.questions){assert.ok(!seen.has(q.id),'duplicate '+q.id);seen.add(q.id);assert.ok(q.prompt&&q.answer,q.id);assert.ok(questionTypes.includes(q.type),q.id);if(q.type==='mcq')assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.choices.length,q.id);if(q.type==='number')assertNumericQuestion(q);}}});
+ assert.equal(data.length,9);const seen=new Set();for(const t of data){assert.ok(t.sections>0&&t.terms>0);assert.ok(t.questions.length>=10,t.id);for(const q of t.questions){assert.ok(!seen.has(q.id),'duplicate '+q.id);seen.add(q.id);assert.ok(q.prompt&&q.answer,q.id);assert.ok(questionTypes.includes(q.type),q.id);if(q.type==='mcq')assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.choices.length,q.id);if(q.type==='number')assertNumericQuestion(q);}}assert.equal(seen.size,146);});
  async function route(id,view='fagstoff'){
   const isPublished=publishedIds.includes(id);
   await page.goto((isPublished?base+'/naturfag.html#waves/':url+'#')+id+'/'+view);
@@ -651,6 +671,27 @@ function assertMatrixQuestion(q,correct){
  });
  await attempt('Half-life expectation',async()=>{
  await route('radioaktivitet');await page.locator('#ra-half-time').fill('3');await page.locator('#ra-half-time').dispatchEvent('input');assert.match(await page.locator('#ra-half-expected').innerText(),/25/);assert.equal(await page.locator('.ra-decayed').count()+await page.locator('.ra-population i:not(.ra-decayed)').count(),200);
+ });
+ await attempt('Radioactivity and nuclear energy deep links open their lesson sections',async()=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(url+'#radioaktivitet/fagstoff/nuklidekart');
+  await page.locator('#wave-anchor-nuklidekart:focus').waitFor();
+  const guide=page.locator('.ra-nuclide-guide');
+  await guide.frameLocator('iframe').locator('html[data-guide-step="axes"]').waitFor();
+  await guide.getByRole('button',{name:'Neste',exact:true}).click();
+  assert.equal(await guide.getAttribute('data-guide-step'),'stable');
+  await guide.frameLocator('iframe').locator('html[data-guide-step="stable"]').waitFor();
+  await page.goto(url+'#radioaktivitet/fagstoff/radon');
+  await page.locator('#wave-anchor-radon:focus').waitFor();
+  assert.ok(await page.locator('.ra-radon-figure [data-radon-from="Ra-226"]').count());
+  await page.goto(url+'#stralevern/fagstoff/kjerneenergi');
+  await page.locator('#wave-anchor-kjerneenergi:focus').waitFor();
+  for(const [kind,label] of [['fission','Vis spaltingen'],['fusion','Vis fusjonen']]){
+   const model=page.locator(`[data-ne-model="${kind}"]`);
+   assert.equal(await model.locator('.ne-flow li').count(),3);
+   await model.getByRole('button',{name:label}).press('Enter');
+   await model.locator('.ne-flow li:last-child[data-ne-active]').waitFor();
+  }
  });
  await attempt('Published universe topic opens all three views in the shared Naturfag navigation',async()=>{
   await page.setViewportSize({width:1366,height:900});
@@ -1281,6 +1322,64 @@ function assertMatrixQuestion(q,correct){
    for(let i=0;i<values.length;i++)assert.equal(await inputs.nth(i).inputValue(),'');
    assert.equal(await exercise.locator('.q-number-result[data-correct]').count(),0);
   }
+ });
+ await attempt('Reaction and nuclide-chart exercises check independent answers',async()=>{
+  await page.setViewportSize({width:390,height:844});
+  const bank=await route('radioaktivitet','oppgaver');
+  const task=id=>bank.locator(`.q-card[data-question="${id}"]`);
+  assert.deepEqual(await bank.locator('.q-card').evaluateAll(cards=>cards.map(card=>card.dataset.question)),radioactivityOrder);
+  for(const [id,answers] of [
+   ['ra-q23',['²¹⁸Po','P-32','beta+','Tc-99','beta-','Am-241']],
+   ['ra-q24',['Pa-233','beta-','alpha','gamma','Ra-225','Ac-225','alpha']]
+  ]){
+   const exercise=task(id),inputs=exercise.locator('[data-rp-field]'),status=exercise.locator('.rp-feedback');
+   const check=exercise.getByRole('button',{name:'Sjekk',exact:true});
+   assert.equal(await inputs.count(),answers.length);
+   await check.click();
+   assert.match(await status.innerText(),/alle feltene/i);
+   for(const [index,value] of answers.entries()){
+    const field=inputs.nth(index);
+    if(await field.evaluate(el=>el.tagName==='SELECT'))await field.selectOption(value);
+    else await field.fill(value);
+   }
+   await inputs.first().fill('H-1');
+   await check.click();
+   assert.equal(await inputs.first().getAttribute('aria-invalid'),'true');
+   assert.equal(await exercise.locator('.q-status').isVisible(),false);
+   await inputs.first().fill(answers[0]);
+   await check.click();
+   assert.match(await status.innerText(),/Riktig/);
+   assert.equal(await exercise.locator('.q-status').isVisible(),true);
+  }
+  const lead=task('ra-q5'),form=lead.locator('[data-chart-practice="lead"]');
+  assert.equal(await lead.locator('.q-lead-grid svg:visible').count(),1);
+  await form.locator('[name="colors"]').fill('Stabil, alfa, beta minus og beta pluss eller elektroninnfanging.');
+  for(const [mass,mode,daughter] of [[204,'alpha','Hg-200'],[205,'ec','Tl-205'],[208,'stable',''],[209,'beta-minus','Bi-209']]){
+   await form.locator(`[name="mode-${mass}"]`).selectOption(mode);
+   if(daughter)await form.locator(`[name="daughter-${mass}"]`).fill(daughter);
+  }
+  await form.getByRole('button',{name:'Sjekk',exact:true}).click();
+  assert.match(await form.getByRole('status').innerText(),/Alle radene stemmer/);
+  const uranium=task('ra-q14'),uraniumForm=uranium.locator('[data-chart-practice="uranium"]');
+  await uranium.locator('.q-nuclide-chart').scrollIntoViewIfNeeded();
+  const chart=uranium.frameLocator('.q-nuclide-chart');
+  await chart.locator('#loading').waitFor({state:'detached'});
+  const lookup=chart.getByRole('textbox',{name:'Søk etter nuklide'});
+  await lookup.fill('U-238');
+  await lookup.press('Enter');
+  const chain=chart.getByRole('button',{name:'Vis henfallskjede'});
+  await chain.click();
+  assert.equal(await chain.getAttribute('aria-pressed'),'true');
+  const path=await chart.locator('#chart').evaluate(()=>decayPath().map(nuclide=>`${nuclide.symbol}-${nuclide.a}`));
+  assert.deepEqual([path[0],path.at(-1),path.length],['U-238','Pb-206',15]);
+  for(const [name,value] of [['endpoint','Pb-206'],['alpha','8'],['beta','6']]){
+   await uraniumForm.locator(`[name="${name}"]`).fill(value);
+  }
+  await uraniumForm.getByRole('button',{name:'Sjekk',exact:true}).click();
+  assert.match(await uraniumForm.getByRole('status').innerText(),/Riktig/);
+  const smoke=task('ra-q26');
+  await smoke.locator('[data-smoke-toggle]').check();
+  assert.match(await smoke.locator('[data-smoke-status]').innerText(),/Alarm på/);
  });
  await attempt('Open drafts and mastery clear on reload while bookmarks remain',async()=>{
   await route(open.topic,'oppgaver');
@@ -3081,7 +3180,7 @@ function assertMatrixQuestion(q,correct){
  await inDarkWaves(await route('universet'),()=>page.screenshot({path:path.join(shots,'universe-dark.png'),fullPage:true}));
  await page.setViewportSize({width:390,height:844});await page.goto(base+'/naturfag.html#waves/em/fagstoff');await page.frameLocator('#waves-module-frame').locator('.content-section').first().waitFor();await page.screenshot({path:path.join(shots,'em-mobile.png'),fullPage:true});
  if(errors.length)failures.push('Browser errors: '+errors.join('\n'));
- const report={topics:data.map(t=>({id:t.id,questions:t.questions.length,sections:t.sections,terms:t.terms})),totalQuestions:qAll.length,passed:coverage.length,failures,warnings,shots};
+ const report={topics:data.map(t=>({id:t.id,questions:t.questions.length,sections:t.sections,terms:t.terms})),totalQuestions:data.reduce((sum,topic)=>sum+topic.questions.length,0),passed:coverage.length,failures,warnings,shots};
  fs.writeFileSync(path.join(shots,'report.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));if(failures.length)process.exitCode=1;
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});

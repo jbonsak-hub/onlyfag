@@ -1,4 +1,7 @@
-import {nuclideChartFigure} from '../../naturfag/bolger-straling/nuclide-chart-figure.js?v=20261210-radioaktiv-oving';
+import {alphaDaughter, missingReactions, neptuniumChain, ionisation} from './reaction-practice.js?v=20261211-ionisering';
+import {leadQuestion, uraniumQuestion} from './chart-practice.js?v=20261211-ionisering';
+import {smokeDetectorQuestion} from './smoke-detector-question.js?v=20261211-ionisering';
+import {nuclideChartFigure} from '../../naturfag/bolger-straling/nuclide-chart-figure.js?v=20261211-ionisering';
 import {periodicTableFigure} from '../../naturfag/bolger-straling/periodic-table-figure.js?v=20261210-isotopoppgaver';
 import {isotopeGroupingFigure, mountIsotopeGrouping} from './isotope-grouping.js?v=20261210-radioaktiv-oving';
 
@@ -134,15 +137,15 @@ const neutronSuffix='nøytroner til å ha en stabil atomkjerne.';
 
 export const radioactivityQuestions=[
   {
-    id:'ra-q18',type:'sort',level:'Start',figure:isotopeGroupingFigure,mountFigure:mountIsotopeGrouping,
-    prompt:'Dra atomkjerner som er isotoper av samme grunnstoff, inntil hverandre.',
-    answer:'<p>Samme protontall betyr samme grunnstoff. Ulikt antall nøytroner gir ulike isotoper.</p><ul><li>B og G er hydrogen med ett proton hver.</li><li>D og I er helium med to protoner hver.</li><li>C og H er litium med tre protoner hver.</li><li>A, E og J er beryllium med fire protoner hver.</li><li>F er bor og har fem protoner. Den står alene.</li></ul>'
-  },
-  {
     id:'ra-q19',type:'mcq',level:'Start',figure:hydrogenSymbols,
     prompt:'Alle hydrogenkjerner har ett proton. Hvilket av symbolene viser hydrogen med ett nøytron?',
     choices:['H-1','H-2','H-3'],correct:1,
     answer:'<strong>H-2.</strong> Tallet 2 er nukleontallet. Kjernen har ett proton og ett nøytron, altså to nukleoner.'
+  },
+  {
+    id:'ra-q18',type:'sort',level:'Start',figure:isotopeGroupingFigure,mountFigure:mountIsotopeGrouping,
+    prompt:'Dra atomkjerner som er isotoper av samme grunnstoff, inntil hverandre.',
+    answer:'<p>Samme protontall betyr samme grunnstoff. Ulikt antall nøytroner gir ulike isotoper.</p><ul><li>B og G er hydrogen med ett proton hver.</li><li>D og I er helium med to protoner hver.</li><li>C og H er litium med tre protoner hver.</li><li>A, E og J er beryllium med fire protoner hver.</li><li>F er bor og har fem protoner. Den står alene.</li></ul>'
   },
   {
     id:'ra-q2',type:'number',level:'Start',figure:periodicTableFigure,
@@ -159,16 +162,13 @@ export const radioactivityQuestions=[
     hint:'Atomnummeret gir antall protoner. Tallet etter symbolet gir antall protoner og nøytroner til sammen.',
     answer:'<p><strong>a)</strong> Fe-56 har 26 protoner og 56 nukleoner. 56 − 26 = <strong>30 nøytroner</strong>.</p><p><strong>b)</strong> I-131 har 53 protoner og 131 nukleoner. 131 − 53 = <strong>78 nøytroner</strong>.</p>'
   },
+  ionisation,
+  alphaDaughter,
   {
     id:'ra-q4',type:'mcq',level:'Start',figure:alphaModels,
     prompt:'En Po-210-kjerne henfaller til Pb-206. Protontallet går fra 84 til 82. Hvilken modell viser partikkelen som forlater kjernen?',
     choices:['Modell 1','Modell 2','Modell 3','Modell 4'],correct:2,
     answer:'<strong>Modell 3.</strong> Kjernen mister 210 − 206 = 4 nukleoner, der 84 − 82 = 2 er protoner. De to andre må være nøytroner. To protoner og to nøytroner danner en alfapartikkel.'
-  },
-  {
-    id:'ra-q7',type:'open',level:'Bruk',
-    prompt:'En elev sier: «Betastråling oppstår når et elektron løsner fra elektronskallet.» Forklar hva som faktisk skjer ved beta minus.',
-    answer:'Et nøytron <strong>i kjernen</strong> blir til et proton. Samtidig dannes og sendes det ut et elektron. Hvis et elektron løsner fra elektronskallet, blir atomet et ion.'
   },
   {
     id:'ra-q8',type:'mcq',level:'Start',figure:gammaFigure,
@@ -177,18 +177,14 @@ export const radioactivityQuestions=[
     answer:'<strong>Begge er uendret.</strong> Kjernen går til en tilstand med lavere energi og har fortsatt de samme protonene og nøytronene.'
   },
   {
-    id:'ra-q21',type:'matrix',layout:'choices',level:'Bruk',figure:nuclideChartFigure(null,{legend:false}),
-    prompt:'Den mørkeblå linja i nuklidekartet viser de stabile isotopene. Antall nøytroner øker mot høyre.',
-    rows:[
-      {label:'a) Isotopene til høyre for linja har generelt',suffix:neutronSuffix,choices:neutronChoices,correct:1},
-      {label:'Isotopene til venstre for linja har generelt',suffix:neutronSuffix,choices:neutronChoices,correct:0},
-      {label:'b) Hva skjer vanligvis med de grønne kjernene?',choices:decayChoices,correct:1},
-      {label:'c) Hvilken reaksjon passer for de lyseblå kjernene?',choices:decayChoices,correct:0}
-    ],
-    answer:'<p><strong>a)</strong> For samme protontall er det generelt for mange nøytroner til høyre og for få til venstre.</p><p><strong>b)</strong> De grønne kjernene sender ut beta minus. Et nøytron blir til et proton, og et elektron sendes ut.</p><p><strong>c)</strong> Ved beta pluss blir et proton til et nøytron, og et positron sendes ut. Lyseblå ruter kan også bety elektroninnfanging. I begge tilfeller blir et proton til et nøytron.</p>'
+    id:'ra-q7',type:'open',level:'Bruk',
+    prompt:'En elev sier: «Betastråling oppstår når et elektron løsner fra elektronskallet.» Forklar hva som faktisk skjer ved beta minus.',
+    answer:'Et nøytron <strong>i kjernen</strong> blir til et proton. Samtidig dannes og sendes det ut et elektron. Hvis et elektron løsner fra elektronskallet, blir atomet et ion.'
   },
+  missingReactions,
+  neptuniumChain,
   {
-    id:'ra-q1',type:'matrix',layout:'choices',level:'Start',figure:nuclideChartFigure('carbon'),
+    id:'ra-q1',type:'matrix',layout:'choices',level:'Start',figure:nuclideChartFigure('carbon',{legend:false}),
     prompt:'Finn C-12, C-13 og C-14 i nuklidekartet.',
     rows:[
       {label:'a) Hvilke av de tre karbonisotopene er stabile?',choices:['C-12 og C-13','C-12 og C-14','Bare C-14','Alle tre'],correct:0},
@@ -205,15 +201,22 @@ export const radioactivityQuestions=[
     answer:'<strong>Ett nøytron blir et proton.</strong> Kartet viser at protontallet øker fra 15 til 16, mens nøytrontallet går fra 17 til 16. Nukleontallet holder seg på 32.'
   },
   {
+    id:'ra-q21',type:'matrix',layout:'choices',level:'Bruk',figure:nuclideChartFigure(null,{legend:false}),
+    prompt:'Den mørkeblå linja i nuklidekartet viser de stabile isotopene. Antall nøytroner øker mot høyre.',
+    rows:[
+      {label:'a) Isotopene til høyre for linja har generelt',suffix:neutronSuffix,choices:neutronChoices,correct:1},
+      {label:'Isotopene til venstre for linja har generelt',suffix:neutronSuffix,choices:neutronChoices,correct:0},
+      {label:'b) Hva skjer vanligvis med de grønne kjernene?',choices:decayChoices,correct:1},
+      {label:'c) Hvilken reaksjon passer for de lyseblå kjernene?',choices:decayChoices,correct:0}
+    ],
+    answer:'<p><strong>a)</strong> For samme protontall er det generelt for mange nøytroner til høyre og for få til venstre.</p><p><strong>b)</strong> De grønne kjernene sender ut beta minus. Et nøytron blir til et proton, og et elektron sendes ut.</p><p><strong>c)</strong> Ved beta pluss blir et proton til et nøytron, og et positron sendes ut. Lyseblå ruter kan også bety elektroninnfanging. I begge tilfeller blir et proton til et nøytron.</p>'
+  },
+  {
     id:'ra-q11',type:'open',level:'Bruk',figure:nuclideChartFigure('fluorine'),
     prompt:'En elev påstår at nukleontallet alltid minker ved radioaktivt henfall. Bruk F-18 i nuklidekartet som eksempel. Finn datterkjernen ved beta pluss, og vurder påstanden.',
     answer:'Datternukliden er <strong>O-18</strong>. Ved beta pluss blir ett proton til et nøytron. Summen av protoner og nøytroner er fortsatt 18, så eksemplet viser at nukleontallet kan være uendret. Kartet oppgir beta pluss og elektroninnfangning sammen for F-18, siden begge gir O-18.'
   },
-  {
-    id:'ra-q5',type:'open',level:'Bruk',figure:nuclideChartFigure('radon'),
-    prompt:'<p>Finn Rn-222 i nuklidekartet.</p><p><strong>a)</strong> Hvordan flytter du deg fra denne ruta ved ett alfahenfall? Finn datterkjernen, og oppgi navnet og nukleontallet.</p><p><strong>b)</strong> Velg Rn-222 igjen, og klikk på «Kjede». Hvilken stabil kjerne ender henfallskjeden i?</p>',
-    answer:'<p><strong>a)</strong> Gå <strong>to ruter mot venstre</strong> fordi nøytrontallet minker med to, og <strong>to ned</strong> fordi protontallet minker med to. Du finner <strong>polonium-218</strong> (Po-218). Nukleontallet minker fra 222 til 218.</p><p><strong>b)</strong> Hovedkjeden ender i <strong>bly-206</strong> (Pb-206). Kartet viser den som stabil.</p>'
-  },
+  leadQuestion,
   {
     id:'ra-q9',type:'number',level:'Bruk',figure:halfLifeBars,
     prompt:'Du starter med 40 g C-14. Halveringstiden er 5730 år. Bruk figuren til å finne hvor lang tid det tar før forventet 5 g av det opprinnelige C-14 er igjen.',
@@ -236,21 +239,16 @@ export const radioactivityQuestions=[
     prompt:'Arkeologene finner trekull og stein i et gammelt ildsted. Hvilket av funnene kan de bruke til C-14-datering av ildstedet? Forklar hvorfor.',
     answer:'<strong>Trekullet</strong> stammer fra et tre som tok opp karbon mens det levde. Etter at treet døde, avtok C-14-andelen. Steinene har en annen dannelseshistorie og gir vanligvis ingen C-14-alder for ildstedet.'
   },
+  smokeDetectorQuestion,
   {
     id:'ra-q12',type:'open',level:'Utfordring',figure:datingGraph,
     prompt:'En skjelettbit har 27,4 % C-14 igjen. Kan den stamme fra eldre steinalder (10 000–4000 f.Kr.)? Anslå alderen fra kurven. Bruk 2026 som prøvetidspunkt.',
     answer:'Den stiplede linja treffer kurven ved omtrent <strong>10 700 år</strong>. Regnet fra 2026 tilsvarer det omtrent 8700 f.Kr., som er innenfor perioden i oppgaven. Virkelige dateringer må kalibreres.'
   },
-  {
-    id:'ra-q14',type:'matrix',level:'Utfordring',figure:nuclideChartFigure('uranium'),
-    prompt:'Finn U-238, og slå på «Kjede» i nuklidekartet. Følg hovedkjeden fram til Rn-222 er dannet. Hvor mange henfall av hver type skjer på veien?',
-    columns:['Én','To','Tre','Fire'],
-    rows:[{label:'Alfa',correct:3},{label:'Beta minus',correct:1}],
-    answer:'<strong>Fire alfahenfall</strong> er U-238 → Th-234, U-234 → Th-230, Th-230 → Ra-226 og Ra-226 → Rn-222. <strong>To beta minus-henfall</strong> ligger fra Th-234 via protaktinium til U-234. Kartet viser grunntilstandene; et trinn i den vanlige kjeden går via den eksiterte tilstanden Pa-234m.'
-  },
+  uraniumQuestion,
   {
     id:'ra-q16',type:'open',level:'Utfordring',figure:nuclideChartFigure('astatine',{details:true}),
-    prompt:'<p>Søk opp kjernene i kartet og bruk detaljpanelet.</p><p><strong>a) At-220.</strong> Hva blir datterkjernen i hver henfallsgren, og hvilken gren er vanligst?</p><p><strong>b) Am-241</strong> finnes i noen røykvarslere. Bruk halveringstiden til å forklare hvorfor den radioaktive kilden varer mye lenger enn batteriet.</p><p><strong>c) K-40</strong> finnes naturlig i kaliumet i blant annet bananer. Hvor stor andel av kaliumatomene er K-40? Omtrent hvor mange av 10 000 kaliumatomer er da K-40?</p>',
-    answer:'<p><strong>a)</strong> Omtrent 92 % av henfallene er beta minus til <strong>Rn-220</strong>. Omtrent 8 % er alfa til <strong>Bi-216</strong>.</p><p><strong>b)</strong> Halveringstiden er omtrent <strong>433 år</strong>. I løpet av noen få år henfaller bare en liten del av kjernene i kilden.</p><p><strong>c)</strong> Andelen er <strong>0,0117 %</strong>. Det tilsvarer omtrent ett K-40-atom per 10 000 kaliumatomer.</p>'
+    prompt:'<p>Søk opp kjernene i kartet og bruk detaljpanelet.</p><p><strong>a) At-220.</strong> Hva blir datterkjernen i hver henfallsgren, og hvilken gren er vanligst?</p><p><strong>b) K-40</strong> finnes naturlig i kaliumet i blant annet bananer. Hvor stor andel av kaliumatomene er K-40? Omtrent hvor mange av 10 000 kaliumatomer er da K-40?</p>',
+    answer:'<p><strong>a)</strong> Omtrent 92 % av henfallene er beta minus til <strong>Rn-220</strong>. Omtrent 8 % er alfa til <strong>Bi-216</strong>.</p><p><strong>b)</strong> Andelen er <strong>0,0117 %</strong>. Det tilsvarer omtrent ett K-40-atom per 10 000 kaliumatomer.</p>'
   }
 ];
