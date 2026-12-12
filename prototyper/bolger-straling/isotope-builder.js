@@ -1,98 +1,134 @@
 import {getIsotope,getPreferredDecay,buildableIsotopes} from './isotope-data.js?v=20261212-isotopverksted';
-import {builderReferenceMapsHtml,builderHalfLifeHtml,mountBuilderReferences} from './isotope-builder-maps.js?v=20261212-isotopverksted';
+import {builderReferenceMapsHtml,mountBuilderReferences} from './isotope-builder-maps.js?v=20261212-isotopflate';
 
 const styles = `<style>
-.topic-page .model.ra-builder{max-width:none;container-type:inline-size;padding:12px}
-.ra-builder .rb-layout{display:grid;grid-template-columns:minmax(155px,.8fr) minmax(150px,.85fr) minmax(248px,1.4fr);grid-template-rows:max-content max-content 1fr;grid-template-areas:'panel visual maps' 'actions visual maps' 'reaction visual maps';column-gap:clamp(12px,1.7vw,22px);align-items:start}
-.ra-builder .rb-title{display:flex;align-items:center;flex-wrap:wrap;gap:3px 14px;color:var(--ink)}
-.ra-builder .rb-title>div{display:grid;gap:2px}
-.ra-builder .rb-title #ra-nuclide-name{font-size:17px;line-height:1.2}
-.ra-builder .rb-nuclide{display:inline-grid;grid-template:1fr 1fr/auto auto;column-gap:.12em;vertical-align:middle;align-items:center;line-height:1;font-weight:750}
+.topic-page .model.ra-builder {
+  --rb-padding:clamp(15px,2vw,28px);
+  max-width:none;
+  container-type:inline-size;
+  padding:var(--rb-padding);
+}
+.ra-builder .rb-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+  gap:clamp(18px,2.4vw,32px);
+  min-block-size:calc(100svh - 127px - 2 * var(--rb-padding));
+}
+.ra-builder .rb-workbench {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  gap:clamp(14px,2.2vh,22px);
+}
+.ra-builder .rb-core {
+  flex:1;
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+  align-items:center;
+  gap:8px;
+}
+.ra-builder .rb-title {
+  display:grid;
+  grid-template-columns:max-content minmax(0,1fr);
+  align-items:center;
+  gap:8px clamp(16px,2vw,26px);
+  min-width:0;
+  color:var(--ink);
+}
+.ra-builder .rb-title > div{display:grid;gap:2px}
+.ra-builder #ra-nuclide-name{font-size:clamp(18px,2vw,26px);line-height:1.2}
+.ra-builder .rb-nuclide{display:inline-grid;grid-template:1fr 1fr/auto auto;column-gap:.13em;vertical-align:middle;align-items:center;line-height:1;font-weight:750}
 .ra-builder .rb-nuclide span:nth-child(1){grid-area:1/1}
 .ra-builder .rb-nuclide span:nth-child(2){grid-area:2/1}
 .ra-builder .rb-nuclide span:nth-child(-n+2){font-size:.47em;justify-self:end}
 .ra-builder .rb-nuclide span:nth-child(3){grid-area:1/2/3/3}
-.ra-builder .rb-notation{font-size:48px;line-height:1.05;white-space:nowrap}
-.ra-builder .rb-counts{display:grid;gap:4px;font-size:13px;line-height:1.3;color:var(--ink)}
-.ra-builder .rb-count{display:grid;grid-template-columns:minmax(0,1fr) 34px 2ch 34px;gap:3px 5px;align-items:center}
-.ra-builder .rb-count-caption{display:flex;gap:6px;align-items:center}
-.ra-builder .rb-counts strong{text-align:center;font-variant-numeric:tabular-nums}
-.ra-builder .rb-count button{padding:0;min-height:34px;font-size:18px;line-height:1.1}
-.ra-builder .rb-count button:disabled{opacity:.48}
-.ra-builder .rb-total{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
-.ra-builder .rb-keydot{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 1px #12223529}
-.ra-builder .rb-proton{fill:#e68858;background:#e68858}
-.ra-builder .rb-neutron{fill:#5697ce;background:#5697ce}
-.ra-builder .rb-panel{grid-area:panel;display:flex;flex-direction:column;gap:8px;min-width:0}
-.ra-builder .rb-actions{grid-area:actions;display:flex;flex-direction:column;gap:8px;min-width:0}
-.ra-builder .rb-actions:has(>:not([hidden])){margin-top:8px}
-.ra-builder .rb-select{display:grid;gap:3px;min-width:0;font-size:12px;font-weight:650;line-height:1.35}
-.ra-builder .rb-select select{width:100%;min-width:0;min-height:34px;padding:4px 7px;background:var(--surface);border:1px solid var(--line);border-radius:7px;color:var(--ink)}
-.ra-builder .rb-visual{grid-area:visual;min-width:0}
-.ra-builder .rb-maps{grid-area:maps;min-width:0;border-inline-start:1px solid var(--line);padding-inline-start:clamp(10px,1.6vw,18px)}
-.ra-builder .rb-status{display:block;font-size:12px;color:var(--muted)}
+.ra-builder .rb-notation{font-size:clamp(52px,6vw,86px);line-height:1.05;white-space:nowrap}
+.ra-builder .rb-status{display:block;font-size:14px;line-height:1.25;color:var(--muted)}
 .ra-builder .rb-status strong[data-stability="stable"]{color:var(--green)}
 .ra-builder .rb-status strong[data-stability="radioactive"]{color:var(--red)}
-.ra-builder .rb-preferred{margin:0;color:var(--muted);font-size:12px;line-height:1.4}
-.ra-builder #ra-builder-decay{align-self:start;min-height:32px;padding:5px 10px;font-size:12px}
-.topic-page .ra-builder svg.rb-drawing{display:block;width:100%;height:auto;min-height:0;max-height:172px;overflow:visible;margin:0}
+.ra-builder .rb-visual{min-width:0}
+.topic-page .ra-builder svg.rb-drawing {
+  display:block;
+  width:100%;
+  height:auto;
+  min-height:0;
+  max-height:clamp(140px,calc(100svh - 499px),237px);
+  overflow:visible;
+  margin:0;
+}
+.ra-builder .rb-panel {
+  display:grid;
+  align-items:start;
+  grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+  gap:14px clamp(12px,1.5vw,22px);
+  min-width:0;
+}
+.ra-builder .rb-counts{display:grid;gap:8px;font-size:15px;line-height:1.35;color:var(--ink)}
+.ra-builder .rb-count {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 42px 2ch 42px;
+  gap:5px;
+  align-items:center;
+}
+.ra-builder .rb-count-caption{display:flex;gap:7px;align-items:center}
+.ra-builder .rb-counts strong{text-align:center;font-variant-numeric:tabular-nums}
+.ra-builder .rb-count button{padding:0;min-height:44px;font-size:21px;line-height:1.1}
+.ra-builder .rb-count button:disabled{opacity:.48}
+.ra-builder .rb-total{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:9px;margin-top:3px}
+.ra-builder .rb-keydot{flex:none;width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 1px #12223529}
+.ra-builder .rb-proton{fill:#e68858;background:#e68858}
+.ra-builder .rb-neutron{fill:#5697ce;background:#5697ce}
+.ra-builder .rb-actions{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ra-builder .rb-select{display:grid;gap:5px;min-width:0;font-size:14px;font-weight:650;line-height:1.35}
+.ra-builder .rb-select select {
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  padding:6px 8px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:7px;
+  color:var(--ink);
+}
+.ra-builder .rb-preferred{margin:0;color:var(--muted);font-size:12px;line-height:1.2}
+.ra-builder #ra-builder-decay{align-self:start;min-height:44px;max-width:100%;padding:7px 12px;font-size:14px;line-height:1.25;overflow-wrap:break-word}
+.ra-builder .rb-maps{display:grid;align-self:stretch;min-width:0;border-inline-start:1px solid var(--line);padding-inline-start:clamp(16px,2vw,28px)}
 .ra-builder .rb-fly-particle{stroke:var(--ink);stroke-width:1px}
 .ra-builder .rb-fly-particle-label{font-family:inherit;font-size:14px;font-weight:750;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:2px}
-.ra-builder .rb-reaction{grid-area:reaction;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
-.ra-builder .rb-equation{display:flex;align-items:start;flex-wrap:wrap;gap:5px 6px}
-.ra-builder .rb-reaction-part{display:flex;gap:5px;align-items:start}
-.ra-builder .rb-connector,.ra-builder .rb-species-mark{font-size:21px;line-height:1.3}
-.ra-builder .rb-species{min-width:0;display:grid;justify-items:center;gap:2px}
-.ra-builder .rb-species-mark{display:flex;align-items:center;white-space:nowrap;height:28px}
-.ra-builder .rb-species-name{color:var(--muted);font-size:10px;line-height:1.3;text-align:center}
-.ra-builder .rb-particle-note{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.4}
-@container (max-width:850px){
-  .ra-builder .rb-layout{grid-template-columns:minmax(186px,1fr) minmax(135px,.7fr) minmax(248px,1.35fr)}
+.ra-builder .rb-reaction-slot{min-block-size:94px}
+.ra-builder .rb-reaction{border-top:1px solid var(--line);padding-top:13px}
+.ra-builder .rb-equation{display:flex;align-items:start;flex-wrap:wrap;gap:8px 10px}
+.ra-builder .rb-reaction-part{display:flex;gap:6px;align-items:start}
+.ra-builder .rb-connector,.ra-builder .rb-species-mark{font-size:25px;line-height:1.3}
+.ra-builder .rb-species{min-width:0;display:grid;justify-items:center;gap:4px}
+.ra-builder .rb-species-mark{display:flex;align-items:center;white-space:nowrap;height:34px}
+.ra-builder .rb-species-name{color:var(--muted);font-size:12px;line-height:1.3;text-align:center}
+.ra-builder .rb-particle-note{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.4}
+@container (min-width:760px) and (max-width:960px){
+  .ra-builder .rb-count{grid-template-columns:minmax(0,1fr) 36px 2ch 36px;column-gap:4px}
+  .ra-builder .rb-count-caption{font-size:13px;gap:5px}
+  .ra-builder .rb-keydot{width:11px;height:11px}
+  .ra-builder #ra-builder-decay{padding-inline:8px;font-size:13px}
 }
-@container (max-width:630px){
-  .ra-builder .rb-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:max-content max-content 1fr auto;grid-template-areas:'panel visual' 'actions visual' 'reaction visual' 'maps maps';column-gap:12px}
-  .ra-builder .rb-maps{border-inline-start:0;border-block-start:1px solid var(--line);margin-top:10px;padding-inline-start:0;padding-block-start:10px}
+@container (max-width:759px){
+  .ra-builder .rb-layout{grid-template-columns:minmax(0,1fr);min-block-size:0;gap:26px}
+  .ra-builder .rb-workbench{gap:22px}
+  .ra-builder .rb-core{flex:none;grid-template-columns:minmax(0,.7fr) minmax(0,1fr);grid-template-rows:auto}
+  .ra-builder .rb-title{grid-template-columns:minmax(0,1fr);gap:12px}
+  .ra-builder .rb-visual{align-self:start}
+  .topic-page .ra-builder svg.rb-drawing{max-height:245px}
+  .ra-builder .rb-maps{display:block;align-self:start;border-inline-start:0;border-block-start:1px solid var(--line);padding-inline-start:0;padding-block-start:22px}
+  .ra-builder .rb-reaction-slot{min-block-size:0}
+  .ra-builder .rb-reaction-slot:has(>[hidden]){display:none}
 }
-@container (max-width:420px){
-  .ra-builder .rb-layout{grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);grid-template-rows:max-content max-content auto auto;grid-template-areas:'panel visual' 'panel actions' 'reaction reaction' 'maps maps';column-gap:8px}
-  .ra-builder .rb-panel,.ra-builder .rb-actions{gap:5px}
-  .ra-builder .rb-actions:has(>:not([hidden])){margin-top:5px}
-  .ra-builder .rb-select span{display:none}
-  .ra-builder .rb-select select{min-height:32px}
-  .ra-builder .rb-title{gap:3px 8px}
-  .ra-builder .rb-title #ra-nuclide-name{font-size:13px}
-  .ra-builder .rb-notation{font-size:32px}
-  .ra-builder .rb-status{line-height:1.3}
-  .ra-builder .rb-counts{font-size:12px}
-  .ra-builder .rb-count{grid-template-columns:minmax(0,1fr) 32px 2ch 32px;column-gap:3px}
-  .ra-builder .rb-count button{min-height:32px}
-  .ra-builder .rb-total{padding-top:4px}
-  .ra-builder #ra-builder-decay{max-width:100%;padding-inline:7px;line-height:1.25;overflow-wrap:anywhere}
-  .topic-page .ra-builder svg.rb-drawing{max-height:80px}
-  .ra-builder .rb-reaction{margin-top:6px;padding-top:5px}
-  .ra-builder .rb-equation{column-gap:4px}
-  .ra-builder .rb-reaction-part{gap:4px}
+@container (max-width:470px){
+  .ra-builder .rb-panel{grid-template-columns:minmax(0,1fr)}
+  .ra-builder .rb-select select{font-size:16px}
+  .ra-builder .rb-title{gap:8px}
+  .ra-builder .rb-notation{font-size:clamp(44px,10vw,58px)}
+  .ra-builder .rb-equation{column-gap:8px}
+  .ra-builder .rb-connector,.ra-builder .rb-species-mark{font-size:23px}
 }
-@container (max-width:320px){
-  .ra-builder .rb-layout{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr)}
-  .topic-page .ra-builder svg.rb-drawing{max-height:69px}
-  .ra-builder .rb-counts{font-size:11px}
-  .ra-builder .rb-count{grid-template-columns:minmax(0,1fr) 29px 2ch 29px}
-  .ra-builder .rb-count-caption{gap:4px}
-  .ra-builder .rb-keydot{width:9px;height:9px}
-  .ra-builder .rb-maps{margin-top:6px;padding-block-start:6px}
-}
-@container (max-width:420px){
-  .ra-builder .rb-layout:has(.rb-preferred:not([hidden])){grid-template-areas:'panel visual' 'panel action' 'note note' 'reaction reaction' 'maps maps';grid-template-rows:auto auto auto auto auto}
-  .ra-builder .rb-actions:has(.rb-preferred:not([hidden])){display:contents}
-  .ra-builder .rb-preferred:not([hidden]){grid-area:note;margin:4px 0 0}
-  .ra-builder .rb-actions:has(.rb-preferred:not([hidden])) #ra-builder-decay{grid-area:action;justify-self:start}
-}
-@container (max-width:251px){
-  .ra-builder .rb-count{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:2px}
-  .ra-builder .rb-count-caption{grid-column:1/-1}
-}
-@media (max-width:365px){.topic-page .model.ra-builder{padding:10px}}
 </style>`;
 
 const initialIsotope = getIsotope(6,8);
@@ -129,34 +165,37 @@ const countStepper = (id,label,particle,initial) => `<div class="rb-count">
 export const isotopeBuilderHtml = `${styles}
 <div class="model ra-builder" data-model-layout="custom" data-no-animation-controls>
   <div class="rb-layout">
-    <div class="rb-panel" role="group" aria-label="Bygg og undersøk kjernen">
-      <div aria-live="polite">
-        <div class="rb-title">
+    <div class="rb-workbench">
+      <div class="rb-core">
+        <div class="rb-title" aria-live="polite">
           <span id="ra-notation" class="rb-notation">${nuclide(14,6,'C')}</span>
           <div>
             <strong id="ra-nuclide-name">Karbon-14</strong>
             <span class="rb-status"><strong id="ra-nuclide-status">Radioaktiv</strong></span>
+            <p class="rb-preferred" id="ra-preferred-decay" hidden></p>
           </div>
         </div>
+        <div class="rb-visual">
+          <svg id="ra-builder-drawing" class="rb-drawing" viewBox="0 -6 312 230" role="img" aria-labelledby="ra-built-title">
+            <title id="ra-built-title">Modell av karbon-14</title>
+            <g id="ra-built-nucleus"></g>
+            <g id="ra-builder-incoming" aria-hidden="true"></g><g id="ra-builder-outgoing" aria-hidden="true"></g>
+          </svg>
+        </div>
       </div>
-      <div class="rb-counts" role="group" aria-label="Nukleoner i kjernen">
-        ${countStepper('proton','protoner','proton',6)}${countStepper('neutron','nøytroner','nøytron',8)}
-        <div class="rb-total"><span id="ra-builder-total-label">nukleoner</span><strong id="ra-builder-total">14</strong></div>
+      <div class="rb-panel" role="group" aria-label="Bygg og undersøk kjernen">
+        <div class="rb-counts" role="group" aria-label="Nukleoner i kjernen">
+          ${countStepper('proton','protoner','proton',6)}${countStepper('neutron','nøytroner','nøytron',8)}
+          <div class="rb-total"><span id="ra-builder-total-label">nukleoner</span><strong id="ra-builder-total">14</strong></div>
+        </div>
+        <div class="rb-actions">
+          <label class="rb-select">Velg en isotop <select id="ra-isotope-preset"><option value="" disabled hidden>Velg en ny isotop</option>${selectionOptions}</select></label>
+          <button type="button" id="ra-builder-decay" hidden>Vis henfall</button>
+        </div>
       </div>
-      <label class="rb-select"><span>Velg en isotop</span> <select id="ra-isotope-preset" aria-label="Velg en isotop"><option value="" disabled hidden>Velg en ny isotop</option>${selectionOptions}</select></label>
-    </div>
-    <div class="rb-actions">
-      <p class="rb-preferred" id="ra-preferred-decay" hidden></p>
-      <button type="button" id="ra-builder-decay" hidden>Vis henfall</button>
-    </div>
-    <div id="ra-builder-reaction" class="rb-reaction" aria-live="polite" hidden></div>
-    <div class="rb-visual">
-      <svg id="ra-builder-drawing" class="rb-drawing" viewBox="0 0 312 206" role="img" aria-labelledby="ra-built-title">
-        <title id="ra-built-title">Modell av karbon-14</title>
-        <g id="ra-built-nucleus"></g>
-        <g id="ra-builder-incoming" aria-hidden="true"></g><g id="ra-builder-outgoing" aria-hidden="true"></g>
-      </svg>
-      ${builderHalfLifeHtml}
+      <div class="rb-reaction-slot">
+        <div id="ra-builder-reaction" class="rb-reaction" aria-live="polite" hidden></div>
+      </div>
     </div>
     <div class="rb-maps">${builderReferenceMapsHtml}</div>
   </div>
@@ -174,7 +213,7 @@ dotPositions.sort((first,second)=>first.radius-second.radius);
 
 function nucleusMarkup({z,a}) {
   const positions = dotPositions.slice(0,a);
-  const spacing = Math.min(28,81/((positions.at(-1)?.radius || 0)+.48));
+  const spacing = Math.min(46,109/((positions.at(-1)?.radius || 0)+.48));
   return positions.map(({x,y},index)=>{
     const proton = Math.floor((index+1)*z/a)>Math.floor(index*z/a);
     const cx = nucleusCenter[0]+x*spacing;

@@ -366,8 +366,6 @@ body.dark{color-scheme:dark;--bg:#12251f;--surface:#1a3028;--sidebar:#152a22;--i
 }
 .q-card[data-question="ra-q27"] .q-choices{grid-template-columns:repeat(2,minmax(0,1fr));max-width:25rem}
 .q-card[data-question="ra-q27"] .q-choice{align-items:center}
-.breadcrumb :is(.course-crumb,.compact-radio-crumb){font-weight:inherit}
-.compact-radio-crumb{display:none}
 .ra-symbol-choice{font-family:math,"Cambria Math",serif;font-size:1.65rem}
 #question-list{container-type:inline-size}
 @container (min-width:660px){

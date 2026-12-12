@@ -241,10 +241,16 @@ function assertMatrixQuestion(q,correct){
  assert.deepEqual([carbonDecay.mode,carbonDecay.daughter.z,carbonDecay.daughter.n],['beta-',7,7]);
  const radioactivity=source.find(topic=>topic.id==='radioaktivitet');
  const protection=source.find(topic=>topic.id==='stralevern');
- assert.deepEqual(radioactivity.sections.flatMap(section=>section.anchor?[section.anchor]:[]),['nuklidekart','radon']);
+ assert.deepEqual(radioactivity.sections.flatMap(section=>section.anchor?[section.anchor]:[]),['nuklidekart','bygg-en-isotop','radon']);
+ assert.equal(radioactivity.sections[0].title,'Atomkjerner og isotoper');
+ assert.match(radioactivity.sections[0].body,/class="[^"]*\bra-isotope-intro\b/);
+ assert.doesNotMatch(radioactivity.sections[0].body,/<button\b[^>]*ra-concepts-toggle|id="ra-isotope-preset"/);
  assert.equal(radioactivity.sections[1].anchor,'nuklidekart');
  assert.match(radioactivity.sections[2].body,/id="rd-decay-model"/);
- assert.equal(radioactivity.sections[3].anchor,'radon');
+ assert.deepEqual([radioactivity.sections[3].title,radioactivity.sections[3].anchor],['Bygg en isotop','bygg-en-isotop']);
+ assert.match(radioactivity.sections[3].body,/id="ra-isotope-preset"/);
+ assert.doesNotMatch(radioactivity.sections[3].body,/class="rb-life-axis"/);
+ assert.equal(radioactivity.sections[4].anchor,'radon');
  assert.match(radioactivity.sections.find(section=>section.anchor==='nuklidekart').body,/guide=1/);
  const energySection=protection.sections.find(section=>section.anchor==='kjerneenergi');
  assert.deepEqual([...energySection.body.matchAll(/data-ne-model="([^"]+)"/g)].map(([,mode])=>mode),['fission','fusion']);
@@ -699,34 +705,68 @@ function assertMatrixQuestion(q,correct){
  await route('radioaktivitet');await page.locator('#ra-half-time').fill('3');await page.locator('#ra-half-time').dispatchEvent('input');assert.match(await page.locator('#ra-half-expected').innerText(),/25/);assert.equal(await page.locator('.ra-decayed').count()+await page.locator('.ra-population i:not(.ra-decayed)').count(),200);
  });
  await attempt('Isotope builder step controls, chart and periodic table stay in sync',async()=>{
-  await page.setViewportSize({width:390,height:844});
-  const content=await route('radioaktivitet');
-  const builder=content.locator('.ra-builder');
+  const desktopWidth=1137,shortHeight=645,tallHeight=900;
+  await page.setViewportSize({width:desktopWidth,height:shortHeight});
+  await page.goto(url+'#radioaktivitet/fagstoff/bygg-en-isotop');
+  const anchor=page.locator('#wave-anchor-bygg-en-isotop');
+  await anchor.and(page.locator(':focus')).waitFor();
+  const intro=page.locator('#section-radioaktivitet-0');
+  assert.equal(await intro.locator('.ra-isotope-intro .concept:visible').count(),3);
+  assert.equal(await intro.getByRole('button',{name:'Begreper',exact:true}).count(),0);
+  const builder=page.locator('#section-radioaktivitet-3 .ra-builder');
+  const layout=()=>builder.evaluate(el=>{
+   const bounds=(node=el)=>{
+    const {top,right,bottom,left,width,height}=node.getBoundingClientRect();
+    return {top,right,bottom,left,width,height};
+   };
+   const child=selector=>bounds(el.querySelector(selector));
+   return {
+    model:bounds(),workbench:child('.rb-workbench'),maps:child('.rb-maps'),
+    periodic:child('.rb-periodic-grid'),nuclide:child('.rb-nuclide-grid'),
+    lastNuclide:child('[data-rb-map-nuclide="1,0"]')
+   };
+  });
+  const short=await layout();
+  await page.setViewportSize({width:desktopWidth,height:tallHeight});
+  await anchor.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+  const tall=await layout();
+  for(const [desktop,height] of [[short,shortHeight],[tall,tallHeight]]){
+   assert.ok(desktop.workbench.right<=desktop.maps.left,'The references sit beside the workbench on desktop.');
+   assert.ok(desktop.periodic.bottom<=desktop.nuclide.top,'The maps stack vertically on desktop.');
+   const visibleHeight=Math.min(height,desktop.model.bottom)-Math.max(0,desktop.model.top);
+   assert.ok(visibleHeight>=height*.75,`The model fills most of the ${height}px view.`);
+   const bottomGap=desktop.model.bottom-desktop.lastNuclide.bottom;
+   assert.ok(bottomGap>=0&&bottomGap<=54,`The last nuclide row sits near the bottom of the model at ${height}px.`);
+  }
+  assert.ok(tall.nuclide.height-short.nuclide.height>=(tallHeight-shortHeight)/3,'The nuclide chart grows as the desktop viewport gains height.');
+  assert.ok(tall.lastNuclide.height-short.lastNuclide.height>=6,'The additional chart height enlarges the cells.');
+  await page.setViewportSize({width:320,height:664});
+  const mobile=await layout();
+  assert.ok(mobile.workbench.bottom<=mobile.maps.top,'The references follow the workbench on a narrow phone.');
+  assert.ok(mobile.periodic.bottom<=mobile.nuclide.top,'The maps stack vertically on a narrow phone.');
+  for(const map of [mobile.periodic,mobile.nuclide]){
+   assert.ok(map.width>=mobile.maps.width*.9,'Both maps use the available mobile width.');
+  }
+  assert.equal(await builder.locator('.rb-reference-expand,.rb-life-axis,#ra-nuclide-halflife').count(),0);
   const preset=builder.locator('#ra-isotope-preset');
   const count=async id=>Number(await builder.locator(`#ra-${id}-out`).textContent());
-  const life=builder.locator('[data-rb-life]');
   const chartTile=(z,n)=>builder.locator(`[data-rb-map-nuclide="${z},${n}"]`);
   assert.equal(await preset.inputValue(),'6,8');
-  assert.equal(await life.getAttribute('data-life-state'),'finite');
   assert.equal(await chartTile(6,8).getAttribute('aria-pressed'),'true');
+  assert.equal(await chartTile(6,8).locator('.rb-nuclide-mass').isVisible(),true);
   await builder.locator('#ra-neutron-plus').press('Enter');
   assert.equal(await count('neutron'),9);
   assert.equal(await chartTile(6,9).getAttribute('aria-pressed'),'true');
   await chartTile(7,7).click();
   assert.equal(await preset.inputValue(),'7,7');
-  assert.equal(await life.getAttribute('data-life-state'),'stable');
   await builder.locator('button[data-rb-element="1"]').click();
   assert.equal(await count('proton'),1);
-  await preset.selectOption('1,3');
-  assert.equal(await life.getAttribute('data-life-state'),'unknown');
-  await preset.selectOption('5,11');
-  assert.equal(await life.getAttribute('data-life-state'),'lower');
   await preset.selectOption('10,12');
   assert.equal(await builder.locator('#ra-proton-plus').isDisabled(),true);
   assert.equal(await builder.locator('#ra-neutron-plus').isDisabled(),true);
   const current=chartTile(10,12);
   assert.equal(await current.getAttribute('aria-pressed'),'true');
-  assert.equal(await content.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+  assert.equal(await page.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
  });
  await attempt('Radioactivity and nuclear energy deep links open their lesson sections',async()=>{
   await page.setViewportSize({width:390,height:844});
