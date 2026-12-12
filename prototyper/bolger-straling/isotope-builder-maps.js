@@ -1,15 +1,15 @@
 import {elements} from '../../assets/periodic-table/elements.js';
 import {buildableIsotopes,builderMaximumNeutrons,builderMaximumProtons,getPreferredDecay} from './isotope-data.js?v=20261212-isotopverksted';
 
-// Colors from the Physics periodic table and nuclide chart.
+// Keep the color associations from the Physics periodic table and nuclide chart.
 const familyColors = {
   alkali:'#f8d780',alkaline:'#ece69b',transition:'#f2b7a9',post:'#a2d9e0',
   metalloid:'#96d3ba',nonmetal:'#aae09c',halogen:'#c8e5a2',noble:'#e4c2e5',
   lanthanide:'#edd59c',actinide:'#ecc1d0'
 };
 const decayColors = {
-  stable:'#32468d','beta-':'#38c875','beta+':'#38b8e5',ec:'#38b8e5',
-  alpha:'#f3c743',neutron:'#e073ab',proton:'#f38242',unknown:'#979eaa'
+  stable:'#435779','beta-':'#61a37a','beta+':'#659fb9',ec:'#659fb9',
+  alpha:'#c8aa65',neutron:'#ba7b9f',proton:'#c68b68',unknown:'#929ba9'
 };
 
 const isotopeKey = (z,n) => z+','+n;
@@ -31,9 +31,9 @@ const nuclideTiles = buildableIsotopes.map(isotope=>{
   const kind = stable ? 'stable' : decay?.mode || 'unknown';
   const color = decayColors[kind];
   const decayLabel = stable ? 'Stabil' : decay?.reportedLabel || 'Henfallstype ikke oppgitt';
-  const style = `grid-area:${builderMaximumProtons+1-z}/${n+2};--rb-tile:${color};--rb-tile-ink:${stable?'#fff':'#121421'}`;
+  const style = `grid-area:${builderMaximumProtons+1-z}/${n+2};--rb-tile:${color}`;
   const label = `${name}-${a}, Z = ${z}, N = ${n}. ${decayLabel}.`;
-  return `<button type="button" class="rb-ref-tile rb-nuclide-tile" data-rb-map-nuclide="${isotopeKey(z,n)}" aria-label="${label}" title="${label}" aria-pressed="false" style="${style}"><span class="rb-nuclide-mass" aria-hidden="true">${a}</span><span aria-hidden="true">${symbol}</span></button>`;
+  return `<button type="button" class="rb-ref-tile rb-nuclide-tile" data-rb-map-nuclide="${isotopeKey(z,n)}" data-decay="${kind}" aria-label="${label}" title="${label}" aria-pressed="false" style="${style}"><span class="rb-nuclide-mass" aria-hidden="true">${a}</span><span aria-hidden="true">${symbol}</span></button>`;
 }).join('');
 
 const zTicks = Array.from({length:builderMaximumProtons},(_,index)=>
@@ -42,7 +42,17 @@ const nTicks = Array.from({length:builderMaximumNeutrons+1},(_,n)=>
   `<span aria-hidden="true" class="rb-map-tick" style="grid-area:${builderMaximumProtons+1}/${n+2}">${n}</span>`).join('');
 
 const styles = `<style>
-.rb-reference-maps{container-type:inline-size;display:grid;min-width:0}
+.rb-reference-maps{
+  container-type:inline-size;display:grid;min-width:0;
+  --rb-family-fill:37%;--rb-family-button-fill:65%;--rb-decay-fill:72%;
+  --rb-selection-width:1px;--rb-selection-edge:#681e53;--rb-selection-inset:#fff;
+  --rb-focus-line:#273b80
+}
+.dark .rb-reference-maps{
+  --rb-family-fill:23%;--rb-family-button-fill:32%;--rb-decay-fill:43%;
+  --rb-selection-edge:#ffb7ed;--rb-selection-inset:#2d1930;
+  --rb-focus-line:#c6efff
+}
 .rb-reference-layout{display:grid;gap:clamp(12px,3cqi,18px)}
 .rb-reference-maps figure{display:flex;flex-direction:column;min-width:0;margin:0}
 .rb-reference-maps figcaption{display:flex;justify-content:space-between;gap:3px 9px;flex-wrap:wrap;align-items:baseline;margin-bottom:5px;font-size:14px;line-height:1.3}
@@ -52,17 +62,21 @@ const styles = `<style>
 .rb-nuclide-grid{--rb-nuclide-height:clamp(19px,5.45cqi,30px);grid-template-columns:16px repeat(${builderMaximumNeutrons+1},minmax(0,1fr));grid-template-rows:repeat(${builderMaximumProtons},minmax(var(--rb-nuclide-height),1fr)) 15px}
 .rb-reference-maps .rb-ref-tile,.rb-periodic-range,.rb-map-tick{display:grid;place-items:center;min-width:0;min-height:0;line-height:1}
 .rb-reference-maps .rb-ref-tile{position:relative;padding:0;border:0;border-radius:3px;font-variant-numeric:tabular-nums}
-.rb-periodic-tile{background:color-mix(in srgb,var(--rb-tile) 45%,var(--surface));color:var(--ink);font-size:clamp(9px,3cqi,15px);font-weight:650}
-.dark .rb-periodic-tile:not(button){background:color-mix(in srgb,var(--rb-tile) 25%,var(--surface))}
-.rb-reference-maps button.rb-periodic-tile{background:var(--rb-tile);color:#182319;font-weight:800}
+.rb-reference-maps .rb-periodic-tile{background:color-mix(in srgb,var(--rb-tile) var(--rb-family-fill),var(--surface));color:var(--ink);font-size:clamp(9px,3cqi,15px);font-weight:500}
+.rb-reference-maps button.rb-periodic-tile{--rb-family-fill:var(--rb-family-button-fill);font-weight:550}
 .rb-periodic-range{align-content:center;border-radius:3px;background:var(--sidebar);color:var(--muted);font-size:clamp(7px,1.8cqi,9px)}
-.rb-reference-maps .rb-nuclide-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--rb-tile);color:var(--rb-tile-ink);font-size:clamp(10px,3cqi,15px);font-weight:800}
-.rb-nuclide-mass{font-size:clamp(7px,2.05cqi,10px);font-weight:650}
+.rb-reference-maps .rb-nuclide-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:color-mix(in srgb,var(--rb-tile) var(--rb-decay-fill),var(--surface));color:var(--ink);font-size:clamp(10px,3cqi,15px);font-weight:550}
+.rb-reference-maps .rb-nuclide-tile[data-decay="stable"]{background:var(--rb-tile);color:#f7faff;--rb-focus-line:#c6efff}
+.rb-nuclide-mass{font-size:clamp(7px,2.05cqi,10px);font-weight:450}
 .rb-map-tick{color:var(--muted);font-size:clamp(9px,2.45cqi,11px)}
-.rb-reference-maps .rb-ref-tile[data-current]{z-index:1;outline:2px solid #b2276c;box-shadow:inset 0 0 0 1px #fff}
-.dark .rb-reference-maps .rb-ref-tile[data-current]{outline-color:#ff95d1}
-.rb-reference-maps .rb-ref-tile:focus-visible{z-index:2;outline:2px solid var(--blue);outline-offset:-1px}
+.rb-reference-maps .rb-ref-tile[data-current]{z-index:1;border-radius:0;box-shadow:0 0 0 var(--rb-selection-width) var(--rb-selection-edge),inset 0 0 0 1px var(--rb-selection-inset)}
+.rb-reference-maps .rb-ref-tile:focus-visible{outline:1px dashed var(--rb-focus-line);outline-offset:-2px}
+@media (forced-colors:active){
+  .rb-reference-maps .rb-ref-tile[data-current]{outline:1px solid Highlight;outline-offset:0}
+  .rb-reference-maps .rb-ref-tile:focus-visible{border:1px dashed ButtonText;outline-offset:-2px}
+}
 @container (min-width:390px){
+  .rb-reference-layout{--rb-selection-width:2px}
   .rb-periodic-grid,.rb-nuclide-grid{gap:2px}
   .rb-reference-maps .rb-nuclide-tile{flex-direction:row;gap:2px}
   .rb-nuclide-mass{transform:translateY(-.27em)}

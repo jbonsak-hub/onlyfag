@@ -241,16 +241,16 @@ function assertMatrixQuestion(q,correct){
  assert.deepEqual([carbonDecay.mode,carbonDecay.daughter.z,carbonDecay.daughter.n],['beta-',7,7]);
  const radioactivity=source.find(topic=>topic.id==='radioaktivitet');
  const protection=source.find(topic=>topic.id==='stralevern');
- assert.deepEqual(radioactivity.sections.flatMap(section=>section.anchor?[section.anchor]:[]),['nuklidekart','bygg-en-isotop','radon']);
- assert.equal(radioactivity.sections[0].title,'Atomkjerner og isotoper');
- assert.match(radioactivity.sections[0].body,/class="[^"]*\bra-isotope-intro\b/);
- assert.doesNotMatch(radioactivity.sections[0].body,/<button\b[^>]*ra-concepts-toggle|id="ra-isotope-preset"/);
+ assert.deepEqual(radioactivity.sections.flatMap(section=>section.anchor?[section.anchor]:[]),['bygg-en-isotop','nuklidekart','radon']);
+ const introSection=radioactivity.sections[0];
+ assert.deepEqual([introSection.title,introSection.anchorInBody],['Atomkjerner og isotoper',true]);
+ assert.match(introSection.body,/class="[^"]*\bra-isotope-intro\b/);
+ assert.match(introSection.body,/<h3\b[^>]*id="wave-anchor-bygg-en-isotop"/);
+ assert.match(introSection.body,/id="ra-isotope-preset"/);
+ assert.doesNotMatch(introSection.body,/<button\b[^>]*ra-concepts-toggle|class="rb-life-axis"/);
  assert.equal(radioactivity.sections[1].anchor,'nuklidekart');
  assert.match(radioactivity.sections[2].body,/id="rd-decay-model"/);
- assert.deepEqual([radioactivity.sections[3].title,radioactivity.sections[3].anchor],['Bygg en isotop','bygg-en-isotop']);
- assert.match(radioactivity.sections[3].body,/id="ra-isotope-preset"/);
- assert.doesNotMatch(radioactivity.sections[3].body,/class="rb-life-axis"/);
- assert.equal(radioactivity.sections[4].anchor,'radon');
+ assert.equal(radioactivity.sections[3].anchor,'radon');
  assert.match(radioactivity.sections.find(section=>section.anchor==='nuklidekart').body,/guide=1/);
  const energySection=protection.sections.find(section=>section.anchor==='kjerneenergi');
  assert.deepEqual([...energySection.body.matchAll(/data-ne-model="([^"]+)"/g)].map(([,mode])=>mode),['fission','fusion']);
@@ -713,7 +713,11 @@ function assertMatrixQuestion(q,correct){
   const intro=page.locator('#section-radioaktivitet-0');
   assert.equal(await intro.locator('.ra-isotope-intro .concept:visible').count(),3);
   assert.equal(await intro.getByRole('button',{name:'Begreper',exact:true}).count(),0);
-  const builder=page.locator('#section-radioaktivitet-3 .ra-builder');
+  const heading=intro.getByRole('heading',{name:'Bygg en isotop',level:3,exact:true});
+  assert.equal(await heading.getAttribute('id'),'wave-anchor-bygg-en-isotop');
+  assert.equal(await intro.locator('#ra-isotope-concepts + h3#wave-anchor-bygg-en-isotop').count(),1);
+  const builder=intro.locator('.ra-builder');
+  const preset=builder.getByRole('combobox',{name:'Velg en isotop',exact:true});
   const layout=()=>builder.evaluate(el=>{
    const bounds=(node=el)=>{
     const {top,right,bottom,left,width,height}=node.getBoundingClientRect();
@@ -723,7 +727,9 @@ function assertMatrixQuestion(q,correct){
    return {
     model:bounds(),workbench:child('.rb-workbench'),maps:child('.rb-maps'),
     periodic:child('.rb-periodic-grid'),nuclide:child('.rb-nuclide-grid'),
-    lastNuclide:child('[data-rb-map-nuclide="1,0"]')
+    lastNuclide:child('[data-rb-map-nuclide="1,0"]'),
+    notation:child('#ra-notation'),preset:child('#ra-isotope-preset'),nucleus:child('#ra-builder-drawing'),
+    counts:child('.rb-counts'),total:child('.rb-total'),controls:child('.rb-panel'),reaction:child('.rb-reaction-slot')
    };
   });
   const short=await layout();
@@ -737,9 +743,26 @@ function assertMatrixQuestion(q,correct){
    assert.ok(visibleHeight>=height*.75,`The model fills most of the ${height}px view.`);
    const bottomGap=desktop.model.bottom-desktop.lastNuclide.bottom;
    assert.ok(bottomGap>=0&&bottomGap<=54,`The last nuclide row sits near the bottom of the model at ${height}px.`);
+   assert.ok(desktop.notation.right<=desktop.preset.left&&desktop.preset.top<desktop.notation.bottom,'The isotope chooser sits beside the symbol.');
+   assert.ok(desktop.nucleus.top>=desktop.notation.bottom,'The nucleus goes below the symbol.');
+   assert.ok(desktop.counts.right<=desktop.total.left&&desktop.total.top<desktop.counts.bottom,'The total is beside the proton and neutron controls.');
+   assert.ok(desktop.controls.bottom<=desktop.reaction.top,'The reaction row goes below the count controls.');
   }
   assert.ok(tall.nuclide.height-short.nuclide.height>=(tallHeight-shortHeight)/3,'The nuclide chart grows as the desktop viewport gains height.');
   assert.ok(tall.lastNuclide.height-short.lastNuclide.height>=6,'The additional chart height enlarges the cells.');
+  assert.equal(await preset.inputValue(),'6,8');
+  await builder.locator('#ra-builder-decay').press('Enter');
+  const reaction=builder.locator('#ra-builder-reaction');
+  assert.match(await reaction.innerText(),/elektron/);
+  const reactionLabel=builder.locator('.rb-decay-label');
+  assert.equal(await reactionLabel.innerText(),'Henfall');
+  assert.ok(await reaction.evaluate(el=>{
+   const label=el.parentElement.querySelector('.rb-decay-label').getBoundingClientRect();
+   const equation=el.getBoundingClientRect();
+   return label.width>0&&label.right<=equation.left&&label.top<equation.bottom;
+  }),'The reaction equation stays beside its label.');
+  assert.equal(await preset.inputValue(),'7,7');
+  await preset.selectOption('6,8');
   await page.setViewportSize({width:320,height:664});
   const mobile=await layout();
   assert.ok(mobile.workbench.bottom<=mobile.maps.top,'The references follow the workbench on a narrow phone.');
@@ -748,7 +771,6 @@ function assertMatrixQuestion(q,correct){
    assert.ok(map.width>=mobile.maps.width*.9,'Both maps use the available mobile width.');
   }
   assert.equal(await builder.locator('.rb-reference-expand,.rb-life-axis,#ra-nuclide-halflife').count(),0);
-  const preset=builder.locator('#ra-isotope-preset');
   const count=async id=>Number(await builder.locator(`#ra-${id}-out`).textContent());
   const chartTile=(z,n)=>builder.locator(`[data-rb-map-nuclide="${z},${n}"]`);
   assert.equal(await preset.inputValue(),'6,8');

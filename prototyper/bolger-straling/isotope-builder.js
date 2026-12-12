@@ -1,5 +1,5 @@
 import {getIsotope,getPreferredDecay,buildableIsotopes} from './isotope-data.js?v=20261212-isotopverksted';
-import {builderReferenceMapsHtml,mountBuilderReferences} from './isotope-builder-maps.js?v=20261212-isotopflate';
+import {builderReferenceMapsHtml,mountBuilderReferences} from './isotope-builder-maps.js?v=20261212-isotopoppsett';
 
 const styles = `<style>
 .topic-page .model.ra-builder {
@@ -29,14 +29,13 @@ const styles = `<style>
 }
 .ra-builder .rb-title {
   display:grid;
-  grid-template-columns:max-content minmax(0,1fr);
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   align-items:center;
   gap:8px clamp(16px,2vw,26px);
   min-width:0;
   color:var(--ink);
 }
-.ra-builder .rb-title > div{display:grid;gap:2px}
-.ra-builder #ra-nuclide-name{font-size:clamp(18px,2vw,26px);line-height:1.2}
+.ra-builder .rb-identity{display:grid;justify-items:start;gap:2px;min-width:0}
 .ra-builder .rb-nuclide{display:inline-grid;grid-template:1fr 1fr/auto auto;column-gap:.13em;vertical-align:middle;align-items:center;line-height:1;font-weight:750}
 .ra-builder .rb-nuclide span:nth-child(1){grid-area:1/1}
 .ra-builder .rb-nuclide span:nth-child(2){grid-area:2/1}
@@ -58,9 +57,9 @@ const styles = `<style>
 }
 .ra-builder .rb-panel {
   display:grid;
-  align-items:start;
-  grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
-  gap:14px clamp(12px,1.5vw,22px);
+  align-items:center;
+  grid-template-columns:minmax(0,1.24fr) minmax(0,.76fr);
+  gap:clamp(14px,2vw,24px);
   min-width:0;
 }
 .ra-builder .rb-counts{display:grid;gap:8px;font-size:15px;line-height:1.35;color:var(--ink)}
@@ -74,60 +73,79 @@ const styles = `<style>
 .ra-builder .rb-counts strong{text-align:center;font-variant-numeric:tabular-nums}
 .ra-builder .rb-count button{padding:0;min-height:44px;font-size:21px;line-height:1.1}
 .ra-builder .rb-count button:disabled{opacity:.48}
-.ra-builder .rb-total{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:9px;margin-top:3px}
+.ra-builder .rb-total{display:grid;justify-items:center;align-content:center;gap:4px;text-align:center;line-height:1.3}
+.ra-builder .rb-total strong{font-size:22px;font-variant-numeric:tabular-nums}
 .ra-builder .rb-keydot{flex:none;width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 1px #12223529}
 .ra-builder .rb-proton{fill:#e68858;background:#e68858}
 .ra-builder .rb-neutron{fill:#5697ce;background:#5697ce}
-.ra-builder .rb-actions{display:flex;flex-direction:column;gap:12px;min-width:0}
-.ra-builder .rb-select{display:grid;gap:5px;min-width:0;font-size:14px;font-weight:650;line-height:1.35}
+.ra-builder .rb-select{position:relative;display:grid;max-inline-size:100%;min-inline-size:0}
+.ra-builder .rb-select::after{content:'';position:absolute;inset-inline-end:5px;inset-block-start:50%;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
 .ra-builder .rb-select select {
-  width:100%;
-  min-width:0;
+  appearance:none;
+  field-sizing:content;
+  max-inline-size:100%;
+  min-inline-size:0;
   min-height:44px;
-  padding:6px 8px;
-  background:var(--surface);
-  border:1px solid var(--line);
-  border-radius:7px;
+  padding:2px 20px 2px 0;
+  background:transparent;
+  border:0;
+  border-radius:4px;
   color:var(--ink);
+  font-size:clamp(18px,2vw,26px);
+  font-weight:750;
+  line-height:1.2;
+  cursor:pointer;
 }
+.ra-builder .rb-select select:hover{color:var(--green)}
+.ra-builder .rb-select option,.ra-builder .rb-select optgroup{background:var(--surface);color:var(--ink)}
 .ra-builder .rb-preferred{margin:0;color:var(--muted);font-size:12px;line-height:1.2}
-.ra-builder #ra-builder-decay{align-self:start;min-height:44px;max-width:100%;padding:7px 12px;font-size:14px;line-height:1.25;overflow-wrap:break-word}
+.ra-builder #ra-builder-decay{min-height:44px;padding:7px 10px;font-size:14px;line-height:1.25;white-space:nowrap}
+.ra-builder #ra-builder-decay::before{content:'';display:inline-block;border-block:4px solid transparent;border-inline-start:6px solid currentColor;margin-inline-end:6px}
 .ra-builder .rb-maps{display:grid;align-self:stretch;min-width:0;border-inline-start:1px solid var(--line);padding-inline-start:clamp(16px,2vw,28px)}
 .ra-builder .rb-fly-particle{stroke:var(--ink);stroke-width:1px}
 .ra-builder .rb-fly-particle-label{font-family:inherit;font-size:14px;font-weight:750;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:2px}
-.ra-builder .rb-reaction-slot{min-block-size:94px}
-.ra-builder .rb-reaction{border-top:1px solid var(--line);padding-top:13px}
-.ra-builder .rb-equation{display:flex;align-items:start;flex-wrap:wrap;gap:8px 10px}
-.ra-builder .rb-reaction-part{display:flex;gap:6px;align-items:start}
-.ra-builder .rb-connector,.ra-builder .rb-species-mark{font-size:25px;line-height:1.3}
+.ra-builder .rb-reaction-slot{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:start;column-gap:14px;min-block-size:104px;border-top:1px solid transparent;padding-top:12px}
+.ra-builder .rb-reaction-slot:has(#ra-builder-decay:not([hidden]),.rb-reaction:not([hidden])){border-color:var(--line)}
+.ra-builder .rb-decay-label{display:none;min-height:44px;align-items:center;font-weight:700}
+.ra-builder .rb-reaction-slot:has(#ra-builder-decay[hidden]):has(.rb-reaction:not([hidden])) .rb-decay-label{display:flex}
+.ra-builder .rb-reaction{min-width:0}
+.ra-builder .rb-equation{display:flex;align-items:start;justify-content:center;flex-wrap:wrap;gap:6px 8px}
+.ra-builder .rb-reaction-part{display:flex;gap:5px;align-items:start}
+.ra-builder .rb-connector,.ra-builder .rb-species-mark{font-size:24px;line-height:1.3}
 .ra-builder .rb-species{min-width:0;display:grid;justify-items:center;gap:4px}
 .ra-builder .rb-species-mark{display:flex;align-items:center;white-space:nowrap;height:34px}
-.ra-builder .rb-species-name{color:var(--muted);font-size:12px;line-height:1.3;text-align:center}
-.ra-builder .rb-particle-note{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.4}
+.ra-builder .rb-species-name{color:var(--muted);font-size:11px;line-height:1.3;text-align:center}
+.ra-builder .rb-particle-note{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.4;text-align:center}
 @container (min-width:760px) and (max-width:960px){
   .ra-builder .rb-count{grid-template-columns:minmax(0,1fr) 36px 2ch 36px;column-gap:4px}
   .ra-builder .rb-count-caption{font-size:13px;gap:5px}
   .ra-builder .rb-keydot{width:11px;height:11px}
-  .ra-builder #ra-builder-decay{padding-inline:8px;font-size:13px}
 }
 @container (max-width:759px){
   .ra-builder .rb-layout{grid-template-columns:minmax(0,1fr);min-block-size:0;gap:26px}
   .ra-builder .rb-workbench{gap:22px}
-  .ra-builder .rb-core{flex:none;grid-template-columns:minmax(0,.7fr) minmax(0,1fr);grid-template-rows:auto}
-  .ra-builder .rb-title{grid-template-columns:minmax(0,1fr);gap:12px}
-  .ra-builder .rb-visual{align-self:start}
+  .ra-builder .rb-core{flex:none;grid-template-rows:auto auto}
+  .ra-builder .rb-title{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px}
   .topic-page .ra-builder svg.rb-drawing{max-height:245px}
   .ra-builder .rb-maps{display:block;align-self:start;border-inline-start:0;border-block-start:1px solid var(--line);padding-inline-start:0;padding-block-start:22px}
   .ra-builder .rb-reaction-slot{min-block-size:0}
-  .ra-builder .rb-reaction-slot:has(>[hidden]){display:none}
+  .ra-builder .rb-reaction-slot:not(:has(#ra-builder-decay:not([hidden]),.rb-reaction:not([hidden]))){display:none}
 }
 @container (max-width:470px){
-  .ra-builder .rb-panel{grid-template-columns:minmax(0,1fr)}
-  .ra-builder .rb-select select{font-size:16px}
-  .ra-builder .rb-title{gap:8px}
+  .ra-builder .rb-panel{grid-template-columns:minmax(0,1.48fr) minmax(0,.52fr);gap:13px}
+  .ra-builder .rb-total{font-size:13px}
   .ra-builder .rb-notation{font-size:clamp(44px,10vw,58px)}
-  .ra-builder .rb-equation{column-gap:8px}
-  .ra-builder .rb-connector,.ra-builder .rb-species-mark{font-size:23px}
+  .ra-builder .rb-equation{justify-content:flex-start}
+  .ra-builder .rb-particle-note{text-align:start}
+  .topic-page .ra-builder svg.rb-drawing{max-height:200px}
+}
+@container (max-width:305px){
+  .ra-builder .rb-panel{grid-template-columns:minmax(0,1fr) minmax(0,.65fr)}
+  .ra-builder .rb-count{grid-template-columns:44px 2ch 44px;gap:4px 8px}
+  .ra-builder .rb-count-caption{grid-column:1/-1}
+  .ra-builder .rb-reaction-slot{grid-template-columns:minmax(0,1fr);row-gap:6px}
+  .ra-builder .rb-decay-label{min-height:0}
+  .ra-builder #ra-builder-decay{justify-self:start}
 }
 </style>`;
 
@@ -167,11 +185,14 @@ export const isotopeBuilderHtml = `${styles}
   <div class="rb-layout">
     <div class="rb-workbench">
       <div class="rb-core">
-        <div class="rb-title" aria-live="polite">
+        <div class="rb-title">
           <span id="ra-notation" class="rb-notation">${nuclide(14,6,'C')}</span>
-          <div>
-            <strong id="ra-nuclide-name">Karbon-14</strong>
-            <span class="rb-status"><strong id="ra-nuclide-status">Radioaktiv</strong></span>
+          <div class="rb-identity">
+            <label class="rb-select">
+              <span class="sr-only">Velg en isotop</span>
+              <select id="ra-isotope-preset"><option id="ra-unlisted-isotope" value="" disabled hidden></option>${selectionOptions}</select>
+            </label>
+            <span class="rb-status" aria-live="polite"><span class="sr-only" id="ra-nuclide-name">Karbon-14</span> <strong id="ra-nuclide-status">Radioaktiv</strong></span>
             <p class="rb-preferred" id="ra-preferred-decay" hidden></p>
           </div>
         </div>
@@ -186,14 +207,12 @@ export const isotopeBuilderHtml = `${styles}
       <div class="rb-panel" role="group" aria-label="Bygg og undersøk kjernen">
         <div class="rb-counts" role="group" aria-label="Nukleoner i kjernen">
           ${countStepper('proton','protoner','proton',6)}${countStepper('neutron','nøytroner','nøytron',8)}
-          <div class="rb-total"><span id="ra-builder-total-label">nukleoner</span><strong id="ra-builder-total">14</strong></div>
         </div>
-        <div class="rb-actions">
-          <label class="rb-select">Velg en isotop <select id="ra-isotope-preset"><option value="" disabled hidden>Velg en ny isotop</option>${selectionOptions}</select></label>
-          <button type="button" id="ra-builder-decay" hidden>Vis henfall</button>
-        </div>
+        <div class="rb-total"><span id="ra-builder-total-label">Totalt antall nukleoner</span><strong id="ra-builder-total">14</strong></div>
       </div>
       <div class="rb-reaction-slot">
+        <button type="button" id="ra-builder-decay" aria-label="Vis henfall" hidden>Henfall</button>
+        <span class="rb-decay-label" aria-hidden="true">Henfall</span>
         <div id="ra-builder-reaction" class="rb-reaction" aria-live="polite" hidden></div>
       </div>
     </div>
@@ -260,7 +279,7 @@ const operation = label => label==='α'||label==='β⁻'||label==='β⁺' ? `${l
 
 export function mountIsotopeBuilder(root,api) {
   const q = id => root.querySelector('#'+id);
-  const preset=q('ra-isotope-preset');
+  const preset=q('ra-isotope-preset'), unlisted=q('ra-unlisted-isotope');
   const drawing=q('ra-builder-drawing'), nucleus=q('ra-built-nucleus'), title=q('ra-built-title');
   const incoming=q('ra-builder-incoming'), outgoing=q('ra-builder-outgoing');
   const reaction=q('ra-builder-reaction'), status=q('ra-nuclide-status');
@@ -269,8 +288,7 @@ export function mountIsotopeBuilder(root,api) {
   let chosen=initialIsotope, decay=null, transition=null;
   const outputs = [
     ['ra-proton-out','ra-proton-label','proton','protoner'],
-    ['ra-neutron-out','ra-neutron-label','nøytron','nøytroner'],
-    ['ra-builder-total','ra-builder-total-label','nukleon','nukleoner']
+    ['ra-neutron-out','ra-neutron-label','nøytron','nøytroner']
   ].map(([value,label,singular,plural])=>({value:q(value),label:q(label),singular,plural}));
 
   const steppers = [
@@ -290,20 +308,25 @@ export function mountIsotopeBuilder(root,api) {
     const buildable = buildableIsotope(z,n);
     decay = buildable ? getPreferredDecay(z,n) : null;
     const name = isotopeName(isotope);
+    unlisted.textContent = buildable ? '' : name;
     preset.value = buildable ? z+','+n : '';
     steppers.forEach(({control,candidate})=>{control.disabled = !candidate(isotope)});
     q('ra-notation').innerHTML = nuclide(a,z,symbol);
     q('ra-nuclide-name').textContent = name;
     outputs.forEach(({value,label,singular,plural},index)=>{
-      const count = [z,n,a][index];
+      const count = [z,n][index];
       value.textContent = count;
       label.textContent = quantityLabel(count,singular,plural);
     });
+    q('ra-builder-total').textContent = a;
     status.textContent = stable===true?'Stabil':stable===false?'Radioaktiv':'Stabilitet ikke oppgitt';
     status.setAttribute('data-stability',stable===true?'stable':stable===false?'radioactive':'unknown');
     button.hidden = !decay;
     button.disabled = !decay || !!transition;
-    button.textContent = decay ? 'Vis '+operation(decay.label) : '';
+    const decayType = decay ? operation(decay.label) : '';
+    const decayAction = decayType ? 'Vis '+decayType : 'Vis henfall';
+    button.setAttribute('aria-label',decayType && !decayType.includes('henfall') ? 'Vis henfall ('+decayType+')' : decayAction);
+    button.title = decayAction;
     const combined = decay && decay.reportedLabel!==decay.label;
     preferred.textContent = combined ? 'Kartet samler '+decay.reportedLabel+'.'
       : buildable && stable===false && !decay ? 'Henfallstype ikke oppgitt' : '';
