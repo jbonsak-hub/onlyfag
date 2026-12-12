@@ -20,7 +20,7 @@ const matrixQuestions=[
  ['radioaktivitet','ra-q1',[0,0,0,2]],
  ['radioaktivitet','ra-q21',[1,0,1,0]],
 ];
-const radioactivityOrder=[19,18,2,25,22,4,8,7,23,24,1,6,21,11,5,9,10,13,15,26,12,14,16].map(id=>'ra-q'+id);
+const radioactivityOrder=[19,18,2,25,22,27,4,8,7,23,24,1,6,21,11,5,9,10,13,15,26,12,14,16].map(id=>'ra-q'+id);
 const reactionIds=['ra-q23','ra-q24','ra-q5','ra-q14'];
 const errors=[],failures=[],warnings=[],coverage=[];
 let fixtureClockFactory;
@@ -131,9 +131,9 @@ function assertMatrixQuestion(q,correct){
  assert.deepEqual(numeric.get('wv-b14').fields.map(field=>field.value),[2,3,4,.25,.5]);
  assert.deepEqual(numeric.get('ra-q2').fields.map(({label,value})=>[label,value]),[['Protoner',26],['Nøytroner',30],['Nukleoner',56],['Protoner',53],['Nøytroner',78],['Nukleoner',131]]);
  const originalIds=[...Array.from({length:12},(_,i)=>'wv-b'+(i+1)),...Array.from({length:14},(_,i)=>'wv-f'+(i+1)),...['em','atom','com'].flatMap(p=>Array.from({length:12},(_,i)=>p+'-'+String(i+1).padStart(2,'0'))),...Array.from({length:16},(_,i)=>'ra-q'+(i+1)),...Array.from({length:17},(_,i)=>'sv-q'+(i+1)),...['ce-u','ce-a'].flatMap(p=>Array.from({length:14},(_,i)=>p+'-'+String(i+1).padStart(2,'0')))];
- const newRadioactivityIds=['ra-q18','ra-q19','ra-q21','ra-q22','ra-q23','ra-q24','ra-q25','ra-q26'];
+ const newRadioactivityIds=['ra-q18','ra-q19','ra-q21','ra-q22','ra-q23','ra-q24','ra-q25','ra-q26','ra-q27'];
  assert.deepEqual([...unique].sort(),[...originalIds.filter(id=>!['atom-09','atom-11','ce-u-06','ce-u-09','ra-q3'].includes(id)),'wv-b13','wv-b14','wv-b17','atom-13','atom-15','atom-16','atom-17','atom-18','atom-19','atom-20','atom-21','atom-22','em-15','em-16','em-17','em-19','ce-u-15','ce-u-16','ce-u-17','ce-u-18',...newRadioactivityIds].sort());
- assert.equal(unique.size,146);
+ assert.equal(unique.size,147);
  const publicTopics=source.filter(t=>publishedIds.includes(t.id));
  assert.deepEqual(publicTopics.map(t=>t.id),publishedIds);
  assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,12,18,19,17,12]);
@@ -242,6 +242,9 @@ function assertMatrixQuestion(q,correct){
  const radioactivity=source.find(topic=>topic.id==='radioaktivitet');
  const protection=source.find(topic=>topic.id==='stralevern');
  assert.deepEqual(radioactivity.sections.flatMap(section=>section.anchor?[section.anchor]:[]),['nuklidekart','radon']);
+ assert.equal(radioactivity.sections[1].anchor,'nuklidekart');
+ assert.match(radioactivity.sections[2].body,/id="rd-decay-model"/);
+ assert.equal(radioactivity.sections[3].anchor,'radon');
  assert.match(radioactivity.sections.find(section=>section.anchor==='nuklidekart').body,/guide=1/);
  const energySection=protection.sections.find(section=>section.anchor==='kjerneenergi');
  assert.deepEqual([...energySection.body.matchAll(/data-ne-model="([^"]+)"/g)].map(([,mode])=>mode),['fission','fusion']);
@@ -249,14 +252,20 @@ function assertMatrixQuestion(q,correct){
  assert.deepEqual(radioactivity.questions.map(q=>q.id),radioactivityOrder);
  const radiumReaction=radioactivity.questions.find(q=>q.id==='ra-q22');
  assert.match(radiumReaction.choices[radiumReaction.correct],/Rn-222/);
+ const symbolReaction=radioactivity.questions.find(q=>q.id==='ra-q27');
+ assert.equal(symbolReaction.choices.length,4);
+ assert.ok(symbolReaction.choices.every(choice=>choice.includes('<mmultiscripts>')));
+ assert.match(symbolReaction.choices[symbolReaction.correct],/aria-label="Rn, nukleontall 220, protontall 86"/);
  for(const id of reactionIds){
   const q=radioactivity.questions.find(q=>q.id===id);
   assert.ok(q.figure&&typeof q.mountFigure==='function',id+' renders and grades an interactive exercise.');
  }
- for(const [id,fields] of [['ra-q23',6],['ra-q24',7]]){
+ for(const [id,fields] of [['ra-q23',5],['ra-q24',7]]){
   const q=radioactivity.questions.find(q=>q.id===id);
-  assert.equal([...q.figure.matchAll(/\bdata-rp-field\b/g)].length,fields);
-  assert.match(q.figure,/Vis periodesystemet/);
+  assert.equal([...(q.reaction||q.figure).matchAll(/\bdata-rp-field\b/g)].length,fields);
+  assert.match(q.figure,/class="q-periodic-table"/);
+  if(id==='ra-q23')assert.doesNotMatch(q.figure,/<details\b/);
+  else assert.match(q.figure,/Vis periodesystemet/);
   assert.equal(usesNuclideChart(q),false);
  }
  const mapQuestions=radioactivity.questions.filter(usesNuclideChart);
@@ -330,16 +339,33 @@ function assertMatrixQuestion(q,correct){
  }finally{basicFixture.destroy();}
  const radioFixture=modelFixture(radioactivity,{reducedMotion:false});
  try{
-  radioFixture.change('ra-isotope-preset','6,14','change');
-  const carbonNeutron = +radioFixture.get('ra-neutrons').value;
-  radioFixture.change('ra-neutrons',carbonNeutron+1);
-  assert.equal(radioFixture.get('ra-neutron-out').textContent,'16','The neutron slider skips an unlisted carbon isotope.');
-  assert.equal(radioFixture.get('ra-isotope-preset').value,'6,16');
+  const radioCount=()=>['ra-proton-out','ra-neutron-out'].map(id=>Number(radioFixture.get(id).textContent));
+  const presetValues=radioFixture.get('ra-isotope-preset').querySelectorAll('option').map(option=>option.value).filter(Boolean);
+  const expectedPresets=embeddedNuclides.filter(({z,n})=>z>=1&&z<=10&&n>=0&&n<=12).map(({z,n})=>`${z},${n}`);
+  assert.deepEqual(presetValues.slice().sort(),expectedPresets.slice().sort());
+  assert.deepEqual(radioCount(),[6,8],'The builder opens on C-14.');
+  assert.equal(radioFixture.get('ra-protons'),undefined);
+  assert.equal(radioFixture.get('ra-neutrons'),undefined);
+  radioFixture.change('ra-isotope-preset','1,0','change');
+  assert.equal(radioFixture.get('ra-proton-minus').disabled,true);
+  assert.equal(radioFixture.get('ra-proton-plus').disabled,true,'Adding a proton to H-1 must not silently add a neutron to make He-3.');
+  assert.equal(radioFixture.get('ra-neutron-minus').disabled,true);
+  radioFixture.click('ra-neutron-plus');
+  assert.deepEqual(radioCount(),[1,1]);
+  assert.equal(radioFixture.get('ra-isotope-preset').value,'1,1');
+  radioFixture.click('ra-proton-plus');
+  assert.deepEqual(radioCount(),[2,1]);
+  radioFixture.change('ra-isotope-preset','10,12','change');
+  assert.deepEqual(radioCount(),[10,12]);
+  assert.equal(radioFixture.get('ra-proton-plus').disabled,true);
+  assert.equal(radioFixture.get('ra-neutron-plus').disabled,true);
+  radioFixture.click('ra-proton-minus');
+  assert.deepEqual(radioCount(),[9,12]);
   radioFixture.change('ra-isotope-preset','7,8','change');
   assert.equal(radioFixture.get('ra-nuclide-status').getAttribute('data-stability'),'stable');
   assert.equal(radioFixture.get('ra-builder-total').textContent,'15');
-  radioFixture.change('ra-isotope-preset','11,6','change');
-  assert.equal(radioFixture.get('ra-nuclide-status').getAttribute('data-stability'),'unknown');
+  radioFixture.change('ra-isotope-preset','1,3','change');
+  assert.equal(radioFixture.get('ra-nuclide-status').getAttribute('data-stability'),'radioactive','H-4 has a documented decay even though its half-life is unavailable.');
   radioFixture.change('ra-isotope-preset','6,8','change');
   assert.equal(radioFixture.get('ra-nuclide-status').getAttribute('data-stability'),'radioactive');
 
@@ -362,7 +388,7 @@ function assertMatrixQuestion(q,correct){
   radioFixture.tick(.2);radioFixture.tick(.3);
   assert.equal(drawing.getAttribute('data-decay-phase'),'emission');
   assert.equal(radioFixture.get('ra-builder-outgoing').getAttribute('visibility'),'visible');
-  assert.equal(+radioFixture.get('ra-protons').value,7);
+  assert.equal(radioFixture.get('ra-proton-out').textContent,'7');
   assert.equal(radioFixture.get('ra-neutron-out').textContent,'7');
   for(let i=4;i<=15;i++)radioFixture.tick(i/10);
   assert.equal(drawing.getAttribute('data-decay-phase'),'complete');
@@ -533,7 +559,7 @@ function assertMatrixQuestion(q,correct){
  await page.goto(url);await page.locator('.topic-card').first().waitFor();
  const data=await page.evaluate(async urls=>{const modules=await Promise.all(urls.map(url=>import(url)));return modules.flatMap(m=>m.topics??[m.emTopic??m.atomTopic??m.universeTopic]).map(t=>({id:t.id,title:t.title,sections:t.sections.length,questions:t.questions,terms:t.terms.length}));},moduleNames.map(browserModuleUrl));
  await attempt('Complete, distinct, well-formed question data',async()=>{
- assert.equal(data.length,9);const seen=new Set();for(const t of data){assert.ok(t.sections>0&&t.terms>0);assert.ok(t.questions.length>=10,t.id);for(const q of t.questions){assert.ok(!seen.has(q.id),'duplicate '+q.id);seen.add(q.id);assert.ok(q.prompt&&q.answer,q.id);assert.ok(questionTypes.includes(q.type),q.id);if(q.type==='mcq')assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.choices.length,q.id);if(q.type==='number')assertNumericQuestion(q);}}assert.equal(seen.size,146);});
+ assert.equal(data.length,9);const seen=new Set();for(const t of data){assert.ok(t.sections>0&&t.terms>0);assert.ok(t.questions.length>=10,t.id);for(const q of t.questions){assert.ok(!seen.has(q.id),'duplicate '+q.id);seen.add(q.id);assert.ok(q.prompt&&q.answer,q.id);assert.ok(questionTypes.includes(q.type),q.id);if(q.type==='mcq')assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.choices.length,q.id);if(q.type==='number')assertNumericQuestion(q);}}assert.equal(seen.size,147);});
  async function route(id,view='fagstoff'){
   const isPublished=publishedIds.includes(id);
   await page.goto((isPublished?base+'/naturfag.html#waves/':url+'#')+id+'/'+view);
@@ -672,15 +698,52 @@ function assertMatrixQuestion(q,correct){
  await attempt('Half-life expectation',async()=>{
  await route('radioaktivitet');await page.locator('#ra-half-time').fill('3');await page.locator('#ra-half-time').dispatchEvent('input');assert.match(await page.locator('#ra-half-expected').innerText(),/25/);assert.equal(await page.locator('.ra-decayed').count()+await page.locator('.ra-population i:not(.ra-decayed)').count(),200);
  });
+ await attempt('Isotope builder step controls, chart and periodic table stay in sync',async()=>{
+  await page.setViewportSize({width:390,height:844});
+  const content=await route('radioaktivitet');
+  const builder=content.locator('.ra-builder');
+  const preset=builder.locator('#ra-isotope-preset');
+  const count=async id=>Number(await builder.locator(`#ra-${id}-out`).textContent());
+  const life=builder.locator('[data-rb-life]');
+  const chartTile=(z,n)=>builder.locator(`[data-rb-map-nuclide="${z},${n}"]`);
+  assert.equal(await preset.inputValue(),'6,8');
+  assert.equal(await life.getAttribute('data-life-state'),'finite');
+  assert.equal(await chartTile(6,8).getAttribute('aria-pressed'),'true');
+  await builder.locator('#ra-neutron-plus').press('Enter');
+  assert.equal(await count('neutron'),9);
+  assert.equal(await chartTile(6,9).getAttribute('aria-pressed'),'true');
+  await chartTile(7,7).click();
+  assert.equal(await preset.inputValue(),'7,7');
+  assert.equal(await life.getAttribute('data-life-state'),'stable');
+  await builder.locator('button[data-rb-element="1"]').click();
+  assert.equal(await count('proton'),1);
+  await preset.selectOption('1,3');
+  assert.equal(await life.getAttribute('data-life-state'),'unknown');
+  await preset.selectOption('5,11');
+  assert.equal(await life.getAttribute('data-life-state'),'lower');
+  await preset.selectOption('10,12');
+  assert.equal(await builder.locator('#ra-proton-plus').isDisabled(),true);
+  assert.equal(await builder.locator('#ra-neutron-plus').isDisabled(),true);
+  const current=chartTile(10,12);
+  assert.equal(await current.getAttribute('aria-pressed'),'true');
+  assert.equal(await content.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+ });
  await attempt('Radioactivity and nuclear energy deep links open their lesson sections',async()=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto(url+'#radioaktivitet/fagstoff/nuklidekart');
   await page.locator('#wave-anchor-nuklidekart:focus').waitFor();
   const guide=page.locator('.ra-nuclide-guide');
-  await guide.frameLocator('iframe').locator('html[data-guide-step="axes"]').waitFor();
-  await guide.getByRole('button',{name:'Neste',exact:true}).click();
-  assert.equal(await guide.getAttribute('data-guide-step'),'stable');
-  await guide.frameLocator('iframe').locator('html[data-guide-step="stable"]').waitFor();
+  const chart=guide.frameLocator('iframe');
+  await chart.locator('html[data-guide-step="axes"]').waitFor();
+  const next=guide.getByRole('button',{name:'Neste',exact:true});
+  for(const step of ['stable','neutron-rich','neutron-poor','explore']){
+   await next.click();
+   assert.equal(await guide.getAttribute('data-guide-step'),step);
+   await chart.locator(`html[data-guide-step="${step}"]`).waitFor();
+  }
+  assert.equal(await next.isDisabled(),true);
+  assert.equal(await chart.locator('#chart-mini').isVisible(),false);
+  assert.equal(await chart.locator('#chain-toggle').isVisible(),false);
   await page.goto(url+'#radioaktivitet/fagstoff/radon');
   await page.locator('#wave-anchor-radon:focus').waitFor();
   assert.ok(await page.locator('.ra-radon-figure [data-radon-from="Ra-226"]').count());
@@ -1328,13 +1391,20 @@ function assertMatrixQuestion(q,correct){
   const bank=await route('radioaktivitet','oppgaver');
   const task=id=>bank.locator(`.q-card[data-question="${id}"]`);
   assert.deepEqual(await bank.locator('.q-card').evaluateAll(cards=>cards.map(card=>card.dataset.question)),radioactivityOrder);
+  const symbol=task('ra-q27');
+  assert.equal(await symbol.locator('.q-choice').count(),4);
+  assert.equal(await symbol.locator('.q-figure .q-periodic-table').isVisible(),true);
+  const correctSymbol=data.find(topic=>topic.id==='radioaktivitet').questions.find(q=>q.id==='ra-q27').correct;
+  await symbol.locator(`[data-choice="${correctSymbol}"]`).click();
+  assert.match(await symbol.locator('.feedback').innerText(),/Riktig/);
   for(const [id,answers] of [
-   ['ra-q23',['²¹⁸Po','P-32','beta+','Tc-99','beta-','Am-241']],
+   ['ra-q23',['Po-218','P-32','beta+','Tc-99','beta-']],
    ['ra-q24',['Pa-233','beta-','alpha','gamma','Ra-225','Ac-225','alpha']]
   ]){
    const exercise=task(id),inputs=exercise.locator('[data-rp-field]'),status=exercise.locator('.rp-feedback');
    const check=exercise.getByRole('button',{name:'Sjekk',exact:true});
    assert.equal(await inputs.count(),answers.length);
+   if(id==='ra-q23')assert.equal(await exercise.locator('.q-figure .q-periodic-table').isVisible(),true);
    await check.click();
    assert.match(await status.innerText(),/alle feltene/i);
    for(const [index,value] of answers.entries()){
@@ -1342,7 +1412,7 @@ function assertMatrixQuestion(q,correct){
     if(await field.evaluate(el=>el.tagName==='SELECT'))await field.selectOption(value);
     else await field.fill(value);
    }
-   await inputs.first().fill('H-1');
+   await inputs.first().fill(id==='ra-q23'?'²¹⁸Po':'H-1');
    await check.click();
    assert.equal(await inputs.first().getAttribute('aria-invalid'),'true');
    assert.equal(await exercise.locator('.q-status').isVisible(),false);

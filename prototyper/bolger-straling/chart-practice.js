@@ -52,14 +52,13 @@ const leadRows = [
 const leadForm=`<form class="q-chart-practice" data-chart-practice="lead" autocomplete="off">
   <label for="q-lead-colors"><strong>a)</strong> Hva betyr de ulike fargene i dette utsnittet av nuklidekartet?</label>
   <textarea class="q-open" id="q-lead-colors" name="colors" rows="2"></textarea>
-  <p><strong>b)</strong> Velg henfallstypen slik den er gruppert i kartet, og skriv forventet datterkjerne. Er kjernen stabil, kan du la datterfeltet stå tomt.</p>
+  <p><strong>b)</strong> Velg henfallsgruppen som kartet viser, og skriv hvilken datterkjerne det henfallet ville gitt. Er kjernen stabil, kan du la datterfeltet stå tomt.</p>
   <table class="q-matrix-table q-chart-table" aria-label="Henfallstyper og datterkjerner">
     <thead><tr><th scope="col">Isotop</th><th scope="col">Henfallstype</th><th scope="col">Datterkjerne</th></tr></thead>
-    <tbody>${leadRows.map(({mass})=>`<tr><th scope="row">Pb-${mass}${mass===204?'*':''}</th><td>
+    <tbody>${leadRows.map(({mass})=>`<tr><th scope="row">Pb-${mass}</th><td>
       <select aria-label="Henfallstype for Pb-${mass}" name="mode-${mass}"><option value="">Velg</option>${modes.map(([mode,label])=>`<option value="${mode}">${label}</option>`).join('')}</select>
     </td><td><input type="text" aria-label="Datterkjerne for Pb-${mass}" name="daughter-${mass}" spellcheck="false"></td></tr>`).join('')}</tbody>
   </table>
-  <p class="q-chart-note">* Den gule Pb-204-ruta viser et mulig alfahenfall. Henfallet er ennå ikke observert.</p>
   <div class="q-chart-check"><button type="submit">Sjekk</button><p role="status"></p></div>
 </form>`;
 
@@ -153,13 +152,13 @@ function mountChartPractice(root,{draft,onDraft,onCheck}={}) {
 export const leadQuestion={
   id:'ra-q5',type:'reaction',level:'Bruk',figure:`<div class="q-lead-grid">${leadChart(118,134,'wide')}${leadChart(120,128,'narrow')}</div>`,reaction:leadForm,mountFigure:mountChartPractice,
   prompt:'Bruk det fargelagte utsnittet av nuklidekartet til å undersøke blyisotopene.',
-  hint:'Pb-205 henfaller ved elektroninnfanging (EC). Da fanger kjernen inn et elektron, og ett proton blir til et nøytron.',
+  hint:'Bruk protontallet til å finne grunnstoffet til datterkjernen. Legg sammen protontallet og nøytrontallet for å få massetallet.',
   answer:`<p><strong>a)</strong> Mørkeblått viser stabile kjerner, gult viser alfa, grønt viser beta minus, og lyseblått viser beta pluss eller elektroninnfanging (EC). Grå ruter i kartet brukes for andre henfall eller manglende data.</p>
     <p><strong>b)</strong></p>
     <table class="q-matrix-table q-chart-table"><thead><tr><th scope="col">Isotop</th><th scope="col">Henfallstype</th><th scope="col">Datterkjerne</th></tr></thead>
     <tbody><tr><th scope="row">Pb-204</th><td>Mulig alfa</td><td>Hg-200</td></tr><tr><th scope="row">Pb-205</th><td>Elektroninnfanging (EC)</td><td>Tl-205</td></tr><tr><th scope="row">Pb-208</th><td>Stabil</td><td>Ingen</td></tr><tr><th scope="row">Pb-209</th><td>Beta minus</td><td>Bi-209</td></tr></tbody></table>
     <p>Ved elektroninnfanging (EC) reduseres protontallet med én, mens massetallet er uendret.</p>
-    <p>Hvis Pb-204 sender ut en alfapartikkel, får vi Hg-200. Forsøk har hittil bare gitt en nedre grense for halveringstiden. <a href="https://doi.org/10.1140/epja/i2013-13050-7" target="_blank" rel="noopener">Beeman mfl.</a></p>`
+    <p>Pb-204 er markert med mulig alfahenfall til Hg-200. Henfallet er ennå ikke observert. Forsøk har gitt en nedre grense for halveringstiden. <a href="https://doi.org/10.1140/epja/i2013-13050-7" target="_blank" rel="noopener">Beeman mfl.</a></p>`
 };
 
 export const uraniumQuestion={

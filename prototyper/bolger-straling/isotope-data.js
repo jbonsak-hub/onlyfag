@@ -11,6 +11,8 @@ export const elements = [
 
 const units = {Y:'år',D:'døgn',d:'døgn',H:'t',h:'t',M:'min',m:'min',S:'s',s:'s',ms:'ms',us:'µs',ns:'ns',ps:'ps',fs:'fs',as:'as'};
 const operators = {LT:'< ',LE:'≤ ',GT:'> ',GE:'≥ ',AP:'≈ '};
+const energyUnits = new Set(['eV','keV','MeV']);
+const inverseBounds = {LT:'GT',LE:'GE',GT:'LT',GE:'LE'};
 
 function readableValue(value) {
   return value.replace(/e\+?(-?\d+)$/i,(_,power)=>' × 10'+Array.from(power,digit=>digit==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[digit]).join('')).replace('.',',');
@@ -29,7 +31,9 @@ function halfLifeLabel(value, operator, unit, seconds) {
     const displayed = factor === 1 && seconds < 1
       ? seconds.toExponential(2)
       : (seconds/factor).toLocaleString('nb-NO',{maximumSignificantDigits:3});
-    return {value:readableValue(displayed),operator:timeUnit ? '' : '≈ ',unit:label};
+    // Halveringstiden er omvendt proporsjonal med energibredden.
+    const relation = energyUnits.has(unit) ? operators[inverseBounds[operator]] || '≈ ' : operators[operator] || '';
+    return {value:readableValue(displayed),operator:relation,unit:label};
   }
   return '';
 }
@@ -40,6 +44,8 @@ const entries = new Map(groundStates.map(([z,n,symbol,time,operator,unit,seconds
   const entry = Object.freeze({
     z,n,a:z+n,symbol,name:elements[z][1],stable,decay,
     halfLife:duration ? duration.operator+duration.value+' '+duration.unit : '',
+    halfLifeSec:stable===false&&Number.isFinite(seconds)&&seconds>0 ? seconds : null,
+    halfLifeOperator:duration ? duration.operator.trim() : '',
     source:'/data/fysikk2/nuklidekart.html'
   });
   return [z+','+n,entry];
@@ -48,6 +54,9 @@ const entries = new Map(groundStates.map(([z,n,symbol,time,operator,unit,seconds
 export const verifiedIsotopes = Object.freeze([...entries.values()].filter(({z})=>z>=1 && z<=maximumProtons));
 export const maximumNeutrons = Math.max(...verifiedIsotopes.map(({n})=>n));
 export const isotopePresets = verifiedIsotopes.map(({z,n})=>[z,n]);
+export const builderMaximumProtons = 10;
+export const builderMaximumNeutrons = 12;
+export const buildableIsotopes = Object.freeze(verifiedIsotopes.filter(({z,n})=>z<=builderMaximumProtons && n<=builderMaximumNeutrons));
 
 export function getIsotope(z,n) {
   if (!Number.isInteger(z) || !Number.isInteger(n)) return null;

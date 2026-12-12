@@ -15,6 +15,7 @@
     if(query.get("legend")==="0")settings.exerciseLegend="false";
     if(query.get("guide")==="1"){
       settings.exerciseGuide="true";
+      settings.exerciseLegend="false";
       settings.guideStep="axes";
     }
   }
@@ -219,8 +220,9 @@ button,input,select{font:inherit}button{color:inherit}
   :root[data-view="exercise"] .chart-card:not(.exercise-pan-active){touch-action:pan-y}
   :root[data-view="exercise"] #exercise-pan{display:block}
 }
+:root[data-exercise-guide="true"] :is(#chain-toggle,#about-toggle){display:none}
 :root[data-exercise-guide="true"]:not([data-guide-step="explore"]) .app{grid-template-rows:minmax(0,1fr)}
-:root[data-exercise-guide="true"]:not([data-guide-step="explore"]) :is(.topbar,.chart-mini,.exercise-map-tools){display:none}
+:root[data-exercise-guide="true"]:not([data-guide-step="explore"]) :is(.topbar,.exercise-map-tools){display:none}
 :root[data-exercise-guide="true"]:not([data-guide-step="explore"]) .search-note{top:7px}
 :root[data-exercise-guide="true"]:not([data-guide-step="explore"]) .chart-card{touch-action:pan-y}
 :root[data-exercise-guide="true"]:not([data-guide-step="explore"]) .chart-card canvas{cursor:pointer}
@@ -420,9 +422,9 @@ const exerciseRegions={
 const regionName=exerciseView?new URLSearchParams(location.search).get("region"):null;
 const guideSteps={
   axes:{region:exerciseRegions.carbon,keys:["6-6","6-7","6-8"]},
-  stable:{onlyStable:true},
-  "beta-minus":{region:exerciseRegions.carbon,parent:"6-8"},
-  "beta-plus":{region:exerciseRegions.fluorine,parent:"9-9"},
+  stable:{region:{minN:0,maxN:128,minZ:0,maxZ:84},onlyStable:true},
+  "neutron-rich":{region:exerciseRegions.carbon,keys:["6-6","6-7"],parent:"6-8"},
+  "neutron-poor":{region:exerciseRegions.fluorine,keys:["9-10"],parent:"9-9"},
   explore:{}
 };
 let guideStep="axes";
@@ -813,7 +815,8 @@ function showGuideStep(step){
   exerciseRegion=region||null;
   if(!NUC.length)return;
   const nuclide=BY_KEY.get(parent),daughter=nuclide&&daughterOf(nuclide);
-  state.matches=new Set(keys||(daughter?[nuclide.key,daughter.key]:[]));
+  state.matches=new Set(keys);
+  if(daughter){state.matches.add(nuclide.key);state.matches.add(daughter.key)}
   state.enabledTypes=new Set(onlyStable?["stable"]:Object.keys(TYPE_LABELS));
   state.selected=null;
   state.property="decay";
@@ -996,12 +999,15 @@ function draw2D(){
   ctx.clearRect(0,0,width,height);ctx.fillStyle=cssVar("--canvas-bg");ctx.fillRect(0,0,width,height);drawAxes();drawMagic();
   ctx.save();
   const s=state.scale,gap=Math.max(.18,Math.min(.62,s*.028)),labels=cellLabelLayout(s);
+  const guideStableColor=exerciseGuide&&document.documentElement.dataset.theme==="dark"?"#586fbd":null;
+  const guideFocus=guidedStepActive()&&state.matches.size?state.matches:null;
   for(const x of NUC){
     const p=screenPos(x);if(p.x+s<0||p.y+s<0||p.x>width||p.y>height)continue;
-    const enabled=state.enabledTypes.has(x.type);ctx.globalAlpha=enabled?1:.08;ctx.fillStyle=colorFor(x);
+    const enabled=state.enabledTypes.has(x.type),color=guideStableColor&&x.type==="stable"?guideStableColor:colorFor(x);
+    ctx.globalAlpha=enabled?(guideFocus&&!guideFocus.has(x.key)?.45:1):.08;ctx.fillStyle=color;
     ctx.fillRect(p.x+gap,p.y+gap,Math.max(.5,s-gap*2),Math.max(.5,s-gap*2));
     if(labels&&enabled){
-      ctx.fillStyle=textColorOn(colorFor(x));ctx.textAlign="center";ctx.font=labels.symbolFont;
+      ctx.fillStyle=textColorOn(color);ctx.textAlign="center";ctx.font=labels.symbolFont;
       ctx.fillText(x.symbol,p.x+s/2,p.y+labels.symbolY,labels.available);
       if(labels.showMass){
         ctx.textAlign="left";ctx.font=labels.annotationFont;
@@ -1429,8 +1435,13 @@ function hit3D(mx,my){
   }
   return best||muted;
 }
+function guideNuclideSummary(x){
+  const stability=x.type==="stable"?"stabil":x.type==="unknown"?"stabilitet ikke oppgitt":"ustabil";
+  return `${x.z} protoner · ${x.n} nøytroner · ${stability}`;
+}
 function tooltipHtml(x){
   const identity=`<strong><sup>${x.a}</sup>${esc(x.symbol)}</strong><div class="sub">${esc(elementName(x))}-${x.a}</div>`;
+  if(exerciseGuide)return `${identity}<div>${guideNuclideSummary(x)}</div>`;
   if(!exerciseLegend)return identity;
   const mpn=massPerNucleon3D(x),bind=bindingPerNucleonMeV(x);
   return `${identity}<div>Z=${x.z} · N=${x.n}</div><div>${esc(TYPE_LABELS[x.type])}</div><div>t½: ${esc(halfLifeText(x))}</div><div>masse/nukleon: ${nb(mpn,6)} u</div><div>binding: ${nb(bind,4)} MeV/nukleon</div>${isFissile(x)?'<div style="color:#ff7bb3;font-weight:800">fissil ved termiske nøytroner</div>':""}`
@@ -1730,7 +1741,7 @@ canvas.addEventListener("keydown",e=>{
     e.preventDefault();
     const {keys,parent}=guideSteps[guideStep];
     const [dz,dn]=guideDirections[e.key];
-    const target=state.selected?BY_KEY.get(`${state.selected.z+dz}-${state.selected.n+dn}`):BY_KEY.get(keys?.[0]||parent||"6-6");
+    const target=state.selected?BY_KEY.get(`${state.selected.z+dz}-${state.selected.n+dn}`):BY_KEY.get(parent||keys?.[0]||"6-6");
     if(target&&state.initialized){
       const {x,y}=screenPos(target);
       if(x>=0&&y>=0&&x+state.scale<=width&&y+state.scale<=height){selectNuclide(target);scheduleDraw()}
@@ -1824,7 +1835,7 @@ function selectNuclide(nuclide){
   if(exerciseView&&!guidedStepActive())atExerciseStart=false;
   renderDetails();
   if(exerciseDetails){details.scrollTop=0;openExerciseDetails()}
-  else if(exerciseGuide)showNote(`${nuclide.symbol}-${nuclide.a} · Z=${nuclide.z} · N=${nuclide.n} · ${TYPE_LABELS[nuclide.type]}`,4200);
+  else if(exerciseGuide)showNote(`${nuclide.symbol}-${nuclide.a} · ${guideNuclideSummary(nuclide)}`,6000);
   else if(exerciseView)showNote(`${nuclide.symbol}-${nuclide.a}`);
 }
 document.getElementById("view-toggle").addEventListener("click",e=>{

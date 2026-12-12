@@ -1,6 +1,6 @@
-import {alphaDaughter, missingReactions, neptuniumChain, ionisation} from './reaction-practice.js?v=20261211-ionisering';
-import {leadQuestion, uraniumQuestion} from './chart-practice.js?v=20261211-ionisering';
-import {smokeDetectorQuestion} from './smoke-detector-question.js?v=20261211-ionisering';
+import {alphaDaughter, missingReactions, neptuniumChain, ionisation} from './reaction-practice.js?v=20261212-isotopverksted';
+import {leadQuestion, uraniumQuestion} from './chart-practice.js?v=20261212-isotopverksted';
+import {smokeDetectorQuestion} from './smoke-detector-question.js?v=20261212-isotopverksted';
 import {nuclideChartFigure} from '../../naturfag/bolger-straling/nuclide-chart-figure.js?v=20261211-ionisering';
 import {periodicTableFigure} from '../../naturfag/bolger-straling/periodic-table-figure.js?v=20261210-isotopoppgaver';
 import {isotopeGroupingFigure, mountIsotopeGrouping} from './isotope-grouping.js?v=20261210-radioaktiv-oving';
@@ -125,6 +125,12 @@ const hearthFigure=figure('ra-q15','Trekull og steiner fra et gammelt ildsted',
   ${line(77,133,158,75,ink)}${line(286,123,253,92,ink)}
   ${text(67,153,'Trekull')}${text(291,149,'Stein')}`,169);
 
+function isotopeChoice(symbol, mass, protons) {
+  return `<math class="ra-symbol-choice" aria-label="${symbol}, nukleontall ${mass}, protontall ${protons}">
+    <mmultiscripts><mi mathvariant="normal">${symbol}</mi><mprescripts/><mn>${protons}</mn><mn>${mass}</mn></mmultiscripts>
+  </math>`;
+}
+
 const radiationChoices=['Ingen','α','β⁻','β⁺','γ'];
 const decayChoices=[
   'Et proton omdannes til et nøytron, og et positron sendes ut (beta pluss).',
@@ -164,6 +170,12 @@ export const radioactivityQuestions=[
   },
   ionisation,
   alphaDaughter,
+  {
+    id:'ra-q27',type:'mcq',level:'Start',figure:periodicTableFigure,
+    prompt:'Bruk periodesystemet. Hvilket kjernesymbol viser radon-220?',
+    choices:[isotopeChoice('Rn',220,134),isotopeChoice('Ra',220,88),isotopeChoice('Rn',220,86),isotopeChoice('Ra',222,88)],correct:2,
+    answer:'Radon har symbolet <strong>Rn</strong> og atomnummer <strong>86</strong>. Protontallet 86 står nederst til venstre. Nukleontallet <strong>220</strong> står rett over.'
+  },
   {
     id:'ra-q4',type:'mcq',level:'Start',figure:alphaModels,
     prompt:'En Po-210-kjerne henfaller til Pb-206. Protontallet går fra 84 til 82. Hvilken modell viser partikkelen som forlater kjernen?',

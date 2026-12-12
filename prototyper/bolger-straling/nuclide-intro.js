@@ -2,27 +2,27 @@ const steps = [
   {
     id:'axes',
     title:'Én rute, én kjerne',
-    text:'Les antall protoner <strong>Z</strong> oppover og antall nøytroner <strong>N</strong> mot høyre. Trykk på C-12 og C-14. Begge har seks protoner. Hvilken rute har flest nøytroner?'
+    text:'Antall protoner (<strong>Z</strong>) øker oppover, og antall nøytroner (<strong>N</strong>) øker mot høyre. Trykk på C-12 og C-14 på karbonraden. Begge har seks protoner. Hvilken har flest nøytroner?'
   },
   {
     id:'stable',
     title:'Båndet av stabile kjerner',
-    text:'De <strong>mørkeblå rutene</strong> er stabile. Blant de lette kjernene ligger de nær linja der N = Z. Når du følger båndet oppover, ser du at tyngre stabile kjerner gjerne har flere nøytroner enn protoner.'
+    text:'De <strong>mørkeblå rutene</strong> viser stabile kjerner og danner et bånd. Tyngre stabile kjerner har som regel flere nøytroner enn protoner. På samme rad har kjernene til høyre for de stabile som regel for mange nøytroner, og de til venstre for få.'
   },
   {
-    id:'beta-minus',
-    title:'Nøytronrik kjerne og β⁻',
-    text:'Den grønne C-14-ruta ligger til høyre for de stabile karbonisotopene. Ved <strong>beta minus</strong> blir et nøytron til et proton. Følg pila én rute opp og én til venstre til N-14. Summen av protoner og nøytroner er fortsatt 14.'
+    id:'neutron-rich',
+    title:'For mange nøytroner',
+    text:'Sammenlign rutene på karbonraden. Grønne C-14 ligger til høyre for stabile C-12 og C-13. Den har flere nøytroner enn de stabile karbonkjernene. C-14 er ustabil og kan omdannes til en annen kjerne. Hvilken vei peker pila fra C-14? Hvilken farge har ruta den ender i?'
   },
   {
-    id:'beta-plus',
-    title:'Nøytronfattig kjerne og β⁺',
-    text:'F-18 ligger til venstre for stabile F-19 og har ett nøytron mindre. Lyseblått brukes både for <strong>beta pluss</strong> og <strong>elektroninnfangning</strong>. Kjernen sender ut et positron eller fanger et elektron fra atomet. I begge tilfeller blir ett proton til ett nøytron. Følg pila én rute ned og én til høyre til O-18.'
+    id:'neutron-poor',
+    title:'For få nøytroner',
+    text:'Sammenlign rutene på fluorraden. Lyseblå F-18 ligger til venstre for stabile F-19 og har ett nøytron mindre. Hvilken vei går pila fra F-18? Sammenlign retningen og fargen på enderuta med det du så i forrige steg.'
   },
   {
     id:'explore',
     title:'Utforsk kartet',
-    text:'Søk etter Ra-226 og se på den gule ruta. <strong>Gult betyr alfahenfall.</strong> Ra-226 sender ut en alfapartikkel og blir til Rn-222. Åpne <strong>Henfallstype</strong> for de andre fargene, eller zoom med <strong>+</strong> og <strong>−</strong> for å se nærmere.'
+    text:'Søk etter O-15, O-16 og O-19. Hvilken av de tre er stabil? Når en ustabil kjerne omdannes, kan den sende ut stråling og få et forhold mellom protoner og nøytroner som ligger nærmere det stabile båndet. Neste del viser hvordan.'
   }
 ];
 
@@ -43,6 +43,7 @@ const styles = `<style>
 </style>`;
 
 export const nuclideIntroHtml = `${styles}
+<p>Nuklidekartet viser atomkjerner. Hver rute har sin egen kombinasjon av protoner og nøytroner. Kjerner med like mange protoner ligger på samme rad, slik at du kan sammenligne isotopene til et grunnstoff.</p>
 <div class="model ra-nuclide-guide" data-model-layout="custom" data-guide-step="${steps[0].id}">
   <div class="ra-nuclide-guide-panel">
     <div class="ra-nuclide-guide-copy" aria-live="polite">
@@ -55,7 +56,7 @@ export const nuclideIntroHtml = `${styles}
       <span class="ra-nuclide-guide-progress" id="ra-nuclide-guide-progress">1 av ${steps.length}</span>
     </nav>
   </div>
-  <iframe class="ra-nuclide-guide-frame" title="Interaktivt nuklidekart med veiledning" src="/data/fysikk2/nuklidekart.html?view=exercise&amp;guide=1&amp;v=20261211-nuklideveiledning" width="620" height="400" loading="lazy"></iframe>
+  <iframe class="ra-nuclide-guide-frame" title="Interaktivt nuklidekart med veiledning" src="/data/fysikk2/nuklidekart.html?view=exercise&amp;guide=1&amp;v=20261212-stabilitet" width="620" height="400" loading="lazy"></iframe>
 </div>`;
 
 export function mountNuclideIntro(root) {

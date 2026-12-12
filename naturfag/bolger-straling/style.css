@@ -279,7 +279,6 @@ body.dark{color-scheme:dark;--bg:#12251f;--surface:#1a3028;--sidebar:#152a22;--i
 }
 .q-chart-practice{display:grid;gap:8px}
 .q-chart-practice p{margin:0}
-.q-chart-note{color:var(--muted);font-size:.85em}
 .q-chart-practice textarea{margin:0}
 .q-chart-practice fieldset{min-width:0;margin:0;padding:0;border:0}
 .q-chart-practice input,.q-chart-practice select{width:100%;min-width:0;min-height:36px;padding:5px 6px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);font:inherit}
@@ -365,6 +364,11 @@ body.dark{color-scheme:dark;--bg:#12251f;--surface:#1a3028;--sidebar:#152a22;--i
  .q-matrix-table{font-size:.73rem}
  .q-matrix-pairs{font-size:.82rem}
 }
+.q-card[data-question="ra-q27"] .q-choices{grid-template-columns:repeat(2,minmax(0,1fr));max-width:25rem}
+.q-card[data-question="ra-q27"] .q-choice{align-items:center}
+.breadcrumb :is(.course-crumb,.compact-radio-crumb){font-weight:inherit}
+.compact-radio-crumb{display:none}
+.ra-symbol-choice{font-family:math,"Cambria Math",serif;font-size:1.65rem}
 #question-list{container-type:inline-size}
 @container (min-width:660px){
  .q-has-figure{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:20px;align-items:start}

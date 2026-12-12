@@ -99,7 +99,7 @@ export const smokeDetectorQuestion = {
   id:'ra-q26',type:'open',level:'Bruk',figure,mountFigure:mountSmokeDetector,
   prompt:`<p>En ioniserende røykvarsler bruker Am-241. Når en Am-241-kjerne med 95 protoner henfaller, dannes Np-237 med 93 protoner.</p>
     <p><strong>a)</strong> Hvilken type stråling sendes ut i henfallet? Begrunn svaret ved å sammenligne kjernene.</p>
-    <p><strong>b)</strong> Søk opp Am-241 i <a href="/data/fysikk2/nuklidekart.html" target="_blank" rel="noopener">nuklidekartet</a> og finn halveringstiden. Hvorfor varer kilden mye lenger enn batteriet?</p>`,
+    <p><strong>b)</strong> Finn halveringstiden til Am-241 i <a href="/data/fysikk2/nuklidekart.html" target="_blank" rel="noopener">nuklidekartet</a>. Finn også batteritiden for en røykvarsler du velger. Hva varer lengst av kilden og batteriet? Begrunn svaret med tallene du fant.</p>`,
   answer:`<p><strong>a)</strong> Kjernen mister fire nukleoner, der to er protoner og to er nøytroner. Dette er en heliumkjerne, så strålingen er <strong>alfa (α)</strong>. Alfapartiklene ioniserer lufta slik at det går en liten strøm mellom elektrodene. Røykpartikler fanger opp ioner, så færre ladde partikler når elektrodene. Når strømmen synker nok, går alarmen.</p>
-    <p><strong>b)</strong> Halveringstiden er omtrent <strong>433 år</strong>. Selv etter ti år er omtrent 98 % av Am-241 igjen. Aktiviteten avtar derfor svært lite i løpet av batteriets levetid.</p>`
+    <p><strong>b)</strong> <strong>Am-241-kilden varer lengst.</strong> Halveringstiden er omtrent 433 år. Batteritiden avhenger av røykvarsleren og batteriet. Selv hvis batteriet varer ti år, er omtrent 98 % av Am-241 igjen når batteriet er tomt.</p>`
 };

@@ -1,8 +1,8 @@
-import {nuclideIntroHtml, mountNuclideIntro} from './nuclide-intro.js?v=20261211-ionisering';
+import {nuclideIntroHtml, mountNuclideIntro} from './nuclide-intro.js?v=20261212-isotopverksted';
 import {nuclearEnergyHtml, mountNuclearEnergy} from './nuclear-energy.js?v=20261211-ionisering';
-import {isotopeBuilderHtml, mountIsotopeBuilder} from './isotope-builder.js?v=20261210-radonpiler';
+import {isotopeBuilderHtml, mountIsotopeBuilder} from './isotope-builder.js?v=20261212-isotopverksted';
 import {decayLessonHTML, mountDecayLesson} from './decay-lesson.js?v=20261210-radonpiler';
-import {radioactivityQuestions} from './radioactivity-questions.js?v=20261211-ionisering';
+import {radioactivityQuestions} from './radioactivity-questions.js?v=20261212-isotopverksted';
 import {radonSeriesHtml} from './radon-series.js?v=20261210-radonpiler';
 import {ionisationIntroHtml, shieldingHtml, internalExposureHtml, mountIonisationModels} from './ionisation-models.js?v=20261211-ionisering';
 
@@ -17,11 +17,38 @@ const style = `<style>
 .ra-keydot{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;margin-right:.3rem}.ra-fieldset{border:0;padding:0;margin:0}.ra-fieldset legend{font-weight:650;margin-bottom:.6rem}.ra-model-split{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.ra-model-split>*{min-width:0}.ra-bars{display:flex;align-items:end;gap:7px;height:60px}.ra-bars i{flex:1;background:#58a6cf;border-radius:4px 4px 0 0}.ra-inline-note{font-size:.88em;color:var(--muted,#68748a)}
 #section-radioaktivitet-0 .ra-isotope-intro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #section-radioaktivitet-0 .ra-isotope-intro>.concept{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
-.ra-chart-link{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 20px;width:min(100%,840px);margin:14px auto 0;padding:12px 16px;border:1px solid var(--green);border-radius:10px;color:var(--green);background:var(--green-soft);text-decoration:none}
+.ra-concepts-toggle{display:none}
+@media screen and (max-width:740px), screen and (max-height:730px){
+  #section-radioaktivitet-0{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
+  #section-radioaktivitet-0>h2{grid-area:1/1;margin:0}
+  #section-radioaktivitet-0 .ra-concepts-toggle{display:inline-flex;grid-area:1/2;align-items:center;gap:7px;min-height:32px;padding:3px 9px;background:var(--surface);color:var(--green);border:1px solid var(--line);border-radius:7px;font:inherit;font-size:12px;font-weight:650}
+  .ra-concepts-toggle::after{content:"+"}
+  .ra-concepts-toggle[aria-expanded="true"]::after{content:"−"}
+  #section-radioaktivitet-0>.ra-isotope-intro,#section-radioaktivitet-0>.ra-builder{grid-column:1/-1;margin:0}
+  #section-radioaktivitet-0 .ra-concepts-toggle[aria-expanded="false"]+.ra-isotope-intro{display:none}
+  .topic-page main:has(#section-radioaktivitet-0) .page-head{margin-bottom:12px}
+}
+@media screen and (max-width:600px){
+  .topic-page main:has(#section-radioaktivitet-0){padding-block-start:6px}
+  .topic-page main:has(#section-radioaktivitet-0) .page-head{margin-bottom:4px}
+  .topic-page main:has(#section-radioaktivitet-0) .page-head h1{font-size:19px}
+  #section-radioaktivitet-0{row-gap:5px}
+}
+@media (min-width:741px) and (max-width:1150px){
+  #section-radioaktivitet-0 .ra-isotope-intro>.concept{padding:8px 10px}
+  #section-radioaktivitet-0 .ra-isotope-intro p{line-height:1.45}
+}
+@media screen and (max-width:420px) and (max-height:900px){
+  body:has(#section-radioaktivitet-0) .course-crumb{display:none}
+  body:has(#section-radioaktivitet-0) .compact-radio-crumb{display:inline}
+  .topic-page main:has(#section-radioaktivitet-0) .page-head{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+  .topic-page main:has(#section-radioaktivitet-0){padding-block-start:4px}
+  #section-radioaktivitet-0{row-gap:3px}
+}
+.ra-chart-link{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 20px;width:fit-content;max-width:100%;margin:12px 0 0;padding:8px 12px;border:1px solid var(--green);border-radius:10px;color:var(--green);background:var(--green-soft);text-decoration:none}
 .ra-chart-link:hover,.ra-chart-link:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .ra-chart-link strong{font-size:14px}
-.ra-chart-link small{grid-column:1;color:var(--ink);font-size:12px;line-height:1.45}
-.ra-chart-link .ra-chart-arrow{grid-column:2;grid-row:1 / 3;font-size:20px}
+.ra-chart-link .ra-chart-arrow{grid-column:2;grid-row:1;font-size:20px}
 @media(max-width:660px){#section-radioaktivitet-0 .ra-isotope-intro{grid-template-columns:minmax(0,1fr)}}
 .ra-half-model>.controls:first-child{display:grid;grid-template-columns:minmax(110px,1fr) minmax(160px,2fr);gap:12px}.ra-half-model>.controls:first-child .control{max-width:none;min-width:0}.ra-half-model .readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:11px;line-height:1.4;margin:8px 0}.ra-half-model .ra-actions{gap:7px;margin:8px 0;padding:8px 0}.ra-half-model .ra-run{flex:0 0 auto;min-width:0;display:block;white-space:nowrap}.ra-half-model .ra-population{max-width:400px;gap:3px;margin:10px auto}.ra-model-info{font-size:11px;margin:8px 0}.ra-model-info>summary{cursor:pointer;color:var(--muted,#68748a)}.ra-model-info[open]>summary{margin-bottom:8px}.ra-model-info .key{margin-bottom:0}
 .ra-calc{display:table;margin:8px 0;font-family:"Cambria Math",Cambria,Georgia,serif;font-size:1.12em;line-height:1.8}.ra-calc-row{display:table-row}.ra-calc-row>span{display:table-cell;vertical-align:middle}.ra-calc-row>span:first-child{text-align:right;padding-right:.25em}.ra-calc-row>span:nth-child(2){text-align:center;padding:0 .3em}.ra-calc-row>span:last-child{text-align:left}.ra-frac{display:inline-grid;grid-template-rows:auto auto;vertical-align:middle;text-align:center;line-height:1.2;margin:.15em .12em}.ra-frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em .08em}.ra-frac>span:last-child{padding:.08em .18em 0}.key>p{margin:.35em 0}
@@ -43,20 +70,24 @@ const style = `<style>
 const format = (v, digits=1) => Number(v).toLocaleString('nb-NO',{maximumFractionDigits:digits});
 const fraction = (top,bottom) => `<span class="ra-frac"><span>${top}</span><span>${bottom}</span></span>`;
 const calculation = rows => `<div class="ra-calc" role="math">${rows.map(([left,right,op='='])=>`<div class="ra-calc-row"><span>${left}</span><span>${op}</span><span>${right}</span></div>`).join('')}</div>`;
-const isotopeBuilderIntro = `<div class="concept-grid ra-isotope-intro">
+const isotopeBuilderIntro = `<button class="ra-concepts-toggle" type="button" aria-expanded="false" aria-controls="ra-isotope-concepts">Begreper</button>
+<div id="ra-isotope-concepts" class="concept-grid ra-isotope-intro">
   <div class="concept"><h3>Grunnstoffer</h3><p>Antallet protoner i kjernen bestemmer hvilket grunnstoff atomet tilhører.</p></div>
-  <div class="concept"><h3>Isotoper</h3><p>Isotoper er varianter av samme grunnstoff med ulikt antall nøytroner. Tallet i navnet er nukleontallet, summen av protoner og nøytroner. C-12 og C-14 er begge karbon, men har henholdsvis seks og åtte nøytroner.</p></div>
-  <div class="concept"><h3>Radioaktive kjerner</h3><p>En kjerne kan være ustabil på grunn av forholdet mellom protoner og nøytroner eller fordi den har overskuddsenergi. Den kan bli stabil etter å ha sendt ut stråling i ett eller flere henfall.</p></div>
+  <div class="concept"><h3>Isotoper</h3><p>Isotoper har samme protontall og ulikt nøytrontall. Nukleontallet i navnet er summen av protoner og nøytroner. C-12 og C-14 har begge seks protoner og henholdsvis seks og åtte nøytroner.</p></div>
+  <div class="concept"><h3>Radioaktive kjerner</h3><p>En kjerne kan være ustabil hvis den har for mange eller for få nøytroner, eller har ekstra energi. Den kan bli stabil ved å sende ut stråling i ett eller flere henfall.</p></div>
 </div>`;
 const isotopeChartLink = `<a class="ra-chart-link" href="/data/fysikk2/nuklidekart.html" target="_blank" rel="noopener">
-  <strong>Utforsk nuklidekartet</strong>
-  <small>Tenk på det som et utvidet periodesystem. Her er kjente isotoper av alle grunnstoffene samlet i ett kart, ordnet etter antall protoner og nøytroner.</small>
+  <strong>Utforsk nuklidekartet i full størrelse</strong>
   <span class="ra-chart-arrow" aria-hidden="true">→</span>
 </a>`;
 
 const q = (root,id) => root.querySelector(`#${id}`);
 
 function mountRadioactivity(root,api){
+  const concepts=root.querySelector('.ra-concepts-toggle');
+  concepts.addEventListener('click',()=>{
+    concepts.setAttribute('aria-expanded',String(concepts.getAttribute('aria-expanded')!=='true'));
+  });
   mountIsotopeBuilder(root,api);
   mountDecayLesson(root,api);
   mountNuclideIntro(root);
@@ -125,10 +156,10 @@ function mountProtection(root,api){
 export const topics=[{
   id:'radioaktivitet',title:'Radioaktivitet',kicker:'Fra kjerne til klokke',summary:'Isotoper, alfa–beta–gamma og hvordan radioaktive kjerner kan brukes som en klokke.',
   sections:[
-    {title:'Bygg en isotop',body:`${style}${isotopeBuilderIntro}${isotopeBuilderHtml}${isotopeChartLink}`},
+    {title:'Bygg en isotop',body:`${style}${isotopeBuilderIntro}${isotopeBuilderHtml}`},
+    {title:'Slik leser du nuklidekartet',anchor:'nuklidekart',body:nuclideIntroHtml+isotopeChartLink},
     {title:'Alfa-, beta- og gammastråling',body:`<p>Tidspunktet for et enkelthenfall er tilfeldig. Etter henfallet kan den nye kjernen også være ustabil.</p>
     ${decayLessonHTML}`},
-    {title:'Slik leser du nuklidekartet',anchor:'nuklidekart',body:nuclideIntroHtml},
     {title:'Hvor kommer radonet i kjellere fra?',anchor:'radon',body:radonSeriesHtml},
     {title:'Halveringstid: tilfeldig, men forutsigbart',body:`<p><b>Halveringstiden T½</b> er tiden det tar før halvparten av et stort antall radioaktive kjerner er omdannet. Etter hver ny halveringstid halveres det som er igjen: 100 % → 50 % → 25 % → 12,5 %.</p><div class="model ra-half-model"><div class="controls"><label class="control">Eksempel<select id="ra-half-preset"><option value="carbon">Karbon-14</option><option value="radon">Radon-222</option><option value="dice">Terningforsøk</option></select></label><label class="control">Tid: <output id="ra-half-time-out">1,5 halveringstider</output><input id="ra-half-time" type="range" min="0" max="6" step=".01" value="1.5"></label></div><svg class="ra-graphic" viewBox="0 25 760 248" role="img" aria-labelledby="ra-half-chart-title ra-half-chart-desc"><title id="ra-half-chart-title">Forventet andel opprinnelige kjerner som er igjen</title><desc id="ra-half-chart-desc">Kurven halveres for hver halveringstid.</desc><path d="M62 50V209H708" class="ra-axis" fill="none"/><path d="M62 130.5H700M62 169.75H700" stroke="#a5b5c7" stroke-opacity=".22"/><text x="52" y="57" text-anchor="end">100 %</text><text x="52" y="136" text-anchor="end">50 %</text><text x="52" y="175" text-anchor="end">25 %</text><text x="52" y="214" text-anchor="end">0</text>${Array.from({length:7},(_,i)=>`<text x="${62+i*638/6}" y="235" text-anchor="middle">${i}</text>`).join('')}<text x="380" y="264" text-anchor="middle">Antall halveringstider</text><path id="ra-half-curve" d="M62 46 Q160 145 700 235" stroke="#2879c7" stroke-width="3.5" fill="none"/><line id="ra-half-marker" x1="221" x2="221" y1="52" y2="209" stroke="#2879c7" stroke-dasharray="4 5" opacity=".6"/><circle id="ra-half-point" cx="221" cy="170" r="6" fill="#2879c7"/><circle id="ra-half-random-point" cx="221" cy="170" r="5" fill="#d67c3e"/><text x="392" y="52" class="ra-small">Blå: forventning · oransje: tilfeldig prøve</text></svg><div class="readout"><span id="ra-half-T">T½ = 5730 år</span><span>Tid: <b id="ra-half-clock">8595 år</b></span><span>Prøve: <b id="ra-half-count">ca. 71 av 200</b></span><span>Forventet: <b id="ra-half-expected">70,7 av 200</b></span></div><div class="controls ra-actions"><label class="ra-run"><input type="checkbox" id="ra-half-run"> La tiden gå</label><button type="button" id="ra-half-next">Én halveringstid til</button><button type="button" id="ra-half-resample">Ny tilfeldig prøve</button><button type="button" id="ra-half-reset">Start på nytt</button></div><details class="ra-model-info"><summary>Se de 200 kjernene og tolk forsøket</summary><div id="ra-population" class="ra-population" role="img" aria-label="En tilfeldig prøve med 200 kjerner"></div><p class="model-note" id="ra-half-kind"></p><div class="key"><p>Tidspunktet for et enkelthenfall er tilfeldig.</p><p>Hver gjenværende kjerne har samme henfallssannsynlighet per tidsrom, også etter at andre kjerner har henfalt.</p></div></details><details class="ra-model-info"><summary>Vis tabell og regneuttrykk</summary>${calculation([['N',`N₀ · (½)<sup>${fraction('t','T½')}</sup>`]])}<p>For hele halveringer holder det å halvere gjentatte ganger.</p><p>Aktiviteten til den opprinnelige isotopen avtar på samme måte i en lukket prøve.</p><div class="table-wrap"><table class="compare-table"><thead><tr><th>Halveringstider</th><th>Tid</th><th>Andel igjen</th></tr></thead><tbody id="ra-half-table"></tbody></table></div></details></div>`},
     {title:'C-14 gjør dødt materiale til en klokke',body:`<div class="steps"><p><b>1. Mens organismen lever:</b> Den utveksler karbon med omgivelsene, og inneholder en liten andel radioaktivt C-14.</p><p><b>2. Når den dør:</b> Opptaket av nytt karbon opphører. C-14 henfaller til nitrogen-14, mens C-12 er stabilt.</p><p><b>3. Vi måler andelen igjen:</b> Sammenlignet med forventet opprinnelig andel forteller den omtrent hvor lenge det er siden organismen døde.</p></div><div class="key"><p>25 % igjen betyr to halveringer: 100 % → 50 % → 25 %.</p>${calculation([['t','n · T½'],['','2 · 5730 år'],['','11 460 år']])}</div><p>Metoden brukes på tidligere levende materiale, som tre, trekull og bein, vanligvis opptil omtrent 50 000 år. Den daterer <b>ikke en vilkårlig stein</b>. Virkelige dateringer må kalibreres fordi atmosfærens C-14-innhold har variert.</p><p><a href="https://phet.colorado.edu/sims/cheerpj/nuclear-physics/latest/nuclear-physics.html?simulation=radioactive-dating-game&amp;locale=nb" target="_blank" rel="noopener">Prøv PhETs radioaktive dateringsspill</a>: undersøk hvordan C-14 kan brukes til å anslå alder.</p><p class="ra-inline-note">* Ved beta minus sendes det også ut et antinøytrino, og ved beta pluss et nøytrino. Det lærer du mer om i Fysikk 1.</p>`}
