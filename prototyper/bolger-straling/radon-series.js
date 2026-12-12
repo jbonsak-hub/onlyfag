@@ -68,8 +68,11 @@ const chart = `<svg viewBox="0 0 438 329" role="img" aria-labelledby="ra-radon-t
 </svg>`;
 
 export const radonSeriesHtml = `<style>
-.ra-radon-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:16px 24px}
-.ra-radon-figure{--ra-radon-gold:#f3c743;--ra-radon-green:#38c875;min-width:0;margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.content-section:has(>.ra-radon-layout){container:radon-section / inline-size}
+.ra-radon-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-areas:"origin chart" "exposure chart";column-gap:24px;align-items:center}
+.ra-radon-origin{grid-area:origin;align-self:end}
+.ra-radon-exposure{grid-area:exposure;align-self:start}
+.ra-radon-figure{grid-area:chart;--ra-radon-gold:#f3c743;--ra-radon-green:#38c875;min-width:0;margin:0;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .ra-radon-figure svg{width:100%;height:auto;display:block;margin:auto;max-width:540px}
 .ra-radon-figure svg text{text-anchor:middle;font-family:inherit}
 .ra-radon-neighbour{fill:var(--bg);stroke:var(--line);stroke-width:1}
@@ -84,15 +87,19 @@ export const radonSeriesHtml = `<style>
 #ra-radon-arrowhead path{fill:var(--ink)}
 .ra-radon-legend-border{fill:var(--surface);stroke:var(--line);stroke-width:1}
 .ra-radon-figure .ra-radon-legend text{text-anchor:start;fill:var(--ink);font-size:13px;font-weight:650}
-@media(max-width:790px){.ra-radon-layout{grid-template-columns:minmax(0,1fr)}}
+@container radon-section (max-width:700px){.ra-radon-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"origin" "chart" "exposure";row-gap:12px}.ra-radon-origin p{margin-bottom:0}}
 </style>
 <div class="ra-radon-layout">
-  <div>
+  <div class="ra-radon-origin">
+    <h3>Hvor kommer radonet i kjellere fra?</h3>
     <p>Uran‑238 finnes naturlig i berggrunn og jord. Gjennom flere henfall dannes radium‑226, som sender ut en alfapartikkel og blir til radon‑222.</p>
-    <p>Radon‑222 er en gass. Den kan sive fra grunnen gjennom sprekker og utettheter og hope seg opp i kjellere med lite luftutskifting.</p>
-    <p>Når vi puster inn luft med radon‑222, kan kortlivede radioaktive datterstoffer bli sittende i luftveiene. Alfapartikler fra radon og fra enkelte datterstoffer kan skade celler i lungevevet. Langvarig eksponering øker risikoen for lungekreft.</p>
   </div>
   <figure class="ra-radon-figure">
     ${chart}
   </figure>
+  <div class="ra-radon-exposure">
+    <p>Radon‑222 er en gass. Den kan sive fra grunnen gjennom sprekker og utettheter og hope seg opp i kjellere med lite luftutskifting. Halveringstiden er omtrent 3,8 døgn, og radium i grunnen danner stadig ny radon.</p>
+    <p>Når vi puster inn luft med radon‑222, kan kortlivede radioaktive datterstoffer bli sittende i luftveiene. Alfapartikler fra radon og fra enkelte datterstoffer kan skade celler i lungevevet. Langvarig eksponering øker risikoen for lungekreft.</p>
+    <p>Et radonkart viser hvor det kan være radon i grunnen. Radonnivået i den enkelte boligen finner vi ved å måle inneluften.</p>
+  </div>
 </div>`;

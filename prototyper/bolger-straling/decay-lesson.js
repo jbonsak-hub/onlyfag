@@ -6,10 +6,12 @@ const styles = `<style>
 .rd-table th,.rd-table td{padding:9px 11px;vertical-align:middle}
 .rd-table tbody tr+tr{border-top:1px solid var(--line)}
 .rd-table tbody th{min-width:96px}
-.rd-table .rd-help{display:block;margin-top:5px}
-.rd-table .rd-particle-note{color:var(--muted);font-size:.88em;line-height:1.4}
-.rd-help,.rd-dialog button{border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--green);padding:5px 8px;font:inherit;font-size:.84em;font-weight:700;cursor:pointer}
-.rd-help:hover,.rd-dialog button:hover{background:var(--green-soft);border-color:var(--green)}
+.rd-emission{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;max-inline-size:250px}
+.rd-emitted{color:var(--ink);font-weight:750;line-height:1.35}
+.rd-help,.rd-dialog button{border:1px solid var(--line);border-radius:7px;background:var(--surface);padding:5px 8px;font:inherit;cursor:pointer}
+.rd-help{flex:none;min-height:32px;background:transparent;color:var(--muted);font-size:.83rem;font-weight:550;white-space:nowrap}
+.rd-dialog button{color:var(--green);font-weight:700}
+.rd-help:hover,.rd-dialog button:hover{background:var(--green-soft);border-color:var(--green);color:var(--green)}
 .rd-type{display:inline-block;margin-right:.26em;color:var(--green);font-size:1.23em}
 .rd-counts span{display:block;white-space:nowrap}
 .rd-reaction{display:flex;align-items:center;flex-wrap:wrap;gap:.35em .45em;font-size:1.1em;font-weight:700;line-height:1.25}
@@ -55,11 +57,12 @@ const styles = `<style>
  .rd-table-wrap{border:0;overflow:visible}
  .rd-table,.rd-table tbody{display:block;width:100%}
  .rd-table thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%)}
- .rd-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:9px 10px;gap:6px 8px;border:1px solid var(--line);border-radius:9px;margin:0 0 7px}
+ .rd-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr);padding:9px 10px;gap:6px;border:1px solid var(--line);border-radius:9px;margin:0 0 7px}
  .rd-table th,.rd-table td{padding:0;min-width:0}
- .rd-table tbody th,.rd-table .rd-example{grid-column:1 / -1}
+ .rd-emission{max-inline-size:none}
  .rd-example{border-top:1px solid var(--line);padding-top:6px!important}
- .rd-table .rd-help{display:inline-block;margin:4px 0 0;min-height:29px}
+ .rd-table .rd-help{min-height:36px}
+ .rd-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .rd-counts span{white-space:normal}
  .rd-model .rd-modes{grid-template-columns:repeat(2,minmax(0,1fr))}
  .rd-model .rd-visual{margin-inline:-3px}
@@ -97,28 +100,28 @@ const decayExamples = {
     emitted:'Heliumkjerne', reaction:reaction(radon, polonium, helium),
     short:'To protoner og to nøytroner forlater kjernen samlet som én alfapartikkel.',
     title:'Hvorfor dannes en alfapartikkel?',
-    detail:'De to protonene og de to nøytronene er særlig tett bundet i en helium-4-kjerne. De laveste energitilstandene er fylt for både protoner og nøytroner. I noen tunge kjerner kan en heliumkjerne og den gjenværende datterkjernen dannes med lavere samlet energi.'
+    detail:'Alfastråling kommer oftest fra svært tunge, ustabile atomkjerner. To protoner og to nøytroner er tett bundet sammen i en helium-4-kjerne. I et alfahenfall får både alfapartikkelen og datterkjernen bevegelsesenergi.'
   },
   'beta-':{
     symbol:'β⁻', label:'Beta minus', parent:phosphorus, daughter:sulfur, protonChange:'+1', neutronChange:'−1',
     emitted:'Elektron', reaction:reaction(phosphorus, sulfur, electron),
     short:'Ett nøytron i kjernen blir til et proton. Et elektron dannes og sendes ut.',
     title:'Hvordan blir et nøytron til et proton?',
-    detail:'Den svake kjernekraften gjør at et nøytron i kjernen kan bli til et proton. Et nytt elektron dannes i henfallet og forlater kjernen.'
+    detail:'Beta minus er vanlig i ustabile kjerner med for mange nøytroner i forhold til protoner. Et nøytron i kjernen blir til et proton, og et elektron dannes og sendes ut.'
   },
   'beta+':{
     symbol:'β⁺', label:'Beta pluss', parent:fluorine, daughter:oxygen, protonChange:'−1', neutronChange:'+1',
-    emitted:'Positron', particleNote:'samme masse som et elektron og positiv ladning', reaction:reaction(fluorine, oxygen, positron),
+    emitted:'Positron', reaction:reaction(fluorine, oxygen, positron),
     short:'Ett proton i kjernen blir til et nøytron. Et positron dannes og sendes ut.',
     title:'Hvordan blir et proton til et nøytron?',
-    detail:'I enkelte kjerner er det nok energi til at et proton kan bli til et nøytron. Samtidig dannes et positron som forlater kjernen. Positronet har samme masse som et elektron og positiv ladning.'
+    detail:'Beta pluss kan skje i ustabile kjerner med for mange protoner i forhold til nøytroner. Når det er nok energi til henfallet, blir et proton til et nøytron mens et positron dannes og sendes ut. Et positron har samme masse som et elektron og positiv ladning.'
   },
   gamma:{
     symbol:'γ', label:'Gamma', parent:excitedNickel, daughter:nickel, protonChange:'uendret', neutronChange:'uendret',
     emitted:'Ett eller flere fotoner', reaction:reaction(excitedNickel, nickel, gamma, gamma),
     short:'Nikkel-60* mister overskuddsenergi i to trinn, ett gammafoton om gangen.',
     title:'Hvor kommer gammafotonene fra?',
-    detail:'Kobolt-60 kan først henfalle med beta minus. Datterkjernen nikkel-60* har da ekstra energi. Protonene og nøytronene ordner seg i en tilstand med lavere energi. I dette eksemplet sendes det vanligvis ut et gammafoton ved hver av to overganger. Protontallet og nøytrontallet er de samme gjennom gammaovergangene.'
+    detail:'Gammastråling kommer fra eksiterte atomkjerner, det vil si kjerner som har ekstra energi. Etter beta minus fra kobolt-60 går datterkjernen nikkel-60* vanligvis ned to energitrinn og sender ut ett gammafoton i hvert trinn. Protontallet og nøytrontallet er uendret under gammaovergangene.'
   }
 };
 
@@ -126,7 +129,7 @@ const modes = Object.entries(decayExamples);
 const selectorHtml = modes.map(([key, d], i) => `<button type="button" data-rd-mode="${key}" aria-pressed="${i === 0}"><span aria-hidden="true">${d.symbol}</span>${d.label}</button>`).join('');
 const tableHtml = modes.map(([key,d]) => `<tr role="row">
   <th role="rowheader" scope="row"><span class="rd-type">${d.symbol}</span>${d.label}</th>
-  <td role="cell">${d.emitted}${d.particleNote ? ` <span class="rd-particle-note">(${d.particleNote})</span>` : ''}<button type="button" class="rd-help" data-rd-detail="${key}" aria-haspopup="dialog" aria-label="Se hvordan ${d.label.toLowerCase()} skjer">Se forklaring</button></td>
+  <td class="rd-emission-cell" role="cell"><div class="rd-emission"><strong class="rd-emitted">${d.emitted}</strong><button type="button" class="rd-help" data-rd-detail="${key}" aria-haspopup="dialog" aria-label="Se forklaring om ${d.label.toLowerCase()}">Se forklaring</button></div></td>
   <td class="rd-counts" role="cell"><span>Protontall <strong>${d.protonChange}</strong></span><span>Nøytrontall <strong>${d.neutronChange}</strong></span></td>
   <td class="rd-example" role="cell">${d.reaction}</td>
 </tr>`).join('');
@@ -261,7 +264,7 @@ function gammaDetails() {
 function detailHtml(key,d) {
   const figures = key === 'alpha' ? alphaDetails() : key === 'gamma' ? gammaDetails() : betaDetails(key === 'beta-');
   const steps = key === 'gamma' ? `<div class="rd-step"><strong>Først beta minus</strong>${reaction(cobalt,excitedNickel,electron)}<strong>Så to gammaoverganger</strong>${d.reaction}</div>` : '';
-  return `<div class="rd-detail-figure">${figures}</div><p>${d.detail}</p>${steps}`;
+  return `<p>${d.detail}</p><div class="rd-detail-figure">${figures}</div>${steps}`;
 }
 
 export function mountDecayLesson(root, api) {

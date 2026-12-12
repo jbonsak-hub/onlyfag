@@ -31,6 +31,8 @@ const styles = `<style>
   .ri-dose-results dd {margin:2px 0 0;font-variant-numeric:tabular-nums}
   .ri-model .ri-result-label {margin:10px 0 0;color:var(--muted);font-size:.84rem}
   .ri-model .model-note {font-size:.84rem}
+  #ri-shielding {--ri-shield-alpha:#b75a31;--ri-shield-beta:#7756a6;--ri-shield-gamma:#207da5}
+  .dark #ri-shielding {--ri-shield-alpha:#edab71;--ri-shield-beta:#c3a5ef;--ri-shield-gamma:#75cbe7}
   @media (max-width:480px) {
     .ri-model .ri-controls {column-gap:8px}
     .ri-model .ri-controls button {padding:6px 10px}
@@ -69,7 +71,6 @@ export const shieldingHtml = `<div class="model ri-model" id="ri-shielding" data
       <option value="none">Ingen</option><option value="paper">Papir</option><option value="aluminium">Aluminium</option><option value="lead" selected>Bly</option>
     </select></label>
     <label for="sv-thickness" class="ri-thickness">Blytykkelse <output id="sv-thickness-out">2 cm</output><input id="sv-thickness" type="range" min="0" max="6" step="0.1" value="2"></label>
-    <button type="button" id="ri-shield-run">Send stråling</button>
   </div>
   <svg class="ri-scene" viewBox="0 0 460 204" role="img" aria-labelledby="ri-shield-title ri-shield-description">
     <title id="ri-shield-title">En skjerm mellom en strålekilde og en person</title>
@@ -77,6 +78,7 @@ export const shieldingHtml = `<div class="model ri-model" id="ri-shielding" data
     ${person('translate(367 13) scale(.85)')}
     <rect id="sv-shield" x="196" y="52" width="21" height="96" rx="3" fill="#8d9bab" stroke="#54667c"/>
     <g id="sv-rays" aria-hidden="true"></g>
+    <g id="sv-ray-diagram" aria-hidden="true" visibility="hidden"></g>
     <circle cx="50" cy="104" r="23" fill="#efcd78" stroke="#a37828" stroke-width="2"/>
     <text id="sv-source-symbol" x="50" y="110" text-anchor="middle" style="fill:#503714">γ</text>
     <text x="50" y="156" text-anchor="middle">Kilde</text>
@@ -140,6 +142,95 @@ function incomingMark(key,x,y) {
   return `<g transform="translate(${x} ${y})"><circle r="${key==='alpha'?10:7}" fill="${color}"/><text x="0" y="5" text-anchor="middle" style="fill:white;font-size:13px">${symbol}</text></g>`;
 }
 
+function mountShielding(scope,api) {
+  const q=id=>scope.querySelector('#'+id);
+  const shieldType=q('sv-radiation'),material=q('sv-material'),thickness=q('sv-thickness');
+  const shield=q('sv-shield'),rays=q('sv-rays'),diagram=q('sv-ray-diagram');
+  const sourceX=50,sourceY=104,shieldX=196,skinFront=320,sceneEnd=447,travelTime=3.6;
+  const yAt=(x,y)=>lerp(sourceY,y,(x-sourceX)/(skinFront-sourceX));
+  const particles=Array.from({length:24},()=>{
+    const particle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    rays.append(particle);
+    return particle;
+  });
+  let tracks,started,showDiagram;
+
+  function paint(time) {
+    const paused=api.isPaused(scope);
+    if (paused!==showDiagram) {
+      showDiagram=paused;
+      rays.setAttribute('visibility',paused?'hidden':'visible');
+      diagram.setAttribute('visibility',paused?'visible':'hidden');
+    }
+    if (paused) return;
+    const step=(time-started)/travelTime;
+    particles.forEach((particle,index)=>{
+      const phase=(step+(index+8.5)/particles.length)%1;
+      const x=lerp(sourceX,sceneEnd,phase),{y,end}=tracks[index];
+      particle.setAttribute('cx',x.toFixed(1));
+      particle.setAttribute('cy',yAt(x,y).toFixed(1));
+      particle.setAttribute('opacity',clamp((end-x)/6).toFixed(2));
+    });
+  }
+
+  function updateShield() {
+    const key=shieldType.value,selection=material.value,cm=Number(thickness.value);
+    const noShield=selection==='none'||(selection==='lead'&&cm===0);
+    const stopsBeta=selection==='aluminium'||selection==='lead';
+    const width=selection==='paper'?3:selection==='aluminium'?11:Math.max(2,cm*5);
+    const color=`var(--ri-shield-${key})`,radius=key==='alpha'?4:key==='beta'?3.3:3;
+    // The example uses a 1 cm half-value layer for gamma in lead.
+    const transmission=selection==='lead'?2**(-cm):selection==='aluminium'?.93:1;
+    tracks=particles.map((particle,index)=>{
+      const y=80+(index*11%particles.length)*1.35;
+      const skinX=367-48*.85-(y-13-69*.85)*15/48;
+      let end=key==='alpha'?skinX:key==='beta'?skinX+11:sceneEnd;
+      if (!noShield) {
+        if (key==='alpha') end=shieldX+1;
+        if (key==='beta'&&stopsBeta) end=shieldX+width*.7;
+        if (key==='gamma'&&transmission<1) {
+          const sample=(index*7%particles.length+.25)/particles.length;
+          if (sample>transmission) end=shieldX+width*Math.log(sample)/Math.log(transmission);
+        }
+      }
+      particle.setAttribute('r',radius);
+      return {y,end};
+    });
+    rays.setAttribute('fill',color);
+    diagram.innerHTML=tracks.filter((_,index)=>index%2===0).map(({y,end})=>{
+      const stop=[end,yAt(end,y)];
+      return trace([sourceX,sourceY],stop,color)+dot(...stop,radius,color);
+    }).join('');
+    thickness.parentElement.hidden=selection!=='lead';
+    q('sv-thickness-out').textContent=cm.toLocaleString('nb-NO',{maximumFractionDigits:1})+' cm';
+    shield.setAttribute('visibility',noShield?'hidden':'visible');
+    shield.setAttribute('width',width);
+    q('sv-shield-label').textContent=noShield?'Ingen skjerm':{paper:'Papir',aluminium:'Aluminium',lead:'Bly'}[selection];
+    q('sv-source-symbol').textContent=radiation[key].symbol;
+    q('sv-shield-caption').textContent=key==='alpha'?(noShield
+      ? 'Alfapartikler stanses av hudens ytterste lag.'
+      : 'Alfapartiklene stanses av skjermen. Et papirark er nok.'):
+      key==='beta'?(noShield||!stopsBeta?'Beta minus kan trenge inn i hud og vev. Rekkevidden er kortere enn for gamma.':'Betapartiklene stanses av skjermen i dette eksemplet.'):
+      noShield?'Gammafotoner kan passere gjennom kroppen.':
+      selection==='lead'?'Bly demper gamma. Med tykkere bly kommer færre fotoner gjennom.':'Gammafotoner kan trenge gjennom både skjermen og kroppen.';
+    started=api.now(scope);
+    api.repaint(scope);
+  }
+
+  shieldType.addEventListener('change',updateShield);
+  material.addEventListener('change',updateShield);
+  thickness.addEventListener('input',updateShield);
+  updateShield();
+  const release=api.onFrame(paint,scope);
+  const motionPreference=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const repaint=()=>api.repaint(scope);
+  motionPreference?.addEventListener('change',repaint);
+  return ()=>{
+    release();
+    motionPreference?.removeEventListener('change',repaint);
+  };
+}
+
 export function mountIonisationModels(root,api) {
   const q=id=>root.querySelector('#'+id);
   const refresh=q('ri-ion-type'),incoming=q('ri-ion-incoming'),electron=q('ri-ion-electron');
@@ -173,44 +264,7 @@ export function mountIonisationModels(root,api) {
   });
   resetIon();
 
-  const shieldType=q('sv-radiation'),material=q('sv-material'),thickness=q('sv-thickness'),shield=q('sv-shield');
-  const rays=q('sv-rays'),shieldStatus=q('sv-shield-caption');
-  let shielding;
-  function paintShield(progress){
-    const {key,pass,noShield}=shielding, color=radiation[key].color;
-    rays.innerHTML=Array.from({length:12},(_,index)=>{
-      const y=77+index*3.2;
-      const passes=noShield||((index*7)%12+.5)/12<pass||(index===0&&key==='gamma');
-      const skinX=367-48*.85-(y-13-69*.85)*15/48;
-      const end=passes?(key==='alpha'?skinX:key==='beta'?skinX+11:445):196;
-      const position=lerp(72,end,clamp(progress*1.3-index*.023));
-      return trace([72,y],[position,y],color)+dot(position,y,key==='alpha'?3.3:2.5,color);
-    }).join('');
-  }
-  const shieldShot=shot(q('ri-shielding'),api,1.75,paintShield);
-  function updateShield(animate=true){
-    const key=shieldType.value, selection=material.value, cm=Number(thickness.value);
-    const noShield=selection==='none'||(selection==='lead'&&cm===0);
-    const stops=selection==='aluminium'||selection==='lead';
-    const pass=noShield?1:key==='alpha'?0:key==='beta'?(stops?0:1):selection==='lead'?2**(-cm):1;
-    shielding={key,pass,noShield};
-    thickness.parentElement.hidden=selection!=='lead';
-    q('sv-thickness-out').textContent=cm.toLocaleString('nb-NO',{maximumFractionDigits:1})+' cm';
-    shield.setAttribute('visibility',noShield?'hidden':'visible');
-    shield.setAttribute('width',selection==='paper'?3:selection==='aluminium'?11:Math.max(2,cm*5));
-    q('sv-shield-label').textContent=noShield?'Ingen skjerm':{paper:'Papir',aluminium:'Aluminium',lead:'Bly'}[selection];
-    q('sv-source-symbol').textContent=radiation[key].symbol;
-    shieldStatus.textContent=key==='alpha'?(noShield
-      ? 'Alfa stanses av hudens ytterste lag.'
-      : 'Alfa stanses av skjermen. Et papirark er nok for alfapartikler.'):
-      key==='beta'?(pass?'Beta minus kommer inn i hud og vev, men stanser på kortere avstand enn gamma.':'Betapartiklene stanses av skjermen i dette eksemplet.'):
-      !noShield&&selection==='lead'?'Bly demper gamma. Tykkere bly slipper gjennom færre fotoner i modellen.':'Gamma kan trenge gjennom skjerm og kropp.';
-    if(animate)shieldShot.run();
-    else paintShield(1);
-  }
-  [shieldType,material,thickness].forEach(control=>control.addEventListener('input',()=>updateShield()));
-  q('ri-shield-run').addEventListener('click',()=>updateShield());
-  updateShield(false);
+  const releaseShield=mountShielding(q('ri-shielding'),api);
 
   const doseType=q('ri-dose-type'),doseTracks=q('ri-dose-tracks'),doseStatus=q('ri-dose-status');
   const endpoints={
@@ -251,5 +305,5 @@ export function mountIonisationModels(root,api) {
   q('ri-dose-run').addEventListener('click',()=>{
     doseKey=doseType.value;doseCompleted=false;doseStatus.textContent='Kilden sender ut stråling …';dose.run();
   });
-  return ()=>{ion.stop();shieldShot.stop();dose.stop()};
+  return ()=>{ion.stop();releaseShield();dose.stop()};
 }

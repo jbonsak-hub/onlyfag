@@ -241,7 +241,7 @@ function assertMatrixQuestion(q,correct){
  assert.deepEqual([carbonDecay.mode,carbonDecay.daughter.z,carbonDecay.daughter.n],['beta-',7,7]);
  const radioactivity=source.find(topic=>topic.id==='radioaktivitet');
  const protection=source.find(topic=>topic.id==='stralevern');
- assert.deepEqual(radioactivity.sections.flatMap(section=>section.anchor?[section.anchor]:[]),['bygg-en-isotop','nuklidekart','radon']);
+ assert.deepEqual(radioactivity.sections.flatMap(section=>section.anchor?[section.anchor]:[]),['bygg-en-isotop','nuklidekart']);
  const introSection=radioactivity.sections[0];
  assert.deepEqual([introSection.title,introSection.anchorInBody],['Atomkjerner og isotoper',true]);
  assert.match(introSection.body,/class="[^"]*\bra-isotope-intro\b/);
@@ -250,8 +250,18 @@ function assertMatrixQuestion(q,correct){
  assert.doesNotMatch(introSection.body,/<button\b[^>]*ra-concepts-toggle|class="rb-life-axis"/);
  assert.equal(radioactivity.sections[1].anchor,'nuklidekart');
  assert.match(radioactivity.sections[2].body,/id="rd-decay-model"/);
- assert.equal(radioactivity.sections[3].anchor,'radon');
+ assert.ok(radioactivity.sections.every(section=>!section.body.includes('data-radon-from')));
  assert.match(radioactivity.sections.find(section=>section.anchor==='nuklidekart').body,/guide=1/);
+ const [backgroundRadiation,doses]=protection.sections.slice(3,5);
+ assert.deepEqual([backgroundRadiation.title,backgroundRadiation.anchor],['Bakgrunnsstråling','bakgrunnsstraling']);
+ assert.match(backgroundRadiation.body,/data-radon-from="Ra-226" data-radon-to="Rn-222"/);
+ assert.doesNotMatch(backgroundRadiation.body,/id="ri-internal"/);
+ assert.deepEqual([doses.title,doses.anchor],['Stråledoser','straledoser']);
+ assert.match(doses.body,/id="ri-internal"/);
+ assert.doesNotMatch(protection.sections[1].body,/id="ri-shield-run"/);
+ const fieldSection=protection.sections[2];
+ assert.match(fieldSection.body,/id="sv-alpha-dot"/);
+ assert.doesNotMatch(fieldSection.body,/id="sv-(?:field-strength|field-out|reverse-field)"/);
  const energySection=protection.sections.find(section=>section.anchor==='kjerneenergi');
  assert.deepEqual([...energySection.body.matchAll(/data-ne-model="([^"]+)"/g)].map(([,mode])=>mode),['fission','fusion']);
  const usesNuclideChart=q=>q.figure?.includes('class="q-nuclide-chart"');
@@ -405,7 +415,11 @@ function assertMatrixQuestion(q,correct){
   assert.equal(radioFixture.get('rd-decay-model').getAttribute('data-rd-active'),'beta+');
   assert.match(radioFixture.get('rd-current-equation').textContent,/F[\s\S]*→[\s\S]*O[\s\S]*e/);
   assert.doesNotMatch(radioFixture.get('rd-current-equation').textContent,/nøytrino|ν/);
-  radioFixture.root.querySelector('[data-rd-detail="beta+"]').dispatch('click');
+  const positronHelp=radioFixture.root.querySelector('[data-rd-detail="beta+"]');
+  const positronEmission=positronHelp.closest('.rd-emission');
+  assert.equal(positronEmission.querySelector('.rd-emitted').textContent.trim(),'Positron');
+  assert.equal(positronHelp.parentElement,positronEmission);
+  positronHelp.dispatch('click');
   assert.equal(radioFixture.get('rd-decay-dialog').open,true);
   assert.match(radioFixture.get('rd-dialog-body').textContent,/positron/i);
  }finally{radioFixture.destroy();}
@@ -806,9 +820,25 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await next.isDisabled(),true);
   assert.equal(await chart.locator('#chart-mini').isVisible(),false);
   assert.equal(await chart.locator('#chain-toggle').isVisible(),false);
-  await page.goto(url+'#radioaktivitet/fagstoff/radon');
-  await page.locator('#wave-anchor-radon:focus').waitFor();
-  assert.ok(await page.locator('.ra-radon-figure [data-radon-from="Ra-226"]').count());
+  const background=url+'#stralevern/fagstoff/bakgrunnsstraling';
+  await page.goto('about:blank');
+  for(const oldRoute of ['radioaktivitet','stralevern']){
+   await page.goto(`${url}#${oldRoute}/fagstoff/radon`);
+   await page.waitForURL(background);
+   const backgroundSection=page.locator('#section-stralevern-3');
+   await backgroundSection.locator('h2#wave-anchor-bakgrunnsstraling:focus').waitFor();
+   assert.equal(await backgroundSection.locator('.ra-radon-figure [data-radon-from="Ra-226"][data-radon-to="Rn-222"]').count(),1);
+   assert.deepEqual(await backgroundSection.locator('.ra-radon-figure svg .ra-radon-legend text').allTextContents(),['Alfa (α)','Beta minus (β⁻)']);
+   assert.equal(await backgroundSection.locator('#ri-internal').count(),0);
+  }
+  await page.goto(url+'#stralevern/fagstoff/straledoser');
+  const doseSection=page.locator('#section-stralevern-4');
+  await doseSection.locator('h2#wave-anchor-straledoser:focus').waitFor();
+  const tissue=doseSection.locator('#ri-internal');
+  await tissue.locator('#ri-dose-type').selectOption('alpha');
+  await tissue.locator('#ri-dose-run').click();
+  assert.match(await tissue.locator('#ri-dose-status').innerText(),/kort strekning/);
+  assert.equal(await tissue.locator('#ri-dose-result-alpha').innerText(),'12 av 12');
   await page.goto(url+'#stralevern/fagstoff/kjerneenergi');
   await page.locator('#wave-anchor-kjerneenergi:focus').waitFor();
   for(const [kind,label] of [['fission','Vis spaltingen'],['fusion','Vis fusjonen']]){
@@ -816,6 +846,65 @@ function assertMatrixQuestion(q,correct){
    assert.equal(await model.locator('.ne-flow li').count(),3);
    await model.getByRole('button',{name:label}).press('Enter');
    await model.locator('.ne-flow li:last-child[data-ne-active]').waitFor();
+  }
+ });
+ await attempt('Ionising radiation diagrams use a fixed field and continuous shielding flux',async()=>{
+  await page.setViewportSize({width:390,height:844});
+  const content=await route('stralevern');
+  const shielding=content.locator('#ri-shielding');
+  const diagram=shielding.locator('#sv-ray-diagram');
+  assert.equal(await shielding.locator('#ri-shield-run,.animation-toggle').count(),0);
+  assert.equal(await diagram.isVisible(),true,'Reduced motion keeps a readable shielding diagram.');
+  const material=shielding.locator('#sv-material');
+  const radiation=shielding.locator('#sv-radiation');
+  const passed=()=>diagram.evaluate(el=>{
+   const screen=document.getElementById('sv-shield');
+   const edge=Number(screen.getAttribute('x'))+Number(screen.getAttribute('width'));
+   return [...el.querySelectorAll('circle')].filter(particle=>Number(particle.getAttribute('cx'))>edge).length;
+  });
+  await material.selectOption('paper');
+  await radiation.selectOption('alpha');
+  assert.match(await shielding.locator('#sv-shield-caption').innerText(),/Alfa.*stanses/);
+  assert.equal(await shielding.locator('#sv-thickness').isVisible(),false);
+  assert.equal(await passed(),0);
+  await radiation.selectOption('beta');
+  assert.ok(await passed()>0,'Beta minus can cross paper.');
+  await material.selectOption('lead');
+  await radiation.selectOption('gamma');
+  const thickness=shielding.locator('#sv-thickness');
+  assert.equal(await thickness.isVisible(),true);
+  const thin=await passed();
+  await thickness.fill('6');
+  assert.ok(await passed()<thin,'Fewer gamma photons cross the thicker lead shield in the still diagram.');
+
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  try{
+   await page.reload();
+   const moving=shielding.locator('#sv-rays');
+   await moving.locator('circle').first().waitFor();
+   const started=await page.evaluate(()=>performance.now());
+   await page.waitForFunction(start=>performance.now()-start>1900,started);
+   const late=await moving.locator('circle').first().getAttribute('cx');
+   await page.waitForFunction(x=>{
+    const position=document.querySelector('#sv-rays circle')?.getAttribute('cx');
+    return position!=null&&position!==x;
+   },late);
+   assert.equal(await moving.isVisible(),true);
+
+   const field=content.locator('#section-stralevern-2');
+   assert.equal(await field.locator('input,select,#sv-reverse-field').count(),0);
+   assert.equal(await field.locator('.animation-toggle').count(),1);
+   await field.scrollIntoViewIfNeeded();
+   await page.waitForFunction(()=>{
+    const [alpha,beta,gamma]=['alpha','beta','gamma'].map(type=>Number(document.getElementById(`sv-${type}-dot`)?.getAttribute('cy')));
+    return alpha>gamma+2&&beta<gamma-2;
+   });
+   const gamma=field.locator('#sv-gamma-dot');
+   const [gammaX,gammaY]=await Promise.all([gamma.getAttribute('cx'),gamma.getAttribute('cy')]);
+   await page.waitForFunction(x=>document.getElementById('sv-gamma-dot')?.getAttribute('cx')!==x,gammaX);
+   assert.equal(await gamma.getAttribute('cy'),gammaY,'Gamma follows a straight path through the field.');
+  }finally{
+   await page.emulateMedia({reducedMotion:'reduce'});
   }
  });
  await attempt('Published universe topic opens all three views in the shared Naturfag navigation',async()=>{
