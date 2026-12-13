@@ -1,5 +1,5 @@
 import {startCourse} from '../../naturfag/bolger-straling/app.js?v=20261212-isotopoppsett';
-import {topics as radioTopics} from './radioactivity.js?v=20261213-isotopforklaring';
+import {topics as radioTopics} from './radioactivity.js?v=20261213-radioaktiv-oppgaver';
 import {topics as atmosphereTopics} from './cosmos-environment.js?v=20261129-universet';
 const publishedTopics = ['bolger', 'fenomener', 'em', 'atomer', 'universet', 'kommunikasjon'];
 const anchors = {fenomener:['interferens', 'to-spalter'], kommunikasjon:['digital-koding', 'signalrekkevidde']};
@@ -18,5 +18,15 @@ function redirectMovedContent() {
 
 if (!redirectMovedContent()) {
   addEventListener('hashchange', redirectMovedContent);
+  // Keep bookmarks for the alpha-decay question now included in ra-q27.
+  try {
+    const key = 'onlyfag-bolger-straling-v1';
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (saved?.bookmarks?.['ra-q22']) {
+      saved.bookmarks['ra-q27'] = true;
+      delete saved.bookmarks['ra-q22'];
+      localStorage.setItem(key, JSON.stringify(saved));
+    }
+  } catch {}
   startCourse([...radioTopics,...atmosphereTopics],{prototype:true});
 }

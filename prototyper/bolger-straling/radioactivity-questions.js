@@ -1,4 +1,4 @@
-import {alphaDaughter, missingReactions, neptuniumChain, ionisation} from './reaction-practice.js?v=20261212-isotopverksted';
+import {missingReactions, neptuniumChain, ionisation} from './reaction-practice.js?v=20261213-radioaktiv-oppgaver';
 import {leadQuestion, uraniumQuestion} from './chart-practice.js?v=20261212-isotopverksted';
 import {smokeDetectorQuestion} from './smoke-detector-question.js?v=20261212-isotopverksted';
 import {nuclideChartFigure} from '../../naturfag/bolger-straling/nuclide-chart-figure.js?v=20261211-ionisering';
@@ -169,18 +169,23 @@ export const radioactivityQuestions=[
     answer:'<p><strong>a)</strong> Fe-56 har 26 protoner og 56 nukleoner. 56 − 26 = <strong>30 nøytroner</strong>.</p><p><strong>b)</strong> I-131 har 53 protoner og 131 nukleoner. 131 − 53 = <strong>78 nøytroner</strong>.</p>'
   },
   ionisation,
-  alphaDaughter,
   {
-    id:'ra-q27',type:'mcq',level:'Start',figure:periodicTableFigure,
-    prompt:'Bruk periodesystemet. Hvilket kjernesymbol viser radon-220?',
-    choices:[isotopeChoice('Rn',220,134),isotopeChoice('Ra',220,88),isotopeChoice('Rn',220,86),isotopeChoice('Ra',222,88)],correct:2,
-    answer:'Radon har symbolet <strong>Rn</strong> og atomnummer <strong>86</strong>. Protontallet 86 står nederst til venstre. Nukleontallet <strong>220</strong> står rett over.'
+    id:'ra-q27',type:'matrix',layout:'choices',level:'Start',figure:periodicTableFigure,
+    prompt:'Bruk periodesystemet til å finne protontall og grunnstoffsymbol.',
+    rows:[
+      {label:'a) Hvilket kjernesymbol viser radon-220?',choices:[isotopeChoice('Rn',220,134),isotopeChoice('Ra',220,88),isotopeChoice('Rn',220,86),isotopeChoice('Ra',222,88)],correct:2},
+      {label:'b) En radium-226-kjerne (88 protoner) sender ut alfastråling. Hvilken atomkjerne er igjen?',choices:['Ra-222 (88 protoner)','Rn-222 (86 protoner)','Rn-224 (86 protoner)','Po-222 (84 protoner)'],correct:1}
+    ],
+    answer:'<p><strong>a)</strong> Radon har symbolet <strong>Rn</strong> og atomnummer <strong>86</strong>. Protontallet 86 står nederst til venstre. Nukleontallet <strong>220</strong> står rett over.</p><p><strong>b) Radon-222 (Rn-222).</strong> Alfapartikkelen tar med seg to protoner og to nøytroner. Da blir det 88 − 2 = 86 protoner og 226 − 4 = 222 nukleoner igjen.</p>'
   },
   {
-    id:'ra-q4',type:'mcq',level:'Start',figure:alphaModels,
-    prompt:'En Po-210-kjerne henfaller til Pb-206. Protontallet går fra 84 til 82. Hvilken modell viser partikkelen som forlater kjernen?',
-    choices:['Modell 1','Modell 2','Modell 3','Modell 4'],correct:2,
-    answer:'<strong>Modell 3.</strong> Kjernen mister 210 − 206 = 4 nukleoner, der 84 − 82 = 2 er protoner. De to andre må være nøytroner. To protoner og to nøytroner danner en alfapartikkel.'
+    id:'ra-q4',type:'matrix',layout:'choices',level:'Start',figure:alphaModels,
+    prompt:'En Po-210-kjerne henfaller til Pb-206. Protontallet går fra 84 til 82.',
+    rows:[
+      {label:'a) Hvilken modell viser partikkelen som forlater kjernen?',choices:['Modell 1','Modell 2','Modell 3','Modell 4'],correct:2},
+      {label:'b) Hva kaller vi denne partikkelen?',choices:['Alfa (α)','Beta pluss (β⁺)','Beta minus (β⁻)','Gamma (γ)'],correct:0}
+    ],
+    answer:'<p><strong>a) Modell 3.</strong> Kjernen mister 210 − 206 = 4 nukleoner, der 84 − 82 = 2 er protoner. De to andre er nøytroner.</p><p><strong>b) Alfapartikkel (α).</strong> Den består av to protoner og to nøytroner.</p>'
   },
   {
     id:'ra-q8',type:'mcq',level:'Start',figure:gammaFigure,

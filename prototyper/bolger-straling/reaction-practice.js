@@ -214,14 +214,6 @@ const chainPractice = practice('ra-q24',field=>`<ol class="rp-chain" role="list"
   return `<li>${node}${arrow}</li>`;
 }).join('')}</ol>`, {reference:periodicReference});
 
-export const alphaDaughter = {
-  id:'ra-q22',type:'mcq',level:'Start',
-  prompt:'En radium-226-kjerne (88 protoner) sender ut alfastråling. Hvilken atomkjerne er igjen?',
-  choices:['Ra-222 (88 protoner)','Rn-222 (86 protoner)','Rn-224 (86 protoner)','Po-222 (84 protoner)'],
-  correct:1,
-  answer:'<strong>Radon-222 (Rn-222).</strong> Alfapartikkelen tar med seg to protoner og to nøytroner. Da blir det 88 − 2 = 86 protoner og 226 − 4 = 222 nukleoner igjen.'
-};
-
 export const missingReactions = {
   id:'ra-q23',type:'reaction',level:'Bruk',...equationPractice,
   prompt:'<p>Fyll inn startkjernen, datterkjernen eller den utsendte partikkelen som mangler. Bruk periodesystemet ved behov.</p><p>Skriv kjerner som symbol-nukleontall (<span class="rp-example">Rn-222</span>). Stjernen (*) betyr at kjernen har ekstra energi.</p>',
