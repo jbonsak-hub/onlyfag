@@ -11,7 +11,7 @@ const pages = {
   '/404.html': {bar: 'body', before: 'body > h1'},
   '/data/fysikk2/formelark/utskrift.html': {subject: 'fysikk', bar: '.toolbar', before: '.toolbar strong'},
   '/data/fysikk2/hr-diagram.html': {subject: 'fysikk', bar: '.hr-heading', before: '.hr-heading h1', context: '#hr-back'},
-  '/data/fysikk2/nuklidekart.html': {subject: 'fysikk', bar: '.topbar', before: '.topbar .brand'},
+  '/data/fysikk2/nuklidekart.html': {subject: document.documentElement.dataset.view === 'naturfag' ? 'naturfag' : 'fysikk', bar: '.topbar', before: '.topbar .brand'},
   '/fysikk1.html': {subject: 'fysikk', bar: 'body > header', before: 'header > span', home: 'header .brand'},
   '/irrasjonal.html': {subject: 'matematikk', bar: '[data-math-toolbar]'},
   '/matte/derivert/index.html': {subject: 'matematikk', bar: '.page-header', before: '.page-header .title'},

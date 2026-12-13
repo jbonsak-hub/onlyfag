@@ -253,6 +253,9 @@ function assertMatrixQuestion(q,correct){
  assert.match(introSection.body,/id="ra-isotope-preset"/);
  assert.doesNotMatch(introSection.body,/<button\b[^>]*ra-concepts-toggle|class="rb-life-axis"/);
  assert.equal(radioactivity.sections[1].anchor,'nuklidekart');
+ assert.equal(radioactivity.sections[1].title,'Nuklidekartet gir oss oversikten over alle kjente isotoper');
+ assert.match(radioactivity.sections[1].body,/Én rute = én isotop/);
+ assert.doesNotMatch(JSON.stringify(radioactivity),/[Ee]lektroninnfang|\bEC\b|\b[ZN]\s*=\s*\d|\([ZN]\)/);
  assert.match(radioactivity.sections[2].body,/id="rd-decay-model"/);
  assert.ok(radioactivity.sections.every(section=>!section.body.includes('data-radon-from')));
  assert.match(radioactivity.sections.find(section=>section.anchor==='nuklidekart').body,/guide=1/);
@@ -278,7 +281,8 @@ function assertMatrixQuestion(q,correct){
  assert.equal(radonSymbol.choices.length,4);
  assert.ok(radonSymbol.choices.every(choice=>choice.includes('<mmultiscripts>')));
  assert.match(radonSymbol.choices[radonSymbol.correct],/aria-label="Rn, nukleontall 220, protontall 86"/);
- assert.match(radiumReaction.choices[radiumReaction.correct],/Rn-222/);
+ assert.equal(radiumReaction.choices[radiumReaction.correct],'Rn-222');
+ assert.doesNotMatch([radiumReaction.label,...radiumReaction.choices].join(' '),/\d+ protoner/);
  const alphaReaction=radioactivity.questions.find(q=>q.id==='ra-q4');
  assert.equal(alphaReaction.layout,'choices');
  const [particleModel,radiationType]=alphaReaction.rows;
@@ -749,23 +753,25 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await population.locator('i').count(),128);
   assert.equal(await population.locator('i.ra-decayed').count(),112);
   const preset=content.locator('#ra-half-preset');
-  for(const [isotope,parent,daughter,timeUnit,axisUnit] of [
-   ['carbon',['C-14','14','6','C'],['N-14','14','7','N'],'år','år'],
-   ['radon',['Rn-222','222','86','Rn'],['Po-218','218','84','Po'],'døgn','år'],
-   ['uranium',['U-238','238','92','U'],['Th-234','234','90','Th'],'mrd. år','mrd. år']
+  const equation=content.locator('#ra-half-kind');
+  for(const [isotope,parent,daughter,particle,timeUnit,axisUnit] of [
+   ['carbon',['14','6','C'],['14','7','N'],['0','−1','e'],'år','år'],
+   ['radon',['222','86','Rn'],['218','84','Po'],['4','2','He'],'døgn','år'],
+   ['uranium',['238','92','U'],['234','90','Th'],['4','2','He'],'mrd. år','mrd. år']
   ]){
    await preset.selectOption(isotope);
-   for(const [selector,[name,mass,protons,symbol]] of [['i:not(.ra-decayed)',parent],['i.ra-decayed',daughter]]){
-    const tile=population.locator(selector).first();
-    assert.equal(await tile.getAttribute('data-isotope'),name);
-    assert.equal(await tile.locator('sup.ra-half-mass').textContent(),mass);
-    assert.equal(await tile.locator('sub.ra-half-protons').textContent(),protons);
-    assert.equal(await tile.locator('.ra-half-symbol').textContent(),symbol);
-    assert.equal(await tile.evaluate(el=>{
-     const [mass,protons,symbol]=[...el.children].map(part=>part.getBoundingClientRect());
-     return mass.top<protons.top&&mass.right<=symbol.left+1&&protons.right<=symbol.left+1;
-    }),true,'Mass and proton numbers appear to the left of the symbol, with mass above proton number.');
+   for(const [selector,[mass,,symbol]] of [['i:not(.ra-decayed)',parent],['i.ra-decayed',daughter]]){
+    const tiles=population.locator(selector);
+    assert.equal(await tiles.evaluateAll((els,[mass,symbol])=>els.length>0&&els.every(el=>
+     el.dataset.isotope===symbol+'-'+mass&&el.textContent===symbol),[mass,symbol]),true);
    }
+   const parts=equation.locator('.ra-half-nuclide');
+   assert.deepEqual(await parts.evaluateAll(els=>els.map(el=>Array.from(el.children,c=>c.textContent))),[parent,daughter,particle]);
+   assert.match(await equation.textContent(),/→.*\+/);
+   assert.equal(await parts.evaluateAll(els=>els.every(el=>{
+    const [mass,protons,symbol]=[...el.children].map(part=>part.getBoundingClientRect());
+    return mass.top<protons.top&&mass.right<=symbol.left+1&&protons.right<=symbol.left+1;
+   })),true,'Numbers belong to the equation, with mass above proton number.');
    assert.ok((await content.locator('#ra-half-clock').innerText()).endsWith(timeUnit));
    assert.equal(await axis.textContent(),`Tid (${axisUnit})`);
   }
@@ -866,6 +872,8 @@ function assertMatrixQuestion(q,correct){
   const guide=content.locator('.ra-nuclide-guide');
   const chart=guide.frameLocator('iframe');
   await chart.locator('html[data-guide-step="axes"]').waitFor();
+  assert.equal(await chart.locator('#axis-z').textContent(),'Protontall');
+  assert.equal(await chart.locator('#axis-n').textContent(),'Nøytrontall');
   const next=guide.getByRole('button',{name:'Neste',exact:true});
   for(const step of ['stable','neutron-rich','neutron-poor','explore']){
    await next.click();
@@ -1622,8 +1630,8 @@ function assertMatrixQuestion(q,correct){
   }
   const lead=task('ra-q5'),form=lead.locator('[data-chart-practice="lead"]');
   assert.equal(await lead.locator('.q-lead-grid svg:visible').count(),1);
-  await form.locator('[name="colors"]').fill('Stabil, alfa, beta minus og beta pluss eller elektroninnfanging.');
-  for(const [mass,mode,daughter] of [[204,'alpha','Hg-200'],[205,'ec','Tl-205'],[208,'stable',''],[209,'beta-minus','Bi-209']]){
+  await form.locator('[name="colors"]').fill('Stabil, alfa, beta minus og beta pluss.');
+  for(const [mass,mode,daughter] of [[201,'beta-plus','Tl-201'],[204,'alpha','Hg-200'],[208,'stable',''],[209,'beta-minus','Bi-209']]){
    await form.locator(`[name="mode-${mass}"]`).selectOption(mode);
    if(daughter)await form.locator(`[name="daughter-${mass}"]`).fill(daughter);
   }
@@ -1649,6 +1657,16 @@ function assertMatrixQuestion(q,correct){
   const smoke=task('ra-q26');
   await smoke.locator('[data-smoke-toggle]').check();
   assert.match(await smoke.locator('[data-smoke-status]').innerText(),/Alarm på/);
+  const detailed=task('ra-q16').locator('.q-nuclide-chart');
+  await detailed.scrollIntoViewIfNeeded();
+  const detailChart=detailed.contentFrame();
+  const search=detailChart.getByRole('textbox',{name:'Søk etter nuklide'});
+  await search.fill('K-40');
+  await search.press('Enter');
+  await detailChart.locator('#details .nuclide-name').filter({hasText:'kalium-40'}).waitFor();
+  assert.deepEqual(await detailChart.locator('.datum span').allTextContents(),['Protontall','Nøytrontall','Massetall']);
+  assert.doesNotMatch(await detailChart.locator('#details').innerText(),/elektroninnfang|EC/i);
+  assert.match(await detailChart.locator('#legend').textContent(),/β⁺/);
  });
  await attempt('Published radioactivity preserves the bookmark from the merged exercise',async()=>{
   const key='onlyfag-bolger-straling-v1';

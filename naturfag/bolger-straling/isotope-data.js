@@ -46,7 +46,7 @@ const entries = new Map(groundStates.map(([z,n,symbol,time,operator,unit,seconds
     halfLife:duration ? duration.operator+duration.value+' '+duration.unit : '',
     halfLifeSec:stable===false&&Number.isFinite(seconds)&&seconds>0 ? seconds : null,
     halfLifeOperator:duration ? duration.operator.trim() : '',
-    source:'/data/fysikk2/nuklidekart.html'
+    source:'/data/fysikk2/nuklidekart.html?subject=naturfag'
   });
   return [z+','+n,entry];
 }));
@@ -76,8 +76,8 @@ const betaPlus = [positron,neutrino];
 const decayModes = {
   'B-': {mode:'beta-',label:'β⁻',outgoing:betaMinus},
   'B+': {mode:'beta+',label:'β⁺',outgoing:betaPlus},
-  'EC+B+': {mode:'beta+',label:'β⁺',reportedLabel:'β⁺ og elektroninnfangning',outgoing:betaPlus},
-  EC: {mode:'ec',label:'elektroninnfangning',incoming:[electron],outgoing:[neutrino]},
+  'EC+B+': {mode:'beta+',label:'β⁺',outgoing:betaPlus},
+  EC: {mode:'ec',label:'Et proton blir til et nøytron',incoming:[electron],outgoing:[neutrino]},
   A: {mode:'alpha',label:'α',outgoing:[alpha]},
   N: {mode:'neutron',label:'nøytronutslipp',outgoing:[neutron]},
   '2N': {mode:'neutron',label:'utslipp av to nøytroner',outgoing:[neutron,neutron]},
@@ -99,12 +99,12 @@ export function getPreferredDecay(z,n) {
     : decayModes[parent.decay];
   if (!branch) return null;
   const incoming = branch.incoming || [];
-  const {mode,label,reportedLabel=label,outgoing} = branch;
+  const {mode,label,outgoing} = branch;
   const difference = property => incoming.reduce((sum,particle)=>sum+particle[property],0) -
     outgoing.reduce((sum,particle)=>sum+particle[property],0);
   const daughterZ = z + difference('z');
   const daughterN = parent.a + difference('a') - daughterZ;
   const daughter = getIsotope(daughterZ,daughterN);
   if (!daughter) return null;
-  return {parent,daughter,mode,label,reportedLabel,incoming,outgoing};
+  return {parent,daughter,mode,label,incoming,outgoing};
 }

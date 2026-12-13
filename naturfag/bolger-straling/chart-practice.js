@@ -1,4 +1,4 @@
-import {nuclideChartFigure} from './nuclide-chart-figure.js?v=20261211-ionisering';
+import {nuclideChartFigure} from './nuclide-chart-figure.js?v=20261213-nuklidekart';
 
 // Ground-state snapshot from the full nuklidekart, ordered by Z and then by N = 118…134.
 const leadRegion = [
@@ -32,19 +32,19 @@ function leadChart(firstN,lastN,size) {
       <title id="q-lead-title-${size}">Nuklidekartet rundt bly</title>
       <desc id="q-lead-description-${size}">Nøytrontallet øker mot høyre fra ${firstN} til ${lastN}. Radene ovenfra er astat (85 protoner), polonium (84), vismut (83), bly (82), tallium (81), kvikksølv (80) og gull (79). På blyraden er Pb-${firstN+82} til Pb-203 lyseblå, Pb-204 gul, Pb-205 lyseblå, Pb-206 til Pb-208 mørkeblå og Pb-209 til Pb-${lastN+82} grønne.</desc>
       <g font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--ink)">
-        <text x="15" y="${(top+bottom)/2}" font-size="14" font-weight="700" transform="rotate(-90 15 ${(top+bottom)/2})">Protontall (Z)</text>
+        <text x="15" y="${(top+bottom)/2}" font-size="14" font-weight="700" transform="rotate(-90 15 ${(top+bottom)/2})">Protontall</text>
         ${nuclei}${ticks}
-        <text x="${(left+width)/2}" y="${bottom+38}" font-size="14" font-weight="700">Nøytrontall (N)</text>
+        <text x="${(left+width)/2}" y="${bottom+38}" font-size="14" font-weight="700">Nøytrontall</text>
       </g>
     </svg>`;
 }
 
 const modes = [
-  ['stable','Stabil'],['alpha','Alfa'],['beta-minus','Beta minus'],['ec','β⁺ / EC']
+  ['stable','Stabil'],['alpha','Alfa'],['beta-minus','Beta minus'],['beta-plus','Beta pluss']
 ];
 const leadRows = [
+  {mass:201, mode:'beta-plus', daughterMass:201, daughterNames:['Tl','tallium','thallium']},
   {mass:204, mode:'alpha', daughterMass:200, daughterNames:['Hg','kvikksølv']},
-  {mass:205, mode:'ec', daughterMass:205, daughterNames:['Tl','tallium']},
   {mass:208, mode:'stable'},
   {mass:209, mode:'beta-minus', daughterMass:209, daughterNames:['Bi','vismut']}
 ];
@@ -52,7 +52,7 @@ const leadRows = [
 const leadForm=`<form class="q-chart-practice" data-chart-practice="lead" autocomplete="off">
   <label for="q-lead-colors"><strong>a)</strong> Hva betyr de ulike fargene i dette utsnittet av nuklidekartet?</label>
   <textarea class="q-open" id="q-lead-colors" name="colors" rows="2"></textarea>
-  <p><strong>b)</strong> Velg henfallsgruppen som kartet viser, og skriv hvilken datterkjerne det henfallet ville gitt. Er kjernen stabil, kan du la datterfeltet stå tomt.</p>
+  <p><strong>b)</strong> Velg henfallstype ut fra fargen i kartet, og skriv hvilken datterkjerne du får. Er kjernen stabil, kan du la datterfeltet stå tomt.</p>
   <table class="q-matrix-table q-chart-table" aria-label="Henfallstyper og datterkjerner">
     <thead><tr><th scope="col">Isotop</th><th scope="col">Henfallstype</th><th scope="col">Datterkjerne</th></tr></thead>
     <tbody>${leadRows.map(({mass})=>`<tr><th scope="row">Pb-${mass}</th><td>
@@ -150,14 +150,14 @@ function mountChartPractice(root,{draft,onDraft,onCheck}={}) {
 }
 
 export const leadQuestion={
-  id:'ra-q5',type:'reaction',level:'Bruk',figure:`<div class="q-lead-grid">${leadChart(118,134,'wide')}${leadChart(120,128,'narrow')}</div>`,reaction:leadForm,mountFigure:mountChartPractice,
+  id:'ra-q5',type:'reaction',level:'Bruk',figure:`<div class="q-lead-grid">${leadChart(118,134,'wide')}${leadChart(119,128,'narrow')}</div>`,reaction:leadForm,mountFigure:mountChartPractice,
   prompt:'Bruk det fargelagte utsnittet av nuklidekartet til å undersøke blyisotopene.',
   hint:'Bruk protontallet til å finne grunnstoffet til datterkjernen. Legg sammen protontallet og nøytrontallet for å få massetallet.',
-  answer:`<p><strong>a)</strong> Mørkeblått viser stabile kjerner, gult viser alfa, grønt viser beta minus, og lyseblått viser beta pluss eller elektroninnfanging (EC). Grå ruter i kartet brukes for andre henfall eller manglende data.</p>
+  answer:`<p><strong>a)</strong> Mørkeblå ruter viser stabile kjerner, gule viser alfa og grønne viser beta minus. I lyseblå ruter blir et proton til et nøytron, som ved beta pluss. Grått betyr andre henfall eller manglende data.</p>
     <p><strong>b)</strong></p>
     <table class="q-matrix-table q-chart-table"><thead><tr><th scope="col">Isotop</th><th scope="col">Henfallstype</th><th scope="col">Datterkjerne</th></tr></thead>
-    <tbody><tr><th scope="row">Pb-204</th><td>Mulig alfa</td><td>Hg-200</td></tr><tr><th scope="row">Pb-205</th><td>Elektroninnfanging (EC)</td><td>Tl-205</td></tr><tr><th scope="row">Pb-208</th><td>Stabil</td><td>Ingen</td></tr><tr><th scope="row">Pb-209</th><td>Beta minus</td><td>Bi-209</td></tr></tbody></table>
-    <p>Ved elektroninnfanging (EC) reduseres protontallet med én, mens massetallet er uendret.</p>
+    <tbody><tr><th scope="row">Pb-201</th><td>Beta pluss</td><td>Tl-201</td></tr><tr><th scope="row">Pb-204</th><td>Mulig alfa</td><td>Hg-200</td></tr><tr><th scope="row">Pb-208</th><td>Stabil</td><td>Ingen</td></tr><tr><th scope="row">Pb-209</th><td>Beta minus</td><td>Bi-209</td></tr></tbody></table>
+    <p>Ved beta pluss får kjernen ett proton mindre og ett nøytron mer. Derfor blir Pb-201 til Tl-201, med samme massetall.</p>
     <p>Pb-204 er markert med mulig alfahenfall til Hg-200. Henfallet er ennå ikke observert. Forsøk har gitt en nedre grense for halveringstiden. <a href="https://doi.org/10.1140/epja/i2013-13050-7" target="_blank" rel="noopener">Beeman mfl.</a></p>`
 };
 

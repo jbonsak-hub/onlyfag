@@ -18,6 +18,8 @@
       settings.exerciseLegend="false";
       settings.guideStep="axes";
     }
+  }else if(query.get("subject")==="naturfag"){
+    document.documentElement.dataset.view="naturfag";
   }
 }
 </script>
@@ -203,9 +205,22 @@ button,input,select{font:inherit}button{color:inherit}
 :root[data-view="exercise"] .chart-mini{top:6px;left:6px;max-width:calc(100% - 12px);max-height:calc(100% - 12px);overflow:auto;overscroll-behavior:contain}
 :root[data-view="exercise"] .chart-mini.collapsed{padding:4px 6px}
 :root[data-view="exercise"] .gesture-hint{display:none}
-:root[data-view="exercise"] .axis-label{padding:1px 3px;border-radius:3px;background:var(--overlay);text-shadow:none}
+:root:is([data-view="exercise"],[data-view="naturfag"]) .axis-label{padding:1px 3px;border-radius:3px;background:var(--overlay);text-shadow:none}
 :root[data-view="exercise"] .axis-n{left:7px;bottom:8px;transform:none}
-:root[data-view="exercise"] .axis-z{left:9px;transform:translate(-50%,-50%) rotate(-90deg)}
+:root:is([data-view="exercise"],[data-view="naturfag"]) .axis-z{left:9px;transform:translate(-50%,-50%) rotate(-90deg)}
+:root[data-view="naturfag"] .search-note{left:230px}
+@media(max-width:1150px){
+  :root[data-view="naturfag"] .app{grid-template-rows:auto minmax(0,1fr)}
+  :root[data-view="naturfag"] .topbar{flex-wrap:wrap;gap:5px;padding:6px 8px}
+  :root[data-view="naturfag"] .search{flex:1 1 160px;min-width:0;max-width:none}
+  :root[data-view="naturfag"] .tool-group{order:2;flex:1 1 100%;justify-content:flex-start;overflow-x:auto}
+  :root[data-view="naturfag"] .search-note{top:90px;left:auto;right:46px}
+}
+@media(max-width:560px){
+  :root[data-view="naturfag"] .search{order:1;flex-basis:100%}
+  :root[data-view="naturfag"] .brand{font-size:1.06rem;min-width:0;margin-inline-end:auto}
+  :root[data-view="naturfag"] .search-note{top:129px}
+}
 :root[data-view="exercise"] .chart-card canvas:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
 :root[data-view="exercise"] .exercise-map-tools{position:absolute;z-index:9;right:6px;bottom:6px;display:flex;gap:3px}
 :root[data-view="exercise"] .exercise-map-tools button{height:30px;min-width:30px;padding-inline:5px}
@@ -233,7 +248,7 @@ button,input,select{font:inherit}button{color:inherit}
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
-<script src="/assets/site-nav.js?v=20261201-2" defer></script>
+<script src="/assets/site-nav.js?v=20261213-nuklidekart" defer></script>
 </head>
 <body>
 
@@ -391,8 +406,10 @@ const LEGACY_EXTRA=(()=>{
 
 const ELEMENT_NAMES=["nøytron","hydrogen","helium","litium","beryllium","bor","karbon","nitrogen","oksygen","fluor","neon","natrium","magnesium","aluminium","silisium","fosfor","svovel","klor","argon","kalium","kalsium","scandium","titan","vanadium","krom","mangan","jern","kobolt","nikkel","kobber","sink","gallium","germanium","arsen","selen","brom","krypton","rubidium","strontium","yttrium","zirkonium","niob","molybden","technetium","ruthenium","rhodium","palladium","sølv","kadmium","indium","tinn","antimon","tellur","jod","xenon","cesium","barium","lantan","cerium","praseodym","neodym","promethium","samarium","europium","gadolinium","terbium","dysprosium","holmium","erbium","thulium","ytterbium","lutetium","hafnium","tantal","wolfram","rhenium","osmium","iridium","platina","gull","kvikksølv","thallium","bly","vismut","polonium","astat","radon","francium","radium","actinium","thorium","protactinium","uran","neptunium","plutonium","americium","curium","berkelium","californium","einsteinium","fermium","mendelevium","nobelium","lawrencium","rutherfordium","dubnium","seaborgium","bohrium","hassium","meitnerium","darmstadtium","røntgenium","copernicium","nihonium","flerovium","moscovium","livermorium","tenness","oganesson"];
 
+const exerciseView=document.documentElement.dataset.view==="exercise";
+const naturfagView=exerciseView||document.documentElement.dataset.view==="naturfag";
 const COLORS={stable:"#32468d",betaMinus:"#38c875",betaPlus:"#38b8e5",alpha:"#f3c743",neutron:"#e073ab",proton:"#f38242",fission:"#9366ce",unknown:"#979eaa"};
-const TYPE_LABELS={stable:"Stabil",betaMinus:"β⁻-henfall",betaPlus:"β⁺ / elektroninnfanging",alpha:"α-henfall",neutron:"Nøytronemisjon",proton:"Protonemisjon",fission:"Spontan fisjon",unknown:"Annet / mangler data"};
+const TYPE_LABELS={stable:"Stabil",betaMinus:"β⁻-henfall",betaPlus:naturfagView?"β⁺-gruppen":"β⁺ / elektroninnfanging",alpha:"α-henfall",neutron:"Nøytronemisjon",proton:"Protonemisjon",fission:"Spontan fisjon",unknown:"Annet / mangler data"};
 const UNIT_LABELS={Y:"år",D:"d",d:"d",H:"t",h:"t",M:"min",m:"min",S:"s",s:"s",ms:"ms",us:"µs",ns:"ns",ps:"ps",fs:"fs",as:"as",eV:"eV",keV:"keV",MeV:"MeV"};
 const OP_LABELS={LT:"< ",LE:"≤ ",GT:"> ",GE:"≥ ",AP:"≈ "};
 
@@ -406,7 +423,6 @@ const state={
   matches:new Set(),enabledTypes:new Set(Object.keys(TYPE_LABELS)),initialized:false
 };
 
-const exerciseView=document.documentElement.dataset.view==="exercise";
 const exerciseDetails=document.documentElement.dataset.exerciseDetails==="true";
 const exerciseLegend=document.documentElement.dataset.exerciseLegend!=="false";
 const exerciseGuide=document.documentElement.dataset.exerciseGuide==="true";
@@ -723,7 +739,16 @@ function fact(label,value){
 }
 function prettyDecay(mode){
   if(!mode)return "";
-  return String(mode).replace(/B-/g,"β⁻").replace(/B\+/g,"β⁺").replace(/EC/g,"EC").replace(/^A$/,"α").replace(/A/g,"α");
+  // Keep the source modes for the chain and percentages. A proton can become
+  // a neutron even when positron emission alone is energetically impossible.
+  if(naturfagView){
+    if(mode==="EC+B+")return TYPE_LABELS.betaPlus;
+    if(mode==="EC")return "Proton blir til nøytron";
+    if(mode==="2EC")return "To protoner blir til to nøytroner";
+    if(mode.includes("EC"))return "Flere prosesser";
+    mode=mode.replace(/N$/,"n");
+  }
+  return String(mode).replace(/B-/g,"β⁻").replace(/B\+/g,"β⁺").replace(/A/g,"α");
 }
 function daughterOfMode(x,mode){
   const d=String(mode||"").toUpperCase().replace(/\s/g,"");
@@ -1435,14 +1460,18 @@ function hit3D(mx,my){
   }
   return best||muted;
 }
+function particleCounts(x){
+  return `${x.z} ${x.z===1?"proton":"protoner"} · ${x.n} ${x.n===1?"nøytron":"nøytroner"}`;
+}
 function guideNuclideSummary(x){
   const stability=x.type==="stable"?"stabil":x.type==="unknown"?"stabilitet ikke oppgitt":"ustabil";
-  return `${x.z} protoner · ${x.n} nøytroner · ${stability}`;
+  return `${particleCounts(x)} · ${stability}`;
 }
 function tooltipHtml(x){
   const identity=`<strong><sup>${x.a}</sup>${esc(x.symbol)}</strong><div class="sub">${esc(elementName(x))}-${x.a}</div>`;
   if(exerciseGuide)return `${identity}<div>${guideNuclideSummary(x)}</div>`;
   if(!exerciseLegend)return identity;
+  if(naturfagView)return `${identity}<div>${particleCounts(x)}</div><div>${esc(TYPE_LABELS[x.type])}</div>${x.type==="stable"?"":`<div>Halveringstid: ${esc(halfLifeText(x))}</div>`}`;
   const mpn=massPerNucleon3D(x),bind=bindingPerNucleonMeV(x);
   return `${identity}<div>Z=${x.z} · N=${x.n}</div><div>${esc(TYPE_LABELS[x.type])}</div><div>t½: ${esc(halfLifeText(x))}</div><div>masse/nukleon: ${nb(mpn,6)} u</div><div>binding: ${nb(bind,4)} MeV/nukleon</div>${isFissile(x)?'<div style="color:#ff7bb3;font-weight:800">fissil ved termiske nøytroner</div>':""}`
 }
@@ -1469,7 +1498,7 @@ function renderDetails(){
   const chain=state.chain?decayPath():[];
   const energySection = [
     fact("Qβ⁻",fmtMeVfromKeV(x.qBetaMinus)),
-    fact("QEC / β⁺",fmtMeVfromKeV(x.qEC)),
+    naturfagView?"":fact("QEC / β⁺",fmtMeVfromKeV(x.qEC)),
     fact("Qα",fmtMeVfromKeV(x.qAlpha)),
     fact("Nøytronseparasjon, Sₙ",fmtMeVfromKeV(x.sn)),
     fact("Protonseparasjon, Sₚ",fmtMeVfromKeV(x.sp))
@@ -1502,9 +1531,9 @@ function renderDetails(){
       <span class="status" style="background:${COLORS[x.type]};color:${textColorOn(COLORS[x.type])}">${esc(status)}</span>
     </div>
     <div class="data-grid">
-      <div class="datum"><strong>${x.z}</strong><span>protoner, Z</span></div>
-      <div class="datum"><strong>${x.n}</strong><span>nøytroner, N</span></div>
-      <div class="datum"><strong>${x.a}</strong><span>massetall, A</span></div>
+      <div class="datum"><strong>${x.z}</strong><span>${naturfagView?"Protontall":"protoner, Z"}</span></div>
+      <div class="datum"><strong>${x.n}</strong><span>${naturfagView?"Nøytrontall":"nøytroner, N"}</span></div>
+      <div class="datum"><strong>${x.a}</strong><span>${naturfagView?"Massetall":"massetall, A"}</span></div>
     </div>
 
     ${exerciseDetails?decays+properties:properties+decays}
@@ -1901,9 +1930,14 @@ aboutModal.addEventListener("click",e=>{if(e.target===aboutModal)closeAbout()});
 document.getElementById("refresh-data").addEventListener("click",refreshOnlineData);
 document.getElementById("download-offline").addEventListener("click",downloadOfflineCopy);
 
+if(naturfagView){
+  document.getElementById("axis-n").textContent="Nøytrontall";
+  document.getElementById("axis-z").textContent="Protontall";
+  document.querySelectorAll("#axis3d .axis-short:not(#axis3d-symbol)").forEach(label=>label.textContent="");
+  document.getElementById("search-input").placeholder=exerciseView?"Nuklide":"Søk etter f.eks. U-235 eller uran";
+  if(!exerciseView&&matchMedia("(max-width:650px)").matches)document.getElementById("legend-collapse").click();
+}
 if(exerciseView){
-  const searchInput=document.getElementById("search-input");
-  searchInput.placeholder="Nuklide";
   const reset=document.getElementById("reset-view");
   reset.textContent="↺";
   reset.setAttribute("aria-label","Standardvisning");

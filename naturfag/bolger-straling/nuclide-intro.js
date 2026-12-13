@@ -1,8 +1,8 @@
 const steps = [
   {
     id:'axes',
-    title:'Én rute, én kjerne',
-    text:'Antall protoner (<strong>Z</strong>) øker oppover, og antall nøytroner (<strong>N</strong>) øker mot høyre. Trykk på C-12 og C-14 på karbonraden. Begge har seks protoner. Hvilken har flest nøytroner?'
+    title:'Én rute = én isotop',
+    text:'Antall protoner øker oppover, og antall nøytroner øker mot høyre. Trykk på C-12 og C-14 på karbonraden. Begge har seks protoner. Hvilken har flest nøytroner?'
   },
   {
     id:'stable',
@@ -24,9 +24,11 @@ const steps = [
     title:'Utforsk kartet',
     text:'Søk etter O-15, O-16 og O-19. Hvilken av de tre er stabil? Når en ustabil kjerne omdannes, kan den sende ut stråling og få et forhold mellom protoner og nøytroner som ligger nærmere det stabile båndet. Neste del viser hvordan.'
   }
-];
+].map(step=>({...step,text:step.text.replace(/\b[A-Z]-\d+\b/g,'<span class="isotope">$&</span>')}));
 
 const styles = `<style>
+#wave-anchor-nuklidekart{text-wrap:balance}
+.ra-nuclide-guide-copy .isotope{white-space:nowrap}
 .topic-page .model.ra-nuclide-guide{display:grid;grid-template-columns:minmax(210px,.75fr) minmax(0,1.9fr);align-items:start;gap:12px 20px;max-width:none}
 .ra-nuclide-guide-panel{display:grid;min-width:0;gap:11px}
 .ra-nuclide-guide-copy h3{margin:0 0 5px;font-size:17px;line-height:1.3}
@@ -43,7 +45,7 @@ const styles = `<style>
 </style>`;
 
 export const nuclideIntroHtml = `${styles}
-<p>Nuklidekartet viser atomkjerner. Hver rute har sin egen kombinasjon av protoner og nøytroner. Kjerner med like mange protoner ligger på samme rad, slik at du kan sammenligne isotopene til et grunnstoff.</p>
+<p>Hver rute viser en bestemt kombinasjon av protoner og nøytroner. Isotoper av samme grunnstoff har like mange protoner og ligger derfor på samme rad.</p>
 <div class="model ra-nuclide-guide" data-model-layout="custom" data-guide-step="${steps[0].id}">
   <div class="ra-nuclide-guide-panel">
     <div class="ra-nuclide-guide-copy" aria-live="polite">
@@ -56,7 +58,7 @@ export const nuclideIntroHtml = `${styles}
       <span class="ra-nuclide-guide-progress" id="ra-nuclide-guide-progress">1 av ${steps.length}</span>
     </nav>
   </div>
-  <iframe class="ra-nuclide-guide-frame" title="Interaktivt nuklidekart med veiledning" src="/data/fysikk2/nuklidekart.html?view=exercise&amp;guide=1&amp;v=20261212-stabilitet" width="620" height="400" loading="lazy"></iframe>
+  <iframe class="ra-nuclide-guide-frame" title="Interaktivt nuklidekart med veiledning" src="/data/fysikk2/nuklidekart.html?view=exercise&amp;guide=1&amp;v=20261213-nuklidekart" width="620" height="400" loading="lazy"></iframe>
 </div>`;
 
 export function mountNuclideIntro(root) {

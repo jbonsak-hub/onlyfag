@@ -1,9 +1,9 @@
-import {halfLifeHtml, mountHalfLife} from './half-life.js?v=20261213-radioaktivitet';
-import {nuclideIntroHtml, mountNuclideIntro} from './nuclide-intro.js?v=20261212-isotopverksted';
+import {halfLifeHtml, mountHalfLife} from './half-life.js?v=20261213-nuklidekart';
+import {nuclideIntroHtml, mountNuclideIntro} from './nuclide-intro.js?v=20261213-nuklidekart';
 import {nuclearEnergyHtml, mountNuclearEnergy} from './nuclear-energy.js?v=20261211-ionisering';
-import {isotopeBuilderHtml, mountIsotopeBuilder} from './isotope-builder.js?v=20261213-isotopforklaring';
+import {isotopeBuilderHtml, mountIsotopeBuilder} from './isotope-builder.js?v=20261213-nuklidekart';
 import {decayLessonHTML, mountDecayLesson} from './decay-lesson.js?v=20261213-straling';
-import {radioactivityQuestions} from './radioactivity-questions.js?v=20261213-radioaktiv-oppgaver';
+import {radioactivityQuestions} from './radioactivity-questions.js?v=20261213-nuklidekart';
 import {radonSeriesHtml} from './radon-series.js?v=20261213-straling';
 import {ionisationIntroHtml, shieldingHtml, internalExposureHtml, mountIonisationModels} from './ionisation-models.js?v=20261213-straling';
 
@@ -27,9 +27,9 @@ const style = `<style>
 @media(max-width:660px){#ra-isotope-concepts{grid-template-columns:minmax(0,1fr);gap:8px}}
 .ra-calc{display:table;margin:8px 0;font-family:"Cambria Math",Cambria,Georgia,serif;font-size:1.12em;line-height:1.8}.ra-calc-row{display:table-row}.ra-calc-row>span{display:table-cell;vertical-align:middle}.ra-calc-row>span:first-child{text-align:right;padding-right:.25em}.ra-calc-row>span:nth-child(2){text-align:center;padding:0 .3em}.ra-calc-row>span:last-child{text-align:left}.ra-frac{display:inline-grid;grid-template-rows:auto auto;vertical-align:middle;text-align:center;line-height:1.2;margin:.15em .12em}.ra-frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em .08em}.ra-frac>span:last-child{padding:.08em .18em 0}.key>p{margin:.35em 0}
 @media(max-width:620px){.ra-model-split{grid-template-columns:1fr}.sv-graphic text{font-size:17px}.sv-graphic .sv-small{font-size:14px}}
-:is(#wave-anchor-ladning,#wave-anchor-halveringstid,#wave-anchor-bakgrunnsstraling,#wave-anchor-straledoser){width:fit-content;scroll-margin-block-start:68px}
-:is(#wave-anchor-ladning,#wave-anchor-halveringstid,#wave-anchor-bakgrunnsstraling,#wave-anchor-straledoser):focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:3px}
-.embedded #wave-anchor-halveringstid{scroll-margin-block-start:12px}
+:is(#wave-anchor-nuklidekart,#wave-anchor-ladning,#wave-anchor-halveringstid,#wave-anchor-bakgrunnsstraling,#wave-anchor-straledoser){width:fit-content;scroll-margin-block-start:68px}
+:is(#wave-anchor-nuklidekart,#wave-anchor-ladning,#wave-anchor-halveringstid,#wave-anchor-bakgrunnsstraling,#wave-anchor-straledoser):focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:3px}
+.embedded :is(#wave-anchor-nuklidekart,#wave-anchor-halveringstid){scroll-margin-block-start:12px}
 .content-section:has(>.sv-dose-layout){container:dose-section / inline-size}
 .sv-dose-layout{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:clamp(18px,3vw,36px);align-items:start}
 .sv-dose-layout .model{margin:0}
@@ -60,7 +60,7 @@ const isotopeConcepts = `<div id="ra-isotope-concepts" class="concept-grid ra-is
   <div class="concept"><h3>Isotoper</h3><p>Isotoper har samme protontall og ulikt nøytrontall. Nukleontallet i navnet er summen av protoner og nøytroner. C-12 og C-14 har begge seks protoner og henholdsvis seks og åtte nøytroner.</p></div>
   <div class="concept"><h3>Radioaktive kjerner</h3><p>En kjerne kan være ustabil hvis den har for mange eller for få nøytroner, eller har ekstra energi. Den kan bli stabil ved å sende ut stråling i ett eller flere henfall.</p></div>
 </div>`;
-const isotopeChartLink = `<a class="ra-chart-link" href="/data/fysikk2/nuklidekart.html" target="_blank" rel="noopener">
+const isotopeChartLink = `<a class="ra-chart-link" href="/data/fysikk2/nuklidekart.html?subject=naturfag" target="_blank" rel="noopener">
   <strong>Utforsk nuklidekartet i full størrelse</strong>
   <span class="ra-chart-arrow" aria-hidden="true">→</span>
 </a>`;
@@ -142,7 +142,7 @@ export const topics=[{
   sections:[
     {title:'Atomkjerner og isotoper',anchor:'bygg-en-isotop',anchorInBody:true,
       body:`${style}${isotopeConcepts}<h3 id="wave-anchor-bygg-en-isotop" tabindex="-1">Bygg en isotop</h3>${isotopeBuilderHtml}`},
-    {title:'Slik leser du nuklidekartet',anchor:'nuklidekart',body:nuclideIntroHtml+isotopeChartLink},
+    {title:'Nuklidekartet gir oss oversikten over alle kjente isotoper',anchor:'nuklidekart',body:nuclideIntroHtml+isotopeChartLink},
     {title:'Alfa-, beta- og gammastråling',body:`<p>Tidspunktet for et enkelthenfall er tilfeldig. Etter henfallet kan den nye kjernen også være ustabil.</p>
     ${decayLessonHTML}<p class="ra-inline-note">* Ved beta minus sendes det også ut et antinøytrino, og ved beta pluss et nøytrino. Det lærer du mer om i Fysikk 1.</p>`},
     {title:'Ladning avslører strålingen',anchor:'ladning',body:electricFieldHtml},
@@ -152,7 +152,7 @@ export const topics=[{
   ],
   terms:[{term:'Isotop',definition:'Variant av et grunnstoff med et bestemt antall nøytroner. Samme grunnstoff har samme protontall.'},{term:'Nukleontall',definition:'Summen av protoner og nøytroner i en atomkjerne.'},{term:'Protontall',definition:'Antall protoner i kjernen. Bestemmer grunnstoffet.'},{term:'Radioaktivitet',definition:'Spontan omdanning av ustabile atomkjerner, med utsending av stråling.'},{term:'Alfapartikkel',definition:'En heliumkjerne med to protoner og to nøytroner, ladning +2.'},{term:'Beta minus',definition:'Henfall der et nøytron i kjernen blir til et proton og et elektron sendes ut.'},{term:'Beta pluss',definition:'Henfall der et proton i kjernen blir til et nøytron og et positron sendes ut.'},{term:'Positron',definition:'Partikkel som har samme masse som et elektron og positiv ladning.'},{term:'Gammafoton',definition:'Elektromagnetisk stråling fra en kjerne som går ned i energi.'},{term:'Nuklidekart',definition:'Et kart over isotoper, ordnet etter antall protoner og nøytroner.'},{term:'Halveringstid',definition:'Tiden før forventet halvparten av opprinnelige radioaktive kjerner er omdannet.'}],
   questions:radioactivityQuestions,
-  resources:[{label:'PhET: bygg en atomkjerne',url:'https://phet.colorado.edu/sims/html/build-a-nucleus/latest/build-a-nucleus_all.html'},{label:'DSA: radioaktive stoffer og halveringstid',url:'https://www.dsa.no/om-straling-og-radioaktivitet/hva-er-radioaktive-stoffer'},{label:'Onlyfag: nuklidekart – isotoper og henfall',url:'https://onlyfag.no/data/fysikk2/nuklidekart.html'},{label:'PhET: radioaktivt dateringsspill',url:'https://phet.colorado.edu/sims/cheerpj/nuclear-physics/latest/nuclear-physics.html?simulation=radioactive-dating-game&locale=nb'},{label:'NNDC: verifiser nuklidedata',url:'https://www.nndc.bnl.gov/nudat3/'}],
+  resources:[{label:'PhET: bygg en atomkjerne',url:'https://phet.colorado.edu/sims/html/build-a-nucleus/latest/build-a-nucleus_all.html'},{label:'DSA: radioaktive stoffer og halveringstid',url:'https://www.dsa.no/om-straling-og-radioaktivitet/hva-er-radioaktive-stoffer'},{label:'Onlyfag: nuklidekart – isotoper og henfall',url:'https://onlyfag.no/data/fysikk2/nuklidekart.html?subject=naturfag'},{label:'PhET: radioaktivt dateringsspill',url:'https://phet.colorado.edu/sims/cheerpj/nuclear-physics/latest/nuclear-physics.html?simulation=radioactive-dating-game&locale=nb'},{label:'NNDC: verifiser nuklidedata',url:'https://www.nndc.bnl.gov/nudat3/'}],
   mount:mountRadioactivity
 },{
   id:'stralevern',title:'Ioniserende stråling',kicker:'Nytte, dose og risiko',summary:'Skjerming, bakgrunnsstråling, radon og hvordan ioniserende stråling brukes i medisin og teknologi.',
@@ -187,7 +187,7 @@ export const topics=[{
   questions:[
     {id:'sv-q1',type:'mcq',level:'Start',prompt:'Hva betyr at stråling er ioniserende?',choices:['Den kan rive elektroner løs fra atomer eller molekyler','Den gjør alle materialer radioaktive','Den er alltid synlig','Den kommer alltid fra en atomkjerne'],correct:0,answer:'Ioniserende stråling kan danne ioner. Den trenger ikke komme fra radioaktivitet; et røntgenapparat kan også lage ioniserende stråling.'},
     {id:'sv-q2',type:'mcq',level:'Start',prompt:'Hvilken stråling består av fotoner og har ingen elektrisk ladning?',choices:['Gamma','Alfa','Beta minus'],correct:0,answer:'Gamma er elektromagnetisk stråling. Alfa er positive heliumkjerner; beta minus er negative elektroner.'},
-    {id:'sv-q7',type:'number',level:'Start',prompt:'En kilde har aktiviteten 250 Bq. Hvor mange henfall skjer i gjennomsnitt i løpet av 20 sekunder? Anta at aktiviteten endrer seg ubetydelig.',value:5000,tolerance:0,unit:'henfall',answer:`${calculation([['N','aktivitet · tid'],['','250 Bq · 20 s'],['','5000 henfall']])}<p>Dette er gjennomsnittlig antall henfall i kilden. En detektor registrerer vanligvis bare en del av strålingen.</p>`},
+    {id:'sv-q7',type:'number',level:'Start',prompt:'En kilde har aktiviteten 250 Bq. Hvor mange henfall skjer i gjennomsnitt i løpet av 20 sekunder? Anta at aktiviteten endrer seg ubetydelig.',value:5000,tolerance:0,unit:'henfall',answer:`${calculation([['Antall henfall','aktivitet · tid'],['','250 Bq · 20 s'],['','5000 henfall']])}<p>Dette er gjennomsnittlig antall henfall i kilden. En detektor registrerer vanligvis bare en del av strålingen.</p>`},
     {id:'sv-q8',type:'number',level:'Start',prompt:'Hvor mange mikrosievert er 2,5 mSv?',value:2500,tolerance:0,unit:'µSv',answer:`${calculation([['D',`2,5 mSv · ${fraction('1000 µSv','1 mSv')}`],['','2500 µSv']])}`},
     {id:'sv-q3',type:'open',level:'Bruk',prompt:'En alfakilde er lite farlig utenfor kroppen, men kan være skadelig ved innånding. Forklar uten å bruke uttrykket «sterkere stråling».',answer:'Alfapartikler har kort rekkevidde og stanses vanligvis av hudens ytterste lag. Inne i kroppen kan de avsette mye energi over en svært kort avstand i levende vev og skade celler.'},
     {id:'sv-q4',type:'open',level:'Bruk',prompt:'Hvorfor er «5 cm bly stopper all gammastråling» en upresis påstand?',answer:'Gamma dempes gradvis når fotoner vekselvirker med blyet. Noen kan fortsatt passere. Gjennomtrengningen avhenger blant annet av fotonenergi, tykkelse og geometri. En tykkelse er ikke en universell stoppgrense.'},

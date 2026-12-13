@@ -1,5 +1,5 @@
-import {getIsotope,getPreferredDecay,buildableIsotopes} from './isotope-data.js?v=20261212-isotopverksted';
-import {builderReferenceMapsHtml,mountBuilderReferences} from './isotope-builder-maps.js?v=20261213-isotopforklaring';
+import {getIsotope,getPreferredDecay,buildableIsotopes} from './isotope-data.js?v=20261213-nuklidekart';
+import {builderReferenceMapsHtml,mountBuilderReferences} from './isotope-builder-maps.js?v=20261213-nuklidekart';
 
 const styles = `<style>
 .topic-page .model.ra-builder {
@@ -426,9 +426,7 @@ export function mountIsotopeBuilder(root,api) {
     const decayType = decay ? operation(decay.label) : '';
     const decayAction = decayType ? 'Vis '+decayType : 'Vis henfall';
     button.setAttribute('aria-label',decayType && !decayType.includes('henfall') ? 'Vis henfall ('+decayType+')' : decayAction);
-    const combined = decay && decay.reportedLabel!==decay.label;
-    preferred.textContent = combined ? 'Kartet samler '+decay.reportedLabel+'.'
-      : buildable && stable===false && !decay ? 'Henfallstype ikke oppgitt' : '';
+    preferred.textContent = buildable && stable===false && !decay ? 'Henfallstype ikke oppgitt' : '';
     preferred.hidden = !preferred.textContent;
     nucleus.innerHTML = nucleusMarkup(chosen);
     title.textContent = `${name} med ${z} ${quantityLabel(z,'proton')} og ${n} ${quantityLabel(n,'nøytron')}`;

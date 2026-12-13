@@ -1,5 +1,5 @@
 import {elements} from '../../assets/periodic-table/elements.js';
-import {buildableIsotopes,builderMaximumNeutrons,builderMaximumProtons,getPreferredDecay} from './isotope-data.js?v=20261212-isotopverksted';
+import {buildableIsotopes,builderMaximumNeutrons,builderMaximumProtons,getPreferredDecay} from './isotope-data.js?v=20261213-nuklidekart';
 
 // Keep the color associations from the Physics periodic table and nuclide chart.
 const familyColors = {
@@ -17,7 +17,7 @@ const periodicTiles = elements.map(({z,symbol,name,row,col,category})=>{
   const position = `grid-area:${row-1}/${col};--rb-tile:${familyColors[category]}`;
   const attributes = `class="rb-ref-tile rb-periodic-tile" data-rb-element="${z}" style="${position}" title="${name}"`;
   return z<=builderMaximumProtons
-    ? `<button type="button" ${attributes} aria-label="${name}, ${z} protoner" aria-pressed="false">${symbol}</button>`
+    ? `<button type="button" ${attributes} aria-label="${name}, ${z} ${z===1?'proton':'protoner'}" aria-pressed="false">${symbol}</button>`
     : `<span ${attributes} aria-hidden="true">${symbol}</span>`;
 }).join('');
 const detachedRanges = [
@@ -30,9 +30,9 @@ const nuclideTiles = buildableIsotopes.map(isotope=>{
   const decay = getPreferredDecay(z,n);
   const kind = stable ? 'stable' : decay?.mode || 'unknown';
   const color = decayColors[kind];
-  const decayLabel = stable ? 'Stabil' : decay?.reportedLabel || 'Henfallstype ikke oppgitt';
+  const decayLabel = stable ? 'Stabil' : decay?.label || 'Henfallstype ikke oppgitt';
   const style = `grid-area:${builderMaximumProtons+1-z}/${n+2};--rb-tile:${color}`;
-  const label = `${name}-${a}, Z = ${z}, N = ${n}. ${decayLabel}.`;
+  const label = `${name}-${a}, ${z} ${z===1?'proton':'protoner'} og ${n} ${n===1?'nøytron':'nøytroner'}. ${decayLabel}.`;
   return `<button type="button" class="rb-ref-tile rb-nuclide-tile" data-rb-map-nuclide="${isotopeKey(z,n)}" data-decay="${kind}" aria-label="${label}" title="${label}" aria-pressed="false" style="${style}"><span class="rb-nuclide-mass" aria-hidden="true">${a}</span><span aria-hidden="true">${symbol}</span></button>`;
 }).join('');
 

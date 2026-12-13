@@ -401,7 +401,7 @@
       const {prepareGeographyNavigation} = await import('./geography/site-nav.js?v=20261201-2');
       prepareGeographyNavigation();
     } else if (!hub && !['/', '/index.html'].includes(path)) {
-      const {prepareStandaloneNavigation} = await import('./standalone-nav.js?v=20261201-2');
+      const {prepareStandaloneNavigation} = await import('./standalone-nav.js?v=20261213-nuklidekart');
       prepareStandaloneNavigation();
     }
     const toolbar = document.querySelector('[data-nav-tools]');

@@ -1,16 +1,19 @@
 const maxTime = 6;
 const sampleSize = 128;
 const nucleus = (symbol, mass, protons) => ({id:`${symbol}-${mass}`,symbol,mass,protons});
+const alpha = {symbol:'He',mass:4,protons:2,name:'en alfapartikkel'};
+const betaMinus = {symbol:'e',mass:0,protons:'−1',name:'et elektron'};
 const presets = {
-  carbon: {name:'Karbon-14', parent:nucleus('C',14,6), daughter:nucleus('N',14,7), time:5730, unit:'år', decimals:0},
-  radon: {name:'Radon-222', parent:nucleus('Rn',222,86), daughter:nucleus('Po',218,84), time:3.82, unit:'døgn', decimals:2},
-  uranium: {name:'Uran-238', parent:nucleus('U',238,92), daughter:nucleus('Th',234,90), time:4.47, unit:'mrd. år', decimals:2}
+  carbon: {name:'Karbon-14', parent:nucleus('C',14,6), daughter:nucleus('N',14,7), emitted:betaMinus, time:5730, unit:'år', decimals:0},
+  radon: {name:'Radon-222', parent:nucleus('Rn',222,86), daughter:nucleus('Po',218,84), emitted:alpha, time:3.82, unit:'døgn', decimals:2},
+  uranium: {name:'Uran-238', parent:nucleus('U',238,92), daughter:nucleus('Th',234,90), emitted:alpha, time:4.47, unit:'mrd. år', decimals:2}
 };
 const steps = Array.from({length:maxTime+1}, (_, index) => index);
 const format = (value, decimals) => value.toLocaleString('nb-NO', {maximumFractionDigits:decimals});
 const elapsed = (sample, t) => `${format(t*sample.time, sample.decimals)} ${sample.unit}`;
 const remaining = t => 2 ** -t;
-const nucleusTile = ({id,mass,protons,symbol}) => `<i data-isotope="${id}" aria-hidden="true"><sup class="ra-half-mass">${mass}</sup><sub class="ra-half-protons">${protons}</sub><span class="ra-half-symbol">${symbol}</span></i>`;
+const nucleusTile = ({id,symbol}) => `<i data-isotope="${id}" aria-hidden="true"><span class="ra-half-symbol">${symbol}</span></i>`;
+const nuclide = ({mass,protons,symbol}) => `<span class="ra-half-nuclide"><sup class="ra-half-mass">${mass}</sup><sub class="ra-half-protons">${protons}</sub><span class="ra-half-symbol">${symbol}</span></span>`;
 
 // A fixed ordering spreads the decays across the figure while matching the expected fraction.
 const decayOrder = Array.from({length:sampleSize}, (_, index) => index);
@@ -64,17 +67,18 @@ body.dark.topic-page .ra-half-model{
 .ra-half-chart .ra-half-marker{stroke:var(--half-blue);stroke-width:1.4;stroke-dasharray:4 4;opacity:.65}
 .ra-half-chart .ra-half-point{fill:var(--half-blue);stroke:var(--surface);stroke-width:2}
 .ra-half-nuclei{container:half-life-nuclei / inline-size;padding-block:3px;text-align:center}
-.ra-half-model .ra-population{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;max-width:460px;margin:0 auto 6px}
-.ra-half-model .ra-population i{container-type:inline-size;display:grid;grid-template-columns:auto auto;grid-template-rows:repeat(2,min-content);align-content:center;justify-content:center;align-items:center;column-gap:1px;aspect-ratio:1;border-radius:50%;background:var(--half-blue);color:var(--half-blue-ink);font-style:normal;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;transition:background-color .2s,color .2s}
-.ra-half-model .ra-population :is(sup,sub){justify-self:end;font-size:clamp(5.5px,24cqi,8.5px);letter-spacing:-.03em;line-height:1}
-.ra-half-mass{grid-area:1/1}
-.ra-half-protons{grid-area:2/1}
-.ra-half-symbol{grid-area:1/2/3/3;font-size:clamp(8px,43cqi,13px)}
+.ra-half-model .ra-population{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;max-width:460px;margin:0 auto 8px}
+.ra-half-model .ra-population i{container-type:inline-size;display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:var(--half-blue);color:var(--half-blue-ink);font-style:normal;font-weight:700;line-height:1;transition:background-color .2s,color .2s}
+.ra-population .ra-half-symbol{font-size:clamp(9px,58cqi,13px)}
 .ra-half-model .ra-population i.ra-decayed{background:var(--half-daughter);color:var(--half-daughter-ink)}
-.ra-half-nuclei figcaption{font-size:11px;line-height:1.4;color:var(--muted)}
-.ra-half-nuclei figcaption strong{display:block;color:var(--ink);font-size:12px}
+.ra-half-nuclei figcaption{display:grid;justify-items:center;gap:12px;font-size:12px;line-height:1.4;color:var(--ink)}
+#ra-half-kind{display:flex;align-items:center;gap:.45em;font-size:clamp(18px,5cqi,21px);font-weight:700;line-height:1}
+.ra-half-nuclide{display:grid;grid-template-columns:auto auto;column-gap:.1em;align-items:center}
+.ra-half-nuclide :is(sup,sub){justify-self:end;font-size:.68em;line-height:1.05;font-variant-numeric:tabular-nums}
+.ra-half-nuclide .ra-half-symbol{grid-area:1/2/3/3}
 .ra-half-model .ra-model-info{margin:9px 0 0;border-top:1px solid var(--line);padding-top:6px}
-.ra-half-model .ra-model-info math{font-size:1.25em}
+.ra-half-model .ra-model-info math{font-size:clamp(14px,5cqi,17px)}
+.ra-half-model .ra-model-info msup>mfrac{math-depth:0}
 @container half-life (max-width:680px){
   .ra-half-controls{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
   .ra-half-actions{grid-column:1/-1}
@@ -89,7 +93,6 @@ body.dark.topic-page .ra-half-model{
   .ra-half-summary{line-height:1.25}
   .ra-half-summary div{display:grid;gap:2px}
   .ra-half-visuals{gap:8px}
-  .ra-half-model .ra-population{max-width:300px}
 }
 @container half-life (max-width:300px){
   .ra-half-actions{gap:4px}
@@ -100,10 +103,7 @@ body.dark.topic-page .ra-half-model{
   .ra-half-chart text{font-size:21px}
   .ra-half-chart .ra-half-minor{display:none}
 }
-@container half-life-nuclei (max-width:425px){.ra-half-model .ra-population{grid-template-columns:repeat(14,minmax(0,1fr))}}
-@container half-life-nuclei (max-width:374px){.ra-half-model .ra-population{grid-template-columns:repeat(12,minmax(0,1fr))}}
-@container half-life-nuclei (max-width:288px){.ra-half-model .ra-population{grid-template-columns:repeat(11,minmax(0,1fr))}}
-@container half-life-nuclei (max-width:244px){.ra-half-model .ra-population{grid-template-columns:repeat(10,minmax(0,1fr))}}
+@container half-life-nuclei (max-width:300px){.ra-half-model .ra-population{gap:1px}}
 @media (min-width:801px) and (max-height:700px){.ra-half-model .ra-population{max-width:400px}}
 @media (prefers-reduced-motion:reduce){.ra-half-model .ra-population i{transition:none}}
 </style>`;
@@ -150,13 +150,13 @@ export const halfLifeHtml = `${styles}<div class="model ra-half-model" data-mode
       <div class="ra-population" id="ra-population" role="img" aria-label="${sampleSize} av ${sampleSize} opprinnelige C-14-kjerner igjen">
         ${Array.from({length:sampleSize},()=>nucleusTile(presets.carbon.parent)).join('')}
       </div>
-      <figcaption><strong id="ra-half-count">${sampleSize} av ${sampleSize} igjen</strong><span id="ra-half-kind">Dempede sirkler viser datterkjernen fra første henfall.</span></figcaption>
+      <figcaption><strong id="ra-half-count">${sampleSize} av ${sampleSize} igjen</strong><span id="ra-half-kind" role="img"></span></figcaption>
     </figure>
   </div>
   <details class="ra-model-info">
     <summary>Vis tabell og regneuttrykk</summary>
     <p>Forventet antall opprinnelige kjerner etter tiden <var>t</var></p>
-    <math display="block"><mi>N</mi><mo>=</mo><msub><mi>N</mi><mn>0</mn></msub><mo>⋅</mo><msup><mrow><mo>(</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>)</mo></mrow><mfrac><mi>t</mi><msub><mi>T</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mfrac></msup></math>
+    <math display="block"><mtext>Antall igjen</mtext><mo>=</mo><mtext>antall ved start</mtext><mo>⋅</mo><msup><mrow><mo>(</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>)</mo></mrow><mfrac><mi>t</mi><msub><mi>T</mi><mn>½</mn></msub></mfrac></msup></math>
     <p>For hele halveringer holder det å halvere gjentatte ganger. Aktiviteten til den opprinnelige isotopen avtar på samme måte i en lukket prøve.</p>
     <div class="table-wrap"><table class="compare-table"><thead><tr><th scope="col">Halveringstider</th><th scope="col">Tid</th><th scope="col">Andel igjen</th></tr></thead><tbody id="ra-half-table"></tbody></table></div>
   </details>
@@ -169,7 +169,7 @@ export function mountHalfLife(root, api) {
   const next = q('ra-half-next'), reset = q('ra-half-reset');
   const population = q('ra-population');
   const tiles = [...population.querySelectorAll('i')].map(element=>({
-    element,mass:element.querySelector('sup'),protons:element.querySelector('sub'),symbol:element.querySelector('span')
+    element,symbol:element.querySelector('span')
   }));
   const years = [...q('ra-half-years-axis').querySelectorAll('[data-ra-half-year]')];
   const point = q('ra-half-point'), marker = q('ra-half-marker');
@@ -201,8 +201,6 @@ export function mountHalfLife(root, api) {
       if (tile.element.getAttribute('data-isotope')===state.id) return;
       tile.element.classList.toggle('ra-decayed',decayed);
       tile.element.setAttribute('data-isotope',state.id);
-      tile.mass.textContent = state.mass;
-      tile.protons.textContent = state.protons;
       tile.symbol.textContent = state.symbol;
     });
     q('ra-half-count').textContent = `${n} av ${sampleSize} igjen`;
@@ -211,6 +209,10 @@ export function mountHalfLife(root, api) {
 
   function updatePreset() {
     sample = presets[preset.value];
+    const {parent,daughter,emitted} = sample;
+    const reaction = q('ra-half-kind');
+    reaction.innerHTML = `${nuclide(parent)} → ${nuclide(daughter)} + ${nuclide(emitted)}`;
+    reaction.setAttribute('aria-label',`${sample.name} blir til ${daughter.id} og sender ut ${emitted.name}.`);
     q('ra-half-T').textContent = elapsed(sample,1);
     const days = sample.unit==='døgn';
     q('ra-half-years-unit').textContent = `Tid (${days?'år':sample.unit})`;

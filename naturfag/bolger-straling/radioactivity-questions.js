@@ -1,7 +1,7 @@
 import {missingReactions, neptuniumChain, ionisation} from './reaction-practice.js?v=20261213-radioaktiv-oppgaver';
-import {leadQuestion, uraniumQuestion} from './chart-practice.js?v=20261212-isotopverksted';
-import {smokeDetectorQuestion} from './smoke-detector-question.js?v=20261212-isotopverksted';
-import {nuclideChartFigure} from './nuclide-chart-figure.js?v=20261211-ionisering';
+import {leadQuestion, uraniumQuestion} from './chart-practice.js?v=20261213-nuklidekart';
+import {smokeDetectorQuestion} from './smoke-detector-question.js?v=20261213-nuklidekart';
+import {nuclideChartFigure} from './nuclide-chart-figure.js?v=20261213-nuklidekart';
 import {periodicTableFigure} from './periodic-table-figure.js?v=20261210-isotopoppgaver';
 import {isotopeGroupingFigure, mountIsotopeGrouping} from './isotope-grouping.js?v=20261210-radioaktiv-oving';
 
@@ -174,7 +174,7 @@ export const radioactivityQuestions=[
     prompt:'Bruk periodesystemet til å finne protontall og grunnstoffsymbol.',
     rows:[
       {label:'a) Hvilket kjernesymbol viser radon-220?',choices:[isotopeChoice('Rn',220,134),isotopeChoice('Ra',220,88),isotopeChoice('Rn',220,86),isotopeChoice('Ra',222,88)],correct:2},
-      {label:'b) En radium-226-kjerne (88 protoner) sender ut alfastråling. Hvilken atomkjerne er igjen?',choices:['Ra-222 (88 protoner)','Rn-222 (86 protoner)','Rn-224 (86 protoner)','Po-222 (84 protoner)'],correct:1}
+      {label:'b) En radium-226-kjerne sender ut alfastråling. Hvilken atomkjerne er igjen?',choices:['Ra-222','Rn-222','Rn-224','Po-222'],correct:1}
     ],
     answer:'<p><strong>a)</strong> Radon har symbolet <strong>Rn</strong> og atomnummer <strong>86</strong>. Protontallet 86 står nederst til venstre. Nukleontallet <strong>220</strong> står rett over.</p><p><strong>b) Radon-222 (Rn-222).</strong> Alfapartikkelen tar med seg to protoner og to nøytroner. Da blir det 88 − 2 = 86 protoner og 226 − 4 = 222 nukleoner igjen.</p>'
   },
@@ -226,12 +226,12 @@ export const radioactivityQuestions=[
       {label:'b) Hva skjer vanligvis med de grønne kjernene?',choices:decayChoices,correct:1},
       {label:'c) Hvilken reaksjon passer for de lyseblå kjernene?',choices:decayChoices,correct:0}
     ],
-    answer:'<p><strong>a)</strong> For samme protontall er det generelt for mange nøytroner til høyre og for få til venstre.</p><p><strong>b)</strong> De grønne kjernene sender ut beta minus. Et nøytron blir til et proton, og et elektron sendes ut.</p><p><strong>c)</strong> Ved beta pluss blir et proton til et nøytron, og et positron sendes ut. Lyseblå ruter kan også bety elektroninnfanging. I begge tilfeller blir et proton til et nøytron.</p>'
+    answer:'<p><strong>a)</strong> For samme protontall er det generelt for mange nøytroner til høyre og for få til venstre.</p><p><strong>b)</strong> De grønne kjernene sender ut beta minus. Et nøytron blir til et proton, og et elektron sendes ut.</p><p><strong>c)</strong> I de lyseblå rutene blir et proton til et nøytron. Ved beta pluss sendes det samtidig ut et positron.</p>'
   },
   {
     id:'ra-q11',type:'open',level:'Bruk',figure:nuclideChartFigure('fluorine'),
     prompt:'En elev påstår at nukleontallet alltid minker ved radioaktivt henfall. Bruk F-18 i nuklidekartet som eksempel. Finn datterkjernen ved beta pluss, og vurder påstanden.',
-    answer:'Datternukliden er <strong>O-18</strong>. Ved beta pluss blir ett proton til et nøytron. Summen av protoner og nøytroner er fortsatt 18, så eksemplet viser at nukleontallet kan være uendret. Kartet oppgir beta pluss og elektroninnfangning sammen for F-18, siden begge gir O-18.'
+    answer:'Datterkjernen er <strong>O-18</strong>. Ved beta pluss blir ett proton til et nøytron. Summen av protoner og nøytroner er fortsatt 18. Nukleontallet kan altså være uendret.'
   },
   leadQuestion,
   {
