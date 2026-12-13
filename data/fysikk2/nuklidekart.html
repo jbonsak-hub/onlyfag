@@ -236,6 +236,18 @@ button,input,select{font:inherit}button{color:inherit}
   :root[data-view="exercise"] #exercise-pan{display:block}
 }
 :root[data-exercise-guide="true"] :is(#chain-toggle,#about-toggle){display:none}
+:root[data-exercise-guide="true"] .chart-card{margin:0 0 44px 49px;overflow:visible;box-shadow:-1px 1px var(--canvas-muted)}
+:root[data-exercise-guide="true"] .axis-label{display:flex;gap:7px;align-items:center;font-size:clamp(13px,2.3vw,15px);font-weight:700;line-height:1;color:var(--ink);white-space:nowrap}
+:root[data-exercise-guide="true"] .axis-label::after{content:"→";font-size:1.25em}
+:root[data-exercise-guide="true"] .axis-z{left:-36px}
+:root[data-exercise-guide="true"] .axis-n{left:50%;bottom:-41px;transform:translateX(-50%)}
+.guide-ticks{pointer-events:none;color:var(--canvas-muted);font:600 11px/1 system-ui;font-variant-numeric:tabular-nums}
+.guide-ticks span{position:absolute}
+.guide-ticks .tick-x{top:100%;transform:translateX(-50%);padding-top:6px}
+.guide-ticks .tick-y{right:100%;transform:translateY(-50%);padding-right:6px}
+.guide-ticks span::before{content:"";position:absolute;background:currentColor}
+.guide-ticks .tick-x::before{top:0;left:50%;width:1px;height:4px}
+.guide-ticks .tick-y::before{top:50%;right:0;width:4px;height:1px}
 :root[data-exercise-guide="true"]:not([data-guide-step="explore"]) .app{grid-template-rows:minmax(0,1fr)}
 :root[data-exercise-guide="true"]:not([data-guide-step="explore"]) :is(.topbar,.exercise-map-tools){display:none}
 :root[data-exercise-guide="true"]:not([data-guide-step="explore"]) .search-note{top:7px}
@@ -945,7 +957,34 @@ function draw(){
   if(state.mode==="3d")draw3D();else{glCanvas.hidden=true;draw2D()}
 }
 function scheduleDraw(){if(!drawFrame)drawFrame=requestAnimationFrame(()=>{drawFrame=0;draw()})}
+// The guide uses separate margins for the numbers and titles. Align each tick
+// with the centre of its row or column, even when the student zooms or pans.
+const guideTicks=exerciseGuide?document.createElement("div"):null;
+let guideTickLayout="";
+function drawGuideTicks(){
+  const s=state.scale,step=[1,2,5,10,20,50].find(n=>n*s>=24)??100;
+  if(step===1){
+    ctx.save();ctx.strokeStyle=cssVar("--canvas-grid");ctx.beginPath();
+    for(let x=state.panX%s;x<width;x+=s){ctx.moveTo(x,0);ctx.lineTo(x,height)}
+    for(let y=state.panY%s;y<height;y+=s){ctx.moveTo(0,y);ctx.lineTo(width,y)}
+    ctx.stroke();ctx.restore();
+  }
+  const layout=[width,height,s,state.panX,state.panY].join(",");
+  if(layout===guideTickLayout)return;
+  guideTickLayout=layout;
+  const marks=[];
+  for(let n=0;n<=MAX_N;n+=step){
+    const x=state.panX+(n+.5)*s;
+    if(x>10&&x<width-10)marks.push(`<span class="tick-x" style="left:${x}px">${n}</span>`);
+  }
+  for(let z=0;z<=MAX_Z;z+=step){
+    const y=state.panY+(MAX_Z-z+.5)*s;
+    if(y>7&&y<height-7)marks.push(`<span class="tick-y" style="top:${y}px">${z}</span>`);
+  }
+  guideTicks.innerHTML=marks.join("");
+}
 function drawAxes(){
+  if(exerciseGuide){drawGuideTicks();return}
   const s=state.scale;if(s<3)return;
   ctx.save();ctx.strokeStyle=cssVar("--canvas-grid");ctx.fillStyle=cssVar("--canvas-muted");ctx.lineWidth=1;ctx.font="10px system-ui";
   const nStep=s>18?5:s>9?10:20,zStep=s>18?5:s>9?10:20;
@@ -1931,8 +1970,14 @@ document.getElementById("refresh-data").addEventListener("click",refreshOnlineDa
 document.getElementById("download-offline").addEventListener("click",downloadOfflineCopy);
 
 if(naturfagView){
-  document.getElementById("axis-n").textContent="Nøytrontall";
-  document.getElementById("axis-z").textContent="Protontall";
+  document.getElementById("axis-n").textContent=exerciseGuide?"Antall nøytroner":"Nøytrontall";
+  document.getElementById("axis-z").textContent=exerciseGuide?"Antall protoner":"Protontall";
+  if(exerciseGuide){
+    guideTicks.className="guide-ticks";
+    guideTicks.setAttribute("aria-hidden","true");
+    card.append(guideTicks);
+    canvas.setAttribute("aria-describedby","axis-z axis-n");
+  }
   document.querySelectorAll("#axis3d .axis-short:not(#axis3d-symbol)").forEach(label=>label.textContent="");
   document.getElementById("search-input").placeholder=exerciseView?"Nuklide":"Søk etter f.eks. U-235 eller uran";
   if(!exerciseView&&matchMedia("(max-width:650px)").matches)document.getElementById("legend-collapse").click();

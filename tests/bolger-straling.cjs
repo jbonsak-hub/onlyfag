@@ -874,8 +874,8 @@ function assertMatrixQuestion(q,correct){
   const guide=content.locator('.ra-nuclide-guide');
   const chart=guide.frameLocator('iframe');
   await chart.locator('html[data-guide-step="axes"]').waitFor();
-  assert.equal(await chart.locator('#axis-z').textContent(),'Protontall');
-  assert.equal(await chart.locator('#axis-n').textContent(),'Nøytrontall');
+  assert.equal(await chart.locator('#axis-z').textContent(),'Antall protoner');
+  assert.equal(await chart.locator('#axis-n').textContent(),'Antall nøytroner');
   const next=guide.getByRole('button',{name:'Neste',exact:true});
   for(const step of ['stable','neutron-rich','moves','neutron-poor','explore']){
    await next.click();

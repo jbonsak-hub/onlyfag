@@ -36,6 +36,13 @@ const stories = {
 
 const styles = `<style>
 .topic-page .model.ne-energy{container-type:inline-size;max-width:none;padding:0;margin:0 auto 10px;overflow:hidden}
+.ne-intro{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  background:var(--green-soft);border-bottom:1px solid var(--line)
+}
+.ne-intro p{margin:0;padding:10px 14px;font-size:14px;line-height:1.47}
+.ne-intro p+p{border-left:1px solid var(--line)}
+.ne-intro strong{color:var(--green)}
 .ne-energy button{min-width:0;border:0;background:transparent;font:inherit;font-size:14px;font-weight:650;cursor:pointer;color:var(--ink);line-height:1.25}
 .ne-energy button:focus-visible,.ne-energy input:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
 .topic-page .ne-energy button svg{width:20px;height:20px;display:block;flex:none;margin:0;border-radius:0;background:none}
@@ -74,11 +81,21 @@ body.dark .ne-modes button[aria-pressed=true]{background:#9ddac5;color:#0c302c}
 .ne-steps [aria-current] b{background:var(--green);color:var(--surface)}
 .ne-energy #ne-description{margin:0 auto;padding:7px 16px 12px;max-width:86ch;min-height:calc(3em + 19px);text-align:center;font-size:14px;line-height:1.5;text-wrap:balance}
 .topic-page .content-section>.ne-mass{font-size:13px;color:var(--muted);margin:6px auto 0;text-align:center;text-wrap:pretty}
+@media(max-height:735px){
+ @container(min-width:671px){
+  .ne-theater canvas{height:clamp(252px,42svh,310px)}
+ }
+}
 @container(max-width:670px){
  .ne-theater canvas{height:clamp(232px,min(48svh,79cqw),362px)}
  .ne-modes button{font-size:13px;gap:5px}
  .ne-steps button{flex-direction:column;gap:3px;font-size:12px}
  .ne-energy #ne-description{min-height:calc(4.5em + 19px);font-size:13px}
+}
+@container(max-width:560px){
+ .ne-intro{grid-template-columns:1fr}
+ .ne-intro p{font-size:13px;padding:8px 11px}
+ .ne-intro p+p{border-left:0;border-top:1px solid var(--line)}
 }
 @container(max-width:480px){
  .ne-modes,.ne-steps{padding:6px;gap:3px}
@@ -104,6 +121,10 @@ function icon(path,fill=false) {
 }
 export const nuclearEnergyHtml = `${styles}
 <div class="model ne-energy" data-model-layout="custom" data-no-animation-controls>
+  <div class="ne-intro">
+    <p><strong>Fisjon</strong> er spalting av en tung atomkjerne i mindre kjerner. I et kjernekraftverk skjer det når en urankjerne tar opp et nøytron og deler seg.</p>
+    <p><strong>Fusjon</strong> er sammensmelting av lette atomkjerner. I solas varme og tette sentrum kan hydrogenkjerner smelte sammen til helium. Slik får sola energien sin.</p>
+  </div>
   <div class="ne-modes" role="group" aria-label="Velg en prosess">
     ${Object.entries(stories).map(([key,story])=>`<button type="button" data-ne-mode="${key}" aria-pressed="${key==='fission'}">${icon(story.icon)}${story.title}</button>`).join('')}
   </div>

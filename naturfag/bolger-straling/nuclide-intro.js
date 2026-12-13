@@ -4,7 +4,7 @@ const steps = [
   {
     id:'axes',
     title:'Én rute = én isotop',
-    text:'Antall protoner øker oppover, og antall nøytroner øker mot høyre. Trykk på C-12 og C-14 på karbonraden. Begge har seks protoner. Hvilken har flest nøytroner?'
+    text:'Les av <strong>antall protoner</strong> på y-aksen og <strong>antall nøytroner</strong> på x-aksen. Trykk på C-12 og C-14 på karbonraden. Begge har seks protoner. Hvilken har flest nøytroner?'
   },
   {
     id:'stable',
@@ -50,7 +50,7 @@ const directions = mapDecays.map(({id,symbol,label,dn,dp,direction,reaction,desc
   };
 });
 const directionGrid=`<div class="ra-move-figure" role="group" aria-label="Velg henfall i rutenettet">
-  <span class="ra-move-y">Protoner →</span>
+  <span class="ra-move-y">Antall protoner →</span>
   <div class="ra-move-grid">
     ${directions.map(item=>item.cell).join('')}
     <svg aria-hidden="true" viewBox="0 0 100 100">
@@ -58,7 +58,7 @@ const directionGrid=`<div class="ra-move-figure" role="group" aria-label="Velg h
       <g stroke="currentColor" stroke-width="1.18">${directions.map(item=>item.path).join('')}</g>
     </svg>
   </div>
-  <span class="ra-move-x">Nøytroner →</span>
+  <span class="ra-move-x">Antall nøytroner →</span>
 </div>`;
 
 const styles = `<style>
@@ -84,7 +84,7 @@ const styles = `<style>
 }
 .ra-move-figure,.ra-move-examples,.ra-nuclide-guide[data-guide-step=moves] .ra-nuclide-guide-frame{display:none}
 .ra-nuclide-guide[data-guide-step=moves] :is(.ra-move-figure,.ra-move-examples){display:grid}
-.ra-move-figure{grid-template-columns:auto minmax(0,1fr);justify-self:center;gap:3px 7px;width:min(100%,clamp(212px,36svh,295px));font-size:12px;color:var(--muted);font-weight:650;text-align:center;align-items:center;line-height:1.3}
+.ra-move-figure{grid-template-columns:auto minmax(0,1fr);justify-self:center;gap:5px 7px;width:min(100%,clamp(212px,36svh,295px));font-size:13px;color:var(--ink);font-weight:700;text-align:center;align-items:center;line-height:1.3}
 .ra-move-y{writing-mode:vertical-rl;text-orientation:sideways;transform:rotate(180deg)}
 .ra-move-x{grid-column:2}
 .ra-move-grid{position:relative;aspect-ratio:1;color:var(--ink);background:linear-gradient(to right,var(--line) 1px,transparent 1px),linear-gradient(var(--line) 1px,transparent 1px),var(--surface-2);background-size:20% 20%;box-shadow:inset -1px -1px var(--line);border-radius:5px}
@@ -142,7 +142,7 @@ export const nuclideIntroHtml = `${styles}
     ${directionGrid}
   </div>
   <div class="ra-move-examples" role="group" aria-label="Henfall med eksempler">${directions.map(item=>item.example).join('')}</div>
-  <iframe class="ra-nuclide-guide-frame" title="Interaktivt nuklidekart med veiledning" src="/data/fysikk2/nuklidekart.html?view=exercise&amp;guide=1&amp;v=20261213-nuklidekart" width="620" height="400" loading="lazy"></iframe>
+  <iframe class="ra-nuclide-guide-frame" title="Interaktivt nuklidekart med veiledning" src="/data/fysikk2/nuklidekart.html?view=exercise&amp;guide=1&amp;v=20261213-akser" width="620" height="400" loading="lazy"></iframe>
 </div>`;
 
 export function mountNuclideIntro(root) {
