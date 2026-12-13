@@ -5,7 +5,7 @@ import {topics as communicationTopics} from './communication.js?v=20261210-elekt
 import {startCourse} from './app.js?v=20261210-tradlos';
 import {topics as basicTopics} from './wave-basics.js?v=20261201-kompakte-introer';
 import {topics as waveTopics} from './waves.js?v=20261201-kompakte-introer';
-import {topics as radioTopics} from './radioactivity.js?v=20261213-kjerne';
+import {topics as radioTopics} from './radioactivity.js?v=20261213-fusjon';
 const params=new URLSearchParams(location.search);
 const topics=[...basicTopics,...waveTopics,emTopic,atomTopic,universeTopic,...communicationTopics,...radioTopics];
 let topic=topics.some(item=>item.id===params.get('topic'))?params.get('topic'):'bolger';

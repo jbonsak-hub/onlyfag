@@ -1,6 +1,6 @@
 import {halfLifeHtml, mountHalfLife} from './half-life.js?v=20261213-kjerne';
 import {nuclideIntroHtml, mountNuclideIntro} from './nuclide-intro.js?v=20261213-kjerne';
-import {nuclearEnergyHtml, mountNuclearEnergy} from './nuclear-energy.js?v=20261211-ionisering';
+import {nuclearEnergyHtml, mountNuclearEnergy} from './nuclear-energy.js?v=20261213-fusjon';
 import {isotopeBuilderHtml, mountIsotopeBuilder} from './isotope-builder.js?v=20261213-kjerne';
 import {decayLessonHTML, mountDecayLesson} from './decay-lesson.js?v=20261213-kjerne';
 import {radioactivityQuestions} from './radioactivity-questions.js?v=20261213-kjerne';
@@ -215,7 +215,7 @@ export const topics=[{
         <div><h3>Energi avsatt i vev</h3>${internalExposureHtml}</div>
       </div>`},
     {title:'Hvordan brukes ioniserende stråling?',body:`<div class="table-wrap sv-applications"><table class="compare-table"><thead><tr><th scope="col">Bruksområde</th><th scope="col">Prinsipp</th><th scope="col">Formål</th></tr></thead><tbody><tr><th scope="row">Røntgen og CT</th><td>Vev demper røntgen ulikt. CT tar målinger fra mange vinkler og beregner snittbilder.</td><td>Avbilde innsiden av kroppen. Krever ikke radioaktive stoffer i pasienten.</td></tr><tr><th scope="row">PET</th><td>Et radioaktivt sporstoff tilføres kroppen. Registrering av fotoner viser hvor sporstoffet er.</td><td>Undersøke funksjon og stoffskifte, ikke bare form.</td></tr><tr><th scope="row">Strålebehandling</th><td>En planlagt dose skader kreftceller. Strålingen kan komme utenfra eller fra en kilde i kroppen.</td><td>Ramme svulsten og begrense dose til friskt vev.</td></tr><tr><th scope="row">Målrettet behandling</th><td>Et molekyl kan frakte en radioaktiv isotop mot bestemte celler, for eksempel en alfa-emitter.</td><td>Avsette energi nær målcellene.</td></tr><tr><th scope="row">Sterilisering</th><td>Ioniserende stråling skader mikroorganismer og arvestoffet deres.</td><td>Sterilisere blant annet medisinsk utstyr.</td></tr></tbody></table></div><p>Ved medisinsk bruk veies forventet nytte opp mot risiko. Diagnose og behandling har forskjellige mål og doser.</p>`},
-    {title:'Fisjon i kjernekraftverk og fusjon i sola',anchor:'kjerneenergi',body:nuclearEnergyHtml}
+    {title:'Fisjon og fusjon',anchor:'kjerneenergi',body:nuclearEnergyHtml}
   ],
   terms:[{term:'Ionisering',definition:'At et atom eller molekyl får netto ladning, for eksempel fordi et elektron rives løs.'},{term:'Becquerel (Bq)',definition:'Enhet for aktivitet. Ett henfall per sekund.'},{term:'Sievert (Sv)',definition:'Enhet for dose som tar hensyn til biologisk virkning; effektiv dose inkluderer vekting av bestrålt vev.'},{term:'Bakgrunnsstråling',definition:'Stråling som finnes i omgivelsene uten den bestemte forsøkskilden, blant annet fra naturlige radioaktive stoffer og verdensrommet.'},{term:'Radon',definition:'Radioaktiv edelgass fra naturlige henfallsserier; Rn-222 dannes fra Ra-226.'},{term:'Skjerming',definition:'Materiale mellom en strålekilde og det som skal beskyttes, som stopper partikler eller demper strålingen.'},{term:'Fisjon',definition:'Spalting av en tung atomkjerne til lettere kjerner.'},{term:'Fusjon',definition:'Sammensmelting av lette atomkjerner.'}],
   questions:[

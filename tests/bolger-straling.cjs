@@ -272,7 +272,9 @@ function assertMatrixQuestion(q,correct){
  assert.ok(protection.sections.every(section=>!section.body.includes('sv-alpha-dot')));
  assert.match(radioactivity.sections[4].body,/Datering med karbon-14/);
  const energySection=protection.sections.find(section=>section.anchor==='kjerneenergi');
- assert.deepEqual([...energySection.body.matchAll(/data-ne-model="([^"]+)"/g)].map(([,mode])=>mode),['fission','fusion']);
+ assert.deepEqual([...energySection.body.matchAll(/<button\b[^>]*data-ne-mode="([^"]+)"/g)].map(([,mode])=>mode),['fission','runaway','fusion']);
+ assert.equal((energySection.body.match(/<canvas\b/g)||[]).length,1);
+ assert.match(energySection.body,/<input\b[^>]*id="ne-time"/);
  const usesNuclideChart=q=>q.figure?.includes('class="q-nuclide-chart"');
  assert.deepEqual(radioactivity.questions.map(q=>q.id),radioactivityOrder);
  const symbolReaction=radioactivity.questions.find(q=>q.id==='ra-q27');
@@ -923,11 +925,72 @@ function assertMatrixQuestion(q,correct){
   assert.match(await tissue.locator('#ri-dose-status').innerText(),/kort strekning/);
   assert.equal(await tissue.locator('#ri-dose-result-alpha').innerText(),'12 av 12');
   await route('stralevern','fagstoff','kjerneenergi');
-  for(const [kind,label] of [['fission','Vis spaltingen'],['fusion','Vis fusjonen']]){
-   const model=content.locator(`[data-ne-model="${kind}"]`);
-   assert.equal(await model.locator('.ne-flow li').count(),3);
-   await model.getByRole('button',{name:label}).press('Enter');
-   await model.locator('.ne-flow li:last-child[data-ne-active]').waitFor();
+  await content.locator('.ne-energy canvas').waitFor();
+ });
+ await attempt('Nuclear energy modes share a scrubber and one responsive scene',async()=>{
+  await page.setViewportSize({width:1366,height:768});
+  const content=await route('stralevern','fagstoff','kjerneenergi');
+  const model=content.locator('.ne-energy');
+  const scene=model.locator('canvas#ne-scene'),time=model.locator('#ne-time'),play=model.locator('#ne-play');
+  const current=()=>model.locator('[data-ne-step][aria-current="step"]').getAttribute('data-ne-step');
+  const snapshot=()=>scene.evaluate(async canvas=>{
+   // Compare the drawing itself, independent of the labels and controls.
+   await new Promise(requestAnimationFrame);
+   const sample=document.createElement('canvas');
+   sample.width=64;sample.height=32;
+   sample.getContext('2d').drawImage(canvas,0,0,64,32);
+   return sample.toDataURL();
+  });
+  assert.deepEqual(await time.evaluate(el=>[el.type,el.min,el.max,el.step]),['range','0','1000','1']);
+  const outcomes=new Set();
+  for(const mode of ['fission','runaway','fusion']){
+   await model.locator(`[data-ne-mode="${mode}"]`).press('Enter');
+   assert.equal(await model.locator('[data-ne-mode][aria-pressed="true"]').getAttribute('data-ne-mode'),mode);
+   assert.equal(await time.inputValue(),'0');
+   assert.equal(await play.getAttribute('aria-label'),'Spill av');
+   assert.equal(await current(),'0');
+   const descriptions=new Set();
+   assert.equal(await model.locator('button[data-ne-step]').count(),4);
+   for(const step of [0,2,1,3]){
+    await model.locator(`button[data-ne-step="${step}"]`).click();
+    assert.equal(await current(),String(step));
+    assert.equal(Math.min(3,Math.floor(Number(await time.inputValue())/250)),step);
+    const caption=(await model.locator('#ne-description').innerText()).trim();
+    assert.ok(caption);
+    descriptions.add(caption);
+   }
+   assert.equal(descriptions.size,4);
+   await time.fill('125');
+   const start=await snapshot();
+   await time.fill('875');
+   const late=await snapshot();
+   assert.ok(start!==late,mode+' redraws the scene when seeking');
+   outcomes.add(late);
+  }
+  assert.equal(outcomes.size,3,'Each process has its own visual outcome');
+  await time.fill('249');
+  assert.equal(await current(),'0');
+  await time.press('ArrowRight');
+  assert.equal(await time.inputValue(),'250');
+  assert.equal(await current(),'1');
+  await time.press('Home');
+  await play.press('Enter');
+  await page.waitForFunction(()=>document.getElementById('waves-module-frame').contentDocument.getElementById('ne-time').valueAsNumber>0);
+  assert.equal(await play.getAttribute('aria-label'),'Pause');
+  await time.fill('620');
+  assert.equal(await play.getAttribute('aria-label'),'Spill av');
+  assert.equal(await current(),'2');
+  for(const [width,height] of [[1366,768],[1137,650],[390,844],[320,700]]){
+   await page.setViewportSize({width,height});
+   const layout=await model.evaluate(el=>{
+    const scene=el.querySelector('canvas').getBoundingClientRect();
+    const controls=[...el.querySelectorAll('button,input')].map(control=>control.getBoundingClientRect());
+    return {overflow:el.scrollWidth-el.clientWidth,sceneWidth:scene.width,sceneHeight:scene.height,
+     controlsFit:controls.every(box=>box.left>=-1&&box.right<=innerWidth+1&&box.width>0&&box.height>0),
+     height:Math.max(scene.bottom,...controls.map(box=>box.bottom))-Math.min(scene.top,...controls.map(box=>box.top))};
+   });
+   assert.ok(layout.overflow<=1&&layout.controlsFit&&layout.sceneWidth>210&&layout.sceneHeight>120&&layout.height<=height,JSON.stringify({width,layout}));
+   assert.equal(await time.inputValue(),'620','Resizing preserves the paused frame');
   }
  });
  await attempt('Decay comparison and animation fit the same screen',async()=>{

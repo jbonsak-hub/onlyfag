@@ -2,7 +2,7 @@ const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const root=path.resolve(__dirname,'..');
 const radiationIds=['radioaktivitet','stralevern'];
-const radiationModules=['radioactivity','radioactivity-questions','chart-practice','decay-lesson','half-life','ionisation-models','isotope-builder','isotope-builder-maps','isotope-data','isotope-grouping','isotope-snapshot','nuclear-energy','nuclide-intro','radon-series','reaction-practice','smoke-detector-question'];
+const radiationModules=['radioactivity','radioactivity-questions','chart-practice','decay-lesson','half-life','ionisation-models','isotope-builder','isotope-builder-maps','isotope-data','isotope-grouping','isotope-snapshot','nuclear-energy','nuclear-particles','nuclear-scenes','solar-disc','steam-cycle','nuclide-intro','radon-series','reaction-practice','smoke-detector-question'];
 const publishedIds=['bolger','fenomener','em','atomer','universet','kommunikasjon',...radiationIds];
 const canonicalModules=new Set(['wave-basics','wave-visuals','waves','waves-rainbow','refraction-lab','refraction-examples','examples-dialog','diffraction-lab','resonance-swing','resonance-tuning-forks','flight-doppler','light-doppler','animation-clock','math-presentation','em-spectrum','absorption','light-duality','atom-topic','atom-lab','hydrogen-series','hydrogen-series-quiz','element-spectra','element-spectra-data','spectra-lab','spectra-lab-data',
  'universe-topic','blackbody-viewport','blackbody-lab','cosmology-timeline','cosmology-timeline-visuals','bigbang-evidence','background-radiation-lab','primordial-elements-lab','stellar-lifecycle','stellar-spectra','solar-spectrum-data','green-star-question','star-doppler-question','star-spectrum-question','star-temperature-question',
