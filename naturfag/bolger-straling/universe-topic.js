@@ -1,5 +1,5 @@
-import {universeTimelineHtml, mountUniverseTimeline} from './cosmology-timeline.js?v=20261129-stjerner-univers';
-import {bigBangEvidenceHtml, mountBigBangEvidence} from './bigbang-evidence.js?v=20261130-bolgeintro';
+import {universeTimelineHtml, mountUniverseTimeline} from './cosmology-timeline.js?v=20261213-kosmos';
+import {bigBangEvidenceHtml, mountBigBangEvidence} from './bigbang-evidence.js?v=20261213-kosmos';
 import {greenStarQuestion,recombinationTemperatureQuestion} from './green-star-question.js?v=20261130-cie-forenklet';
 import {starDopplerQuestion} from './star-doppler-question.js?v=20261129-stjerneoppgaver';
 import {starSpectrumQuestion} from './star-spectrum-question.js?v=20261129-stjerneoppgaver';
@@ -62,11 +62,11 @@ const universeSections = [
     body: `<p class="key">Lys fra en stjerne som beveger seg mot oss, får kortere bølgelengder (blåforskyvning). Beveger den seg fra oss, blir bølgelengdene lengre (rødforskyvning). Dra i glideren og se hvordan hele mønsteret flytter seg.</p>${stellarMotionHtml}`
   },
   {
-    title: 'Et univers som utvider seg og kjøles ned',
-    body: `<p class="key">Big Bang-modellen beskriver hvordan et tidlig, varmt og tett univers utvider seg og kjøles ned. Følg hvordan nye partikler og systemer kan dannes når forholdene endrer seg.</p>${universeTimelineHtml}`
+    title: 'Universets historie', anchor: 'universets-historie',
+    body: universeTimelineHtml
   },
   {
-    title: 'Tre spor etter Big Bang',
+    title: 'Tre spor etter Big Bang', anchor: 'big-bang',
     body: bigBangEvidenceHtml
   }
 ];

@@ -1,251 +1,275 @@
-import {timelineSceneDefinitions,universeVisualFrame} from './cosmology-timeline-visuals.js';
+import {createUniverseFilm} from './cosmology-timeline-visuals.js?v=20261213-kosmos';
 
-// Equal lengths on this timeline span different intervals of physical time.
-// After atoms form, displayed temperature refers to the background radiation.
-export const universeEpochs = Object.freeze([
- {name:'Big Bang: den varme starten',short:'Kvarker',age:'De første mikrosekundene',seconds:1e-6,temperature:2e12,temperatureText:'Over 10¹² K',temperatureLabel:'Temperatur i det tidlige universet',structure:'Kvarker og andre små partikler',description:'Universet er svært varmt og tett. Kvarker beveger seg i en partikkelsuppe. Varmen hindrer dem i å bli værende sammen i protoner og nøytroner.',change:'Når universet utvider seg, synker temperaturen.',legend:'Små fargede prikker: kvarker · Lyse prikker: andre partikler',scale:'Et mikroskopisk utsnitt av den varme partikkelsuppen.'},
- {name:'Kvarker blir til protoner og nøytroner',short:'Protoner og nøytroner',age:'Noen titalls mikrosekunder',seconds:3e-5,temperature:1e12,temperatureText:'Omtrent 10¹² K',temperatureLabel:'Temperatur i det tidlige universet',structure:'Protoner og nøytroner',description:'Det blir kjølig nok til at kvarker bindes sammen. Tre kvarker danner et proton eller et nøytron. Disse blir byggesteinene i atomkjernene.',change:'Byggesteiner som før var frie, kan nå danne bundne partikler.',legend:'Rød: proton · Blå: nøytron · Små prikker inni: kvarker',scale:'Vi zoomer inn: hvert proton og nøytron består av kvarker.'},
- {name:'De første lette atomkjernene dannes',short:'Lette atomkjerner',age:'Omtrent 3–20 minutter',seconds:180,temperature:1e9,temperatureText:'Omtrent 10⁹ → 10⁸ K',temperatureLabel:'Temperatur i det tidlige universet',structure:'Hydrogenkjerner og heliumkjerner',description:'Noen protoner og nøytroner bindes til heliumkjerner. Mange protoner blir igjen som hydrogenkjerner. Elektronene er fortsatt frie: dette er kjerner, ennå ikke nøytrale atomer.',change:'Utvidelse og avkjøling avslutter snart denne korte perioden med kjernedannelse.',legend:'Rød: proton · Blå: nøytron · Små lyse prikker: frie elektroner',scale:'Et utsnitt med lette kjerner. Antall og størrelser er skjematiske.'},
- {name:'Atomer dannes, og lyset slipper fri',short:'Atomer',age:'Omtrent 380 000 år',seconds:380000*365.25*86400,temperature:3000,temperatureText:'Omtrent 3000 K',temperatureLabel:'Temperatur i gassen og strålingen',structure:'Nøytrale hydrogen- og heliumatomer',description:'Det blir kjølig nok til at elektroner kan bli bundet til kjerner. Det blir færre frie elektroner som sprer lyset. Universet blir gjennomsiktig, og gammelt lys kan reise langt.',change:'Dette lyset observerer vi i dag som kosmisk bakgrunnsstråling.',legend:'Atomkjerne i midten · Lys prikk på ringen: elektron · Bølge: lys',scale:'Vi zoomer ut til hele atomer. Elektronringene er et symbol.'},
- {name:'Tyngdekraften samler gass til stjerner',short:'Første stjerner',age:'Noen hundre millioner år',seconds:200e6*365.25*86400,temperature:50,temperatureText:'Noen titalls kelvin',temperatureLabel:'Temperatur i bakgrunnsstrålingen',structure:'Gasskyer og de første stjernene',description:'Tyngdekraften trekker gass inn mot tettere områder. Inne i skyene blir gassen varmere når den presses sammen. Når fusjon starter, tennes stjerner.',change:'Bakgrunnen kjøles fortsatt ned, samtidig som stjerner får varme kjerner.',legend:'Blå slør: gasskyer · Lyse punkter: nye stjerner',scale:'Nå ser vi stjerneskala. Stjerner er mye større enn atomer.'},
- {name:'Galakser vokser og utvikles',short:'Galakser',age:'Omtrent 1 milliard år',seconds:1e9*365.25*86400,temperature:20,temperatureText:'Omtrent 20 K',temperatureLabel:'Temperatur i bakgrunnsstrålingen',structure:'Galakser med mange stjerner',description:'Galakser med stjerner, gass og mørk materie vokser og slår seg sammen. I stjerner og ved voldsomme stjernehendelser dannes tyngre grunnstoffer. De første galaksene fantes allerede tidligere.',change:'Hydrogen og helium fra den tidlige fasen er råstoff for stjerner og galakser.',legend:'Hver spiral er en galakse med svært mange stjerner',scale:'Vi zoomer langt ut. Hele galakser er synlige som små figurer.'},
- {name:'Sola og solsystemet dannes',short:'Solsystemet',age:'Omtrent 9,2 milliarder år',seconds:9.2e9*365.25*86400,temperature:4,temperatureText:'Omtrent 4 K',temperatureLabel:'Temperatur i bakgrunnsstrålingen',structure:'Sola, planeter og mindre legemer',description:'For omtrent 4,6 milliarder år siden dannes Sola og planetene. Skyen inneholder også tyngre grunnstoffer fra tidligere stjernegenerasjoner: blant annet stoffet i jorda og oss.',change:'Solsystemet er mye yngre enn universet.',legend:'Stor lysende kule: Sola · Mindre kuler: planeter',scale:'Vi zoomer inn til ett solsystem. Baner og størrelser er skjematiske.'},
- {name:'Universet i dag',short:'I dag',age:'Omtrent 13,8 milliarder år',seconds:13.8e9*365.25*86400,temperature:2.725,temperatureText:'2,725 K',temperatureLabel:'Temperatur i bakgrunnsstrålingen',structure:'Galakser, grupper og galaksehoper',description:'På store skalaer ligger galakser i grupper, hoper og tråder med store tomrom mellom. Universet utvider seg fortsatt. Bundne systemer, som solsystemer og galakser, utvider seg ikke på samme måte.',change:'Sporene etter den varme starten finnes fortsatt i lyset og stoffet rundt oss.',legend:'Lyse samlinger: galaksehoper · Svake tråder: struktur på stor skala',scale:'Vi zoomer ut til galaksehoper og det kosmiske nettverket.'}
-].map(epoch=>Object.freeze(epoch)));
-export const getUniverseEpoch = value => universeEpochs[Math.max(0,Math.min(universeEpochs.length-1,Math.round(Number(value)||0)))];
+const number=new Intl.NumberFormat('nb-NO',{maximumSignificantDigits:3});
+const year=365.25*86400;
+export const universeEpochs=Object.freeze([
+  {
+    short:'Kvarker',name:'Big Bang – en varm start',seconds:1e-6,temperature:2e12,
+    description:'Hele universet er varmt og tett. De små fargede kulene er kvarker. Når universet utvider seg, synker temperaturen.'
+  },{
+    short:'Protoner',name:'Tre kvarker binder seg sammen',seconds:3e-5,temperature:1e12,
+    description:'Det blir kjølig nok til at tre kvarker kan danne et proton eller et nøytron. Følg de oransje protonene og de blå nøytronene videre.'
+  },{
+    short:'Kjerner',name:'De første atomkjernene',seconds:240,temperature:8e8,
+    description:'To protoner og to nøytroner danner en heliumkjerne. De fleste protonene blir igjen som hydrogenkjerner. Frie elektroner sprer lyset i alle retninger.'
+  },{
+    short:'Atomer',name:'Lyset slipper fri',seconds:380000*year,temperature:3000,
+    description:'Elektroner bindes til atomkjernene. Nå kan lyset reise langt uten å bli spredt. Vi ser fortsatt dette lyset som bakgrunnsstråling.'
+  },{
+    short:'Stjerner',name:'Fra gass til stjerner',seconds:200e6*year,temperature:50,
+    description:'Tyngdekraften trekker gass mot områder med litt mer stoff. Gassen blir varmere når den presses sammen. Til slutt starter fusjon, og stjerner tennes.'
+  },{
+    short:'Galakser',name:'Galakser vokser',seconds:4e9*year,temperature:7,
+    description:'Galakser vokser når de trekker til seg gass og smelter sammen med andre galakser. Noen får spiralarmer der nye stjerner blir til.'
+  },{
+    short:'Solsystemet',name:'Sola og planetene blir til',seconds:9.2e9*year,temperature:3.9,
+    description:'En sky av gass og støv trekker seg sammen. Sola tennes i midten, og planeter vokser i skiva rundt. Jernet i jorda kommer fra tidligere stjerner.'
+  },{
+    short:'I dag',name:'Et kosmisk nettverk',seconds:13.8e9*year,temperature:2.725,
+    description:'I de lyse knutepunktene ligger store hoper av galakser. Mellom dem går det lange tråder av materie rundt enorme, nesten tomme områder.'
+  }
+].map(epoch=>Object.freeze({...epoch,age:ageText(epoch.seconds)})));
 
-const intervals=[
-  {name:'Kvarker bindes sammen',description:'Når universet kjøles, kan kvarkene holde seg sammen. Tre kvarker danner et proton eller et nøytron.',legend:'Fargede prikker = kvarker. Rød ring = proton. Blå ring = nøytron.',scale:'Partikkelskala.'},
-  {name:'Protoner og nøytroner danner kjerner',description:'Protoner og nøytroner kan etter hvert binde seg sammen i lette atomkjerner. Mange protoner blir igjen alene som hydrogenkjerner.',legend:'Rød = proton. Blå = nøytron. Lyseblå prikk = fritt elektron.',scale:'Partikkel- og kjerneskala.'},
-  {name:'Fra frie elektroner til nøytrale atomer',description:'Etter lang tid blir det kjølig nok til at elektroner binder seg til kjernene. Når færre elektroner er frie, spres lyset sjeldnere og kommer lenger.',legend:'Lyseblå prikker = elektroner. Gul bølge = lys.',scale:'Fra kjerneskala til atomskala.'},
-  {name:'Gass samler seg og de første stjernene tennes',description:'Lenge finnes bare gass og stråling. Tyngdekraften samler gass i tettere skyer. Skyenes kjerner blir til slutt varme nok til fusjon.',legend:'Blå og fiolette slør = gass. Lyse punkter = stjerner.',scale:'Vi går fra atomskala til et mye større utsnitt med hele gasskyer.'},
-  {name:'Stjerner samles i voksende galakser',description:'Stjerner, gass og mørk materie samles under tyngdekraften. Galakser vokser og slår seg sammen over lang tid.',legend:'Lyse punkter = stjerner. Samlinger med spiralform = galakser.',scale:'Fra gasskyer til et utsnitt med flere galakser.'},
-  {name:'En gass- og støvsky blir til solsystemet',description:'Vi følger én sky i en galakse. Sola dannes i midten, og støv og gass i den roterende skiva samler seg etter hvert til planeter.',legend:'Det lyse sentrum i skiva er den unge sola. Mindre kuler viser planeter i vekst.',scale:'Fra galakseskala til et nærbilde av ett solsystem.'},
-  {name:'Fra solsystemet til det kosmiske nettverket',description:'Vi ser stadig større utsnitt. På de største skalaene er galakser samlet i hoper og tråder, med store tomrom mellom.',legend:'Små spiraler = galakser. Lysere knutepunkter = galaksehoper.',scale:'Vi går fra ett solsystem til et stort utsnitt med mange galaksehoper.'}
+const webStory=[
+  ['Små forskjeller','Stoffet er nesten jevnt fordelt. Noen steder er det litt tettere enn andre. Følg det samme utsnittet mens universet utvider seg.'],
+  ['Tettere områder vokser','Der det allerede er mer materie, er tyngdekraften litt sterkere. Mer stoff trekkes inn, og forskjellene vokser. Gass samler seg rundt klumper av mørk materie.'],
+  ['Trådene trer fram','Materie trekkes mot de samme områdene fra flere sider. Det dannes lange tråder. Der trådene møtes, samler det seg ekstra mye stoff.'],
+  ['Hoper og tomrom','Galakser trekkes langs trådene mot knutepunktene. Her vokser det fram galaksehoper. Legg merke til hvor lite stoff som blir igjen i tomrommene.'],
+  ['Fra små forskjeller til et nettverk','Tyngdekraften har forsterket små forskjeller gjennom milliarder av år. Dra glideren tilbake og se hvordan tråder og hoper vokste fram.']
 ];
 const last=universeEpochs.length-1;
-const secondsInYear=365.25*86400;
 const clamp=value=>Math.max(0,Math.min(last,Number(value)||0));
-const logMix=(a,b,t)=>a*(b/a)**t;
-const digits=(n,precision=0)=>n.toLocaleString('nb-NO',{maximumFractionDigits:precision});
-const superscript=value=>String(value).replace(/./g,d=>({'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'})[d]);
+export const getUniverseEpoch=value=>universeEpochs[Math.round(clamp(value))];
 
-function approximateAge(seconds){
-  const time=seconds<.001?[seconds*1e6,'mikrosekunder']:
-    seconds<1?[seconds*1000,'millisekunder']:
-    seconds<60?[seconds,'sekunder']:
-    seconds<3600?[seconds/60,'minutter']:
-    seconds<86400?[seconds/3600,'timer']:
-    seconds<secondsInYear?[seconds/86400,'dager']:
-    seconds<1e6*secondsInYear?[seconds/secondsInYear,'år']:
-    seconds<1e9*secondsInYear?[seconds/(1e6*secondsInYear),'millioner år']:[seconds/(1e9*secondsInYear),'milliarder år'];
-  const value=Number(time[0].toPrecision(2));
-  const singular={mikrosekunder:'mikrosekund',millisekunder:'millisekund',sekunder:'sekund',minutter:'minutt',timer:'time',dager:'dag',
-    'millioner år':'million år','milliarder år':'milliard år'};
-  const unit=value===1?(singular[time[1]]||time[1]):time[1];
-  return `Ca. ${digits(value,value<10?1:0)} ${unit}`;
+function ageText(seconds){
+  const [scale,one,other]=[
+    [1e9*year,'milliard år','milliarder år'],[1e6*year,'million år','millioner år'],[year,'år'],
+    [86400,'dag','dager'],[3600,'time','timer'],[60,'minutt','minutter'],[1,'sekund','sekunder'],
+    [.001,'millisekund','millisekunder'],[1e-6,'mikrosekund','mikrosekunder']
+  ].find(([unit])=>seconds>=unit);
+  const n=Number((seconds/scale).toPrecision(3));
+  return number.format(n)+' '+(n===1||!other?one:other);
 }
-
-function approximateTemperature(temperature){
-  if(temperature<100000)return `Ca. ${digits(temperature,temperature<10?2:0)} K`;
-  const exponent=Math.floor(Math.log10(temperature));
-  return `Ca. ${digits(temperature/10**exponent,1)} · 10${superscript(exponent)} K`;
+function temperatureText(k){
+  if(k<1e5)return (k===2.725?'2,725':number.format(k))+' K';
+  const e=Math.floor(Math.log10(k)),m=number.format(k/10**e);
+  const power=String(e).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+  return (m==='1'?'':m+' · ')+'10'+power+' K';
 }
-
 export function getUniverseTimelineState(value){
-  const position=clamp(value),index=Math.floor(position),fraction=position-index;
-  const epoch=universeEpochs[index];
-  if(fraction===0)return {...epoch,position};
-  // Leave more room to see short changes near the end of the long eras.
-  const elapsed=1-(1-fraction)**[1.4,3,3.8,1.7,1.4,3.2,1.3][index];
-  const next=universeEpochs[index+1];
-  const seconds=logMix(epoch.seconds,next.seconds,elapsed);
-  const temperature=logMix(epoch.temperature,next.temperature,elapsed);
-  return {...intervals[index],position,seconds,temperature,
-    age:approximateAge(seconds),temperatureText:approximateTemperature(temperature),
-    temperatureLabel:index>=3?'Temperatur i bakgrunnsstrålingen':epoch.temperatureLabel
-  };
+  const position=clamp(value),i=Math.floor(position),fraction=position-i;
+  const start=universeEpochs[i],end=universeEpochs[i+1];
+  // Stretch out brief formation events at the end of very long intervals.
+  const mix=key=>fraction===0?start[key]:start[key]*(end[key]/start[key])**(1-(1-fraction)**[1,6,3.4,1.2,1,2.2,1][i]);
+  const seconds=mix('seconds'),temperature=mix('temperature');
+  return {...getUniverseEpoch(position),position,seconds,temperature,
+    age:ageText(seconds),temperatureText:temperatureText(temperature)};
 }
 
-const initial=universeEpochs[0];
 const styles=`<style>
-.topic-page #ct-universe-model{max-width:none}
-#ct-universe-model{container-type:inline-size}
-.ct-timeline-grid{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(218px,1fr);
-  grid-template-rows:auto minmax(0,1fr);grid-template-areas:"figure info" "tools info";gap:11px 16px;align-items:start}
-.ct-timeline-figure{grid-area:figure;min-width:0;margin:0}
-.ct-timeline-figure h4{margin:0 0 7px;font-size:1.12rem;line-height:1.25;color:var(--ink)}
-.topic-page #ct-universe-svg{display:block;width:100%;height:auto;max-height:none;border-radius:11px;overflow:hidden}
-.ct-timeline-info{grid-area:info;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-width:0}
-.ct-readout{display:grid;gap:7px;margin:0 0 8px}
-.ct-readout div{padding-bottom:6px;border-bottom:1px solid var(--line)}
-.ct-readout dt{font-size:.8rem;font-weight:600;color:var(--muted);line-height:1.3}
-.ct-readout dd{font-size:.98rem;font-weight:700;margin:1px 0 0;line-height:1.35;font-variant-numeric:tabular-nums}
-.ct-description{font-size:.88rem;line-height:1.47;margin:0 0 7px}
-.ct-cause{color:var(--green);font-weight:650;display:block;margin-top:4px}
-.ct-detail{font-size:.79rem;line-height:1.4;margin:6px 0 0;color:var(--muted)}
-.ct-detail strong{color:var(--ink)}
-.ct-timeline-controls{grid-area:tools;min-width:0}
-.ct-scrubber{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center}
-.ct-scrubber label{display:block;font-size:.76rem;font-weight:650;min-width:0;color:var(--muted)}
-.ct-scrubber input{display:block;min-width:0;width:100%;min-height:25px;margin:0;accent-color:var(--green)}
-.ct-scrubber button{min-width:0;min-height:35px;padding:4px 8px;font-size:.77rem;white-space:nowrap}
-.ct-scrubber button:disabled{opacity:.45;cursor:default}
-.ct-milestones{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
-.ct-milestones button{min-width:0;min-height:36px;padding:4px 2px;line-height:1.17;font-size:.78rem;color:var(--muted);
-  border-color:transparent;background:none;font-weight:600}
-.ct-milestones button::before{content:"";display:block;width:7px;height:7px;margin:0 auto 4px;border-radius:50%;
-  border:1px solid var(--muted)}
-.ct-milestones button[aria-current=step]{color:var(--green);background:var(--green-soft)}
-.ct-milestones button[aria-current=step]::before{border-color:var(--green);background:var(--green)}
-#ct-universe-model .ct-method{margin:8px 0 0}
-.ct-method p{margin:5px 0;line-height:1.5;max-width:85ch}
-@container(max-width:690px){
-  .ct-timeline-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"figure" "tools" "info";gap:8px}
-  .ct-timeline-figure h4{min-height:2.5em;display:flex;align-items:end}
-  .ct-readout{grid-template-columns:repeat(2,minmax(0,1fr))}
+.topic-page #ct-universe-model{container:history / inline-size;max-width:none;padding:clamp(8px,1.25vw,16px)}
+.ct-story{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(250px,1fr);gap:14px}
+.ct-player{min-width:0;display:flex;flex-direction:column;background:#060b1e;border-radius:11px;overflow:hidden}
+.topic-page #ct-scene{display:block;width:100%;min-height:268px;height:clamp(285px,min(42cqw,54vh),550px);max-height:none;flex:auto;border-radius:0;background:none}
+.ct-tools{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#101731;color:#fff}
+.ct-tools button{display:grid;place-items:center;padding:0;min-height:36px;min-width:36px;color:#fff;background:transparent;border:0;border-radius:7px}
+.ct-tools button:hover:not(:disabled){background:#334062}
+.ct-tools button:disabled{opacity:.32}
+#ct-universe-model .ct-tools button svg{display:block;margin:0;width:20px;height:20px;fill:currentColor}
+#ct-play{border-radius:50%;background:#a6e5d8;color:#0d2532}
+#ct-play:hover{background:#d6fff4}
+#ct-epoch{display:block;min-width:0;flex:1;height:32px;margin:0 5px;padding:0;accent-color:#98e1d3;cursor:pointer}
+.ct-info{display:flex;flex-direction:column;gap:13px;padding:clamp(12px,1.6cqw,23px);border-radius:11px;background:var(--bg);border:1px solid var(--line)}
+.ct-info dl{margin:0;display:grid;gap:11px;border-bottom:1px solid var(--line);padding-bottom:14px;font-variant-numeric:tabular-nums}
+.ct-info dt{font-size:.79rem;line-height:1.4;color:var(--muted);font-weight:600}
+.ct-info dd{margin:1px 0 0;font-weight:730;line-height:1.25;font-size:clamp(16px,1.68cqw,21px);color:var(--ink)}
+#ct-temperature{color:var(--green)}
+#ct-scene-title{font-size:clamp(17px,1.8cqw,22px);line-height:1.22;letter-spacing:-.02em;margin:0}
+#ct-description{font-size:clamp(14px,1.39cqw,16px);line-height:1.52;margin:-5px 0 0}
+#ct-wide{display:flex;gap:9px;align-items:center;justify-content:center;padding:7px 9px;background:var(--surface);color:var(--green);font-size:14px;min-height:38px;line-height:1.22;margin-top:auto}
+#ct-wide svg{margin:0;width:20px;height:20px;fill:currentColor;flex:none}
+#ct-wide[aria-pressed=true],#ct-wide:hover{background:var(--green-soft);border-color:var(--green)}
+.ct-milestones{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:12px}
+.ct-milestones button{padding:6px 1px;min-width:0;min-height:38px;font-size:clamp(12px,1.28cqw,15px);line-height:1.15;font-weight:600;background:transparent;color:var(--ink)}
+.ct-milestones button:hover{background:var(--green-soft)}
+.ct-milestones button[aria-current=step]{background:#20634e;color:white;border-color:transparent}
+body.dark .ct-milestones button[aria-current=step]{background:#9ddac5;color:#0c302c}
+#ct-universe-model[data-wide] .ct-milestones{grid-template-columns:repeat(5,minmax(0,1fr))}
+#ct-universe-model .ct-method{margin:9px 0 0}
+.ct-method p{font-size:.89rem;margin:7px 0;max-width:90ch}
+@container history (max-width:800px){
+ .ct-milestones{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .ct-story{gap:9px}
+ .ct-info{gap:10px}
 }
-@media(max-width:550px){
-  .ct-milestones button{min-height:28px}
-  .ct-milestones button span{display:none}
-  .ct-milestones button::before{margin:0 auto}
-  .ct-scrubber{column-gap:6px}
-  .ct-scrubber button{padding-inline:6px}
-  .ct-scrubber .ct-dir-text{display:none}
+@container history (max-width:680px){
+ .ct-story{grid-template-columns:1fr}
+ .topic-page #ct-scene{min-height:180px;height:clamp(180px,62cqw,325px)}
+ .ct-info{display:grid;grid-template-columns:1fr;gap:9px}
+ .ct-info dl{grid-template-columns:1fr 1fr;padding-bottom:8px;gap:7px}
+ .ct-info dt{font-size:12px;min-height:2.8em;display:flex;align-items:end}
+ .ct-info dd{font-size:15px}
+ .ct-info dl{align-items:baseline}
+ .ct-milestones{margin-top:9px}
+ .ct-tools{padding:5px 6px;gap:2px}
+ #ct-epoch{margin:0 2px}
+}
+@container history (max-width:465px){
+ #ct-universe-model[data-wide] .ct-milestones,.ct-milestones{display:flex;flex-wrap:wrap;gap:4px}
+ .ct-milestones button{flex:1 1 29%;font-size:12px;padding:5px 2px;min-height:34px}
 }
 </style>`;
 
-export const universeTimelineHtml=`${styles}<div class="model ct-widget" id="ct-universe-model" data-model-layout="custom" data-no-animation-controls>
-  <div class="ct-timeline-grid">
-    <figure id="ct-universe-figure" class="ct-timeline-figure">
-      <h4 id="ct-scene-title">${initial.name}</h4>
-      <svg id="ct-universe-svg" viewBox="0 0 760 300" role="img" aria-labelledby="ct-figure-title" aria-describedby="ct-figure-desc">
-        <title id="ct-figure-title">${initial.name}</title>
-        <desc id="ct-figure-desc">${initial.description}</desc>
-        <defs>${timelineSceneDefinitions}</defs>
-        <rect id="ct-scene-background" width="760" height="300" fill="#4c2430"/>
-        <g id="ct-scene"></g>
-      </svg>
-    </figure>
-    <div class="ct-timeline-controls">
-      <div class="ct-scrubber">
-        <button type="button" id="ct-previous" aria-label="Forrige milepæl" disabled>← <span class="ct-dir-text">Forrige</span></button>
-        <label for="ct-epoch">Tidspunkt <span id="ct-epoch-value" aria-hidden="true">${initial.short}</span>
-          <input id="ct-epoch" type="range" min="0" max="${last}" step=".01" value="0" aria-valuetext="${initial.age}: ${initial.short}">
-        </label>
-        <button type="button" id="ct-next" aria-label="Neste milepæl"><span class="ct-dir-text">Neste</span> →</button>
-      </div>
-      <div class="ct-milestones" role="group" aria-label="Hopp til et tidspunkt">
-        ${universeEpochs.map((epoch,index)=>`<button type="button" data-ct-milestone="${index}" aria-label="${epoch.short}" title="${epoch.short}"${index===0?' aria-current="step"':''}><span>${epoch.short}</span></button>`).join('')}
+const icon=path=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+const playIcon=icon('M7 4v16l12-8z');
+const pauseIcon=icon('M6 4h4v16H6zM14 4h4v16h-4z');
+export const universeTimelineHtml=styles+`
+<div class="model ct-widget" id="ct-universe-model" data-model-layout="custom" data-no-animation-controls>
+  <div class="ct-story">
+    <div class="ct-player">
+      <canvas id="ct-scene" role="img" aria-labelledby="ct-scene-title" aria-describedby="ct-description"></canvas>
+      <div class="ct-tools">
+        <button type="button" id="ct-play" aria-label="Spill av">${playIcon}</button>
+        <button type="button" id="ct-previous" aria-label="Forrige milepæl" title="Forrige milepæl">${icon('M5 5h2v14H5zM19 5v14L8 12z')}</button>
+        <input id="ct-epoch" aria-label="Tid etter Big Bang" type="range" min="0" max="${last}" step=".01" value="0">
+        <button type="button" id="ct-next" aria-label="Neste milepæl" title="Neste milepæl">${icon('M17 5h2v14h-2zM5 5v14l11-7z')}</button>
       </div>
     </div>
-    <aside class="ct-timeline-info" aria-label="Tid, temperatur og forklaring">
-      <dl id="ct-readout" class="ct-readout">
-        <div><dt>Tid etter Big Bang</dt><dd id="ct-age">${initial.age}</dd></div>
-        <div><dt id="ct-temperature-label">${initial.temperatureLabel}</dt><dd id="ct-temperature">${initial.temperatureText}</dd></div>
+    <aside class="ct-info" aria-label="Tid, temperatur og forklaring">
+      <dl>
+        <div><dt>Tid etter Big Bang</dt><dd id="ct-age"></dd></div>
+        <div><dt id="ct-temperature-label"></dt><dd id="ct-temperature"></dd></div>
       </dl>
-      <p id="ct-description" class="ct-description">${initial.description}<strong class="ct-cause">${initial.change}</strong></p>
-      <p class="ct-detail"><strong>I figuren</strong> <span id="ct-scene-legend">${initial.legend}</span></p>
-      <p class="ct-detail" id="ct-scene-scale">${initial.scale}</p>
+      <h4 id="ct-scene-title"></h4>
+      <p id="ct-description"></p>
+      <button type="button" id="ct-wide" aria-pressed="false" title="Se hvordan materien klumper seg i samme utsnitt">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l10 3 5-5m-5 5 5 9-12 1-3-13m10 3-7 10" stroke="currentColor" stroke-width="1.4" fill="none"/><circle cx="4" cy="6" r="2.4"/><circle cx="14" cy="9" r="3"/><circle cx="19" cy="4" r="2"/><circle cx="19" cy="18" r="2.4"/><circle cx="7" cy="19" r="2.7"/></svg>
+        <span id="ct-wide-label">Følg materien</span>
+      </button>
     </aside>
   </div>
+  <div class="ct-milestones" role="group" aria-label="Hopp til en milepæl">
+    ${universeEpochs.map(({short},i)=>`<button type="button" data-ct-milestone="${i}">${short}</button>`).join('')}
+  </div>
   <details class="ct-method">
-    <summary>Om tids- og målestokken</summary>
-    <p>Glidebryteren gir plass til både de tidlige, raske endringene og de lange epokene. Milepælene har svært ulikt mellomrom i virkelig tid. Tidspunktene og temperaturene mellom dem er omtrentlige.</p>
-    <p>Figuren viser utsnitt av universet på ulike skalaer. Overgangen til en større skala følger hvordan mange små byggesteiner danner større systemer. Tidslinjen begynner i den tidlige, varme fasen.</p>
-    <p>Etter at atomer dannes, viser vi temperaturen i bakgrunnsstrålingen. Gass presses sammen og kan bli mye varmere lokalt, blant annet der stjerner dannes.</p>
-    <p>Kilder: <a href="https://science.nasa.gov/universe/overview/" target="_blank" rel="noopener">NASA – universets utvikling</a> · <a href="https://home.cern/science/physics/early-universe" target="_blank" rel="noopener">CERN – det tidlige universet</a>.</p>
+    <summary>Om tid, temperatur og størrelser</summary>
+    <p>Filmen veksler mellom nærbilder og store utsnitt. De første sekundene av filmen dekker bare mikrosekunder. Senere passerer milliarder av år på like kort tid. Tid og temperatur er omtrentlige.</p>
+    <p>Fra atomene dannes, følger vi temperaturen i bakgrunnsstrålingen. Selv om den synker, kan gass som presses sammen, bli varm nok til å danne stjerner.</p>
+    <p>«Følg materien» viser et utsnitt som utvider seg med universet. Punktene viser hvor stoffet samler seg. Nettverket er en illustrasjon. Avstander og størrelser er ikke i målestokk.</p>
+    <p><a href="https://science.nasa.gov/universe/overview/" target="_blank" rel="noopener">NASA om universets utvikling</a> · <a href="https://home.cern/science/physics/early-universe" target="_blank" rel="noopener">CERN om det tidlige universet</a></p>
   </details>
 </div>`;
 
 export function mountUniverseTimeline(root,api){
-  const find=id=>root.querySelector('#'+id);
-  const slider=find('ct-epoch'),scene=find('ct-scene'),model=find('ct-universe-model');
-  if(!slider||!scene)return ()=>{};
-  const previous=find('ct-previous'),next=find('ct-next'),background=find('ct-scene-background');
-  const milestones=[...model.querySelectorAll('[data-ct-milestone]')];
-  const age=find('ct-age'),temperature=find('ct-temperature'),temperatureLabel=find('ct-temperature-label');
-  const title=find('ct-scene-title'),legend=find('ct-scene-legend'),scale=find('ct-scene-scale');
-  const figureTitle=find('ct-figure-title'),figureDescription=find('ct-figure-desc');
-  const description=find('ct-description'),readout=find('ct-epoch-value');
-  const motion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
-  let position=0,shownTitle='',selected=-1,removeFrame=null,destination=null;
+  const find=id=>root.querySelector('#ct-'+id);
+  const slider=find('epoch'),canvas=find('scene'),model=find('universe-model');
+  if(!slider||!canvas)return ()=>{};
+  const play=find('play'),previous=find('previous'),next=find('next'),wideButton=find('wide');
+  const steps=[...model.querySelectorAll('[data-ct-milestone]')];
+  const title=find('scene-title'),description=find('description');
+  const age=find('age'),temperature=find('temperature'),label=find('temperature-label');
+  const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let position=0,wide=false,render,unsubscribe,visible=false,running=!motion.matches;
 
+  function paint(){
+    if(!canvas.clientWidth||!canvas.clientHeight)return;
+    render??=createUniverseFilm(canvas);
+    render(position,wide);
+  }
+  // Keep a caption in view long enough to read it while the film runs.
   function draw(value){
-    const state=getUniverseTimelineState(value);
-    position=state.position;
-    const rounded=Math.round(position*100)/100;
-    const active=Math.round(rounded);
-    const {background:color,scene:markup}=universeVisualFrame(position);
-    scene.innerHTML=markup;
-    background.setAttribute('fill',color);
-    slider.value=String(rounded);
-    slider.setAttribute('aria-valuetext',`${state.age}. ${state.name}`);
-    model.setAttribute('data-ct-position',rounded);
-    age.textContent=state.age;
-    temperature.textContent=state.temperatureText;
-    temperatureLabel.textContent=state.temperatureLabel;
-    if(shownTitle!==state.name){
-      shownTitle=state.name;
-      title.textContent=state.name;
-      figureTitle.textContent=state.name;
-      figureDescription.textContent=state.description;
-      legend.textContent=state.legend;
-      scale.textContent=state.scale;
-      description.innerHTML=state.description+(state.change?`<strong class="ct-cause">${state.change}</strong>`:'');
+    position=Math.max(wide?3:0,clamp(value));
+    const p=Math.round(position*100)/100;
+    const state=getUniverseTimelineState(p);
+    const i=wide?Math.round(p):[.65,1.54,2.66,3.29,4.53,5.47,6.56].filter(start=>p>=start).length;
+    const [name,text]=wide?webStory[i-3]:[universeEpochs[i].name,universeEpochs[i].description];
+    if(title.textContent!==name){
+      title.textContent=name;
+      description.textContent=text;
+      steps.forEach((button,index)=>{
+        if(index===i)button.setAttribute('aria-current','step');
+        else button.removeAttribute('aria-current');
+      });
     }
-    if(selected!==active){
-      if(selected>=0)milestones[selected].removeAttribute('aria-current');
-      selected=active;
-      milestones[selected].setAttribute('aria-current','step');
-      readout.textContent='· '+universeEpochs[selected].short;
-    }
-    previous.disabled=rounded===0;next.disabled=rounded===last;
+    const temperatureLabel=p<3?'Temperatur':'Strålingens temperatur';
+    if(label.textContent!==temperatureLabel)label.textContent=temperatureLabel;
+    if(age.textContent!==state.age)age.textContent=state.age;
+    if(temperature.textContent!==state.temperatureText)temperature.textContent=state.temperatureText;
+    slider.value=String(p);
+    slider.setAttribute('aria-valuetext',state.age+'. '+name);
+    model.setAttribute('data-ct-position',String(p));
+    previous.disabled=p===(wide?3:0);
+    next.disabled=p===last;
+    if(visible||render)paint();
   }
 
-  function stop(){
-    removeFrame?.();
-    removeFrame=null;
-    destination=null;
+  function playback(on){
+    unsubscribe?.();
+    unsubscribe=null;
+    running=on;
+    const action=on?'Pause':position===last?'Spill på nytt':'Spill av';
+    play.title=action;
+    play.setAttribute('aria-label',action);
+    play.innerHTML=on?pauseIcon:playIcon;
+    if(!on||!visible)return;
+    const startTime=api.now(canvas),start=position;
+    unsubscribe=api.onFrame(now=>{
+      if(now<=startTime)return;
+      draw(start+(now-startTime)/(wide?5:7.5));
+      if(position===last)playback(false);
+    },canvas);
+    api.play(canvas);
   }
-
-  function goTo(value){
-    const target=clamp(value);
-    stop();
-    if(position===target||motion?.matches){
-      draw(target);
-      return;
-    }
-    const start=position;
-    const duration=Math.min(.98,.32+Math.abs(target-start)*.15);
-    destination=target;
-    let started;
-    removeFrame=api.onFrame(time=>{
-      started??=time;
-      const elapsed=Math.min(1,(time-started)/duration);
-      const eased=elapsed*elapsed*(3-2*elapsed);
-      if(elapsed===1){
-        draw(target);
-        stop();
-      }else draw(start+(target-start)*eased);
-    },scene);
-    api.play(scene);
+  function seek(value){
+    draw(value);
+    playback(false);
   }
-
-  const seek=()=>{stop();draw(slider.value);};
-  const choose=event=>goTo(event.currentTarget.dataset.ctMilestone);
-  const stepBack=()=>goTo(Math.ceil(destination??position)-1);
-  const stepForward=()=>goTo(Math.floor(destination??position)+1);
-  slider.addEventListener('input',seek);
-  previous.addEventListener('click',stepBack);
-  next.addEventListener('click',stepForward);
-  milestones.forEach(button=>button.addEventListener('click',choose));
-  draw(slider.value);
+  play.addEventListener('click',()=>{
+    if(position===last)draw(wide?3:0);
+    playback(!running);
+  });
+  previous.addEventListener('click',()=>seek(Math.ceil(Number(slider.value))-1));
+  next.addEventListener('click',()=>seek(Math.floor(Number(slider.value))+1));
+  steps.forEach((button,i)=>button.addEventListener('click',()=>seek(i)));
+  slider.addEventListener('pointerdown',()=>playback(false));
+  slider.addEventListener('input',()=>seek(slider.value));
+  wideButton.addEventListener('click',()=>{
+    wide=!wide;
+    if(wide)model.setAttribute('data-wide','');
+    else model.removeAttribute('data-wide');
+    slider.min=wide?'3':'0';
+    wideButton.setAttribute('aria-pressed',String(wide));
+    wideButton.title=wide?'Se hele universets historie':'Se hvordan materien klumper seg i samme utsnitt';
+    find('wide-label').textContent=wide?'Tilbake til filmen':'Følg materien';
+    steps.forEach((button,i)=>{
+      button.hidden=wide&&i<3;
+      button.textContent=wide?['Jevn gass','Fortetning','Tråder','Hoper','I dag'][i-3]||'':universeEpochs[i].short;
+    });
+    draw(wide?3:0);
+    playback(!motion.matches);
+  });
+  const reduce=()=>{if(motion.matches)playback(false);};
+  motion.addEventListener?.('change',reduce);
+  const size=new ResizeObserver(()=>{if(visible)paint();});
+  window.addEventListener?.('beforeprint',paint);
+  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(([entry])=>{
+    const show=entry.isIntersecting&&entry.intersectionRatio>=.35;
+    if(entry.isIntersecting&&!show&&!render)paint();
+    if(visible===show)return;
+    visible=show;
+    if(visible)paint();
+    playback(running);
+  },{threshold:[0,.35]}):null;
+  visible=!observer;
+  draw(0);
+  playback(running);
+  size.observe(canvas);
+  observer?.observe(canvas);
   return ()=>{
-    stop();
-    slider.removeEventListener('input',seek);
-    previous.removeEventListener('click',stepBack);
-    next.removeEventListener('click',stepForward);
-    milestones.forEach(button=>button.removeEventListener('click',choose));
+    size.disconnect();
+    window.removeEventListener?.('beforeprint',paint);
+    observer?.disconnect();
+    unsubscribe?.();
+    motion.removeEventListener?.('change',reduce);
   };
 }

@@ -318,6 +318,14 @@ async function runRevisionChecks({modelFixture,topics}={}){
   const e=timeline.universeEpochs[i];assert.ok(e.seconds>0&&e.temperature>0);
   if(i){assert.ok(e.seconds>timeline.universeEpochs[i-1].seconds);assert.ok(e.temperature<timeline.universeEpochs[i-1].temperature);}
  }
+ let previousEra=timeline.getUniverseTimelineState(0);
+ for(let step=1;step<=700;step++){
+  const era=timeline.getUniverseTimelineState(step/100);
+  assert.ok(era.seconds>previousEra.seconds && era.temperature<previousEra.temperature,'Age increases and radiation cools throughout the film at '+step);
+  previousEra=era;
+ }
+ near(timeline.getUniverseTimelineState(3).temperature,evidence.cmb(0).temperature);
+ near(previousEra.temperature,evidence.cmb(1).temperature);
  assert.equal(timeline.getUniverseEpoch(-100),timeline.universeEpochs[0]);
  assert.equal(timeline.getUniverseEpoch(100),timeline.universeEpochs.at(-1));
  for(const scale of [1,1.5,2.6]){const red=evidence.redshift(scale);near(red.wavelength/486.13,scale);near(red.z,scale-1);}
