@@ -1,4 +1,4 @@
-import {periodicTableFigure} from '../../naturfag/bolger-straling/periodic-table-figure.js?v=20261210-isotopoppgaver';
+import {periodicTableFigure} from './periodic-table-figure.js?v=20261210-isotopoppgaver';
 
 const styles = `<style>
 .q-card:has(.ra-reaction-practice .rp-chain){display:block}

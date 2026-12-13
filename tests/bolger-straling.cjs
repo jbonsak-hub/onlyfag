@@ -3,7 +3,7 @@ let pw;if(!process.argv.includes('--data-only')){for(const candidate of [process
 const root=path.resolve(__dirname,'..'),shots=path.resolve(root,'../research/bolger-straling-qa');
 const ids=['bolger','fenomener','em','atomer','universet','kommunikasjon','radioaktivitet','stralevern','atmosfaeren'];
 const moduleNames=['wave-basics','waves','em-spectrum','atom-topic','universe-topic','communication','radioactivity','cosmos-environment'];
-const {publishedIds,modulePath,moduleUrl,browserModuleUrl,rendererPath}=require('./bolger-straling-paths.cjs');
+const {publishedIds,radiationIds,radiationModules,modulePath,moduleUrl,browserModuleUrl,rendererPath}=require('./bolger-straling-paths.cjs');
 const prototypeIds=ids.filter(id=>!publishedIds.includes(id));
 const questionTypes=['mcq','number','open','sort','matrix','diagram','reaction'];
 const temperatureSliderPosition=kelvin=>String(Math.round(1000*Math.log(kelvin/250)/Math.log(100)));
@@ -138,7 +138,7 @@ function assertMatrixQuestion(q,correct){
  assert.equal(unique.size,146);
  const publicTopics=source.filter(t=>publishedIds.includes(t.id));
  assert.deepEqual(publicTopics.map(t=>t.id),publishedIds);
- assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,12,18,19,17,12]);
+ assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,12,18,19,17,12,23,17]);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='sort').map(question=>question.id),['em-15','atom-19','ra-q18']);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='diagram').map(question=>question.id),['em-19','atom-10','atom-21','atom-22']);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='reaction').map(question=>question.id),reactionIds);
@@ -162,7 +162,7 @@ function assertMatrixQuestion(q,correct){
  for(const [questionId,topicId] of [['wv-b8','em'],['wv-f3','em'],['wv-f13','universet']])assert.equal(source.find(t=>t.questions.some(q=>q.id===questionId))?.id,topicId,'Moved question belongs to its current teaching topic: '+questionId);
  const standingTask=publicTopics[0].questions.find(q=>q.id==='wv-b11');assert.ok(standingTask&&!/knut|\bbuk/i.test(standingTask.prompt+' '+standingTask.answer),'Standing-wave reasoning does not require the excluded glossary terms.');
  const publicEntry=fs.readFileSync(path.join(root,'naturfag/bolger-straling/entry.js'),'utf8');
- assert.deepEqual([...publicEntry.matchAll(/import \{(?:topics as \w+|emTopic|atomTopic|universeTopic)\} from ['"]([^'"]+)['"]/g)].map(m=>m[1].split('?')[0]).sort(),['./atom-topic.js','./communication.js','./em-spectrum.js','./universe-topic.js','./wave-basics.js','./waves.js'],'The published entry imports all released topic modules.');
+ assert.deepEqual([...publicEntry.matchAll(/import \{(?:topics as \w+|emTopic|atomTopic|universeTopic)\} from ['"]([^'"]+)['"]/g)].map(m=>m[1].split('?')[0]).sort(),['./atom-topic.js','./communication.js','./em-spectrum.js','./radioactivity.js','./universe-topic.js','./wave-basics.js','./waves.js'],'The published entry imports all released topic modules.');
  const {atomTopic}=sourceModules['atom-topic'];
  assert.equal(atomTopic.id,'atomer');
  assert.equal(atomTopic.sections[0].title,'Spekteret til hydrogen');
@@ -188,10 +188,12 @@ function assertMatrixQuestion(q,correct){
  assert.match(starSpectrum.prompt,/målt lyset fra en ukjent stjerne/);
  assert.equal(starSpectrum.choices[starSpectrum.correct],'Hydrogen og helium');
  assert.deepEqual(sourceModules.communication.topics.map(t=>t.id),['kommunikasjon']);
+ assert.deepEqual(sourceModules.radioactivity.topics.map(t=>t.id),radiationIds);
  assert.deepEqual(sourceModules['cosmos-environment'].topics.map(t=>t.id),['atmosfaeren']);
  const prototypeEntry=fs.readFileSync(path.join(root,'prototyper/bolger-straling/app.js'),'utf8');
- assert.doesNotMatch(prototypeEntry,/(?:wave-basics|waves|communication)\.js/);
- for(const file of ['wave-basics.js','waves.js','em-spectrum.js','absorption.js','em-atoms.js','atom-lab.js','element-spectra.js','element-spectra-data.js','universe-topic.js','blackbody-lab.js','cosmology-timeline.js','bigbang-evidence.js','stellar-lifecycle.js','stellar-spectra.js','green-star-question.js','planck-cmb.webp','sollys-og-syn.webp','stellar-art'])assert.ok(!fs.existsSync(path.join(root,'prototyper/bolger-straling',file)),'Published modules and assets have one canonical source: '+file);
+ assert.doesNotMatch(prototypeEntry,/(?:wave-basics|waves|communication|radioactivity)\.js/);
+ for(const name of radiationModules)assert.ok(fs.existsSync(modulePath(name)),'The radiation module is published: '+name);
+ for(const file of ['wave-basics.js','waves.js','em-spectrum.js','absorption.js','em-atoms.js','atom-lab.js','element-spectra.js','element-spectra-data.js','universe-topic.js','blackbody-lab.js','cosmology-timeline.js','bigbang-evidence.js','stellar-lifecycle.js','stellar-spectra.js','green-star-question.js','planck-cmb.webp','sollys-og-syn.webp','stellar-art',...radiationModules.map(name=>name+'.js')])assert.ok(!fs.existsSync(path.join(root,'prototyper/bolger-straling',file)),'Published modules and assets have one canonical source: '+file);
  const appSource=fs.readFileSync(rendererPath,'utf8');
  assert.ok(!appSource.includes('animation-speed'),'The global animation-speed control was removed.');
  assert.ok(!appSource.includes('id="pause-button"'),'The global pause control was removed.');
@@ -590,11 +592,12 @@ function assertMatrixQuestion(q,correct){
  const data=await page.evaluate(async urls=>{const modules=await Promise.all(urls.map(url=>import(url)));return modules.flatMap(m=>m.topics??[m.emTopic??m.atomTopic??m.universeTopic]).map(t=>({id:t.id,title:t.title,sections:t.sections.length,questions:t.questions,terms:t.terms.length}));},moduleNames.map(browserModuleUrl));
  await attempt('Complete, distinct, well-formed question data',async()=>{
  assert.equal(data.length,9);const seen=new Set();for(const t of data){assert.ok(t.sections>0&&t.terms>0);assert.ok(t.questions.length>=10,t.id);for(const q of t.questions){assert.ok(!seen.has(q.id),'duplicate '+q.id);seen.add(q.id);assert.ok(q.prompt&&q.answer,q.id);assert.ok(questionTypes.includes(q.type),q.id);if(q.type==='mcq')assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.choices.length,q.id);if(q.type==='number')assertNumericQuestion(q);}}assert.equal(seen.size,146);});
- async function route(id,view='fagstoff'){
+ async function route(id,view='fagstoff',section){
   const isPublished=publishedIds.includes(id);
-  await page.goto((isPublished?base+'/naturfag.html#waves/':url+'#')+id+'/'+view);
+  await page.goto((isPublished?base+'/naturfag.html#waves/':url+'#')+id+'/'+view+(section?'/'+section:''));
   const scope=isPublished?page.frameLocator('#waves-module-frame'):page;
   await scope.locator('#topic-content').waitFor();
+  if(section)await scope.locator(`#wave-anchor-${section}:focus`).waitFor();
   await page.waitForTimeout(70);
   return scope;
  }
@@ -643,21 +646,32 @@ function assertMatrixQuestion(q,correct){
   if(difficulty)await selectDifficulty(difficulty);
   return {topic,model,board,spectrum,chooser,selectMode,selectDifficulty,targets,target,lineKeys,phase};
  }
- for(const id of prototypeIds)for(const view of ['fagstoff','oppgaver','begreper'])await attempt('Desktop render '+id+'/'+view,async()=>{
- await route(id,view);assert.ok((await page.locator('h1').innerText()).trim());assert.equal(await page.locator('#main').evaluate(e=>e.scrollWidth>e.clientWidth+1),false,'main content overflow');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'document overflow');assert.equal(await page.locator('#animation-speed,#pause-button,.viewbar,.page-head .eyebrow,.page-head .intro,.head-icon').count(),0,'No repeated topic introduction or global animation toolbar');if(view==='fagstoff')assert.ok(await page.locator('.content-section').count());else if(view==='oppgaver')assert.equal(await page.locator('.q-card').count(),data.find(t=>t.id===id).questions.length);});
+ const promotedAndPrototypeIds=[...radiationIds,...prototypeIds];
+ for(const id of promotedAndPrototypeIds)for(const view of ['fagstoff','oppgaver','begreper'])await attempt('Desktop render '+id+'/'+view,async()=>{
+  const content=await route(id,view);
+  const topic=data.find(t=>t.id===id);
+  const [selector,count]=view==='fagstoff'?['.content-section',topic.sections]:view==='oppgaver'?['.q-card',topic.questions.length]:['.term',topic.terms];
+  await content.locator(selector).first().waitFor();
+  assert.equal(await content.locator(selector).count(),count);
+  assert.ok((await content.locator('h1').innerText()).trim());
+  assert.equal(await content.locator('#main').evaluate(e=>e.scrollWidth>e.clientWidth+1),false,'main content overflow');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'document overflow');
+  assert.equal(await content.locator('#animation-speed,#pause-button,.viewbar,.page-head .eyebrow,.page-head .intro,.head-icon').count(),0,'No repeated topic introduction or global animation toolbar');
+  if(publishedIds.includes(id))assert.equal(await page.locator(`[data-waves-topic="${id}"][data-waves-view="${view}"]`).getAttribute('aria-current'),'page');
+ });
  // Exercise controls with reduced-motion enabled, so changes cannot be attributed to animation alone.
- for(const id of prototypeIds)await attempt('Working controls '+id,async()=>{
- await route(id);const controls=page.locator('#topic-content input,#topic-content select');const count=await controls.count();let changed=0;
+ for(const id of promotedAndPrototypeIds)await attempt('Working controls '+id,async()=>{
+ const content=await route(id);const controls=content.locator('#topic-content input,#topic-content select');const count=await controls.count();let changed=0;
  for(let i=0;i<count;i++){
  const c=controls.nth(i);if(!(await c.isVisible())||!(await c.isEnabled()))continue;
- const info=await c.evaluate(e=>({tag:e.tagName,type:e.type,id:e.id,value:e.value,min:e.min,max:e.max,options:e.tagName==='SELECT'?[...e.options].map(o=>o.value):[]}));
- const before=await page.locator('#topic-content').evaluate(e=>e.innerHTML);
+ const info=await c.evaluate(e=>({tag:e.tagName,type:e.type,id:e.id,value:e.value,min:e.min,max:e.max,options:e.tagName==='SELECT'?[...e.options].filter(option=>!option.matches(':disabled')).map(option=>option.value):[]}));
+ const before=await content.locator('#topic-content').evaluate(e=>e.innerHTML);
  if(info.tag==='SELECT'){const alt=info.options.find(v=>v!==info.value&&v!=='egen');if(alt===undefined)continue;await c.selectOption(alt);}
  else if(info.type==='range'){const next=info.value!==info.max?info.max:info.min;await c.fill(next);await c.dispatchEvent('input');}
  else if(info.type==='checkbox')await c.setChecked(!(await c.isChecked()));
  else if(info.type==='text'){await c.fill('B');await c.dispatchEvent('input');}
  else continue;
- await page.waitForTimeout(20);const after=await page.locator('#topic-content').evaluate(e=>e.innerHTML);if(after!==before)changed++;else warnings.push('No immediate model markup change for '+id+':'+info.id+' (may require animation to run).');
+ await page.waitForTimeout(20);const after=await content.locator('#topic-content').evaluate(e=>e.innerHTML);if(after!==before)changed++;else warnings.push('No immediate model markup change for '+id+':'+info.id+' (may require animation to run).');
  }
  if(count)assert.ok(changed>0,'No control updated model');
  });
@@ -726,15 +740,47 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await content.locator('#fd-scene').isVisible(),true);
  });
  await attempt('Half-life expectation',async()=>{
- await route('radioaktivitet');await page.locator('#ra-half-time').fill('3');await page.locator('#ra-half-time').dispatchEvent('input');assert.match(await page.locator('#ra-half-expected').innerText(),/25/);assert.equal(await page.locator('.ra-decayed').count()+await page.locator('.ra-population i:not(.ra-decayed)').count(),200);
+  const content=await route('radioaktivitet','fagstoff','halveringstid');
+  const time=content.locator('#ra-half-time'),population=content.locator('#ra-population');
+  const remaining=content.locator('#ra-half-count'),axis=content.locator('#ra-half-years-unit');
+  await time.fill('3');
+  assert.match(await content.locator('#ra-half-expected').innerText(),/12,5\s*%/);
+  assert.match(await remaining.innerText(),/16 av 128 igjen/);
+  assert.equal(await population.locator('i').count(),128);
+  assert.equal(await population.locator('i.ra-decayed').count(),112);
+  const preset=content.locator('#ra-half-preset');
+  for(const [isotope,parent,daughter,timeUnit,axisUnit] of [
+   ['carbon',['C-14','14','6','C'],['N-14','14','7','N'],'år','år'],
+   ['radon',['Rn-222','222','86','Rn'],['Po-218','218','84','Po'],'døgn','år'],
+   ['uranium',['U-238','238','92','U'],['Th-234','234','90','Th'],'mrd. år','mrd. år']
+  ]){
+   await preset.selectOption(isotope);
+   for(const [selector,[name,mass,protons,symbol]] of [['i:not(.ra-decayed)',parent],['i.ra-decayed',daughter]]){
+    const tile=population.locator(selector).first();
+    assert.equal(await tile.getAttribute('data-isotope'),name);
+    assert.equal(await tile.locator('sup.ra-half-mass').textContent(),mass);
+    assert.equal(await tile.locator('sub.ra-half-protons').textContent(),protons);
+    assert.equal(await tile.locator('.ra-half-symbol').textContent(),symbol);
+    assert.equal(await tile.evaluate(el=>{
+     const [mass,protons,symbol]=[...el.children].map(part=>part.getBoundingClientRect());
+     return mass.top<protons.top&&mass.right<=symbol.left+1&&protons.right<=symbol.left+1;
+    }),true,'Mass and proton numbers appear to the left of the symbol, with mass above proton number.');
+   }
+   assert.ok((await content.locator('#ra-half-clock').innerText()).endsWith(timeUnit));
+   assert.equal(await axis.textContent(),`Tid (${axisUnit})`);
+  }
+  await content.locator('#ra-half-next').click();
+  assert.match(await remaining.innerText(),/8 av 128 igjen/);
+  assert.match(await content.locator('#ra-half-expected').innerText(),/6,25\s*%/);
+  await content.locator('#ra-half-reset').click();
+  assert.match(await remaining.innerText(),/128 av 128 igjen/);
  });
  await attempt('Isotope builder step controls, chart and periodic table stay in sync',async()=>{
   const desktopWidth=1137,shortHeight=645,tallHeight=900;
   await page.setViewportSize({width:desktopWidth,height:shortHeight});
-  await page.goto(url+'#radioaktivitet/fagstoff/bygg-en-isotop');
-  const anchor=page.locator('#wave-anchor-bygg-en-isotop');
-  await anchor.and(page.locator(':focus')).waitFor();
-  const intro=page.locator('#section-radioaktivitet-0');
+  const content=await route('radioaktivitet','fagstoff','bygg-en-isotop');
+  const anchor=content.locator('#wave-anchor-bygg-en-isotop');
+  const intro=content.locator('#section-radioaktivitet-0');
   assert.equal(await intro.locator('.ra-isotope-intro .concept:visible').count(),3);
   assert.equal(await intro.getByRole('button',{name:'Begreper',exact:true}).count(),0);
   const heading=intro.getByRole('heading',{name:'Bygg en isotop',level:3,exact:true});
@@ -812,13 +858,12 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await builder.locator('#ra-neutron-plus').isDisabled(),true);
   const current=chartTile(10,12);
   assert.equal(await current.getAttribute('aria-pressed'),'true');
-  assert.equal(await page.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+  assert.equal(await content.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
  });
  await attempt('Radioactivity and nuclear energy deep links open their lesson sections',async()=>{
   await page.setViewportSize({width:390,height:844});
-  await page.goto(url+'#radioaktivitet/fagstoff/nuklidekart');
-  await page.locator('#wave-anchor-nuklidekart:focus').waitFor();
-  const guide=page.locator('.ra-nuclide-guide');
+  const content=await route('radioaktivitet','fagstoff','nuklidekart');
+  const guide=content.locator('.ra-nuclide-guide');
   const chart=guide.frameLocator('iframe');
   await chart.locator('html[data-guide-step="axes"]').waitFor();
   const next=guide.getByRole('button',{name:'Neste',exact:true});
@@ -830,29 +875,26 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await next.isDisabled(),true);
   assert.equal(await chart.locator('#chart-mini').isVisible(),false);
   assert.equal(await chart.locator('#chain-toggle').isVisible(),false);
-  const background=url+'#stralevern/fagstoff/bakgrunnsstraling';
-  await page.goto('about:blank');
-  for(const oldRoute of ['radioaktivitet','stralevern']){
-   await page.goto(`${url}#${oldRoute}/fagstoff/radon`);
+  const background=/\/naturfag(?:\.html)?#waves\/stralevern\/fagstoff\/bakgrunnsstraling$/;
+  for(const topic of radiationIds)for(const oldRoute of [`${url}#${topic}/fagstoff/radon`,`${base}/naturfag/bolger-straling.html?topic=${topic}&view=fagstoff&section=radon`]){
+   await page.goto(oldRoute);
    await page.waitForURL(background);
-   const backgroundSection=page.locator('.content-section').filter({has:page.locator('#wave-anchor-bakgrunnsstraling')});
+   const backgroundSection=content.locator('.content-section').filter({has:content.locator('#wave-anchor-bakgrunnsstraling')});
    await backgroundSection.locator('h2#wave-anchor-bakgrunnsstraling:focus').waitFor();
    assert.equal(await backgroundSection.locator('.ra-radon-figure [data-radon-from="Ra-226"][data-radon-to="Rn-222"]').count(),1);
    assert.deepEqual(await backgroundSection.locator('.ra-radon-figure svg .ra-radon-legend text').allTextContents(),['Alfa (α)','Beta minus (β⁻)']);
    assert.equal(await backgroundSection.locator('#ri-internal').count(),0);
   }
-  await page.goto(url+'#stralevern/fagstoff/straledoser');
-  const doseSection=page.locator('.content-section').filter({has:page.locator('#wave-anchor-straledoser')});
-  await doseSection.locator('h2#wave-anchor-straledoser:focus').waitFor();
+  await route('stralevern','fagstoff','straledoser');
+  const doseSection=content.locator('.content-section').filter({has:content.locator('#wave-anchor-straledoser')});
   const tissue=doseSection.locator('#ri-internal');
   await tissue.locator('#ri-dose-type').selectOption('alpha');
   await tissue.locator('#ri-dose-run').click();
   assert.match(await tissue.locator('#ri-dose-status').innerText(),/kort strekning/);
   assert.equal(await tissue.locator('#ri-dose-result-alpha').innerText(),'12 av 12');
-  await page.goto(url+'#stralevern/fagstoff/kjerneenergi');
-  await page.locator('#wave-anchor-kjerneenergi:focus').waitFor();
+  await route('stralevern','fagstoff','kjerneenergi');
   for(const [kind,label] of [['fission','Vis spaltingen'],['fusion','Vis fusjonen']]){
-   const model=page.locator(`[data-ne-model="${kind}"]`);
+   const model=content.locator(`[data-ne-model="${kind}"]`);
    assert.equal(await model.locator('.ne-flow li').count(),3);
    await model.getByRole('button',{name:label}).press('Enter');
    await model.locator('.ne-flow li:last-child[data-ne-active]').waitFor();
@@ -896,23 +938,24 @@ function assertMatrixQuestion(q,correct){
    await page.waitForFunction(start=>performance.now()-start>1900,started);
    const late=await moving.locator('circle').first().getAttribute('cx');
    await page.waitForFunction(x=>{
-    const position=document.querySelector('#sv-rays circle')?.getAttribute('cx');
+    const position=document.getElementById('waves-module-frame')?.contentDocument.querySelector('#sv-rays circle')?.getAttribute('cx');
     return position!=null&&position!==x;
    },late);
    assert.equal(await moving.isVisible(),true);
 
-   await page.goto(url+'#radioaktivitet/fagstoff/ladning');
-   const field=page.locator('.content-section').filter({has:page.locator('#wave-anchor-ladning')});
+   await route('radioaktivitet','fagstoff','ladning');
+   const field=content.locator('.content-section').filter({has:content.locator('#wave-anchor-ladning')});
    assert.equal(await field.locator('input,select,#sv-reverse-field').count(),0);
    assert.equal(await field.locator('.animation-toggle').count(),1);
    await field.scrollIntoViewIfNeeded();
    await page.waitForFunction(()=>{
-    const [alpha,beta,gamma]=['alpha','beta','gamma'].map(type=>Number(document.getElementById(`sv-${type}-dot`)?.getAttribute('cy')));
+    const doc=document.getElementById('waves-module-frame')?.contentDocument;
+    const [alpha,beta,gamma]=['alpha','beta','gamma'].map(type=>Number(doc?.getElementById(`sv-${type}-dot`)?.getAttribute('cy')));
     return alpha>gamma+2&&beta<gamma-2;
    });
    const gamma=field.locator('#sv-gamma-dot');
    const [gammaX,gammaY]=await Promise.all([gamma.getAttribute('cx'),gamma.getAttribute('cy')]);
-   await page.waitForFunction(x=>document.getElementById('sv-gamma-dot')?.getAttribute('cx')!==x,gammaX);
+   await page.waitForFunction(x=>document.getElementById('waves-module-frame')?.contentDocument.getElementById('sv-gamma-dot')?.getAttribute('cx')!==x,gammaX);
    assert.equal(await gamma.getAttribute('cy'),gammaY,'Gamma follows a straight path through the field.');
   }finally{
    await page.emulateMedia({reducedMotion:'reduce'});
@@ -1607,6 +1650,31 @@ function assertMatrixQuestion(q,correct){
   await smoke.locator('[data-smoke-toggle]').check();
   assert.match(await smoke.locator('[data-smoke-status]').innerText(),/Alarm på/);
  });
+ await attempt('Published radioactivity preserves the bookmark from the merged exercise',async()=>{
+  const key='onlyfag-bolger-straling-v1';
+  const previous=await page.evaluate(key=>{
+   const previous=localStorage.getItem(key),saved=JSON.parse(previous||'{}');
+   saved.bookmarks={...saved.bookmarks,'ra-q22':true};
+   delete saved.bookmarks['ra-q27'];
+   localStorage.setItem(key,JSON.stringify(saved));
+   return previous;
+  },key);
+  try{
+   const content=await route('radioaktivitet','oppgaver');
+   await page.reload();
+   const bookmark=content.locator('[data-question="ra-q27"] .q-bookmark');
+   await bookmark.waitFor();
+   assert.equal(await bookmark.getAttribute('aria-pressed'),'true');
+   assert.equal(await content.locator('[data-question="ra-q22"]').count(),0);
+   const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).bookmarks,key);
+   assert.equal(saved['ra-q27'],true);
+   assert.equal(Object.hasOwn(saved,'ra-q22'),false);
+  }finally{
+   await page.evaluate(({key,previous})=>{
+    if(previous===null)localStorage.removeItem(key);else localStorage.setItem(key,previous);
+   },{key,previous});
+  }
+ });
  await attempt('Open drafts and mastery clear on reload while bookmarks remain',async()=>{
   await route(open.topic,'oppgaver');
   const exercise=card(open),input=exercise.locator('textarea'),bookmark=exercise.locator('.q-bookmark');
@@ -1832,8 +1900,8 @@ function assertMatrixQuestion(q,correct){
    await content.locator('body.dark').waitFor();
   });
  });
- await attempt('Keyboard skip link preserves the current topic',async()=>{await route('radioaktivitet');const before=page.url();await page.locator('.skip').focus();await page.keyboard.press('Enter');assert.equal(page.url(),before);assert.equal(await page.evaluate(()=>document.activeElement.id),'main');});
- for(const width of [390,320])for(const id of [...prototypeIds,'universet','kommunikasjon'])await attempt('Mobile '+width+' '+id,async()=>{
+ await attempt('Keyboard skip link preserves the current topic in the prototype',async()=>{await route('atmosfaeren');const before=page.url();await page.locator('.skip').focus();await page.keyboard.press('Enter');assert.equal(page.url(),before);assert.equal(await page.evaluate(()=>document.activeElement.id),'main');});
+ for(const width of [390,320])for(const id of [...promotedAndPrototypeIds,'universet','kommunikasjon'])await attempt('Mobile '+width+' '+id,async()=>{
   await page.setViewportSize({width,height:844});
   for(const [view,selector] of [['fagstoff','.content-section'],['oppgaver','.q-card']]){
    const content=await route(id,view);
@@ -1842,7 +1910,23 @@ function assertMatrixQuestion(q,correct){
    assert.equal(await content.locator('html').evaluate(html=>html.scrollWidth>html.clientWidth+1),false,'Rendered content overflow: '+view);
   }
  });
- await attempt('Mobile navigation opens/closes and route is keyboard reachable',async()=>{await page.setViewportSize({width:390,height:844});await route('radioaktivitet');await page.locator('#menu-button').click();assert.equal(await page.locator('#menu-button').getAttribute('aria-expanded'),'true');await page.keyboard.press('Escape');assert.equal(await page.locator('#menu-button').getAttribute('aria-expanded'),'false');await page.locator('#menu-button').click();await page.locator('[data-route="radioaktivitet/oppgaver"]').first().click();await page.locator('.q-card').first().waitFor();assert.equal(await page.locator('#menu-button').getAttribute('aria-expanded'),'false');});
+ await attempt('The shared mobile navigation opens and closes and radioactivity is keyboard reachable',async()=>{
+  await page.setViewportSize({width:390,height:844});
+  const content=await route('radioaktivitet'),menu=page.locator('#nfModulesMenu');
+  assert.equal(await content.locator('#menu-button').isVisible(),false);
+  await menu.click();
+  assert.equal(await menu.getAttribute('aria-expanded'),'true');
+  await page.keyboard.press('Escape');
+  assert.equal(await menu.getAttribute('aria-expanded'),'false');
+  assert.equal(await menu.evaluate(el=>el===document.activeElement),true);
+  await menu.click();
+  const bank=page.locator('[data-waves-topic="radioaktivitet"][data-waves-view="oppgaver"]');
+  await bank.press('Enter');
+  await page.waitForURL(/#waves\/radioaktivitet\/oppgaver$/);
+  await content.locator('.q-card').first().waitFor();
+  assert.equal(await bank.getAttribute('aria-current'),'page');
+  assert.equal(await menu.getAttribute('aria-expanded'),'false');
+ });
  await attempt('Prototype lists the unpublished topics and redirects legacy wave routes',async()=>{
   await page.setViewportSize({width:1366,height:768});
   await page.goto(url+'#oversikt');
@@ -1855,7 +1939,7 @@ function assertMatrixQuestion(q,correct){
   const bankIds=await page.locator('.q-card').evaluateAll(cards=>cards.map(card=>card.dataset.question).sort());
   const expectedIds=data.filter(topic=>prototypeIds.includes(topic.id)).flatMap(topic=>topic.questions.map(question=>question.id)).sort();
   assert.deepEqual(bankIds,expectedIds);
-  for(const id of ['bolger','fenomener','universet','kommunikasjon'])for(const [view,selector] of [['fagstoff','.content-section'],['oppgaver','.q-card'],['begreper','.term']]){
+  for(const id of ['bolger','fenomener','universet','kommunikasjon',...radiationIds])for(const [view,selector] of [['fagstoff','.content-section'],['oppgaver','.q-card'],['begreper','.term']]){
    await page.goto(url+'?legacy-wave=1#'+id+'/'+view);
    await page.waitForURL(new RegExp('/naturfag(?:\\.html)?#waves/'+id+'/'+view+'$'));
    const content=page.frameLocator('#waves-module-frame');
@@ -1870,6 +1954,12 @@ function assertMatrixQuestion(q,correct){
   await page.goto(url+'#kommunikasjon/fagstoff/signalrekkevidde');
   await page.waitForURL(/\/naturfag(?:\.html)?#waves\/kommunikasjon\/fagstoff\/signalrekkevidde$/);
   await page.frameLocator('#waves-module-frame').locator('#wave-anchor-signalrekkevidde:focus').waitFor();
+  await page.goto(url+'#radioaktivitet/fagstoff/halveringstid');
+  await page.waitForURL(/\/naturfag(?:\.html)?#waves\/radioaktivitet\/fagstoff\/halveringstid$/);
+  await page.frameLocator('#waves-module-frame').locator('#wave-anchor-halveringstid:focus').waitFor();
+  await page.goto(url+'#stralevern/fagstoff/kjerneenergi');
+  await page.waitForURL(/\/naturfag(?:\.html)?#waves\/stralevern\/fagstoff\/kjerneenergi$/);
+  await page.frameLocator('#waves-module-frame').locator('#wave-anchor-kjerneenergi:focus').waitFor();
  });
  await attempt('The published atom topic supports all views and legacy routes',async()=>{
   await page.setViewportSize({width:1440,height:1000});

@@ -1,8 +1,8 @@
 import {missingReactions, neptuniumChain, ionisation} from './reaction-practice.js?v=20261213-radioaktiv-oppgaver';
 import {leadQuestion, uraniumQuestion} from './chart-practice.js?v=20261212-isotopverksted';
 import {smokeDetectorQuestion} from './smoke-detector-question.js?v=20261212-isotopverksted';
-import {nuclideChartFigure} from '../../naturfag/bolger-straling/nuclide-chart-figure.js?v=20261211-ionisering';
-import {periodicTableFigure} from '../../naturfag/bolger-straling/periodic-table-figure.js?v=20261210-isotopoppgaver';
+import {nuclideChartFigure} from './nuclide-chart-figure.js?v=20261211-ionisering';
+import {periodicTableFigure} from './periodic-table-figure.js?v=20261210-isotopoppgaver';
 import {isotopeGroupingFigure, mountIsotopeGrouping} from './isotope-grouping.js?v=20261210-radioaktiv-oving';
 
 const ink='var(--ink,#20352e)', muted='var(--muted,#52685f)', grid='var(--line,#cddbd1)';

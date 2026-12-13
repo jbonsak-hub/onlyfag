@@ -1,6 +1,6 @@
 # Bølger og stråling – prototype
 
-Plassering: `/prototyper/bolger-straling.html`. Behold siden under prototyper til Jack ber om flytting. Ingen lenke er lagt til på den ordinære naturfagsiden.
+Ferdige temaer ligger under Bølger og stråling på `/naturfag.html`. UV, ozon og drivhuseffekten ligger fortsatt på `/prototyper/bolger-straling.html`. Lenker til de flyttede temaene videresendes.
 
 ## Innhold
 

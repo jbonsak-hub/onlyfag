@@ -1,3 +1,4 @@
+import {halfLifeHtml, mountHalfLife} from './half-life.js?v=20261213-radioaktivitet';
 import {nuclideIntroHtml, mountNuclideIntro} from './nuclide-intro.js?v=20261212-isotopverksted';
 import {nuclearEnergyHtml, mountNuclearEnergy} from './nuclear-energy.js?v=20261211-ionisering';
 import {isotopeBuilderHtml, mountIsotopeBuilder} from './isotope-builder.js?v=20261213-isotopforklaring';
@@ -7,13 +8,11 @@ import {radonSeriesHtml} from './radon-series.js?v=20261213-straling';
 import {ionisationIntroHtml, shieldingHtml, internalExposureHtml, mountIonisationModels} from './ionisation-models.js?v=20261213-straling';
 
 const style = `<style>
-.ra-graphic,.sv-graphic{display:block;width:100%;height:auto;color:var(--ink,#17233b)}
-.ra-graphic text,.sv-graphic text{font-family:inherit;fill:currentColor;font-size:15px}
-.ra-graphic .ra-small,.sv-graphic .sv-small{font-size:12px;fill:var(--muted,#68748a)}
-.ra-graphic .ra-big{font-size:26px;font-weight:750}
-.ra-graphic .ra-axis,.sv-graphic .sv-axis{stroke:var(--line,#c9d4e0);stroke-width:1.5}
+.sv-graphic{display:block;width:100%;height:auto;color:var(--ink,#17233b)}
+.sv-graphic text{font-family:inherit;fill:currentColor;font-size:15px}
+.sv-graphic .sv-small{font-size:12px;fill:var(--muted,#68748a)}
+.sv-graphic .sv-axis{stroke:var(--line,#c9d4e0);stroke-width:1.5}
 .ra-status,.sv-status{line-height:1.45;margin:8px 0;font-size:12px}
-.ra-meter{font-variant-numeric:tabular-nums;font-weight:700}.ra-population{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;max-width:600px;margin:1rem auto}.ra-population i{aspect-ratio:1;border-radius:50%;background:#2879c7;transition:background .2s,opacity .2s}.ra-population i.ra-decayed{background:#b0bac8;opacity:.28}
 .ra-keydot{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;margin-right:.3rem}.ra-fieldset{border:0;padding:0;margin:0}.ra-fieldset legend{font-weight:650;margin-bottom:.6rem}.ra-model-split{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.ra-model-split>*{min-width:0}.ra-bars{display:flex;align-items:end;gap:7px;height:60px}.ra-bars i{flex:1;background:#58a6cf;border-radius:4px 4px 0 0}.ra-inline-note{font-size:.88em;color:var(--muted,#68748a)}
 #ra-isotope-concepts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #ra-isotope-concepts>.concept{margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
@@ -26,11 +25,11 @@ const style = `<style>
 .ra-chart-link strong{font-size:14px}
 .ra-chart-link .ra-chart-arrow{grid-column:2;grid-row:1;font-size:20px}
 @media(max-width:660px){#ra-isotope-concepts{grid-template-columns:minmax(0,1fr);gap:8px}}
-.ra-half-model>.controls:first-child{display:grid;grid-template-columns:minmax(110px,1fr) minmax(160px,2fr);gap:12px}.ra-half-model>.controls:first-child .control{max-width:none;min-width:0}.ra-half-model .readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:11px;line-height:1.4;margin:8px 0}.ra-half-model .ra-actions{gap:7px;margin:8px 0;padding:8px 0}.ra-half-model .ra-run{flex:0 0 auto;min-width:0;display:block;white-space:nowrap}.ra-half-model .ra-population{max-width:400px;gap:3px;margin:10px auto}.ra-model-info{font-size:11px;margin:8px 0}.ra-model-info>summary{cursor:pointer;color:var(--muted,#68748a)}.ra-model-info[open]>summary{margin-bottom:8px}.ra-model-info .key{margin-bottom:0}
 .ra-calc{display:table;margin:8px 0;font-family:"Cambria Math",Cambria,Georgia,serif;font-size:1.12em;line-height:1.8}.ra-calc-row{display:table-row}.ra-calc-row>span{display:table-cell;vertical-align:middle}.ra-calc-row>span:first-child{text-align:right;padding-right:.25em}.ra-calc-row>span:nth-child(2){text-align:center;padding:0 .3em}.ra-calc-row>span:last-child{text-align:left}.ra-frac{display:inline-grid;grid-template-rows:auto auto;vertical-align:middle;text-align:center;line-height:1.2;margin:.15em .12em}.ra-frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em .08em}.ra-frac>span:last-child{padding:.08em .18em 0}.key>p{margin:.35em 0}
-@media(max-width:620px){.ra-model-split{grid-template-columns:1fr}.ra-population{gap:3px}.ra-graphic text,.sv-graphic text{font-size:17px}.ra-graphic .ra-small,.sv-graphic .sv-small{font-size:14px}}
+@media(max-width:620px){.ra-model-split{grid-template-columns:1fr}.sv-graphic text{font-size:17px}.sv-graphic .sv-small{font-size:14px}}
 :is(#wave-anchor-ladning,#wave-anchor-halveringstid,#wave-anchor-bakgrunnsstraling,#wave-anchor-straledoser){width:fit-content;scroll-margin-block-start:68px}
 :is(#wave-anchor-ladning,#wave-anchor-halveringstid,#wave-anchor-bakgrunnsstraling,#wave-anchor-straledoser):focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:3px}
+.embedded #wave-anchor-halveringstid{scroll-margin-block-start:12px}
 .content-section:has(>.sv-dose-layout){container:dose-section / inline-size}
 .sv-dose-layout{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:clamp(18px,3vw,36px);align-items:start}
 .sv-dose-layout .model{margin:0}
@@ -52,10 +51,8 @@ const style = `<style>
   .sv-applications td{margin-top:4px}
   .sv-applications td:last-child::before{content:"Formål · ";font-weight:650}
 }
-@media(prefers-reduced-motion:reduce){.ra-population i{transition:none}}
 </style>`;
 
-const format = (v, digits=1) => Number(v).toLocaleString('nb-NO',{maximumFractionDigits:digits});
 const fraction = (top,bottom) => `<span class="ra-frac"><span>${top}</span><span>${bottom}</span></span>`;
 const calculation = rows => `<div class="ra-calc" role="math">${rows.map(([left,right,op='='])=>`<div class="ra-calc-row"><span>${left}</span><span>${op}</span><span>${right}</span></div>`).join('')}</div>`;
 const isotopeConcepts = `<div id="ra-isotope-concepts" class="concept-grid ra-isotope-intro">
@@ -82,43 +79,8 @@ function mountRadioactivity(root,api){
   mountDecayLesson(root,api);
   mountNuclideIntro(root);
   mountElectricField(root,api);
-  const halfScope='#ra-half-time';
-  const timeInput=q(root,'ra-half-time'),halfPreset=q(root,'ra-half-preset'),run=q(root,'ra-half-run');
-  let thresholds=[],halfTime=Number(timeInput.value),previousTime=null;
-  const sample=()=>{thresholds=Array.from({length:200},()=>Math.max(Number.EPSILON,-Math.log2(1-Math.random())));};sample();
-  const halfPaint=()=>{
-    const mode=halfPreset.value;const T=mode==='carbon'?5730:mode==='radon'?3.8:Math.log(.5)/Math.log(5/6);
-    const unit=mode==='carbon'?'år':mode==='radon'?'døgn':'kast';
-    const n=thresholds.filter(x=>x>halfTime).length;const expected=200*2**(-halfTime);
-    q(root,'ra-half-time-out').textContent=`${format(halfTime,2)} halveringstider`;
-    q(root,'ra-half-clock').textContent=`${format(halfTime*T,mode==='carbon'?0:1)} ${unit}`;
-    q(root,'ra-half-count').textContent=`${n} av 200`;
-    q(root,'ra-half-expected').textContent=`${format(expected,1)} av 200`;
-    q(root,'ra-half-T').textContent=`T½ = ${format(T,mode==='carbon'?0:1)} ${unit}`;
-    q(root,'ra-half-kind').textContent=mode==='dice'?'Terningmodell: en sekser fjernes ved hvert kast. Tidsaksen viser et kontinuerlig forventningsmønster; virkelige kast skjer i hele steg.':'Prøven har 200 opprinnelige kjerner. Grå prikker viser kjerner som allerede er omdannet – materien er fortsatt der.';
-    q(root,'ra-population').innerHTML=thresholds.map(x=>`<i${x<=halfTime?' class="ra-decayed"':''}></i>`).join('');
-    q(root,'ra-population').setAttribute('aria-label',`${n} opprinnelige kjerner igjen av 200`);
-    const X=t=>62+t/6*638,Y=p=>209-p/100*157;
-    let path='';for(let i=0;i<=120;i++){const t=i/20;path+=`${i?'L':'M'}${X(t).toFixed(1)},${Y(100*2**-t).toFixed(1)} `;}
-    q(root,'ra-half-curve').setAttribute('d',path);
-    q(root,'ra-half-point').setAttribute('cx',X(halfTime));q(root,'ra-half-point').setAttribute('cy',Y(100*2**-halfTime));
-    q(root,'ra-half-marker').setAttribute('x1',X(halfTime));q(root,'ra-half-marker').setAttribute('x2',X(halfTime));
-    q(root,'ra-half-random-point').setAttribute('cx',X(halfTime));q(root,'ra-half-random-point').setAttribute('cy',Y(n/2));
-    q(root,'ra-half-table').innerHTML=Array.from({length:7},(_,i)=>`<tr><td>${i}</td><td>${format(i*T,mode==='carbon'?0:1)} ${unit}</td><td>${format(100*2**-i,3)} %</td></tr>`).join('');
-    q(root,'ra-half-chart-desc').textContent=`Etter ${format(halfTime,2)} halveringstider forventer vi ${format(100*2**-halfTime,1)} prosent igjen. Den tilfeldige prøven har ${n/2} prosent igjen.`;
-  };
-  timeInput.addEventListener('input',()=>{halfTime=Number(timeInput.value);halfPaint();});
-  halfPreset.addEventListener('change',halfPaint);
-  q(root,'ra-half-resample').addEventListener('click',()=>{sample();halfPaint();});
-  q(root,'ra-half-next').addEventListener('click',()=>{halfTime=Math.min(6,Math.floor(halfTime+.001)+1);timeInput.value=halfTime;halfPaint();});
-  q(root,'ra-half-reset').addEventListener('click',()=>{halfTime=0;timeInput.value=0;run.checked=false;halfPaint();});
-  run.addEventListener('change',()=>{previousTime=api.now(halfScope);});
-  halfPaint();
-  api.onFrame(t=>{
-    if(previousTime!==null&&run.checked){halfTime=Math.min(6,halfTime+Math.max(0,Math.min(1,t-previousTime))*.18);timeInput.value=halfTime;halfPaint();if(halfTime===6)run.checked=false;}
-    previousTime=t;
-  },halfScope);
-  return unmountBuilderHelp;
+  const unmountHalfLife=mountHalfLife(root,api);
+  return ()=>{unmountBuilderHelp();unmountHalfLife();};
 }
 
 const fieldGeometry={source:28,left:65,right:329,end:382,center:108};
@@ -184,7 +146,8 @@ export const topics=[{
     {title:'Alfa-, beta- og gammastråling',body:`<p>Tidspunktet for et enkelthenfall er tilfeldig. Etter henfallet kan den nye kjernen også være ustabil.</p>
     ${decayLessonHTML}<p class="ra-inline-note">* Ved beta minus sendes det også ut et antinøytrino, og ved beta pluss et nøytrino. Det lærer du mer om i Fysikk 1.</p>`},
     {title:'Ladning avslører strålingen',anchor:'ladning',body:electricFieldHtml},
-    {title:'Halveringstid: tilfeldig, men forutsigbart',anchor:'halveringstid',body:`<p><b>Halveringstiden T½</b> er tiden det tar før halvparten av et stort antall radioaktive kjerner er omdannet. Etter hver ny halveringstid halveres det som er igjen: 100 % → 50 % → 25 % → 12,5 %.</p><div class="model ra-half-model"><div class="controls"><label class="control">Eksempel<select id="ra-half-preset"><option value="carbon">Karbon-14</option><option value="radon">Radon-222</option><option value="dice">Terningforsøk</option></select></label><label class="control">Tid: <output id="ra-half-time-out">1,5 halveringstider</output><input id="ra-half-time" type="range" min="0" max="6" step=".01" value="1.5"></label></div><svg class="ra-graphic" viewBox="0 25 760 248" role="img" aria-labelledby="ra-half-chart-title ra-half-chart-desc"><title id="ra-half-chart-title">Forventet andel opprinnelige kjerner som er igjen</title><desc id="ra-half-chart-desc">Kurven halveres for hver halveringstid.</desc><path d="M62 50V209H708" class="ra-axis" fill="none"/><path d="M62 130.5H700M62 169.75H700" stroke="#a5b5c7" stroke-opacity=".22"/><text x="52" y="57" text-anchor="end">100 %</text><text x="52" y="136" text-anchor="end">50 %</text><text x="52" y="175" text-anchor="end">25 %</text><text x="52" y="214" text-anchor="end">0</text>${Array.from({length:7},(_,i)=>`<text x="${62+i*638/6}" y="235" text-anchor="middle">${i}</text>`).join('')}<text x="380" y="264" text-anchor="middle">Antall halveringstider</text><path id="ra-half-curve" d="M62 46 Q160 145 700 235" stroke="#2879c7" stroke-width="3.5" fill="none"/><line id="ra-half-marker" x1="221" x2="221" y1="52" y2="209" stroke="#2879c7" stroke-dasharray="4 5" opacity=".6"/><circle id="ra-half-point" cx="221" cy="170" r="6" fill="#2879c7"/><circle id="ra-half-random-point" cx="221" cy="170" r="5" fill="#d67c3e"/><text x="392" y="52" class="ra-small">Blå: forventning · oransje: tilfeldig prøve</text></svg><div class="readout"><span id="ra-half-T">T½ = 5730 år</span><span>Tid: <b id="ra-half-clock">8595 år</b></span><span>Prøve: <b id="ra-half-count">ca. 71 av 200</b></span><span>Forventet: <b id="ra-half-expected">70,7 av 200</b></span></div><div class="controls ra-actions"><label class="ra-run"><input type="checkbox" id="ra-half-run"> La tiden gå</label><button type="button" id="ra-half-next">Én halveringstid til</button><button type="button" id="ra-half-resample">Ny tilfeldig prøve</button><button type="button" id="ra-half-reset">Start på nytt</button></div><details class="ra-model-info"><summary>Se de 200 kjernene og tolk forsøket</summary><div id="ra-population" class="ra-population" role="img" aria-label="En tilfeldig prøve med 200 kjerner"></div><p class="model-note" id="ra-half-kind"></p><div class="key"><p>Tidspunktet for et enkelthenfall er tilfeldig.</p><p>Hver gjenværende kjerne har samme henfallssannsynlighet per tidsrom, også etter at andre kjerner har henfalt.</p></div></details><details class="ra-model-info"><summary>Vis tabell og regneuttrykk</summary>${calculation([['N',`N₀ · (½)<sup>${fraction('t','T½')}</sup>`]])}<p>For hele halveringer holder det å halvere gjentatte ganger.</p><p>Aktiviteten til den opprinnelige isotopen avtar på samme måte i en lukket prøve.</p><div class="table-wrap"><table class="compare-table"><thead><tr><th>Halveringstider</th><th>Tid</th><th>Andel igjen</th></tr></thead><tbody id="ra-half-table"></tbody></table></div></details></div>
+    {title:'Halveringstid: tilfeldig, men forutsigbart',anchor:'halveringstid',body:`<p><b>Halveringstiden T½</b> er tiden det tar før vi forventer at halvparten av de opprinnelige kjernene har henfalt.</p>
+      ${halfLifeHtml}
       ${carbonDatingExampleHtml}`}
   ],
   terms:[{term:'Isotop',definition:'Variant av et grunnstoff med et bestemt antall nøytroner. Samme grunnstoff har samme protontall.'},{term:'Nukleontall',definition:'Summen av protoner og nøytroner i en atomkjerne.'},{term:'Protontall',definition:'Antall protoner i kjernen. Bestemmer grunnstoffet.'},{term:'Radioaktivitet',definition:'Spontan omdanning av ustabile atomkjerner, med utsending av stråling.'},{term:'Alfapartikkel',definition:'En heliumkjerne med to protoner og to nøytroner, ladning +2.'},{term:'Beta minus',definition:'Henfall der et nøytron i kjernen blir til et proton og et elektron sendes ut.'},{term:'Beta pluss',definition:'Henfall der et proton i kjernen blir til et nøytron og et positron sendes ut.'},{term:'Positron',definition:'Partikkel som har samme masse som et elektron og positiv ladning.'},{term:'Gammafoton',definition:'Elektromagnetisk stråling fra en kjerne som går ned i energi.'},{term:'Nuklidekart',definition:'Et kart over isotoper, ordnet etter antall protoner og nøytroner.'},{term:'Halveringstid',definition:'Tiden før forventet halvparten av opprinnelige radioaktive kjerner er omdannet.'}],

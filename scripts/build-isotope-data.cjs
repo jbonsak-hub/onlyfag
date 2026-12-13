@@ -34,10 +34,7 @@ const output = [
   ''
 ].join('\n');
 
-const canonical = path.join(root, 'naturfag/bolger-straling');
-const prototype = path.join(root, 'prototyper/bolger-straling');
-const destination = fs.existsSync(path.join(canonical,'isotope-data.js')) ? canonical : prototype;
-const filename = path.join(destination, 'isotope-snapshot.js');
+const filename = path.join(root, 'naturfag/bolger-straling/isotope-snapshot.js');
 if (process.argv.includes('--check')) {
   if (fs.readFileSync(filename, 'utf8') !== output) throw new Error('The isotope model snapshot needs regenerating.');
 } else {

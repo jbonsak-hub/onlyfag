@@ -3,7 +3,11 @@
  'use strict';
  const topicEntries=[['carbs','Karbohydrater'],['protein','Proteiner'],['fat','Fett'],['micro','Vitaminer, mineraler og vann'],['digestion','Fordøyelsen'],['energy','Energi og blodsukker'],['all','Blandet øving'],['flashcards','Begreper flashcards']];
  const validTopics=new Set([...topicEntries.map(([key])=>key),'review']);
- const waveEntries=[['bolger','Bølger og svingninger'],['fenomener','Bølgefenomener'],['em','Det elektromagnetiske spekteret'],['atomer','Stråling fra atomet'],['universet','Stjerner og universet'],['kommunikasjon','Trådløs kommunikasjon']];
+ const waveEntries=[
+  ['bolger','Bølger og svingninger'],['fenomener','Bølgefenomener'],['em','Det elektromagnetiske spekteret'],
+  ['atomer','Stråling fra atomet'],['universet','Stjerner og universet'],['kommunikasjon','Trådløs kommunikasjon'],
+  ['radioaktivitet','Radioaktivitet'],['stralevern','Ioniserende stråling']
+ ];
  const waveViews=[['fagstoff','Fagstoff'],['oppgaver','Oppgavebank'],['begreper','Begreper']];
  const validWaveTopics=new Set(waveEntries.map(([key])=>key)),validWaveViews=new Set(waveViews.map(([key])=>key));
  const $=selector=>document.querySelector(selector);
@@ -52,14 +56,19 @@
   frame.src='naturfag/ernaering.html?embedded=1&topic='+encodeURIComponent(desired.topic)+'&view='+encodeURIComponent(desired.view)+'&v=20261202-temastart';
  }
  frame.addEventListener('load',()=>{if(!frameStarted)return;frameReady=true;sendTheme();sendDesired();});
- const waveAnchors={fenomener:['interferens','to-spalter'],kommunikasjon:['digital-koding','signalrekkevidde']};
+ const waveAnchors={
+  fenomener:['interferens','to-spalter'],
+  kommunikasjon:['digital-koding','signalrekkevidde'],
+  radioaktivitet:['bygg-en-isotop','nuklidekart','ladning','halveringstid'],
+  stralevern:['bakgrunnsstraling','straledoser','kjerneenergi']
+ };
  function waveAnchor(topic,view,section){return view==='fagstoff'&&waveAnchors[topic]?.includes(section)?section:undefined;}
  function sendWavesDesired(){if(wavesReady){wavesAwaitingState=true;wavesFrame.contentWindow.postMessage({type:'onlyfag:waves:topic',...wavesDesired},location.origin);}}
  function sendWavesVisibility(){if(wavesReady)wavesFrame.contentWindow.postMessage({type:'onlyfag:waves:visibility',visible:document.body.classList.contains('nf-waves-active')&&!document.hidden},location.origin);}
  function ensureWavesFrame(){
   if(wavesStarted){sendWavesDesired();sendWavesVisibility();return;}
   wavesStarted=true;
-  wavesFrame.src='naturfag/bolger-straling.html?embedded=1&topic='+encodeURIComponent(wavesDesired.topic)+'&view='+encodeURIComponent(wavesDesired.view)+(wavesDesired.section?'&section='+encodeURIComponent(wavesDesired.section):'')+'&v=20261210-elektronboks';
+  wavesFrame.src='naturfag/bolger-straling.html?embedded=1&topic='+encodeURIComponent(wavesDesired.topic)+'&view='+encodeURIComponent(wavesDesired.view)+(wavesDesired.section?'&section='+encodeURIComponent(wavesDesired.section):'')+'&v=20261213-radioaktivitet';
  }
  wavesFrame.addEventListener('load',()=>{if(!wavesStarted)return;wavesReady=true;sendTheme();sendWavesDesired();sendWavesVisibility();});
  document.addEventListener('visibilitychange',sendWavesVisibility);
@@ -188,7 +197,14 @@
    }
    if(!parts[0]||parts[0]==='subjects'){showSubjects({route:false});return;}
    if(parts[0]==='nutrition'){showNutrition(parts[1]||'all',parts[2]||'practice',{route:false});return;}
-   if(parts[0]==='waves'){showWaves(parts[1],parts[2],{route:false,section:parts[3]});return;}
+   if(parts[0]==='waves'){
+    const [,topic,view,section]=parts;
+    if(view==='fagstoff'&&section==='radon'&&['radioaktivitet','stralevern'].includes(topic)){
+     showWaves('stralevern','fagstoff',{route:false,section:'bakgrunnsstraling'});
+     history.replaceState(history.state,'',wavesRouteHash());
+    }else showWaves(topic,view,{route:false,section});
+    return;
+   }
    if(parts[0]==='chemistry'&&chemistryPages.has(parts[1])){openPage(parts[1]);return;}
    if(parts.length===1&&chemistryPages.has(parts[0])){openPage(parts[0]);return;}
    showSubjects({route:false});

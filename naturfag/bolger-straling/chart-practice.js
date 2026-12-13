@@ -1,4 +1,4 @@
-import {nuclideChartFigure} from '../../naturfag/bolger-straling/nuclide-chart-figure.js?v=20261211-ionisering';
+import {nuclideChartFigure} from './nuclide-chart-figure.js?v=20261211-ionisering';
 
 // Ground-state snapshot from the full nuklidekart, ordered by Z and then by N = 118…134.
 const leadRegion = [
