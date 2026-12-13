@@ -241,7 +241,7 @@ function assertMatrixQuestion(q,correct){
  assert.deepEqual([carbonDecay.mode,carbonDecay.daughter.z,carbonDecay.daughter.n],['beta-',7,7]);
  const radioactivity=source.find(topic=>topic.id==='radioaktivitet');
  const protection=source.find(topic=>topic.id==='stralevern');
- assert.deepEqual(radioactivity.sections.flatMap(section=>section.anchor?[section.anchor]:[]),['bygg-en-isotop','nuklidekart']);
+ assert.deepEqual(radioactivity.sections.flatMap(section=>section.anchor?[section.anchor]:[]),['bygg-en-isotop','nuklidekart','ladning','halveringstid']);
  const introSection=radioactivity.sections[0];
  assert.deepEqual([introSection.title,introSection.anchorInBody],['Atomkjerner og isotoper',true]);
  assert.match(introSection.body,/class="[^"]*\bra-isotope-intro\b/);
@@ -252,16 +252,18 @@ function assertMatrixQuestion(q,correct){
  assert.match(radioactivity.sections[2].body,/id="rd-decay-model"/);
  assert.ok(radioactivity.sections.every(section=>!section.body.includes('data-radon-from')));
  assert.match(radioactivity.sections.find(section=>section.anchor==='nuklidekart').body,/guide=1/);
- const [backgroundRadiation,doses]=protection.sections.slice(3,5);
+ const [backgroundRadiation,doses]=protection.sections.slice(2,4);
  assert.deepEqual([backgroundRadiation.title,backgroundRadiation.anchor],['Bakgrunnsstråling','bakgrunnsstraling']);
  assert.match(backgroundRadiation.body,/data-radon-from="Ra-226" data-radon-to="Rn-222"/);
  assert.doesNotMatch(backgroundRadiation.body,/id="ri-internal"/);
  assert.deepEqual([doses.title,doses.anchor],['Stråledoser','straledoser']);
  assert.match(doses.body,/id="ri-internal"/);
  assert.doesNotMatch(protection.sections[1].body,/id="ri-shield-run"/);
- const fieldSection=protection.sections[2];
+ const fieldSection=radioactivity.sections[3];
  assert.match(fieldSection.body,/id="sv-alpha-dot"/);
  assert.doesNotMatch(fieldSection.body,/id="sv-(?:field-strength|field-out|reverse-field)"/);
+ assert.ok(protection.sections.every(section=>!section.body.includes('sv-alpha-dot')));
+ assert.match(radioactivity.sections[4].body,/Datering med karbon-14/);
  const energySection=protection.sections.find(section=>section.anchor==='kjerneenergi');
  assert.deepEqual([...energySection.body.matchAll(/data-ne-model="([^"]+)"/g)].map(([,mode])=>mode),['fission','fusion']);
  const usesNuclideChart=q=>q.figure?.includes('class="q-nuclide-chart"');
@@ -825,14 +827,14 @@ function assertMatrixQuestion(q,correct){
   for(const oldRoute of ['radioaktivitet','stralevern']){
    await page.goto(`${url}#${oldRoute}/fagstoff/radon`);
    await page.waitForURL(background);
-   const backgroundSection=page.locator('#section-stralevern-3');
+   const backgroundSection=page.locator('.content-section').filter({has:page.locator('#wave-anchor-bakgrunnsstraling')});
    await backgroundSection.locator('h2#wave-anchor-bakgrunnsstraling:focus').waitFor();
    assert.equal(await backgroundSection.locator('.ra-radon-figure [data-radon-from="Ra-226"][data-radon-to="Rn-222"]').count(),1);
    assert.deepEqual(await backgroundSection.locator('.ra-radon-figure svg .ra-radon-legend text').allTextContents(),['Alfa (α)','Beta minus (β⁻)']);
    assert.equal(await backgroundSection.locator('#ri-internal').count(),0);
   }
   await page.goto(url+'#stralevern/fagstoff/straledoser');
-  const doseSection=page.locator('#section-stralevern-4');
+  const doseSection=page.locator('.content-section').filter({has:page.locator('#wave-anchor-straledoser')});
   await doseSection.locator('h2#wave-anchor-straledoser:focus').waitFor();
   const tissue=doseSection.locator('#ri-internal');
   await tissue.locator('#ri-dose-type').selectOption('alpha');
@@ -891,7 +893,8 @@ function assertMatrixQuestion(q,correct){
    },late);
    assert.equal(await moving.isVisible(),true);
 
-   const field=content.locator('#section-stralevern-2');
+   await page.goto(url+'#radioaktivitet/fagstoff/ladning');
+   const field=page.locator('.content-section').filter({has:page.locator('#wave-anchor-ladning')});
    assert.equal(await field.locator('input,select,#sv-reverse-field').count(),0);
    assert.equal(await field.locator('.animation-toggle').count(),1);
    await field.scrollIntoViewIfNeeded();

@@ -55,11 +55,10 @@ const styles = `<style>
 }
 .rb-reference-layout{display:grid;gap:clamp(12px,3cqi,18px)}
 .rb-reference-maps figure{display:flex;flex-direction:column;min-width:0;margin:0}
-.rb-reference-maps figcaption{display:flex;justify-content:space-between;gap:3px 9px;flex-wrap:wrap;align-items:baseline;margin-bottom:5px;font-size:14px;line-height:1.3}
-.rb-reference-maps figcaption span{color:var(--muted);font-size:11px}
+.rb-reference-maps figcaption{margin-bottom:5px;font-size:14px;font-weight:700;line-height:1.3}
 .rb-periodic-grid,.rb-nuclide-grid{display:grid;flex:1;gap:1px}
 .rb-periodic-grid{--rb-periodic-height:clamp(16px,4.6cqi,27px);grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:repeat(7,minmax(var(--rb-periodic-height),1fr)) 4px repeat(2,minmax(var(--rb-periodic-height),1fr))}
-.rb-nuclide-grid{--rb-nuclide-height:clamp(19px,5.45cqi,30px);grid-template-columns:16px repeat(${builderMaximumNeutrons+1},minmax(0,1fr));grid-template-rows:repeat(${builderMaximumProtons},minmax(var(--rb-nuclide-height),1fr)) 15px}
+.rb-nuclide-grid{--rb-nuclide-height:clamp(19px,5.45cqi,30px);grid-template-columns:16px repeat(${builderMaximumNeutrons+1},minmax(0,1fr));grid-template-rows:repeat(${builderMaximumProtons},minmax(var(--rb-nuclide-height),1fr)) 14px 12px}
 .rb-reference-maps .rb-ref-tile,.rb-periodic-range,.rb-map-tick{display:grid;place-items:center;min-width:0;min-height:0;line-height:1}
 .rb-reference-maps .rb-ref-tile{position:relative;padding:0;border:0;border-radius:3px;font-variant-numeric:tabular-nums}
 .rb-reference-maps .rb-periodic-tile{background:color-mix(in srgb,var(--rb-tile) var(--rb-family-fill),var(--surface));color:var(--ink);font-size:clamp(9px,3cqi,15px);font-weight:500}
@@ -69,6 +68,9 @@ const styles = `<style>
 .rb-reference-maps .rb-nuclide-tile[data-decay="stable"]{background:var(--rb-tile);color:#f7faff;--rb-focus-line:#c6efff}
 .rb-nuclide-mass{font-size:clamp(7px,2.05cqi,10px);font-weight:450}
 .rb-map-tick{color:var(--muted);font-size:clamp(9px,2.45cqi,11px)}
+.rb-axis-label{color:var(--muted);font-size:11px;font-weight:550;line-height:1}
+.rb-axis-protons{grid-area:1/2/2/span 4;place-self:center start}
+.rb-axis-neutrons{grid-area:-2/2/-1/-1;place-self:start end}
 .rb-reference-maps .rb-ref-tile[data-current]{z-index:1;border-radius:0;box-shadow:0 0 0 var(--rb-selection-width) var(--rb-selection-edge),inset 0 0 0 1px var(--rb-selection-inset)}
 .rb-reference-maps .rb-ref-tile:focus-visible{outline:1px dashed var(--rb-focus-line);outline-offset:-2px}
 @media (forced-colors:active){
@@ -105,8 +107,16 @@ export const builderReferenceMapsHtml = `${styles}
       <div class="rb-periodic-grid">${periodicTiles}${detachedRanges}</div>
     </figure>
     <figure aria-labelledby="rb-nuclide-map-title">
-      <figcaption id="rb-nuclide-map-title"><strong>Nuklidekartet</strong><span class="rb-map-axes">Z ↑ protoner · N → nøytroner</span></figcaption>
-      <div class="rb-nuclide-grid">${zTicks}${nTicks}${nuclideTiles}</div>
+      <figcaption>
+        <span class="rb-help-wrap">
+          <button type="button" class="rb-help" id="rb-nuclide-map-title" aria-describedby="ra-map-help">Nuklidekartet</button>
+          <span id="ra-map-help" class="rb-help-tip" role="tooltip">Nuklidekartet viser kjente isotoper. Hver rute har et bestemt antall protoner og nøytroner. Her ser du et utsnitt med lette kjerner.</span>
+        </span>
+      </figcaption>
+      <div class="rb-nuclide-grid">
+        <span class="rb-axis-label rb-axis-protons">Protoner</span>${zTicks}${nTicks}${nuclideTiles}
+        <span class="rb-axis-label rb-axis-neutrons">Nøytroner</span>
+      </div>
     </figure>
   </div>
 </div>`;

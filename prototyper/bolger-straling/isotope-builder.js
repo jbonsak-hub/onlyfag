@@ -1,5 +1,5 @@
 import {getIsotope,getPreferredDecay,buildableIsotopes} from './isotope-data.js?v=20261212-isotopverksted';
-import {builderReferenceMapsHtml,mountBuilderReferences} from './isotope-builder-maps.js?v=20261212-isotopoppsett';
+import {builderReferenceMapsHtml,mountBuilderReferences} from './isotope-builder-maps.js?v=20261213-isotopforklaring';
 
 const styles = `<style>
 .topic-page .model.ra-builder {
@@ -37,11 +37,46 @@ const styles = `<style>
 }
 .ra-builder .rb-identity{display:grid;justify-items:start;gap:2px;min-width:0}
 .ra-builder .rb-nuclide{display:inline-grid;grid-template:1fr 1fr/auto auto;column-gap:.13em;vertical-align:middle;align-items:center;line-height:1;font-weight:750}
-.ra-builder .rb-nuclide span:nth-child(1){grid-area:1/1}
-.ra-builder .rb-nuclide span:nth-child(2){grid-area:2/1}
-.ra-builder .rb-nuclide span:nth-child(-n+2){font-size:.47em;justify-self:end}
-.ra-builder .rb-nuclide span:nth-child(3){grid-area:1/2/3/3}
-.ra-builder .rb-notation{font-size:clamp(52px,6vw,86px);line-height:1.05;white-space:nowrap}
+.ra-builder .rb-nuclide>span:nth-child(1){grid-area:1/1}
+.ra-builder .rb-nuclide>span:nth-child(2){grid-area:2/1}
+.ra-builder .rb-nuclide>span:nth-child(-n+2){font-size:.47em;justify-self:end}
+.ra-builder .rb-nuclide>span:nth-child(3){grid-area:1/2/3/3}
+.ra-builder .rb-notation{justify-self:center;font-size:clamp(52px,6vw,86px);line-height:1.05;white-space:nowrap}
+.ra-builder .rb-help-wrap{position:relative;display:inline-block}
+.ra-builder .rb-help {
+  border:0;
+  border-radius:3px;
+  padding:0;
+  background:none;
+  color:inherit;
+  font:inherit;
+  text-decoration:underline dotted;
+  text-decoration-color:var(--muted);
+  text-decoration-thickness:1px;
+  text-underline-offset:.18em;
+  cursor:help;
+}
+.ra-builder .rb-help:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.ra-builder .rb-help-tip {
+  position:absolute;
+  z-index:5;
+  inset-block-start:100%;
+  inset-inline-start:0;
+  visibility:hidden;
+  inline-size:min(235px,70cqi);
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:7px;
+  background:var(--surface);
+  color:var(--ink);
+  box-shadow:0 4px 14px #0002;
+  font-size:13px;
+  font-weight:450;
+  line-height:1.4;
+  white-space:normal;
+}
+.ra-builder .rb-help-wrap[data-help-open]>.rb-help-tip{visibility:visible}
+.ra-builder .rb-notation .rb-help-tip{inset-block-start:0;inset-inline-start:100%}
 .ra-builder .rb-status{display:block;font-size:14px;line-height:1.25;color:var(--muted)}
 .ra-builder .rb-status strong[data-stability="stable"]{color:var(--green)}
 .ra-builder .rb-status strong[data-stability="radioactive"]{color:var(--red)}
@@ -107,7 +142,10 @@ const styles = `<style>
 .ra-builder .rb-reaction-slot{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:start;column-gap:14px;min-block-size:104px;border-top:1px solid transparent;padding-top:12px}
 .ra-builder .rb-reaction-slot:has(#ra-builder-decay:not([hidden]),.rb-reaction:not([hidden])){border-color:var(--line)}
 .ra-builder .rb-decay-label{display:none;min-height:44px;align-items:center;font-weight:700}
-.ra-builder .rb-reaction-slot:has(#ra-builder-decay[hidden]):has(.rb-reaction:not([hidden])) .rb-decay-label{display:flex}
+.ra-builder .rb-reaction-slot:has(#ra-builder-decay[hidden]):has(.rb-reaction:not([hidden])) .rb-decay-label{display:inline-flex}
+.ra-builder .rb-reaction-slot .rb-help-tip{inset-block:auto 100%}
+.ra-builder [data-help-placement="above"]>.rb-help-tip{inset-block:auto 100%}
+.ra-builder [data-help-placement="below"]>.rb-help-tip{inset-block:100% auto}
 .ra-builder .rb-reaction{min-width:0}
 .ra-builder .rb-equation{display:flex;align-items:start;justify-content:center;flex-wrap:wrap;gap:6px 8px}
 .ra-builder .rb-reaction-part{display:flex;gap:5px;align-items:start}
@@ -156,6 +194,10 @@ const capitalize = text => text[0].toUpperCase()+text.slice(1);
 const isotopeName = ({name,a}) => `${capitalize(name)}-${a}`;
 const charge = value => value < 0 ? '−'+Math.abs(value) : value;
 const nuclide = (a,z,symbol) => `<span class="rb-nuclide" aria-hidden="true"><span>${a}</span><span>${charge(z)}</span><span>${symbol}</span></span>`;
+const notationNumber = (id,value,explanation) => `<span class="rb-help-wrap">
+  <button type="button" class="rb-help" id="ra-notation-${id}" aria-describedby="ra-${id}-help">${value}</button>
+  <span class="rb-help-tip" id="ra-${id}-help" role="tooltip">${explanation}</span>
+</span>`;
 const isotopesByProtons = new Map();
 for (const isotope of buildableIsotopes) {
   if (!isotopesByProtons.has(isotope.z)) isotopesByProtons.set(isotope.z,[]);
@@ -186,7 +228,11 @@ export const isotopeBuilderHtml = `${styles}
     <div class="rb-workbench">
       <div class="rb-core">
         <div class="rb-title">
-          <span id="ra-notation" class="rb-notation">${nuclide(14,6,'C')}</span>
+          <span id="ra-notation" class="rb-notation"><span class="rb-nuclide">
+            ${notationNumber('mass',14,'Nukleontallet (massetallet) er summen av protoner og nøytroner i kjernen.')}
+            ${notationNumber('protons',6,'Protontallet viser antallet protoner i kjernen. Det bestemmer hvilket grunnstoff det er.')}
+            <span id="ra-notation-symbol" aria-hidden="true">C</span>
+          </span></span>
           <div class="rb-identity">
             <label class="rb-select">
               <span class="sr-only">Velg en isotop</span>
@@ -211,8 +257,11 @@ export const isotopeBuilderHtml = `${styles}
         <div class="rb-total"><span id="ra-builder-total-label">Totalt antall nukleoner</span><strong id="ra-builder-total">14</strong></div>
       </div>
       <div class="rb-reaction-slot">
-        <button type="button" id="ra-builder-decay" aria-label="Vis henfall" hidden>Henfall</button>
-        <span class="rb-decay-label" aria-hidden="true">Henfall</span>
+        <span class="rb-help-wrap">
+          <button type="button" id="ra-builder-decay" aria-label="Vis henfall" aria-describedby="ra-decay-help" hidden>Henfall</button>
+          <button type="button" class="rb-help rb-decay-label" aria-describedby="ra-decay-help">Henfall</button>
+          <span class="rb-help-tip" id="ra-decay-help" role="tooltip">Her vises isotopens vanligste henfall. Når kjernen henfaller, sender den ut stråling og kan bli mer stabil.</span>
+        </span>
         <div id="ra-builder-reaction" class="rb-reaction" aria-live="polite" hidden></div>
       </div>
     </div>
@@ -277,6 +326,53 @@ function particleGraphic(particle) {
 
 const operation = label => label==='α'||label==='β⁻'||label==='β⁺' ? `${label}-henfall` : label;
 
+function mountBuilderHelp(root) {
+  const toolbar = document.querySelector('.topbar');
+  let openHelp = null;
+  function showHelp(wrap) {
+    if (wrap === openHelp) return;
+    openHelp?.removeAttribute('data-help-open');
+    openHelp?.removeAttribute('data-help-placement');
+    openHelp = wrap;
+    if (!wrap) return;
+    wrap.setAttribute('data-help-open','');
+    const box = wrap.getBoundingClientRect();
+    const tip = wrap.querySelector('.rb-help-tip').getBoundingClientRect();
+    const visibleTop = toolbar?.getBoundingClientRect().bottom ?? 0;
+    if (tip.bottom > window.innerHeight && box.top - tip.height >= visibleTop) {
+      wrap.setAttribute('data-help-placement','above');
+    } else if (tip.top < visibleTop && box.bottom + tip.height <= window.innerHeight) {
+      wrap.setAttribute('data-help-placement','below');
+    }
+  }
+  for (const wrap of root.querySelectorAll('.ra-builder .rb-help-wrap')) {
+    wrap.addEventListener('pointerover',event=>{
+      if (event.pointerType !== 'touch' && event.target.closest('button')) showHelp(wrap);
+    });
+    wrap.addEventListener('pointerleave',()=>{
+      if (openHelp === wrap && !wrap.querySelector(':focus-visible')) showHelp(null);
+    });
+    wrap.addEventListener('focusin',event=>{
+      if (event.target.matches(':focus-visible')) showHelp(wrap);
+    });
+    wrap.addEventListener('focusout',()=>{
+      if (openHelp === wrap) showHelp(null);
+    });
+    wrap.addEventListener('click',event=>{
+      if (event.target.closest('.rb-help')) showHelp(wrap);
+      else if (event.target.closest('#ra-builder-decay')) showHelp(null);
+    });
+  }
+  const listeners = new AbortController();
+  document.addEventListener('pointerdown',event=>{
+    if (openHelp && !openHelp.contains(event.target)) showHelp(null);
+  },{signal:listeners.signal});
+  document.addEventListener('keydown',event=>{
+    if (event.key === 'Escape' && openHelp) showHelp(null);
+  },{signal:listeners.signal});
+  return ()=>listeners.abort();
+}
+
 export function mountIsotopeBuilder(root,api) {
   const q = id => root.querySelector('#'+id);
   const preset=q('ra-isotope-preset'), unlisted=q('ra-unlisted-isotope');
@@ -284,6 +380,8 @@ export function mountIsotopeBuilder(root,api) {
   const incoming=q('ra-builder-incoming'), outgoing=q('ra-builder-outgoing');
   const reaction=q('ra-builder-reaction'), status=q('ra-nuclide-status');
   const button=q('ra-builder-decay'), preferred=q('ra-preferred-decay');
+  const massNumber=q('ra-notation-mass'), protonNumber=q('ra-notation-protons'), elementSymbol=q('ra-notation-symbol');
+  const unmountHelp = mountBuilderHelp(root);
   const motion = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   let chosen=initialIsotope, decay=null, transition=null;
   const outputs = [
@@ -311,7 +409,9 @@ export function mountIsotopeBuilder(root,api) {
     unlisted.textContent = buildable ? '' : name;
     preset.value = buildable ? z+','+n : '';
     steppers.forEach(({control,candidate})=>{control.disabled = !candidate(isotope)});
-    q('ra-notation').innerHTML = nuclide(a,z,symbol);
+    massNumber.textContent = a;
+    protonNumber.textContent = z;
+    elementSymbol.textContent = symbol;
     q('ra-nuclide-name').textContent = name;
     outputs.forEach(({value,label,singular,plural},index)=>{
       const count = [z,n][index];
@@ -326,7 +426,6 @@ export function mountIsotopeBuilder(root,api) {
     const decayType = decay ? operation(decay.label) : '';
     const decayAction = decayType ? 'Vis '+decayType : 'Vis henfall';
     button.setAttribute('aria-label',decayType && !decayType.includes('henfall') ? 'Vis henfall ('+decayType+')' : decayAction);
-    button.title = decayAction;
     const combined = decay && decay.reportedLabel!==decay.label;
     preferred.textContent = combined ? 'Kartet samler '+decay.reportedLabel+'.'
       : buildable && stable===false && !decay ? 'Henfallstype ikke oppgitt' : '';
@@ -427,4 +526,5 @@ export function mountIsotopeBuilder(root,api) {
   });
   paintSelection(initialIsotope);
   api.onFrame(drawAnimation,nucleus);
+  return unmountHelp;
 }

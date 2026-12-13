@@ -1,6 +1,6 @@
 import {nuclideIntroHtml, mountNuclideIntro} from './nuclide-intro.js?v=20261212-isotopverksted';
 import {nuclearEnergyHtml, mountNuclearEnergy} from './nuclear-energy.js?v=20261211-ionisering';
-import {isotopeBuilderHtml, mountIsotopeBuilder} from './isotope-builder.js?v=20261212-isotopoppsett';
+import {isotopeBuilderHtml, mountIsotopeBuilder} from './isotope-builder.js?v=20261213-isotopforklaring';
 import {decayLessonHTML, mountDecayLesson} from './decay-lesson.js?v=20261213-straling';
 import {radioactivityQuestions} from './radioactivity-questions.js?v=20261212-isotopverksted';
 import {radonSeriesHtml} from './radon-series.js?v=20261213-straling';
@@ -29,8 +29,8 @@ const style = `<style>
 .ra-half-model>.controls:first-child{display:grid;grid-template-columns:minmax(110px,1fr) minmax(160px,2fr);gap:12px}.ra-half-model>.controls:first-child .control{max-width:none;min-width:0}.ra-half-model .readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:11px;line-height:1.4;margin:8px 0}.ra-half-model .ra-actions{gap:7px;margin:8px 0;padding:8px 0}.ra-half-model .ra-run{flex:0 0 auto;min-width:0;display:block;white-space:nowrap}.ra-half-model .ra-population{max-width:400px;gap:3px;margin:10px auto}.ra-model-info{font-size:11px;margin:8px 0}.ra-model-info>summary{cursor:pointer;color:var(--muted,#68748a)}.ra-model-info[open]>summary{margin-bottom:8px}.ra-model-info .key{margin-bottom:0}
 .ra-calc{display:table;margin:8px 0;font-family:"Cambria Math",Cambria,Georgia,serif;font-size:1.12em;line-height:1.8}.ra-calc-row{display:table-row}.ra-calc-row>span{display:table-cell;vertical-align:middle}.ra-calc-row>span:first-child{text-align:right;padding-right:.25em}.ra-calc-row>span:nth-child(2){text-align:center;padding:0 .3em}.ra-calc-row>span:last-child{text-align:left}.ra-frac{display:inline-grid;grid-template-rows:auto auto;vertical-align:middle;text-align:center;line-height:1.2;margin:.15em .12em}.ra-frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .18em .08em}.ra-frac>span:last-child{padding:.08em .18em 0}.key>p{margin:.35em 0}
 @media(max-width:620px){.ra-model-split{grid-template-columns:1fr}.ra-population{gap:3px}.ra-graphic text,.sv-graphic text{font-size:17px}.ra-graphic .ra-small,.sv-graphic .sv-small{font-size:14px}}
-#wave-anchor-bakgrunnsstraling,#wave-anchor-straledoser{width:fit-content;scroll-margin-block-start:68px}
-:is(#wave-anchor-bakgrunnsstraling,#wave-anchor-straledoser):focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:3px}
+:is(#wave-anchor-ladning,#wave-anchor-halveringstid,#wave-anchor-bakgrunnsstraling,#wave-anchor-straledoser){width:fit-content;scroll-margin-block-start:68px}
+:is(#wave-anchor-ladning,#wave-anchor-halveringstid,#wave-anchor-bakgrunnsstraling,#wave-anchor-straledoser):focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:3px}
 .content-section:has(>.sv-dose-layout){container:dose-section / inline-size}
 .sv-dose-layout{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:clamp(18px,3vw,36px);align-items:start}
 .sv-dose-layout .model{margin:0}
@@ -67,13 +67,21 @@ const isotopeChartLink = `<a class="ra-chart-link" href="/data/fysikk2/nuklideka
   <strong>Utforsk nuklidekartet i full størrelse</strong>
   <span class="ra-chart-arrow" aria-hidden="true">→</span>
 </a>`;
+const carbonDatingExampleHtml = `<div class="key">
+  <h3>Datering med karbon-14</h3>
+  <p>En levende organisme tar opp karbon fra omgivelsene. Når organismen dør, stopper opptaket. C-14 henfaller til nitrogen-14, mens C-12 er stabilt.</p>
+  <p>Velg <b>Karbon-14</b> og still modellen på to halveringstider. Kurven viser da at 25 % av den opprinnelige mengden C-14 er igjen. Måler vi denne andelen i en prøve, anslår vi at organismen døde for <b>2 · 5730 år = 11 460 år</b> siden.</p>
+  <p>Metoden daterer tidligere levende materiale, som tre og bein, opptil omtrent 50 000 år. Dateringen kalibreres fordi andelen C-14 i atmosfæren har variert.</p>
+  <p><a href="https://phet.colorado.edu/sims/cheerpj/nuclear-physics/latest/nuclear-physics.html?simulation=radioactive-dating-game&amp;locale=nb" target="_blank" rel="noopener">Prøv PhETs radioaktive dateringsspill</a></p>
+</div>`;
 
 const q = (root,id) => root.querySelector(`#${id}`);
 
 function mountRadioactivity(root,api){
-  mountIsotopeBuilder(root,api);
+  const unmountBuilderHelp=mountIsotopeBuilder(root,api);
   mountDecayLesson(root,api);
   mountNuclideIntro(root);
+  mountElectricField(root,api);
   const halfScope='#ra-half-time';
   const timeInput=q(root,'ra-half-time'),halfPreset=q(root,'ra-half-preset'),run=q(root,'ra-half-run');
   let thresholds=[],halfTime=Number(timeInput.value),previousTime=null;
@@ -110,6 +118,7 @@ function mountRadioactivity(root,api){
     if(previousTime!==null&&run.checked){halfTime=Math.min(6,halfTime+Math.max(0,Math.min(1,t-previousTime))*.18);timeInput.value=halfTime;halfPaint();if(halfTime===6)run.checked=false;}
     previousTime=t;
   },halfScope);
+  return unmountBuilderHelp;
 }
 
 const fieldGeometry={source:28,left:65,right:329,end:382,center:108};
@@ -147,9 +156,7 @@ const electricFieldHtml=`<p>Alfapartikkelen er positiv og bøyes mot den negativ
   <p class="model-note">Ved samme startfart bøyes elektronet mer enn alfapartikkelen fordi det har mye mindre masse.</p>
 </div>`;
 
-function mountProtection(root,api){
-  const releaseIonisation=mountIonisationModels(root,api);
-  const releaseNuclearEnergy=mountNuclearEnergy(root,api);
+function mountElectricField(root,api){
   const fieldScope='#sv-alpha-dot';
   const markers=fieldTrajectories.map(({id,bend})=>({dot:q(root,`sv-${id}-dot`),bend}));
   api.onFrame(t=>{
@@ -160,6 +167,11 @@ function mountProtection(root,api){
       dot.setAttribute('cy',fieldY(bend,x));
     }
   },fieldScope);
+}
+
+function mountProtection(root,api){
+  const releaseIonisation=mountIonisationModels(root,api);
+  const releaseNuclearEnergy=mountNuclearEnergy(root,api);
   return ()=>{releaseIonisation();releaseNuclearEnergy();};
 }
 
@@ -170,9 +182,10 @@ export const topics=[{
       body:`${style}${isotopeConcepts}<h3 id="wave-anchor-bygg-en-isotop" tabindex="-1">Bygg en isotop</h3>${isotopeBuilderHtml}`},
     {title:'Slik leser du nuklidekartet',anchor:'nuklidekart',body:nuclideIntroHtml+isotopeChartLink},
     {title:'Alfa-, beta- og gammastråling',body:`<p>Tidspunktet for et enkelthenfall er tilfeldig. Etter henfallet kan den nye kjernen også være ustabil.</p>
-    ${decayLessonHTML}`},
-    {title:'Halveringstid: tilfeldig, men forutsigbart',body:`<p><b>Halveringstiden T½</b> er tiden det tar før halvparten av et stort antall radioaktive kjerner er omdannet. Etter hver ny halveringstid halveres det som er igjen: 100 % → 50 % → 25 % → 12,5 %.</p><div class="model ra-half-model"><div class="controls"><label class="control">Eksempel<select id="ra-half-preset"><option value="carbon">Karbon-14</option><option value="radon">Radon-222</option><option value="dice">Terningforsøk</option></select></label><label class="control">Tid: <output id="ra-half-time-out">1,5 halveringstider</output><input id="ra-half-time" type="range" min="0" max="6" step=".01" value="1.5"></label></div><svg class="ra-graphic" viewBox="0 25 760 248" role="img" aria-labelledby="ra-half-chart-title ra-half-chart-desc"><title id="ra-half-chart-title">Forventet andel opprinnelige kjerner som er igjen</title><desc id="ra-half-chart-desc">Kurven halveres for hver halveringstid.</desc><path d="M62 50V209H708" class="ra-axis" fill="none"/><path d="M62 130.5H700M62 169.75H700" stroke="#a5b5c7" stroke-opacity=".22"/><text x="52" y="57" text-anchor="end">100 %</text><text x="52" y="136" text-anchor="end">50 %</text><text x="52" y="175" text-anchor="end">25 %</text><text x="52" y="214" text-anchor="end">0</text>${Array.from({length:7},(_,i)=>`<text x="${62+i*638/6}" y="235" text-anchor="middle">${i}</text>`).join('')}<text x="380" y="264" text-anchor="middle">Antall halveringstider</text><path id="ra-half-curve" d="M62 46 Q160 145 700 235" stroke="#2879c7" stroke-width="3.5" fill="none"/><line id="ra-half-marker" x1="221" x2="221" y1="52" y2="209" stroke="#2879c7" stroke-dasharray="4 5" opacity=".6"/><circle id="ra-half-point" cx="221" cy="170" r="6" fill="#2879c7"/><circle id="ra-half-random-point" cx="221" cy="170" r="5" fill="#d67c3e"/><text x="392" y="52" class="ra-small">Blå: forventning · oransje: tilfeldig prøve</text></svg><div class="readout"><span id="ra-half-T">T½ = 5730 år</span><span>Tid: <b id="ra-half-clock">8595 år</b></span><span>Prøve: <b id="ra-half-count">ca. 71 av 200</b></span><span>Forventet: <b id="ra-half-expected">70,7 av 200</b></span></div><div class="controls ra-actions"><label class="ra-run"><input type="checkbox" id="ra-half-run"> La tiden gå</label><button type="button" id="ra-half-next">Én halveringstid til</button><button type="button" id="ra-half-resample">Ny tilfeldig prøve</button><button type="button" id="ra-half-reset">Start på nytt</button></div><details class="ra-model-info"><summary>Se de 200 kjernene og tolk forsøket</summary><div id="ra-population" class="ra-population" role="img" aria-label="En tilfeldig prøve med 200 kjerner"></div><p class="model-note" id="ra-half-kind"></p><div class="key"><p>Tidspunktet for et enkelthenfall er tilfeldig.</p><p>Hver gjenværende kjerne har samme henfallssannsynlighet per tidsrom, også etter at andre kjerner har henfalt.</p></div></details><details class="ra-model-info"><summary>Vis tabell og regneuttrykk</summary>${calculation([['N',`N₀ · (½)<sup>${fraction('t','T½')}</sup>`]])}<p>For hele halveringer holder det å halvere gjentatte ganger.</p><p>Aktiviteten til den opprinnelige isotopen avtar på samme måte i en lukket prøve.</p><div class="table-wrap"><table class="compare-table"><thead><tr><th>Halveringstider</th><th>Tid</th><th>Andel igjen</th></tr></thead><tbody id="ra-half-table"></tbody></table></div></details></div>`},
-    {title:'C-14 gjør dødt materiale til en klokke',body:`<div class="steps"><p><b>1. Mens organismen lever:</b> Den utveksler karbon med omgivelsene, og inneholder en liten andel radioaktivt C-14.</p><p><b>2. Når den dør:</b> Opptaket av nytt karbon opphører. C-14 henfaller til nitrogen-14, mens C-12 er stabilt.</p><p><b>3. Vi måler andelen igjen:</b> Sammenlignet med forventet opprinnelig andel forteller den omtrent hvor lenge det er siden organismen døde.</p></div><div class="key"><p>25 % igjen betyr to halveringer: 100 % → 50 % → 25 %.</p>${calculation([['t','n · T½'],['','2 · 5730 år'],['','11 460 år']])}</div><p>Metoden brukes på tidligere levende materiale, som tre, trekull og bein, vanligvis opptil omtrent 50 000 år. Den daterer <b>ikke en vilkårlig stein</b>. Virkelige dateringer må kalibreres fordi atmosfærens C-14-innhold har variert.</p><p><a href="https://phet.colorado.edu/sims/cheerpj/nuclear-physics/latest/nuclear-physics.html?simulation=radioactive-dating-game&amp;locale=nb" target="_blank" rel="noopener">Prøv PhETs radioaktive dateringsspill</a>: undersøk hvordan C-14 kan brukes til å anslå alder.</p><p class="ra-inline-note">* Ved beta minus sendes det også ut et antinøytrino, og ved beta pluss et nøytrino. Det lærer du mer om i Fysikk 1.</p>`}
+    ${decayLessonHTML}<p class="ra-inline-note">* Ved beta minus sendes det også ut et antinøytrino, og ved beta pluss et nøytrino. Det lærer du mer om i Fysikk 1.</p>`},
+    {title:'Ladning avslører strålingen',anchor:'ladning',body:electricFieldHtml},
+    {title:'Halveringstid: tilfeldig, men forutsigbart',anchor:'halveringstid',body:`<p><b>Halveringstiden T½</b> er tiden det tar før halvparten av et stort antall radioaktive kjerner er omdannet. Etter hver ny halveringstid halveres det som er igjen: 100 % → 50 % → 25 % → 12,5 %.</p><div class="model ra-half-model"><div class="controls"><label class="control">Eksempel<select id="ra-half-preset"><option value="carbon">Karbon-14</option><option value="radon">Radon-222</option><option value="dice">Terningforsøk</option></select></label><label class="control">Tid: <output id="ra-half-time-out">1,5 halveringstider</output><input id="ra-half-time" type="range" min="0" max="6" step=".01" value="1.5"></label></div><svg class="ra-graphic" viewBox="0 25 760 248" role="img" aria-labelledby="ra-half-chart-title ra-half-chart-desc"><title id="ra-half-chart-title">Forventet andel opprinnelige kjerner som er igjen</title><desc id="ra-half-chart-desc">Kurven halveres for hver halveringstid.</desc><path d="M62 50V209H708" class="ra-axis" fill="none"/><path d="M62 130.5H700M62 169.75H700" stroke="#a5b5c7" stroke-opacity=".22"/><text x="52" y="57" text-anchor="end">100 %</text><text x="52" y="136" text-anchor="end">50 %</text><text x="52" y="175" text-anchor="end">25 %</text><text x="52" y="214" text-anchor="end">0</text>${Array.from({length:7},(_,i)=>`<text x="${62+i*638/6}" y="235" text-anchor="middle">${i}</text>`).join('')}<text x="380" y="264" text-anchor="middle">Antall halveringstider</text><path id="ra-half-curve" d="M62 46 Q160 145 700 235" stroke="#2879c7" stroke-width="3.5" fill="none"/><line id="ra-half-marker" x1="221" x2="221" y1="52" y2="209" stroke="#2879c7" stroke-dasharray="4 5" opacity=".6"/><circle id="ra-half-point" cx="221" cy="170" r="6" fill="#2879c7"/><circle id="ra-half-random-point" cx="221" cy="170" r="5" fill="#d67c3e"/><text x="392" y="52" class="ra-small">Blå: forventning · oransje: tilfeldig prøve</text></svg><div class="readout"><span id="ra-half-T">T½ = 5730 år</span><span>Tid: <b id="ra-half-clock">8595 år</b></span><span>Prøve: <b id="ra-half-count">ca. 71 av 200</b></span><span>Forventet: <b id="ra-half-expected">70,7 av 200</b></span></div><div class="controls ra-actions"><label class="ra-run"><input type="checkbox" id="ra-half-run"> La tiden gå</label><button type="button" id="ra-half-next">Én halveringstid til</button><button type="button" id="ra-half-resample">Ny tilfeldig prøve</button><button type="button" id="ra-half-reset">Start på nytt</button></div><details class="ra-model-info"><summary>Se de 200 kjernene og tolk forsøket</summary><div id="ra-population" class="ra-population" role="img" aria-label="En tilfeldig prøve med 200 kjerner"></div><p class="model-note" id="ra-half-kind"></p><div class="key"><p>Tidspunktet for et enkelthenfall er tilfeldig.</p><p>Hver gjenværende kjerne har samme henfallssannsynlighet per tidsrom, også etter at andre kjerner har henfalt.</p></div></details><details class="ra-model-info"><summary>Vis tabell og regneuttrykk</summary>${calculation([['N',`N₀ · (½)<sup>${fraction('t','T½')}</sup>`]])}<p>For hele halveringer holder det å halvere gjentatte ganger.</p><p>Aktiviteten til den opprinnelige isotopen avtar på samme måte i en lukket prøve.</p><div class="table-wrap"><table class="compare-table"><thead><tr><th>Halveringstider</th><th>Tid</th><th>Andel igjen</th></tr></thead><tbody id="ra-half-table"></tbody></table></div></details></div>
+      ${carbonDatingExampleHtml}`}
   ],
   terms:[{term:'Isotop',definition:'Variant av et grunnstoff med et bestemt antall nøytroner. Samme grunnstoff har samme protontall.'},{term:'Nukleontall',definition:'Summen av protoner og nøytroner i en atomkjerne.'},{term:'Protontall',definition:'Antall protoner i kjernen. Bestemmer grunnstoffet.'},{term:'Radioaktivitet',definition:'Spontan omdanning av ustabile atomkjerner, med utsending av stråling.'},{term:'Alfapartikkel',definition:'En heliumkjerne med to protoner og to nøytroner, ladning +2.'},{term:'Beta minus',definition:'Henfall der et nøytron i kjernen blir til et proton og et elektron sendes ut.'},{term:'Beta pluss',definition:'Henfall der et proton i kjernen blir til et nøytron og et positron sendes ut.'},{term:'Positron',definition:'Partikkel som har samme masse som et elektron og positiv ladning.'},{term:'Gammafoton',definition:'Elektromagnetisk stråling fra en kjerne som går ned i energi.'},{term:'Nuklidekart',definition:'Et kart over isotoper, ordnet etter antall protoner og nøytroner.'},{term:'Halveringstid',definition:'Tiden før forventet halvparten av opprinnelige radioaktive kjerner er omdannet.'}],
   questions:radioactivityQuestions,
@@ -183,7 +196,6 @@ export const topics=[{
   sections:[
     {title:'Ioniserende betyr at elektroner kan rives løs',body:`${style}${ionisationIntroHtml}`},
     {title:'Skjerming mot ioniserende stråling',body:shieldingHtml},
-    {title:'Ladning avslører strålingen',body:electricFieldHtml},
     {title:'Bakgrunnsstråling',anchor:'bakgrunnsstraling',body:`
       <p>Vi utsettes hele tiden for ioniserende stråling fra verdensrommet og fra naturlige radioaktive stoffer i blant annet berggrunn, byggematerialer og kroppen vår. Denne bakgrunnsstrålingen gjør at en geigerteller kan registrere stråling selv når forsøkskilden er fjernet.</p>
       ${radonSeriesHtml}`},
