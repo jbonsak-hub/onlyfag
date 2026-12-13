@@ -1,9 +1,9 @@
-import {missingReactions, neptuniumChain, ionisation} from './reaction-practice.js?v=20261213-radioaktiv-oppgaver';
+import {missingReactions, neptuniumChain, ionisation} from './reaction-practice.js?v=20261213-kjerne';
 import {leadQuestion, uraniumQuestion} from './chart-practice.js?v=20261213-nuklidekart';
 import {smokeDetectorQuestion} from './smoke-detector-question.js?v=20261213-nuklidekart';
 import {nuclideChartFigure} from './nuclide-chart-figure.js?v=20261213-nuklidekart';
-import {periodicTableFigure} from './periodic-table-figure.js?v=20261210-isotopoppgaver';
-import {isotopeGroupingFigure, mountIsotopeGrouping} from './isotope-grouping.js?v=20261210-radioaktiv-oving';
+import {periodicTableFigure} from './periodic-table-figure.js?v=20261213-kjerne';
+import {isotopeGroupingFigure, mountIsotopeGrouping} from './isotope-grouping.js?v=20261213-kjerne';
 
 const ink='var(--ink,#20352e)', muted='var(--muted,#52685f)', grid='var(--line,#cddbd1)';
 const background='var(--bg,#edf1eb)', surface='var(--surface,#fff)';
@@ -56,10 +56,10 @@ const alphaModels=figure('ra-q4','Fire modeller av partikler',
 
 const gammaFigure=figure('ra-q8','En eksitert atomkjerne sender ut et gammafoton',
   'En klynge av protoner og nøytroner står til venstre. En bølgestrek med pil går fra kjernen mot høyre.',
-  `<ellipse cx="90" cy="47" rx="42" ry="35" fill="${surface}" stroke="${muted}" stroke-dasharray="4 4"/>
+  `<g transform="translate(30 0)"><ellipse cx="90" cy="47" rx="42" ry="35" fill="${surface}" stroke="${muted}" stroke-dasharray="4 4"/>
   ${nucleus(90,44,['p','n','n','p','n','p','n'])}
   <path d="M134 47q5-12 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0h20m-7-6 7 6-7 6" fill="none" stroke="${blue}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-  ${text(90,106,'Eksitert kjerne')}${text(206,31,'Gammafoton')}`,124);
+  ${text(90,106,'Eksitert kjerne')}${text(206,31,'Gammafoton')}</g>`,124);
 
 const halfLifeBars=figure('ra-q9','Mengde C-14 etter hver halveringstid',
   'Søylene viser 40 gram i starten, så 20, 10, 5 og 2,5 gram etter henholdsvis én, to, tre og fire halveringstider.',
@@ -133,13 +133,13 @@ function isotopeChoice(symbol, mass, protons) {
 
 const radiationChoices=['Ingen','α','β⁻','β⁺','γ'];
 const decayChoices=[
-  'Et proton omdannes til et nøytron, og et positron sendes ut (beta pluss).',
-  'Et nøytron omdannes til et proton, og et elektron sendes ut (beta minus).',
-  'Kjernen kvitter seg med to protoner og to nøytroner (alfa).',
-  'Kjernen sender ut et gammafoton.'
+  'Et proton blir et nøytron. Et positron sendes ut (β⁺).',
+  'Et nøytron blir et proton. Et elektron sendes ut (β⁻).',
+  'To protoner og to nøytroner sendes ut (α).',
+  'Et gammafoton sendes ut (γ).'
 ];
 const neutronChoices=['for få','for mange'];
-const neutronSuffix='nøytroner til å ha en stabil atomkjerne.';
+const neutronSuffix='nøytroner til å være stabile.';
 
 export const radioactivityQuestions=[
   {
@@ -155,7 +155,7 @@ export const radioactivityQuestions=[
   },
   {
     id:'ra-q2',type:'number',level:'Start',figure:periodicTableFigure,
-    prompt:'Bruk periodesystemet. Finn antall protoner, nøytroner og nukleoner i hver av de to kjernene.',
+    prompt:'Finn antall protoner, nøytroner og nukleoner i hver kjerne.',
     fieldParts:[{label:'a) Jern-56 (Fe-56)',start:0},{label:'b) Jod-131 (I-131)',start:3}],
     fields:[
       {label:'Protoner',unit:'',value:26,tolerance:0},
@@ -219,10 +219,10 @@ export const radioactivityQuestions=[
   },
   {
     id:'ra-q21',type:'matrix',layout:'choices',level:'Bruk',figure:nuclideChartFigure(null,{legend:false}),
-    prompt:'Den mørkeblå linja i nuklidekartet viser de stabile isotopene. Antall nøytroner øker mot høyre.',
+    prompt:'De mørkeblå rutene danner et bånd av stabile isotoper. Nøytrontallet øker mot høyre.',
     rows:[
-      {label:'a) Isotopene til høyre for linja har generelt',suffix:neutronSuffix,choices:neutronChoices,correct:1},
-      {label:'Isotopene til venstre for linja har generelt',suffix:neutronSuffix,choices:neutronChoices,correct:0},
+      {label:'a) Isotopene til høyre for båndet har som regel',suffix:neutronSuffix,choices:neutronChoices,correct:1},
+      {label:'Isotopene til venstre for båndet har som regel',suffix:neutronSuffix,choices:neutronChoices,correct:0},
       {label:'b) Hva skjer vanligvis med de grønne kjernene?',choices:decayChoices,correct:1},
       {label:'c) Hvilken reaksjon passer for de lyseblå kjernene?',choices:decayChoices,correct:0}
     ],
@@ -265,7 +265,7 @@ export const radioactivityQuestions=[
   uraniumQuestion,
   {
     id:'ra-q16',type:'open',level:'Utfordring',figure:nuclideChartFigure('astatine',{details:true}),
-    prompt:'<p>Søk opp kjernene i kartet og bruk detaljpanelet.</p><p><strong>a) At-220.</strong> Hva blir datterkjernen i hver henfallsgren, og hvilken gren er vanligst?</p><p><strong>b) K-40</strong> finnes naturlig i kaliumet i blant annet bananer. Hvor stor andel av kaliumatomene er K-40? Omtrent hvor mange av 10 000 kaliumatomer er da K-40?</p>',
+    prompt:'<p>Søk i kartet og bruk detaljpanelet.</p><p><strong>a) At-220.</strong> Finn datterkjernen i hver gren. Hvilken gren er vanligst?</p><p><strong>b) K-40</strong> finnes blant annet i bananer. Hvor stor andel av naturlig kalium er <span class="rp-example">K-40</span>? Hvor mange av 10 000 kaliumatomer tilsvarer det?</p>',
     answer:'<p><strong>a)</strong> Omtrent 92 % av henfallene er beta minus til <strong>Rn-220</strong>. Omtrent 8 % er alfa til <strong>Bi-216</strong>.</p><p><strong>b)</strong> Andelen er <strong>0,0117 %</strong>. Det tilsvarer omtrent ett K-40-atom per 10 000 kaliumatomer.</p>'
   }
 ];

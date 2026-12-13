@@ -875,10 +875,32 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await chart.locator('#axis-z').textContent(),'Protontall');
   assert.equal(await chart.locator('#axis-n').textContent(),'Nøytrontall');
   const next=guide.getByRole('button',{name:'Neste',exact:true});
-  for(const step of ['stable','neutron-rich','neutron-poor','explore']){
+  for(const step of ['stable','neutron-rich','moves','neutron-poor','explore']){
    await next.click();
    assert.equal(await guide.getAttribute('data-guide-step'),step);
-   await chart.locator(`html[data-guide-step="${step}"]`).waitFor();
+   if(step==='moves'){
+    assert.equal(await guide.locator('.ra-nuclide-guide-progress').innerText(),'4 av 6');
+    assert.equal(await guide.locator('h3').innerText(),'Hvordan flytter kjernen seg?');
+    assert.equal(await guide.locator('iframe').isVisible(),false);
+    for(const [id,x,y,product] of [['alpha',-2,-2,'Po'],['beta-',-1,1,'N'],['beta+',1,-1,'O'],['gamma',0,0,'Ba']]){
+     const tile=guide.locator(`.ra-move-grid [data-move="${id}"]`),row=guide.locator(`.ra-move-examples [data-move="${id}"]`);
+     const offset=await tile.evaluate(el=>{
+      const grid=el.parentElement.getBoundingClientRect(),cell=el.getBoundingClientRect();
+      return [Math.round(5*(cell.left-grid.left)/grid.width)-2,2-Math.round(5*(cell.top-grid.top)/grid.height)];
+     });
+     assert.deepEqual(offset,[x,y]);
+     await tile.press('Enter');
+     assert.equal(await row.getAttribute('aria-pressed'),'true');
+     assert.equal(await row.locator('.rd-nuclide-symbol').nth(1).textContent(),product);
+    }
+    await guide.locator('.ra-move-examples [data-move="beta+"]').click();
+    assert.equal(await guide.locator('.ra-move-grid [data-move="beta+"]').getAttribute('aria-pressed'),'true');
+    await guide.getByRole('button',{name:'Forrige'}).click();
+    await chart.locator('html[data-guide-step="neutron-rich"]').waitFor();
+    await next.click();
+   }else{
+    await chart.locator(`html[data-guide-step="${step}"]`).waitFor();
+   }
   }
   assert.equal(await next.isDisabled(),true);
   assert.equal(await chart.locator('#chart-mini').isVisible(),false);
@@ -906,6 +928,37 @@ function assertMatrixQuestion(q,correct){
    assert.equal(await model.locator('.ne-flow li').count(),3);
    await model.getByRole('button',{name:label}).press('Enter');
    await model.locator('.ne-flow li:last-child[data-ne-active]').waitFor();
+  }
+ });
+ await attempt('Decay comparison and animation fit the same screen',async()=>{
+  for(const [width,height] of [[1366,768],[1137,650],[1024,720],[390,844]]){
+   await page.setViewportSize({width,height});
+   const content=await route('radioaktivitet');
+   const section=content.locator('#section-radioaktivitet-2');
+   await section.evaluate(el=>el.scrollIntoView({behavior:'instant',block:'center'}));
+   const fit=await section.evaluate(el=>{
+    const table=el.querySelector('.rd-table').getBoundingClientRect();
+    const plot=el.querySelector('.rd-plot').getBoundingClientRect();
+    return {height:el.offsetHeight,overflow:el.scrollWidth-el.clientWidth,beside:table.right<=plot.left};
+   });
+   assert.ok(fit.height<=height-48&&fit.overflow<=1,JSON.stringify({width,fit}));
+   assert.equal(fit.beside,width>=1024);
+   for(const key of ['alpha','beta-','beta+','gamma']){
+    const tab=section.locator(`[data-rd-mode="${key}"]`);
+    await tab.press('Enter');
+    const row=section.locator('tr[data-current=true]');
+    assert.equal(await row.getAttribute('data-move'),key);
+    assert.equal(await section.locator('#rd-current-equation').textContent(),await row.locator('.rd-example').textContent());
+    assert.equal(await row.locator('.rd-help').isVisible(),true);
+    await row.locator('.rd-help').click();
+    await section.locator('#rd-decay-dialog[open]').waitFor();
+    await page.keyboard.press('Escape');
+    await section.locator('#rd-decay-dialog').waitFor({state:'hidden'});
+   }
+   if(fit.beside){
+    await section.locator('[data-rd-choice="beta-"]').click();
+    assert.equal(await section.locator('[data-rd-mode="beta-"]').getAttribute('aria-pressed'),'true');
+   }
   }
  });
  await attempt('Ionising radiation diagrams use a fixed field and continuous shielding flux',async()=>{

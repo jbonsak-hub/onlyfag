@@ -1,20 +1,21 @@
 import {getIsotope,getPreferredDecay,buildableIsotopes} from './isotope-data.js?v=20261213-nuklidekart';
-import {builderReferenceMapsHtml,mountBuilderReferences} from './isotope-builder-maps.js?v=20261213-nuklidekart';
+import {builderReferenceMapsHtml,mountBuilderReferences} from './isotope-builder-maps.js?v=20261213-kjerne';
 
 const styles = `<style>
 .topic-page .model.ra-builder {
   --rb-padding:clamp(15px,2vw,28px);
   max-width:none;
-  container-type:inline-size;
+  container:rb-builder / inline-size;
   padding:var(--rb-padding);
 }
 .ra-builder .rb-layout {
   display:grid;
   grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
   gap:clamp(18px,2.4vw,32px);
-  min-block-size:calc(100svh - 127px - 2 * var(--rb-padding));
+  min-block-size:min(110cqi,calc(100svh - 127px - 2 * var(--rb-padding)));
 }
 .ra-builder .rb-workbench {
+  container:rb-workbench / inline-size;
   display:flex;
   flex-direction:column;
   min-width:0;
@@ -86,7 +87,7 @@ const styles = `<style>
   width:100%;
   height:auto;
   min-height:0;
-  max-height:clamp(140px,calc(100svh - 499px),237px);
+  max-height:clamp(155px,calc(100svh - 475px),min(30svh,300px));
   overflow:visible;
   margin:0;
 }
@@ -152,38 +153,46 @@ const styles = `<style>
 .ra-builder .rb-connector,.ra-builder .rb-species-mark{font-size:24px;line-height:1.3}
 .ra-builder .rb-species{min-width:0;display:grid;justify-items:center;gap:4px}
 .ra-builder .rb-species-mark{display:flex;align-items:center;white-space:nowrap;height:34px}
-.ra-builder .rb-species-name{color:var(--muted);font-size:11px;line-height:1.3;text-align:center}
-.ra-builder .rb-particle-note{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.4;text-align:center}
-@container (min-width:760px) and (max-width:960px){
-  .ra-builder .rb-count{grid-template-columns:minmax(0,1fr) 36px 2ch 36px;column-gap:4px}
-  .ra-builder .rb-count-caption{font-size:13px;gap:5px}
-  .ra-builder .rb-keydot{width:11px;height:11px}
+.ra-builder .rb-species-name{color:var(--muted);font-size:clamp(11px,2.7cqi,13px);line-height:1.3;text-align:center}
+.ra-builder .rb-particle-note{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.4;text-align:center;text-wrap:balance}
+@container rb-builder (width < 760px){
+  .ra-builder .rb-layout{gap:12px}
+  .ra-builder .rb-maps{padding-inline-start:12px}
 }
-@container (max-width:759px){
-  .ra-builder .rb-layout{grid-template-columns:minmax(0,1fr);min-block-size:0;gap:26px}
-  .ra-builder .rb-workbench{gap:22px}
+@container rb-builder (width < 550px){
+  .ra-builder .rb-layout{grid-template-columns:minmax(0,1fr);min-block-size:0;gap:16px}
+  .ra-builder .rb-workbench{gap:14px}
   .ra-builder .rb-core{flex:none;grid-template-rows:auto auto}
-  .ra-builder .rb-title{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px}
-  .topic-page .ra-builder svg.rb-drawing{max-height:245px}
-  .ra-builder .rb-maps{display:block;align-self:start;border-inline-start:0;border-block-start:1px solid var(--line);padding-inline-start:0;padding-block-start:22px}
+  .topic-page .ra-builder svg.rb-drawing{max-height:clamp(136px,22svh,205px)}
+  .ra-builder .rb-maps{display:block;align-self:start;border-inline-start:0;border-block-start:1px solid var(--line);padding-inline-start:0;padding-block-start:14px}
   .ra-builder .rb-reaction-slot{min-block-size:0}
   .ra-builder .rb-reaction-slot:not(:has(#ra-builder-decay:not([hidden]),.rb-reaction:not([hidden]))){display:none}
 }
-@container (max-width:470px){
-  .ra-builder .rb-panel{grid-template-columns:minmax(0,1.48fr) minmax(0,.52fr);gap:13px}
-  .ra-builder .rb-total{font-size:13px}
-  .ra-builder .rb-notation{font-size:clamp(44px,10vw,58px)}
-  .ra-builder .rb-equation{justify-content:flex-start}
-  .ra-builder .rb-particle-note{text-align:start}
-  .topic-page .ra-builder svg.rb-drawing{max-height:200px}
+@container rb-workbench (width < 445px){
+  .ra-builder .rb-title{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px}
+  .ra-builder .rb-notation{font-size:clamp(44px,15cqi,58px)}
+  .ra-builder .rb-panel{grid-template-columns:minmax(0,1fr) minmax(74px,.44fr);gap:10px}
+  .ra-builder .rb-total{font-size:13px;text-wrap:balance}
+  .ra-builder .rb-count{grid-template-columns:minmax(0,1fr) clamp(33px,12cqi,42px) 2ch clamp(33px,12cqi,42px);column-gap:4px}
+  .ra-builder .rb-count-caption{font-size:clamp(13px,4cqi,15px);gap:5px}
+  .ra-builder .rb-keydot{width:11px;height:11px}
+  .ra-builder .rb-reaction-slot{column-gap:8px}
+  .ra-builder .rb-equation{column-gap:4px}
+  .ra-builder .rb-reaction-part{gap:3px}
 }
-@container (max-width:305px){
-  .ra-builder .rb-panel{grid-template-columns:minmax(0,1fr) minmax(0,.65fr)}
-  .ra-builder .rb-count{grid-template-columns:44px 2ch 44px;gap:4px 8px}
-  .ra-builder .rb-count-caption{grid-column:1/-1}
-  .ra-builder .rb-reaction-slot{grid-template-columns:minmax(0,1fr);row-gap:6px}
+@container rb-workbench (width < 325px){
+  .ra-builder .rb-reaction-slot{grid-template-columns:minmax(0,1fr);row-gap:4px}
   .ra-builder .rb-decay-label{min-height:0}
   .ra-builder #ra-builder-decay{justify-self:start}
+}
+@container rb-workbench (width < 275px){
+  .ra-builder .rb-equation{column-gap:2px}
+  .ra-builder .rb-reaction-part{gap:2px}
+  .ra-builder .rb-species-name{letter-spacing:-.015em}
+}
+@container rb-workbench (width < 256px){
+  .ra-builder .rb-count{grid-template-columns:40px 2ch 40px;gap:4px 8px}
+  .ra-builder .rb-count-caption{grid-column:1/-1}
 }
 </style>`;
 
@@ -282,10 +291,16 @@ dotPositions.sort((first,second)=>first.radius-second.radius);
 function nucleusMarkup({z,a}) {
   const positions = dotPositions.slice(0,a);
   const spacing = Math.min(46,109/((positions.at(-1)?.radius || 0)+.48));
+  // Centre the visible cluster even when the outer ring is only partly filled.
+  const midpoint = axis => {
+    const values = positions.map(point=>point[axis]);
+    return (Math.min(...values)+Math.max(...values))/2;
+  };
+  const midX = midpoint('x'), midY = midpoint('y');
   return positions.map(({x,y},index)=>{
     const proton = Math.floor((index+1)*z/a)>Math.floor(index*z/a);
-    const cx = nucleusCenter[0]+x*spacing;
-    const cy = nucleusCenter[1]+y*spacing;
+    const cx = nucleusCenter[0]+(x-midX)*spacing;
+    const cy = nucleusCenter[1]+(y-midY)*spacing;
     return `<circle class="rb-${proton?'proton':'neutron'}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(spacing*.47).toFixed(1)}" stroke="#122235" stroke-opacity=".33" stroke-width="1"/>`;
   }).join('');
 }

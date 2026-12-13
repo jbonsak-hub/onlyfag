@@ -31,14 +31,14 @@ function nucleusContent({label,z,n}, index) {
 
 export const isotopeGroupingFigure = `<style>
   .ra-isotope-grouping {container-type:inline-size;min-width:0;color:var(--ink)}
-  .ra-ig-board {position:relative;isolation:isolate;min-width:0;height:clamp(272px,63cqi,324px);border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden}
+  .ra-ig-board {position:relative;isolation:isolate;min-width:0;height:clamp(272px,63cqi,362px);border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden}
   .ra-ig-legend,.ra-ig-tools {display:flex;flex-wrap:wrap;align-items:center;gap:5px 11px;margin:0 0 6px}
   .ra-ig-legend span {display:inline-flex;align-items:center;gap:4px;font-size:.84rem;color:var(--muted)}
   .ra-ig-legend i {display:grid;place-items:center;width:1em;height:1em;border-radius:50%;font-style:normal;color:white;background:#236683;line-height:1}
   .ra-ig-legend .ra-ig-legend-proton {background:#a94d28;font-weight:750}
   .ra-ig-board .ra-ig-piece {
     position:absolute;z-index:1;display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;
-    width:clamp(44px,12cqi,57px);aspect-ratio:1;min-width:0;padding:2px 3px;border:1px solid var(--line);
+    width:clamp(44px,12cqi,68px);aspect-ratio:1;min-width:0;padding:2px 3px;border:1px solid var(--line);
     border-radius:7px;transform:translate(-50%,-50%);color:var(--ink);background:var(--bg);
     touch-action:none;cursor:grab;user-select:none;
   }

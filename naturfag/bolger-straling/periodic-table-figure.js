@@ -32,7 +32,8 @@ export const periodicTableFigure = `<style>
   .q-periodic-table-hint {display:none;color:var(--muted);font-size:.8rem}
   .q-periodic-table-scroll {overflow-x:auto;overscroll-behavior-x:contain}
   .q-periodic-table-scroll:focus-visible {outline:2px solid var(--blue);outline-offset:-2px;border-radius:4px}
-  .q-periodic-table table {width:100%;min-width:36rem;table-layout:fixed;border-collapse:separate;border-spacing:2px;color:var(--ink);text-align:center}
+  .q-periodic-table table {width:100%;min-width:23.5rem;table-layout:fixed;border-collapse:separate;border-spacing:2px;color:var(--ink);text-align:center}
+  .q-periodic-table col:first-child {width:1.3rem}
   .q-periodic-table th {font-size:.8rem;color:var(--muted);font-weight:600}
   .q-periodic-table .q-periodic-element,.q-periodic-table .q-periodic-range {
     padding:3px 0;border:1px solid var(--line);border-radius:4px;background:var(--surface);line-height:1.1;
@@ -42,6 +43,13 @@ export const periodicTableFigure = `<style>
   .q-periodic-table .q-periodic-range {background:transparent;border-style:dashed}
   .q-periodic-table .q-periodic-gap td {height:5px}
   @container (max-width:35.99rem) {
+    .q-periodic-table table {border-spacing:1px}
+    .q-periodic-table col:first-child {width:1rem}
+    .q-periodic-table .q-periodic-element,.q-periodic-table .q-periodic-range {padding:2px 0;border:0;border-radius:2px}
+    .q-periodic-table :is(.q-periodic-element,.q-periodic-range) span {font-size:clamp(9px,2.5cqi,.8rem)}
+    .q-periodic-table .q-periodic-element strong {font-size:clamp(10px,3cqi,1rem)}
+  }
+  @container (max-width:23.49rem) {
     .q-periodic-table-hint {display:inline}
   }
   @container (min-width:660px) {
@@ -52,7 +60,7 @@ export const periodicTableFigure = `<style>
   <figcaption><strong>Periodesystemet</strong><span class="q-periodic-table-hint">Rull sideveis for å se hele tabellen.</span></figcaption>
   <div class="q-periodic-table-scroll" role="region" aria-label="Periodesystemet" tabindex="0">
     <table aria-label="Grunnstoff og atomnummer">
-      <colgroup><col style="width:1.3rem"><col span="18"></colgroup>
+      <colgroup><col><col span="18"></colgroup>
       <thead><tr><td></td>${groups.map(group => `<th scope="col">${group}</th>`).join('')}</tr></thead>
       <tbody>
         ${periods.join('')}

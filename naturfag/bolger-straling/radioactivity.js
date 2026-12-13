@@ -1,9 +1,9 @@
-import {halfLifeHtml, mountHalfLife} from './half-life.js?v=20261213-nuklidekart';
-import {nuclideIntroHtml, mountNuclideIntro} from './nuclide-intro.js?v=20261213-nuklidekart';
+import {halfLifeHtml, mountHalfLife} from './half-life.js?v=20261213-kjerne';
+import {nuclideIntroHtml, mountNuclideIntro} from './nuclide-intro.js?v=20261213-kjerne';
 import {nuclearEnergyHtml, mountNuclearEnergy} from './nuclear-energy.js?v=20261211-ionisering';
-import {isotopeBuilderHtml, mountIsotopeBuilder} from './isotope-builder.js?v=20261213-nuklidekart';
-import {decayLessonHTML, mountDecayLesson} from './decay-lesson.js?v=20261213-straling';
-import {radioactivityQuestions} from './radioactivity-questions.js?v=20261213-nuklidekart';
+import {isotopeBuilderHtml, mountIsotopeBuilder} from './isotope-builder.js?v=20261213-kjerne';
+import {decayLessonHTML, mountDecayLesson} from './decay-lesson.js?v=20261213-kjerne';
+import {radioactivityQuestions} from './radioactivity-questions.js?v=20261213-kjerne';
 import {radonSeriesHtml} from './radon-series.js?v=20261213-straling';
 import {ionisationIntroHtml, shieldingHtml, internalExposureHtml, mountIonisationModels} from './ionisation-models.js?v=20261213-straling';
 
@@ -29,7 +29,7 @@ const style = `<style>
 @media(max-width:620px){.ra-model-split{grid-template-columns:1fr}.sv-graphic text{font-size:17px}.sv-graphic .sv-small{font-size:14px}}
 :is(#wave-anchor-nuklidekart,#wave-anchor-ladning,#wave-anchor-halveringstid,#wave-anchor-bakgrunnsstraling,#wave-anchor-straledoser){width:fit-content;scroll-margin-block-start:68px}
 :is(#wave-anchor-nuklidekart,#wave-anchor-ladning,#wave-anchor-halveringstid,#wave-anchor-bakgrunnsstraling,#wave-anchor-straledoser):focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:3px}
-.embedded :is(#wave-anchor-nuklidekart,#wave-anchor-halveringstid){scroll-margin-block-start:12px}
+.embedded :is(#wave-anchor-bygg-en-isotop,#wave-anchor-nuklidekart,#wave-anchor-ladning,#wave-anchor-halveringstid){scroll-margin-block-start:12px}
 .content-section:has(>.sv-dose-layout){container:dose-section / inline-size}
 .sv-dose-layout{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:clamp(18px,3vw,36px);align-items:start}
 .sv-dose-layout .model{margin:0}
@@ -39,7 +39,32 @@ const style = `<style>
 .sv-dose-units dd{margin:2px 0 12px}
 @container dose-section (max-width:700px){.sv-dose-layout{grid-template-columns:minmax(0,1fr)}}
 .sv-applications th[scope="row"]{background:var(--surface);font:inherit;font-weight:700}
-.sv-graphic.sv-electric-field text{font-size:20px;font-weight:650}
+#section-radioaktivitet-2>p:first-of-type{text-wrap:pretty}
+.rd-lesson+.ra-inline-note{margin-top:9px;font-size:12px}
+.ra-dating h3{margin:0 0 6px;font-size:14px}
+.ra-dating p{line-height:1.58}
+.ra-dating p:last-child{margin-bottom:0}
+.ra-dating>div{display:grid;gap:5px 24px}
+.topic-page .model.sv-field-model{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1.7fr);align-items:center;gap:16px;max-width:none;padding:16px 20px}
+.sv-field-notes{display:grid;gap:10px;font-size:13px;line-height:1.5}
+.sv-field-notes p{display:grid;grid-template-columns:26px minmax(0,1fr);gap:9px;margin:0;align-items:baseline}
+.sv-field-notes b{font-size:16px;text-align:center}
+.sv-field-model .model-note{border-top:1px solid var(--line);margin:3px 0 0;padding-top:10px;font-size:12px}
+.topic-page .sv-field-model .sv-graphic.sv-electric-field{max-height:clamp(230px,35svh,300px)}
+.sv-graphic.sv-electric-field text{font-size:17px;font-weight:650}
+@media(min-width:860px){
+  .ra-dating>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:759px){
+  .topic-page .model.sv-field-model{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}
+  .sv-field-model .model-visual{grid-row:1}
+  .sv-field-notes{gap:7px}
+  .sv-graphic.sv-electric-field text{font-size:19px}
+}
+@media(max-width:420px){
+  .sv-graphic.sv-electric-field text{font-size:20px}
+}
+
 .topic-page .sv-field-model .animation-surface>.animation-toolbar{inset:0 auto auto 0}
 @media(max-width:600px){
   .sv-applications thead{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%)}
@@ -64,12 +89,15 @@ const isotopeChartLink = `<a class="ra-chart-link" href="/data/fysikk2/nuklideka
   <strong>Utforsk nuklidekartet i full størrelse</strong>
   <span class="ra-chart-arrow" aria-hidden="true">→</span>
 </a>`;
-const carbonDatingExampleHtml = `<div class="key">
+const carbonDatingExampleHtml = `<div class="key ra-dating">
   <h3>Datering med karbon-14</h3>
+  <div><div>
   <p>En levende organisme tar opp karbon fra omgivelsene. Når organismen dør, stopper opptaket. C-14 henfaller til nitrogen-14, mens C-12 er stabilt.</p>
-  <p>Velg <b>Karbon-14</b> og still modellen på to halveringstider. Kurven viser da at 25 % av den opprinnelige mengden C-14 er igjen. Måler vi denne andelen i en prøve, anslår vi at organismen døde for <b>2 · 5730 år = 11 460 år</b> siden.</p>
   <p>Metoden daterer tidligere levende materiale, som tre og bein, opptil omtrent 50 000 år. Dateringen kalibreres fordi andelen C-14 i atmosfæren har variert.</p>
+  </div><div>
+  <p>Velg <b>Karbon-14</b> og still modellen på to halveringstider. Kurven viser da at 25 % av den opprinnelige mengden C-14 er igjen. Måler vi denne andelen i en prøve, anslår vi at organismen døde for <b>2 · 5730 år = 11 460 år</b> siden.</p>
   <p><a href="https://phet.colorado.edu/sims/cheerpj/nuclear-physics/latest/nuclear-physics.html?simulation=radioactive-dating-game&amp;locale=nb" target="_blank" rel="noopener">Prøv PhETs radioaktive dateringsspill</a></p>
+  </div></div>
 </div>`;
 
 const q = (root,id) => root.querySelector(`#${id}`);
@@ -96,8 +124,14 @@ function fieldY(bend,x){
   return center+bend*(progress<=1?progress**2:2*progress-1);
 }
 
-const electricFieldHtml=`<p>Alfapartikkelen er positiv og bøyes mot den negative plata. Elektronet i betastråling (β⁻) bøyes mot den positive plata. Gammastråling har ingen ladning og går rett fram.</p>
-<div class="model sv-field-model">
+const electricFieldHtml=`<div class="model sv-field-model" data-model-layout="custom">
+  <div class="sv-field-notes">
+    <p><b aria-hidden="true">α</b><span>Alfapartikkelen er positiv og bøyes mot den negative plata.</span></p>
+    <p><b aria-hidden="true">β⁻</b><span>Elektronet i beta minus-stråling er negativt og bøyes mot den positive plata.</span></p>
+    <p><b aria-hidden="true">γ</b><span>Gammastråling har ingen ladning og går rett fram.</span></p>
+    <div class="model-note">Ved samme startfart bøyes elektronet mer enn alfapartikkelen fordi det har mye mindre masse.</div>
+  </div>
+  <div class="model-visual">
   <svg class="sv-graphic sv-electric-field" viewBox="0 0 465 216" role="img" aria-labelledby="sv-field-title sv-field-description">
     <title id="sv-field-title">Alfa-, beta minus- og gammastråling mellom to ladde plater</title>
     <desc id="sv-field-description">Den øverste plata er positiv, og den nederste er negativ. Banen til alfapartikkelen bøyer nedover. Elektronets bane bøyer oppover. Gammastrålingen følger en rett linje.</desc>
@@ -115,7 +149,7 @@ const electricFieldHtml=`<p>Alfapartikkelen er positiv og bøyes mot den negativ
         <text id="sv-${id}-label" x="390" y="${endY+6}">${label}</text>`;
     }).join('')}
   </svg>
-  <p class="model-note">Ved samme startfart bøyes elektronet mer enn alfapartikkelen fordi det har mye mindre masse.</p>
+  </div>
 </div>`;
 
 function mountElectricField(root,api){
@@ -143,7 +177,7 @@ export const topics=[{
     {title:'Atomkjerner og isotoper',anchor:'bygg-en-isotop',anchorInBody:true,
       body:`${style}${isotopeConcepts}<h3 id="wave-anchor-bygg-en-isotop" tabindex="-1">Bygg en isotop</h3>${isotopeBuilderHtml}`},
     {title:'Nuklidekartet gir oss oversikten over alle kjente isotoper',anchor:'nuklidekart',body:nuclideIntroHtml+isotopeChartLink},
-    {title:'Alfa-, beta- og gammastråling',body:`<p>Tidspunktet for et enkelthenfall er tilfeldig. Etter henfallet kan den nye kjernen også være ustabil.</p>
+    {title:'Alfa-, beta- og gammastråling',body:`<p>Tidspunktet for et henfall er tilfeldig. Kjernen sender ut stråling, og den nye kjernen kan også være ustabil. Har den ekstra energi, kan den sende ut gammastråling.</p>
     ${decayLessonHTML}<p class="ra-inline-note">* Ved beta minus sendes det også ut et antinøytrino, og ved beta pluss et nøytrino. Det lærer du mer om i Fysikk 1.</p>`},
     {title:'Ladning avslører strålingen',anchor:'ladning',body:electricFieldHtml},
     {title:'Halveringstid: tilfeldig, men forutsigbart',anchor:'halveringstid',body:`<p><b>Halveringstiden T½</b> er tiden det tar før vi forventer at halvparten av de opprinnelige kjernene har henfalt.</p>

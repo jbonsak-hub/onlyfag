@@ -24,7 +24,7 @@ for (let index = decayOrder.length-1; index>0; index--) {
   [decayOrder[index], decayOrder[swap]] = [decayOrder[swap], decayOrder[index]];
 }
 
-const left = 74, right = 555, top = 24, bottom = 205;
+const left = 74, right = 539, top = 24, bottom = 202;
 const chartX = t => left + t/maxTime*(right-left);
 const chartY = fraction => bottom - fraction*(bottom-top);
 const curve = Array.from({length:121}, (_, index) => {
@@ -40,10 +40,10 @@ const styles = `<style>
 body.dark.topic-page .ra-half-model{
   --half-blue:#79b8f0;--half-blue-ink:#122c46;--half-daughter:#304747;--half-daughter-ink:#c6dddd;
 }
-.ra-half-controls{display:grid;grid-template-columns:minmax(136px,.8fr) minmax(150px,1.15fr) auto;gap:10px 14px;align-items:end}
-.ra-half-control{display:grid;align-content:end;gap:3px;min-width:0;font-size:12px;color:var(--ink)}
+.ra-half-controls{display:grid;grid-template-columns:minmax(116px,.8fr) minmax(150px,1.15fr) auto;gap:10px 14px;align-items:end}
+.ra-half-control{display:grid;align-content:end;gap:5px;min-width:0;font-size:12px;color:var(--ink)}
 .ra-half-control select{padding:6px 8px;min-width:0;width:100%;min-height:36px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}
-.ra-half-control input{min-width:0;width:100%;min-height:36px;margin:0;accent-color:var(--green)}
+.ra-half-control input{min-width:0;width:100%;min-height:36px;margin:0;accent-color:var(--green);outline-offset:0}
 .ra-half-control output{font-weight:700;font-variant-numeric:tabular-nums}
 .ra-half-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .ra-half-actions :is(button,.ra-half-run){min-height:36px;white-space:nowrap;font-size:12px}
@@ -53,15 +53,16 @@ body.dark.topic-page .ra-half-model{
 .ra-half-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 9px;margin:9px 0 12px;padding:6px 9px;border-block:1px solid var(--line);font-size:12px}
 .ra-half-summary div{display:flex;align-items:baseline;gap:3px 9px;flex-wrap:wrap}
 .ra-half-summary dt{color:var(--muted)}
-.ra-half-summary dd{margin:0;font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums}
+.ra-half-summary dd{margin:0;font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ra-half-summary #ra-half-expected{color:var(--half-blue)}
 .ra-half-visuals{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(242px,1fr);gap:clamp(14px,2.5vw,28px);align-items:center}
 .ra-half-chart,.ra-half-nuclei{min-width:0;margin:0}
-.ra-half-chart{container:half-life-chart / inline-size}
+.ra-half-chart{container:half-life-chart / inline-size;width:min(100%,max(500px,90svh));justify-self:center}
 .topic-page .ra-half-model svg.ra-half-chart-svg{width:100%;height:auto;max-height:none;min-height:0;display:block;overflow:visible}
-.ra-half-chart text{font:600 15px system-ui,sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
+.ra-half-chart text{font:600 16px system-ui,sans-serif;fill:var(--muted);font-variant-numeric:tabular-nums}
 .ra-half-chart .ra-half-axis-title{font-weight:700;fill:var(--ink)}
 .ra-half-chart .ra-half-grid{stroke:var(--line);stroke-width:1}
+.ra-half-chart .ra-half-guide{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}
 .ra-half-chart .ra-half-vertical-axis{stroke:var(--muted);stroke-width:1.4;fill:none}
 .ra-half-chart .ra-half-curve{stroke:var(--half-blue);stroke-width:3.5;fill:none}
 .ra-half-chart .ra-half-marker{stroke:var(--half-blue);stroke-width:1.4;stroke-dasharray:4 4;opacity:.65}
@@ -76,10 +77,20 @@ body.dark.topic-page .ra-half-model{
 .ra-half-nuclide{display:grid;grid-template-columns:auto auto;column-gap:.1em;align-items:center}
 .ra-half-nuclide :is(sup,sub){justify-self:end;font-size:.68em;line-height:1.05;font-variant-numeric:tabular-nums}
 .ra-half-nuclide .ra-half-symbol{grid-area:1/2/3/3}
-.ra-half-model .ra-model-info{margin:9px 0 0;border-top:1px solid var(--line);padding-top:6px}
-.ra-half-model .ra-model-info math{font-size:clamp(14px,5cqi,17px)}
+.ra-half-model .ra-model-info{margin:9px 0 0;border-top:1px solid var(--line);font-size:12px}
+.ra-half-model .ra-model-info summary{padding:8px 0 4px}
+.ra-half-calculation{display:grid;gap:10px 24px;align-items:center;margin-top:8px}
+.ra-half-calculation p{margin:0}
+.ra-half-calculation math{font-size:clamp(14px,5cqi,17px);margin:12px 0}
 .ra-half-model .ra-model-info msup>mfrac{math-depth:0}
-@container half-life (max-width:680px){
+.ra-half-calculation .table-wrap{margin:0}
+.ra-half-calculation .compare-table{font-variant-numeric:tabular-nums}
+.ra-half-calculation .compare-table :is(th,td){padding:5px 10px;vertical-align:middle;text-align:right}
+.ra-half-calculation .compare-table :first-child:is(th,td){text-align:center}
+@container half-life (min-width:660px){
+  .ra-half-calculation{grid-template-columns:1.1fr 1fr}
+}
+@container half-life (max-width:580px){
   .ra-half-controls{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
   .ra-half-actions{grid-column:1/-1}
   .ra-half-actions :is(button,.ra-half-run){min-height:40px}
@@ -93,15 +104,22 @@ body.dark.topic-page .ra-half-model{
   .ra-half-summary{line-height:1.25}
   .ra-half-summary div{display:grid;gap:2px}
   .ra-half-visuals{gap:8px}
+  .ra-half-calculation .compare-table :is(th,td){padding-inline:5px}
 }
 @container half-life (max-width:300px){
   .ra-half-actions{gap:4px}
   .ra-half-actions button{padding-inline:6px}
   .ra-half-actions :is(button,.ra-half-run){font-size:11.5px}
 }
-@container half-life-chart (max-width:400px){
-  .ra-half-chart text{font-size:21px}
+@container half-life-chart (max-width:460px){
+  .ra-half-chart text{font-size:17px}
+}
+@container half-life-chart (max-width:395px){
+  .ra-half-chart text{font-size:20px}
   .ra-half-chart .ra-half-minor{display:none}
+}
+@container half-life-chart (max-width:300px){
+  .ra-half-chart text{font-size:22px}
 }
 @container half-life-nuclei (max-width:300px){.ra-half-model .ra-population{gap:1px}}
 @media (min-width:801px) and (max-height:700px){.ra-half-model .ra-population{max-width:400px}}
@@ -116,11 +134,12 @@ const chartHtml = `<figure class="ra-half-chart">
       const y=chartY(percent/100);
       return `<line class="ra-half-grid" x1="${left}" x2="${right}" y1="${y}" y2="${y}"/><text x="${left-8}" y="${y+5}" text-anchor="end">${percent} %</text>`;
     }).join('')}
+    ${steps.slice(1).map(t=>`<line class="ra-half-guide" x1="${chartX(t)}" x2="${chartX(t)}" y1="${top}" y2="${bottom}"/>`).join('')}
     <path class="ra-half-vertical-axis" d="M${left} ${top}V${bottom}H${right}"/>
-    ${steps.map(t=>`<text${t%2?' class="ra-half-minor"':''} x="${chartX(t)}" y="227" text-anchor="${t===maxTime?'end':'middle'}">${t}</text>`).join('')}
+    ${steps.map(t=>`<text${t%2?' class="ra-half-minor"':''} x="${chartX(t)}" y="225" text-anchor="middle">${t}</text>`).join('')}
     <text class="ra-half-axis-title" x="${(left+right)/2}" y="249" text-anchor="middle">Halveringstider</text>
     <g id="ra-half-years-axis">
-      ${steps.map(t=>`<text data-ra-half-year="${t}"${t%2?' class="ra-half-minor"':''} x="${chartX(t)}" y="274" text-anchor="${t===maxTime?'end':'middle'}"></text>`).join('')}
+      ${steps.map(t=>`<text data-ra-half-year="${t}"${t%2?' class="ra-half-minor"':''} x="${chartX(t)}" y="273" text-anchor="middle"></text>`).join('')}
       <text id="ra-half-years-unit" class="ra-half-axis-title" x="${(left+right)/2}" y="296" text-anchor="middle">Tid (år)</text>
     </g>
     <path id="ra-half-curve" class="ra-half-curve" d="${curve}"/>
@@ -155,10 +174,14 @@ export const halfLifeHtml = `${styles}<div class="model ra-half-model" data-mode
   </div>
   <details class="ra-model-info">
     <summary>Vis tabell og regneuttrykk</summary>
-    <p>Forventet antall opprinnelige kjerner etter tiden <var>t</var></p>
-    <math display="block"><mtext>Antall igjen</mtext><mo>=</mo><mtext>antall ved start</mtext><mo>⋅</mo><msup><mrow><mo>(</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>)</mo></mrow><mfrac><mi>t</mi><msub><mi>T</mi><mn>½</mn></msub></mfrac></msup></math>
-    <p>For hele halveringer holder det å halvere gjentatte ganger. Aktiviteten til den opprinnelige isotopen avtar på samme måte i en lukket prøve.</p>
-    <div class="table-wrap"><table class="compare-table"><thead><tr><th scope="col">Halveringstider</th><th scope="col">Tid</th><th scope="col">Andel igjen</th></tr></thead><tbody id="ra-half-table"></tbody></table></div>
+    <div class="ra-half-calculation">
+      <div>
+        <p>Forventet antall opprinnelige kjerner etter tiden <var>t</var></p>
+        <math display="block"><mtext>Antall igjen</mtext><mo>=</mo><mtext>antall ved start</mtext><mo>⋅</mo><msup><mrow><mo>(</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>)</mo></mrow><mfrac><mi>t</mi><msub><mi>T</mi><mn>½</mn></msub></mfrac></msup></math>
+        <p>For hele halveringer holder det å halvere gjentatte ganger. Aktiviteten til den opprinnelige isotopen avtar på samme måte i en lukket prøve.</p>
+      </div>
+      <div class="table-wrap"><table class="compare-table"><thead><tr><th scope="col">Halveringstider</th><th scope="col">Tid</th><th scope="col">Andel igjen</th></tr></thead><tbody id="ra-half-table"></tbody></table></div>
+    </div>
   </details>
 </div>`;
 

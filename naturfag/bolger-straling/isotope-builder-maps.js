@@ -57,16 +57,16 @@ const styles = `<style>
 .rb-reference-maps figure{display:flex;flex-direction:column;min-width:0;margin:0}
 .rb-reference-maps figcaption{margin-bottom:5px;font-size:14px;font-weight:700;line-height:1.3}
 .rb-periodic-grid,.rb-nuclide-grid{display:grid;flex:1;gap:1px}
-.rb-periodic-grid{--rb-periodic-height:clamp(16px,4.6cqi,27px);grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:repeat(7,minmax(var(--rb-periodic-height),1fr)) 4px repeat(2,minmax(var(--rb-periodic-height),1fr))}
-.rb-nuclide-grid{--rb-nuclide-height:clamp(19px,5.45cqi,30px);grid-template-columns:16px repeat(${builderMaximumNeutrons+1},minmax(0,1fr));grid-template-rows:repeat(${builderMaximumProtons},minmax(var(--rb-nuclide-height),1fr)) 14px 12px}
+.rb-periodic-grid{--rb-periodic-height:clamp(16px,4.6cqi,min(27px,3svh));grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:repeat(7,minmax(var(--rb-periodic-height),1fr)) 4px repeat(2,minmax(var(--rb-periodic-height),1fr))}
+.rb-nuclide-grid{--rb-nuclide-height:clamp(20px,5.45cqi,min(30px,3.55svh));grid-template-columns:16px repeat(${builderMaximumNeutrons+1},minmax(0,1fr));grid-template-rows:repeat(${builderMaximumProtons},minmax(var(--rb-nuclide-height),1fr)) 14px 12px}
 .rb-reference-maps .rb-ref-tile,.rb-periodic-range,.rb-map-tick{display:grid;place-items:center;min-width:0;min-height:0;line-height:1}
 .rb-reference-maps .rb-ref-tile{position:relative;padding:0;border:0;border-radius:3px;font-variant-numeric:tabular-nums}
 .rb-reference-maps .rb-periodic-tile{background:color-mix(in srgb,var(--rb-tile) var(--rb-family-fill),var(--surface));color:var(--ink);font-size:clamp(9px,3cqi,15px);font-weight:500}
 .rb-reference-maps button.rb-periodic-tile{--rb-family-fill:var(--rb-family-button-fill);font-weight:550}
 .rb-periodic-range{align-content:center;border-radius:3px;background:var(--sidebar);color:var(--muted);font-size:clamp(7px,1.8cqi,9px)}
-.rb-reference-maps .rb-nuclide-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:color-mix(in srgb,var(--rb-tile) var(--rb-decay-fill),var(--surface));color:var(--ink);font-size:clamp(10px,3cqi,15px);font-weight:550}
+.rb-reference-maps .rb-nuclide-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:color-mix(in srgb,var(--rb-tile) var(--rb-decay-fill),var(--surface));color:var(--ink);font-size:clamp(10px,2.68cqi,15px);font-weight:550}
 .rb-reference-maps .rb-nuclide-tile[data-decay="stable"]{background:var(--rb-tile);color:#f7faff;--rb-focus-line:#c6efff}
-.rb-nuclide-mass{font-size:clamp(7px,2.05cqi,10px);font-weight:450}
+.rb-nuclide-mass{font-size:clamp(8px,1.85cqi,10px);font-weight:500}
 .rb-map-tick{color:var(--muted);font-size:clamp(9px,2.45cqi,11px)}
 .rb-axis-label{color:var(--muted);font-size:11px;font-weight:550;line-height:1}
 .rb-axis-protons{grid-area:1/2/2/span 4;place-self:center start}
@@ -77,25 +77,25 @@ const styles = `<style>
   .rb-reference-maps .rb-ref-tile[data-current]{outline:1px solid Highlight;outline-offset:0}
   .rb-reference-maps .rb-ref-tile:focus-visible{border:1px dashed ButtonText;outline-offset:-2px}
 }
-@container (min-width:390px){
+@container (min-width:380px){
   .rb-reference-layout{--rb-selection-width:2px}
   .rb-periodic-grid,.rb-nuclide-grid{gap:2px}
-  .rb-reference-maps .rb-nuclide-tile{flex-direction:row;gap:2px}
+  .rb-reference-maps .rb-nuclide-tile{flex-direction:row}
   .rb-nuclide-mass{transform:translateY(-.27em)}
 }
 @container (max-width:290px){
   .rb-periodic-grid{column-gap:.65px}
   .rb-periodic-tile{letter-spacing:-.04em}
 }
-@media (min-width:801px){
-  .rb-periodic-grid{--rb-periodic-height:clamp(16px,4.6cqi,min(27px,3svh))}
-  .rb-nuclide-grid{--rb-nuclide-height:clamp(20px,5.45cqi,min(30px,3.55svh))}
-}
-@media (min-width:801px) and (max-height:700px){
+@media (max-height:700px){
   .rb-reference-layout{gap:12px}
   .rb-periodic-grid{--rb-periodic-height:clamp(16px,3.5cqi,18px)}
   .rb-nuclide-grid{--rb-nuclide-height:clamp(20px,3.9cqi,21px)}
   .rb-reference-maps .rb-nuclide-tile{row-gap:0}
+}
+@container rb-builder (width < 550px){
+  .rb-periodic-grid{--rb-periodic-height:clamp(20px,5cqi,27px)}
+  .rb-nuclide-grid{--rb-nuclide-height:clamp(24px,6cqi,30px)}
 }
 </style>`;
 

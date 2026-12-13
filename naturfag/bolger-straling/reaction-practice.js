@@ -1,4 +1,4 @@
-import {periodicTableFigure} from './periodic-table-figure.js?v=20261210-isotopoppgaver';
+import {periodicTableFigure} from './periodic-table-figure.js?v=20261213-kjerne';
 
 const styles = `<style>
 .q-card:has(.ra-reaction-practice .rp-chain){display:block}
@@ -35,7 +35,7 @@ const styles = `<style>
 .ra-reaction-practice .rp-edge .rp-arrow{grid-area:1/1;font-size:1.55rem;line-height:1;color:var(--muted);transform:rotate(90deg)}
 .ra-reaction-practice .rp-edge .rp-field{width:3.8rem;justify-self:center}
 .ra-reaction-practice .rp-edge .rp-radiation{color:var(--green)}
-.ra-reaction-practice .rp-edge select{cursor:pointer}
+.ra-reaction-practice .rp-edge select{cursor:pointer;padding-inline:3px;font-size:.84rem}
 .ra-reaction-practice .rp-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 11px;margin-top:10px}
 .ra-reaction-practice .rp-tools button{min-height:35px;padding:4px 10px;font-size:.86rem}
 .ra-reaction-practice .rp-feedback{margin:0;color:var(--muted);font-size:.86rem;line-height:1.35}
@@ -43,13 +43,41 @@ const styles = `<style>
 .ra-reaction-practice .rp-periodic{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
 .ra-reaction-practice .rp-periodic summary{cursor:pointer;color:var(--green);font-size:.86rem}
 .ra-reaction-practice .rp-periodic[open] summary{margin-bottom:8px}
-@container reaction-practice (min-width:900px){
+@container reaction-practice (min-width:355px){
+ .ra-reaction-practice .rp-equations{grid-template-columns:1.45em 6.4rem max-content minmax(0,1fr);column-gap:9px}
+ .ra-reaction-practice .rp-equations>li{grid-column:1/-1;grid-template-columns:subgrid;padding-inline:2px}
+ .ra-reaction-practice .rp-equation{display:contents}
+ .ra-reaction-practice .rp-isotope{flex:1;text-align:center}
+ .ra-reaction-practice .rp-term{min-width:0}
+}
+@container reaction-practice (max-width:354px){
+ .ra-reaction-practice .rp-equations>li{padding-inline:0;grid-template-columns:1.15em minmax(0,1fr);gap:3px}
+ .ra-reaction-practice .rp-equation{gap:3px}
+ .ra-reaction-practice .rp-equations select{width:7.8rem}
+ .ra-reaction-practice .rp-term{gap:4px}
+}
+@container reaction-practice (min-width:550px){
  .ra-reaction-practice .rp-chain{display:flex;align-items:center;justify-content:center;gap:3px;padding-top:2.45rem}
  .ra-reaction-practice .rp-chain>li{display:flex;align-items:center;gap:3px}
- .ra-reaction-practice .rp-node{width:3.6rem}
+ .ra-reaction-practice .rp-node{width:4rem}
  .ra-reaction-practice .rp-edge{grid-template-columns:1fr;position:relative;width:3.8rem;min-height:0}
  .ra-reaction-practice .rp-edge .rp-arrow{transform:none}
  .ra-reaction-practice .rp-edge>:not(.rp-arrow){position:absolute;top:0;left:50%;transform:translate(-50%,-100%)}
+}
+/* Keep the arrows in reading order by turning the chain back below the fourth nucleus. */
+@container reaction-practice (min-width:550px) and (max-width:946px){
+ .ra-reaction-practice .rp-chain{display:grid;grid-template-columns:repeat(3,9.5rem) 5.2rem;row-gap:5rem;padding-right:2.8rem}
+ .ra-reaction-practice .rp-node{width:5.2rem}
+ .ra-reaction-practice .rp-chain>li{position:relative}
+ .ra-reaction-practice .rp-chain>li:nth-child(n+5){grid-row:2;flex-direction:row-reverse;justify-content:space-between;width:9.5rem;margin-left:-4.3rem}
+ .ra-reaction-practice .rp-chain>li:nth-child(5){grid-column:4}
+ .ra-reaction-practice .rp-chain>li:nth-child(6){grid-column:3}
+ .ra-reaction-practice .rp-chain>li:nth-child(7){grid-column:2}
+ .ra-reaction-practice .rp-chain>li:nth-child(8){grid-column:1;margin-left:0;width:5.2rem}
+ .ra-reaction-practice .rp-chain>li:nth-child(4) .rp-edge{position:absolute;top:calc(100% + 1.65rem);left:.7rem}
+ .ra-reaction-practice .rp-chain>li:nth-child(4) .rp-arrow{transform:rotate(90deg)}
+ .ra-reaction-practice .rp-chain>li:nth-child(4) .rp-field{left:70%;transform:translateY(-18%)}
+ .ra-reaction-practice .rp-chain>li:nth-child(n+5) .rp-arrow{transform:rotate(180deg)}
 }
 </style>`;
 
@@ -216,14 +244,14 @@ const chainPractice = practice('ra-q24',field=>`<ol class="rp-chain" role="list"
 
 export const missingReactions = {
   id:'ra-q23',type:'reaction',level:'Bruk',...equationPractice,
-  prompt:'<p>Fyll inn startkjernen, datterkjernen eller den utsendte partikkelen som mangler. Bruk periodesystemet ved behov.</p><p>Skriv kjerner som symbol-nukleontall (<span class="rp-example">Rn-222</span>). Stjernen (*) betyr at kjernen har ekstra energi.</p>',
+  prompt:'<p>Fyll inn kjernen eller partikkelen som mangler i hver reaksjon.</p><p>Skriv kjerner som <span class="rp-example">Rn-222</span>. Stjernen (*) viser at kjernen har ekstra energi.</p>',
   answer:equations.map(({parent,daughter,emission,reason},index)=>
     `<p><strong>${String.fromCharCode(97+index)}) ${isotopeName(nuclides[parent])} → ${isotopeName(nuclides[daughter])} + ${radiation[emission].particle}.</strong> ${reason}</p>`).join('')
 };
 
 export const neptuniumChain = {
   id:'ra-q24',type:'reaction',level:'Bruk',...chainPractice,
-  prompt:'<p>Fullfør denne delen av henfallskjeden til neptunium-237. Skriv manglende nuklider med symbol og nukleontall, og velg strålingstype ved de tomme pilene.</p><p>Bruk periodesystemet ved behov. Stjernen (*) betyr at kjernen har ekstra energi.</p>',
+  prompt:'<p>Fullfør denne delen av henfallskjeden fra Np-237. Skriv symbol og nukleontall i rutene, og velg strålingstype ved pilene.</p><p>Stjernen (*) viser at kjernen har ekstra energi.</p>',
   answer:`<p>${series.map(({nuclide,emission})=>`${isotopeName(nuclides[nuclide])}${emission?` <strong>→<sub>${radiation[emission].symbol}</sub></strong> `:''}`).join('')}</p><p>Alfahenfall gir to færre protoner og to færre nøytroner. Beta minus gir ett proton mer og ett nøytron mindre. I den viste grenen dannes Th-229 med ekstra energi. Etter gammaovergangen er proton- og nøytrontallet uendret.</p>`
 };
 

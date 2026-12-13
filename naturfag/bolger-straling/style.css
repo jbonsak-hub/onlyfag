@@ -273,7 +273,7 @@ body.dark{color-scheme:dark;--bg:#12251f;--surface:#1a3028;--sidebar:#152a22;--i
 .q-matrix-table td{padding:0}
 .q-lead-grid{container-type:inline-size}
 .q-lead-grid .q-lead-grid-narrow{display:none}
-@container (max-width:439px){
+@container (max-width:510px){
  .q-lead-grid .q-lead-grid-wide{display:none}
  .q-lead-grid .q-lead-grid-narrow{display:block}
 }
@@ -378,14 +378,61 @@ body.dark{color-scheme:dark;--bg:#12251f;--surface:#1a3028;--sidebar:#152a22;--i
  .q-has-figure .q-controls{grid-area:3/1;min-width:0}
  .q-has-figure .q-figure{grid-area:2/2/4;margin:0}
  .q-card:has(.q-nuclide-chart){grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr)}
- .q-card:has(.q-nuclide-chart[data-details]){display:block}
- .q-card:has(.q-nuclide-chart[data-details]) .q-figure{margin-bottom:14px}
 }
 .q-figure:has(.q-nuclide-chart){padding:0;overflow:hidden}
 .q-nuclide-chart{display:block;width:100%;height:clamp(355px, 56svh, 470px);border:0;background:var(--surface)}
 @container (max-width:659px){
- .q-nuclide-chart{height:clamp(365px, 48svh, 400px)}
+ .q-nuclide-chart{height:clamp(310px,42svh,370px)}
+ .q-nuclide-chart[data-details]{height:clamp(410px,55svh,465px)}
  .q-nuclide-chart[data-overview]{height:clamp(270px, 80cqi, 420px)}
 }
-.q-card:has(.q-nuclide-chart[data-overview]) .q-matrix-choice-options{display:grid}
-.q-nuclide-chart[data-details]{height:clamp(465px, 70svh, 550px)}
+/* Radioactivity exercises: the embedded frame already sits below the site navigation. */
+.embedded .q-card[data-question^="ra-"]{scroll-margin-top:10px}
+.q-card[data-question^="ra-"]+.q-card[data-question^="ra-"]{margin-top:12px}
+.q-card[data-question^="ra-"] :is(.q-choice,.q-open,.q-matrix-choice-options label){font-size:13px;line-height:1.4}
+.q-card[data-question^="ra-"] .q-actions{margin-top:9px}
+.q-card[data-question^="ra-"] .q-actions button{min-height:34px;font-size:12px}
+.q-card[data-question^="ra-"] .q-actions button:hover{text-decoration:underline;text-underline-offset:3px}
+.q-card[data-question^="ra-"] .q-figure>svg[data-radioactivity-figure]{max-width:520px;margin:auto}
+.q-card[data-question="ra-q19"] .q-choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+.q-card[data-question="ra-q19"] .q-choice{padding-inline:8px;gap:5px}
+.q-card[data-question="ra-q4"] .q-matrix-choice-options,
+.q-card[data-question="ra-q1"] .q-matrix-choice-set:first-child .q-matrix-choice-options,
+.q-card:has(.q-nuclide-chart[data-overview]) .q-matrix-choice-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.q-card[data-question="ra-q4"] .q-matrix-choice-options label{padding-inline:8px;gap:7px}
+.q-card[data-question="ra-q1"] .q-matrix-choice-set:not(:first-child) .q-matrix-choice-options{display:grid;grid-template-columns:1.5fr repeat(4,1fr)}
+.q-card[data-question="ra-q1"] .q-matrix-choice-options label{justify-content:center}
+.q-card:has(.q-nuclide-chart[data-overview]) .q-matrix-choice-options label{padding:7px;gap:7px}
+.q-card:has(.q-nuclide-chart[data-overview]) .q-matrix-sentence{line-height:1.45}
+.q-card[data-question="ra-q21"] .q-matrix-choice-set legend span:first-child::before{display:inline-block;width:.85em;height:.85em;margin:0 6px 0 1px;border-radius:2px;content:"";background:#38c875}
+.q-card[data-question="ra-q21"] .q-matrix-choice-set:last-of-type legend span:first-child::before{background:#38b8e5}
+.q-card[data-question="ra-q5"] .q-chart-practice{font-size:13px}
+.q-card[data-question="ra-q5"] .q-chart-table{font-size:12px}
+@container (min-width:660px){
+ .q-card[data-question="ra-q18"]{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr)}
+ .q-card[data-question="ra-q4"],.q-card:has(.q-nuclide-chart[data-overview]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .q-card:has(.q-nuclide-chart[data-details]){grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr)}
+ .q-card:has(.q-nuclide-chart[data-details]) .q-nuclide-chart{height:clamp(445px,66svh,540px)}
+}
+@container (min-width:1015px){
+ .q-card:has(.q-nuclide-chart[data-details]){grid-template-columns:minmax(0,1fr) max(654px,64%)}
+ .q-card[data-question="ra-q5"]{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)}
+}
+@container (max-width:659px){
+ .q-card[data-question^="ra-"] .q-figure:has(>.q-periodic-table){padding:0;border:0;background:transparent}
+ .q-card[data-question^="ra-"] .q-figure>.q-periodic-table .q-periodic-element{background:var(--bg)}
+ .q-card[data-question="ra-q2"] .q-number-part{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .q-card[data-question="ra-q2"] .q-number-field{display:flex;flex-direction:column;align-items:start;gap:3px}
+ .q-card[data-question="ra-q2"] .q-number-result:empty{display:none}
+ .q-card[data-question="ra-q2"] .q-number-form--multi{gap:12px}
+}
+@container (max-width:360px){
+ .q-card[data-question="ra-q5"] .q-chart-table{font-size:11px}
+ .q-card:has(.q-nuclide-chart[data-overview]) .q-matrix-choice-options label{padding:5px;gap:5px;font-size:12px}
+ .q-card[data-question="ra-q4"] .q-matrix-choice-options label{font-size:12px;gap:4px;padding:5px}
+ .q-card[data-question="ra-q1"] .q-matrix-choice-options label{font-size:12px;gap:3px;padding-inline:2px}
+}
+
+/* Keep glossary definitions legible against the tinted page in Radioaktivitet. */
+body:has(.topic-item.expanded[data-topic="radioaktivitet"]) .term{padding-block:11px;font-size:13px}
+body:has(.topic-item.expanded[data-topic="radioaktivitet"]) .term dd{color:var(--ink);font-size:inherit;line-height:1.55}
