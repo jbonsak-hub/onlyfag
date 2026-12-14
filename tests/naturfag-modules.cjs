@@ -128,7 +128,7 @@ const topicOrder=['carbs','protein','fat','micro','digestion','energy','all','fl
 
   // Each embedded topic uses the host navigation. No duplicated child sidebar.
   const {page,context,frame}=await newPage({width:1366,height:768});
-  assert.equal(await page.locator('#nf-chemistry-group summary').count(),1);
+  assert.equal(await page.locator('#nf-chemistry-group > summary').count(),1);
   assert.equal(await page.locator('#nf-nutrition-group summary').count(),1);
   assert.deepEqual(await page.locator('.nf-nutrition-topic').evaluateAll(els=>els.map(el=>el.dataset.nutritionTopic)),topicOrder);
   assert.equal(await frame.locator('#sidebar').isVisible(),false,'embedded mode has only the host sidebar');
@@ -197,7 +197,7 @@ const topicOrder=['carbs','protein','fat','micro','digestion','energy','all','fl
   await page.locator('[data-subject-nav]').waitFor({state:'visible'});
   // Existing chemistry pages and their score history remain usable.
   const chemistryBefore=await page.evaluate(()=>localStorage.getItem('chemistryProgressV18'));
-  const chemGroup=page.locator('#nf-chemistry-group');if(!await chemGroup.evaluate(el=>el.open))await chemGroup.locator('summary').click();
+  const chemGroup=page.locator('#nf-chemistry-group');if(!await chemGroup.evaluate(el=>el.open))await chemGroup.locator(':scope > summary').click();
   await page.locator('.nav-btn[data-page="atom"]').click();
   await page.locator('#page-atom.active').waitFor();
   assert.equal(await page.locator('#nutrition-module-frame').isVisible(),false);
@@ -231,7 +231,7 @@ const topicOrder=['carbs','protein','fat','micro','digestion','energy','all','fl
     await page.keyboard.press('Escape');
     assert.ok(await page.locator('#sidebar').evaluate(el=>el.getBoundingClientRect().right<=.5),'Escape closes the shared mobile menu');
     assert.equal(await page.locator('#nfModulesMenu').evaluate(el=>el===document.activeElement),true);
-    await showMenu(page);const group=page.locator('#nf-chemistry-group');if(!await group.evaluate(el=>el.open))await group.locator('summary').click();
+    await showMenu(page);const group=page.locator('#nf-chemistry-group');if(!await group.evaluate(el=>el.open))await group.locator(':scope > summary').click();
     await page.locator('.nav-btn[data-page="atom"]').click();await page.locator('#page-atom.active').waitFor();
     assert.ok(await page.locator('#sidebar').evaluate(el=>el.getBoundingClientRect().right<=.5),'choosing a chemistry topic closes the mobile menu');
     await pickTopic(page,'digestion');

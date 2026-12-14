@@ -71,7 +71,14 @@
   wavesStarted=true;
   wavesFrame.src='naturfag/bolger-straling.html?embedded=1&topic='+encodeURIComponent(wavesDesired.topic)+'&view='+encodeURIComponent(wavesDesired.view)+(wavesDesired.section?'&section='+encodeURIComponent(wavesDesired.section):'')+'&v=20261214-kartlayout';
  }
- wavesFrame.addEventListener('load',()=>{if(!wavesStarted)return;wavesReady=true;sendTheme();sendWavesDesired();sendWavesVisibility();});
+ wavesFrame.addEventListener('load',()=>{
+  if(!wavesStarted)return;
+  wavesReady=true;
+  sendTheme();
+  // The embedded lesson mounts before load. Reopening it would reset early interactions.
+  if(wavesFrame.contentDocument?.location.hash!=='#'+wavesRoutePath())sendWavesDesired();
+  sendWavesVisibility();
+ });
  document.addEventListener('visibilitychange',sendWavesVisibility);
  function closeMenu({focus=false}={}){
   const wasOpen=document.body.classList.contains('mobile-open');document.body.classList.remove('mobile-open');mobileMenu.setAttribute('aria-expanded','false');backdrop.hidden=true;main.inert=false;syncSidebarAccessibility();sidebar.removeAttribute('aria-modal');sidebar.removeAttribute('role');if(focus&&wasOpen&&mobile.matches)mobileMenu.focus();
@@ -93,7 +100,8 @@
   nutritionGroup.querySelectorAll('[data-nutrition-topic]').forEach(button=>{const active=button.dataset.nutritionTopic===desired.topic&&desired.view==='practice';button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
   for(const view of ['bank','concepts']){const button=nutritionGroup.querySelector('[data-nutrition-view="'+view+'"]');button.classList.toggle('active',desired.view===view);button.setAttribute('aria-pressed',String(desired.view===view));}
  }
- function wavesRouteHash(){return '#waves/'+wavesDesired.topic+'/'+wavesDesired.view+(wavesDesired.section?'/'+wavesDesired.section:'');}
+ function wavesRoutePath(){return wavesDesired.topic+'/'+wavesDesired.view+(wavesDesired.section?'/'+wavesDesired.section:'');}
+ function wavesRouteHash(){return '#waves/'+wavesRoutePath();}
  function updateWavesButtons(){
   wavesGroup.querySelectorAll('[data-waves-toggle]').forEach(button=>{const active=document.body.classList.contains('nf-waves-active')&&button.dataset.wavesToggle===wavesDesired.topic;button.classList.toggle('active',active);button.setAttribute('aria-expanded',String(active));document.getElementById(button.getAttribute('aria-controls')).hidden=!active;});
   wavesGroup.querySelectorAll('[data-waves-view]').forEach(button=>{const active=document.body.classList.contains('nf-waves-active')&&button.dataset.wavesTopic===wavesDesired.topic&&button.dataset.wavesView===wavesDesired.view;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});

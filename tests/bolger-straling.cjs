@@ -783,6 +783,26 @@ function assertMatrixQuestion(q,correct){
   await content.locator('#ra-half-reset').click();
   assert.match(await remaining.innerText(),/128 av 128 igjen/);
  });
+ await attempt('Isotope builder keeps an early chart selection through iframe load',async()=>{
+  const early=await context.newPage();
+  try{
+   await early.addInitScript(()=>{
+    if(!location.pathname.endsWith('/bolger-straling.html'))return;
+    document.addEventListener('DOMContentLoaded',()=>{
+     document.querySelector('#rb-nuclide-map-title').click();
+     document.querySelector('[data-rb-map-nuclide="8,8"]').click();
+    });
+    addEventListener('message',event=>{
+     if(event.data?.type==='onlyfag:waves:visibility')document.body.dataset.hostReady='true';
+    });
+   });
+   await early.goto(base+'/naturfag.html#waves/radioaktivitet/fagstoff/bygg-en-isotop');
+   const frame=early.frameLocator('#waves-module-frame');
+   await frame.locator('body[data-host-ready]').waitFor({timeout:7000});
+   assert.equal(await frame.locator('.rb-nuclide-grid').isVisible(),true);
+   assert.equal(await frame.locator('#ra-isotope-preset').inputValue(),'8,8');
+  }finally{await early.close();}
+ });
  await attempt('Isotope builder step controls, chart and periodic table stay in sync',async()=>{
   const desktopWidth=1137,shortHeight=645,tallHeight=900;
   await page.setViewportSize({width:desktopWidth,height:shortHeight});
