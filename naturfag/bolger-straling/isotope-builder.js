@@ -1,5 +1,5 @@
 import {getIsotope,getPreferredDecay,buildableIsotopes} from './isotope-data.js?v=20261213-nuklidekart';
-import {builderReferenceMapsHtml,mountBuilderReferences} from './isotope-builder-maps.js?v=20261213-kjerne';
+import {builderReferenceMapsHtml,mountBuilderReferences} from './isotope-builder-maps.js?v=20261214-kartlayout';
 
 const styles = `<style>
 .topic-page .model.ra-builder {
@@ -42,7 +42,7 @@ const styles = `<style>
 .ra-builder .rb-nuclide>span:nth-child(2){grid-area:2/1}
 .ra-builder .rb-nuclide>span:nth-child(-n+2){font-size:.47em;justify-self:end}
 .ra-builder .rb-nuclide>span:nth-child(3){grid-area:1/2/3/3}
-.ra-builder .rb-notation{justify-self:center;font-size:clamp(52px,6vw,86px);line-height:1.05;white-space:nowrap}
+.ra-builder .rb-notation{position:relative;justify-self:center;font-size:clamp(52px,6vw,86px);line-height:1.05;white-space:nowrap}
 .ra-builder .rb-help-wrap{position:relative;display:inline-block}
 .ra-builder .rb-help {
   border:0;
@@ -77,7 +77,8 @@ const styles = `<style>
   white-space:normal;
 }
 .ra-builder .rb-help-wrap[data-help-open]>.rb-help-tip{visibility:visible}
-.ra-builder .rb-notation .rb-help-tip{inset-block-start:0;inset-inline-start:100%}
+.ra-builder .rb-notation .rb-help-wrap{position:static}
+.ra-builder .rb-notation .rb-help-tip{inset-block-start:0;inset-inline-start:calc(100% + 8px);inline-size:min(235px,60cqi)}
 .ra-builder .rb-status{display:block;font-size:14px;line-height:1.25;color:var(--muted)}
 .ra-builder .rb-status strong[data-stability="stable"]{color:var(--green)}
 .ra-builder .rb-status strong[data-stability="radioactive"]{color:var(--red)}
@@ -239,7 +240,7 @@ export const isotopeBuilderHtml = `${styles}
         <div class="rb-title">
           <span id="ra-notation" class="rb-notation"><span class="rb-nuclide">
             ${notationNumber('mass',14,'Nukleontallet (massetallet) er summen av protoner og nøytroner i kjernen.')}
-            ${notationNumber('protons',6,'Protontallet nederst til venstre viser antallet protoner og bestemmer grunnstoffet. Hvert proton gir kjernen én positiv elementærladning (+1), så tallet viser også kjernens ladning. I en kjernereaksjon står det −1 på samme plass ved elektronet, som har én negativ elementærladning.')}
+            ${notationNumber('protons',6,'Protontallet nederst til venstre viser antallet protoner og bestemmer grunnstoffet. Viser også kjernens ladning.')}
             <span id="ra-notation-symbol" aria-hidden="true">C</span>
           </span></span>
           <div class="rb-identity">
@@ -361,7 +362,7 @@ function mountBuilderHelp(root) {
     }
   }
   for (const wrap of root.querySelectorAll('.ra-builder .rb-help-wrap')) {
-    wrap.addEventListener('pointerover',event=>{
+    wrap.addEventListener('pointermove',event=>{
       if (event.pointerType !== 'touch' && event.target.closest('button')) showHelp(wrap);
     });
     wrap.addEventListener('pointerleave',()=>{
@@ -375,7 +376,7 @@ function mountBuilderHelp(root) {
     });
     wrap.addEventListener('click',event=>{
       if (event.target.closest('.rb-help')) showHelp(wrap);
-      else if (event.target.closest('#ra-builder-decay')) showHelp(null);
+      else if (event.target.closest('button')) showHelp(null);
     });
   }
   const listeners = new AbortController();

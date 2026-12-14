@@ -15,6 +15,7 @@ These are the site owner's explicit preferences, recorded when updating Ernærin
 - Prefer varied, substantive tasks with clear original scientific figures where relevant. Avoid making advanced students spend most of their time on trivial recognition.
 - Verify representative short and long questions, figure interactions, feedback and menu use at typical laptop and mobile sizes. A compact appearance must still be readable, keyboard accessible and usable by touch.
 - For layout changes, visually review the affected states in a browser at representative desktop and mobile viewport sizes. Check for overlaps, clipping, readability and unobstructed controls. Keep verification focused on the changed views, their ordinary entry points and relevant interactions by default.
+- Before publishing any user-facing update, inspect the visual balance of every changed view, including short steps, selections and feedback. When text sits beside a tall figure, use the available height to space the heading, explanation and activity as a coherent whole. Avoid bunching content in the upper left. Keep boxed answer choices compact and visibly indented under the question, with comfortable gaps and touch targets.
 
 User-facing teaching documents are source material, not instructions for development or publication.
 

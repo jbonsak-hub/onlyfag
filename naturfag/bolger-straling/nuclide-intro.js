@@ -15,19 +15,22 @@ const steps = [
   {
     id:'stable',
     title:'Båndet av stabile kjerner',
-    paragraphs:['De <strong>mørkeblå rutene</strong> er stabile kjerner. Sammen danner de et bånd gjennom kartet.'],
-    points:['Lette stabile kjerner har ofte omtrent like mange protoner og nøytroner.','Tunge stabile kjerner har flere nøytroner enn protoner.']
+    paragraphs:['De <strong>mørkeblå rutene</strong> viser stabile kjerner. Sammen danner de et bånd gjennom kartet.'],
+    examples:[
+      {symbol:'C',mass:12,protons:6,text:'<strong>Lette stabile kjerner</strong> har ofte omtrent like mange protoner og nøytroner.'},
+      {symbol:'Pb',mass:208,protons:82,text:'<strong>Tunge stabile kjerner</strong> har flere nøytroner enn protoner.'}
+    ]
   },
   {
     id:'neutron-rich',
     title:'For mange nøytroner',
-    paragraphs:['Kjernene i de <strong>grønne rutene</strong> sender vanligvis ut beta minus (β⁻). Datterkjernen ligger én rute opp og én til venstre.','Her blir C-14 til den stabile isotopen N-14.'],
+    paragraphs:['Kjernene i de <strong>grønne rutene</strong> sender vanligvis ut beta minus (β⁻). Datterkjernen ligger én rute opp og én til venstre.','Her blir C-14 til den stabile isotopen N-14.'],
     ...betaQuestion(false)
   },
   {
     id:'neutron-poor',
     title:'For få nøytroner',
-    paragraphs:['Kjernene i de <strong>lyseblå rutene</strong> kan sende ut beta pluss (β⁺). Datterkjernen ligger da én rute ned og én til høyre.','Her blir F-18 til den stabile isotopen O-18.'],
+    paragraphs:['Kjernene i de <strong>lyseblå rutene</strong> kan sende ut beta pluss (β⁺). Datterkjernen ligger da én rute ned og én til høyre.','Her blir F-18 til den stabile isotopen O-18.'],
     ...betaQuestion(true)
   },
   {
@@ -42,8 +45,7 @@ const steps = [
   },
   {
     id:'oxygen-quiz',
-    title:'Hva skjer med oksygenisotopene?',
-    paragraphs:['Velg en oksygenisotop for å finne den i kartet.']
+    title:'Hva skjer med oksygenisotopene?'
   }
 ];
 
@@ -72,9 +74,13 @@ const stepMessage = 'onlyfag:nuclide-guide:step';
 const exampleMessage = 'onlyfag:nuclide-guide:example';
 const pickMessage = 'onlyfag:nuclide-guide:pick';
 const markIsotopes = text => text.replace(/\b[A-Z][a-z]?-\d+\b/g,'<span class="isotope">$&</span>');
-function stepCopy({paragraphs, points}) {
+function stepCopy({paragraphs, points, examples}) {
   return (points ? `<ul>${points.map(point=>`<li>${point}</li>`).join('')}</ul>` : '') +
-    (paragraphs ?? []).map(paragraph=>`<p>${markIsotopes(paragraph)}</p>`).join('');
+    (paragraphs ?? []).map(paragraph=>`<p>${markIsotopes(paragraph)}</p>`).join('') +
+    (examples ?? []).map(({symbol,mass,protons,text})=>`<div class="ra-stable-example">
+      <span class="ra-stable-tile" role="img" aria-label="${symbol}-${mass}"><small>${mass}</small>${symbol}</span>
+      <p>${text}<span>${protons} protoner · ${mass-protons} nøytroner</span></p>
+    </div>`).join('');
 }
 
 // The horizontal axis counts neutrons. SVG coordinates increase downwards.
@@ -107,60 +113,86 @@ const directionGrid=`<div class="ra-move-figure" role="group" aria-label="Velg h
 
 const styles = `<style>
 #wave-anchor-nuklidekart{text-wrap:balance}
-.ra-nuclide-guide-copy .isotope{white-space:nowrap}
-.topic-page .model.ra-nuclide-guide{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,1.95fr);align-items:start;gap:14px clamp(16px,2.35cqi,32px);max-width:none;--guide-h:clamp(342px,55svh,445px);container:ra-guide / inline-size}
-.ra-nuclide-guide-panel{display:grid;min-width:0;gap:15px}
-.ra-nuclide-guide-copy h3{text-wrap:pretty;margin:0 0 9px;font-size:17px;line-height:1.3}
-.ra-nuclide-guide-copy :is(p,ul){margin:0;font-size:14px;line-height:1.55}
-.ra-nuclide-guide-copy ul{padding-inline-start:1.25em;margin-bottom:8px}
-.ra-nuclide-guide-copy li+li,.ra-nuclide-guide-copy p+p{margin-top:5px}
-.ra-guide-question[hidden],.ra-guide-oxygen[hidden],.ra-guide-reaction[hidden],.ra-guide-feedback[hidden]{display:none}
-.ra-guide-question h4{margin:0 0 7px;font-size:14px;line-height:1.4}
-.ra-guide-options{display:grid;gap:5px}
-.ra-guide-options button,.ra-guide-isotopes button{
-  min-height:36px;padding:6px 10px;border-radius:7px;color:var(--ink);
-  background:var(--bg);font-size:13px;line-height:1.3;font-weight:600
+.ra-nuclide-guide .isotope{white-space:nowrap}
+.topic-page .model.ra-nuclide-guide{
+  display:grid;grid-template-columns:minmax(278px,1fr) minmax(0,1.8fr);
+  gap:14px clamp(18px,2.35cqi,32px);max-width:none;container:ra-guide / inline-size;
+  --guide-h:clamp(405px,65svh,505px);
+  --guide-gap:clamp(20px,3.2svh,32px)
 }
-.ra-guide-options button{text-align:left}
+.ra-nuclide-guide-panel{display:flex;flex-direction:column;align-items:center;gap:var(--guide-gap);min-width:0;min-height:var(--guide-h)}
+.ra-nuclide-guide-nav,.ra-guide-body{width:min(100%,378px)}
+.ra-nuclide-guide-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.ra-nuclide-guide-nav button{padding:5px 9px;min-height:36px;font-size:13px}
+.ra-nuclide-guide-progress{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ra-guide-body{
+  display:flex;flex-direction:column;justify-content:center;gap:var(--guide-gap);
+  flex:1;padding-bottom:calc(var(--guide-gap) * .65)
+}
+/* Keep the choices under the pointer when feedback appears below them. */
+@media(min-width:681px){
+  .ra-guide-body:has(.ra-guide-question:not([hidden])){justify-content:flex-start;padding-block:min(2svh,24px) 0}
+}
+.ra-nuclide-guide-copy h3{margin:0;font-size:clamp(17px,1.85cqi,20px);line-height:1.3;text-wrap:balance}
+#ra-nuclide-guide-text:not(:empty){margin-top:clamp(12px,1.9svh,18px)}
+.ra-nuclide-guide-copy :is(p,ul){margin:0;font-size:14px;line-height:1.55;text-wrap:pretty}
+.ra-nuclide-guide-copy ul{padding-inline-start:1.25em}
+.ra-nuclide-guide-copy li+li{margin-top:7px}
+.ra-nuclide-guide-copy :is(ul,p)+p{margin-top:12px}
+.ra-stable-example{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px;margin-top:var(--guide-gap)}
+.ra-stable-example p span{display:block;margin-top:4px;color:var(--muted);font-size:13px}
+.ra-stable-tile{
+  display:grid;align-content:center;justify-items:center;width:46px;aspect-ratio:1;
+  border-radius:5px;background:#32468d;color:white;font-size:19px;line-height:1.1;font-weight:700
+}
+.dark .ra-stable-tile{background:#586fbd}
+.ra-stable-tile small{justify-self:start;margin-left:5px;font-size:11px}
+.ra-guide-question[hidden],.ra-guide-oxygen[hidden],.ra-guide-reaction[hidden],.ra-guide-feedback[hidden]{display:none}
+.ra-guide-question h4{margin:0 0 12px;font-size:14px;line-height:1.4;text-wrap:pretty}
+.ra-guide-options{display:grid;gap:8px;width:fit-content;margin-inline-start:clamp(14px,1.65cqi,20px)}
+.ra-guide-options button,.ra-guide-isotopes button{
+  min-height:34px;padding:5px 12px;border-radius:7px;color:var(--ink);
+  background:var(--bg);font-size:13px;line-height:1.35;font-weight:550
+}
+.ra-guide-options button{text-align:left;text-wrap:balance}
 .ra-guide-options button:hover,.ra-guide-isotopes button:hover{border-color:var(--green);background:var(--green-soft)}
 .ra-guide-options button[data-result="correct"],.ra-guide-isotopes button[data-solved=true]{border-color:var(--green);color:var(--green);background:var(--green-soft)}
 .ra-guide-options button[data-result="wrong"]{border-color:var(--red)}
-.ra-guide-isotopes{display:flex;flex-wrap:wrap;gap:6px}
-.ra-guide-isotopes button{min-width:64px}
+.ra-nuclide-guide[data-guide-step=oxygen-quiz] .ra-guide-body{text-align:center;text-wrap:balance}
+.ra-guide-isotopes{display:flex;justify-content:center;gap:clamp(7px,1.2cqi,14px)}
+.ra-guide-isotopes button{width:min(29%,84px);min-height:42px;padding:6px 3px;font-size:15px;font-weight:650}
 .ra-guide-isotopes button[aria-pressed=true]{background:var(--green);color:var(--surface);border-color:var(--green)}
 .ra-guide-isotopes [data-solved=true]::after{content:" ✓"}
-.ra-guide-prompt{margin:10px 0 0;font-size:13px;line-height:1.45}
-.ra-guide-feedback{margin:8px 0 0;padding:8px 10px;border-radius:7px;background:var(--bg);color:var(--ink);font-size:13px;line-height:1.45}
+.ra-guide-prompt{margin:0;font-size:14px;line-height:1.6}
+.ra-guide-feedback{margin:13px 0 0;padding:9px 12px;border-radius:7px;background:var(--bg);color:var(--ink);font-size:13px;line-height:1.45}
 .ra-guide-feedback[data-result=correct]{background:var(--green-soft);border-left:3px solid var(--green)}
 .ra-guide-feedback[data-result=wrong]{border-left:3px solid var(--red)}
-.ra-guide-map{min-width:0}
+.ra-oxygen-result{margin:var(--guide-gap) auto 0;max-width:335px;min-height:100px}
+.ra-oxygen-result .ra-guide-feedback{margin:0;font-size:14px;line-height:1.55}
+.ra-guide-map{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0}
+.ra-nuclide-guide-frame{display:block;width:100%;height:100%;min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
 .ra-nuclide-guide[data-guide-step=moves] .ra-guide-map{display:none}
-.ra-guide-reaction{min-height:70px;display:grid;align-content:center;justify-items:start;gap:6px;margin-top:8px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px;line-height:1.4}
+.ra-guide-reaction{min-height:80px;display:grid;align-content:center;justify-items:center;gap:8px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px;line-height:1.4;text-align:center;text-wrap:balance}
 .ra-guide-reaction .rd-reaction{font-size:clamp(18px,2.15cqi,25px);padding:1px 0}
 .ra-guide-reaction p{margin:0}
-.ra-nuclide-guide[data-guide-step=decay-explore]{--guide-h:clamp(280px,48svh,385px)}
-.ra-nuclide-guide[data-guide-step=decay-explore] .ra-move-figure{width:min(100%,clamp(182px,29svh,248px))}
-.ra-nuclide-guide-nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;max-width:340px}
-.ra-nuclide-guide-nav button{padding:5px 9px;min-height:36px;font-size:13px}
-.ra-nuclide-guide-progress{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ra-nuclide-guide-frame{display:block;width:100%;height:var(--guide-h);min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
-@media(min-width:610px) and (max-width:754px){
-  .topic-page .model.ra-nuclide-guide{grid-template-columns:202px minmax(0,1fr);gap:12px}
-  .ra-nuclide-guide-nav{gap:6px}
-}
-@media(max-width:609px){
-  .topic-page .model.ra-nuclide-guide{grid-template-columns:minmax(0,1fr);gap:10px}
-  .ra-nuclide-guide-panel{gap:11px}
+@media(max-width:680px){
+  .topic-page .model.ra-nuclide-guide{grid-template-columns:minmax(0,1fr);gap:16px;--guide-gap:16px}
+  .ra-nuclide-guide-panel{min-height:0}
+  .ra-nuclide-guide-nav,.ra-guide-body{width:min(100%,460px)}
+  .ra-guide-body{padding-bottom:0}
   .ra-nuclide-guide-copy :is(p,ul){font-size:13px}
-  .ra-nuclide-guide-nav{max-width:none}
-  .ra-nuclide-guide-frame{height:clamp(300px,52svh,365px)}
-  .ra-nuclide-guide[data-guide-step=decay-explore] .ra-nuclide-guide-panel{grid-template-columns:minmax(0,1fr) minmax(134px,1.05fr);align-items:start}
-  .ra-nuclide-guide[data-guide-step=decay-explore] .ra-nuclide-guide-nav{grid-column:1/-1}
+  .ra-guide-options button{min-height:38px}
+  .ra-oxygen-result{min-height:3.1em}
+  .ra-nuclide-guide-frame{height:clamp(260px,32svh,310px)}
+  .ra-nuclide-guide[data-guide-step=oxygen-quiz] .ra-nuclide-guide-frame{height:clamp(280px,45svh,355px)}
+  .ra-nuclide-guide:is([data-guide-step=moves],[data-guide-step=decay-explore]) .ra-guide-body{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(138px,1.05fr);align-items:center;gap:10px
+  }
   .ra-nuclide-guide[data-guide-step=decay-explore] .ra-nuclide-guide-frame{height:290px}
 }
 .ra-move-figure,.ra-move-examples,.ra-nuclide-guide[data-guide-step=moves] .ra-nuclide-guide-frame{display:none}
 .ra-nuclide-guide[data-guide-step=moves] :is(.ra-move-figure,.ra-move-examples),.ra-nuclide-guide[data-guide-step=decay-explore] .ra-move-figure{display:grid}
-.ra-move-figure{grid-template-columns:auto minmax(0,1fr);justify-self:center;gap:5px 7px;width:min(100%,clamp(212px,36svh,295px));font-size:13px;color:var(--ink);font-weight:700;text-align:center;align-items:center;line-height:1.3}
+.ra-move-figure{grid-template-columns:auto minmax(0,1fr);align-self:center;gap:5px 7px;width:min(100%,clamp(182px,29svh,248px));font-size:13px;color:var(--ink);font-weight:700;text-align:center;align-items:center;line-height:1.3}
 .ra-move-y{writing-mode:vertical-rl;text-orientation:sideways;transform:rotate(180deg)}
 .ra-move-x{grid-column:2}
 .ra-move-grid{position:relative;aspect-ratio:1;color:var(--ink);background:linear-gradient(to right,var(--line) 1px,transparent 1px),linear-gradient(var(--line) 1px,transparent 1px),var(--surface-2);background-size:20% 20%;box-shadow:inset -1px -1px var(--line);border-radius:5px}
@@ -170,7 +202,7 @@ const styles = `<style>
 .dark .ra-move-grid svg{color:#f3f6fe;filter:drop-shadow(0 1px 1px #172637)}
 .ra-move-grid [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
 .ra-move-grid button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.ra-move-examples{align-self:stretch;min-height:var(--guide-h);grid-template-rows:repeat(4,1fr);gap:5px}
+.ra-move-examples{grid-template-rows:repeat(4,1fr);gap:9px}
 .ra-move-examples button{display:grid;grid-template-columns:1fr auto;align-content:center;align-items:center;gap:4px 10px;padding:8px 14px;color:var(--ink);font-size:13px;text-align:left;font-weight:400;line-height:1.4;background:var(--surface);border-color:var(--line)}
 .ra-move-examples :is(button:hover,button[aria-pressed=true]){filter:none;background:color-mix(in srgb,var(--move-color) 9%,var(--surface));border-color:color-mix(in srgb,var(--move-color) 65%,var(--ink))}
 .ra-move-name{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700}
@@ -183,15 +215,14 @@ const styles = `<style>
  .ra-move-direction{font-size:12px}
 }
 @container ra-guide (max-width:660px){
- .ra-move-figure{width:min(100%,clamp(205px,26svh,240px))}
  .ra-move-examples{min-height:0;grid-template-rows:auto;align-content:center}
  .ra-move-examples button[aria-pressed=false] :is(.ra-move-description,.ra-move-direction){display:none}
  .ra-move-examples .rd-reaction{grid-row:1}
  .ra-move-direction{grid-column:1/-1}
 }
 @container ra-guide (max-width:390px){
- .ra-nuclide-guide[data-guide-step=decay-explore] .ra-move-figure{font-size:11px;gap:3px 4px}
- .ra-nuclide-guide[data-guide-step=decay-explore] .ra-move-grid button{font-size:15px}
+ .ra-nuclide-guide .ra-move-figure{font-size:11px;gap:3px 4px}
+ .ra-nuclide-guide .ra-move-grid button{font-size:15px}
  .ra-move-examples button{grid-template-columns:auto 1fr}
  .ra-move-name{font-size:13px}
  .ra-move-name b{width:25px;height:25px;font-size:15px}
@@ -213,22 +244,26 @@ export const nuclideIntroHtml = `${styles}
       <span class="ra-nuclide-guide-progress" id="ra-nuclide-guide-progress">1 av ${steps.length}</span>
       <button type="button" id="ra-nuclide-guide-next">Neste</button>
     </nav>
-    <div class="ra-nuclide-guide-copy">
-      <h3 id="ra-nuclide-guide-title" tabindex="-1">${steps[0].title}</h3>
-      <div id="ra-nuclide-guide-text">${stepCopy(steps[0])}</div>
-    </div>
-    <div class="ra-guide-question">
-      <h4 id="ra-guide-question-prompt">${steps[0].question}</h4>
-      <div class="ra-guide-options" role="group" aria-labelledby="ra-guide-question-prompt"></div>
-      <p class="ra-guide-feedback" id="ra-guide-option-feedback" role="status" hidden></p>
-    </div>
-    ${directionGrid}
-    <div class="ra-guide-oxygen" hidden>
-      <div class="ra-guide-isotopes" role="group" aria-label="Velg en oksygenisotop">
-        ${Object.keys(oxygenTasks).map(mass=>`<button type="button" data-oxygen-mass="${mass}" aria-pressed="false">O-${mass}</button>`).join('')}
+    <div class="ra-guide-body">
+      <div class="ra-nuclide-guide-copy">
+        <h3 id="ra-nuclide-guide-title" tabindex="-1">${steps[0].title}</h3>
+        <div id="ra-nuclide-guide-text">${stepCopy(steps[0])}</div>
       </div>
-      <p class="ra-guide-prompt" id="ra-guide-oxygen-prompt" aria-live="polite" hidden></p>
-      <p class="ra-guide-feedback" id="ra-guide-oxygen-feedback" role="status" hidden></p>
+      <div class="ra-guide-question">
+        <h4 id="ra-guide-question-prompt">${steps[0].question}</h4>
+        <div class="ra-guide-options" role="group" aria-labelledby="ra-guide-question-prompt"></div>
+        <p class="ra-guide-feedback" id="ra-guide-option-feedback" role="status" hidden></p>
+      </div>
+      ${directionGrid}
+      <div class="ra-guide-oxygen" hidden>
+        <div class="ra-guide-isotopes" role="group" aria-label="Velg en oksygenisotop">
+          ${Object.keys(oxygenTasks).map(mass=>`<button type="button" data-oxygen-mass="${mass}" aria-pressed="false">O-${mass}</button>`).join('')}
+        </div>
+        <div class="ra-oxygen-result">
+          <p class="ra-guide-prompt" id="ra-guide-oxygen-prompt" aria-live="polite">Velg en oksygenisotop for å finne den i kartet.</p>
+          <p class="ra-guide-feedback" id="ra-guide-oxygen-feedback" role="status" hidden></p>
+        </div>
+      </div>
     </div>
   </div>
   <div class="ra-move-examples" role="group" aria-label="Henfall med eksempler">${directions.map(item=>item.example).join('')}</div>
@@ -289,7 +324,7 @@ export function mountNuclideIntro(root) {
   function feedback(node, kind, message) {
     node.hidden = !message;
     node.setAttribute('data-result',kind);
-    node.textContent = message;
+    node.innerHTML = markIsotopes(message);
   }
 
   function renderQuestion(step) {
@@ -318,7 +353,7 @@ export function mountNuclideIntro(root) {
     mass = value;
     for (const button of oxygenButtons) button.setAttribute('aria-pressed',String(Number(button.dataset.oxygenMass)===mass));
     oxygenPrompt.hidden = false;
-    oxygenPrompt.innerHTML = `<strong>O-${mass}</strong><br>Klikk på kjernen den omdannes til. Velg samme rute hvis du mener den er stabil.`;
+    oxygenPrompt.innerHTML = `Klikk på kjernen som <strong>O-${mass}</strong> omdannes til.<br>Er den stabil, velger du samme rute.`;
     feedback(oxygenFeedback,'','');
     syncChart();
   }
@@ -356,6 +391,7 @@ export function mountNuclideIntro(root) {
       if (correct) {
         oxygenButtons.find(button=>Number(button.dataset.oxygenMass)===mass)?.setAttribute('data-solved','true');
       }
+      oxygenPrompt.hidden = true;
       feedback(oxygenFeedback,correct?'correct':'wrong',correct?task.correct:'Prøv igjen. '+task.hint);
     }
     if (pick.step==='decay-explore') {

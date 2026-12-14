@@ -796,6 +796,19 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await intro.locator('#ra-isotope-concepts + h3#wave-anchor-bygg-en-isotop').count(),1);
   const builder=intro.locator('.ra-builder');
   const preset=builder.getByRole('combobox',{name:'Velg en isotop',exact:true});
+  const toggle=builder.getByRole('button',{name:'Nuklidekartet',exact:true});
+  const builderMap=builder.locator('.rb-nuclide-grid');
+  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  assert.equal(await builderMap.isVisible(),false);
+  assert.equal(await builder.locator('.rb-periodic-grid').isVisible(),true);
+  await builder.locator('#ra-notation-protons').hover();
+  const protonHelp=builder.locator('#ra-protons-help');
+  assert.equal(await protonHelp.isVisible(),true);
+  assert.equal(await protonHelp.innerText(),'Protontallet nederst til venstre viser antallet protoner og bestemmer grunnstoffet. Viser også kjernens ladning.');
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+  assert.equal(await builderMap.isVisible(),true);
+  assert.equal(await builder.locator('#ra-map-help').isVisible(),false);
   const layout=()=>builder.evaluate(el=>{
    const bounds=(node=el)=>{
     const {top,right,bottom,left,width,height}=node.getBoundingClientRect();
@@ -866,7 +879,41 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await builder.locator('#ra-neutron-plus').isDisabled(),true);
   const current=chartTile(10,12);
   assert.equal(await current.getAttribute('aria-pressed'),'true');
+  await toggle.press('Enter');
+  assert.equal(await builderMap.isVisible(),false);
+  await preset.selectOption('8,8');
+  await toggle.press('Space');
+  assert.equal(await builderMap.isVisible(),true);
+  assert.equal(await chartTile(8,8).getAttribute('aria-pressed'),'true');
+  assert.equal(await current.getAttribute('aria-pressed'),'false');
   assert.equal(await content.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+ });
+ await attempt('Radioactivity guide balances short steps and keeps answers still on a laptop',async()=>{
+  await page.setViewportSize({width:1366,height:768});
+  const content=await route('radioaktivitet','fagstoff','nuklidekart');
+  const guide=content.locator('.ra-nuclide-guide');
+  const next=guide.locator('#ra-nuclide-guide-next');
+  const bounds=selector=>guide.locator(selector).evaluate(el=>{
+   const r=el.getBoundingClientRect(),outer=el.closest('.ra-nuclide-guide').getBoundingClientRect();
+   return {top:r.top-outer.top,left:r.left-outer.left,width:r.width,height:r.height};
+  });
+  await next.click();
+  const stable=await bounds('.ra-nuclide-guide-copy'),panel=await bounds('.ra-nuclide-guide-panel');
+  assert.ok(stable.top>panel.top+panel.height*.18,'The short explanation has breathing room below navigation.');
+  await next.click();
+  const choices=await bounds('.ra-guide-options');
+  assert.ok(choices.left>panel.left+10 && choices.width<panel.width*.9);
+  await guide.locator('[data-guide-choice="1"]').click();
+  assert.deepEqual(await bounds('.ra-guide-options'),choices,'Feedback leaves the answer buttons in place.');
+  await next.click();
+  await next.click();
+  const move=await bounds('.ra-move-grid');
+  await next.click();
+  assert.equal((await bounds('.ra-move-grid')).width,move.width);
+  await next.click();
+  const oxygen=await bounds('[data-oxygen-mass="16"]');
+  assert.ok(Math.abs(oxygen.left+oxygen.width/2-panel.left-panel.width/2)<2);
+  assert.ok(Math.abs(oxygen.top+oxygen.height/2-panel.top-panel.height/2)<panel.height*.12);
  });
  await attempt('Radioactivity and nuclear energy deep links open their lesson sections',async()=>{
   await page.setViewportSize({width:390,height:844});
@@ -877,9 +924,16 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await chart.locator('#axis-z').textContent(),'Antall protoner');
   assert.equal(await chart.locator('#axis-n').textContent(),'Antall nøytroner');
   const next=guide.getByRole('button',{name:'Neste',exact:true});
+  const gridSize=()=>guide.locator('.ra-move-grid').evaluate(el=>[el.clientWidth,el.clientHeight]);
+  let moveSize;
   const checkOption=async (wrong,correct)=>{
    const options=guide.locator('.ra-guide-options');
    const feedback=guide.locator('#ra-guide-option-feedback');
+   assert.ok(await options.evaluate(el=>{
+    const question=el.parentElement.getBoundingClientRect();
+    const choice=el.querySelector('button').getBoundingClientRect();
+    return choice.left>=question.left+10 && choice.right<=question.right+1;
+   }),'Answer choices are indented and fit the question column.');
    await options.locator(`[data-guide-choice="${wrong}"]`).click();
    assert.match(await feedback.innerText(),/^Prøv igjen/);
    await options.locator(`[data-guide-choice="${correct}"]`).press('Enter');
@@ -890,6 +944,7 @@ function assertMatrixQuestion(q,correct){
    await next.click();
    assert.equal(await guide.getAttribute('data-guide-step'),step);
    if(step==='moves'){
+    moveSize=await gridSize();
     assert.equal(await guide.locator('.ra-nuclide-guide-progress').innerText(),'5 av 7');
     assert.equal(await guide.locator('h3').innerText(),'Hvordan flytter kjernen seg?');
     assert.equal(await guide.locator('iframe').isVisible(),false);
@@ -915,6 +970,7 @@ function assertMatrixQuestion(q,correct){
    if(step==='neutron-rich')await checkOption(1,0);
    if(step==='neutron-poor')await checkOption(0,1);
    if(step==='decay-explore'){
+    assert.deepEqual(await gridSize(),moveSize,'The decay diagram has the same size in both steps.');
     const reaction=guide.locator('.ra-guide-reaction');
     for(const [mode,label,symbols] of [
      ['alpha','Alfahenfall',['Sm','Nd','He']],

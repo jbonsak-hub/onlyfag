@@ -1,7 +1,7 @@
 import {halfLifeHtml, mountHalfLife} from './half-life.js?v=20261213-kjerne';
-import {nuclideIntroHtml, mountNuclideIntro} from './nuclide-intro.js?v=20261214-nuklideguide';
+import {nuclideIntroHtml, mountNuclideIntro} from './nuclide-intro.js?v=20261214-kartlayout';
 import {nuclearEnergyHtml, mountNuclearEnergy} from './nuclear-energy.js?v=20261213-kjernebegreper';
-import {isotopeBuilderHtml, mountIsotopeBuilder} from './isotope-builder.js?v=20261214-nuklideguide';
+import {isotopeBuilderHtml, mountIsotopeBuilder} from './isotope-builder.js?v=20261214-kartlayout';
 import {decayLessonHTML, mountDecayLesson} from './decay-lesson.js?v=20261214-nuklideguide';
 import {radioactivityQuestions} from './radioactivity-questions.js?v=20261213-kjerne';
 import {radonSeriesHtml} from './radon-series.js?v=20261213-straling';

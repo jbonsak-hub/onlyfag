@@ -56,9 +56,15 @@ const styles = `<style>
 .rb-reference-layout{display:grid;gap:clamp(12px,3cqi,18px)}
 .rb-reference-maps figure{display:flex;flex-direction:column;min-width:0;margin:0}
 .rb-reference-maps figcaption{margin-bottom:5px;font-size:14px;font-weight:700;line-height:1.3}
+.rb-reference-maps .rb-map-toggle{display:inline-flex;align-items:center;gap:12px;padding:6px 11px;border-radius:7px;background:var(--surface);font:inherit;color:var(--green)}
+.rb-map-toggle::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.rb-map-toggle[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+.rb-reference-maps .rb-map-toggle:hover{background:var(--green-soft);border-color:var(--green);filter:none}
+.rb-reference-maps .rb-help-tip{inset-block:auto 100%}
+.rb-nuclide-grid[hidden]{display:none}
 .rb-periodic-grid,.rb-nuclide-grid{display:grid;flex:1;gap:1px}
-.rb-periodic-grid{--rb-periodic-height:clamp(16px,4.6cqi,min(27px,3svh));grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:repeat(7,minmax(var(--rb-periodic-height),1fr)) 4px repeat(2,minmax(var(--rb-periodic-height),1fr))}
-.rb-nuclide-grid{--rb-nuclide-height:clamp(20px,5.45cqi,min(30px,3.55svh));grid-template-columns:16px repeat(${builderMaximumNeutrons+1},minmax(0,1fr));grid-template-rows:repeat(${builderMaximumProtons},minmax(var(--rb-nuclide-height),1fr)) 14px 12px}
+.rb-periodic-grid{--rb-periodic-height:16px;grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:repeat(7,minmax(var(--rb-periodic-height),1fr)) 4px repeat(2,minmax(var(--rb-periodic-height),1fr))}
+.rb-nuclide-grid{--rb-nuclide-height:20px;scroll-margin-block-end:var(--rb-padding);grid-template-columns:16px repeat(${builderMaximumNeutrons+1},minmax(0,1fr));grid-template-rows:repeat(${builderMaximumProtons},minmax(var(--rb-nuclide-height),1fr)) 14px 12px}
 .rb-reference-maps .rb-ref-tile,.rb-periodic-range,.rb-map-tick{display:grid;place-items:center;min-width:0;min-height:0;line-height:1}
 .rb-reference-maps .rb-ref-tile{position:relative;padding:0;border:0;border-radius:3px;font-variant-numeric:tabular-nums}
 .rb-reference-maps .rb-periodic-tile{background:color-mix(in srgb,var(--rb-tile) var(--rb-family-fill),var(--surface));color:var(--ink);font-size:clamp(9px,3cqi,15px);font-weight:500}
@@ -82,6 +88,8 @@ const styles = `<style>
   .rb-periodic-grid,.rb-nuclide-grid{gap:2px}
   .rb-reference-maps .rb-nuclide-tile{flex-direction:row}
   .rb-nuclide-mass{transform:translateY(-.27em)}
+  .rb-nuclide-grid{--rb-nuclide-height:19px}
+  .rb-reference-maps .rb-help-tip{inset-inline-start:calc(100% + 8px);inset-block:-8px auto;inline-size:min(235px,calc(100cqi - 152px))}
 }
 @container (max-width:290px){
   .rb-periodic-grid{column-gap:.65px}
@@ -89,9 +97,11 @@ const styles = `<style>
 }
 @media (max-height:700px){
   .rb-reference-layout{gap:12px}
-  .rb-periodic-grid{--rb-periodic-height:clamp(16px,3.5cqi,18px)}
-  .rb-nuclide-grid{--rb-nuclide-height:clamp(20px,3.9cqi,21px)}
   .rb-reference-maps .rb-nuclide-tile{row-gap:0}
+}
+@container rb-builder (width >= 550px){
+  .rb-reference-layout:has(.rb-nuclide-grid[hidden]){align-content:center;gap:clamp(20px,5cqi,32px)}
+  .rb-reference-layout:has(.rb-nuclide-grid[hidden]) .rb-periodic-grid{--rb-periodic-height:clamp(22px,min(7cqi,4.4svh),42px);margin-top:6px}
 }
 @container rb-builder (width < 550px){
   .rb-periodic-grid{--rb-periodic-height:clamp(20px,5cqi,27px)}
@@ -109,11 +119,11 @@ export const builderReferenceMapsHtml = `${styles}
     <figure aria-labelledby="rb-nuclide-map-title">
       <figcaption>
         <span class="rb-help-wrap">
-          <button type="button" class="rb-help" id="rb-nuclide-map-title" aria-describedby="ra-map-help">Nuklidekartet</button>
+          <button type="button" class="rb-map-toggle" id="rb-nuclide-map-title" aria-expanded="false" aria-controls="rb-nuclide-chart" aria-describedby="ra-map-help">Nuklidekartet</button>
           <span id="ra-map-help" class="rb-help-tip" role="tooltip">Nuklidekartet viser kjente isotoper. Hver rute har et bestemt antall protoner og nøytroner. Her ser du et utsnitt med lette kjerner.</span>
         </span>
       </figcaption>
-      <div class="rb-nuclide-grid">
+      <div class="rb-nuclide-grid" id="rb-nuclide-chart" hidden>
         <span class="rb-axis-label rb-axis-protons">Protoner</span>${zTicks}${nTicks}${nuclideTiles}
         <span class="rb-axis-label rb-axis-neutrons">Nøytroner</span>
       </div>
@@ -123,6 +133,13 @@ export const builderReferenceMapsHtml = `${styles}
 
 export function mountBuilderReferences(root, {selectIsotope,selectElement} = {}) {
   const maps = root.querySelector('.rb-reference-maps');
+  const toggle = maps.querySelector('#rb-nuclide-map-title');
+  const chart = maps.querySelector('#rb-nuclide-chart');
+  toggle.addEventListener('click',()=>{
+    chart.hidden = !chart.hidden;
+    toggle.setAttribute('aria-expanded',String(!chart.hidden));
+    if (!chart.hidden) chart.scrollIntoView?.({block:'nearest',behavior:'instant'});
+  });
   const periodic = new Map(Array.from(maps.querySelectorAll('[data-rb-element]'),node=>[node.getAttribute('data-rb-element'),node]));
   const nuclei = new Map(Array.from(maps.querySelectorAll('[data-rb-map-nuclide]'),node=>[node.getAttribute('data-rb-map-nuclide'),node]));
   let markedElement,markedNucleus;
