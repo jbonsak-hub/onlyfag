@@ -239,7 +239,7 @@ export const isotopeBuilderHtml = `${styles}
         <div class="rb-title">
           <span id="ra-notation" class="rb-notation"><span class="rb-nuclide">
             ${notationNumber('mass',14,'Nukleontallet (massetallet) er summen av protoner og nøytroner i kjernen.')}
-            ${notationNumber('protons',6,'Protontallet viser antallet protoner i kjernen. Det bestemmer hvilket grunnstoff det er.')}
+            ${notationNumber('protons',6,'Protontallet nederst til venstre viser antallet protoner og bestemmer grunnstoffet. Hvert proton gir kjernen én positiv elementærladning (+1), så tallet viser også kjernens ladning. I en kjernereaksjon står det −1 på samme plass ved elektronet, som har én negativ elementærladning.')}
             <span id="ra-notation-symbol" aria-hidden="true">C</span>
           </span></span>
           <div class="rb-identity">

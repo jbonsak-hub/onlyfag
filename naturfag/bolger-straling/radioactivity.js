@@ -1,8 +1,8 @@
 import {halfLifeHtml, mountHalfLife} from './half-life.js?v=20261213-kjerne';
-import {nuclideIntroHtml, mountNuclideIntro} from './nuclide-intro.js?v=20261213-kjernebegreper';
+import {nuclideIntroHtml, mountNuclideIntro} from './nuclide-intro.js?v=20261214-nuklideguide';
 import {nuclearEnergyHtml, mountNuclearEnergy} from './nuclear-energy.js?v=20261213-kjernebegreper';
-import {isotopeBuilderHtml, mountIsotopeBuilder} from './isotope-builder.js?v=20261213-kjerne';
-import {decayLessonHTML, mountDecayLesson} from './decay-lesson.js?v=20261213-kjerne';
+import {isotopeBuilderHtml, mountIsotopeBuilder} from './isotope-builder.js?v=20261214-nuklideguide';
+import {decayLessonHTML, mountDecayLesson} from './decay-lesson.js?v=20261214-nuklideguide';
 import {radioactivityQuestions} from './radioactivity-questions.js?v=20261213-kjerne';
 import {radonSeriesHtml} from './radon-series.js?v=20261213-straling';
 import {ionisationIntroHtml, shieldingHtml, internalExposureHtml, mountIonisationModels} from './ionisation-models.js?v=20261213-straling';
@@ -45,12 +45,17 @@ const style = `<style>
 .ra-dating p{line-height:1.58}
 .ra-dating p:last-child{margin-bottom:0}
 .ra-dating>div{display:grid;gap:5px 24px}
-.topic-page .model.sv-field-model{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1.7fr);align-items:center;gap:16px;max-width:none;padding:16px 20px}
+.topic-page .model.sv-field-model{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1.7fr);align-items:center;gap:16px;max-width:none;padding:16px 20px;--sv-alpha:#c7651c;--sv-beta:#745ac0;--sv-beta-plus:#05816c;--sv-gamma:#166fa3}
+.topic-page.dark .model.sv-field-model{--sv-alpha:#ffac69;--sv-beta:#c8a8ff;--sv-beta-plus:#63dfb4;--sv-gamma:#80cafd}
 .sv-field-notes{display:grid;gap:10px;font-size:13px;line-height:1.5}
 .sv-field-notes p{display:grid;grid-template-columns:26px minmax(0,1fr);gap:9px;margin:0;align-items:baseline}
 .sv-field-notes b{font-size:16px;text-align:center}
+.sv-field-toggle{display:flex;align-items:center;gap:9px;width:fit-content;min-height:34px;padding:0 10px 0 5px;border:1px solid var(--line);border-radius:7px;color:var(--green);font-weight:650;cursor:pointer}
+.sv-field-toggle:hover,.sv-field-toggle:has(:checked){background:var(--green-soft)}
+.sv-field-toggle input{width:16px;height:16px;margin:0;accent-color:var(--green);cursor:pointer}
+.sv-field-model:not(:has(#sv-show-beta-plus:checked)) .sv-beta-plus{visibility:hidden}
 .sv-field-model .model-note{border-top:1px solid var(--line);margin:3px 0 0;padding-top:10px;font-size:12px}
-.topic-page .sv-field-model .sv-graphic.sv-electric-field{max-height:clamp(230px,35svh,300px)}
+.topic-page .sv-field-model .sv-graphic.sv-electric-field{max-height:clamp(330px,52svh,440px)}
 .sv-graphic.sv-electric-field text{font-size:17px;font-weight:650}
 @media(min-width:860px){
   .ra-dating>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -59,6 +64,7 @@ const style = `<style>
   .topic-page .model.sv-field-model{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}
   .sv-field-model .model-visual{grid-row:1}
   .sv-field-notes{gap:7px}
+  .sv-field-model:not(:has(#sv-show-beta-plus:checked)) #sv-beta-plus-note{display:none}
   .sv-graphic.sv-electric-field text{font-size:19px}
 }
 @media(max-width:420px){
@@ -105,17 +111,19 @@ const q = (root,id) => root.querySelector(`#${id}`);
 function mountRadioactivity(root,api){
   const unmountBuilderHelp=mountIsotopeBuilder(root,api);
   mountDecayLesson(root,api);
-  mountNuclideIntro(root);
+  const unmountNuclideIntro=mountNuclideIntro(root);
   mountElectricField(root,api);
   const unmountHalfLife=mountHalfLife(root,api);
-  return ()=>{unmountBuilderHelp();unmountHalfLife();};
+  return ()=>{unmountBuilderHelp();unmountNuclideIntro();unmountHalfLife();};
 }
 
-const fieldGeometry={source:28,left:65,right:329,end:382,center:108};
+const fieldGeometry={source:28,left:65,right:329,end:382,center:157};
+const betaBend=76;
 const fieldTrajectories=[
-  {id:'alpha',color:'#d67c3e',bend:28,label:'α (+2)',radius:5.5},
-  {id:'beta',color:'#785ec3',bend:-38,label:'β⁻ (−1)',radius:5},
-  {id:'gamma',color:'#207eaa',bend:0,label:'γ (0)',radius:4.5}
+  {id:'alpha',bend:19,label:'α (+2)',radius:5.5},
+  {id:'beta',bend:-betaBend,label:'β⁻ (−1)',radius:5},
+  {id:'beta-plus',bend:betaBend,label:'β⁺ (+1)',radius:5},
+  {id:'gamma',bend:0,label:'γ (0)',radius:4.5}
 ];
 
 function fieldY(bend,x){
@@ -126,27 +134,31 @@ function fieldY(bend,x){
 
 const electricFieldHtml=`<div class="model sv-field-model" data-model-layout="custom">
   <div class="sv-field-notes">
-    <p><b aria-hidden="true">α</b><span>Alfapartikkelen er positiv og bøyes mot den negative plata.</span></p>
-    <p><b aria-hidden="true">β⁻</b><span>Elektronet i beta minus-stråling er negativt og bøyes mot den positive plata.</span></p>
-    <p><b aria-hidden="true">γ</b><span>Gammastråling har ingen ladning og går rett fram.</span></p>
-    <div class="model-note">Ved samme startfart bøyes elektronet mer enn alfapartikkelen fordi det har mye mindre masse.</div>
+    <p><b aria-hidden="true" style="color:var(--sv-alpha)">α</b><span>Alfapartikkelen er positiv og bøyes litt mot den negative plata.</span></p>
+    <p><b aria-hidden="true" style="color:var(--sv-beta)">β⁻</b><span>Elektronet er negativt og bøyes mot den positive plata.</span></p>
+    <p><b aria-hidden="true" style="color:var(--sv-gamma)">γ</b><span>Gammastråling har ingen ladning og går rett fram.</span></p>
+    <div class="model-note">Betapartikler er mye lettere enn alfapartikler og bøyes derfor mer ved samme startfart. Alfapartikkelens avbøyning er forstørret her.</div>
+    <label class="sv-field-toggle"><input type="checkbox" id="sv-show-beta-plus" aria-controls="sv-beta-plus-track sv-beta-plus-note">Vis beta pluss (β⁺)</label>
+    <p id="sv-beta-plus-note" class="sv-beta-plus"><b aria-hidden="true" style="color:var(--sv-beta-plus)">β⁺</b><span>Positronet har samme masse som elektronet, men motsatt ladning. Det bøyes like mye den andre veien.</span></p>
   </div>
   <div class="model-visual">
-  <svg class="sv-graphic sv-electric-field" viewBox="0 0 465 216" role="img" aria-labelledby="sv-field-title sv-field-description">
-    <title id="sv-field-title">Alfa-, beta minus- og gammastråling mellom to ladde plater</title>
-    <desc id="sv-field-description">Den øverste plata er positiv, og den nederste er negativ. Banen til alfapartikkelen bøyer nedover. Elektronets bane bøyer oppover. Gammastrålingen følger en rett linje.</desc>
+  <svg class="sv-graphic sv-electric-field" viewBox="0 0 465 314" role="img" aria-labelledby="sv-field-title sv-field-description">
+    <title id="sv-field-title">Alfa-, beta- og gammastråling mellom to ladde plater</title>
+    <desc id="sv-field-description">Den øverste plata er positiv, og den nederste er negativ. Alfapartikkelen bøyes litt nedover, elektronet mye oppover. Gammastrålingen går rett fram. Velger du beta pluss, ser du også positronet bøyes mye nedover.</desc>
     <text x="197" y="24" text-anchor="middle">Positiv plate (+)</text>
     <rect x="${fieldGeometry.left}" y="33" width="${fieldGeometry.right-fieldGeometry.left}" height="14" rx="4" fill="#ce7d65"/>
-    <text x="197" y="203" text-anchor="middle">Negativ plate (−)</text>
-    <rect x="${fieldGeometry.left}" y="169" width="${fieldGeometry.right-fieldGeometry.left}" height="14" rx="4" fill="#6189b5"/>
+    <text x="197" y="303" text-anchor="middle">Negativ plate (−)</text>
+    <rect x="${fieldGeometry.left}" y="267" width="${fieldGeometry.right-fieldGeometry.left}" height="14" rx="4" fill="#6189b5"/>
     <path d="M${fieldGeometry.source} ${fieldGeometry.center}H${fieldGeometry.left}" fill="none" stroke="var(--muted)" stroke-width="2"/>
     <circle cx="${fieldGeometry.source}" cy="${fieldGeometry.center}" r="9" fill="var(--muted)"/>
-    ${fieldTrajectories.map(({id,color,bend,label,radius})=>{
+    ${fieldTrajectories.map(({id,bend,label,radius})=>{
       const {left,right,end,center}=fieldGeometry;
       const endY=fieldY(bend,end);
-      return `<path id="sv-${id}-path" d="M${left} ${center}Q${(left+right)/2} ${center} ${right} ${center+bend}L${end} ${endY}" stroke="${color}" stroke-width="3" fill="none"${id==='gamma'?' stroke-dasharray="7 4"':''}/>
-        <circle id="sv-${id}-dot" cx="197" cy="${fieldY(bend,197)}" r="${radius}" fill="${color}"/>
-        <text id="sv-${id}-label" x="390" y="${endY+6}">${label}</text>`;
+      return `<g id="sv-${id}-track" class="sv-${id}">
+        <path id="sv-${id}-path" d="M${left} ${center}Q${(left+right)/2} ${center} ${right} ${center+bend}L${end} ${endY}" stroke="var(--sv-${id})" stroke-width="3" fill="none"${id==='gamma'?' stroke-dasharray="7 4"':''}/>
+        <circle id="sv-${id}-dot" cx="197" cy="${fieldY(bend,197)}" r="${radius}" fill="var(--sv-${id})"/>
+        <text id="sv-${id}-label" x="390" y="${endY+6}">${label}</text>
+      </g>`;
     }).join('')}
   </svg>
   </div>
@@ -157,7 +169,7 @@ function mountElectricField(root,api){
   const markers=fieldTrajectories.map(({id,bend})=>({dot:q(root,`sv-${id}-dot`),bend}));
   api.onFrame(t=>{
     const {source,end}=fieldGeometry;
-    const x=source+(end-source)*((t*.24+.46)%1);
+    const x=source+(end-source)*((t*.24+.68)%1);
     for(const {dot,bend} of markers){
       dot.setAttribute('cx',x);
       dot.setAttribute('cy',fieldY(bend,x));

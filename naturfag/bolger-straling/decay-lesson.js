@@ -133,6 +133,32 @@ function reaction(parent, ...products) {
   return equation(nuclideHtml(parent), ...products.map(item => typeof item === 'string' ? item : nuclideHtml(item)));
 }
 
+// Chart picks arrive as records from a same-origin iframe.
+export function guideReaction({nuclide, daughter, mode, count}) {
+  const read = (record, excited=false)=>{
+    if (!record || !/^[A-Z][a-z]?$/.test(record.symbol) ||
+        !Number.isInteger(record.a) || !Number.isInteger(record.z)) return null;
+    const name = record.symbol+'-'+record.a;
+    return isotope(record.symbol+(excited?'*':''),record.a,record.z,excited?'Eksitert '+name:name);
+  };
+  const parent = read(nuclide,mode==='gamma');
+  if (!parent) return '';
+  if (mode==='stable') return `<p><strong>${parent.name} er stabil.</strong> Kjernen blir værende i samme rute.</p>`;
+  const product = read(daughter);
+  if (!product) return `<p>Kartet har ikke nok opplysninger til å vise kjernereaksjonen for ${parent.name}.</p>`;
+  const double = count===2;
+  if (mode==='ec') {
+    const capture = `<span class="rd-term">${nuclideHtml(parent)} <span>+</span> ${double?'2 ':''}${electron}</span>`;
+    const label = double ? 'To protoner blir til to nøytroner.' : 'Et proton blir til et nøytron når kjernen tar opp et elektron.';
+    return `<p>${label}</p>`+equation(capture,nuclideHtml(product));
+  }
+  const labels = {alpha:'Alfahenfall','beta-':'Beta minus','beta+':'Beta pluss',gamma:'Gammaovergang'};
+  const particles = {alpha:helium,'beta-':electron,'beta+':positron,gamma};
+  if (!Object.hasOwn(particles,mode)) return '<p>Denne omdanningen er ikke med i oversikten over strålingstyper.</p>';
+  return `<p><strong>${labels[mode]}</strong>${mode==='gamma'?' · * betyr at kjernen har ekstra energi.':''}</p>`+
+    reaction(parent,product,...Array(double?2:1).fill(particles[mode]));
+}
+
 const decayExamples = {
   alpha:{
     symbol:'α', label:'Alfa', parent:radon, daughter:polonium, protonChange:'−2', neutronChange:'−2',

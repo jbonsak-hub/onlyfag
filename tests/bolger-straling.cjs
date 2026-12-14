@@ -877,11 +877,20 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await chart.locator('#axis-z').textContent(),'Antall protoner');
   assert.equal(await chart.locator('#axis-n').textContent(),'Antall nøytroner');
   const next=guide.getByRole('button',{name:'Neste',exact:true});
-  for(const step of ['stable','neutron-rich','moves','neutron-poor','explore']){
+  const checkOption=async (wrong,correct)=>{
+   const options=guide.locator('.ra-guide-options');
+   const feedback=guide.locator('#ra-guide-option-feedback');
+   await options.locator(`[data-guide-choice="${wrong}"]`).click();
+   assert.match(await feedback.innerText(),/^Prøv igjen/);
+   await options.locator(`[data-guide-choice="${correct}"]`).press('Enter');
+   assert.match(await feedback.innerText(),/^Riktig/);
+  };
+  await checkOption(0,1);
+  for(const step of ['stable','neutron-rich','neutron-poor','moves','decay-explore','oxygen-quiz']){
    await next.click();
    assert.equal(await guide.getAttribute('data-guide-step'),step);
    if(step==='moves'){
-    assert.equal(await guide.locator('.ra-nuclide-guide-progress').innerText(),'4 av 6');
+    assert.equal(await guide.locator('.ra-nuclide-guide-progress').innerText(),'5 av 7');
     assert.equal(await guide.locator('h3').innerText(),'Hvordan flytter kjernen seg?');
     assert.equal(await guide.locator('iframe').isVisible(),false);
     for(const [id,x,y,product] of [['alpha',-2,-2,'Po'],['beta-',-1,1,'N'],['beta+',1,-1,'O'],['gamma',0,0,'Ba']]){
@@ -898,15 +907,50 @@ function assertMatrixQuestion(q,correct){
     await guide.locator('.ra-move-examples [data-move="beta+"]').click();
     assert.equal(await guide.locator('.ra-move-grid [data-move="beta+"]').getAttribute('aria-pressed'),'true');
     await guide.getByRole('button',{name:'Forrige'}).click();
-    await chart.locator('html[data-guide-step="neutron-rich"]').waitFor();
+    await chart.locator('html[data-guide-step="neutron-poor"]').waitFor();
     await next.click();
-   }else{
-    await chart.locator(`html[data-guide-step="${step}"]`).waitFor();
+    continue;
+   }
+   await chart.locator(`html[data-guide-step="${step}"]`).waitFor();
+   if(step==='neutron-rich')await checkOption(1,0);
+   if(step==='neutron-poor')await checkOption(0,1);
+   if(step==='decay-explore'){
+    const reaction=guide.locator('.ra-guide-reaction');
+    for(const [mode,label,symbols] of [
+     ['alpha','Alfahenfall',['Sm','Nd','He']],
+     ['beta-','Beta minus',['Pm','Sm']],
+     ['beta+','Beta pluss',['Eu','Sm']],
+     ['gamma','Gammaovergang',['Sm*','Sm']]
+    ]){
+     await guide.locator(`.ra-move-grid [data-move="${mode}"]`).press('Enter');
+     await reaction.getByText(label,{exact:true}).waitFor();
+     assert.deepEqual(await reaction.locator('.rd-nuclide-symbol').allTextContents(),symbols);
+    }
+    assert.equal(await chart.locator('#search-input').isVisible(),false);
    }
   }
   assert.equal(await next.isDisabled(),true);
   assert.equal(await chart.locator('#chart-mini').isVisible(),false);
   assert.equal(await chart.locator('#chain-toggle').isVisible(),false);
+  assert.equal(await chart.locator('#search-input').isVisible(),false);
+  const oxygenMap=chart.locator('#chart');
+  const oxygenFeedback=guide.locator('#ra-guide-oxygen-feedback');
+  for(const [mass,keys,expected] of [
+   [15,['ArrowDown','ArrowRight'],'N-15'],
+   [16,[],'O-16'],
+   [19,['ArrowUp','ArrowLeft'],'F-19']
+  ]){
+   await guide.locator(`[data-oxygen-mass="${mass}"]`).click();
+   await chart.locator(`html[data-oxygen-mass="${mass}"]`).waitFor();
+   if(mass===15){
+    await oxygenMap.press('Enter');
+    await oxygenFeedback.getByText(/^Prøv igjen/).waitFor();
+   }
+   for(const key of keys)await oxygenMap.press(key);
+   await oxygenMap.press('Enter');
+   await oxygenFeedback.getByText(/^Riktig/).waitFor();
+   assert.ok((await oxygenFeedback.innerText()).includes(expected));
+  }
   const background=/\/naturfag(?:\.html)?#waves\/stralevern\/fagstoff\/bakgrunnsstraling$/;
   for(const topic of radiationIds)for(const oldRoute of [`${url}#${topic}/fagstoff/radon`,`${base}/naturfag/bolger-straling.html?topic=${topic}&view=fagstoff&section=radon`]){
    await page.goto(oldRoute);
@@ -1069,18 +1113,32 @@ function assertMatrixQuestion(q,correct){
 
    await route('radioaktivitet','fagstoff','ladning');
    const field=content.locator('.content-section').filter({has:content.locator('#wave-anchor-ladning')});
-   assert.equal(await field.locator('input,select,#sv-reverse-field').count(),0);
+   assert.equal(await field.locator('input:not(#sv-show-beta-plus),select,#sv-reverse-field').count(),0);
    assert.equal(await field.locator('.animation-toggle').count(),1);
    await field.scrollIntoViewIfNeeded();
+   const showPlus=field.getByRole('checkbox',{name:/Vis beta pluss/});
+   const plusPath=field.locator('#sv-beta-plus-path');
+   assert.equal(await showPlus.isChecked(),false);
+   assert.equal(await plusPath.isVisible(),false);
+   assert.equal(await field.locator('#sv-beta-plus-note').isVisible(),false);
+   await showPlus.press('Space');
+   assert.equal(await plusPath.isVisible(),true);
+   assert.equal(await field.locator('#sv-beta-plus-note').isVisible(),true);
    await page.waitForFunction(()=>{
     const doc=document.getElementById('waves-module-frame')?.contentDocument;
-    const [alpha,beta,gamma]=['alpha','beta','gamma'].map(type=>Number(doc?.getElementById(`sv-${type}-dot`)?.getAttribute('cy')));
-    return alpha>gamma+2&&beta<gamma-2;
+    const [alpha,beta,plus,gamma]=['alpha','beta','beta-plus','gamma'].map(type=>Number(doc?.getElementById(`sv-${type}-dot`)?.getAttribute('cy')));
+    return alpha>gamma+2&&gamma-beta>3*(alpha-gamma)&&Math.abs((plus-gamma)-(gamma-beta))<.01;
    });
    const gamma=field.locator('#sv-gamma-dot');
    const [gammaX,gammaY]=await Promise.all([gamma.getAttribute('cx'),gamma.getAttribute('cy')]);
    await page.waitForFunction(x=>document.getElementById('waves-module-frame')?.contentDocument.getElementById('sv-gamma-dot')?.getAttribute('cx')!==x,gammaX);
    assert.equal(await gamma.getAttribute('cy'),gammaY,'Gamma follows a straight path through the field.');
+   await field.locator('.animation-toggle').click();
+   const frozen=await gamma.getAttribute('cx');
+   await showPlus.uncheck();
+   assert.equal(await plusPath.isVisible(),false);
+   await showPlus.check();
+   assert.equal(await field.locator('#sv-beta-plus-dot').getAttribute('cx'),frozen,'Showing the positron preserves the paused position.');
   }finally{
    await page.emulateMedia({reducedMotion:'reduce'});
   }

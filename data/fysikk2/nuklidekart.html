@@ -253,6 +253,7 @@ button,input,select{font:inherit}button{color:inherit}
 :root[data-exercise-guide="true"]:not([data-guide-step="explore"]) .search-note{top:7px}
 :root[data-exercise-guide="true"]:not([data-guide-step="explore"]) .chart-card{touch-action:pan-y}
 :root[data-exercise-guide="true"]:not([data-guide-step="explore"]) .chart-card canvas{cursor:pointer}
+:root[data-guide-step="oxygen-quiz"]:not([data-oxygen-mass]) .chart-card canvas{cursor:default}
 
 </style>
 <script src="../../assets/analytics.js" defer></script>
@@ -453,8 +454,12 @@ const guideSteps={
   stable:{region:{minN:0,maxN:128,minZ:0,maxZ:84},onlyStable:true},
   "neutron-rich":{region:exerciseRegions.carbon,keys:["6-6","6-7"],parent:"6-8"},
   "neutron-poor":{region:exerciseRegions.fluorine,keys:["9-10"],parent:"9-9"},
+  "decay-explore":{region:{minN:83,maxN:91,minZ:59,maxZ:65}},
+  "oxygen-quiz":{region:{minN:6,maxN:12,minZ:5,maxZ:11}},
   explore:{}
 };
+const guideExamples={alpha:"62-85","beta-":"61-88","beta+":"63-85",gamma:"62-90"};
+let guideReaction=null,oxygenMass=null,oxygenCursor=null;
 let guideStep="axes";
 let exerciseRegion=exerciseGuide?guideSteps[guideStep].region:Object.hasOwn(exerciseRegions,regionName)?exerciseRegions[regionName]:null;
 let atExerciseStart=true;
@@ -684,7 +689,7 @@ function finishData(keepLoading=false){
   NUC.forEach(x=>{if(!SYMBOL_TO_Z.has(String(x.symbol||"").toLowerCase()))SYMBOL_TO_Z.set(String(x.symbol||"").toLowerCase(),x.z)});
   MAX_N=Math.max(...NUC.map(x=>x.n));MAX_Z=Math.max(...NUC.map(x=>x.z));
   state.initialized=false;
-  if(exerciseGuide)showGuideStep(guideStep);
+  if(exerciseGuide)showGuideStep(guideStep,oxygenMass);
   else renderLegend();
   state.selected=BY_KEY.get(state.selected?.key)||(!exerciseView&&NUC.find(x=>x.z===6&&x.a===12))||null;
   if(state.selected)renderDetails();
@@ -835,24 +840,37 @@ function fitAll(){
 function fitInitialView(){
   if(!exerciseRegion){fitAll();return}
   fitRegion(exerciseRegion);
+  if(guideReaction)keepReactionInView();
 }
 function fitRegion({minN,maxN,minZ,maxZ}){
-  const horizontalScale=(width-30)/(maxN-minN+1);
-  const verticalScale=(height-62)/(maxZ-minZ+1);
-  state.scale=Math.max(.75,Math.min(44,horizontalScale,verticalScale));
+  // The two practice steps can use the entire canvas inside the guide axes.
+  const practice=guideStep==="decay-explore"||guideStep==="oxygen-quiz";
+  const horizontalScale=(width-(practice?0:30))/(maxN-minN+1);
+  const verticalScale=(height-(practice?0:62))/(maxZ-minZ+1);
+  state.scale=Math.max(.75,Math.min(practice?54:44,horizontalScale,verticalScale));
   state.panX=width/2-(minN+maxN+1)/2*state.scale;
   state.panY=height/2-(MAX_Z-(minZ+maxZ-1)/2)*state.scale;
 }
-function showGuideStep(step){
+function showGuideStep(step,mass){
   if(!Object.hasOwn(guideSteps,step))return;
   guideStep=step;
   document.documentElement.dataset.guideStep=step;
-  canvas.setAttribute("aria-label",guidedStepActive()?"Interaktivt nuklidekart. Bruk piltastene til å velge ruter.":"Interaktivt nuklidekart");
+  guideReaction=null;
+  oxygenCursor=null;
+  oxygenMass=step==="oxygen-quiz"&&[15,16,19].includes(mass)?mass:null;
+  if(oxygenMass)document.documentElement.dataset.oxygenMass=oxygenMass;
+  else delete document.documentElement.dataset.oxygenMass;
+  const waiting=step==="oxygen-quiz"&&!oxygenMass;
+  canvas.tabIndex=waiting?-1:0;
+  canvas.setAttribute("aria-label",waiting?"Velg en oksygenisotop først.":oxygenMass?
+    `O-${oxygenMass}. Flytt med piltastene og svar med Enter.`:
+    guidedStepActive()?"Interaktivt nuklidekart. Bruk piltastene til å velge ruter.":"Interaktivt nuklidekart");
   const {region,keys,parent,onlyStable}=guideSteps[step];
   exerciseRegion=region||null;
   if(!NUC.length)return;
   const nuclide=BY_KEY.get(parent),daughter=nuclide&&daughterOf(nuclide);
   state.matches=new Set(keys);
+  if(oxygenMass)state.matches.add("8-"+(oxygenMass-8));
   if(daughter){state.matches.add(nuclide.key);state.matches.add(daughter.key)}
   state.enabledTypes=new Set(onlyStable?["stable"]:Object.keys(TYPE_LABELS));
   state.selected=null;
@@ -1064,15 +1082,17 @@ function draw2D(){
   ctx.save();
   const s=state.scale,gap=Math.max(.18,Math.min(.62,s*.028)),labels=cellLabelLayout(s);
   const guideStableColor=exerciseGuide&&document.documentElement.dataset.theme==="dark"?"#586fbd":null;
-  const guideFocus=guidedStepActive()&&state.matches.size?state.matches:null;
+  const guideFocus=guidedStepActive()&&guideStep!=="oxygen-quiz"&&state.matches.size?state.matches:null;
+  const mutedOpacity=exerciseGuide&&guideStep==="stable"?.24:.08;
   for(const x of NUC){
     const p=screenPos(x);if(p.x+s<0||p.y+s<0||p.x>width||p.y>height)continue;
     const enabled=state.enabledTypes.has(x.type),color=guideStableColor&&x.type==="stable"?guideStableColor:colorFor(x);
-    ctx.globalAlpha=enabled?(guideFocus&&!guideFocus.has(x.key)?.45:1):.08;ctx.fillStyle=color;
+    ctx.globalAlpha=enabled?(guideFocus&&!guideFocus.has(x.key)?.45:1):mutedOpacity;ctx.fillStyle=color;
     ctx.fillRect(p.x+gap,p.y+gap,Math.max(.5,s-gap*2),Math.max(.5,s-gap*2));
     if(labels&&enabled){
       ctx.fillStyle=textColorOn(color);ctx.textAlign="center";ctx.font=labels.symbolFont;
-      ctx.fillText(x.symbol,p.x+s/2,p.y+labels.symbolY,labels.available);
+      const excited=guideReaction?.mode==="gamma"&&x===state.selected;
+      ctx.fillText(excited?x.symbol+"*":x.symbol,p.x+s/2,p.y+labels.symbolY,labels.available);
       if(labels.showMass){
         ctx.textAlign="left";ctx.font=labels.annotationFont;
         ctx.fillText(String(x.a),p.x+labels.padding,p.y+labels.massY,labels.available);
@@ -1085,15 +1105,16 @@ function draw2D(){
       }
     }
   }
-  ctx.restore();drawChain2D();if(exerciseGuide)drawGuideArrow();
+  ctx.restore();drawChain2D();
   if(state.fissile){
     ctx.save();
     for(const x of NUC)if(isFissile(x)){outline(x,cssVar("--fissile"),Math.max(2.4,Math.min(4,state.scale*.16)))}
     ctx.restore();
   }
   if(state.matches.size){ctx.save();ctx.strokeStyle="#b51f70";ctx.lineWidth=2;for(const key of state.matches){const x=BY_KEY.get(key);if(x)outline(x,"#b51f70",2)}ctx.restore()}
-  if(state.hover)outline(state.hover,document.documentElement.dataset.theme==="dark"?"rgba(255,255,255,.95)":"rgba(35,28,42,.9)",2);
-  if(state.selected)outline(state.selected,"#e02062",Math.max(2.5,Math.min(4,state.scale/5)));
+  if(state.hover||oxygenCursor)outline(oxygenCursor||state.hover,document.documentElement.dataset.theme==="dark"?"rgba(255,255,255,.95)":"rgba(35,28,42,.9)",2);
+  if(state.selected)outline(state.selected,"#e02062",guideReaction?2.5:Math.max(2.5,Math.min(4,state.scale/5)));
+  if(exerciseGuide)drawGuideArrow();
 }
 function polygon(points,fill,stroke=null,lineWidth=1){
   ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y);ctx.closePath();
@@ -1393,13 +1414,29 @@ function drawChain2D(){
   }
 }
 function drawGuideArrow(){
-  const nuclide=BY_KEY.get(guideSteps[guideStep].parent),daughter=nuclide&&daughterOf(nuclide);
+  const nuclide=guideReaction?state.selected:BY_KEY.get(guideSteps[guideStep].parent);
+  const daughter=guideReaction?guideReaction.daughter:nuclide&&daughterOf(nuclide);
   if(!daughter)return;
   const a=screenPos(nuclide),b=screenPos(daughter),s=state.scale;
-  const dx=b.x-a.x,dy=b.y-a.y,inset=.28;
-  // A parallel shift clears the mass numbers in the upper left of the tiles.
-  const offset=s*.19;
-  arrowSegment(a.x+s/2+dx*inset+offset,a.y+s/2+dy*inset-offset,b.x+s/2-dx*inset+offset,b.y+s/2-dy*inset-offset,Math.max(1.6,Math.min(3,s*.08)));
+  if(guideReaction?.mode==="gamma"){
+    // An excited state returns to the same square.
+    ctx.save();ctx.translate(a.x+s*.79,a.y+s*.21);ctx.scale(s,s);
+    ctx.strokeStyle=ctx.fillStyle="#fff";ctx.lineWidth=.04;
+    ctx.beginPath();ctx.arc(0,0,.112,-Math.PI*.4,Math.PI*1.46);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(.05,-.11);ctx.lineTo(-.06,-.18);ctx.lineTo(-.06,-.04);ctx.fill();ctx.restore();
+    return;
+  }
+  // Offset the diagonal so the arrowhead never covers the mass number.
+  const dx=b.x-a.x,dy=b.y-a.y,inset=.24*s/Math.max(Math.abs(dx),Math.abs(dy));
+  const length=Math.hypot(dx,dy)*(1-2*inset),stem=s*.047,head=s*.24;
+  ctx.save();
+  ctx.translate(a.x+s*(dx*dy<0?.64:.36)+dx*inset,a.y+s*.64+dy*inset);
+  ctx.rotate(Math.atan2(dy,dx));
+  ctx.beginPath();ctx.moveTo(0,-stem);ctx.lineTo(length-head,-stem);
+  ctx.lineTo(length-head,-head*.59);ctx.lineTo(length,0);ctx.lineTo(length-head,head*.59);
+  ctx.lineTo(length-head,stem);ctx.lineTo(0,stem);ctx.closePath();
+  ctx.lineJoin="round";ctx.lineWidth=Math.max(2,s*.065);
+  ctx.strokeStyle="#fff";ctx.stroke();ctx.fillStyle="#17233d";ctx.fill();ctx.restore();
 }
 function topCenter3D(x){
   return project3D(x.n,x.z,height3D(x));
@@ -1765,6 +1802,8 @@ function moveGesture(e){
 }
 canvas.addEventListener("pointerdown",e=>{
   if(!NUC.length||![0,2].includes(e.button))return;
+  if(guideStep==="oxygen-quiz"&&!oxygenMass)return;
+  oxygenCursor=null;
   const first=chartPointers.values().next().value;
   if(first&&(first.type!=="touch"||e.pointerType!=="touch"))return;
   canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true});
@@ -1773,7 +1812,7 @@ canvas.addEventListener("pointerdown",e=>{
 });
 canvas.addEventListener("pointermove",e=>{
   if(chartPointers.size){moveGesture(e);return}
-  if(e.pointerType==="touch")return;
+  if(e.pointerType==="touch"||guideStep==="oxygen-quiz"||guideStep==="decay-explore")return;
   mouse={x:e.clientX,y:e.clientY};if(!hoverFrame)hoverFrame=requestAnimationFrame(updateHover);
 });
 canvas.addEventListener("pointerup",e=>{
@@ -1805,14 +1844,29 @@ canvas.addEventListener("dblclick",e=>{if(guidedStepActive())return;const r=canv
 const guideDirections={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[1,0],ArrowDown:[-1,0]};
 canvas.addEventListener("keydown",e=>{
   if(guidedStepActive()){
+    if(guideStep==="oxygen-quiz"){
+      if(!oxygenMass)return;
+      if(e.key==="Enter"||e.key===" "){
+        e.preventDefault();
+        if(!e.repeat)selectNuclide(oxygenCursor||BY_KEY.get("8-"+(oxygenMass-8)));
+        return;
+      }
+    }
     if(!Object.hasOwn(guideDirections,e.key))return;
     e.preventDefault();
     const {keys,parent}=guideSteps[guideStep];
     const [dz,dn]=guideDirections[e.key];
-    const target=state.selected?BY_KEY.get(`${state.selected.z+dz}-${state.selected.n+dn}`):BY_KEY.get(parent||keys?.[0]||"6-6");
+    const current=oxygenMass?oxygenCursor||BY_KEY.get("8-"+(oxygenMass-8)):state.selected;
+    const target=current?BY_KEY.get(`${current.z+dz}-${current.n+dn}`):BY_KEY.get(guideStep==="decay-explore"?"62-87":parent||keys?.[0]||"6-6");
     if(target&&state.initialized){
       const {x,y}=screenPos(target);
-      if(x>=0&&y>=0&&x+state.scale<=width&&y+state.scale<=height){selectNuclide(target);scheduleDraw()}
+      if(x>=-.01&&y>=-.01&&x+state.scale<=width+.01&&y+state.scale<=height+.01){
+        if(oxygenMass){
+          oxygenCursor=target;
+          canvas.setAttribute("aria-label",`${target.symbol}-${target.a}. Svar med Enter.`);
+        }else selectNuclide(target);
+        scheduleDraw();
+      }
     }
     return;
   }
@@ -1898,8 +1952,51 @@ function mountExerciseDetails(){
   detailsDialog.addEventListener("click",event=>{if(event.target===detailsDialog)detailsDialog.close()});
   detailsDialog.addEventListener("close",()=>detailsButton.setAttribute("aria-expanded","false"));
 }
-function selectNuclide(nuclide){
+function guideDecay(nuclide,excited){
+  if(excited)return {mode:"gamma",daughter:nuclide,count:1};
+  if(nuclide.type==="stable")return {mode:"stable",daughter:null};
+  const mode={"A":"alpha","B-":"beta-","B+":"beta+","EC":"ec","EC+B+":"beta+","2B-":"beta-","2EC":"ec"}[nuclide.decay1];
+  if(!mode)return {mode:"unknown",daughter:null};
+  const count=nuclide.decay1.startsWith("2")?2:1;
+  // Two simultaneous conversions move two columns and two rows.
+  const dz=mode==="beta-"?2:-2;
+  const daughter=count===1?daughterOf(nuclide):BY_KEY.get(`${nuclide.z+dz}-${nuclide.n-dz}`);
+  return {mode,daughter,count};
+}
+function keepReactionInView(){
+  for(const item of [state.selected,guideReaction.daughter]){
+    if(!item)continue;
+    const {x,y}=screenPos(item),s=state.scale;
+    state.panX+=Math.max(0,-x)+Math.min(0,width-s-x);
+    state.panY+=Math.max(0,-y)+Math.min(0,height-s-y);
+  }
+}
+function reportGuidePick(nuclide,reaction,request){
+  if(parent===window)return;
+  const identity=({symbol,a,z,n})=>({symbol,a,z,n});
+  const data={type:"onlyfag:nuclide-guide:pick",step:guideStep,mass:oxygenMass,nuclide:identity(nuclide)};
+  if(reaction){
+    if(Number.isSafeInteger(request))data.request=request;
+    data.mode=reaction.mode;
+    data.count=reaction.count;
+    data.daughter=reaction.daughter?identity(reaction.daughter):null;
+  }
+  parent.postMessage(data,location.origin);
+}
+function selectNuclide(nuclide,excited=false,request){
+  if(guideStep==="oxygen-quiz"){
+    if(oxygenMass)reportGuidePick(nuclide);
+    return;
+  }
   state.selected=nuclide;
+  if(guideStep==="decay-explore"){
+    guideReaction=guideDecay(nuclide,excited);
+    state.matches=new Set([nuclide.key]);
+    if(guideReaction.daughter)state.matches.add(guideReaction.daughter.key);
+    keepReactionInView();
+    reportGuidePick(nuclide,guideReaction,request);
+    return;
+  }
   if(exerciseView&&!guidedStepActive())atExerciseStart=false;
   renderDetails();
   if(exerciseDetails){details.scrollTop=0;openExerciseDetails()}
@@ -2008,8 +2105,16 @@ if(exerciseView){
   const savedTheme=localStorage.getItem("nuklide-theme");setTheme(savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
 }
 if(exerciseGuide&&parent!==window)addEventListener("message",event=>{
-  if(event.origin!==location.origin||event.source!==parent||event.data?.type!=="onlyfag:nuclide-guide:step"||typeof event.data.step!=="string")return;
-  showGuideStep(event.data.step);
+  if(event.origin!==location.origin||event.source!==parent)return;
+  const {type,step,mass,mode,request}=event.data||{};
+  if(type==="onlyfag:nuclide-guide:step"&&typeof step==="string")showGuideStep(step,mass);
+  if(type==="onlyfag:nuclide-guide:example"&&guideStep==="decay-explore"&&typeof mode==="string"&&Object.hasOwn(guideExamples,mode)){
+    const example=BY_KEY.get(guideExamples[mode]);
+    if(!example)return;
+    fitRegion(exerciseRegion);
+    selectNuclide(example,mode==="gamma",request);
+    draw();
+  }
 });
 new ResizeObserver(resize).observe(card);
 updateViewUI();
