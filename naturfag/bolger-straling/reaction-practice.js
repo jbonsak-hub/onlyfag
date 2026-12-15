@@ -1,3 +1,4 @@
+import {elementNames, rotation, shuffled} from './practice-isotopes.js?v=20261215-bank';
 import {periodicTableFigure} from './periodic-table-figure.js?v=20261213-kjerne';
 
 const styles = `<style>
@@ -21,7 +22,7 @@ const styles = `<style>
 .ra-reaction-practice :is(input,select){width:100%;min-height:36px;min-width:0;border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:var(--surface);color:var(--ink);font:inherit;font-size:.88rem}
 .ra-reaction-practice input{width:5.2rem}
 .ra-reaction-practice .rp-equations input{width:6.4rem}
-.ra-reaction-practice .rp-equations select{width:8.6rem;max-width:100%}
+.ra-reaction-practice .rp-equations select{width:8.6rem;max-width:100%;padding-inline:3px}
 .ra-reaction-practice :is(input,select):focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 .ra-reaction-practice [data-result=correct] :is(input,select){border-color:var(--green)}
 .ra-reaction-practice [data-result=wrong] :is(input,select){border-color:var(--red)}
@@ -43,18 +44,22 @@ const styles = `<style>
 .ra-reaction-practice .rp-periodic{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
 .ra-reaction-practice .rp-periodic summary{cursor:pointer;color:var(--green);font-size:.86rem}
 .ra-reaction-practice .rp-periodic[open] summary{margin-bottom:8px}
-@container reaction-practice (min-width:355px){
+@container reaction-practice (min-width:375px){
  .ra-reaction-practice .rp-equations{grid-template-columns:1.45em 6.4rem max-content minmax(0,1fr);column-gap:9px}
  .ra-reaction-practice .rp-equations>li{grid-column:1/-1;grid-template-columns:subgrid;padding-inline:2px}
  .ra-reaction-practice .rp-equation{display:contents}
  .ra-reaction-practice .rp-isotope{flex:1;text-align:center}
  .ra-reaction-practice .rp-term{min-width:0}
 }
-@container reaction-practice (max-width:354px){
+@container reaction-practice (max-width:374px){
  .ra-reaction-practice .rp-equations>li{padding-inline:0;grid-template-columns:1.15em minmax(0,1fr);gap:3px}
  .ra-reaction-practice .rp-equation{gap:3px}
- .ra-reaction-practice .rp-equations select{width:7.8rem}
+ .ra-reaction-practice .rp-equations select{width:7.9rem}
  .ra-reaction-practice .rp-term{gap:4px}
+}
+@container reaction-practice (max-width:273px){
+ .ra-reaction-practice .rp-equation{font-size:.92rem;gap:2px}
+ .ra-reaction-practice .rp-term{gap:2px}
 }
 @container reaction-practice (min-width:550px){
  .ra-reaction-practice .rp-chain{display:flex;align-items:center;justify-content:center;gap:3px;padding-top:2.45rem}
@@ -82,17 +87,6 @@ const styles = `<style>
 </style>`;
 
 const nuclides = {
-  rn:{symbol:'Rn', mass:222, protons:86, name:'radon'},
-  ra:{symbol:'Ra', mass:226, protons:88, name:'radium'},
-  po:{symbol:'Po', mass:218, protons:84, name:'polonium'},
-  p:{symbol:'P', mass:32, protons:15, name:'fosfor'},
-  s:{symbol:'S', mass:32, protons:16, name:'svovel'},
-  f:{symbol:'F', mass:18, protons:9, name:'fluor'},
-  o:{symbol:'O', mass:18, protons:8, name:'oksygen'},
-  tc:{symbol:'Tc', mass:99, protons:43, name:'teknetium'},
-  tcStar:{symbol:'Tc', mass:99, protons:43, name:'teknetium', excited:true},
-  h:{symbol:'H', mass:3, protons:1, name:'hydrogen'},
-  he:{symbol:'He', mass:3, protons:2, name:'helium'},
   np:{symbol:'Np', mass:237, protons:93, name:'neptunium'},
   pa:{symbol:'Pa', mass:233, protons:91, name:'protaktinium'},
   u:{symbol:'U', mass:233, protons:92, name:'uran'},
@@ -131,7 +125,7 @@ function practice(id,render,{reference='',separateReference=false}={}) {
     const attributes=`id="${elementId}" data-rp-field aria-label="${label}" aria-describedby="${elementId}-result"`;
     const answer = kind==='nuclide'||kind==='symbol-mass' ? `<input ${attributes} type="text" autocapitalize="off" spellcheck="false" placeholder="${kind==='symbol-mass'?'Symbol-tall':'Nuklide'}">`
       : `<select ${attributes}><option value="">Velg</option>${Object.entries(radiation).map(([value,entry])=>
-        `<option value="${value}"${kind==='radiation'?` aria-label="${entry.name}"`:''}>${kind==='particle'?`${entry.label} (${entry.particle})`:entry.symbol}</option>`).join('')}</select>`;
+        `<option value="${value}"${kind==='radiation'?` aria-label="${entry.name}"`:''}>${kind==='particle'?entry.label:entry.symbol}</option>`).join('')}</select>`;
     return `<span class="rp-field">${answer}<span class="rp-mark" aria-hidden="true"></span><span class="sr-only" id="${elementId}-result"></span></span>`;
   }
   const content=render(field);
@@ -151,7 +145,7 @@ function checkField(raw,{key,kind}) {
   if(!value)return null;
   if(kind==='symbol-mass'){
     if(!/^[a-z]{1,2}[-‐‑‒–—−]\d+$/i.test(value))return 'format';
-    return normalize(value)===normalize(isotopeName(nuclides[key]));
+    return normalize(value)===normalize(key);
   }
   if(kind!=='nuclide')return value===key;
   const {symbol,mass,protons,name} = nuclides[key];
@@ -208,22 +202,91 @@ function mountPractice(root,fields,{draft,onDraft,onCheck}={}) {
   });
 }
 
-const equations = [
-  {parent:'rn',daughter:'po',emission:'alpha',missing:'daughter',reason:'Ved alfa minker nukleontallet med fire og protontallet med to.'},
-  {parent:'p',daughter:'s',emission:'beta-',missing:'parent',reason:'Ved beta minus har startkjernen ett proton mindre enn datterkjernen.'},
-  {parent:'f',daughter:'o',emission:'beta+',missing:'emission',reason:'Protontallet minker med ett, og et positron sendes ut.'},
-  {parent:'tcStar',daughter:'tc',emission:'gamma',missing:'daughter',reason:'Et gammafoton tar med seg energi. Kjernen beholder protonene og nøytronene.'},
-  {parent:'h',daughter:'he',emission:'beta-',missing:'emission',reason:'Protontallet øker med ett, og et elektron sendes ut.'}
-];
+// [Protons, nucleons] selected from the nuclide chart. Beta plus examples
+// have a positron branch. Gamma examples start in an excited state (*).
+const nextParent = {
+  alpha:rotation([
+    [60,144],[62,147],[83,211],[84,210],[84,214],[84,216],[84,218],[86,220],[88,222],
+    [88,223],[88,224],[89,225],[90,228],[90,230],[90,232],[92,234],[92,235],[92,238],[95,241]
+  ]),
+  'beta-':rotation([
+    [4,10],[6,14],[11,24],[13,28],[14,31],[15,33],[16,35],[17,38],[19,42],[20,45],
+    [26,59],[27,60],[28,63],[38,90],[39,90],[43,99],[53,131],[55,137],[82,210],[83,210]
+  ]),
+  'beta+':rotation([
+    [6,10],[6,11],[7,13],[8,14],[8,15],[9,17],[10,19],[11,21],[11,22],[12,23],
+    [13,26],[15,30],[19,38],[21,43],[21,44],[25,51],[29,61],[29,62],[31,68]
+  ]),
+  gamma:rotation([
+    [3,7],[5,10],[6,12],[7,14],[8,16],[10,22],[12,24],[13,27],[14,28],
+    [18,40],[20,40],[26,57],[28,60],[49,113],[54,131],[56,137],[77,191]
+  ])
+};
 
-const equationPractice = practice('ra-q23',field=>`<ol class="rp-equations" role="list">${equations.map(({parent,daughter,emission,missing},index)=>{
-  const part=String.fromCharCode(97+index);
-  const isotope=key=>`<span class="rp-isotope">${isotopeName(nuclides[key])}</span>`;
-  const start=missing==='parent'?field(`${part}) Startkjerne`,parent,'symbol-mass'):isotope(parent);
-  const end=missing==='daughter'?field(`${part}) Datterkjerne`,daughter,'symbol-mass'):isotope(daughter);
-  const particle=missing==='emission'?field(`${part}) Utsendt partikkel`,emission,'particle'):radiationLabel(emission,true);
-  return `<li><span class="rp-part-label">${part})</span><span class="rp-equation">${start}<span class="rp-term">→ ${end}</span><span class="rp-term">+ ${particle}</span></span></li>`;
-}).join('')}</ol>`, {reference:periodicTableFigure,separateReference:true});
+function equation([z,mass],emission,missing) {
+  const dz={alpha:-2,'beta-':1,'beta+':-1,gamma:0}[emission];
+  const daughterMass=emission==='alpha'?mass-4:mass;
+  const parent=isotopeName({symbol:elementNames[z][0],mass,excited:emission==='gamma'});
+  const daughter=isotopeName({symbol:elementNames[z+dz][0],mass:daughterMass});
+  const reason={
+    alpha:`Alfapartikkelen tar med seg to protoner og to nøytroner. Protontallet går fra ${z} til ${z+dz} og nukleontallet fra ${mass} til ${daughterMass}.`,
+    'beta-':`Et nøytron blir til et proton, og et elektron sendes ut. Protontallet øker fra ${z} til ${z+dz}. Nukleontallet er fortsatt ${mass}.`,
+    'beta+':`Et proton blir til et nøytron, og et positron sendes ut. Protontallet minker fra ${z} til ${z+dz}. Nukleontallet er fortsatt ${mass}.`,
+    gamma:'Et gammafoton tar med seg energi. Kjernen beholder protonene og nøytronene.'
+  }[emission];
+  return {parent,daughter,emission,missing,reason};
+}
+
+function equationPractice(equations) {
+  const exercise=practice('ra-q23',field=>`<ol class="rp-equations" role="list">${equations.map(({parent,daughter,emission,missing},index)=>{
+    const part=String.fromCharCode(97+index);
+    const isotope=key=>`<span class="rp-isotope">${key}</span>`;
+    const start=missing==='parent'?field(`${part}) Startkjerne`,parent,'symbol-mass'):isotope(parent);
+    const end=missing==='daughter'?field(`${part}) Datterkjerne`,daughter,'symbol-mass'):isotope(daughter);
+    const particle=missing==='emission'?field(`${part}) Utsendt partikkel`,emission,'particle'):radiationLabel(emission,true);
+    return `<li><span class="rp-part-label">${part})</span><span class="rp-equation">${start}<span class="rp-term">→ ${end}</span><span class="rp-term">+ ${particle}</span></span></li>`;
+  }).join('')}</ol>`, {reference:periodicTableFigure,separateReference:true});
+  return {
+    id:'ra-q23',type:'reaction',level:'Bruk',...exercise,
+    prompt:'<p>Fyll inn kjernen eller partikkelen som mangler i hver reaksjon.</p><p>Skriv kjerner som <span class="rp-example">Rn-222</span>. Stjernen (*) viser at kjernen har ekstra energi.</p>',
+    hint:'Slå opp protontallene i periodesystemet. Ved alfa mister kjernen to protoner og to nøytroner. Ved beta minus øker protontallet med én og ved beta pluss minker det med én. Nukleontallet er uendret i begge betahenfallene. Ved gamma endres bare energien.',
+    answer:equations.map(({parent,daughter,emission,reason},index)=>
+      `<p><strong>${String.fromCharCode(97+index)}) ${parent} → ${daughter} + ${radiation[emission].particle}.</strong> ${reason}</p>`).join('')
+  };
+}
+
+export const missingReactions = equationPractice([
+  equation([86,222],'alpha','daughter'),
+  equation([15,32],'beta-','parent'),
+  equation([9,18],'beta+','emission'),
+  equation([43,99],'gamma','daughter'),
+  equation([1,3],'beta-','emission')
+]);
+
+const types=['alpha','beta-','beta+'];
+const nextExtraType=rotation(types);
+
+export function createReactionVariant() {
+  // Mix the unknowns without ever asking the pupil to type an excited state.
+  const extra=nextExtraType();
+  const [first,second]=shuffled(types.filter(type=>type!==extra));
+  const [otherBlank,gammaBlank]=shuffled(['daughter','emission']);
+  const tasks=[
+    [first,'parent'],[second,otherBlank],['gamma',gammaBlank],
+    [extra,'emission'],[extra,shuffled(['parent','daughter'])[0]]
+  ];
+  const used=new Set();
+  const equations=tasks.map(([emission,missing])=>{
+    // Keep one equation from disclosing a missing nucleus in another.
+    const draw=()=>equation(nextParent[emission](),emission,missing);
+    let row=draw();
+    while(used.has(row.parent)||used.has(row.daughter))row=draw();
+    used.add(row.parent);
+    used.add(row.daughter);
+    return row;
+  });
+  return equationPractice(shuffled(equations));
+}
 
 const series = [
   {nuclide:'np',emission:'alpha'},
@@ -241,13 +304,6 @@ const chainPractice = practice('ra-q24',field=>`<ol class="rp-chain" role="list"
   const arrow=emission?`<span class="rp-edge"><span class="rp-arrow" aria-hidden="true">→</span>${chooseEmission?field(`Strålingstype i overgang ${index+1}`,emission,'radiation'):radiationLabel(emission,false)}</span>`:'';
   return `<li>${node}${arrow}</li>`;
 }).join('')}</ol>`, {reference:periodicReference});
-
-export const missingReactions = {
-  id:'ra-q23',type:'reaction',level:'Bruk',...equationPractice,
-  prompt:'<p>Fyll inn kjernen eller partikkelen som mangler i hver reaksjon.</p><p>Skriv kjerner som <span class="rp-example">Rn-222</span>. Stjernen (*) viser at kjernen har ekstra energi.</p>',
-  answer:equations.map(({parent,daughter,emission,reason},index)=>
-    `<p><strong>${String.fromCharCode(97+index)}) ${isotopeName(nuclides[parent])} → ${isotopeName(nuclides[daughter])} + ${radiation[emission].particle}.</strong> ${reason}</p>`).join('')
-};
 
 export const neptuniumChain = {
   id:'ra-q24',type:'reaction',level:'Bruk',...chainPractice,

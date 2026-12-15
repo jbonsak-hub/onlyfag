@@ -26,8 +26,10 @@ const worked={
  'atom-05':()=>rows('E<sub>foton</sub>',['−0,24 aJ − (−0,54 aJ)','<strong>0,30 aJ</strong>'])+'<p>Atomet mister energi; fotonet får positiv energi.</p>',
  'atom-12':()=>rows('E',['h · f','6,63 · 10<sup>−34</sup> J s · 5,0 · 10<sup>14</sup> Hz','3,315 · 10<sup>−19</sup> J','<strong>3,3 · 10<sup>−19</sup> J</strong> (avrundet)']),
  'com-04':()=>rows('Antall biter',['5 · 8','<strong>40 biter</strong>']),
- 'ra-q2':()=>'<p><strong>a) Fe-56</strong> har 26 protoner og 56 nukleoner.</p>'+rows('Nøytroner',['56 − 26','<strong>30 nøytroner</strong>'])+
- '<p><strong>b) I-131</strong> har 53 protoner og 131 nukleoner.</p>'+rows('Nøytroner',['131 − 53','<strong>78 nøytroner</strong>']),
+ 'ra-q2':({fieldParts,fields})=>fieldParts.map(({label,start})=>{
+   const [z,n,a]=fields.slice(start,start+3).map(field=>field.value);
+   return `<div><p><strong>${label}</strong> har ${z} protoner og ${a} nukleoner.</p>`+rows('Nøytroner',[`${a} − ${z}`,`<strong>${n} nøytroner</strong>`])+'</div>';
+ }).join(''),
  'ra-q9':()=>'<p>40 → 20 → 10 → 5 g: tre halveringer.</p>'+rows('t',['3 · T½','3 · 5730 år','<strong>17 190 år</strong>']),
  'ra-q10':()=>rows('Antall halveringer',[frac('12 døgn','4 døgn'),'3'])+rows('Forventet antall',[frac('3000','2³'),'<strong>375 kjerner</strong>'])+'<p>Faktisk antall kan avvike fordi henfall er tilfeldig.</p>',
  'sv-q7':()=>rows('Forventet antall henfall',['250 henfall/s · 20 s','<strong>5000 henfall</strong>'])+'<p>Dette er ikke antall registrerte tellinger i en vilkårlig detektor.</p>',
@@ -35,4 +37,4 @@ const worked={
  'ce-a-08':()=>rows('Absorbert effekt per areal',['340 W/m² · (1 − 0,30)','<strong>238 W/m²</strong>'])+'<p>Resten, 102 W/m², reflekteres.</p>',
  'ce-a-09':()=>rows('Energioverskudd per tid og areal',['238 W/m² − 230 W/m²','<strong>8 W/m²</strong>'])+'<p>Jordsystemet får tilført energi. Dette bestemmer ikke alene hvor stor temperaturøkningen blir.</p>'
 };
-export function solutionHtml(question){return worked[question.id]?worked[question.id]():question.answer;}
+export function solutionHtml(question){return worked[question.id]?worked[question.id](question):question.answer;}

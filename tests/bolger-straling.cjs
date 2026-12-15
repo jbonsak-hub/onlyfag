@@ -22,7 +22,7 @@ const matrixQuestions=[
  ['radioaktivitet','ra-q1',[0,0,0,2]],
  ['radioaktivitet','ra-q21',[1,0,1,0]],
 ];
-const radioactivityOrder=[19,18,2,25,27,4,8,7,23,24,1,6,21,11,5,9,10,13,15,26,12,14,16].map(id=>'ra-q'+id);
+const radioactivityOrder=[19,18,2,25,27,4,8,7,23,24,1,6,21,11,5,28,9,10,13,15,26,12,14,16].map(id=>'ra-q'+id);
 const reactionIds=['ra-q23','ra-q24','ra-q5','ra-q14'];
 const errors=[],failures=[],warnings=[],coverage=[];
 let fixtureClockFactory;
@@ -133,12 +133,12 @@ function assertMatrixQuestion(q,correct){
  assert.deepEqual(numeric.get('wv-b14').fields.map(field=>field.value),[2,3,4,.25,.5]);
  assert.deepEqual(numeric.get('ra-q2').fields.map(({label,value})=>[label,value]),[['Protoner',26],['Nøytroner',30],['Nukleoner',56],['Protoner',53],['Nøytroner',78],['Nukleoner',131]]);
  const originalIds=[...Array.from({length:12},(_,i)=>'wv-b'+(i+1)),...Array.from({length:14},(_,i)=>'wv-f'+(i+1)),...['em','atom','com'].flatMap(p=>Array.from({length:12},(_,i)=>p+'-'+String(i+1).padStart(2,'0'))),...Array.from({length:16},(_,i)=>'ra-q'+(i+1)),...Array.from({length:17},(_,i)=>'sv-q'+(i+1)),...['ce-u','ce-a'].flatMap(p=>Array.from({length:14},(_,i)=>p+'-'+String(i+1).padStart(2,'0')))];
- const newRadioactivityIds=['ra-q18','ra-q19','ra-q21','ra-q23','ra-q24','ra-q25','ra-q26','ra-q27'];
+ const newRadioactivityIds=['ra-q18','ra-q19','ra-q21','ra-q23','ra-q24','ra-q25','ra-q26','ra-q27','ra-q28'];
  assert.deepEqual([...unique].sort(),[...originalIds.filter(id=>!['atom-09','atom-11','ce-u-06','ce-u-09','ra-q3'].includes(id)),'wv-b13','wv-b14','wv-b17','atom-13','atom-15','atom-16','atom-17','atom-18','atom-19','atom-20','atom-21','atom-22','em-15','em-16','em-17','em-19','ce-u-15','ce-u-16','ce-u-17','ce-u-18',...newRadioactivityIds].sort());
- assert.equal(unique.size,146);
+ assert.equal(unique.size,147);
  const publicTopics=source.filter(t=>publishedIds.includes(t.id));
  assert.deepEqual(publicTopics.map(t=>t.id),publishedIds);
- assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,12,18,19,17,12,23,17]);
+ assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,12,18,19,17,12,24,17]);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='sort').map(question=>question.id),['em-15','atom-19','ra-q18']);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='diagram').map(question=>question.id),['em-19','atom-10','atom-21','atom-22']);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='reaction').map(question=>question.id),reactionIds);
@@ -277,6 +277,50 @@ function assertMatrixQuestion(q,correct){
  assert.match(energySection.body,/<input\b[^>]*id="ne-time"/);
  const usesNuclideChart=q=>q.figure?.includes('class="q-nuclide-chart"');
  assert.deepEqual(radioactivity.questions.map(q=>q.id),radioactivityOrder);
+ // Exercise the whole isotope decks, including the rollover to the next shuffle.
+ const practiceById=id=>radioactivity.questions.find(q=>q.id===id).practice;
+ const byIsotope=new Map(embeddedNuclides.map(d=>[d.symbol+'-'+d.a,d]));
+ const byNumbers=new Map(embeddedNuclides.map(d=>[d.z+'-'+d.a,d]));
+ for(let round=0;round<40;round++){
+  const count=practiceById('ra-q2').next();
+  for(const {label,start} of count.fieldParts){
+   const {z,a}=byIsotope.get(label.match(/\(([^)]+)\)/)[1]);
+   assert.deepEqual(count.fields.slice(start,start+3).map(f=>f.value),[z,a-z,a]);
+   assert.ok(solutionHtml(count).includes(a+' − '+z));
+  }
+  const [symbol,alpha]=practiceById('ra-q27').next().rows;
+  const [,element,mass,protons]=symbol.choices[symbol.correct].match(/aria-label="(\w+), nukleontall (\d+), protontall (\d+)"/);
+  assert.equal(byIsotope.get(element+'-'+mass).z,Number(protons));
+  assert.equal(new Set(symbol.choices).size,4);
+  const product=byIsotope.get(alpha.choices[alpha.correct]);
+  const parent=byNumbers.get((product.z+2)+'-'+(product.a+4));
+  assert.equal(parent.decay1,'A');
+  assert.ok(alpha.label.includes('-'+parent.a+'-kjerne'));
+  const trio=practiceById('ra-q1').next();
+  const [stable,...radiation]=trio.rows;
+  const selected=stable.choices[stable.correct];
+  const labels=trio.prompt.match(/[A-Z][a-z]?-\d+/g);
+  assert.equal(new Set(stable.choices).size,4);
+  assert.ok(trio.figure.includes('region='+labels[1]));
+  for(const [index,label] of labels.entries()){
+   const d=byIsotope.get(label),isStable=d.halfLife==='STABLE';
+   assert.equal(selected==='Alle tre'||selected.includes(label),isStable,label);
+   assert.equal(radiation[index].correct,isStable?0:{'B-':2,'B+':3,'EC+B+':3}[d.decay1],label);
+  }
+ }
+ const massChallenge=radioactivity.questions.find(q=>q.id==='ra-q28');
+ assert.equal(massChallenge.type,'open');
+ assert.equal(massChallenge.level,'Utfordring');
+ const massElements=[...massChallenge.figure.matchAll(/\sdata-element="([A-Z][a-z]?)"/g)].map(match=>match[1]);
+ assert.equal(new Set(massElements).size,118);
+ const chlorine=massChallenge.figure.split(' data-element=').find(cell=>cell.startsWith('"Cl"'));
+ assert.match(chlorine,/35,45/);
+ for(const label of ['Cl-35','Cl-37','35,45'])assert.ok(massChallenge.answer.includes(label),label+' in chlorine calculation');
+ const halfLifeGraph=numeric.get('ra-q9').figure;
+ assert.match(halfLifeGraph,/Antall halveringstider/);
+ assert.match(halfLifeGraph,/C-14 igjen \(g\)/);
+ assert.doesNotMatch(halfLifeGraph,/søyle/i);
+ assert.match(halfLifeGraph,/<polyline\b|<path\b[^>]*\bd="M[^"]*(?:[QC]|L[^"]*L)/i);
  const symbolReaction=radioactivity.questions.find(q=>q.id==='ra-q27');
  assert.equal(symbolReaction.layout,'choices');
  const [radonSymbol,radiumReaction]=symbolReaction.rows;
@@ -597,7 +641,7 @@ function assertMatrixQuestion(q,correct){
  await page.goto(url);await page.locator('.topic-card').first().waitFor();
  const data=await page.evaluate(async urls=>{const modules=await Promise.all(urls.map(url=>import(url)));return modules.flatMap(m=>m.topics??[m.emTopic??m.atomTopic??m.universeTopic]).map(t=>({id:t.id,title:t.title,sections:t.sections.length,questions:t.questions,terms:t.terms.length}));},moduleNames.map(browserModuleUrl));
  await attempt('Complete, distinct, well-formed question data',async()=>{
- assert.equal(data.length,9);const seen=new Set();for(const t of data){assert.ok(t.sections>0&&t.terms>0);assert.ok(t.questions.length>=10,t.id);for(const q of t.questions){assert.ok(!seen.has(q.id),'duplicate '+q.id);seen.add(q.id);assert.ok(q.prompt&&q.answer,q.id);assert.ok(questionTypes.includes(q.type),q.id);if(q.type==='mcq')assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.choices.length,q.id);if(q.type==='number')assertNumericQuestion(q);}}assert.equal(seen.size,146);});
+ assert.equal(data.length,9);const seen=new Set();for(const t of data){assert.ok(t.sections>0&&t.terms>0);assert.ok(t.questions.length>=10,t.id);for(const q of t.questions){assert.ok(!seen.has(q.id),'duplicate '+q.id);seen.add(q.id);assert.ok(q.prompt&&q.answer,q.id);assert.ok(questionTypes.includes(q.type),q.id);if(q.type==='mcq')assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.choices.length,q.id);if(q.type==='number')assertNumericQuestion(q);}}assert.equal(seen.size,147);});
  async function route(id,view='fagstoff',section){
   const isPublished=publishedIds.includes(id);
   await page.goto((isPublished?base+'/naturfag.html#waves/':url+'#')+id+'/'+view+(section?'/'+section:''));
@@ -1909,6 +1953,35 @@ function assertMatrixQuestion(q,correct){
    for(let i=0;i<values.length;i++)assert.equal(await inputs.nth(i).inputValue(),'');
    assert.equal(await exercise.locator('.q-number-result[data-correct]').count(),0);
   }
+ });
+ await attempt('Radioactivity practice unlocks fresh variants and resets answers and attempts',async()=>{
+  const bank=await route('radioaktivitet','oppgaver');
+  for(const [id,selector,attempts] of [
+   ['ra-q2','.q-number-part legend',3],['ra-q27','.q-matrix-choice-set legend > span:first-child',1],
+   ['ra-q23','.rp-isotope',3],['ra-q1','.q-prompt',1],['ra-q14','.q-prompt',3],['ra-q16','.q-prompt',1]
+  ]){
+   const card=bank.locator(`[data-question="${id}"]`),next=card.locator('.q-next-variant');
+   const check=card.locator(id==='ra-q16'?'.show-answer':'button[type=submit]');
+   const task=card.locator(selector),before=await task.allTextContents();
+   assert.equal(await next.isVisible(),false,id);
+   if(id==='ra-q2'){
+    for(const [i,value] of ['26','30','56','53','78','131'].entries())await card.locator('input').nth(i).fill(value);
+   }else if(id==='ra-q27'||id==='ra-q1')await card.getByRole('radio').first().check();
+   else await card.locator('input[type=text],textarea').first().fill('H-1');
+   const unlock=id==='ra-q2'?1:attempts;
+   for(let n=1;n<=unlock;n++){
+    await check.click();
+    assert.equal(await next.isVisible(),n===unlock,id+' check '+n);
+   }
+   assert.equal(await card.locator('.q-status').isVisible(),id==='ra-q2',id);
+   await next.click();
+   assert.notDeepEqual(await task.allTextContents(),before,id);
+   assert.equal(await card.locator('.q-status:visible,.q-next-variant:visible,.q-answer:visible,input:checked').count(),0,id);
+   assert.ok(await card.locator('input:not([type=radio]),select,textarea').evaluateAll(fields=>fields.every(field=>!field.value)),id);
+   await check.click();
+   assert.equal(await next.isVisible(),attempts===1,id+' after reset');
+  }
+  await page.reload();
  });
  await attempt('Reaction and nuclide-chart exercises check independent answers',async()=>{
   await page.setViewportSize({width:390,height:844});

@@ -463,7 +463,7 @@ let guideReaction=null,oxygenMass=null,oxygenCursor=null;
 let guideStep="axes";
 let exerciseRegion=exerciseGuide?guideSteps[guideStep].region:Object.hasOwn(exerciseRegions,regionName)?exerciseRegions[regionName]:null;
 let atExerciseStart=true;
-let exerciseSymbolSample="";
+let exerciseCenter=null,exerciseSymbolSample="";
 const canvas=document.getElementById("chart"),card=document.getElementById("chart-card"),ctx=canvas.getContext("2d");
 const glCanvas=document.getElementById("chart-gl");
 const tooltip=document.getElementById("tooltip"),details=document.getElementById("details"),workspace=document.getElementById("workspace");
@@ -684,6 +684,14 @@ function finishData(keepLoading=false){
     x.colors={decay:COLORS[x.type],halfLife:halfLifeColor(x),binding:bindingColor(x)};
   });
   BY_KEY=new Map(NUC.map(x=>[x.key,x]));
+  // A rotating question can request a neighbourhood by isotope, e.g. region=O-17.
+  if(regionName&&!exerciseGuide&&!Object.hasOwn(exerciseRegions,regionName)){
+    exerciseCenter=NUC.find(x=>x.symbol+"-"+x.a===regionName);
+    if(exerciseCenter){
+      const {n,z}=exerciseCenter;
+      exerciseRegion={minN:n-3,maxN:n+3,minZ:z-3,maxZ:z+3};
+    }
+  }
   if(exerciseRegion)exerciseSymbolSample=[...new Set(NUC.map(x=>x.symbol).join(""))].join("");
   SYMBOL_TO_Z=new Map();
   NUC.forEach(x=>{if(!SYMBOL_TO_Z.has(String(x.symbol||"").toLowerCase()))SYMBOL_TO_Z.set(String(x.symbol||"").toLowerCase(),x.z)});
@@ -2037,7 +2045,7 @@ document.getElementById("chain-toggle").addEventListener("click",e=>{
   if(state.chain&&regionName==="radon"&&state.selected?.key==="86-136"){
     resize();fitInitialView();
   }
-  if(state.chain&&regionName==="uranium"&&state.selected?.key==="92-146"){
+  if(state.chain&&((regionName==="uranium"&&state.selected?.key==="92-146")||(exerciseCenter&&state.selected===exerciseCenter))){
     const chain=decayPath(),neutrons=chain.map(nuclide=>nuclide.n),protons=chain.map(nuclide=>nuclide.z);
     fitRegion({minN:Math.min(...neutrons)-1,maxN:Math.max(...neutrons)+1,minZ:Math.min(...protons)-1,maxZ:Math.max(...protons)+1});
   }

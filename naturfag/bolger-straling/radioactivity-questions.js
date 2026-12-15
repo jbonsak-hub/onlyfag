@@ -1,8 +1,12 @@
-import {missingReactions, neptuniumChain, ionisation} from './reaction-practice.js?v=20261213-kjerne';
-import {leadQuestion, uraniumQuestion} from './chart-practice.js?v=20261213-nuklidekart';
+import {createReactionVariant, missingReactions, neptuniumChain, ionisation} from './reaction-practice.js?v=20261215-bank';
+import {leadQuestion, uraniumQuestion, chainVariants, detailVariants} from './chart-practice.js?v=20261215-bank';
 import {smokeDetectorQuestion} from './smoke-detector-question.js?v=20261213-nuklidekart';
-import {nuclideChartFigure} from './nuclide-chart-figure.js?v=20261213-nuklidekart';
-import {periodicTableFigure} from './periodic-table-figure.js?v=20261213-kjerne';
+import {nuclideChartFigure} from './nuclide-chart-figure.js?v=20261215-bank';
+import {massChallenge} from './mass-challenge.js?v=20261215-bank';
+import {rotation} from './practice-isotopes.js?v=20261215-bank';
+import {
+  firstCountingQuestion, nextCountingQuestion, firstSymbolQuestion, nextSymbolQuestion, firstChartQuestion, nextChartQuestion
+} from './isotope-practice.js?v=20261215-bank';
 import {isotopeGroupingFigure, mountIsotopeGrouping} from './isotope-grouping.js?v=20261213-kjerne';
 
 const ink='var(--ink,#20352e)', muted='var(--muted,#52685f)', grid='var(--line,#cddbd1)';
@@ -61,16 +65,6 @@ const gammaFigure=figure('ra-q8','En eksitert atomkjerne sender ut et gammafoton
   <path d="M134 47q5-12 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0h20m-7-6 7 6-7 6" fill="none" stroke="${blue}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
   ${text(90,106,'Eksitert kjerne')}${text(206,31,'Gammafoton')}</g>`,124);
 
-const halfLifeBars=figure('ra-q9','Mengde C-14 etter hver halveringstid',
-  'Søylene viser 40 gram i starten, så 20, 10, 5 og 2,5 gram etter henholdsvis én, to, tre og fire halveringstider.',
-  `${line(23,135,337,135,muted)}
-  ${[40,20,10,5,2.5].map((grams,index)=>{
-    const x=49+index*65, top=135-grams*2.45;
-    return `<rect x="${x-19}" y="${top}" width="38" height="${135-top}" rx="3" fill="${green}"/>
-    ${text(x,top-8,grams.toString().replace('.',',')+' g')}${text(x,158,index)}`;
-  }).join('')}
-  ${text(180,184,'Antall halveringstider')}`,197);
-
 const plot={x:59,y:47,width:274,height:132};
 function graph(id,title,description,{maxX,maxY,xTicks,yTicks,xLabel,yLabel,draw}){
   const {x,y,width,height}=plot;
@@ -85,6 +79,23 @@ function graph(id,title,description,{maxX,maxY,xTicks,yTicks,xLabel,yLabel,draw}
     ${line(x,y,x,y+height,muted)}${line(x,y+height,x+width,y+height,muted)}${draw(atX,atY)}
     ${text(x+width/2,y+height+44,xLabel)}`,239);
 }
+
+const halfLifeGraph=graph('ra-q9','Mengde C-14 over tid',
+  'Kurven viser 40 gram ved start og 20, 10, 5 og 2,5 gram etter én, to, tre og fire halveringstider.',
+  {
+    maxX:4,maxY:40,xTicks:[0,1,2,3,4].map(v=>[v,v]),yTicks:[0,5,10,20,30,40].map(v=>[v,v]),
+    xLabel:'Antall halveringstider',yLabel:'C-14 igjen (g)',
+    draw:(x,y)=>{
+      const point=t=>[x(t),y(40*2**(-t))];
+      const curve=Array.from({length:101},(_,i)=>point(i/25).map(n=>n.toFixed(2)).join(' '));
+      return `<path d="M${x(0)} ${y(5)}H${x(3)}V${y(0)}" stroke="${orange}" stroke-width="1.8" stroke-dasharray="4 3" fill="none"/>
+        <path d="M${curve.join('L')}" fill="none" stroke="${green}" stroke-width="3"/>
+        ${[0,1,2,3,4].map(t=>{
+          const [cx,cy]=point(t);
+          return `<circle cx="${cx}" cy="${cy}" r="4.4" fill="${t===3?orange:green}" stroke="${surface}" stroke-width="1.4"/>`;
+        }).join('')}`;
+    }
+  });
 
 const datingGraph=graph('ra-q12','Forventet andel C-14 etter at en organisme dør',
   'Kurven starter ved 100 prosent. En stiplet linje ved 27,4 prosent treffer kurven litt etter 10 000 år.',
@@ -125,13 +136,6 @@ const hearthFigure=figure('ra-q15','Trekull og steiner fra et gammelt ildsted',
   ${line(77,133,158,75,ink)}${line(286,123,253,92,ink)}
   ${text(67,153,'Trekull')}${text(291,149,'Stein')}`,169);
 
-function isotopeChoice(symbol, mass, protons) {
-  return `<math class="ra-symbol-choice" aria-label="${symbol}, nukleontall ${mass}, protontall ${protons}">
-    <mmultiscripts><mi mathvariant="normal">${symbol}</mi><mprescripts/><mn>${protons}</mn><mn>${mass}</mn></mmultiscripts>
-  </math>`;
-}
-
-const radiationChoices=['Ingen','α','β⁻','β⁺','γ'];
 const decayChoices=[
   'Et proton blir et nøytron. Et positron sendes ut (β⁺).',
   'Et nøytron blir et proton. Et elektron sendes ut (β⁻).',
@@ -140,6 +144,10 @@ const decayChoices=[
 ];
 const neutronChoices=['for få','for mange'];
 const neutronSuffix='nøytroner til å være stabile.';
+
+function repeatable(question,next,label,attempts=3){
+  return {...question,practice:{next,label,attempts}};
+}
 
 export const radioactivityQuestions=[
   {
@@ -153,31 +161,9 @@ export const radioactivityQuestions=[
     prompt:'Dra atomkjerner som er isotoper av samme grunnstoff, inntil hverandre.',
     answer:'<p>Samme protontall betyr samme grunnstoff. Ulikt antall nøytroner gir ulike isotoper.</p><ul><li>B og G er hydrogen med ett proton hver.</li><li>D og I er helium med to protoner hver.</li><li>C og H er litium med tre protoner hver.</li><li>A, E og J er beryllium med fire protoner hver.</li><li>F er bor og har fem protoner. Den står alene.</li></ul>'
   },
-  {
-    id:'ra-q2',type:'number',level:'Start',figure:periodicTableFigure,
-    prompt:'Finn antall protoner, nøytroner og nukleoner i hver kjerne.',
-    fieldParts:[{label:'a) Jern-56 (Fe-56)',start:0},{label:'b) Jod-131 (I-131)',start:3}],
-    fields:[
-      {label:'Protoner',unit:'',value:26,tolerance:0},
-      {label:'Nøytroner',unit:'',value:30,tolerance:0},
-      {label:'Nukleoner',unit:'',value:56,tolerance:0},
-      {label:'Protoner',unit:'',value:53,tolerance:0},
-      {label:'Nøytroner',unit:'',value:78,tolerance:0},
-      {label:'Nukleoner',unit:'',value:131,tolerance:0}
-    ],
-    hint:'Atomnummeret gir antall protoner. Tallet etter symbolet gir antall protoner og nøytroner til sammen.',
-    answer:'<p><strong>a)</strong> Fe-56 har 26 protoner og 56 nukleoner. 56 − 26 = <strong>30 nøytroner</strong>.</p><p><strong>b)</strong> I-131 har 53 protoner og 131 nukleoner. 131 − 53 = <strong>78 nøytroner</strong>.</p>'
-  },
+  repeatable(firstCountingQuestion,nextCountingQuestion,'Gi meg nye isotoper'),
   ionisation,
-  {
-    id:'ra-q27',type:'matrix',layout:'choices',level:'Start',figure:periodicTableFigure,
-    prompt:'Bruk periodesystemet til å finne protontall og grunnstoffsymbol.',
-    rows:[
-      {label:'a) Hvilket kjernesymbol viser radon-220?',choices:[isotopeChoice('Rn',220,134),isotopeChoice('Ra',220,88),isotopeChoice('Rn',220,86),isotopeChoice('Ra',222,88)],correct:2},
-      {label:'b) En radium-226-kjerne sender ut alfastråling. Hvilken atomkjerne er igjen?',choices:['Ra-222','Rn-222','Rn-224','Po-222'],correct:1}
-    ],
-    answer:'<p><strong>a)</strong> Radon har symbolet <strong>Rn</strong> og atomnummer <strong>86</strong>. Protontallet 86 står nederst til venstre. Nukleontallet <strong>220</strong> står rett over.</p><p><strong>b) Radon-222 (Rn-222).</strong> Alfapartikkelen tar med seg to protoner og to nøytroner. Da blir det 88 − 2 = 86 protoner og 226 − 4 = 222 nukleoner igjen.</p>'
-  },
+  repeatable(firstSymbolQuestion,nextSymbolQuestion,'Gi meg nye isotoper',1),
   {
     id:'ra-q4',type:'matrix',layout:'choices',level:'Start',figure:alphaModels,
     prompt:'En Po-210-kjerne henfaller til Pb-206. Protontallet går fra 84 til 82.',
@@ -198,19 +184,9 @@ export const radioactivityQuestions=[
     prompt:'En elev sier: «Betastråling oppstår når et elektron løsner fra elektronskallet.» Forklar hva som faktisk skjer ved beta minus.',
     answer:'Et nøytron <strong>i kjernen</strong> blir til et proton. Samtidig dannes og sendes det ut et elektron. Hvis et elektron løsner fra elektronskallet, blir atomet et ion.'
   },
-  missingReactions,
+  repeatable(missingReactions,createReactionVariant,'Gi meg nye reaksjoner'),
   neptuniumChain,
-  {
-    id:'ra-q1',type:'matrix',layout:'choices',level:'Start',figure:nuclideChartFigure('carbon',{legend:false}),
-    prompt:'Finn C-12, C-13 og C-14 i nuklidekartet.',
-    rows:[
-      {label:'a) Hvilke av de tre karbonisotopene er stabile?',choices:['C-12 og C-13','C-12 og C-14','Bare C-14','Alle tre'],correct:0},
-      {label:'b) Type stråling fra C-12',choices:radiationChoices,correct:0},
-      {label:'Type stråling fra C-13',choices:radiationChoices,correct:0},
-      {label:'Type stråling fra C-14',choices:radiationChoices,correct:2}
-    ],
-    answer:'<p><strong>a)</strong> C-12 og C-13 er stabile. C-14 er radioaktiv. De tre isotopene har seks protoner. De har henholdsvis seks, sju og åtte nøytroner.</p><p><strong>b)</strong> C-12 og C-13 sender ikke ut radioaktiv stråling. C-14 sender ut <strong>beta minus (β⁻)</strong> når kjernen blir til nitrogen-14.</p>'
-  },
+  repeatable(firstChartQuestion,nextChartQuestion,'Gi meg nye isotoper',1),
   {
     id:'ra-q6',type:'mcq',level:'Bruk',figure:nuclideChartFigure('phosphorus'),
     prompt:'P-32 henfaller til S-32 ved beta minus. Søk opp begge i nuklidekartet. Hvilken endring i kjernen bekrefter at dette er beta minus?',
@@ -234,9 +210,10 @@ export const radioactivityQuestions=[
     answer:'Datterkjernen er <strong>O-18</strong>. Ved beta pluss blir ett proton til et nøytron. Summen av protoner og nøytroner er fortsatt 18. Nukleontallet kan altså være uendret.'
   },
   leadQuestion,
+  massChallenge,
   {
-    id:'ra-q9',type:'number',level:'Bruk',figure:halfLifeBars,
-    prompt:'Du starter med 40 g C-14. Halveringstiden er 5730 år. Bruk figuren til å finne hvor lang tid det tar før forventet 5 g av det opprinnelige C-14 er igjen.',
+    id:'ra-q9',type:'number',level:'Bruk',figure:halfLifeGraph,
+    prompt:'En prøve inneholder 40 g C-14. Halveringstiden er 5 730 år. Bruk grafen til å finne ut hvor mange år det tar før det er 5 g C-14 igjen.',
     value:17190,tolerance:1,unit:'år',
     answer:'Figuren viser tre halveringstider. 3 · 5730 år = <strong>17 190 år</strong>.'
   },
@@ -262,10 +239,10 @@ export const radioactivityQuestions=[
     prompt:'En skjelettbit har 27,4 % C-14 igjen. Kan den stamme fra eldre steinalder (10 000–4000 f.Kr.)? Anslå alderen fra kurven. Bruk 2026 som prøvetidspunkt.',
     answer:'Den stiplede linja treffer kurven ved omtrent <strong>10 700 år</strong>. Regnet fra 2026 tilsvarer det omtrent 8700 f.Kr., som er innenfor perioden i oppgaven. Virkelige dateringer må kalibreres.'
   },
-  uraniumQuestion,
-  {
+  repeatable(uraniumQuestion,rotation(chainVariants),'Gi meg en ny kjede'),
+  repeatable({
     id:'ra-q16',type:'open',level:'Utfordring',figure:nuclideChartFigure('astatine',{details:true}),
     prompt:'<p>Søk i kartet og bruk detaljpanelet.</p><p><strong>a) At-220.</strong> Finn datterkjernen i hver gren. Hvilken gren er vanligst?</p><p><strong>b) K-40</strong> finnes blant annet i bananer. Hvor stor andel av naturlig kalium er <span class="rp-example">K-40</span>? Hvor mange av 10 000 kaliumatomer tilsvarer det?</p>',
     answer:'<p><strong>a)</strong> Omtrent 92 % av henfallene er beta minus til <strong>Rn-220</strong>. Omtrent 8 % er alfa til <strong>Bi-216</strong>.</p><p><strong>b)</strong> Andelen er <strong>0,0117 %</strong>. Det tilsvarer omtrent ett K-40-atom per 10 000 kaliumatomer.</p>'
-  }
+  },rotation(detailVariants),'Gi meg en ny oppgave',1)
 ];

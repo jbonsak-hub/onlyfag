@@ -1,4 +1,4 @@
-import {solutionHtml} from './math-presentation.js?v=20261210-radioaktiv-oving';
+import {solutionHtml} from './math-presentation.js?v=20261215-bank';
 import {createAnimationClock} from './animation-clock.js?v=20261116-naturfag1';
 
 export function startCourse(topicList,{prototype=false,embedded=false}={}){
@@ -204,17 +204,56 @@ function renderBank(){
  const bank=$('#topic-content');
  const cards=questions.map(questionHtml).join('');
  bank.innerHTML=`<div id="question-list" class="question-list">${cards||'<div class="empty-state">Det er ingen oppgaver her ennå.</div>'}</div>`;
- const figureCleanups=[];
- for(const q of questions){
-  if(!q.mountFigure)continue;
-  const card=bank.querySelector(`[data-question="${q.id}"]`);
-  const scope=q.reaction?card:card.querySelector('.q-figure');
-  const dispose=q.mountFigure(scope,{
-   onCheck:solved=>setSolved(q,card,solved),
-   draft:drafts[q.id],
-   onDraft:values=>{drafts[q.id]=values;}
+ const figureCleanups=new Map();
+ function mountQuestion(q,card){
+  if(q.mountFigure){
+   const scope=q.reaction?card:card.querySelector('.q-figure');
+   const dispose=q.mountFigure(scope,{
+    onCheck:solved=>setSolved(q,card,solved),
+    draft:drafts[q.id],
+    onDraft:values=>{drafts[q.id]=values;}
+   });
+   if(typeof dispose==='function')figureCleanups.set(q.id,dispose);
+  }
+  if(!q.practice)return;
+  const {practice,topic,index}=q;
+  const trigger=card.querySelector(q.type==='open'?'.show-answer':'button[type="submit"]');
+  const next=document.createElement('button');
+  next.className='secondary q-next-variant';
+  next.type='button';
+  next.textContent=practice.label;
+  next.hidden=!q.unlocked;
+  trigger.after(next);
+  const countAttempt=()=>{
+   q.attempts=(q.attempts||0)+1;
+   if(q.attempts>=practice.attempts){
+    q.unlocked=true;
+    next.hidden=false;
+   }
+  };
+  if(q.type==='open')trigger.addEventListener('click',countAttempt);
+  else trigger.form.addEventListener('submit',countAttempt);
+  next.addEventListener('click',()=>{
+   const variant={...practice.next(),practice,topic,index};
+   figureCleanups.get(q.id)?.();
+   figureCleanups.delete(q.id);
+   mastered.delete(q.id);
+   delete drafts[q.id];
+   allQuestions[allQuestions.indexOf(q)]=variant;
+   const template=document.createElement('template');
+   template.innerHTML=questionHtml(variant);
+   const updated=template.content.firstElementChild;
+   card.replaceWith(updated);
+   mountQuestion(variant,updated);
+   const prompt=updated.querySelector('.q-prompt');
+   prompt.tabIndex=-1;
+   prompt.focus({preventScroll:true});
+   if(updated.getBoundingClientRect().top<0)updated.scrollIntoView({block:'start',behavior:'instant'});
+   announce('Oppgave '+(index+1)+' har fått en ny variant.');
   });
-  if(typeof dispose==='function')figureCleanups.push(dispose);
+ }
+ for(const q of questions){
+  if(q.mountFigure||q.practice)mountQuestion(q,bank.querySelector(`[data-question="${q.id}"]`));
  }
  cleanup=()=>figureCleanups.forEach(dispose=>dispose());
 }
@@ -234,7 +273,7 @@ function numberFormHtml(q,draft){
  const inputs=q.fieldParts?.map(({label,start},index)=>
   `<fieldset class="q-number-part"><legend>${escapeHtml(label)}</legend>${fields.slice(start,q.fieldParts[index+1]?.start).join('')}</fieldset>`
  ).join('')??fields.join('');
- return `<form class="q-number-form q-number-form--multi">${inputs}<button type="submit">Sjekk</button></form>`;
+ return `<form class="q-number-form q-number-form--multi">${inputs}<div class="q-number-actions"><button type="submit">Sjekk</button></div></form>`;
 }
 function matrixFormHtml(q,draft){
  const values=Array.isArray(draft)?draft:[];
@@ -305,6 +344,10 @@ function setSolved(q,card,solved){
  if(solved)mastered.add(q.id);
  else mastered.delete(q.id);
  card.querySelector('.q-status').hidden=!solved;
+ if(solved&&q.practice){
+  q.unlocked=true;
+  card.querySelector('.q-next-variant').hidden=false;
+ }
 }
 function checkNumber(card){
  const q=findQuestion(card),inputs=[...card.querySelectorAll('.q-number-form input')];
@@ -418,7 +461,12 @@ $('#close-about').addEventListener('click',()=>$('#about-dialog').close());
 $('#about-dialog').addEventListener('click',e=>{if(e.target===$('#about-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
 $('#reset-button').addEventListener('click',()=>{$('#reset-confirm').hidden=false;});
 $('#cancel-reset').addEventListener('click',()=>{$('#reset-confirm').hidden=true;});
-$('#confirm-reset').addEventListener('click',()=>{mastered.clear();saved.bookmarks={};drafts={};persist();$('#reset-confirm').hidden=true;$('#about-dialog').close();render();announce('Øvingshistorikken er nullstilt.');});
+$('#confirm-reset').addEventListener('click',()=>{
+ mastered.clear();saved.bookmarks={};drafts={};
+ for(const q of allQuestions){delete q.unlocked;delete q.attempts;}
+ persist();$('#reset-confirm').hidden=true;$('#about-dialog').close();render();
+ announce('Øvingshistorikken er nullstilt.');
+});
 addEventListener('hashchange',()=>{render();});
 function postState(){if(embedded&&parent!==window)parent.postMessage({type:'onlyfag:waves:state',topic:route.id,view:route.view,...(route.section&&{section:route.section})},location.origin);}
 if(embedded){

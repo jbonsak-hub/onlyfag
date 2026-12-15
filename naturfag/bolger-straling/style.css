@@ -365,11 +365,9 @@ body.dark{color-scheme:dark;--bg:#12251f;--surface:#1a3028;--sidebar:#152a22;--i
  .q-matrix-table{font-size:.73rem}
  .q-matrix-pairs{font-size:.82rem}
 }
-.q-card[data-question="ra-q27"] .q-matrix-choice-set:first-child{margin-bottom:24px}
 .q-card[data-question="ra-q27"] .q-matrix-choice-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:22rem}
-.q-card[data-question="ra-q27"] .q-matrix-choice-options label{gap:8px;padding:6px 10px;font-size:.9rem}
 .ra-symbol-choice{font-family:math,"Cambria Math",serif;font-size:1.65rem}
-#question-list{container-type:inline-size}
+#question-list{container:question-list / inline-size}
 @container (min-width:660px){
  .q-has-figure{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:20px;align-items:start}
  .q-matrix.q-has-figure{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
@@ -409,7 +407,6 @@ body.dark{color-scheme:dark;--bg:#12251f;--surface:#1a3028;--sidebar:#152a22;--i
 .q-card[data-question="ra-q5"] .q-chart-practice{font-size:13px}
 .q-card[data-question="ra-q5"] .q-chart-table{font-size:12px}
 @container (min-width:660px){
- .q-card[data-question="ra-q18"]{grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr)}
  .q-card[data-question="ra-q4"],.q-card:has(.q-nuclide-chart[data-overview]){grid-template-columns:repeat(2,minmax(0,1fr))}
  .q-card:has(.q-nuclide-chart[data-details]){grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr)}
  .q-card:has(.q-nuclide-chart[data-details]) .q-nuclide-chart{height:clamp(445px,66svh,540px)}
@@ -418,19 +415,143 @@ body.dark{color-scheme:dark;--bg:#12251f;--surface:#1a3028;--sidebar:#152a22;--i
  .q-card:has(.q-nuclide-chart[data-details]){grid-template-columns:minmax(0,1fr) max(654px,64%)}
  .q-card[data-question="ra-q5"]{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)}
 }
-@container (max-width:659px){
+/* Keep the prompt, subquestions and checking tools visually distinct. */
+.q-card[data-question^="ra-"]{
+ --indent:clamp(10px,2.1cqi,25px);
+ --parts:clamp(16px,2.3cqi,28px);
+}
+.q-card[data-question^="ra-"] .q-prompt{line-height:1.48;text-wrap:pretty}
+.q-card:is([data-question="ra-q23"],[data-question="ra-q24"],[data-question="ra-q14"]) .q-prompt p+p{font-size:14px;line-height:1.55;font-weight:400}
+.q-card[data-question^="ra-"] .q-prompt p:has(+p){margin-bottom:12px}
+.q-card[data-question^="ra-"] .q-choices{margin-inline:var(--indent);gap:8px}
+.q-card[data-question^="ra-"] .q-choice{align-items:center;padding-block:9px;min-height:40px}
+.q-card[data-question^="ra-"] .q-answer{font-size:13px;line-height:1.6;margin-top:8px}
+.q-card[data-question^="ra-"] .q-answer :is(.feedback:empty,ul:last-child){margin-block-end:0}
+.q-card[data-question^="ra-"] .q-answer ul{padding-inline-start:20px}
+.q-card[data-question^="ra-"] .q-hint{font-size:13px;line-height:1.5}
+.q-card[data-question^="ra-"] .q-open{padding:12px;line-height:1.55}
+.q-card[data-question^="ra-"] .q-matrix-choice-set legend{line-height:1.5;margin-bottom:7px}
+.q-card[data-question^="ra-"] .q-matrix-choice-options label{min-height:38px}
+.q-card[data-question^="ra-"] .q-matrix-actions{margin-top:16px}
+.q-card[data-question^="ra-"] .q-number-form:not(.q-number-form--multi){margin-left:var(--indent);gap:10px}
+.q-card[data-question^="ra-"] .q-number-form input{min-height:36px;font-size:14px}
+.q-number-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.q-card[data-question^="ra-"] .q-next-variant{font-size:13px;min-height:36px;padding:6px 11px}
+.q-card[data-question^="ra-"] :is(.q-matrix-row-result,.q-matrix-feedback,.rp-feedback,.q-chart-check [role=status]):empty{display:none}
+.q-card[data-question^="ra-"] .q-actions button.q-next-variant{color:var(--green);font-size:13px}
+.q-card:is([data-question="ra-q26"],[data-question="ra-q16"]) .q-prompt p+p{margin:16px 0 0 var(--indent);font-size:15px;line-height:1.55;font-weight:400}
+.q-card:is([data-question="ra-q23"],[data-question="ra-q24"]) .q-prompt p+p{color:var(--muted);margin-top:-4px}
+.q-card[data-question="ra-q18"]{display:block}
+.q-card[data-question="ra-q18"] .q-figure{padding:12px}
+.q-card[data-question="ra-q18"] .ra-ig-board{height:clamp(272px,59cqi,326px)}
+.q-card[data-question="ra-q18"] .ra-ig-status:empty{display:none}
+.q-card[data-question="ra-q18"] .ra-ig-instruction{margin-block:9px}
+.q-card[data-question="ra-q2"] .q-number-field input{text-align:center;font-variant-numeric:tabular-nums}
+.q-card[data-question="ra-q2"] .q-number-field label{font-size:13px}
+.q-card[data-question="ra-q2"] .q-number-part legend{text-wrap:balance}
+.q-card[data-question^="ra-"] .q-prompt:focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:3px}
+.q-card:is([data-question="ra-q27"],[data-question="ra-q4"]) .q-matrix-choice-set{margin:0 0 var(--parts) var(--indent)}
+.q-card:is([data-question="ra-q27"],[data-question="ra-q4"]) .q-matrix-choice-options{max-width:304px;gap:6px}
+.q-card[data-question="ra-q27"] .q-matrix-choice-options label{gap:8px;padding:5px 9px}
+.q-card[data-question="ra-q27"] .ra-symbol-choice{font-size:21px}
+.q-card[data-question="ra-q1"] .q-matrix-choice-set{margin:0 0 12px var(--indent)}
+.q-card[data-question="ra-q1"] .q-matrix-choice-set:first-child{margin-bottom:var(--parts)}
+.q-card[data-question="ra-q1"] .q-matrix-choice-options{max-width:342px}
+.q-card[data-question="ra-q1"] .q-matrix-choice-set:not(:first-child) label{font-size:14px;min-height:36px}
+.q-card[data-question="ra-q1"] .q-matrix-choice-set:nth-child(n+3) legend{margin-left:1.3em}
+.q-card[data-question="ra-q21"] .q-matrix-choice-set{margin-top:18px}
+.q-card[data-question="ra-q21"] .q-matrix-sentence{margin-left:var(--indent);text-wrap:pretty}
+.q-card[data-question="ra-q21"] .q-matrix-sentence label span:first-child{display:block}
+.q-card[data-question="ra-q21"] .q-matrix-sentence select{margin:5px 4px 0 0;min-height:33px}
+.q-card[data-question="ra-q21"] .q-matrix-choice-options{margin-inline-start:var(--indent)}
+.q-card[data-question="ra-q5"] .q-chart-practice{gap:10px}
+.q-card[data-question="ra-q5"] .solution .q-chart-table{margin:14px 0}
+.q-card[data-question="ra-q5"] .solution .q-chart-table td{padding:6px}
+.q-card[data-question="ra-q5"] .solution .q-chart-table caption{font-weight:650;margin-bottom:8px}
+.q-card[data-question="ra-q5"] .q-chart-practice>p{margin-top:8px}
+.q-card[data-question="ra-q14"] .q-chart-practice{gap:12px;font-size:14px}
+.q-card[data-question="ra-q14"] .q-chart-practice fieldset{margin-block:12px}
+.q-card[data-question="ra-q14"] .q-chart-practice legend{padding:0}
+.q-card[data-question="ra-q14"] .q-chart-practice input{background:var(--bg);text-align:center}
+.q-card[data-question="ra-q14"] .q-chart-practice>input{width:9rem;margin-inline-start:var(--indent)}
+.q-card[data-question="ra-q14"] .q-chart-counts{margin:12px 0 0 var(--indent);max-width:310px;gap:12px}
+.q-card[data-question="ra-q14"] .q-chart-counts label{font-size:13px;gap:6px}
+.q-card[data-question="ra-q14"] .q-chart-counts input{max-width:6rem}
+@container (min-width:660px){
+ .q-card[data-question^="ra-"]{column-gap:clamp(20px,2.6cqi,34px)}
+ .q-card[data-question^="ra-"]:has(.q-periodic-table){grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)}
+ .q-card[data-question="ra-q2"] .q-number-form--multi{gap:14px;margin-top:8px}
+ .q-card[data-question="ra-q2"] .q-number-part{padding-inline-start:var(--indent);gap:6px}
+ .q-card[data-question="ra-q2"] .q-number-part+.q-number-part{margin-top:14px}
+ .q-card[data-question="ra-q2"] .q-number-field{grid-template-columns:minmax(76px,106px) 64px minmax(55px,1fr)}
+ .q-card[data-question="ra-q2"] .q-number-field input{min-height:34px;padding:6px}
+ .q-card[data-question="ra-q5"] .q-chart-practice>:not(.q-chart-check){margin-inline-start:var(--indent);width:calc(100% - var(--indent))}
+ .q-card[data-question="ra-q5"] .q-figure{margin-top:clamp(28px,8cqi,94px)}
+ .q-card[data-question="ra-q4"] .q-figure,.q-card[data-question="ra-q8"] .q-figure{margin-top:clamp(24px,4.8cqi,56px)}
+ .q-card:is([data-question="ra-q9"],[data-question="ra-q13"],[data-question="ra-q12"],[data-question="ra-q14"]) .q-prompt{margin-block:clamp(10px,2.7cqi,36px) var(--parts)}
+ .q-card:is([data-question="ra-q6"],[data-question="ra-q11"]) .q-prompt{margin-block:clamp(20px,5cqi,65px) var(--parts)}
+ .q-card:is([data-question="ra-q11"],[data-question="ra-q13"],[data-question="ra-q12"]) .q-open{min-height:110px}
+ .q-card[data-question="ra-q16"] .q-prompt{margin-block:12px var(--parts)}
+ .q-card[data-question="ra-q16"] .q-open{min-height:94px}
+ .q-card[data-question="ra-q26"] .q-prompt{margin-block:16px var(--parts)}
+ .q-card:is([data-question="ra-q4"],[data-question="ra-q27"]) .q-matrix-choice-set{margin-inline-start:clamp(10px,calc(10cqi - 68px),42px)}
+ .q-card[data-question="ra-q21"] .q-nuclide-chart{height:clamp(450px,51cqi,545px)}
+}
+@container (min-width:824px){
+ .q-card[data-question="ra-q2"] .q-number-part{
+  --isotope-indent:clamp(6px,calc(23cqi - 195px),60px);
+  position:relative;padding-inline-start:calc(var(--isotope-indent) + clamp(124px,12cqi,156px))
+ }
+ .q-card[data-question="ra-q2"] .q-number-part legend{position:absolute;inset:8px auto auto var(--isotope-indent);width:clamp(114px,11cqi,146px);line-height:1.4}
+ .q-card[data-question="ra-q2"] .q-number-part+.q-number-part{margin-top:24px}
+ .q-card[data-question="ra-q2"] .q-number-form--multi{margin-top:6px}
+ .q-card[data-question="ra-q2"] .q-prompt{margin-bottom:18px}
+ .q-card[data-question="ra-q27"] .q-prompt{margin-bottom:21px}
+ .q-card[data-question="ra-q27"] .q-matrix-choice-set{margin-bottom:22px}
+ .q-card[data-question="ra-q27"] .q-matrix-choice-set:first-child{margin-bottom:28px}
+}
+/* Use the full width below a long exercise, keeping the reference figure in place. */
+@container question-list (min-width:660px){
+ .q-card[data-question^="ra-"]:is(.q-matrix,[data-question="ra-q2"],[data-question="ra-q23"],[data-question="ra-q5"],[data-question="ra-q26"]){
+  grid-template-rows:auto auto auto 1fr auto auto;
+  & .q-figure{grid-row:2/6}
+  & .q-controls{display:contents}
+  & .q-controls>*{grid-column:1;min-width:0}
+  & .q-controls>.q-answer{grid-column:1/-1;grid-row:6}
+ }
+ .q-card[data-question^="ra-"]:is(.q-matrix,[data-question="ra-q2"],[data-question="ra-q10"],[data-question="ra-q26"]) .solution{
+  display:grid;grid-template-columns:repeat(var(--answer-columns,2),minmax(0,1fr));gap:10px 30px;
+  & :is(p,ul,.calc-lines){margin-block:0}
+ }
+ .q-card[data-question="ra-q21"]{--answer-columns:3}
+ .q-card[data-question="ra-q10"] .calc-lines{justify-self:start}
+ .q-card[data-question="ra-q10"] .solution p{grid-column:1/-1}
+ .q-card[data-question="ra-q23"] .solution p{display:grid;grid-template-columns:15rem 1fr;column-gap:12px}
+ .q-card[data-question="ra-q23"] .solution p:not(:last-child){margin-bottom:8px}
+ .q-card[data-question="ra-q5"] .solution{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+ .q-card[data-question="ra-q5"] .solution .q-chart-table{font-size:13px}
+}
+@container question-list (max-width:659px){
  .q-card[data-question^="ra-"] .q-figure:has(>.q-periodic-table){padding:0;border:0;background:transparent}
  .q-card[data-question^="ra-"] .q-figure>.q-periodic-table .q-periodic-element{background:var(--bg)}
  .q-card[data-question="ra-q2"] .q-number-part{grid-template-columns:repeat(3,minmax(0,1fr))}
  .q-card[data-question="ra-q2"] .q-number-field{display:flex;flex-direction:column;align-items:start;gap:3px}
  .q-card[data-question="ra-q2"] .q-number-result:empty{display:none}
- .q-card[data-question="ra-q2"] .q-number-form--multi{gap:12px}
+ .q-card[data-question="ra-q2"] .q-number-form--multi{gap:17px}
 }
 @container (max-width:360px){
  .q-card[data-question="ra-q5"] .q-chart-table{font-size:11px}
+ .q-card[data-question^="ra-"] .q-choice{padding-inline:8px;gap:5px}
+ .q-card[data-question^="ra-"] .q-next-variant{padding-inline:7px;font-size:12px}
+ .q-card[data-question="ra-q21"]:has(.q-nuclide-chart) .q-matrix-choice-options{grid-template-columns:1fr}
+ .q-card[data-question="ra-q21"] .q-matrix-sentence{margin-left:0}
  .q-card:has(.q-nuclide-chart[data-overview]) .q-matrix-choice-options label{padding:5px;gap:5px;font-size:12px}
  .q-card[data-question="ra-q4"] .q-matrix-choice-options label{font-size:12px;gap:4px;padding:5px}
- .q-card[data-question="ra-q1"] .q-matrix-choice-options label{font-size:12px;gap:3px;padding-inline:2px}
+}
+@container question-list (max-width:360px) or (660px <= width <= 800px){
+ .q-card[data-question="ra-q1"] .q-matrix-choice-options{gap:4px}
+ .q-card[data-question="ra-q1"] .q-matrix-choice-set .q-matrix-choice-options label{font-size:12px;gap:3px;padding-inline:2px}
+ .q-card[data-question="ra-q1"] .q-matrix-choice-set:not(:first-child) .q-matrix-choice-options{grid-template-columns:auto repeat(4,minmax(0,1fr))}
 }
 
 /* Keep glossary definitions legible against the tinted page in Radioaktivitet. */

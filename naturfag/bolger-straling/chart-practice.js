@@ -1,4 +1,5 @@
-import {nuclideChartFigure} from './nuclide-chart-figure.js?v=20261213-nuklidekart';
+import {elements} from '../../assets/periodic-table/elements.js';
+import {nuclideChartFigure} from './nuclide-chart-figure.js?v=20261215-bank';
 
 // Ground-state snapshot from the full nuklidekart, ordered by Z and then by N = 118…134.
 const leadRegion = [
@@ -106,23 +107,22 @@ function checkLead(values) {
   return {correct,invalid,message};
 }
 
-function checkUranium(values) {
+function checkChain(values,{mass,names,alpha,beta}) {
   if(Object.values(values).some(value=>!value.trim()))return {message:'Fyll ut alle tre feltene før du sjekker.'};
   const valid={
-    endpoint:matchesNuclide(normalized(values.endpoint),206,['Pb','bly']),
-    alpha:Number(values.alpha)===8,
-    beta:Number(values.beta)===6
+    endpoint:matchesNuclide(normalized(values.endpoint),mass,names),
+    alpha:Number(values.alpha)===alpha,
+    beta:Number(values.beta)===beta
   };
   const invalid=Object.keys(valid).filter(field=>!valid[field]);
   const correct=invalid.length===0;
   return {correct,invalid,message:correct?'Riktig!':`${3-invalid.length} av 3 svar er riktige.`};
 }
 
-function mountChartPractice(root,{draft,onDraft,onCheck}={}) {
+function mountChartPractice(root,{draft,onDraft,onCheck}={},check=checkLead) {
   const form=root.querySelector('[data-chart-practice]');
   const status=form.querySelector('[role="status"]');
   const fields=[...form.elements].filter(field=>field.name);
-  const check=form.dataset.chartPractice==='lead'?checkLead:checkUranium;
   const values=()=>Object.fromEntries(fields.map(field=>[field.name,field.value]));
   for(const field of fields)field.value=draft?.[field.name]??'';
   const onInput=event=>{
@@ -153,16 +153,124 @@ export const leadQuestion={
   id:'ra-q5',type:'reaction',level:'Bruk',figure:`<div class="q-lead-grid">${leadChart(118,134,'wide')}${leadChart(119,128,'narrow')}</div>`,reaction:leadForm,mountFigure:mountChartPractice,
   prompt:'Bruk det fargelagte utsnittet av nuklidekartet til å undersøke blyisotopene.',
   hint:'Bruk protontallet til å finne grunnstoffet til datterkjernen. Legg sammen protontallet og nøytrontallet for å få massetallet.',
-  answer:`<p><strong>a)</strong> Mørkeblå ruter viser stabile kjerner, gule viser alfa og grønne viser beta minus. I lyseblå ruter blir et proton til et nøytron, som ved beta pluss. Grått betyr andre henfall eller manglende data.</p>
-    <p><strong>b)</strong></p>
-    <table class="q-matrix-table q-chart-table"><thead><tr><th scope="col">Isotop</th><th scope="col">Henfallstype</th><th scope="col">Datterkjerne</th></tr></thead>
-    <tbody><tr><th scope="row">Pb-201</th><td>Beta pluss</td><td>Tl-201</td></tr><tr><th scope="row">Pb-204</th><td>Mulig alfa</td><td>Hg-200</td></tr><tr><th scope="row">Pb-208</th><td>Stabil</td><td>Ingen</td></tr><tr><th scope="row">Pb-209</th><td>Beta minus</td><td>Bi-209</td></tr></tbody></table>
+  answer:`<div><p><strong>a)</strong> Mørkeblå ruter viser stabile kjerner, gule viser alfa og grønne viser beta minus. I lyseblå ruter blir et proton til et nøytron, som ved beta pluss. Grått betyr andre henfall eller manglende data.</p>
     <p>Ved beta pluss får kjernen ett proton mindre og ett nøytron mer. Derfor blir Pb-201 til Tl-201, med samme massetall.</p>
-    <p>Pb-204 er markert med mulig alfahenfall til Hg-200. Henfallet er ennå ikke observert. Forsøk har gitt en nedre grense for halveringstiden. <a href="https://doi.org/10.1140/epja/i2013-13050-7" target="_blank" rel="noopener">Beeman mfl.</a></p>`
+    <p>Pb-204 er markert med mulig alfahenfall til Hg-200. Henfallet er ennå ikke observert. Forsøk har gitt en nedre grense for halveringstiden. <a href="https://doi.org/10.1140/epja/i2013-13050-7" target="_blank" rel="noopener">Beeman mfl.</a></p></div>
+    <div><table class="q-matrix-table q-chart-table"><caption>b) Henfall og datterkjerner</caption><thead><tr><th scope="col">Isotop</th><th scope="col">Henfallstype</th><th scope="col">Datterkjerne</th></tr></thead>
+    <tbody><tr><th scope="row">Pb-201</th><td>Beta pluss</td><td>Tl-201</td></tr><tr><th scope="row">Pb-204</th><td>Mulig alfa</td><td>Hg-200</td></tr><tr><th scope="row">Pb-208</th><td>Stabil</td><td>Ingen</td></tr><tr><th scope="row">Pb-209</th><td>Beta minus</td><td>Bi-209</td></tr></tbody></table></div>`
 };
 
+const chainExercise={
+  id:'ra-q14',type:'reaction',level:'Utfordring',reaction:uraniumForm
+};
+
+const mountChain=key=>(root,options)=>mountChartPractice(root,options,values=>checkChain(values,key));
+
 export const uraniumQuestion={
-  id:'ra-q14',type:'reaction',level:'Utfordring',figure:nuclideChartFigure('uranium'),reaction:uraniumForm,mountFigure:mountChartPractice,
+  ...chainExercise,figure:nuclideChartFigure('uranium'),
+  mountFigure:mountChain({mass:206,names:['Pb','bly'],alpha:8,beta:6}),
   prompt:'Søk opp U-238, og slå på «Kjede». Følg hovedkjeden helt til den ender.',
   answer:'<p><strong>a)</strong> Hovedkjeden ender i stabilt <strong>bly-206 (Pb-206)</strong>.</p><p><strong>b)</strong> Det skjer <strong>åtte alfahenfall</strong> og <strong>seks beta minus-henfall</strong>. Massetallet minker fra 238 til 206. Hvert alfahenfall reduserer massetallet med 4, så vi får (238 − 206) / 4 = 8. Åtte alfahenfall senker protontallet fra 92 til 76. Seks beta minus-henfall øker det til 82.</p>'
 };
+
+// For these main chains only α and β⁻ change the proton or mass number.
+function chain(source,endpoint,context,note='') {
+  const [start,initialMass]=source.split('-');
+  const [end,finalMass]=endpoint.split('-');
+  const initial=elements.find(e=>e.symbol===start);
+  const product=elements.find(e=>e.symbol===end);
+  const mass=Number(finalMass);
+  const alpha=(Number(initialMass)-mass)/4;
+  const beta=product.z-initial.z+2*alpha;
+  const names=[end,product.name];
+  if(end==='Tl')names.push('tallium');
+  if(end==='Ru')names.push('rutenium');
+  const explanation=alpha
+    ? `Hvert alfahenfall fjerner fire nukleoner. Det gir (${initialMass} − ${mass}) / 4 = ${alpha} alfahenfall. Protontallet går ned med to for hvert alfahenfall og opp med én for hvert beta minus-henfall. Vi får ${initial.z} − 2 · ${alpha} + ${beta} = ${product.z}.`
+    : `Massetallet er fortsatt ${mass}, så det har ikke skjedd noe alfahenfall. Protontallet øker med én for hvert beta minus-henfall. Det gir ${product.z} − ${initial.z} = ${beta} beta minus-henfall.`;
+  return {
+    ...chainExercise,figure:nuclideChartFigure(source),
+    mountFigure:mountChain({mass,names,alpha,beta}),
+    prompt:`<p>${context.replace(source,`<strong>${source}</strong>`)}</p><p>Velg isotopen i kartet, slå på «Kjede» og følg hovedkjeden til den ender.</p>`,
+    answer:`<p><strong>a)</strong> Kjeden ender i <strong>${product.name}-${mass} (${endpoint})</strong>.</p>
+      <p><strong>b)</strong> <strong>${alpha} alfahenfall</strong> og <strong>${beta} beta minus-henfall</strong>.</p>
+      <p>${explanation}</p>${note?`<p>${note}</p>`:''}`
+  };
+}
+
+export const chainVariants=[
+  chain('Ra-223','Pb-207','Ra-223 brukes i behandling av prostatakreft som har spredt seg til skjelettet.'),
+  chain('Rn-222','Pb-206','Radongass med isotopen Rn-222 kan sive opp fra bakken og inn i en kjeller.'),
+  chain('Sr-90','Zr-90','Etter en atomulykke kan Sr-90 havne i melk og tas opp i skjelettet på samme måte som kalsium.'),
+  chain('Th-232','Pb-208','I eldre gasslykter brukte man glødenett med thorium. Nesten alt naturlig thorium er Th-232.'),
+  chain('Pb-210','Pb-206','Med Pb-210 kan forskere datere lag av slam på bunnen av en innsjø.'),
+  chain('Ra-226','Pb-206','Selvlysende visere på gamle armbåndsur kan inneholde Ra-226.'),
+  chain('U-235','Pb-207','U-235 brukes i kjernekraftverk. Her følger vi det naturlige henfallet i berggrunnen.'),
+  chain('Am-241','Tl-205','En ioniserende røykvarsler inneholder litt Am-241.',
+    'Kjeden fortsetter forbi Bi-209, selv om halveringstiden er omtrent 2 · 10<sup>19</sup> år. Det er over en milliard ganger universets alder.'),
+  chain('Mo-99','Ru-99','Sykehus bruker Mo-99 til å lage et sporstoff som gir bilder av skjelettet.',
+    'Sporstoffet er Tc-99m. Det kan sende ut gammastråling og bli til Tc-99. Da endres verken protontallet eller massetallet, så dette trinnet har ingen egen rute i kartet.'),
+  chain('Ru-106','Pd-106','En liten plate med Ru-106 kan brukes til å behandle en svulst i øyet.')
+];
+
+function detail(source,context,questionA,questionB,answerA,answerB) {
+  const pair=(a,b)=>`<p><strong>a)</strong> ${a}</p><p><strong>b)</strong> ${b}</p>`;
+  return {
+    id:'ra-q16',type:'open',level:'Utfordring',figure:nuclideChartFigure(source,{details:true}),
+    prompt:`<p>${context} Bruk detaljpanelet i kartet.</p>${pair(questionA,questionB)}`,
+    answer:pair(answerA,answerB)
+  };
+}
+
+export const detailVariants=[
+  detail('F-18','Et sykehus skal få levert sporstoff til en PET-undersøkelse.',
+    'Finn halveringstidene til F-18 og O-15. Oppgi begge i minutter.',
+    'Kjøreturen tar 20 minutter. Hvilken isotop er best egnet for transporten? Begrunn svaret.',
+    'F-18 har en halveringstid på omtrent <strong>110 minutter</strong>. For O-15 er den 122 sekunder, altså omtrent <strong>2 minutter</strong>.',
+    '<strong>F-18</strong>. Etter 20 minutter er mesteparten av F-18 igjen. For O-15 har det gått nesten ti halveringstider, så bare omtrent én tusendel er igjen.'),
+  detail('I-123','Skjoldbruskkjertelen tar opp jod. Leger bruker I-123 til å undersøke kjertelen og I-131 til behandling.',
+    'Hvilken datterkjerne får vi ved det første henfallet av hver isotop?',
+    'Omtrent hvor stor andel er igjen av hver jodisotop etter åtte døgn?',
+    'I-123 blir til <strong>Te-123</strong>, mens I-131 blir til <strong>Xe-131</strong>.',
+    'Omtrent <strong>halvparten av I-131</strong> er igjen etter én halveringstid. For I-123 er halveringstiden bare 13,2 timer. Etter åtte døgn har det gått over 14 halveringstider, så <strong>under 0,01 %</strong> er igjen.'),
+  detail('Cu-64','Leger kan bruke Cu-64 til å finne svulster med en PET-skanner.',
+    'Finn begge datterkjernene til Cu-64. Hvilken av dem dannes oftest?',
+    'Omtrent hvor mange kjerner av hver type forventer du hvis 200 Cu-64-kjerner henfaller?',
+    'Henfallet gir oftest <strong>Ni-64</strong> (61,5 %). Den andre datterkjernen er <strong>Zn-64</strong> (38,5 %).',
+    '200 · 0,615 = <strong>123 Ni-64-kjerner</strong>. De øvrige 200 − 123 = <strong>77</strong> blir til <strong>Zn-64</strong>.'),
+  detail('H-3','Hydrogenet i en vannprøve kan fortelle oss når vannet trengte ned i bakken.',
+    'Sammenlign H-2 og H-3. Hvilken isotop kan brukes som en radioaktiv klokke? Hva blir den til?',
+    'Hvor stor andel av denne isotopen er igjen etter omtrent 25 år i en lukket prøve?',
+    '<strong>H-3</strong> er radioaktiv og blir til <strong>He-3</strong>. H-2 er stabil.',
+    'Halveringstiden er 12,32 år. Etter omtrent to halveringstider står vi igjen med halvparten av halvparten, altså <strong>25 %</strong>.'),
+  detail('C-13','Ved en pustetest for magesårbakterier kan pasienten drikke en løsning med ekstra C-13.',
+    'Hvorfor gir C-13 ingen stråledose fra radioaktivt henfall? Sammenlign med C-14.',
+    'Hvor mange C-13-atomer forventer du blant 10 000 karbonatomer i en vanlig prøve før testen?',
+    '<strong>C-13 er stabil</strong>. C-14 sender derimot ut beta minus-stråling og blir til N-14.',
+    'Kartet oppgir den naturlige andelen som 1,06 %. Det gir 10 000 · 0,0106 = <strong>106 C-13-atomer</strong>.'),
+  detail('Co-60','Gammastråling fra en Co-60-kilde kan sterilisere medisinsk utstyr.',
+    'Kartet viser beta minus-henfall for Co-60. Hvilken kjerne dannes, og hvordan kan det også komme gammastråling?',
+    'Hvor lang tid tar det før bare en firedel av de opprinnelige Co-60-kjernene er igjen? Oppgi svaret i år.',
+    'Ved beta minus-henfall dannes <strong>Ni-60</strong>. Datterkjernen har overskuddsenergi som den sender ut som <strong>gammastråling</strong>.',
+    'Én halveringstid er omtrent 1 925 døgn. To halveringstider gir 2 · 1 925 / 365 ≈ <strong>10,5 år</strong>.'),
+  detail('Cs-137','Etter Tsjernobyl-ulykken i 1986 fant man blant annet Cs-137 og Sr-90 i nedfallet.',
+    'Hvor lang halveringstid har hver av de to isotopene?',
+    'Hvilken av dem hadde størst andel igjen i 2016 hvis vi bare regner med radioaktivt henfall?',
+    '<strong>Cs-137</strong> har en halveringstid på <strong>30,08 år</strong>. For <strong>Sr-90</strong> er den <strong>28,91 år</strong>.',
+    '<strong>Cs-137</strong>. Etter 30 år var litt over halvparten av Cs-137 igjen. For Sr-90 hadde det gått litt mer enn én halveringstid, så litt under halvparten var igjen.'),
+  detail('Cl-36','Forskere kan bruke Cl-36 til å finne alderen på svært gammelt grunnvann.',
+    'Hvilke to grunnstoffer kan Cl-36 bli til? Hvilket av dem er en edelgass?',
+    'Omtrent hvor mange av 1 000 henfall vil gi en kjerne av edelgassen?',
+    'De to mulighetene er <strong>argon (Ar-36)</strong> og svovel (S-36). Argon er en edelgass.',
+    '98,1 % av henfallene gir Ar-36. Det tilsvarer 1 000 · 0,981 = <strong>981 argonkjerner</strong>.'),
+  detail('Ir-192','Med Ir-192 kan man oppdage sprekker i sveiseskjøter uten å skjære opp røret.',
+    'Hvilke to datterkjerner kan Ir-192 danne?',
+    'Omtrent hvor mange av 1 000 henfall vil følge den sjeldneste grenen?',
+    'Datterkjernene er <strong>Pt-192</strong> (95,24 %) og <strong>Os-192</strong> (4,76 %).',
+    'Den sjeldneste grenen gir Os-192. Vi forventer 1 000 · 0,0476 ≈ <strong>48 henfall</strong>.'),
+  detail('Cu-63','En elektrisk ledning inneholder kobber med naturlig isotopsammensetning.',
+    'Finn de to stabile kobberisotopene. Hvor stor andel utgjør hver av dem?',
+    'Må det være nøyaktig 692 Cu-63-atomer blant 1 000 tilfeldig valgte kobberatomer? Begrunn svaret.',
+    '<strong>Cu-63</strong> utgjør <strong>69,15 %</strong> og <strong>Cu-65</strong> utgjør <strong>30,85 %</strong>.',
+    'Vi forventer 1 000 · 0,6915 ≈ <strong>692 Cu-63-atomer</strong>. Dette er et gjennomsnitt. Antallet kan variere fra én liten prøve til en annen.')
+];
