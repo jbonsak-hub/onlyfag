@@ -1,5 +1,5 @@
 import {blackbodyPhysics} from './blackbody-viewport.js?v=20261129-planck-sammenlikning';
-import {apparentColor} from './stellar-color.js?v=20261130-stjernefarge';
+import {apparentColor} from './stellar-color.js?v=20261215-planck';
 
 const kelvinOffset = 273.15;
 const format = value => value.toLocaleString('nb-NO',{maximumFractionDigits:0});

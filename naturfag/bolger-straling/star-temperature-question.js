@@ -1,6 +1,6 @@
 import {blackbodyPhysics} from './blackbody-viewport.js?v=20261129-planck-sammenlikning';
 import {wavelengthColor} from './element-spectra.js?v=20261129-gassfarge';
-import {apparentColor} from './stellar-color.js?v=20261130-stjernefarge';
+import {apparentColor} from './stellar-color.js?v=20261215-planck';
 
 const stars=[
   {name:'A',temperature:7200,dash:'',appearance:'blålig lys'},

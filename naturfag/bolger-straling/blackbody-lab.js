@@ -1,9 +1,11 @@
 import {blackbodyPhysics, fitComparisonAxes, fitLogComparisonAxes, mountBlackbodyViewport, niceLogTicks, niceTicks} from './blackbody-viewport.js?v=20261130-planck-visning';
 import {mountPlanckColorDialog,planckColorDialogHtml} from './planck-color-dialog.js?v=20261209-fargeskala';
+import {apparentColor} from './stellar-color.js?v=20261215-planck';
 
 const minimumTemperature = 250;
 const maximumTemperature = 25000;
 const initialTemperature = 5800;
+const celsiusOffset = 273.15;
 const temperatureSliderSteps = 1000;
 const temperatureRatio = maximumTemperature / minimumTemperature;
 const solarExitance = blackbodyPhysics.totalExitance(initialTemperature);
@@ -28,6 +30,10 @@ const starInfo = {
 const visibleStart = .38;
 const visibleEnd = .78;
 const visibleMaximum = blackbodyPhysics.visibleExitance(maximumTemperature);
+// Display convention: fade in from the approximate onset of visible glow
+// (Draper point) to the filament preset. The halo still grows for hotter sources.
+const glowStart = 798;
+const fullColorTemperature = 2800;
 const format = (value, digits = 0) => value.toLocaleString('nb-NO', {maximumFractionDigits: digits});
 const temperatureFraction = kelvin => Math.log(kelvin/minimumTemperature) / Math.log(temperatureRatio);
 const sliderPosition = kelvin => Math.round(temperatureFraction(kelvin) * temperatureSliderSteps);
@@ -80,8 +86,11 @@ const styles = `<style>
 .ce-bb-controls{height:var(--ce-bb-chart-height,364px);min-height:330px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);gap:7px 6px;align-items:center;padding-left:14px;border-left:1px solid var(--line)}
 .ce-bb-controls>label{grid-column:1/-1;font-size:13px;color:var(--ink);font-weight:650}
 .ce-bb-temperature-scale-note{color:var(--muted);font-size:11px;font-weight:500}
-.ce-bb-controls output{font-size:19px;line-height:1.2;color:var(--ink);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-.ce-blackbody-model #ce-temperature-unit{padding:4px 7px;min-height:29px;background:var(--surface);color:var(--green);border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.ce-bb-temperature-field{position:relative;display:flex;align-items:center;min-width:0}
+.ce-bb-temperature-field input{width:100%;min-width:0;height:36px;padding:4px 34px 4px 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}
+.ce-bb-temperature-field input:focus{outline:2px solid var(--green);outline-offset:1px}
+.ce-bb-temperature-field span{position:absolute;right:10px;color:var(--muted);font-size:14px;font-weight:650;pointer-events:none}
+.ce-blackbody-model #ce-temperature-unit{padding:4px 7px;min-height:36px;min-width:39px;background:var(--surface);color:var(--green);border:1px solid var(--line);border-radius:7px;font:inherit;font-size:14px;font-weight:650;cursor:pointer}
 .ce-bb-thermometer{grid-column:1/-1;align-self:stretch;position:relative;display:grid;grid-template-columns:37px 28px minmax(0,1fr);align-items:stretch;margin:7px 0 11px}
 .ce-bb-ruler-numbers,.ce-bb-mercury,.ce-bb-scale{position:relative;min-width:0}
 .ce-bb-ruler-numbers span{position:absolute;right:4px;top:var(--ce-bb-tick);translate:0 -50%;color:var(--muted);font-size:10px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -170,7 +179,10 @@ export const blackbodyLabHtml = `${styles}
     <div class="ce-bb-side">
       <div class="ce-bb-controls">
         <label for="ce-temperature">Temperatur <span class="ce-bb-temperature-scale-note">(logaritmisk skala)</span></label>
-        <output id="ce-temperature-value" for="ce-temperature">5 800 K</output>
+        <div class="ce-bb-temperature-field">
+          <input type="text" id="ce-temperature-value" inputmode="decimal" enterkeyhint="done" autocomplete="off" spellcheck="false" aria-label="Temperatur i kelvin" value="${initialTemperature}">
+          <span id="ce-temperature-suffix" aria-hidden="true">K</span>
+        </div>
         <button type="button" id="ce-temperature-unit" aria-label="Vis temperatur i grader celsius" aria-describedby="ce-bb-kelvin-info">°C</button>
         <div class="ce-bb-thermometer">
           <div class="ce-bb-ruler-numbers" aria-hidden="true"></div>
@@ -196,6 +208,7 @@ export const blackbodyLabHtml = `${styles}
         <fieldset class="ce-bb-view-options">
           <legend class="sr-only">Visning av grafen</legend>
           <label><input type="checkbox" id="ce-bb-log-axes"> Logaritmiske akser</label>
+          <label><input type="checkbox" id="ce-bb-show-spectrum" checked> Farger i spekteret</label>
           <label><input type="checkbox" id="ce-bb-show-peaks" checked> Marker toppene</label>
           <label><input type="checkbox" id="ce-bb-show-exitance" aria-controls="ce-bb-exitance"> Utstrålingstetthet</label>
         </fieldset>
@@ -217,7 +230,7 @@ export const blackbodyLabHtml = `${styles}
     <div id="ce-blackbody-calculation"></div>
     <p>Kurven viser hvor mye effekt en kvadratmeter av en ideell svart overflate sender ut ved hver bølgelengde. Vi beregner den med Plancks strålingslov, M<sub>λ</sub> = πB<sub>λ</sub>. På lineære akser gir arealet under hele kurven den samlede utstrålingen per kvadratmeter.</p>
     <p>Alle kurvene tegnes langs de samme aksene. En varm kilde kan derfor få en kjølig kilde til å ligge nesten langs bunnen. Les av tallene på aksene for å sammenlikne kurvene.</p>
-    <p>Lysfiguren viser en omtrentlig farge og lysstyrke fra den synlige delen av den aktive kurven. Vi tegner alle kildene like store og komprimerer forskjellen i lysstyrke for å vise den på skjermen. Også kalde kilder stråler, hovedsakelig i infrarødt. Kildetemperaturene er omtrentlige.</p>
+    <p>Fargen på sirkelen er beregnet fra hele det synlige spekteret og øyets følsomhet for ulike bølgelengder (CIE 1931). Vi tilpasser lysstyrken til skjermen slik at du kan sammenligne fargene. Også kalde gjenstander stråler, hovedsakelig i infrarødt.</p>
   </details>
   ${planckColorDialogHtml({maximumPosition:temperatureSliderSteps,initialPosition:initialSliderPosition})}
   <div class="ce-bb-tooltip" id="ce-bb-color-info" role="tooltip" hidden><strong>Hvordan får lyset farge?</strong><p>Øyet oppfatter blandingen av alle bølgelengdene gjenstanden sender ut i det synlige området. En bølgelengde bidrar mer når gjenstanden sender ut mer lys ved den bølgelengden. Ultrafiolett og infrarødt lys er usynlig for oss og bidrar derfor ikke til fargen.</p></div>
@@ -254,16 +267,6 @@ function automaticAxes(previous, temperature) {
   return {minX:0,maxX:peakFraction < .2 || peakFraction > .48 ? width : previous.maxX,minY:0,maxY:yMax};
 }
 
-function sourceColor(temperature) {
-  const stops = [[1000,[255,18,0]],[2000,[255,92,18]],[3000,[255,145,70]],[4000,[255,188,128]],[5800,[255,241,221]],[7000,[233,239,255]],[10000,[199,218,255]],[15000,[174,201,255]],[maximumTemperature,[165,190,255]]];
-  const index = stops.findIndex(([kelvin]) => kelvin >= temperature);
-  if (index <= 0) return stops[0][1];
-  const [low, lower] = stops[index - 1];
-  const [high, upper] = stops[index];
-  const fraction = (temperature - low) / (high - low);
-  return lower.map((value, i) => Math.round(value + (upper[i] - value) * fraction));
-}
-
 function curveData(temperature, from, to, x, y, logarithmic) {
   const peak = blackbodyPhysics.peakWavelength(temperature);
   const peakDensity = blackbodyPhysics.spectralExitance(peak,temperature)/1e6;
@@ -281,7 +284,7 @@ function curveData(temperature, from, to, x, y, logarithmic) {
   return {path,peak,peakDensity};
 }
 
-function renderGraph(svg, size, plot, axes, temperature, frozen, {logarithmic,showPeaks}) {
+function renderGraph(svg, size, plot, axes, temperature, frozen, {logarithmic,showPeaks,showSpectrum}) {
   const {width, height} = size;
   const {left, right, top, bottom} = plot;
   const {minX,maxX,minY,maxY} = axes;
@@ -312,7 +315,7 @@ function renderGraph(svg, size, plot, axes, temperature, frozen, {logarithmic,sh
   const snapshots = frozen.map(({temperature:kelvin,color,dash})=>{
     const {path,peak:wavelength,peakDensity:density} = curveData(kelvin,minX,maxX,x,y,logarithmic);
     const cx=x(wavelength), cy=y(density);
-    const peakMarker = showPeaks && visible(wavelength,density) ? `<circle cx="${cx}" cy="${cy}" r="${kelvin===temperature?6.4:4.4}" fill="none" stroke="${color}" stroke-width="1.8" data-ce-bb-frozen-peak="${kelvin}"><title>${format(kelvin)} K · ${format(wavelength*xScale,useNanometers?0:2)} ${xUnit}</title></circle>` : '';
+    const peakMarker = showPeaks && visible(wavelength,density) ? `<circle cx="${cx}" cy="${cy}" r="${kelvin===temperature?6.4:4.4}" fill="none" stroke="${color}" stroke-width="1.8" data-ce-bb-frozen-peak="${kelvin}"><title>${format(kelvin,2)} K · ${format(wavelength*xScale,useNanometers?0:2)} ${xUnit}</title></circle>` : '';
     return {kelvin, markup:`<path d="${path}" fill="none" stroke="${color}" stroke-width="${kelvin===temperature?3:2}" stroke-dasharray="${dash}" stroke-linejoin="round" data-ce-bb-frozen="${kelvin}"/>${peakMarker}`};
   });
   const graphWidth = right-left;
@@ -346,11 +349,11 @@ function renderGraph(svg, size, plot, axes, temperature, frozen, {logarithmic,sh
   <g class="ce-bb-spectrum">${spectrum.map(({start,end,fill,label,short}) => {
     const spanWidth = end-start;
     const text = spanWidth >= 62 ? label : short || label;
-    return `<rect x="${start}" y="${top-7}" width="${spanWidth}" height="5" fill="${fill}" opacity="${label === 'Synlig lys' ? .95 : .38}"/>${spanWidth >= (text.length*5.3+3) ? `<text class="ce-bb-region" x="${(start+end)/2}" y="${top-12}" text-anchor="middle">${text}</text>` : ''}`;
+    return `<rect x="${start}" y="${top-7}" width="${spanWidth}" height="5" fill="${showSpectrum?fill:'#8ca2b1'}" opacity="${label === 'Synlig lys' ? .95 : .38}"/>${spanWidth >= (text.length*5.3+3) ? `<text class="ce-bb-region" x="${(start+end)/2}" y="${top-12}" text-anchor="middle">${text}</text>` : ''}`;
   }).join('')}</g>
   <rect x="${left}" y="${top}" width="${graphWidth}" height="${bottom-top}" fill="#0f1822" data-ce-bb-plot=""/>
   <g clip-path="url(#ce-bb-clip)">
-    ${spectrum.map(({start,end,fill,shade,label}) => `<rect x="${start}" y="${top}" width="${end-start}" height="${bottom-top}" fill="${fill}" opacity="${shade}"${label==='Synlig lys'?' data-ce-bb-visible-band=""':''}/>`).join('')}
+    ${showSpectrum ? spectrum.map(({start,end,fill,shade,label}) => `<rect x="${start}" y="${top}" width="${end-start}" height="${bottom-top}" fill="${fill}" opacity="${shade}"${label==='Synlig lys'?' data-ce-bb-visible-band=""':''}/>`).join('') : ''}
     <path d="${gridLines}" stroke="#8ca2b1" stroke-width=".65" opacity=".32"/>
     ${logarithmic?'':`<path d="M${left} ${bottom} ${curve.replace(/^M/,'L')} L${right} ${bottom}Z" fill="#f8a66b" opacity=".09" data-ce-bb-area=""/>`}
     ${snapshots.filter(({kelvin})=>kelvin!==temperature).map(({markup})=>markup).join('')}
@@ -463,7 +466,8 @@ export function mountBlackbodyLab(root) {
   const svg = get('#ce-blackbody');
   if (!svg) return;
   const temperatureControl = get('#ce-temperature');
-  const temperatureOutput = get('#ce-temperature-value');
+  const temperatureInput = get('#ce-temperature-value');
+  const temperatureSuffix = get('#ce-temperature-suffix');
   const graphTemperature = get('#ce-bb-graph-temperature');
   const densityUnit = get('#ce-bb-density-unit');
   const unitControl = get('#ce-temperature-unit');
@@ -483,6 +487,7 @@ export function mountBlackbodyLab(root) {
   const clearButton = get('#ce-bb-clear-frozen');
   const logAxes = get('#ce-bb-log-axes');
   const logNote = get('#ce-bb-log-note');
+  const spectrumControl = get('#ce-bb-show-spectrum');
   const peakControl = get('#ce-bb-show-peaks');
   const exitanceControl = get('#ce-bb-show-exitance');
   const exitancePanel = get('#ce-bb-exitance');
@@ -499,13 +504,16 @@ export function mountBlackbodyLab(root) {
   const render = (domains, manual) => {
     svg.setAttribute('data-viewport',manual ? 'manual' : 'automatic');
     svg.setAttribute('data-frozen-count',frozen.length);
-    const rendered = renderGraph(svg,size,getPlot(),domains,temperature,frozen,{logarithmic:logAxes.checked,showPeaks:peakControl.checked});
+    const rendered = renderGraph(svg,size,getPlot(),domains,temperature,frozen,{
+      logarithmic:logAxes.checked,showPeaks:peakControl.checked,showSpectrum:spectrumControl.checked
+    });
     peakOutside.hidden = !peakControl.checked || rendered.peakVisible;
     densityUnit.innerHTML = `Spektral utstråling <span>(${rendered.densityUnit})</span>`;
   };
   const viewport = mountBlackbodyViewport(svg,{initial:automatic,getPlot,onChange:render});
   const tooltips = mountPlanckTooltips(get('#ce-blackbody-model'));
-  const temperatureText = value => `${format(unit==='K'?value:Math.round(value-273.15))} ${unit}`;
+  const unitOffset = () => unit==='K' ? 0 : celsiusOffset;
+  const temperatureText = value => `${format(value-unitOffset(),2)} ${unit}`;
   const colorDialog = mountPlanckColorDialog(root,{
     read:()=>({temperature,position:sliderPosition(temperature),label:temperatureText(temperature),glows:source.getAttribute('data-glows')==='true'}),
     setPosition:setTemperatureAtPosition
@@ -537,9 +545,15 @@ export function mountBlackbodyLab(root) {
     }).join('');
   }
 
+  function syncTemperatureInput() {
+    temperatureInput.value = String(Number((temperature-unitOffset()).toFixed(2))).replace('.',',');
+  }
+
   function updateTemperatureDisplay() {
     const shown = temperatureText(temperature);
-    temperatureOutput.textContent = shown;
+    if (temperatureInput.ownerDocument.activeElement!==temperatureInput) syncTemperatureInput();
+    temperatureSuffix.textContent = unit;
+    temperatureInput.setAttribute('aria-label',unit==='K'?'Temperatur i kelvin':'Temperatur i grader celsius');
     graphTemperature.textContent = shown;
     temperatureControl.setAttribute('aria-valuetext',shown);
     thermometer.style.setProperty('--ce-temperature-fill',`${100*temperatureFraction(temperature)}%`);
@@ -556,7 +570,7 @@ export function mountBlackbodyLab(root) {
 
   function updateRulerNumbers() {
     rulerNumbers.innerHTML = rulerValues.map(value=>{
-      const shown = unit==='K'?value:Math.round(value-273.15);
+      const shown = Math.round(value-unitOffset());
       return `<span style="--ce-bb-tick:${tickPosition(value)}%">${format(shown)}</span>`;
     }).join('');
   }
@@ -604,14 +618,15 @@ export function mountBlackbodyLab(root) {
     readout.innerHTML = readoutRow('Toppbølgelengde', wavelength) +
       readoutRow('Spektral utstråling ved toppen',powerText(spectralPeak/(useNanometers ? 1000 : 1),spectralUnit)) +
       readoutRow('Samlet utstråling',powerText(total));
-    calculation.innerHTML = `<div class="calc-lines">${calculationRow('λ<sub>topp</sub>','=',fraction(wavelengthConstant,`${format(temperature)} K`))}${calculationRow('','≈',wavelength)}</div>
-      <div class="calc-lines">${calculationRow(fraction('P','A'),'=',`σT⁴ = 5,67 · 10<sup>−8</sup> W m<sup>−2</sup> K<sup>−4</sup> · (${format(temperature)} K)⁴`)}${calculationRow('','≈',powerText(total))}</div>`;
+    const kelvin = `${format(temperature,2)} K`;
+    calculation.innerHTML = `<div class="calc-lines">${calculationRow('λ<sub>topp</sub>','=',fraction(wavelengthConstant,kelvin))}${calculationRow('','≈',wavelength)}</div>
+      <div class="calc-lines">${calculationRow(fraction('P','A'),'=',`σT⁴ = 5,67 · 10<sup>−8</sup> W m<sup>−2</sup> K<sup>−4</sup> · (${kelvin})⁴`)}${calculationRow('','≈',powerText(total))}</div>`;
     const visible = blackbodyPhysics.visibleExitance(temperature);
     const brightness = Math.log1p(visible/1000)/Math.log1p(visibleMaximum/1000);
-    const chroma = sourceColor(temperature);
-    const rgb = chroma.map(channel => Math.round(channel*brightness**.46));
+    const intensity = Math.max(0,Math.min(1,(temperature-glowStart)/(fullColorTemperature-glowStart)));
+    const rgb = apparentColor(temperature,intensity);
     source.style.setProperty('--ce-bb-disc',`rgb(${rgb.join(',')})`);
-    source.style.setProperty('--ce-bb-glow',`rgba(${chroma.join(',')},${Math.min(.56,brightness*.67)})`);
+    source.style.setProperty('--ce-bb-glow',`rgba(${rgb.join(',')},${Math.min(.56,brightness*.67)})`);
     source.setAttribute('data-color', rgb.join(','));
     source.setAttribute('data-brightness', String(brightness));
     const dark = rgb.every(channel => channel < 6);
@@ -649,6 +664,38 @@ export function mountBlackbodyLab(root) {
     setTemperature(temperatureAtPosition(position));
   }
 
+  let temperatureBeforeEdit;
+  function beginEdit() {
+    temperatureBeforeEdit = temperature;
+    temperatureInput.select();
+  }
+  function editTemperature() {
+    const text = temperatureInput.value.trim().replace(/[ \u00a0\u202f]/g,'').replace('−','-').replace(',','.');
+    const kelvin = Math.round((Number(text)+unitOffset())*100)/100;
+    if (!/^[+-]?\d+(?:\.\d{0,2})?$/.test(text) || kelvin<minimumTemperature || kelvin>maximumTemperature) {
+      temperatureInput.setCustomValidity(`Skriv et tall mellom ${temperatureText(minimumTemperature)} og ${temperatureText(maximumTemperature)} med inntil to desimaler.`);
+      return;
+    }
+    temperatureInput.setCustomValidity('');
+    setTemperature(kelvin);
+  }
+  function endEdit() {
+    if (!temperatureInput.validity.valid) {
+      temperatureInput.setCustomValidity('');
+      setTemperature(temperatureBeforeEdit);
+    }
+    syncTemperatureInput();
+  }
+  function editKey(event) {
+    if (event.key==='Escape') {
+      setTemperature(temperatureBeforeEdit);
+      temperatureInput.blur();
+    } else if (event.key==='Enter') {
+      event.preventDefault();
+      if (temperatureInput.reportValidity()) temperatureInput.blur();
+    }
+  }
+
   const sliderInput = () => setTemperatureAtPosition(temperatureControl.value);
   const selectPreset = event => setTemperature(event.currentTarget.getAttribute('data-ce-temperature-preset'));
   const freeze = () => {
@@ -675,7 +722,7 @@ export function mountBlackbodyLab(root) {
     viewport.setScale(logAxes.checked ? 'log' : 'linear',comparisonDomain());
     render(viewport.domains,viewport.manual);
   };
-  const togglePeakMarkers = () => render(viewport.domains,viewport.manual);
+  const redrawGraph = () => render(viewport.domains,viewport.manual);
   const resize = () => {
     const width = Math.floor(svg.clientWidth || svg.getBoundingClientRect().width);
     if (width > 0 && size.width !== width) {
@@ -689,12 +736,17 @@ export function mountBlackbodyLab(root) {
   };
   ticks.innerHTML = rulerTicks.map(value=>`<i style="--ce-bb-tick:${tickPosition(value)}%"${rulerValues.includes(value)?' data-major':''}></i>`).join('');
   temperatureControl.addEventListener('input',sliderInput);
+  temperatureInput.addEventListener('focus',beginEdit);
+  temperatureInput.addEventListener('input',editTemperature);
+  temperatureInput.addEventListener('blur',endEdit);
+  temperatureInput.addEventListener('keydown',editKey);
   presetButtons.forEach(button=>button.addEventListener('click',selectPreset));
   unitControl.addEventListener('click',toggleUnit);
   freezeButton.addEventListener('click',freeze);
   clearButton.addEventListener('click',clearFrozen);
   logAxes.addEventListener('change',toggleLogAxes);
-  peakControl.addEventListener('change',togglePeakMarkers);
+  peakControl.addEventListener('change',redrawGraph);
+  spectrumControl.addEventListener('change',redrawGraph);
   exitanceControl.addEventListener('change',updateExitanceDisplay);
   updateTemperatureDisplay();
   updateRulerNumbers();
@@ -712,12 +764,17 @@ export function mountBlackbodyLab(root) {
     tooltips.destroy();
     colorDialog.destroy();
     temperatureControl.removeEventListener('input',sliderInput);
+    temperatureInput.removeEventListener('focus',beginEdit);
+    temperatureInput.removeEventListener('input',editTemperature);
+    temperatureInput.removeEventListener('blur',endEdit);
+    temperatureInput.removeEventListener('keydown',editKey);
     presetButtons.forEach(button=>button.removeEventListener('click',selectPreset));
     unitControl.removeEventListener('click',toggleUnit);
     freezeButton.removeEventListener('click',freeze);
     clearButton.removeEventListener('click',clearFrozen);
     logAxes.removeEventListener('change',toggleLogAxes);
-    peakControl.removeEventListener('change',togglePeakMarkers);
+    peakControl.removeEventListener('change',redrawGraph);
+    spectrumControl.removeEventListener('change',redrawGraph);
     exitanceControl.removeEventListener('change',updateExitanceDisplay);
   };
 }
