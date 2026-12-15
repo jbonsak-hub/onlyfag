@@ -263,24 +263,11 @@ const isotopeUses=[
     'Hvilken av dem hadde størst andel igjen i 2016 hvis vi bare regner med radioaktivt henfall?',
     '<strong>Cs-137</strong> har en halveringstid på <strong>30,08 år</strong>. For <strong>Sr-90</strong> er den <strong>28,91 år</strong>.',
     '<strong>Cs-137</strong>. Etter 30 år var litt over halvparten av Cs-137 igjen. For Sr-90 hadde det gått litt mer enn én halveringstid, så litt under halvparten var igjen.'),
-  {
-    label:'Fortidens klima',
-    figure:nuclideChartFigure('O-18',{details:true}),
-    prompt:`<p>Hva kan O-18 i en iskjerne fra Grønland fortelle om klimaet da snøen falt?</p>
-      <table class="q-matrix-table q-ice-core-data">
-        <caption>Eksempelverdier fra to islag</caption>
-        <thead><tr><th scope="col">Islag</th><th scope="col">O-18-atomer per million oksygenatomer</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">A</th><td>1 905</td></tr>
-          <tr><th scope="row">B</th><td>1 930</td></tr>
-        </tbody>
-      </table>
-      <p><strong>a)</strong> Finn O-18 i nuklidekartet. Kan radioaktivt henfall ha endret andelen O-18 i isen? Begrunn.</p>
-      <p>Vann med O-18 kondenserer litt lettere enn vann med O-16. I kalde perioder faller mer av fuktigheten ut som nedbør før lufta når innlandsisen.</p>
-      <p><strong>b)</strong> Hvilket lag tyder på kaldest klima? Bruk tallene og forklar hva som skjer med O-18 på vei mot innlandsisen.</p>`,
-    answer:`<p><strong>a) O-18 er stabil.</strong> Andelen O-18 i islaget endrer seg derfor ikke på grunn av radioaktivt henfall.</p>
-      <p><strong>b) Lag A</strong> tyder på kaldest klima. Det har 1 905 O-18-atomer per million oksygenatomer, mot 1 930 i lag B. Nedbøren underveis tar med seg forholdsvis mer O-18 enn O-16. Når mer fuktighet faller ut før lufta når innlandsisen, synker andelen O-18 i vanndampen som er igjen. Da får snøen på innlandsisen også en lavere andel O-18.</p>`
-  },
+  detail('Fortidens klima','O-18','Forskere måler andelen O-18 i gamle islag for å få spor etter klimaet da snøen falt.',
+    'Finn O-18. Hva betyr tallet under «Naturlig forekomst»?',
+    'To islag har ulik andel O-18. En elev mener at noe av O-18 i det eldste laget har henfalt. Vurder forklaringen ved hjelp av nuklidekartet.',
+    'Omtrent <strong>0,20 %</strong> av oksygenatomene i en typisk naturlig prøve er O-18. Det tilsvarer omtrent to av tusen oksygenatomer.',
+    '<strong>O-18 er stabil.</strong> Derfor kan ikke radioaktivt henfall av O-18 forklare forskjellen. Andelen av en radioaktiv isotop som C-14 kan derimot avta over tid fordi kjernene henfaller.'),
   detail('Grunnvann','Cl-36','Forskere kan bruke Cl-36 til å finne alderen på svært gammelt grunnvann.',
     'Hvilke to grunnstoffer kan Cl-36 bli til? Hvilket av dem er en edelgass?',
     'Omtrent hvor mange av 1 000 henfall vil gi en kjerne av edelgassen?',

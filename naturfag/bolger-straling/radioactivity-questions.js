@@ -1,5 +1,5 @@
 import {createReactionVariant, missingReactions, neptuniumChain, ionisation} from './reaction-practice.js?v=20261215-bank';
-import {leadQuestion, uraniumQuestion, chainVariants, isotopeUsesQuestion} from './chart-practice.js?v=20261215-paleoklima';
+import {leadQuestion, uraniumQuestion, chainVariants, isotopeUsesQuestion} from './chart-practice.js?v=20261215-oksygen18';
 import {smokeDetectorQuestion} from './smoke-detector-question.js?v=20261213-nuklidekart';
 import {nuclideChartFigure} from './nuclide-chart-figure.js?v=20261215-bank';
 import {massChallenge} from './mass-challenge.js?v=20261215-bank';
