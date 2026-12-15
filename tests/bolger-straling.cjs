@@ -2057,7 +2057,7 @@ function assertMatrixQuestion(q,correct){
   const card=bank.locator('[data-question="ra-q16"]');
   const tablist=card.getByRole('tablist',{name:'Bruk av isotoper'});
   const tabs=tablist.getByRole('tab');
-  const regions=['astatine','F-18','I-123','Cu-64','H-3','C-13','Co-60','Cs-137','Cl-36','Ir-192','Cu-63'];
+  const regions=['astatine','F-18','I-123','Cu-64','H-3','C-13','Co-60','Cs-137','O-18','Cl-36','Ir-192','Cu-63'];
   assert.equal(await tabs.count(),regions.length);
   assert.equal(await tabs.first().getAttribute('aria-selected'),'true');
   await card.locator('.q-open').fill('Mitt svar om astat og kalium');

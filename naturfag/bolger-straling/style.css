@@ -377,6 +377,10 @@ body.dark{color-scheme:dark;--bg:#12251f;--surface:#1a3028;--sidebar:#152a22;--i
  .q-has-figure .q-figure{grid-area:2/2/4;margin:0}
  .q-card:has(.q-nuclide-chart){grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr)}
 }
+.q-ice-core-data{max-width:29rem;margin:16px 0;font-size:13px;font-variant-numeric:tabular-nums;font-weight:400}
+.q-ice-core-data caption{text-align:left;color:var(--muted);font-size:13px;margin-bottom:5px}
+.q-ice-core-data th:first-child{width:22%}
+.q-ice-core-data :is(thead th,tbody td){padding:6px 8px;text-align:center}
 /* Isotope examples share one card and keep every tab visible at narrow widths. */
 .q-tab-title{font-size:1.25rem;line-height:1.25;letter-spacing:-.015em;margin:0 0 12px}
 .q-tab-list{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
@@ -460,7 +464,8 @@ body.dark{color-scheme:dark;--bg:#12251f;--surface:#1a3028;--sidebar:#152a22;--i
 .q-card[data-question^="ra-"] .q-next-variant{font-size:13px;min-height:36px;padding:6px 11px}
 .q-card[data-question^="ra-"] :is(.q-matrix-row-result,.q-matrix-feedback,.rp-feedback,.q-chart-check [role=status]):empty{display:none}
 .q-card[data-question^="ra-"] .q-actions button.q-next-variant{color:var(--green);font-size:13px}
-.q-card:is([data-question="ra-q26"],[data-question="ra-q16"]) .q-prompt p+p{margin:16px 0 0 var(--indent);font-size:15px;line-height:1.55;font-weight:400}
+.q-card:is([data-question="ra-q26"],[data-question="ra-q16"]) .q-prompt :is(p+p,.q-ice-core-data+p){margin:16px 0 0 var(--indent);font-size:15px;line-height:1.55;font-weight:400}
+.q-card[data-question="ra-q16"] .q-prompt .q-ice-core-data+p+p{margin-inline-start:0}
 .q-card:is([data-question="ra-q23"],[data-question="ra-q24"]) .q-prompt p+p{color:var(--muted);margin-top:-4px}
 .q-card[data-question="ra-q18"]{display:block}
 .q-card[data-question="ra-q18"] .q-figure{padding:12px}
