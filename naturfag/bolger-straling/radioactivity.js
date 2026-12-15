@@ -3,7 +3,7 @@ import {nuclideIntroHtml, mountNuclideIntro} from './nuclide-intro.js?v=20261214
 import {nuclearEnergyHtml, mountNuclearEnergy} from './nuclear-energy.js?v=20261213-kjernebegreper';
 import {isotopeBuilderHtml, mountIsotopeBuilder} from './isotope-builder.js?v=20261214-kartlayout';
 import {decayLessonHTML, mountDecayLesson} from './decay-lesson.js?v=20261214-nuklideguide';
-import {radioactivityQuestions} from './radioactivity-questions.js?v=20261215-bank';
+import {radioactivityQuestions} from './radioactivity-questions.js?v=20261215-isotopfaner';
 import {radonSeriesHtml} from './radon-series.js?v=20261213-straling';
 import {ionisationIntroHtml, shieldingHtml, internalExposureHtml, mountIonisationModels} from './ionisation-models.js?v=20261213-straling';
 

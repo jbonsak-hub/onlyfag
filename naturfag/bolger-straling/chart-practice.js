@@ -213,64 +213,78 @@ export const chainVariants=[
   chain('Ru-106','Pd-106','En liten plate med Ru-106 kan brukes til å behandle en svulst i øyet.')
 ];
 
-function detail(source,context,questionA,questionB,answerA,answerB) {
+function detail(label,source,context,questionA,questionB,answerA,answerB) {
   const pair=(a,b)=>`<p><strong>a)</strong> ${a}</p><p><strong>b)</strong> ${b}</p>`;
   return {
-    id:'ra-q16',type:'open',level:'Utfordring',figure:nuclideChartFigure(source,{details:true}),
+    label,figure:nuclideChartFigure(source,{details:true}),
     prompt:`<p>${context} Bruk detaljpanelet i kartet.</p>${pair(questionA,questionB)}`,
     answer:pair(answerA,answerB)
   };
 }
 
-export const detailVariants=[
-  detail('F-18','Et sykehus skal få levert sporstoff til en PET-undersøkelse.',
+const isotopeUses=[
+  {
+    label:'Astat og kalium',figure:nuclideChartFigure('astatine',{details:true}),
+    prompt:'<p>Søk i kartet og bruk detaljpanelet.</p><p><strong>a) At-220.</strong> Finn datterkjernen i hver gren. Hvilken gren er vanligst?</p><p><strong>b) K-40</strong> finnes blant annet i bananer. Hvor stor andel av naturlig kalium er <span class="rp-example">K-40</span>? Hvor mange av 10 000 kaliumatomer tilsvarer det?</p>',
+    answer:'<p><strong>a)</strong> Omtrent 92 % av henfallene er beta minus til <strong>Rn-220</strong>. Omtrent 8 % er alfa til <strong>Bi-216</strong>.</p><p><strong>b)</strong> Andelen er <strong>0,0117 %</strong>. Det tilsvarer omtrent ett K-40-atom per 10 000 kaliumatomer.</p>'
+  },
+  detail('PET-transport','F-18','Et sykehus skal få levert sporstoff til en PET-undersøkelse.',
     'Finn halveringstidene til F-18 og O-15. Oppgi begge i minutter.',
     'Kjøreturen tar 20 minutter. Hvilken isotop er best egnet for transporten? Begrunn svaret.',
     'F-18 har en halveringstid på omtrent <strong>110 minutter</strong>. For O-15 er den 122 sekunder, altså omtrent <strong>2 minutter</strong>.',
     '<strong>F-18</strong>. Etter 20 minutter er mesteparten av F-18 igjen. For O-15 har det gått nesten ti halveringstider, så bare omtrent én tusendel er igjen.'),
-  detail('I-123','Skjoldbruskkjertelen tar opp jod. Leger bruker I-123 til å undersøke kjertelen og I-131 til behandling.',
+  detail('Jod i medisin','I-123','Skjoldbruskkjertelen tar opp jod. Leger bruker I-123 til å undersøke kjertelen og I-131 til behandling.',
     'Hvilken datterkjerne får vi ved det første henfallet av hver isotop?',
     'Omtrent hvor stor andel er igjen av hver jodisotop etter åtte døgn?',
     'I-123 blir til <strong>Te-123</strong>, mens I-131 blir til <strong>Xe-131</strong>.',
     'Omtrent <strong>halvparten av I-131</strong> er igjen etter én halveringstid. For I-123 er halveringstiden bare 13,2 timer. Etter åtte døgn har det gått over 14 halveringstider, så <strong>under 0,01 %</strong> er igjen.'),
-  detail('Cu-64','Leger kan bruke Cu-64 til å finne svulster med en PET-skanner.',
+  detail('PET av svulster','Cu-64','Leger kan bruke Cu-64 til å finne svulster med en PET-skanner.',
     'Finn begge datterkjernene til Cu-64. Hvilken av dem dannes oftest?',
     'Omtrent hvor mange kjerner av hver type forventer du hvis 200 Cu-64-kjerner henfaller?',
     'Henfallet gir oftest <strong>Ni-64</strong> (61,5 %). Den andre datterkjernen er <strong>Zn-64</strong> (38,5 %).',
     '200 · 0,615 = <strong>123 Ni-64-kjerner</strong>. De øvrige 200 − 123 = <strong>77</strong> blir til <strong>Zn-64</strong>.'),
-  detail('H-3','Hydrogenet i en vannprøve kan fortelle oss når vannet trengte ned i bakken.',
+  detail('Vannprøver','H-3','Hydrogenet i en vannprøve kan fortelle oss når vannet trengte ned i bakken.',
     'Sammenlign H-2 og H-3. Hvilken isotop kan brukes som en radioaktiv klokke? Hva blir den til?',
     'Hvor stor andel av denne isotopen er igjen etter omtrent 25 år i en lukket prøve?',
     '<strong>H-3</strong> er radioaktiv og blir til <strong>He-3</strong>. H-2 er stabil.',
     'Halveringstiden er 12,32 år. Etter omtrent to halveringstider står vi igjen med halvparten av halvparten, altså <strong>25 %</strong>.'),
-  detail('C-13','Ved en pustetest for magesårbakterier kan pasienten drikke en løsning med ekstra C-13.',
+  detail('Pustetest','C-13','Ved en pustetest for magesårbakterier kan pasienten drikke en løsning med ekstra C-13.',
     'Hvorfor gir C-13 ingen stråledose fra radioaktivt henfall? Sammenlign med C-14.',
     'Hvor mange C-13-atomer forventer du blant 10 000 karbonatomer i en vanlig prøve før testen?',
     '<strong>C-13 er stabil</strong>. C-14 sender derimot ut beta minus-stråling og blir til N-14.',
     'Kartet oppgir den naturlige andelen som 1,06 %. Det gir 10 000 · 0,0106 = <strong>106 C-13-atomer</strong>.'),
-  detail('Co-60','Gammastråling fra en Co-60-kilde kan sterilisere medisinsk utstyr.',
+  detail('Sterilisering','Co-60','Gammastråling fra en Co-60-kilde kan sterilisere medisinsk utstyr.',
     'Kartet viser beta minus-henfall for Co-60. Hvilken kjerne dannes, og hvordan kan det også komme gammastråling?',
     'Hvor lang tid tar det før bare en firedel av de opprinnelige Co-60-kjernene er igjen? Oppgi svaret i år.',
     'Ved beta minus-henfall dannes <strong>Ni-60</strong>. Datterkjernen har overskuddsenergi som den sender ut som <strong>gammastråling</strong>.',
     'Én halveringstid er omtrent 1 925 døgn. To halveringstider gir 2 · 1 925 / 365 ≈ <strong>10,5 år</strong>.'),
-  detail('Cs-137','Etter Tsjernobyl-ulykken i 1986 fant man blant annet Cs-137 og Sr-90 i nedfallet.',
+  detail('Tsjernobyl','Cs-137','Etter Tsjernobyl-ulykken i 1986 fant man blant annet Cs-137 og Sr-90 i nedfallet.',
     'Hvor lang halveringstid har hver av de to isotopene?',
     'Hvilken av dem hadde størst andel igjen i 2016 hvis vi bare regner med radioaktivt henfall?',
     '<strong>Cs-137</strong> har en halveringstid på <strong>30,08 år</strong>. For <strong>Sr-90</strong> er den <strong>28,91 år</strong>.',
     '<strong>Cs-137</strong>. Etter 30 år var litt over halvparten av Cs-137 igjen. For Sr-90 hadde det gått litt mer enn én halveringstid, så litt under halvparten var igjen.'),
-  detail('Cl-36','Forskere kan bruke Cl-36 til å finne alderen på svært gammelt grunnvann.',
+  detail('Grunnvann','Cl-36','Forskere kan bruke Cl-36 til å finne alderen på svært gammelt grunnvann.',
     'Hvilke to grunnstoffer kan Cl-36 bli til? Hvilket av dem er en edelgass?',
     'Omtrent hvor mange av 1 000 henfall vil gi en kjerne av edelgassen?',
     'De to mulighetene er <strong>argon (Ar-36)</strong> og svovel (S-36). Argon er en edelgass.',
     '98,1 % av henfallene gir Ar-36. Det tilsvarer 1 000 · 0,981 = <strong>981 argonkjerner</strong>.'),
-  detail('Ir-192','Med Ir-192 kan man oppdage sprekker i sveiseskjøter uten å skjære opp røret.',
+  detail('Sveiseskjøter','Ir-192','Med Ir-192 kan man oppdage sprekker i sveiseskjøter uten å skjære opp røret.',
     'Hvilke to datterkjerner kan Ir-192 danne?',
     'Omtrent hvor mange av 1 000 henfall vil følge den sjeldneste grenen?',
     'Datterkjernene er <strong>Pt-192</strong> (95,24 %) og <strong>Os-192</strong> (4,76 %).',
     'Den sjeldneste grenen gir Os-192. Vi forventer 1 000 · 0,0476 ≈ <strong>48 henfall</strong>.'),
-  detail('Cu-63','En elektrisk ledning inneholder kobber med naturlig isotopsammensetning.',
+  detail('Kobberledning','Cu-63','En elektrisk ledning inneholder kobber med naturlig isotopsammensetning.',
     'Finn de to stabile kobberisotopene. Hvor stor andel utgjør hver av dem?',
     'Må det være nøyaktig 692 Cu-63-atomer blant 1 000 tilfeldig valgte kobberatomer? Begrunn svaret.',
     '<strong>Cu-63</strong> utgjør <strong>69,15 %</strong> og <strong>Cu-65</strong> utgjør <strong>30,85 %</strong>.',
     'Vi forventer 1 000 · 0,6915 ≈ <strong>692 Cu-63-atomer</strong>. Dette er et gjennomsnitt. Antallet kan variere fra én liten prøve til en annen.')
 ];
+
+export const isotopeUsesQuestion={
+  ...isotopeUses[0],
+  id:'ra-q16',
+  type:'open',
+  level:'Utfordring',
+  title:'Bruk av isotoper',
+  tabs:isotopeUses
+};

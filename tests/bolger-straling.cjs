@@ -319,7 +319,7 @@ function assertMatrixQuestion(q,correct){
  const halfLifeGraph=numeric.get('ra-q9').figure;
  assert.match(halfLifeGraph,/Antall halveringstider/);
  assert.match(halfLifeGraph,/C-14 igjen \(g\)/);
- assert.doesNotMatch(halfLifeGraph,/søyle/i);
+ assert.doesNotMatch(halfLifeGraph,/søyle|stroke-dasharray/i);
  assert.match(halfLifeGraph,/<polyline\b|<path\b[^>]*\bd="M[^"]*(?:[QC]|L[^"]*L)/i);
  const symbolReaction=radioactivity.questions.find(q=>q.id==='ra-q27');
  assert.equal(symbolReaction.layout,'choices');
@@ -1958,10 +1958,10 @@ function assertMatrixQuestion(q,correct){
   const bank=await route('radioaktivitet','oppgaver');
   for(const [id,selector,attempts] of [
    ['ra-q2','.q-number-part legend',3],['ra-q27','.q-matrix-choice-set legend > span:first-child',1],
-   ['ra-q23','.rp-isotope',3],['ra-q1','.q-prompt',1],['ra-q14','.q-prompt',3],['ra-q16','.q-prompt',1]
+   ['ra-q23','.rp-isotope',3],['ra-q1','.q-prompt',1],['ra-q14','.q-prompt',3]
   ]){
    const card=bank.locator(`[data-question="${id}"]`),next=card.locator('.q-next-variant');
-   const check=card.locator(id==='ra-q16'?'.show-answer':'button[type=submit]');
+   const check=card.locator('button[type=submit]');
    const task=card.locator(selector),before=await task.allTextContents();
    assert.equal(await next.isVisible(),false,id);
    if(id==='ra-q2'){
@@ -2051,6 +2051,40 @@ function assertMatrixQuestion(q,correct){
   assert.deepEqual(await detailChart.locator('.datum span').allTextContents(),['Protontall','Nøytrontall','Massetall']);
   assert.doesNotMatch(await detailChart.locator('#details').innerText(),/elektroninnfang|EC/i);
   assert.match(await detailChart.locator('#legend').textContent(),/β⁺/);
+ });
+ await attempt('Isotope use tabs keep drafts separate and load one nuclide chart',async()=>{
+  const bank=await route('radioaktivitet','oppgaver');
+  const card=bank.locator('[data-question="ra-q16"]');
+  const tablist=card.getByRole('tablist',{name:'Bruk av isotoper'});
+  const tabs=tablist.getByRole('tab');
+  const regions=['astatine','F-18','I-123','Cu-64','H-3','C-13','Co-60','Cs-137','Cl-36','Ir-192','Cu-63'];
+  assert.equal(await tabs.count(),regions.length);
+  assert.equal(await tabs.first().getAttribute('aria-selected'),'true');
+  await card.locator('.q-open').fill('Mitt svar om astat og kalium');
+  await tabs.first().focus();
+  await tabs.first().press('ArrowRight');
+  assert.equal(await tabs.first().getAttribute('aria-selected'),'true');
+  await tabs.nth(1).press('Enter');
+  assert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true');
+  assert.equal(await card.locator('.q-open').inputValue(),'');
+  await card.locator('.q-open').fill('Mitt svar om PET');
+  for(const [index,region] of regions.entries()){
+   await tabs.nth(index).click();
+   const panel=card.getByRole('tabpanel');
+   assert.equal(await card.getByRole('tab',{selected:true}).count(),1);
+   assert.equal(await card.locator('iframe').count(),1);
+   const src=await panel.locator('iframe').getAttribute('src');
+   assert.ok(src.includes('region='+region)&&src.includes('details=1'),region);
+   assert.equal(await panel.locator('.q-answer').isVisible(),false);
+   assert.ok((await panel.locator('.q-prompt').innerText()).includes('b)'));
+  }
+  await card.getByRole('button',{name:'Vis veiledende svar'}).click();
+  assert.match(await card.locator('.q-answer').innerText(),/69,15 %/);
+  await tabs.first().click();
+  assert.equal(await card.locator('.q-open').inputValue(),'Mitt svar om astat og kalium');
+  await tabs.nth(1).click();
+  assert.equal(await card.locator('.q-open').inputValue(),'Mitt svar om PET');
+  await page.reload();
  });
  await attempt('Published radioactivity preserves the bookmark from the merged exercise',async()=>{
   const key='onlyfag-bolger-straling-v1';

@@ -215,6 +215,7 @@ function renderBank(){
    });
    if(typeof dispose==='function')figureCleanups.set(q.id,dispose);
   }
+  if(q.tabs)mountQuestionTabs(q,card);
   if(!q.practice)return;
   const {practice,topic,index}=q;
   const trigger=card.querySelector(q.type==='open'?'.show-answer':'button[type="submit"]');
@@ -253,7 +254,7 @@ function renderBank(){
   });
  }
  for(const q of questions){
-  if(q.mountFigure||q.practice)mountQuestion(q,bank.querySelector(`[data-question="${q.id}"]`));
+  if(q.mountFigure||q.practice||q.tabs)mountQuestion(q,bank.querySelector(`[data-question="${q.id}"]`));
  }
  cleanup=()=>figureCleanups.forEach(dispose=>dispose());
 }
@@ -317,9 +318,11 @@ function matrixFormHtml(q,draft){
   <div class="q-matrix-actions"><button type="submit">Sjekk</button><p class="q-matrix-feedback" role="status"></p></div>
  </form>`;
 }
-function questionHtml(q){
- const solved=mastered.has(q.id);
- const bookmarked=!!saved.bookmarks[q.id],draft=drafts[q.id]||'';
+function questionStateKey(q){
+ return q.tabs?`${q.id}/${q.activeTab??0}`:q.id;
+}
+function questionBodyHtml(q){
+ const draft=drafts[questionStateKey(q)]||'';
  const prompt=`<div class="q-prompt" id="prompt-${q.id}">${q.prompt}</div>`;
  const input=q.type==='mcq'?`<div class="q-choices" role="group" aria-labelledby="prompt-${q.id}">${shuffledChoices(q).map(({choice:c,index},i)=>`<button class="q-choice" data-choice="${index}" aria-pressed="false"><span class="choice-letter">${String.fromCharCode(65+i)}</span><span>${c}</span></button>`).join('')}</div>`:
   q.type==='number'?numberFormHtml(q,draft):
@@ -332,17 +335,73 @@ function questionHtml(q){
  const hint=q.hint?`<div class="q-hint" id="hint-${q.id}" hidden>${q.hint}</div>`:'';
  const explanation=q.hideExplanation?'':`<div class="q-answer" hidden><div class="feedback" aria-live="polite"></div><div class="solution">${solutionHtml(q)}</div>${q.type==='open'?`<div class="self-mark"><button data-self="yes">Dette fikk jeg til</button><button data-self="again" class="secondary">Øv igjen senere</button></div>`:''}</div>`;
  const controls=input+actions+hint+explanation;
- const body=q.figure?
+ return q.figure?
   `${prompt}<div class="q-figure">${q.figure}</div><div class="q-controls">${controls}</div>`:
   prompt+controls;
+}
+function questionTabsHtml(q){
+ const active=q.activeTab??0;
+ const tabs=q.tabs.map(({label},index)=>`
+  <button type="button" role="tab" id="tab-${q.id}-${index}" aria-controls="panel-${q.id}-${index}"
+    aria-selected="${index===active}" tabindex="${index===active?0:-1}">${escapeHtml(label)}</button>
+ `).join('');
+ const panels=q.tabs.map((tab,index)=>`
+  <div class="q-tab-panel${tab.figure?' q-has-figure':''}" role="tabpanel" id="panel-${q.id}-${index}"
+    aria-labelledby="tab-${q.id}-${index}" ${index===active?'':'hidden'}>${index===active?questionBodyHtml({...q,...tab}):''}</div>
+ `).join('');
+ return `<h2 class="q-tab-title" id="title-${q.id}">${escapeHtml(q.title)}</h2>
+  <div class="q-tab-list" role="tablist" aria-labelledby="title-${q.id}">${tabs}</div>${panels}`;
+}
+function mountQuestionTabs(q,card){
+ const tablist=card.querySelector('.q-tab-list');
+ const tabs=[...tablist.querySelectorAll('[role="tab"]')];
+ const panels=tabs.map(tab=>document.getElementById(tab.getAttribute('aria-controls')));
+ function focusTab(index){
+  tabs.forEach((tab,i)=>tab.tabIndex=i===index?0:-1);
+  tabs[index].focus({preventScroll:true});
+ }
+ tablist.addEventListener('click',event=>{
+  const index=tabs.indexOf(event.target.closest('[role="tab"]'));
+  if(index<0)return;
+  const previous=q.activeTab??0;
+  if(index!==previous){
+   tabs[previous].setAttribute('aria-selected','false');
+   panels[previous].hidden=true;
+   panels[previous].replaceChildren();
+   q.activeTab=index;
+   panels[index].innerHTML=questionBodyHtml({...q,...q.tabs[index]});
+   panels[index].hidden=false;
+   tabs[index].setAttribute('aria-selected','true');
+   card.querySelector('.q-status').hidden=!mastered.has(questionStateKey(q));
+  }
+  focusTab(index);
+ });
+ tablist.addEventListener('keydown',event=>{
+  const index=tabs.indexOf(event.target);
+  if(index<0)return;
+  const positions={ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:tabs.length-1};
+  if(!Object.hasOwn(positions,event.key))return;
+  event.preventDefault();
+  focusTab((positions[event.key]+tabs.length)%tabs.length);
+ });
+ tablist.addEventListener('focusout',event=>{
+  if(tablist.contains(event.relatedTarget))return;
+  tabs.forEach((tab,index)=>tab.tabIndex=index===(q.activeTab??0)?0:-1);
+ });
+}
+function questionHtml(q){
+ const solved=mastered.has(questionStateKey(q));
+ const bookmarked=!!saved.bookmarks[q.id];
+ const body=q.tabs?questionTabsHtml(q):questionBodyHtml(q);
  const type=q.type==='matrix'&&q.layout==='choices'?'mcq':q.type;
  const course=q.course?`<span class="q-course">(fra ${escapeHtml(q.course)})</span>`:'';
- return `<article class="q-card${q.figure?' q-has-figure':''}${q.type==='matrix'?' q-matrix':''}" data-question="${q.id}"><div class="q-top"><span class="q-number">${String(q.index+1).padStart(2,'0')}</span><span>${escapeHtml(q.level||'Bruk')}</span><span>· ${questionTypes[type]}</span>${course}<span class="q-status" ${solved?'':'hidden'}>✓ Mestret</span><span class="q-topic">${escapeHtml(q.topic.title)}</span><button class="q-bookmark" aria-label="${bookmarked?'Fjern bokmerke':'Merk oppgaven'}" aria-pressed="${bookmarked}" title="Merk oppgaven">${bookmarked?'★':'☆'}</button></div>${body}</article>`;
+ return `<article class="q-card${!q.tabs&&q.figure?' q-has-figure':''}${q.type==='matrix'?' q-matrix':''}" data-question="${q.id}"><div class="q-top"><span class="q-number">${String(q.index+1).padStart(2,'0')}</span><span>${escapeHtml(q.level||'Bruk')}</span><span>· ${questionTypes[type]}</span>${course}<span class="q-status" ${solved?'':'hidden'}>✓ Mestret</span><span class="q-topic">${escapeHtml(q.topic.title)}</span><button class="q-bookmark" aria-label="${bookmarked?'Fjern bokmerke':'Merk oppgaven'}" aria-pressed="${bookmarked}" title="Merk oppgaven">${bookmarked?'★':'☆'}</button></div>${body}</article>`;
 }
 function findQuestion(card){return allQuestions.find(q=>q.id===card.dataset.question);}
 function setSolved(q,card,solved){
- if(solved)mastered.add(q.id);
- else mastered.delete(q.id);
+ const stateKey=questionStateKey(q);
+ if(solved)mastered.add(stateKey);
+ else mastered.delete(stateKey);
  card.querySelector('.q-status').hidden=!solved;
  if(solved&&q.practice){
   q.unlocked=true;
@@ -433,7 +492,8 @@ document.addEventListener('submit',e=>{
 document.addEventListener('input',e=>{
  const card=e.target.closest('.q-card');
  if(!card||!e.target.matches('textarea,input,.q-matrix-sentence select'))return;
- if(e.target.closest('.q-figure')||findQuestion(card)?.type==='reaction')return;
+ const q=findQuestion(card);
+ if(e.target.closest('.q-figure')||q.type==='reaction')return;
  const matrix=e.target.closest('.q-matrix-form');
  if(matrix){
   const row=e.target.closest('[data-matrix-row]');
@@ -444,7 +504,7 @@ document.addEventListener('input',e=>{
   return;
  }
  const form=e.target.closest('.q-number-form--multi');
- drafts[card.dataset.question]=form?[...form.querySelectorAll('input')].map(input=>input.value):e.target.value;
+ drafts[questionStateKey(q)]=form?[...form.querySelectorAll('input')].map(input=>input.value):e.target.value;
  if(form){
   e.target.removeAttribute('aria-invalid');
   e.target.parentElement.querySelector('.q-number-result').textContent='';

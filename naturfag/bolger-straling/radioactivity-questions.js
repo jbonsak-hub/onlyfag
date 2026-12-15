@@ -1,5 +1,5 @@
 import {createReactionVariant, missingReactions, neptuniumChain, ionisation} from './reaction-practice.js?v=20261215-bank';
-import {leadQuestion, uraniumQuestion, chainVariants, detailVariants} from './chart-practice.js?v=20261215-bank';
+import {leadQuestion, uraniumQuestion, chainVariants, isotopeUsesQuestion} from './chart-practice.js?v=20261215-isotopfaner';
 import {smokeDetectorQuestion} from './smoke-detector-question.js?v=20261213-nuklidekart';
 import {nuclideChartFigure} from './nuclide-chart-figure.js?v=20261215-bank';
 import {massChallenge} from './mass-challenge.js?v=20261215-bank';
@@ -83,17 +83,14 @@ function graph(id,title,description,{maxX,maxY,xTicks,yTicks,xLabel,yLabel,draw}
 const halfLifeGraph=graph('ra-q9','Mengde C-14 over tid',
   'Kurven viser 40 gram ved start og 20, 10, 5 og 2,5 gram etter én, to, tre og fire halveringstider.',
   {
-    maxX:4,maxY:40,xTicks:[0,1,2,3,4].map(v=>[v,v]),yTicks:[0,5,10,20,30,40].map(v=>[v,v]),
+    maxX:4,maxY:40,xTicks:[0,1,2,3,4].map(v=>[v,v]),yTicks:[0,10,20,30,40].map(v=>[v,v]),
     xLabel:'Antall halveringstider',yLabel:'C-14 igjen (g)',
     draw:(x,y)=>{
-      const point=t=>[x(t),y(40*2**(-t))];
-      const curve=Array.from({length:101},(_,i)=>point(i/25).map(n=>n.toFixed(2)).join(' '));
-      return `<path d="M${x(0)} ${y(5)}H${x(3)}V${y(0)}" stroke="${orange}" stroke-width="1.8" stroke-dasharray="4 3" fill="none"/>
-        <path d="M${curve.join('L')}" fill="none" stroke="${green}" stroke-width="3"/>
-        ${[0,1,2,3,4].map(t=>{
-          const [cx,cy]=point(t);
-          return `<circle cx="${cx}" cy="${cy}" r="4.4" fill="${t===3?orange:green}" stroke="${surface}" stroke-width="1.4"/>`;
-        }).join('')}`;
+      const curve=Array.from({length:101},(_,i)=>{
+        const t=i/25;
+        return `${x(t).toFixed(2)} ${y(40*2**(-t)).toFixed(2)}`;
+      });
+      return `<path d="M${curve.join('L')}" fill="none" stroke="${green}" stroke-width="3"/>`;
     }
   });
 
@@ -240,9 +237,5 @@ export const radioactivityQuestions=[
     answer:'Den stiplede linja treffer kurven ved omtrent <strong>10 700 år</strong>. Regnet fra 2026 tilsvarer det omtrent 8700 f.Kr., som er innenfor perioden i oppgaven. Virkelige dateringer må kalibreres.'
   },
   repeatable(uraniumQuestion,rotation(chainVariants),'Gi meg en ny kjede'),
-  repeatable({
-    id:'ra-q16',type:'open',level:'Utfordring',figure:nuclideChartFigure('astatine',{details:true}),
-    prompt:'<p>Søk i kartet og bruk detaljpanelet.</p><p><strong>a) At-220.</strong> Finn datterkjernen i hver gren. Hvilken gren er vanligst?</p><p><strong>b) K-40</strong> finnes blant annet i bananer. Hvor stor andel av naturlig kalium er <span class="rp-example">K-40</span>? Hvor mange av 10 000 kaliumatomer tilsvarer det?</p>',
-    answer:'<p><strong>a)</strong> Omtrent 92 % av henfallene er beta minus til <strong>Rn-220</strong>. Omtrent 8 % er alfa til <strong>Bi-216</strong>.</p><p><strong>b)</strong> Andelen er <strong>0,0117 %</strong>. Det tilsvarer omtrent ett K-40-atom per 10 000 kaliumatomer.</p>'
-  },rotation(detailVariants),'Gi meg en ny oppgave',1)
+  isotopeUsesQuestion
 ];
