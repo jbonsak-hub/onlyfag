@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e9ede6">
+<meta name="description" content="Utforsk celler, DNA, proteinsyntese, arv, evolusjon og bioteknologi i naturfag på Vg1. Interaktive modeller, fagbegreper og oppgaver.">
+<title>Gener og arv · OnlyFag</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
+<link rel="stylesheet" href="/assets/site-nav.css?v=20261202-sidemeny">
+<link rel="stylesheet" href="gener-arv/style.css">
+<link rel="stylesheet" href="gener-arv/celler.css">
+<link rel="stylesheet" href="gener-arv/protein.css">
+<link rel="stylesheet" href="gener-arv/arv.css">
+<link rel="stylesheet" href="gener-arv/evolusjon.css">
+<link rel="stylesheet" href="gener-arv/biotek.css">
+<script src="/assets/site-nav.js?v=20261202-sidemeny" defer></script>
+<script type="module" src="gener-arv/app.js"></script>
+</head>
+<body>
+<script>try{document.body.classList.toggle('dark', localStorage.getItem('chemTheme')==='dark')}catch{}</script>
+<a class="jump" href="#innhold">Hopp til innholdet</a>
+<aside id="sidebar" class="sidebar" data-nav-minimizable="(min-width:861px)" data-nav-preference="onlyfag-gener-menu" aria-label="Temameny">
+  <div class="side-head"><a href="/naturfag.html" class="brand"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 18C.9 9.1 8.1 3.6 20.5 3.5c0 12.8-5.7 18.3-13.1 15.1M3.7 21l11-11"/></svg>Naturfag</a><button class="bare" id="close-nav" aria-label="Lukk meny">✕</button></div>
+  <strong class="group-title">Gener og arv</strong>
+  <nav id="subjects" aria-label="Velg tema"></nav>
+  <nav id="extras" aria-label="Øv på tvers av temaer"></nav>
+  <div class="side-bottom"><a href="./">← Alle prototyper</a><a class="home" href="/">OnlyFag</a></div>
+</aside>
+<button id="shade" hidden aria-label="Lukk meny"></button>
+<div class="workspace">
+  <header class="mast"><button id="menu-button" class="bare" aria-label="Åpne temamenyen" aria-controls="sidebar" aria-expanded="false">☰</button>
+    <strong>Gener og arv</strong><span class="proto">Prototype</span>
+    <div class="tools"><button id="info" data-info-native class="bare" aria-label="Om modulen og kilder" title="Om modulen og kilder"></button><button class="bare" id="theme" aria-label="Bytt fargetema"></button><button class="bare" id="full" title="Fullskjerm" aria-label="Fullskjerm"></button></div>
+  </header>
+  <main id="innhold" tabindex="-1"><noscript>Slå på JavaScript for å bruke modellene og oppgavene.</noscript></main>
+  <footer><span>Bonsak · OnlyFag</span><span id="notice" role="status"></span><button id="print">Skriv ut</button></footer>
+</div>
+<dialog id="about" aria-labelledby="about-title">
+  <form method="dialog"><button class="bare" aria-label="Lukk">✕</button></form>
+  <h2 id="about-title">Gener og arv</h2>
+  <p>Naturfag Vg1. Bruk fagstoffet som oppslagsverk, eller gå rett til en oppgave. De siste oppgavene merket «Utforsk» går litt utenfor kjernestoffet.</p>
+  <h3>Øving</h3>
+  <p>Prosenten ved et tema viser hvor ofte du svarte riktig på første forsøk i de siste 20 automatisk rettede oppgavene. Oppgaver der du åpnet hint eller fasit før første svar, og svar du vurderer selv, holdes utenfor.</p>
+  <p>Resultater, oppgaver du har sett, og bokmerker lagres i denne nettleseren. Fritekstsvar forsvinner når du laster siden på nytt. Du kan dele en bestemt oppgave eller modell ved å kopiere adressen.</p>
+  <h3>Fagkilder og inspirasjon</h3>
+  <ul id="sources"></ul>
+  <button id="clear">Nullstill øvingshistorikk og bokmerker</button>
+  <p id="confirm" hidden>Vil du slette historikken og alle bokmerkene i Gener og arv? <button id="yes">Ja, slett</button> <button id="no">Avbryt</button></p>
+  <p class="credit">Jack Bonsak · Elvebakken vgs</p>
+</dialog>
+<dialog id="picker" aria-labelledby="list-title"><form method="dialog"><button class="bare" aria-label="Lukk">✕</button></form><h2 id="list-title">Velg oppgave</h2><div id="list"></div></dialog>
+</body></html>

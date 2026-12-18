@@ -1,0 +1,123 @@
+/* Inheritance models and figures */
+.arv {
+  width:100%; margin-inline:auto; max-width:630px;
+  color:var(--ink); font-size:14px; line-height:1.4;
+  container-type:inline-size; container-name:arv;
+  --arv-teal:#177c70; --arv-coral:#b75042;
+}
+body.dark .arv { --arv-teal:#76cebc; --arv-coral:#ffab9f }
+.arv .arv-art {display:block;width:100%;max-height:320px;margin:auto;fill:var(--ink);text-anchor:middle;font-family:inherit}
+.arv button {min-height:38px; font-family:inherit; font-size:14px; line-height:1.2}
+.arv .arv-choices, .arv-draw, .arv-group, .arv-wheel-top {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px}
+.arv .arv-choices button,.arv-draw button {padding:8px 13px}
+.arv .arv-group {gap:10px}
+.arv .arv-parents {display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-bottom:9px}
+.arv .arv-parents.arv-plants {grid-template-columns:1fr 1fr}
+.arv .arv-parents .arv-group {flex-direction:column;gap:5px}
+.arv .arv-parents .arv-group:first-child strong,.arv .arv-grid thead th {color:var(--arv-teal)}
+.arv .arv-parents .arv-group:nth-child(2) strong,.arv .arv-grid tbody th {color:var(--arv-coral)}
+.arv .arv-grid {
+  width:100%;max-width:492px;margin-inline:auto; border-collapse:separate; table-layout:fixed;
+  border-spacing:5px;padding:0; text-align:center;
+}
+.arv .arv-grid th, .arv .arv-grid td {line-height:1.22;vertical-align:middle; font-size:18px; text-align:center; padding:0; border:0}
+.arv .arv-grid th {font-weight:750}
+.arv .arv-grid thead td {color:var(--muted);width:12%;font-weight:500}
+.arv .arv-grid thead th {height:31px;border-bottom:2px solid currentColor}
+.arv .arv-grid tbody th {border-right:2px solid currentColor}
+.arv .arv-grid tbody td {border:1px solid var(--line);background:var(--sidebar);border-radius:12px;overflow:hidden}
+.arv .arv-pencil {width:100%;min-height:78px;font-size:20px;background:transparent;border:0;color:var(--green)}
+.arv .arv-pencil:hover {background:var(--green-soft)}
+.arv .arv-pencil:focus-visible {outline-offset:-4px}
+.arv-result {display:grid;place-items:center;align-content:center; min-height:80px; padding:8px; column-gap:8px;row-gap:1px}
+.arv-result:has(svg) {grid-template-columns:58px max-content;justify-content:center}
+.arv-result svg {width:58px;grid-row:1/3}
+.arv-result b {align-self:end; font-size:20px}
+.arv-result span {align-self:start; font-size:14px;color:var(--muted)}
+.arv-result.arv-mark {background:var(--green-soft)}
+.arv-result.arv-mark span {font-weight:750;color:var(--green)}
+.arv-summary {max-width:474px; margin:5px auto 10px}
+.arv-key {text-align:right; color:var(--muted);font-size:13px;padding-inline:2px}
+.arv-key span::before {content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:#e9b435}
+.arv-key span+span::before {background:#63973c}
+.arv-bar {display:grid;grid-template-columns:75px minmax(0,1fr) 108px; align-items:center;gap:8px;margin-top:5px}
+.arv-bar b {text-align:right;font-variant-numeric:tabular-nums}
+.arv-bar div {height:12px;overflow:hidden; border-radius:10px;background:#63973c}
+.arv-bar div:empty {background:var(--line)}
+.arv-bar div i {display:block;height:100%;background:#e9b435}
+@media (prefers-reduced-motion:no-preference) {
+  .arv-bar:last-child div:not(:empty) {animation:arv-reveal .35s ease-out}
+  .arv-step {animation:arv-step .19s ease-out backwards}
+}
+@keyframes arv-reveal {from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(0)}}
+@keyframes arv-step {from {fill-opacity:.23} to {fill-opacity:1}}
+.arv-draw {margin-block:10px;gap:8px}
+.arv-draw button {min-width:52px}
+.arv-draw b {margin-right:4px}
+.arv-note {text-align:center;font-size:14px;line-height:1.5; max-width:470px;margin:8px auto;color:var(--muted);text-wrap:pretty}
+.arv-note strong {color:var(--ink)}
+.arv-odds {text-align:center;padding-top:6px}
+.arv-odds>div {display:grid;grid-template-columns:repeat(3,1fr);margin:10px auto;max-width:450px; line-height:1.3}
+.arv-odds>div span+span {border-left:1px solid var(--line)}
+.arv-odds>div b {display:block;font-size:22px;color:var(--green)}
+.arv-wheel-top {justify-content:space-between;margin-block:6px 12px}
+.arv-wheel {display:grid;grid-template-columns:minmax(0,1fr) 172px;gap:10px;align-items:center}
+.arv-wheel .arv-art,.arv-round .arv-art {max-width:365px;max-height:355px}
+.arv-switches {display:grid;gap:6px}
+.arv-switches button {display:flex;justify-content:space-between;align-items:center;gap:4px;padding:8px;text-align:left}
+.arv-switches button[aria-pressed] {min-height:42px; background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.arv .arv-switches button[aria-pressed]:hover:not(:disabled) {color:var(--ink);background:var(--sidebar);filter:none}
+.arv-switches button b {min-width:34px;color:white;background:#516caa;text-align:center;border-radius:6px;padding:5px 4px;font-size:13px}
+.arv-switches button[aria-pressed=true] b {background:#177c70}
+.arv-switches button::after {display:none}
+.arv .arv-data {border-collapse:collapse;width:100%;margin:auto;color:var(--ink);font-size:clamp(14px,3.7cqi,18px);line-height:1.4;font-variant-numeric:tabular-nums}
+.arv .arv-data caption {font-size:15px;font-weight:700;margin-bottom:14px}
+.arv .arv-data td,.arv .arv-data th {padding:14px 8px;text-align:center;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.arv .arv-data thead th {background:var(--green-soft);color:var(--green)}
+.arv .arv-data tbody th {font-weight:650}
+.arv-sample,.arv-couple,.arv-flowers {display:grid;grid-template-columns:repeat(4,1fr); text-align:center;gap:18px 8px}
+.arv-sample svg {width:86%;max-width:94px;margin:auto}
+.arv-sample.arv-three,.arv-flowers {grid-template-columns:repeat(3,1fr);font-size:19px;gap:12px}
+.arv-single svg {width:42%;max-width:200px;margin:auto}
+.arv-couple {grid-template-columns:1fr 1fr;gap:10px;margin:12px auto}
+.arv-couple .arv-chr {width:85%;max-width:160px;margin:12px auto}
+.arv-couple b {display:block;font-size:clamp(16px,4.5cqi,21px)}
+.arv-flowers .arv-art {width:85%;margin:8px auto}
+.arv-flowers b {display:block;font-size:16px}
+@container arv (max-width:495px) {
+  .arv-wheel {grid-template-columns:1fr}
+  .arv-wheel .arv-art {max-height:296px}
+  .arv-wheel-top {justify-content:center}
+  .arv-switches {grid-template-columns:repeat(2, minmax(0,1fr))}
+  .arv-switches button {font-size:13px;padding:5px 6px}
+  .arv-switches button b {min-width:29px;font-size:12px}
+  .arv-result.arv-vision:has(svg) {grid-template-columns:1fr;gap:3px}
+  .arv-vision .arv-chr {width:41px}
+  .arv-result.arv-vision span {font-size:13px}
+  .arv .arv-parents .arv-choices {flex-wrap:nowrap;gap:4px}
+  .arv .arv-parents button {padding:7px 9px}
+  .arv .arv-parents,.arv .arv-parents.arv-plants {grid-template-columns:1fr}
+  .arv .arv-parents .arv-group {flex-direction:row;gap:8px;justify-content:flex-start}
+  .arv .arv-parents strong {width:77px;text-align:right}
+  .arv .arv-parents .arv-choices button {min-width:48px}
+  .arv .arv-parents {width:max-content;max-width:100%;margin-inline:auto}
+  .arv .arv-grid td,.arv .arv-grid th {font-size:16px}
+}
+@container arv (max-width:365px) {
+  .arv .arv-parents .arv-choices button {min-width:42px;padding:7px 6px}
+  .arv .arv-parents .arv-group {gap:6px}
+  .arv-draw {gap:5px}
+  .arv-draw button {padding:8px;min-width:42px}
+  .arv-result {padding:6px 4px;min-height:66px;column-gap:4px}
+  .arv-result:has(.arv-pea) {grid-template-columns:42px max-content}
+  .arv-result .arv-pea {width:42px}
+  .arv-result b {font-size:18px}
+  .arv-result span {font-size:13px}
+  .arv-odds>div {font-size:13px}
+  .arv-odds>div b {font-size:19px}
+  .arv-bar {font-size:13px;grid-template-columns:65px 1fr 90px}
+  .arv .arv-data td,.arv .arv-data th {padding:11px 4px}
+  .arv .arv-grid {border-spacing:3px}
+  .arv .arv-group {gap:6px}
+  .arv .arv-choices button {padding:8px}
+}
