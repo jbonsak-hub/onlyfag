@@ -18,22 +18,21 @@ function ready(node, signal) {
     node.onload=node.onerror=finish;
   });
 }
-export async function render(ctx) {
-  const {root,mode,signal,question:q} = ctx;
+// Load a single upcoming game in its final DOM position. Moving an iframe
+// between parents reloads the document and discards the warmed assets.
+const prepared=new WeakMap();
+async function loadFrame(root,signal){
   const frame=document.createElement('iframe');
-  frame.title=labels[mode]+' · Monsterquiz';
+  frame.title='Kartspill';
   frame.className='monster-puzzle';
   frame.style.cssText='display:block;width:100%;border:0;visibility:hidden;height:clamp(424px,calc(100svh - 245px),610px)';
-  const loading=document.createElement('div');
-  loading.textContent='Henter '+labels[mode]+' …';
-  loading.style.cssText='text-align:center;padding:1rem;color:var(--muted)';
   const loaded=ready(frame,signal);
   frame.src='/assets/geography/maplab.html?quiz=monsterquiz';
-  root.replaceChildren(loading,frame);
+  root.append(frame);
   await loaded;
   if(signal?.aborted) return;
   const w=frame.contentWindow, d=frame.contentDocument;
-  if(!w?.state || !d?.getElementById(mode)) throw Error('Kunne ikke åpne '+labels[mode]+'.');
+  if(!w?.state) throw Error('Kunne ikke åpne kartspillet.');
   const link=d.createElement('link');
   link.rel='stylesheet';
   link.href=css.href;
@@ -41,6 +40,24 @@ export async function render(ctx) {
   d.head.append(link);
   await styled;
   if(signal?.aborted) return;
+  return {frame,w,d};
+}
+export function warmPuzzle(root){
+  prepared.set(root,loadFrame(root).catch(()=>{root.replaceChildren();return null}));
+}
+export async function render(ctx) {
+  const {root,mode,signal,question:q} = ctx;
+  const loading=document.createElement('div');
+  loading.textContent='Henter '+labels[mode]+' …';
+  loading.style.cssText='text-align:center;padding:1rem;color:var(--muted)';
+  root.prepend(loading);
+  const warm=await prepared.get(root);
+  if(signal.aborted)return;
+  const loaded=warm || await loadFrame(root,signal);
+  if(signal.aborted)return;
+  const {frame,w,d}=loaded;
+  frame.title=labels[mode]+' · Geokampen';
+  if(!d.getElementById(mode))throw Error('Kunne ikke åpne '+labels[mode]+'.');
   // Land names are Norwegian for everyone.
   // A saved language setting for the standalone games remains untouched.
   if(w.QuizLanguage?.language==='en') w.QuizLanguage.setLanguage('no',false);
@@ -125,6 +142,7 @@ export async function render(ctx) {
       if(current.guesses.length===before) return;
       const move=isGlobe ? current.guesses[0].feature.properties.name :
         isTrade ? current.guesses[0].profile.country : current.guesses.at(-1).name;
+      if(isGlobe && current.solved) el('globleFeedback').textContent='Riktig! '+w.NO_COUNTRY[move]+' på '+(history.length+1)+' forsøk.';
       if(isGlobe && history.length+1===q.max && !current.solved) {
         current.solved=true;
         el('globleFeedback').textContent='Ingen flere forsøk.';

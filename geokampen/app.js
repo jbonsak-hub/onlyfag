@@ -1,6 +1,6 @@
 import {render as classic} from './classics.js';
 import {render as maps,warmMaps} from './maps.js';
-import {render as puzzle} from './puzzles.js';
+import {render as puzzle,warmPuzzle} from './puzzles.js?v=2';
 
 const art='/assets/geography/quiz-card-art/';
 const modes=[
@@ -78,7 +78,7 @@ function builder(){
  const counts=Object.fromEntries(modes.map(m=>[m.id,saved?.counts?.[m.id]??m.n]));
  const remember={...counts};
  app.innerHTML=top(`<button class="link" id="joinbtn">${icon('qr')} Har du en kode?</button>`)+`
- <header class="heading"><h1>Monsterquiz</h1>
+ <header class="heading"><h1>Geokampen</h1>
  <div class="presets">${presets.map(([name,n],i)=>`<button data-preset="${i}">${name} <span>${n}</span></button>`).join('')}</div></header>
  <div class="builder"><section><div class="row choices"><h2>Velg moduser</h2><button id="toggle" class="link"></button></div>
  <div id="modes">${modes.map(m=>`<div class="mode" data-id="${m.id}">
@@ -87,7 +87,7 @@ function builder(){
  <input inputmode="numeric" type="text" maxlength="2" title="0–30 oppgaver" aria-label="Antall oppgaver i ${m.name}" value="${counts[m.id]}">
  <button type="button" aria-label="Flere oppgaver i ${m.name}">${icon('plus')}</button></div></div>`).join('')}</div></section>
  <aside class="panel summary"><img class="atlas" src="./atlas.svg" alt="">
- <div class="space"><label for="title">Navn på quizen</label><input class="field" id="title" maxlength="52" placeholder="Monsterquiz" value="${esc(saved?.title)}">
+ <div class="space"><label for="title">Navn på quizen</label><input class="field" id="title" maxlength="52" placeholder="Geokampen" value="${esc(saved?.title)}">
  <div id="numbers" class="numbers" aria-live="polite"></div>
  <p class="note">Alle får de samme oppgavene i samme rekkefølge. Ved poenglikhet vinner den raskeste.</p>
  <div class="createbar"><div id="shortsummary"></div><button class="btn primary wide" id="create">Lag quiz ${icon('next')}</button></div>
@@ -133,7 +133,7 @@ function builder(){
  };
  $('#title').oninput=save;
  $('#create').onclick=async()=>{
-  const input={counts,title:$('#title').value.trim()},spec=JSON.stringify(input),pending=storage.get('pending');
+  const input={counts,title:$('#title').value.trim()||'Geokampen'},spec=JSON.stringify(input),pending=storage.get('pending');
   const token=pending?.spec===spec?pending.token:key();
   storage.set('pending',{token,spec});
   $('.builder').inert=true;$('.presets').inert=true;$('#create').textContent='Trekker oppgaver …';$('.err').textContent='';
@@ -225,12 +225,18 @@ function play(q,state,token){
     offset+=b.count;
    });
  };
- let current;
+ const sequence=q.layout.flatMap(b=>Array(b.count).fill(b.mode));
+ let current,upcoming;
  async function ask(){
   current?.abort();
   current=new AbortController();
   const {signal}=current;
-  const {mode,question}=state.next,m=info[mode],index=state.index,root=$('#task'),foot=$('#feedback');
+  const {mode,question}=state.next,m=info[mode],index=state.index,foot=$('#feedback');
+  let root=$('#task');
+  if(upcoming && upcoming.index===index){
+   root.remove();root=upcoming.node;upcoming=null;
+   root.removeAttribute('style');root.id='task';
+  }else root.replaceChildren();
   const pos=q.layout.findIndex(b=>b.mode===mode);
   $('#modeimage').src=m.pic;
   $('#modename').textContent=m.name;
@@ -238,7 +244,7 @@ function play(q,state,token){
   $('#progress').textContent='Oppgave '+(index+1)+' av '+n;
   const skip=$('#skip');
   skip.hidden=false;skip.disabled=true;
-  root.inert=false;root.replaceChildren();root.dataset.mode=mode;
+  root.inert=false;root.dataset.mode=mode;
   root.classList.remove('appear');void root.offsetWidth;root.classList.add('appear');
   foot.hidden=true;foot.innerHTML='';foot.className='';
   window.scrollTo(0,0);
@@ -281,6 +287,12 @@ function play(q,state,token){
   try {
    reveal=await m.render({mode,question,root,submit:a=>finish(a),signal,countries,escape:esc,save,draft:draft?.index===index?draft.value:null});
    if(!signal.aborted && !locked)skip.disabled=false;
+   if(!signal.aborted && !upcoming && info[sequence[index+1]]?.render===puzzle){
+    const node=document.createElement('div');
+    node.inert=true;
+    node.style.cssText='position:absolute;visibility:hidden;pointer-events:none;overflow:hidden;inset:0 0 auto;height:1px';
+    foot.before(node);upcoming={node,index:index+1};warmPuzzle(node);
+   }
   }catch(e){
    if(signal.aborted)return;
    console.warn(e);skip.disabled=false;
@@ -353,7 +365,7 @@ async function main(){
  try{
   if(!valid(c))throw {code:'not_found'};
   const {quiz}=await request('/'+c);
-  document.title=quiz.title+' · Monsterquiz';
+  document.title=quiz.title==='Geokampen'?'Geokampen · OnlyFag':quiz.title+' · Geokampen';
   if(action==='resultater')return await dashboard(quiz,params.get('spiller'));
   if(action==='del')return share(quiz);
   return await start(quiz);

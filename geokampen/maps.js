@@ -1,4 +1,4 @@
-// Monsterquiz adapters for OnlyFag's Kart, Worldle and MapWiz.
+// Geokampen adapters for OnlyFag's Kart, Worldle and MapWiz.
 // Reuses the standalone page assets and the geography score service's catalogues.
 const base = '/assets/geography/';
 const relief = base + 'mapwiz-world-map/physical-dc1c74a143b2.webp';
