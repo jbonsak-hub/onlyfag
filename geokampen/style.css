@@ -241,3 +241,9 @@ dialog:has(.projection){width:min(650px,96vw);text-align:center}
 @media(max-width:380px){.mode img{width:48px}.choose{gap:6px;font-size:14px}.item img{display:none}.number button{width:28px}.entry{font-size:13px}.ranking{padding:10px}.round img{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+
+.choose small{display:block;font-weight:500;font-size:12px;margin-top:3px;color:var(--muted)}
+.recent .btn{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:1px;justify-items:start;min-width:min(100%,184px);text-align:left}
+.recent .btn time{font-size:12px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;grid-column:1/-1}
+.recent .btn time:empty{display:none}
+@media(max-width:620px){.recent .btn{flex:1 1 165px;min-width:0;column-gap:6px}}

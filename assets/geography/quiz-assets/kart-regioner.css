@@ -1,0 +1,128 @@
+/* Geography quiz map colours. Preserve answer colours and the labelled study layer. */
+.map-viewport {
+  --kr-sea:#c3e1e8;
+  --kr-shallow:#dcedef;
+  --kr-land-0:#9ac8ac;
+  --kr-land-1:#b1d0a5;
+  --kr-land-2:#94be9e;
+  --kr-land-3:#bfdbb2;
+  --kr-border:#557763;
+  --kr-field:#f0f0e3;
+  --kr-field-line:#c4ccc1;
+  --kr-lake:#7ab8ce;
+  --kr-forest:#649c77;
+  --kr-under:#fffef2;
+  --kr-hover:#fff3b9;
+  --kr-active:#195744;
+}
+:root[data-theme="dark"] .map-viewport {
+  --kr-sea:#213c4a;
+  --kr-shallow:#274d58;
+  --kr-land-0:#427761;
+  --kr-land-1:#507f60;
+  --kr-land-2:#356c58;
+  --kr-land-3:#578768;
+  --kr-border:#a1c7ad;
+  --kr-field:#374c47;
+  --kr-field-line:#52695e;
+  --kr-lake:#447e94;
+  --kr-forest:#315b47;
+  --kr-under:#345146;
+  --kr-hover:#d4c480;
+  --kr-active:#fff5bb;
+}
+
+.kr-tools {
+  position:absolute; z-index:3; right:14px; bottom:43px;
+  display:grid; grid-template-columns:1fr; padding:3px;
+  border:1px solid #50695b40; border-radius:12px; color:#284b41;
+  box-shadow:0 2px 12px #143f3e17; background:#fffffff2;
+}
+body[data-country-region="true"] .kr-tools { right:auto; left:12px }
+body[data-quiz="bydeler"] .kr-tools { right:auto; left:12px; bottom:53px }
+.kr-tools button {
+  width:34px; height:34px; min-width:0; min-height:0; margin:0;
+  display:grid; place-items:center; padding:0; border:0;
+  border-radius:8px; background:transparent; color:inherit;
+  cursor:pointer; touch-action:manipulation;
+}
+.kr-tools button:disabled { opacity:.4; cursor:default }
+.kr-tools button:not(:disabled):hover { background:#e4efe8 }
+.kr-tools button:focus-visible { outline:2px solid #946128; outline-offset:-1px }
+.kr-tools svg { display:block; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; pointer-events:none }
+:root[data-theme="dark"] .kr-tools { background:#17372eed; color:#d8eddf; border-color:#719381 }
+:root[data-theme="dark"] .kr-tools button:not(:disabled):hover { background:#315445 }
+@media(max-width:700px) {
+  .kr-tools { right:8px; bottom:33px; padding:2px; border-radius:10px }
+  body:not([data-physical="true"]) .kr-tools { display:flex }
+  body[data-country-region="true"] .kr-tools { left:8px }
+}
+@media(max-height:500px) {
+  .kr-tools { right:8px; bottom:8px; display:flex }
+  .kr-tools button { width:32px; height:32px }
+  body[data-quiz="bydeler"] .kr-tools { right:auto; left:9px; bottom:30px }
+  .map-zoom-hint { display:none }
+}
+body:not([data-physical="true"]):not([data-statle-basemap="physical"]) .map-viewport {
+  --water:var(--kr-sea);
+  background:radial-gradient(ellipse at 49% 40%,var(--kr-shallow),var(--kr-sea) 85%);
+}
+.kr-geography { pointer-events:none }
+.kr-grid { stroke:#487986; stroke-width:.75px; opacity:.19; fill:none }
+:root[data-theme="dark"] .kr-grid { stroke:#c1d8da; opacity:.14 }
+body[data-statle-basemap="physical"] .kr-geography { display:none }
+body:not([data-physical="true"]):not([data-statle-basemap="physical"]) #map .map-context {
+  fill:var(--kr-field); stroke:var(--kr-field-line); stroke-width:.65;
+}
+body:not([data-physical="true"]):not([data-statle-basemap="physical"]) #map .state:not([data-band],.wrong,.hinted,.correct,.mastered,.hovered,:hover,:focus-visible) {
+  fill:var(--kr-tint,var(--land));
+  stroke:var(--kr-border);
+  stroke-width:.85; stroke-linejoin:round; vector-effect:non-scaling-stroke;
+}
+:is(body[data-quiz="statle"],body[data-quiz="kommuner"]) .map-viewport { --kr-border:#b2d3bc }
+body[data-country-region="true"]:not([data-statle-basemap="physical"]) #map .kr-textured .state:not([data-band],.wrong,.hinted,.correct,.mastered,.hovered,:hover,:focus-visible) {
+  fill-opacity:.52;
+}
+:root[data-theme="dark"] body[data-country-region="true"]:not([data-statle-basemap="physical"]) #map .kr-textured .state:not([data-band],.wrong,.hinted,.correct,.mastered,.hovered,:hover,:focus-visible) {
+  fill-opacity:.81;
+}
+body:not([data-physical="true"]):not([data-statle-basemap="physical"]) #map .state:is(.hovered,:hover,:focus-visible):not([data-band],.wrong,.hinted,.correct,.mastered) {
+  fill:var(--kr-hover); stroke:var(--kr-active); stroke-width:1.7;
+  filter:none;
+}
+body:not([data-physical="true"]) #map .small-connector {
+  stroke:var(--kr-active); stroke-width:.85px; vector-effect:non-scaling-stroke; opacity:.7;
+}
+body:not([data-physical="true"]) #map .small-marker:not([data-band],.mastered,:hover,:focus-visible) .visible {
+  fill:var(--kr-active); stroke:var(--kr-under); stroke-width:1.3;
+}
+body[data-quiz="kommuner"]:not([data-statle-basemap="physical"]) #map .municipality-border-halo { stroke-width:1.9 }
+body[data-quiz="kommuner"]:not([data-statle-basemap="physical"]) #map .municipality-border-line { stroke-width:1.04 }
+body[data-quiz="bydeler"]:not([data-statle-basemap="physical"]) #map {
+  --kr-land-0:#aed3b0;
+  --kr-land-1:#c3dcb6;
+  --kr-land-2:#a1c9aa;
+  --kr-land-3:#bcd7b9;
+}
+:root[data-theme="dark"] body[data-quiz="bydeler"]:not([data-statle-basemap="physical"]) #map {
+  --kr-land-0:#467d67;
+  --kr-land-1:#558266;
+  --kr-land-2:#43755e;
+  --kr-land-3:#578867;
+}
+body[data-quiz="bydeler"]:not([data-statle-basemap="physical"]) #map .municipality-context {
+  fill:var(--kr-field); stroke:var(--kr-field-line); stroke-width:.55; vector-effect:non-scaling-stroke;
+}
+body[data-quiz="bydeler"]:not([data-statle-basemap="physical"]) #map .municipality-border-halo {
+  stroke:var(--kr-under); stroke-width:2.1; opacity:.8;
+}
+body[data-quiz="bydeler"]:not([data-statle-basemap="physical"]) #map .municipality-border-line {
+  stroke:var(--kr-border); stroke-width:1.15; opacity:.98;
+}
+body[data-quiz="bydeler"]:not([data-statle-basemap="physical"]) #map .state.oslo-lake:not([data-band],.wrong,.hinted,.correct,.mastered,.hovered,:hover,:focus-visible) {
+  fill:var(--kr-lake); stroke:#41778b; stroke-width:1.02;
+}
+body[data-quiz="bydeler"]:not([data-statle-basemap="physical"]) #map .state.oslo-forest:not([data-band],.wrong,.hinted,.correct,.mastered,.hovered,:hover,:focus-visible) {
+  fill:var(--kr-forest); stroke:var(--kr-border); stroke-width:.9; stroke-dasharray:4 3;
+}
+body[data-quiz="bydeler"] #map .oslo-lake-islands { fill:var(--kr-forest); stroke-width:.52 }

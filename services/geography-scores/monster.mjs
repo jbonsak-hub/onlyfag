@@ -1,3 +1,4 @@
+import * as grid from './grid.mjs';
 import * as maps from './monster-maps.mjs';
 import * as classic from './monster-classics.mjs';
 import * as puzzles from './monster-puzzles.mjs';
@@ -5,8 +6,8 @@ import {data} from './rules.mjs';
 
 const modes = new Map([
   ['flagg', classic], ['hovedsteder', classic], ['kart', maps],
-  ['mapwiz', maps], ['worldle', maps], ['tradle', puzzles], ['globle', puzzles],
-  ['travle', puzzles], ['steder', classic]
+  ['mapwiz', maps], ['steder',classic], ['worldle', maps], ['tradle', puzzles], ['globle', puzzles],
+  ['travle', puzzles], ['geogrid', grid]
 ]);
 const countries = data.countries.map(({id,country,flagCode})=>({id,country,flagCode}));
 const tables = [
@@ -39,7 +40,16 @@ function clean(text,max) {
 export function buildDeck(counts, random=Math.random) {
   if(!counts || Array.isArray(counts) || typeof counts!=='object' || Object.keys(counts).some(k=>!modes.has(k))) fail('invalid_config');
   const deck=[], layout=[];
-  for(const [mode,handler] of modes) {
+  // Keep the place round in the middle, even when the host picks a subset.
+  const order=[...modes].filter(([mode])=>Object.hasOwn(counts,mode));
+  const active=order.filter(([mode])=>counts[mode]>0);
+  const places=active.find(([mode])=>mode==='steder');
+  if(places){
+    order.splice(order.indexOf(places),1);
+    const before=active.filter(pair=>pair!==places)[Math.floor((active.length-1)/2)];
+    order.splice(before ? order.indexOf(before) : 0,0,places);
+  }
+  for(const [mode,handler] of order) {
     if (!Object.hasOwn(counts,mode)) continue;
     const count=counts[mode];
     if(!Number.isInteger(count) || count<0 || count>30) fail('invalid_config');
@@ -52,11 +62,11 @@ export function buildDeck(counts, random=Math.random) {
   if(!deck.length) fail('invalid_config');
   return {layout,deck};
 }
-const small = row => ({code:row.code,title:row.title,layout:JSON.parse(row.layout)});
+const small = row => ({code:row.code,title:row.title,created:row.created,layout:JSON.parse(row.layout)});
 async function create(db,input,now,key) {
-  const existing=await db.prepare('SELECT code,title,layout FROM monster_quiz WHERE creation=?').bind(key).first();
+  const existing=await db.prepare('SELECT code,title,layout,created FROM monster_quiz WHERE creation=?').bind(key).first();
   if(existing) return small(existing);
-  const title=clean(input.title || 'Monsterquiz',52);
+  const title=clean(input.title || 'Geokampen',52);
   // Only this path can draw tasks. Store even the option order and map locations.
   const {deck,layout}=buildDeck(input.counts);
   const serialized=JSON.stringify(deck);
@@ -65,14 +75,14 @@ async function create(db,input,now,key) {
     const code=makeCode();
     const write=await db.prepare('INSERT OR IGNORE INTO monster_quiz (code,creation,title,layout,deck,created) VALUES (?,?,?,?,?,?)')
       .bind(code,key,title,JSON.stringify(layout),serialized,now).run();
-    if(write.meta.changes) return {code,title,layout};
-    const prior=await db.prepare('SELECT code,title,layout FROM monster_quiz WHERE creation=?').bind(key).first();
+    if(write.meta.changes) return {code,title,layout,created:now};
+    const prior=await db.prepare('SELECT code,title,layout,created FROM monster_quiz WHERE creation=?').bind(key).first();
     if(prior) return small(prior);
   }
   fail('retry');
 }
 async function dashboard(db,code,now) {
-  const quiz=await db.prepare('SELECT code,title,layout FROM monster_quiz WHERE code=?').bind(code).first();
+  const quiz=await db.prepare('SELECT code,title,layout,created FROM monster_quiz WHERE code=?').bind(code).first();
   if(!quiz) fail('not_found');
   const [scores,active]=await db.batch([
     db.prepare('SELECT player,nickname,score,splits,elapsed FROM monster_run WHERE code=? AND finished IS NOT NULL ORDER BY score DESC,elapsed,finished,player').bind(code),
@@ -126,7 +136,7 @@ export async function monster(request,env,{cors,now,json,hash}) {
     if(request.method==='GET' && route) {
       if(route[2]==='scores') return reply(await dashboard(db,route[1],now));
       if(!route[2]) {
-        const row=await db.prepare('SELECT code,title,layout FROM monster_quiz WHERE code=?').bind(route[1]).first();
+        const row=await db.prepare('SELECT code,title,layout,created FROM monster_quiz WHERE code=?').bind(route[1]).first();
         if(!row) fail('not_found');
         return reply({quiz:small(row)});
       }
@@ -148,4 +158,5 @@ export async function monster(request,env,{cors,now,json,hash}) {
     return reply({error:e.message},status);
   }
 }
+
 

@@ -9,25 +9,6 @@ function shuffled(values, random) {
   return copy;
 }
 
-// Cycle through independently shuffled categories before repeating one.
-function sampleByTopic(items, topic, count, random) {
-  const groups = new Map();
-  for (const item of shuffled(items, random)) {
-    const key = topic(item);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(item);
-  }
-  const result = [];
-  while (result.length < count && groups.size) {
-    for (const [key, pool] of shuffled([...groups], random)) {
-      result.push(pool.pop());
-      if (result.length === count) break;
-      if (!pool.length) groups.delete(key);
-    }
-  }
-  return result;
-}
-
 function choice(question, choices, feedback, random) {
   const options = shuffled(choices, random);
   return {
@@ -72,34 +53,10 @@ function countryQuestion(mode, item, reverse, random) {
     item.country + ' · ' + item.capital,random);
 }
 
-// Some clues in the full table give away the name, have several correct answers,
-// or describe a changing record. Only use unambiguous pairs for this competition.
-const exclude = new Set([
-  'Altai','Pamir','Baltiske hav','Seylon','Everest','Halti','Etna','Glittertind','Kebnekaise',
-  'Mont Blanc','Nilen','Jordan','Tanganyika','Titicaca','Dødehavet','Big Ben','Bysants',
-  'Assyriske riket','Kartago','Kapp det gode håp','Kapp Horn','Sardinia','Nordkapp',
-  'Lindesnes','Senja','Hinnøya','Saltstraumen','Skagerak','Dronning Mauds land','Krim',
-  'Rocky Mountains','Sierra Nevada','Adriaterhavet','Hagia Sofia','Lhasa','Arendal','Tønsberg',
-  'Vesterålen','Lofoten','Skien','Fredrikstad','Sarpsborg','Rjukan','Kautokeino','Nordfjord',
-  'Besseggen','Geirangerfjorden','Kattegat','Ganges','Porsgrunn','Akershus'
-]);
-const descriptions = new Map([
-  ['Sahara','Verdens største varme ørken, i Nord-Afrika.'],
-  ['Kalahari','Stort ørkenområde som dekker store deler av Botswana.'],
-  ['Namib','Svært gammel kystørken langs Atlanterhavet i det sørvestlige Afrika.']
-]);
-const places = data.places.map(t => descriptions.has(t.place)
-  ? {...t,explanation:descriptions.get(t.place)} : t).filter((t,i,all) =>
-  !exclude.has(t.place) && !t.explanation.toLowerCase().includes(t.place.toLowerCase()) &&
-  all.findIndex(other => other.place === t.place) === i);
-const placeGroups = new Map();
-for (const t of places) {
-  if (!placeGroups.has(t.category)) placeGroups.set(t.category,[]);
-  placeGroups.get(t.category).push(t);
-}
-
+import '../../assets/geography/quiz-assets/place-pools.js';
+const bank=globalThis.OnlyFagPlaces.prepare(data.places);
 function placeQuestion(item,reverse,random) {
-  const pool = placeGroups.get(item.category).filter(t => t !== item);
+  const pool = bank.groups.get(item.group).filter(t => t !== item);
   const choices = [item,...shuffled(pool,random).slice(0,5)];
   return choice({
     kind:reverse ? 'descriptions' : 'places',
@@ -112,7 +69,7 @@ function placeQuestion(item,reverse,random) {
 export function generate(mode,count,random) {
   if (!['flagg','hovedsteder','steder'].includes(mode)) throw Error('invalid_config');
   const targets = mode === 'steder'
-    ? sampleByTopic(places,t => t.category,count,random)
+    ? globalThis.OnlyFagPlaces.draw(bank,items=>shuffled(items,random),count)
     : shuffled(mode === 'flagg' ? flags : capitals,random).slice(0,count);
   const first = random() < .5 ? 0 : 1;
   return targets.map((item,i) => {
@@ -132,3 +89,4 @@ export function grade(mode,q,answer) {
   }
   return {points:answer === q.secret.correctIndex ? 100 : 0,...skip(mode,q)};
 }
+

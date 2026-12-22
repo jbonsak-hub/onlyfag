@@ -3,6 +3,8 @@ import '../../assets/geography/mapwiz-sampling.js';
 const spreadMapRound=globalThis.MapWizSampling.spread;
 const retiredMapTargets=new Set(data.mapwizRetired),expandedMapTargets=new Set(data.mapwizExpansion);
 export {data};
+import '../../assets/geography/quiz-assets/place-pools.js';
+const placeBank=globalThis.OnlyFagPlaces.prepare(data.places);
 const modes=new Set(['flags','capitals','flagcapital','places','countries','mapwiz','statle','fylker','kart','kommuner','bydeler']);
 const shapeQuiz=game=>['statle','fylker','kart','kommuner','bydeler'].includes(game);
 const shapeTargets=c=>c.game==='bydeler'?(c.variant==='oslo-areas-v5'?data.bydeler:c.variant==='oslo-areas-v4'?data.bydeler35:c.variant==='oslo-areas-v3'?data.bydeler57:c.variant==='oslo-28'?data.bydeler28:data.bydelerLegacy):c.game==='kommuner'?(c.county==='03'?(c.variant===undefined?data.kommunerOslo54:c.variant==='oslo-surroundings-v2'?data.kommunerOslo30:data.kommuner[c.county]):data.kommuner[c.county]):c.game==='kart'?(['lakes','seas'].includes(c.region)?c.categories.flatMap(group=>data.kartWaterGroups[group]):c.region==='rivers'&&c.variant==='rivers-v2'?data.kartRiversV2:data.kart[c.region]):data[c.game];
@@ -44,7 +46,7 @@ export const board=c=>{
  const {language,scoring,map,contentVersion,...ranking}=normalized;return 'v'+data.version+':'+JSON.stringify(ranking);
 };
 export function pool(c){
- if(c.game==='places')return data.places;
+ if(c.game==='places')return placeBank.items;
  const names=new Set(data.regions[c.region]||data.regions.world);
  return data.countries.filter(t=>names.has(t.country)&&(c.game==='flags'||c.game==='flagcapital'||c.game==='capitals'&&c.countryDisplay==='flag'?t.hasFlag:true));
 }
@@ -68,14 +70,14 @@ function questionReference(c){
  if(shapeQuiz(c.game)||['mapwiz','countries'].includes(c.game))return null;
  const items=pool(c),field=c.game==='places'?(c.variant==='place-desc-mc'?'explanation':'place'):(c.variant.includes('capital')&&!c.variant.startsWith('capital-')?'capital':c.variant.endsWith('flag-mc')||c.game==='capitals'&&c.countryDisplay==='flag'?'flagCode':'country');
  const byId=new Map(items.map(t=>[t.id,t])),labels=new Map(items.map(t=>[t.id,c.language==='en'?(data.names[t[field]]||t[field]):t[field]])),groups=new Map();
- if(c.game==='places')for(const t of items){if(!groups.has(t.category))groups.set(t.category,[]);groups.get(t.category).push(t);}
+ if(c.game==='places')return {items,byId,labels,groups:placeBank.groups};
  return {items,byId,labels,groups};
 }
 function makeQuestion(s,index,now,reference=questionReference(s.config)){
  const c=s.config;if(shapeQuiz(c.game))return {id:crypto.randomUUID(),target:s.targets[index],options:[],index,issuedAt:now};
  const t=c.game==='mapwiz'?mapTarget(s.targets[index]):reference.byId.get(s.targets[index]);if(!t)throw Error('invalid_state');let options=[];
  if(reference){
-  const name=t=>reference.labels.get(t.id),seen=new Set([name(t)]),same=reference.groups.get(t.category),candidates=same?.length>=6?same:reference.items,count=c.game==='places'?6:4,chosen=[t],random=new Uint32Array(24);crypto.getRandomValues(random);
+  const name=t=>reference.labels.get(t.id),seen=new Set([name(t)]),candidates=c.game==='places'?reference.groups.get(t.group):reference.items,count=c.game==='places'?6:4,chosen=[t],random=new Uint32Array(24);crypto.getRandomValues(random);
   for(const value of random){const o=candidates[value%candidates.length],key=name(o);if(!seen.has(key)){seen.add(key);chosen.push(o);}if(chosen.length===count)break;}
   if(chosen.length<count)for(const o of candidates){const key=name(o);if(!seen.has(key)){seen.add(key);chosen.push(o);}if(chosen.length===count)break;}
   options=shuffle(chosen).map(o=>o.id);
@@ -87,7 +89,7 @@ export function issue(s,now){s.current={...(s.plan?.[s.index]||makeQuestion(s,s.
 export function publicQuestion(s){if(s.complete||s.config.game==='countries')return null;return {id:s.current.id,target:s.current.target,options:s.current.options,index:s.index};}
 export function create(input,now){
  const c=config(input),s={config:c,index:0,score:0,baseTotal:0,bonusTotal:0,startedAt:now,complete:false,found:[],hints:0,results:[],awaitingNext:false};
- s.targets=shapeQuiz(c.game)?shuffle(shapeTargets(c)):c.game==='mapwiz'?mapRounds(c).map(t=>t.id):c.game==='countries'?data.regions[c.region]:shuffle(pool(c)).map(t=>t.id);
+ s.targets=shapeQuiz(c.game)?shuffle(shapeTargets(c)):c.game==='mapwiz'?mapRounds(c).map(t=>t.id):c.game==='countries'?data.regions[c.region]:c.game==='places'?globalThis.OnlyFagPlaces.draw(placeBank,shuffle).map(t=>t.id):shuffle(pool(c)).map(t=>t.id);
  if(!s.targets.length)throw Error('invalid_config');if(c.game!=='countries'){const reference=questionReference(c);s.plan=s.targets.map((_,i)=>makeQuestion(s,i,now,reference));issue(s,now);}return s;
 }
 export function distance(a,b){const r=Math.PI/180,h=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;return 6371.0088*2*Math.asin(Math.min(1,Math.sqrt(h)));}
@@ -129,3 +131,4 @@ export function finish(s,now){
  s.complete=true;s.endedAt=now;s.timeMs=Math.max(0,now-s.startedAt);
  if(s.config.game==='countries'){const share=s.found.length/s.targets.length,reference=Math.max(75,s.targets.length*7);s.score=Math.max(0,Math.round(share*1000)+Math.round(share*100*Math.max(0,1-s.timeMs/1000/reference))-s.hints*10);}
 }
+

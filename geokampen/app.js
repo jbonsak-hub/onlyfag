@@ -2,17 +2,20 @@ import {render as classic} from './classics.js';
 import {render as maps,warmMaps} from './maps.js';
 import {render as puzzle,warmPuzzle} from './puzzles.js?v=2';
 
+import {render as grid} from './grid.js';
+
 const art='/assets/geography/quiz-card-art/';
 const modes=[
  ['flagg','Flagg','flags-17fa3afe370e',3,classic],
  ['hovedsteder','Hovedsteder','capitals-0125c13f43c2',3,classic],
  ['kart','Kart','./kart.svg',2,maps],
  ['mapwiz','MapWiz','mapwiz-c5d90f680025',3,maps],
+ ['steder','Kjente steder','places-830fc9d17d9d',3,classic],
  ['worldle','Worldle','worldle-29d4d35f3042',1,maps],
  ['tradle','Tradle','tradle-f2b3a7b1b437',1,puzzle],
  ['globle','Globle','./globle.webp',1,puzzle],
  ['travle','Travle','./travle.webp',1,puzzle],
- ['steder','Kjente steder','places-830fc9d17d9d',3,classic]
+ ['geogrid','GeoGrid','geogrid-8782b7ec9381',1,grid]
 ].map(([id,name,pic,n,render])=>({id,name,pic:pic.startsWith('.')?pic:art+pic+'.svg',n,render}));
 const info=Object.fromEntries(modes.map(m=>[m.id,m]));
 const app=document.querySelector('#app'),dialog=document.querySelector('#dialog');
@@ -71,6 +74,11 @@ function join(){
   location.assign('?spill='+v);
  };
 }
+const osloTime=new Intl.DateTimeFormat('nb-NO',{timeZone:'Europe/Oslo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+function showCreated(ms){
+ if(!Number.isFinite(ms))return '';
+ return '('+osloTime.format(ms).replace(', ', ' kl. ')+')';
+}
 function builder(){
  const recent=storage.get('recent')||[],saved=storage.get('config');
  const standard=modes.reduce((n,m)=>n+m.n,0);
@@ -82,7 +90,7 @@ function builder(){
  <div class="presets">${presets.map(([name,n],i)=>`<button data-preset="${i}">${name} <span>${n}</span></button>`).join('')}</div></header>
  <div class="builder"><section><div class="row choices"><h2>Velg moduser</h2><button id="toggle" class="link"></button></div>
  <div id="modes">${modes.map(m=>`<div class="mode" data-id="${m.id}">
- <button class="choose"><span class="tick">${icon('check')}</span><img src="${m.pic}" alt=""><span>${m.name}</span></button>
+ <button class="choose"><span class="tick">${icon('check')}</span><img src="${m.pic}" alt=""><span>${m.name}${m.id==='geogrid'?'<small>3 valgfrie ruter</small>':''}</span></button>
  <div class="number"><button type="button" aria-label="Færre oppgaver i ${m.name}">${icon('minus')}</button>
  <input inputmode="numeric" type="text" maxlength="2" title="0–30 oppgaver" aria-label="Antall oppgaver i ${m.name}" value="${counts[m.id]}">
  <button type="button" aria-label="Flere oppgaver i ${m.name}">${icon('plus')}</button></div></div>`).join('')}</div></section>
@@ -92,7 +100,20 @@ function builder(){
  <p class="note">Alle får de samme oppgavene i samme rekkefølge. Ved poenglikhet vinner den raskeste.</p>
  <div class="createbar"><div id="shortsummary"></div><button class="btn primary wide" id="create">Lag quiz ${icon('next')}</button></div>
  <div role="alert" class="err"></div></div></aside></div>
- ${recent.length?`<section class="recent"><h2>Dine siste quizer</h2><div>${recent.map(q=>`<a class="btn" href="?del=${esc(q.code)}">${esc(q.title)} <b>${esc(q.code)}</b></a>`).join('')}</div></section>`:''}`;
+ ${recent.length?`<section class="recent"><h2>Dine siste quizer</h2><div>${recent.map(q=>`<a class="btn" href="?del=${esc(q.code)}"><span>${esc(q.title)}</span> <b>${esc(q.code)}</b><time>${showCreated(q.created)}</time></a>`).join('')}</div></section>`:''}`;
+ // Old local entries contain just title and code. Read each missing date once.
+ document.querySelectorAll('.recent time').forEach(async(el,i)=>{
+  const q=recent[i];
+  if(q.created || !valid(q.code))return;
+  try{
+   const {quiz}=await request('/'+q.code);
+   if(!quiz.created)return;
+   el.textContent=showCreated(quiz.created);
+   const latest=storage.get('recent')||[];
+   const row=latest.find(item=>item.code===q.code);
+   if(row){row.created=quiz.created;storage.set('recent',latest)}
+  }catch{} // A temporarily unavailable quiz must not block the builder.
+ });
  $('#joinbtn').onclick=join;
  const save=()=>storage.set('config',{counts,title:$('#title').value.trim()});
  const cards=[...document.querySelectorAll('.mode')];
@@ -140,7 +161,7 @@ function builder(){
   try{
    const {quiz}=await request('/create',input,token);
    storage.set('pending',null);
-   storage.set('recent',[{title:quiz.title,code:quiz.code},...recent.filter(q=>q.code!==quiz.code)].slice(0,6));
+   storage.set('recent',[{title:quiz.title,code:quiz.code,created:quiz.created || Date.now()},...recent.filter(q=>q.code!==quiz.code)].slice(0,6));
    location.assign('?del='+quiz.code);
   }catch(e){$('.err').textContent=explain(e)}
   finally{$('.builder').inert=false;$('.presets').inert=false;$('#create').innerHTML='Lag quiz '+icon('next')}
@@ -376,4 +397,6 @@ async function main(){
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 main();
+
+
 

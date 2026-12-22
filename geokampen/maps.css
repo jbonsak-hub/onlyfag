@@ -37,18 +37,21 @@
 .mqm-tools button:hover { background:#e3efea }
 .mqm-tools svg { width:18px; height:18px; pointer-events:none }
 .mqm-marker { transform:scale(var(--marker-scale,1)); transform-origin:0 0 }
-.mqm-back { fill:#eeeede; stroke:#b2c1b9; stroke-width:.65 }
-.mqm-shapes [data-pick] { fill:#b3cfac; stroke:#5a7c6f; stroke-width:.78; vector-effect:non-scaling-stroke; cursor:pointer; stroke-linejoin:round }
-.mqm-shapes circle[data-pick] { stroke-width:1.2; fill:#d2e3c0 }
+.mqm-continent { background:radial-gradient(ellipse at 49% 40%,#dcedef,#c3e1e8 85%) }
+.mqm-back { fill:#f0f0e3; stroke:#c4ccc1; stroke-width:.65 }
+.mqm-shapes [data-pick] { fill:#9ac8ac; stroke:#557763; stroke-width:.85; vector-effect:non-scaling-stroke; cursor:pointer; stroke-linejoin:round }
+.mqm-shapes path:where([data-pick]):nth-of-type(4n+1) { fill:#b1d0a5 }
+.mqm-shapes path:where([data-pick]):nth-of-type(4n+2) { fill:#94be9e }
+.mqm-shapes path:where([data-pick]):nth-of-type(4n+3) { fill:#bfdbb2 }
+.mqm-shapes circle[data-pick] { stroke-width:1.3; fill:#195744; stroke:#fffef2 }
 .mqm-shapes circle[data-pick]:not(.mqm-extra) { r:calc(6.5px * var(--marker-scale,1)) }
 .mqm-connector { fill:none; stroke:#465f59; stroke-width:.85; vector-effect:non-scaling-stroke; pointer-events:none }
-.mqm-shapes [data-kind="lake"] { fill:#8ac8db; stroke:#487da2 }
-.mqm-shapes [data-kind="forest"] { fill:#89b597 }
-.mqm-shapes [data-kind="land"] { fill:#d5e4be }
-.mqm-bydeler .mqm-shapes path { stroke-width:.65 }
+.mqm-bydeler .mqm-shapes [data-kind="lake"] { fill:#7ab8ce; stroke:#41778b }
+.mqm-bydeler .mqm-shapes [data-kind="forest"] { fill:#649c77; stroke-dasharray:4 3 }
+.mqm-bydeler .mqm-shapes path { stroke-width:.9 }
 .mqm-fylker { height:clamp(315px,56dvh,565px) }
 @media (hover:hover) {
-  .mqm:not(.mqm-done) .mqm-shapes [data-pick]:hover { fill:#e5ca7e; stroke:#795d32; stroke-width:1.35 }
+  .mqm:not(.mqm-done) .mqm-shapes [data-pick]:hover { fill:#fff3b9; stroke:#195744; stroke-width:1.7 }
 }
 .mqm .mqm-shapes .mqm-wrong { fill:#dda08c!important; stroke:#ab624e }
 .mqm .mqm-right { fill:#248858!important; stroke:#105a3f }

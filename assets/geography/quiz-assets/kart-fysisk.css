@@ -1,0 +1,133 @@
+/* Cartography for the four physical maps only. Answer bands and labels
+   continue to use the original quiz state, keyboard input and scoring. */
+svg[data-kf] {
+  --kf-ocean:#d5eef3;
+  --kf-land:#faf6df;
+  --kf-boundary:#526e635c;
+  --kf-surface:#80b9ce;
+  --kf-ink:#084a77;
+  --kf-linear:#0569ac;
+  --kf-bank:#fcfff5;
+  --kf-coast:#375f78;
+  --kf-shelf:#68b8cc;
+  --kf-high:#b0572b;
+  --kf-high-line:#763627;
+  --kf-low:#dd973d;
+  --kf-low-line:#8a5419;
+  --kf-hover:#ffca64;
+  --kf-hover-line:#873f13;
+  --kf-halo:#fffaf0;
+  --kf-marker:#044c76;
+  --kf-ink-grid:#164664;
+  --kf-photo:.47;
+  --kf-wash:.39;
+}
+svg[data-kf="mountains"] { --kf-photo:.58; --kf-wash:.29 }
+svg[data-kf="seas"] { --kf-photo:.61; --kf-wash:.32 }
+:root[data-theme="dark"] svg[data-kf] {
+  --kf-ocean:#112e41;
+  --kf-land:#173329;
+  --kf-boundary:#cce1bf52;
+  --kf-surface:#477f98;
+  --kf-ink:#82e6ff;
+  --kf-linear:#72e4ff;
+  --kf-bank:#142e3c;
+  --kf-coast:#bbd9ea;
+  --kf-shelf:#2c85a8;
+  --kf-high:#efa368;
+  --kf-high-line:#ffd9b5;
+  --kf-low:#e8c271;
+  --kf-low-line:#fae6ac;
+  --kf-hover:#ffd077;
+  --kf-hover-line:#fff1cc;
+  --kf-halo:#0f2635;
+  --kf-marker:#94efff;
+  --kf-ink-grid:#d4f1f6;
+  --kf-photo:.58;
+  --kf-wash:.47;
+}
+body[data-physical="true"] #map[data-kf],.mp-map .mp-stage:has(svg[data-kf]) {
+  background:var(--kf-ocean,#d5eef3);
+}
+svg[data-kf] .kf-ocean { fill:var(--kf-ocean) }
+svg[data-kf] .kf-relief { opacity:var(--kf-photo) }
+svg[data-kf] .kf-base { pointer-events:none; overflow:hidden }
+svg[data-kf] .kf-grid,svg[data-kf] .kf-equator {
+  stroke:var(--kf-ink-grid); stroke-width:.65px; stroke-opacity:.17; fill:none;
+}
+svg[data-kf] .kf-equator { stroke-dasharray:6 5; stroke-opacity:.45; stroke-width:1px }
+svg[data-kf] .physical-background.land,
+.mp-map svg[data-kf] .mp-land {
+  fill:var(--kf-land); stroke:var(--kf-boundary); stroke-width:.7px;
+  stroke-linejoin:round; vector-effect:non-scaling-stroke;
+}
+svg[data-kf] .kf-ready ~ .physical-background.land,
+.mp-map svg[data-kf] .kf-ready ~ .mp-land { fill-opacity:var(--kf-wash) }
+svg[data-kf] .physical-background.lake,
+.mp-map svg[data-kf] .mp-pool {
+  fill:var(--kf-surface); stroke:var(--kf-boundary); stroke-width:.5px;
+  vector-effect:non-scaling-stroke;
+}
+
+/* SVG strokes stay the same width throughout the 14×/22× zoom ranges. */
+svg[data-kf] .kf-river-bank {
+  stroke:var(--kf-bank); stroke-opacity:.9; stroke-width:4.6px;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+#map[data-kf] .physical-target.river:not([data-band],.mastered,.wrong,.hinted,.correct) .physical-shape,
+.mp-map svg[data-kf] .mp-river:not(.mp-right,.mp-wrong) {
+  fill:none; stroke:var(--kf-linear); stroke-width:2.6px;
+}
+#map[data-kf] .physical-target.lake:not([data-band],.mastered,.wrong,.hinted,.correct) .physical-shape,
+.mp-map svg[data-kf] .mp-lake:not(.mp-right,.mp-wrong) {
+  fill:var(--kf-linear); stroke:var(--kf-ink); stroke-width:1.35px;
+}
+#map[data-kf] .physical-target.sea:not([data-band],.mastered,.wrong,.hinted,.correct) .physical-shape,
+.mp-map svg[data-kf] .mp-sea:not(.mp-right,.mp-wrong) {
+  fill:var(--kf-shelf); fill-opacity:.43; stroke:var(--kf-coast); stroke-opacity:.83; stroke-width:.85px;
+}
+#map[data-kf] .physical-target.range:not([data-band],.mastered,.wrong,.hinted,.correct) .physical-shape,
+.mp-map svg[data-kf] .mp-range:not(.mp-right,.mp-wrong) {
+  fill:var(--kf-high); fill-opacity:.77; stroke:var(--kf-high-line); stroke-width:1.1px;
+}
+#map[data-kf] .physical-target.plateau:not([data-band],.mastered,.wrong,.hinted,.correct) .physical-shape,
+.mp-map svg[data-kf] .mp-plateau:not(.mp-right,.mp-wrong) {
+  fill:var(--kf-low); fill-opacity:.7; stroke:var(--kf-low-line); stroke-width:1px; stroke-dasharray:4 2;
+}
+
+#map[data-kf] .physical-marker:not([data-band],.mastered) .visible,
+.mp-map svg[data-kf] .mp-dot:not(.mp-right,.mp-wrong) {
+  fill:var(--kf-marker); stroke:var(--kf-halo); stroke-width:1.25px; vector-effect:non-scaling-stroke;
+}
+#map[data-kf="mountains"] .physical-marker:not([data-band],.mastered) .visible,
+.mp-map svg[data-kf="mountains"] .mp-dot:not(.mp-right,.mp-wrong) { fill:var(--kf-high-line) }
+.mp-map svg[data-kf] .mp-dot { r:calc(4.4px * var(--marker-scale,1)) }
+
+/* Hover and keyboard focus coincide. No location name is exposed here. */
+#map[data-kf] .physical-target:is(.hovered,:focus-visible):not(.river,[data-band],.wrong,.hinted,.mastered,.correct) .physical-shape,
+.mp-map:not(.mqm-done) svg[data-kf] .kf-hot:not(.mp-river,.mp-hit,.mp-right,.mp-wrong) {
+  fill:var(--kf-hover); fill-opacity:.92; stroke:var(--kf-hover-line);
+  stroke-opacity:1; stroke-width:1.65px; stroke-dasharray:none;
+}
+#map[data-kf] .physical-target.river:is(.hovered,:focus-visible):not([data-band],.wrong,.hinted,.mastered,.correct) .physical-shape,
+.mp-map:not(.mqm-done) svg[data-kf] .mp-river.kf-hot:not(.mp-right,.mp-wrong) {
+  stroke:var(--kf-hover-line); stroke-width:4.6px;
+}
+#map[data-kf] .study-name.study-state {
+  fill:#152f3a; stroke:#fffef7; stroke-width:3px; stroke-linejoin:round; paint-order:stroke;
+}
+:root[data-theme="dark"] #map[data-kf] .study-name.study-state { fill:#fffef2; stroke:#112b34 }
+#map[data-kf] .physical-target:is([data-band],.mastered,.wrong,.hinted,.correct) .physical-shape {
+  stroke-dasharray:none;
+}
+@media(max-width:620px) {
+  .mp-map .mp-stage:has(svg[data-kf]) { height:clamp(265px,calc(60cqw + 92px),380px) }
+  .mp-map svg[data-kf] .mp-dot { r:calc(8.5px * var(--marker-scale,1)); stroke-width:1px }
+  svg[data-kf] .kf-grid { stroke-opacity:.12 }
+  svg[data-kf] .kf-river-bank { stroke-width:3.2px }
+  #map[data-kf] .physical-target.river:not([data-band],.mastered,.wrong,.hinted,.correct) .physical-shape,
+  .mp-map svg[data-kf] .mp-river:not(.mp-right,.mp-wrong) { stroke-width:1.85px }
+}
+@media (prefers-reduced-motion:reduce) {
+  svg[data-kf] .physical-shape { transition:none }
+}

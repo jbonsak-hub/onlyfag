@@ -350,6 +350,7 @@
 
   function setupMenuCollapse(nav) {
     const desktop = matchMedia(nav.dataset.navMinimizable || '(min-width:861px)');
+    const temporary = nav.hasAttribute('data-nav-start-closed');
     const key = nav.dataset.navPreference || 'onlyfag-menu-minimized';
     const button = document.createElement('button');
     button.type = 'button';
@@ -379,18 +380,18 @@
       if (changed) window.dispatchEvent(new Event('resize'));
     }
     function restore() {
-      try { minimized = localStorage.getItem(key) === '1'; } catch {}
+      try { minimized = temporary || localStorage.getItem(key) === '1'; } catch {}
       apply();
     }
     restore();
     button.addEventListener('click', () => {
       minimized = !minimized;
-      try { localStorage.setItem(key, minimized ? '1' : '0'); } catch {}
+      if (!temporary) try { localStorage.setItem(key, minimized ? '1' : '0'); } catch {}
       apply();
     });
     desktop.addEventListener('change', apply);
     window.addEventListener('storage', event => {
-      if (event.key === key || event.key === null) restore();
+      if (!temporary && (event.key === key || event.key === null)) restore();
     });
     window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
   }
@@ -447,3 +448,4 @@
   if (document.readyState === 'complete') prepare();
   else window.addEventListener('DOMContentLoaded', () => queueMicrotask(prepare), {once: true});
 })();
+

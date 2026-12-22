@@ -67,7 +67,7 @@ test('One code pins all nine tasks and option orders, across devices, refresh an
 });
 test('Counts, maximum size, names, all finishers and backwards compatibility',async()=>{
  const {call,env}=fixture();
- for(const counts of [{},{geoguessr:1},{geogrid:1},{jeopardy:1},{land:1},{flagg:-1},{steder:31},{kart:1.5}])await call('create',{counts},'c',400);
+ for(const counts of [{},{geoguessr:1},{geogrid:31},{jeopardy:1},{land:1},{flagg:-1},{steder:31},{kart:1.5}])await call('create',{counts},'c',400);
  const max=Object.fromEntries(Object.keys(counts).map(k=>[k,30]));
  assert.equal(buildDeck(max).deck.length,270);
  const {quiz:{code:c}}=await call('create',{counts:{flagg:1}},'b',201);
@@ -104,4 +104,72 @@ test('Kart draws the map separately for every target and uses the same geometry 
  assert.deepEqual([...hits.keys()].sort(),'europe asia northAmerica southAmerica africa oceania statle fylker bydeler rivers mountains lakes seas'.split(' ').sort());
  assert.ok([...hits.values()].every(n=>n>350 && n<570));
 });
+
+
+if(process.env.MONSTER_PREVIEW!=='1'){
+ test('GeoGrid fixes all nine cells, accepts any three different ones and keeps the board on resume', async()=>{
+  const {db,call}=fixture(),settings={counts:{...counts,geogrid:1}};
+  const quiz=(await call('create',settings,'d',201)).quiz;
+  assert.ok(quiz.created>0);
+  assert.equal(quiz.created,(await call(quiz.code)).quiz.created);
+  assert.deepEqual(quiz.layout.map(b=>b.mode),'flagg hovedsteder kart mapwiz steder worldle tradle globle travle geogrid'.split(' '));
+  assert.deepEqual(buildDeck({flagg:1,steder:2,kart:1}).layout.map(b=>b.mode),['flagg','steder','kart']);
+  const grid=JSON.parse(db.prepare('SELECT deck FROM monster_quiz WHERE code=?').get(quiz.code).deck).at(-1);
+  const c=(await call('create',{counts:{geogrid:1}},'e',201)).quiz.code;
+  const a=await call(c+'/start',{nickname:'A'},'1'),b=await call(c+'/start',{nickname:'B'},'2');
+  assert.deepEqual(a.next,b.next);
+  const q=a.next.question;
+  assert.ok(grid.public.max>0&&q.max>0);
+  const src=fs.readFileSync(new URL('../geokampen/grid.js',import.meta.url),'utf8');
+  const names=JSON.parse(src.match(/^const pool=(.+);/m)[1]);
+  const answer=[];
+  for(const i of [8,1,4]){
+   const mask=1<<Math.floor(i/3)|8<<(i%3);
+   const ids=names.filter((_,k)=>(q.profile[k]&mask)===mask);
+   assert.ok(ids.length>=3);
+   answer.push([i,ids.find(n=>!answer.some(([,used])=>n===used))]);
+  }
+  for(const bad of [answer.slice(0,2),[answer[0],answer[0],answer[2]],[[9,'Norge'],...answer],answer.concat([answer[0]])])
+    await call(c+'/answer',{index:0,answer:bad},'1',400);
+  assert.deepEqual((await call(c+'/status',{},'1')).next,a.next);
+  const result=await call(c+'/answer',{index:0,answer},'1');
+  assert.ok(result.finished && result.score>0 && result.score<=100);
+  const rows=(await call(c+'/scores')).rows;
+  assert.equal(rows[0].splits.geogrid,result.score);
+  const max=buildDeck(Object.fromEntries([...Object.keys(counts),'geogrid'].map(m=>[m,30]))).deck;
+  assert.equal(max.length,300);
+  assert.ok(Buffer.byteLength(JSON.stringify(max))<1800000);
+ });
+ test('All place choices match their type, with only one Norway slot per 13 questions',async()=>{
+  const {data,create}=await import('../services/geography-scores/rules.mjs');
+  const {items,groups}=globalThis.OnlyFagPlaces.prepare(data.places);
+  assert.equal(items.length,new Set(items.map(t=>t.place)).size);
+  for(const group of groups.values()){
+   assert.ok(group.length>=6);
+   assert.equal(group.length,new Set(group.map(t=>t.explanation)).size);
+   for(const t of group) assert.ok(!t.explanation.toLowerCase().includes(t.place.toLowerCase()),t.id);
+  }
+  const byId=new Map(items.map(t=>[t.id,t]));
+  for(const variant of ['place-desc-mc','desc-place-mc']){
+   const s=create({game:'places',variant},Date.now());
+   for(const step of s.plan){
+    assert.equal(step.options.length,6);
+    assert.ok(step.options.includes(step.target));
+    assert.ok(step.options.every(id=>byId.get(id).group===byId.get(step.target).group));
+   }
+  }
+  for(let i=0;i<150;i++){
+   const deck=buildDeck({steder:30}).deck;
+   const chosen=deck.map(q=>{
+    const text=q.public.options[q.secret.correctIndex],f=q.public.kind==='places'?'place':'explanation';
+    const match=items.find(t=>t[f]===text);
+    assert.equal(q.public.options.length,6);
+    assert.ok(q.public.options.every(label=>groups.get(match.group).some(t=>t[f]===label)));
+    return match;
+   });
+   assert.equal(new Set(chosen).size,30);
+   for(let j=0;j<=17;j++)assert.equal(chosen.slice(j,j+13).filter(t=>t.topic==='Norge').length,1);
+  }
+ });
+}
 
