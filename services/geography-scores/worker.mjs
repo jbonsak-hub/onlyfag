@@ -1,6 +1,7 @@
 import {data,config,board,create,answer,issue,finish,publicQuestion} from './rules.mjs';
 import {applyScoreCorrections} from './score-corrections.mjs';
 import {handleQuizlab,cleanupQuizlab} from './quizlab.mjs';
+import {monster,cleanupMonster} from './monster.mjs';
 const TTL=2*60*60*1000,allowed=new Set(['https://onlyfag.no','https://www.onlyfag.no']);
 const json=(body,status=200,headers={})=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers}});
 const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');
@@ -8,11 +9,11 @@ const token=()=>{const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);re
 function view(s){return {config:s.config,board:board(s.config),question:publicQuestion(s),complete:s.complete,awaitingNext:s.awaitingNext,index:s.index,total:s.score,baseTotal:s.baseTotal,bonusTotal:s.bonusTotal,timeMs:s.timeMs||0,hints:s.hints,found:s.found.length};}
 async function limit(request,env,kind,now){
  if(!env.RATE_SECRET)throw Error('unavailable');
- const ip=request.headers.get('CF-Connecting-IP')||'unknown',window=kind==='start'?600000:60000;
+ const ip=request.headers.get('CF-Connecting-IP')||'unknown',window=kind==='start'||kind==='monster_start'?600000:60000;
  const bucket=await hash(env.RATE_SECRET+':'+Math.floor(now/window)+':'+kind+':'+ip);
  const row=await env.DB.prepare('INSERT INTO request_limits(bucket,count,expires_at) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=count+1 RETURNING count').bind(bucket,now+window*2).first();
  // A classroom can share one public address; do not limit it to a few pupils.
- if(row.count>(kind==='start'?120:kind==='create'?30:2400))throw Error('rate_limited');
+ if(row.count>(kind==='monster_start'?600:kind==='monster'?8000:kind==='start'?120:kind==='create'?30:2400))throw Error('rate_limited');
 }
 async function body(request){const raw=await request.text();if(raw.length>8192)throw Error('invalid_body');try{return JSON.parse(raw);}catch(_){throw Error('invalid_body');}}
 async function load(request,env,now){
@@ -28,8 +29,11 @@ async function handler(request,env){
  const cors={'Access-Control-Allow-Origin':origin,'Vary':'Origin','Access-Control-Allow-Methods':'GET,POST,OPTIONS','Access-Control-Allow-Headers':'Content-Type,Authorization','Access-Control-Max-Age':'600'};
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
  try{
-  const limitKind=request.method==='POST'&&url.pathname==='/quizlab/quizzes'?'create':url.pathname==='/session'||/^\/quizlab\/quizzes\/[^/]+\/sessions$/.test(url.pathname)?'start':'request';
+  const limitKind=request.method==='POST'&&['/monster/create','/quizlab/quizzes'].includes(url.pathname)?'create':
+    url.pathname.startsWith('/monster/') ? (url.pathname.endsWith('/start')?'monster_start':'monster') :
+    url.pathname==='/session'||/^\/quizlab\/quizzes\/[^/]+\/sessions$/.test(url.pathname)?'start':'request';
   await limit(request,env,limitKind,now);
+  if(url.pathname.startsWith('/monster/'))return await monster(request,env,{now,cors,json,hash});
   if(url.pathname.startsWith('/quizlab/'))return handleQuizlab(request,env,{now,cors});
   if(url.pathname==='/scores'&&request.method==='GET'){
    let c;try{c=config(JSON.parse(url.searchParams.get('config')));}catch(_){throw Error('invalid_config');}
@@ -71,5 +75,5 @@ async function handler(request,env){
 }
 export default {
  fetch:handler,
- async scheduled(_event,env){const now=Date.now();await env.DB.batch([env.DB.prepare('DELETE FROM sessions WHERE expires_at<?').bind(now),env.DB.prepare('DELETE FROM request_limits WHERE expires_at<?').bind(now)]);await cleanupQuizlab(env,now);}
+ async scheduled(_event,env){const now=Date.now();await env.DB.batch([env.DB.prepare('DELETE FROM sessions WHERE expires_at<?').bind(now),env.DB.prepare('DELETE FROM request_limits WHERE expires_at<?').bind(now)]);await cleanupQuizlab(env,now);await cleanupMonster(env.DB,now);}
 };

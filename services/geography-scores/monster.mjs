@@ -1,0 +1,151 @@
+import * as maps from './monster-maps.mjs';
+import * as classic from './monster-classics.mjs';
+import * as puzzles from './monster-puzzles.mjs';
+import {data} from './rules.mjs';
+
+const modes = new Map([
+  ['flagg', classic], ['hovedsteder', classic], ['kart', maps],
+  ['mapwiz', maps], ['worldle', maps], ['tradle', puzzles], ['globle', puzzles],
+  ['travle', puzzles], ['steder', classic]
+]);
+const countries = data.countries.map(({id,country,flagCode})=>({id,country,flagCode}));
+const tables = [
+  'CREATE TABLE IF NOT EXISTS monster_quiz (code TEXT PRIMARY KEY, creation TEXT NOT NULL UNIQUE, title TEXT NOT NULL, layout TEXT NOT NULL, deck TEXT NOT NULL, created INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS monster_run (id TEXT PRIMARY KEY, code TEXT NOT NULL, player TEXT NOT NULL, nickname TEXT NOT NULL, started INTEGER NOT NULL, idx INTEGER NOT NULL DEFAULT 0, score INTEGER NOT NULL DEFAULT 0, splits TEXT NOT NULL DEFAULT \'{}\', last TEXT, finished INTEGER, elapsed INTEGER)',
+  'CREATE INDEX IF NOT EXISTS monster_ranking ON monster_run (code,score DESC,elapsed,finished)',
+  'CREATE INDEX IF NOT EXISTS monster_abandoned ON monster_run (finished,started)'
+];
+const ready = new WeakMap();
+async function ensure(db) {
+  if (!ready.has(db)) ready.set(db,db.batch(tables.map(sql=>db.prepare(sql))).catch(e=>{ready.delete(db);throw e}));
+  await ready.get(db);
+}
+const day = 86400000;
+export async function cleanupMonster(db, now) {
+  await ensure(db);
+  await db.prepare('DELETE FROM monster_run WHERE finished IS NULL AND started < ?').bind(now-day).run();
+}
+const fail = message => { throw new Error(message) };
+const codeAlphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+function makeCode() {
+  return 'M' + Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>codeAlphabet[n%32]).join('');
+}
+function clean(text,max) {
+  if(typeof text!=='string') fail('invalid_name');
+  const s=text.normalize('NFC').trim().replace(/\s+/g,' ');
+  if(!s || s.length>max || /[\p{C}<>@]|https?:|www\./iu.test(s)) fail('invalid_name');
+  return s;
+}
+export function buildDeck(counts, random=Math.random) {
+  if(!counts || Array.isArray(counts) || typeof counts!=='object' || Object.keys(counts).some(k=>!modes.has(k))) fail('invalid_config');
+  const deck=[], layout=[];
+  for(const [mode,handler] of modes) {
+    if (!Object.hasOwn(counts,mode)) continue;
+    const count=counts[mode];
+    if(!Number.isInteger(count) || count<0 || count>30) fail('invalid_config');
+    if(!count) continue;
+    const batch=handler.generate(mode,count,random);
+    if(batch.length!==count) fail('invalid_config');
+    layout.push({mode,count});
+    for(const q of batch) deck.push({mode,public:q.public,secret:q.secret});
+  }
+  if(!deck.length) fail('invalid_config');
+  return {layout,deck};
+}
+const small = row => ({code:row.code,title:row.title,layout:JSON.parse(row.layout)});
+async function create(db,input,now,key) {
+  const existing=await db.prepare('SELECT code,title,layout FROM monster_quiz WHERE creation=?').bind(key).first();
+  if(existing) return small(existing);
+  const title=clean(input.title || 'Monsterquiz',52);
+  // Only this path can draw tasks. Store even the option order and map locations.
+  const {deck,layout}=buildDeck(input.counts);
+  const serialized=JSON.stringify(deck);
+  if(new TextEncoder().encode(serialized).length>1800000) fail('invalid_config');
+  for(let i=0;i<5;i++){
+    const code=makeCode();
+    const write=await db.prepare('INSERT OR IGNORE INTO monster_quiz (code,creation,title,layout,deck,created) VALUES (?,?,?,?,?,?)')
+      .bind(code,key,title,JSON.stringify(layout),serialized,now).run();
+    if(write.meta.changes) return {code,title,layout};
+    const prior=await db.prepare('SELECT code,title,layout FROM monster_quiz WHERE creation=?').bind(key).first();
+    if(prior) return small(prior);
+  }
+  fail('retry');
+}
+async function dashboard(db,code,now) {
+  const quiz=await db.prepare('SELECT code,title,layout FROM monster_quiz WHERE code=?').bind(code).first();
+  if(!quiz) fail('not_found');
+  const [scores,active]=await db.batch([
+    db.prepare('SELECT player,nickname,score,splits,elapsed FROM monster_run WHERE code=? AND finished IS NOT NULL ORDER BY score DESC,elapsed,finished,player').bind(code),
+    db.prepare('SELECT COUNT(*) AS n FROM monster_run WHERE code=? AND finished IS NULL AND started>?').bind(code,now-day)
+  ]);
+  return {quiz:small(quiz),active:active.results[0].n,rows:scores.results.map(r=>({...r,splits:JSON.parse(r.splits)}))};
+}
+function state(row,deck,withCountries=false) {
+  const next=deck[row.idx];
+  return {
+    player:row.player,nickname:row.nickname,index:row.idx,score:row.score,
+    elapsed:row.elapsed,finished:!!row.finished,last:row.last ? JSON.parse(row.last) : null,
+    next:next ? {mode:next.mode,question:next.public} : null,
+    ...(withCountries ? {countries} : {})
+  };
+}
+async function play(db,code,action,input,now,id) {
+  if(action==='start'){
+    const nickname=clean(input.nickname,24);
+    await db.prepare('INSERT OR IGNORE INTO monster_run (id,code,player,nickname,started) SELECT ?,code,?,?,? FROM monster_quiz WHERE code=?')
+      .bind(id,crypto.randomUUID(),nickname,now,code).run();
+  }
+  // A session stores only progress. Everyone reads the same immutable deck.
+  const row=await db.prepare('SELECT r.*,q.deck FROM monster_run r JOIN monster_quiz q ON q.code=r.code WHERE r.id=? AND r.code=?').bind(id,code).first();
+  if(!row || (!row.finished && now-row.started>=day)) fail('expired');
+  const deck=JSON.parse(row.deck);
+  if(action!=='answer') return state(row,deck,true);
+  if(!Number.isInteger(input.index) || input.index<0) fail('invalid_answer');
+  if(input.index===row.idx-1) return state(row,deck); // a lost reply is safe to retry
+  if(row.finished || row.idx!==input.index) fail('retry');
+  const q=deck[row.idx], engine=modes.get(q.mode);
+  const result=input.skip===true ? {...engine.skip?.(q.mode,q),points:0,skipped:true} : engine.grade(q.mode,q,input.answer);
+  if(!Number.isFinite(result.points) || result.points<0 || result.points>100) fail('invalid_answer');
+  result.points=Math.round(result.points);
+  const splits=JSON.parse(row.splits);
+  splits[q.mode]=(splits[q.mode]||0)+result.points;
+  const finished=row.idx+1===deck.length ? now : null;
+  const update={idx:row.idx+1,score:row.score+result.points,splits:JSON.stringify(splits),last:JSON.stringify(result),finished,elapsed:finished ? Math.max(0,now-row.started) : null};
+  // One conditional write advances the question AND publishes a completed run.
+  const write=await db.prepare('UPDATE monster_run SET idx=?,score=?,splits=?,last=?,finished=?,elapsed=? WHERE id=? AND idx=? AND finished IS NULL')
+    .bind(update.idx,update.score,update.splits,update.last,finished,update.elapsed,id,row.idx).run();
+  if(write.meta.changes!==1) fail('retry');
+  return state({...row,...update},deck);
+}
+export async function monster(request,env,{cors,now,json,hash}) {
+  const path=new URL(request.url).pathname, route=path.match(/^\/monster\/(M[23456789A-HJ-NP-Z]{5})(?:\/(start|status|answer|scores))?$/);
+  const reply=(value,status=200)=>json(value,status,cors);
+  try {
+    const db=env.DB;
+    await ensure(db);
+    if(request.method==='GET' && route) {
+      if(route[2]==='scores') return reply(await dashboard(db,route[1],now));
+      if(!route[2]) {
+        const row=await db.prepare('SELECT code,title,layout FROM monster_quiz WHERE code=?').bind(route[1]).first();
+        if(!row) fail('not_found');
+        return reply({quiz:small(row)});
+      }
+    }
+    if(request.method!=='POST') fail('not_found');
+    const secret=request.headers.get('Authorization')?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
+    if(!secret) fail('unauthorized');
+    const raw=await request.text();
+    if(raw.length>16384) fail('invalid_body');
+    let input;
+    try {input=JSON.parse(raw)} catch {fail('invalid_body')}
+    if(!input || typeof input!=='object' || Array.isArray(input)) fail('invalid_body');
+    if(path==='/monster/create') return reply({quiz:await create(db,input,now,await hash('create:'+secret))},201);
+    if(!route || !['start','status','answer'].includes(route[2])) fail('not_found');
+    return reply(await play(db,route[1],route[2],input,now,await hash(route[1]+':'+secret)));
+  } catch(e) {
+    const status={invalid_config:400,invalid_body:400,invalid_name:400,invalid_answer:400,not_found:404,unauthorized:401,expired:410,retry:409}[e.message];
+    if(!Number.isInteger(status)) throw e;
+    return reply({error:e.message},status);
+  }
+}
+

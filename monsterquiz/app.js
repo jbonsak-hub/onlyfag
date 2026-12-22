@@ -1,0 +1,367 @@
+import {render as classic} from './classics.js';
+import {render as maps,warmMaps} from './maps.js';
+import {render as puzzle} from './puzzles.js';
+
+const art='/assets/geography/quiz-card-art/';
+const modes=[
+ ['flagg','Flagg','flags-17fa3afe370e',3,classic],
+ ['hovedsteder','Hovedsteder','capitals-0125c13f43c2',3,classic],
+ ['kart','Kart','./kart.svg',2,maps],
+ ['mapwiz','MapWiz','mapwiz-c5d90f680025',3,maps],
+ ['worldle','Worldle','worldle-29d4d35f3042',1,maps],
+ ['tradle','Tradle','tradle-f2b3a7b1b437',1,puzzle],
+ ['globle','Globle','./globle.webp',1,puzzle],
+ ['travle','Travle','./travle.webp',1,puzzle],
+ ['steder','Kjente steder','places-830fc9d17d9d',3,classic]
+].map(([id,name,pic,n,render])=>({id,name,pic:pic.startsWith('.')?pic:art+pic+'.svg',n,render}));
+const info=Object.fromEntries(modes.map(m=>[m.id,m]));
+const app=document.querySelector('#app'),dialog=document.querySelector('#dialog');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>n.toLocaleString('nb-NO');
+const total=q=>q.layout.reduce((n,b)=>n+b.count,0);
+const countLabel=n=>n===1?'1 oppgave':n+' oppgaver';
+const time=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const host=location.hostname==='www.onlyfag.no'?'onlyfag.no':location.host;
+const url=c=>location.protocol+'//'+host+'/'+c;
+const format=c=>host+'/'+c;
+const key=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
+const valid=c=>/^M[23456789A-HJ-NP-Z]{5}$/.test(c);
+const api=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)?'/monster':'https://onlyfag-geography-scores.jack-bonsak.workers.dev/monster';
+const storage={
+ get(k){try{return JSON.parse(localStorage.getItem('monster:'+k))}catch{return null}},
+ set(k,v){try{if(v==null)localStorage.removeItem('monster:'+k);else localStorage.setItem('monster:'+k,JSON.stringify(v))}catch{}}
+};
+const icons={
+ back:'m14 6-6 6 6 6', next:'M4 12h16m-6-6 6 6-6 6', plus:'M5 12h14M12 5v14', minus:'M5 12h14',
+ check:'m5 12 5 5 9-10', open:'M14 4h6v6m0-6L10 14m0-9H4v15h15v-6', close:'m6 6 12 12m0-12L6 18',
+ copy:'M8 8h12v13H8zM4 16V3h11', chart:'M4 20h16M6 16v-6m6 6V4m6 12v-3',
+ qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4m-7 4h3m4 0v-1m0-7v1',
+ globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2a16 16 0 0 1 0 20 16 16 0 0 1 0-20Z',
+ trophy:'M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v5m-4 1h8',
+};
+const icon=name=>`<svg aria-hidden="true" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="${icons[name]}"/></svg>`;
+const msg={not_found:'Fant ikke quizen. Sjekk koden.',invalid_name:'Bruk et kort navn uten lenker, @ eller vinkelparenteser.',invalid_config:'Velg minst én modus og mellom 1 og 30 oppgaver i hver.',invalid_answer:'Svaret kunne ikke registreres. Prøv igjen.',expired:'Spilløkten er utløpt. Du kan starte på nytt.',retry:'Økten er oppdatert. Last siden på nytt for å fortsette.',rate_limited:'Mange spiller samtidig. Prøv igjen om litt.'};
+async function request(path,body,token){
+ const response=await fetch(api+path,{cache:'no-store',method:body?'POST':'GET',signal:AbortSignal.timeout(20000),
+   headers:{...(body?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});
+ const data=await response.json();
+ if(!response.ok)throw Object.assign(Error(data.error),{code:data.error});
+ return data;
+}
+const explain=e=>msg[e.code]||'Fikk ikke kontakt med quizserveren. Prøv igjen.';
+let timer;
+function notify(text){clearTimeout(timer);$('#notice').textContent=text;timer=setTimeout(()=>$('#notice').textContent='',3200)}
+function modal(html){
+ dialog.innerHTML=`<button type="button" class="btn x" aria-label="Lukk">${icon('close')}</button>`+html;
+ dialog.querySelector('.x').onclick=()=>dialog.close();
+ dialog.showModal();
+}
+function top(extras=''){
+ return `<nav><a href="/geografi#verden-quiz">${icon('back')} Geo-quiz</a><div>${extras}</div></nav>`;
+}
+function join(){
+ modal(`<form id="join"><h2>Bli med i en quiz</h2><label for="joincode">Spillkode</label>
+ <input class="field codeinput" autocomplete="off" id="joincode" autocapitalize="characters" required placeholder="M…" autofocus>
+ <small id="joinmsg" role="alert"></small><button class="btn primary wide">Åpne quiz ${icon('next')}</button></form>`);
+ $('#join').onsubmit=e=>{
+  e.preventDefault();
+  let v=$('#joincode').value.trim().replace(/\/$/,'').split('/').pop().replace(/\s/g,'').toUpperCase();
+  if(!valid(v)){$('#joinmsg').textContent='Koden starter med M og har seks tegn.';return}
+  location.assign('?spill='+v);
+ };
+}
+function builder(){
+ const recent=storage.get('recent')||[],saved=storage.get('config');
+ const standard=modes.reduce((n,m)=>n+m.n,0);
+ const presets=[['Kort',modes.length,()=>1],['Klassisk',standard,m=>m.n],['Maraton',standard*2,m=>m.n*2]];
+ const counts=Object.fromEntries(modes.map(m=>[m.id,saved?.counts?.[m.id]??m.n]));
+ const remember={...counts};
+ app.innerHTML=top(`<button class="link" id="joinbtn">${icon('qr')} Har du en kode?</button>`)+`
+ <header class="heading"><h1>Monsterquiz</h1>
+ <div class="presets">${presets.map(([name,n],i)=>`<button data-preset="${i}">${name} <span>${n}</span></button>`).join('')}</div></header>
+ <div class="builder"><section><div class="row choices"><h2>Velg moduser</h2><button id="toggle" class="link"></button></div>
+ <div id="modes">${modes.map(m=>`<div class="mode" data-id="${m.id}">
+ <button class="choose"><span class="tick">${icon('check')}</span><img src="${m.pic}" alt=""><span>${m.name}</span></button>
+ <div class="number"><button type="button" aria-label="Færre oppgaver i ${m.name}">${icon('minus')}</button>
+ <input inputmode="numeric" type="text" maxlength="2" title="0–30 oppgaver" aria-label="Antall oppgaver i ${m.name}" value="${counts[m.id]}">
+ <button type="button" aria-label="Flere oppgaver i ${m.name}">${icon('plus')}</button></div></div>`).join('')}</div></section>
+ <aside class="panel summary"><img class="atlas" src="./atlas.svg" alt="">
+ <div class="space"><label for="title">Navn på quizen</label><input class="field" id="title" maxlength="52" placeholder="Monsterquiz" value="${esc(saved?.title)}">
+ <div id="numbers" class="numbers" aria-live="polite"></div>
+ <p class="note">Alle får de samme oppgavene i samme rekkefølge. Ved poenglikhet vinner den raskeste.</p>
+ <div class="createbar"><div id="shortsummary"></div><button class="btn primary wide" id="create">Lag quiz ${icon('next')}</button></div>
+ <div role="alert" class="err"></div></div></aside></div>
+ ${recent.length?`<section class="recent"><h2>Dine siste quizer</h2><div>${recent.map(q=>`<a class="btn" href="?del=${esc(q.code)}">${esc(q.title)} <b>${esc(q.code)}</b></a>`).join('')}</div></section>`:''}`;
+ $('#joinbtn').onclick=join;
+ const save=()=>storage.set('config',{counts,title:$('#title').value.trim()});
+ const cards=[...document.querySelectorAll('.mode')];
+ function update(){
+  const all=modes.reduce((v,m)=>v+counts[m.id],0),how=modes.filter(m=>counts[m.id]).length;
+  cards.forEach(card=>{
+   const n=counts[card.dataset.id];
+   card.querySelector('.choose').setAttribute('aria-pressed',!!n);
+   card.classList.toggle('on',!!n);
+   const input=card.querySelector('input');
+   if(document.activeElement!==input)input.value=n;
+   input.previousElementSibling.disabled=n<=0;
+   input.nextElementSibling.disabled=n>=30;
+  });
+  document.querySelectorAll('[data-preset]').forEach((el,i)=>el.setAttribute('aria-pressed',modes.every(m=>counts[m.id]===presets[i][2](m))));
+  $('#toggle').textContent=how===modes.length?'Fjern alle':'Velg alle';
+  $('#numbers').innerHTML=[[how,how===1?'modus':'moduser'],[all,all===1?'oppgave':'oppgaver'],[num(all*100),'maks poeng']].map(([v,l])=>`<div><strong>${v}</strong>${l}</div>`).join('');
+  $('#shortsummary').innerHTML=`<b>${countLabel(all)}</b><br>${how} ${how===1?'modus':'moduser'}`;
+  $('#create').disabled=!all;
+  save();
+ }
+ cards.forEach(card=>{
+  const k=card.dataset.id,input=card.querySelector('input');
+  const set=n=>{counts[k]=Math.min(30,Math.max(0,n));if(counts[k])remember[k]=counts[k];update()};
+  card.querySelector('.choose').onclick=()=>set(counts[k]?0:remember[k]||1);
+  input.onfocus=()=>input.select();
+  input.oninput=()=>{input.value=input.value.replace(/\D/g,'');if(+input.value>30)input.value=30;set(+input.value)};
+  input.onblur=()=>input.value=counts[k];
+  input.onkeydown=e=>{if(e.key==='Enter')input.blur();if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();set(counts[k]+(e.key==='ArrowUp'?1:-1));input.value=counts[k]}};
+  input.previousElementSibling.onclick=()=>set(counts[k]-1);
+  input.nextElementSibling.onclick=()=>set(counts[k]+1);
+ });
+ document.querySelectorAll('[data-preset]').forEach((el,i)=>el.onclick=()=>{for(const m of modes)remember[m.id]=counts[m.id]=presets[i][2](m);update()});
+ $('#toggle').onclick=()=>{
+  const reset=modes.every(m=>counts[m.id]);
+  for(const m of modes)counts[m.id]=reset?0:counts[m.id]||remember[m.id]||1;
+  update();
+ };
+ $('#title').oninput=save;
+ $('#create').onclick=async()=>{
+  const input={counts,title:$('#title').value.trim()},spec=JSON.stringify(input),pending=storage.get('pending');
+  const token=pending?.spec===spec?pending.token:key();
+  storage.set('pending',{token,spec});
+  $('.builder').inert=true;$('.presets').inert=true;$('#create').textContent='Trekker oppgaver …';$('.err').textContent='';
+  try{
+   const {quiz}=await request('/create',input,token);
+   storage.set('pending',null);
+   storage.set('recent',[{title:quiz.title,code:quiz.code},...recent.filter(q=>q.code!==quiz.code)].slice(0,6));
+   location.assign('?del='+quiz.code);
+  }catch(e){$('.err').textContent=explain(e)}
+  finally{$('.builder').inert=false;$('.presets').inert=false;$('#create').innerHTML='Lag quiz '+icon('next')}
+ };
+ update();
+}
+async function drawQR(el,code){
+ const {default:QR}=await import('./qr.js');
+ const qr=new QR(0,0);qr.addData(url(code));qr.make();
+ const size=qr.getModuleCount();let d='';
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(qr.isDark(y,x))d+=`M${x},${y}h1v1h-1z`;
+ el.innerHTML=`<svg viewBox="-4 -4 ${size+8} ${size+8}" shape-rendering="crispEdges" role="img" aria-label="QR-kode til ${esc(format(code))}"><rect x="-4" y="-4" width="100%" height="100%" fill="white"/><path fill="#162f30" d="${d}"/></svg>`;
+}
+function bigQR(q){
+ modal(`<div class="projection"><h2>${esc(q.title)}</h2><div class="qr"></div><div class="code">${format(q.code)}</div></div>`);
+ drawQR(dialog.querySelector('.qr'),q.code);
+}
+function overview(q){
+ return `<section class="panel overview"><h2>${countLabel(total(q))} <span>· ${num(total(q)*100)} poeng</span></h2>
+ <div>${q.layout.map(({mode,count})=>`<div class="item"><img src="${info[mode].pic}" alt="">${info[mode].name}<b>${count}</b></div>`).join('')}</div></section>`;
+}
+function share(q){
+ app.innerHTML=top('<a href="./">Ny quiz '+icon('plus')+'</a>')+`<div class="lobby">
+ <section class="panel share"><h1>${esc(q.title)}</h1>
+ <button class="qr" title="Vis stor QR-kode" aria-label="Vis stor QR-kode"></button>
+ <div class="shareline"><a href="/${q.code}" target="_blank" rel="noopener" class="code">${format(q.code)}</a>
+ <button class="btn" id="copy" aria-label="Kopier lenken">${icon('copy')}</button></div>
+ <a class="btn primary wide" target="_blank" rel="noopener" href="/${q.code}">Åpne quiz ${icon('open')}</a>
+ <a class="btn wide" href="?resultater=${q.code}">${icon('chart')} Vis resultater</a>
+ </section>${overview(q)}</div>`;
+ drawQR($('.qr'),q.code);
+ $('.qr').onclick=()=>bigQR(q);
+ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(url(q.code));notify('Lenken er kopiert')}catch{modal(`<label for="url">Kopier lenken</label><input class="field" id="url" readonly value="${url(q.code)}">`);$('#url').select()}};
+}
+function prefetch(q){
+ if(!q.layout.some(b=>info[b.mode].render===puzzle) || $('link[rel=prefetch]'))return;
+ const link=document.createElement('link');link.rel='prefetch';link.href='/assets/geography/maplab.html?quiz=monsterquiz';document.head.append(link);
+}
+const scoreURL=(c,player)=>'?resultater='+c+(player?'&spiller='+encodeURIComponent(player):'');
+async function start(q){
+ prefetch(q);warmMaps(q.layout.map(b=>b.mode));
+ const c=q.code,k='run:'+c;
+ let token=storage.get(k);
+ if(token){
+  try {
+   const state=await request('/'+c+'/status',{},token);
+   if(state.finished) return location.replace(scoreURL(c,state.player));
+   return play(q,state,token);
+  }catch(e){if(e.code!=='expired')throw e;storage.set(k,null)}
+ }
+ app.innerHTML=top(`<a href="?resultater=${c}">${icon('chart')} Vis resultater</a>`)+`<div class="lobby">
+ <section class="panel"><img class="atlas" alt="" src="./atlas.svg"><form class="space" id="start">
+ <p class="kicker">Spillkode ${c}</p><h1>${esc(q.title)}</h1>
+ <label for="nick">Kallenavn på resultatlista</label>
+ <input class="field" id="nick" autocapitalize="words" maxlength="24" autocomplete="off" placeholder="Velg et kallenavn" required>
+ <p class="note">Opptil 100 poeng per oppgave. Tiden starter når du trykker på knappen og avgjør ved poenglikhet.</p>
+ <button class="btn primary wide">Start quiz ${icon('next')}</button><div class="err" role="alert"></div></form>
+ </section>${overview(q)}</div>`;
+ token=key();
+ $('#start').onsubmit=async e=>{
+  e.preventDefault();const btn=$('#start button');btn.disabled=true;
+  try{
+   const state=await request('/'+c+'/start',{nickname:$('#nick').value.trim()},token);
+   storage.set(k,token); play(q,state,token);
+  }catch(e){$('.err').textContent=explain(e);btn.disabled=false}
+ };
+}
+
+function play(q,state,token){
+ const c=q.code,n=total(q),countries=state.countries,draftKey='draft:'+state.player;
+ app.className='playing';
+ app.innerHTML=`<header class="gamehead"><div class="round"><img alt="" id="modeimage"><div><div class="kicker" id="where"></div><h1 id="modename"></h1></div></div>
+ <div class="player"><span>${esc(state.nickname)}</span><b id="points"></b></div></header>
+ <div class="track">${q.layout.map(b=>`<div style="flex:${b.count}" title="${info[b.mode].name}"><i></i></div>`).join('')}</div>
+ <section class="panel game"><div class="row status"><b id="progress"></b><button class="link" id="skip">Hopp over ${icon('next')}</button></div>
+ <div id="task"></div><footer id="feedback" hidden></footer></section>`;
+ const update=()=>{
+   $('#points').textContent=num(state.score)+' poeng';
+   let offset=0;
+   document.querySelectorAll('.track i').forEach((bar,i)=>{
+    let b=q.layout[i];bar.style.width=Math.min(100,Math.max(0,100*(state.index-offset)/b.count))+'%';
+    offset+=b.count;
+   });
+ };
+ let current;
+ async function ask(){
+  current?.abort();
+  current=new AbortController();
+  const {signal}=current;
+  const {mode,question}=state.next,m=info[mode],index=state.index,root=$('#task'),foot=$('#feedback');
+  const pos=q.layout.findIndex(b=>b.mode===mode);
+  $('#modeimage').src=m.pic;
+  $('#modename').textContent=m.name;
+  $('#where').textContent='Runde '+(pos+1)+' av '+q.layout.length;
+  $('#progress').textContent='Oppgave '+(index+1)+' av '+n;
+  const skip=$('#skip');
+  skip.hidden=false;skip.disabled=true;
+  root.inert=false;root.replaceChildren();root.dataset.mode=mode;
+  root.classList.remove('appear');void root.offsetWidth;root.classList.add('appear');
+  foot.hidden=true;foot.innerHTML='';foot.className='';
+  window.scrollTo(0,0);
+  update();
+  const draft=storage.get(draftKey);
+  const save=value=>{if(!signal.aborted&&state.index===index)storage.set(draftKey,{index,value})};
+  let locked=false,reveal;
+  const finish=async(answer,skipped=false)=>{
+   if(signal.aborted || locked || state.index!==index)return;
+   locked=true;skip.disabled=true;root.inert=true;
+   foot.hidden=false;foot.innerHTML='<span role="status">Lagrer svar …</span>';
+   try{
+    state=await request('/'+c+'/answer',{index,answer,skip:skipped},token);
+   }catch(e){
+    locked=false;
+    foot.innerHTML=`<span role="alert">${explain(e)}</span><button class="btn" id="retry">Prøv igjen</button>`;
+    $('#retry').onclick=()=>e.code==='retry'||e.code==='expired'?location.reload():finish(answer,skipped);
+    foot.scrollIntoView({block:'nearest'});
+    return;
+   }
+   storage.set(draftKey,null);
+   skip.hidden=true;
+   const result=state.last;
+   update();
+   try{if(typeof reveal==='function')reveal(result)}catch(e){console.warn(e)}
+   const next=state.next?.mode;
+   const label=state.finished?'Vis resultater':mode===next?'Neste oppgave':'Neste · '+info[next].name;
+   foot.className=result.points>0?'good':'miss';
+   foot.innerHTML=`<div role="status"><b>${result.skipped?'Hoppet over':'+'+result.points+' poeng'}</b><span>${esc(result.feedback)}</span></div>
+    <button class="btn primary" id="next">${label} ${icon('next')}</button>`;
+   $('#next').onclick=()=>state.finished?location.replace(scoreURL(c,state.player)):ask();
+   $('#next').focus({preventScroll:true});
+   foot.scrollIntoView({block:'nearest'});
+  };
+  skip.onclick=()=>{
+   modal(`<h2>Hoppe over oppgaven?</h2><p>Du får 0 poeng for denne oppgaven.</p><div class="row"><button class="btn" id="stay">Fortsett</button><button class="btn primary" id="pass">Hopp over</button></div>`);
+   $('#stay').onclick=()=>dialog.close();
+   $('#pass').onclick=()=>{dialog.close();finish(null,true)};
+  };
+  try {
+   reveal=await m.render({mode,question,root,submit:a=>finish(a),signal,countries,escape:esc,save,draft:draft?.index===index?draft.value:null});
+   if(!signal.aborted && !locked)skip.disabled=false;
+  }catch(e){
+   if(signal.aborted)return;
+   console.warn(e);skip.disabled=false;
+   root.innerHTML='<p role="alert">Klarte ikke å laste oppgaven.</p><button class="btn" id="reload">Last inn igjen</button>';
+   $('#reload').onclick=ask;
+  }
+ }
+ ask();
+}
+async function dashboard(q,player){
+ const c=q.code,n=total(q),max=n*100;
+ app.innerHTML=top(`<button class="link" id="project">${icon('qr')} ${format(c)}</button>`)+`
+ <div class="heading"><div><p class="kicker">Resultater</p><h1>${esc(q.title)}</h1></div>
+ <div class="live" id="live">Henter resultater …</div></div>
+ <section class="panel personal" hidden></section>
+ <div class="scoregrid"><section class="panel ranking">
+ <div class="row"><h2>${icon('trophy')} Resultatliste</h2><select id="filter" class="field" aria-label="Ranger etter"><option value="">Totalt</option>${q.layout.map(b=>`<option value="${b.mode}">${info[b.mode].name}</option>`).join('')}</select></div>
+ <div id="board"></div></section>
+ <aside class="panel standing"><h2>Oversikt</h2><div id="stats"></div>
+ <button class="qr" aria-label="Forstørr QR-koden"></button><b class="code">${format(c)}</b>
+ <a class="btn wide" href="?del=${c}">Del quiz ${icon('open')}</a></aside></div>`;
+ $('.qr').onclick=$('#project').onclick=()=>bigQR(q);
+ drawQR($('.qr'),c);
+ let data,last='',busy=false;
+ const details=r=>`<div class="splits">${q.layout.map(b=>`<div><span>${info[b.mode].name}</span><i><em style="width:${r.splits[b.mode]/b.count}%"></em></i><b>${r.splits[b.mode]} / ${b.count*100}</b></div>`).join('')}</div>`;
+ function render(){
+  if(!data)return;
+  const {rows,active}=data;
+  const personal=$('.personal'),rank=rows.findIndex(r=>r.player===player);
+  const mine=rows[rank];
+  personal.hidden=!mine;
+  if(mine){
+   personal.innerHTML=`<div><p class="kicker">${esc(mine.nickname)} · Din plassering</p><h2>${rank+1}. plass av ${rows.length}</h2>
+    <p>${num(mine.score)} av ${num(max)} poeng · ${time(mine.elapsed)}</p></div>
+    <button class="btn" id="breakdown">Se poeng per modus ${icon('chart')}</button>`;
+   $('#breakdown').onclick=()=>show(mine);
+  }
+  const filter=$('#filter').value;
+  const points=r=>filter?r.splits[filter]:r.score;
+  const possible=filter?q.layout.find(b=>b.mode===filter).count*100:max;
+  const sorted=filter?[...rows].sort((a,b)=>points(b)-points(a)||a.elapsed-b.elapsed):rows;
+  $('#stats').innerHTML=[['Fullført',rows.length],['Pågår',active],['Snittpoeng',rows.length?num(Math.round(rows.reduce((t,r)=>t+r.score,0)/rows.length)):'–'],['Maks poeng',num(max)]].map(([l,v])=>`<div class="row">${l}<b>${v}</b></div>`).join('');
+  $('#board').innerHTML=rows.length?`<div class="entry labels"><span>#</span><span>Spiller</span><span>Poeng</span><span>Total tid</span></div>`+sorted.map((r,i)=>`
+  <button class="entry ${r.player===player?'me':''}" data-place="${i}">
+   <b class="rank">${i+1}</b><span>${esc(r.nickname)}${r.player===player?' <small>Du</small>':''}</span>
+   <span class="result"><i><em style="width:${points(r)/possible*100}%"></em></i>${num(points(r))}</span>
+   <span>${time(r.elapsed)}</span></button>`).join(''):`<div class="empty">${icon('trophy')}<h3>Ingen har fullført ennå</h3><p>Resultatene vises her så snart spillerne er i mål.</p></div>`;
+  function show(r){modal(`<h2>${esc(r.nickname)}</h2><p>${num(r.score)} av ${num(max)} poeng · ${time(r.elapsed)}</p>${details(r)}`)}
+  $('#board').onclick=e=>{const btn=e.target.closest('[data-place]');if(btn)show(sorted[+btn.dataset.place])};
+ }
+ async function refresh(){
+  if(busy||document.hidden)return; busy=true;
+  try{
+   data=await request('/'+c+'/scores');
+   const signature=JSON.stringify(data);
+   if(last!==signature){render();last=signature}
+   $('#live').classList.add('connected');$('#live').textContent='Oppdateres automatisk';
+  }catch(e){
+   $('#live').classList.remove('connected');$('#live').textContent='Prøver å koble til igjen …';
+  }finally{busy=false}
+ }
+ $('#filter').onchange=render;
+ await refresh();setInterval(refresh,7000);document.addEventListener('visibilitychange',refresh);
+}
+async function main(){
+ const params=new URLSearchParams(location.search);
+ const action=['resultater','spill','del'].find(k=>params.has(k));
+ if(!action)return builder();
+ const c=params.get(action).toUpperCase();
+ try{
+  if(!valid(c))throw {code:'not_found'};
+  const {quiz}=await request('/'+c);
+  document.title=quiz.title+' · Monsterquiz';
+  if(action==='resultater')return await dashboard(quiz,params.get('spiller'));
+  if(action==='del')return share(quiz);
+  return await start(quiz);
+ }catch(e){
+  app.innerHTML=top()+`<section class="panel recovery"><h2>${explain(e)}</h2><button id="again" class="btn primary">${e.code==='not_found'?'Skriv inn kode':'Prøv igjen'}</button></section>`;
+  $('#again').onclick=e.code==='not_found'?join:()=>location.reload();
+ }
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+main();
+

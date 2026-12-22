@@ -1,0 +1,29 @@
+.mp-map .mp-stage {
+  background:#d6ebf1;
+  height:clamp(250px,min(55dvh,65cqw),570px);
+}
+.mp-map .mp-land { fill:#eaebd9; stroke:#a7b9a9; stroke-width:.52 }
+.mp-map .mp-pool { fill:#d6ebf1; stroke:#a2c5cb; stroke-width:.42 }
+.mp-map [data-pick] { cursor:pointer; vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-width:.8 }
+.mp-map .mp-sea { fill:#86bed6; stroke:#467e9b }
+.mp-map .mp-lake { fill:#247fad; stroke:#144f78; stroke-width:1.5 }
+.mp-map .mp-range { fill:#b88a62; stroke:#785332 }
+.mp-map .mp-plateau { fill:#d4aa73; stroke:#875b32 }
+.mp-map .mp-dot { r:calc(5px * var(--marker-scale,1)); stroke:white; stroke-width:.9; fill:#14577d }
+.mp-map .mp-river { fill:none; stroke:#237dae; stroke-width:2.6; stroke-linecap:round }
+.mp-map .mp-hit { fill:none; stroke:transparent; pointer-events:stroke; stroke-width:12; stroke-linecap:round }
+@media (hover:hover) {
+  .mp-map:not(.mqm-done) [data-pick]:not(.mp-hit):not(.mp-river):hover { fill:#f0c268; stroke:#92691a }
+  .mp-map:not(.mqm-done) .mp-river:hover { stroke:#c67a11; stroke-width:4 }
+}
+.mp-map [data-pick].mp-wrong:not(.mp-hit):not(.mp-river) { fill:#db836c; stroke:#aa4d36 }
+.mp-map [data-pick].mp-right:not(.mp-hit):not(.mp-river) { fill:#36885c; stroke:#105f39 }
+.mp-map .mp-river.mp-wrong { stroke:#be583e; stroke-width:3.6 }
+.mp-map .mp-river.mp-right { stroke:#117446; stroke-width:4.5 }
+.mp-map.mqm-done [data-pick] { cursor:grab }
+@media(max-width:620px) {
+  .mp-map .mp-stage { height:clamp(290px,47dvh,430px) }
+  .mp-map .mp-dot { r:calc(8px * var(--marker-scale,1)) }
+  .mp-map .mp-river { stroke-width:2 }
+  .mp-map .mp-hit { stroke-width:9 }
+}

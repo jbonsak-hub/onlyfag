@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>OnlyFag</title><script>
 (() => {
+  const monster = location.pathname.match(/^\/(M[23456789A-HJ-NP-Z]{5})\/?$/i)?.[1];
+  if (monster) {
+    document.documentElement.style.visibility = 'hidden';
+    return location.replace('/monsterquiz/?spill=' + monster.toUpperCase());
+  }
   const slug = location.pathname.match(/^\/(quiz[a-z0-9-]{1,32})\/?$/)?.[1];
   if (slug) location.replace('/quiz/?id=' + encodeURIComponent(slug));
 })();

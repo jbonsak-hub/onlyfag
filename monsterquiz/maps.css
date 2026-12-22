@@ -1,0 +1,105 @@
+/* OnlyFag's geography game views inside the shared quiz. */
+.mqm {
+  width:min(100%,980px); margin:auto; color:var(--ink); min-width:0;
+  container-type:inline-size; font-size:1rem; line-height:1.35;
+}
+.mqm [hidden] { display:none!important }
+.mqm-loading { padding:5em 0; text-align:center; color:var(--muted) }
+.mqm-heading,.mqm-actions { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:6px 14px }
+.mqm-heading { margin:0 0 12px }
+.mqm-heading h2 { margin:0; font-size:clamp(1.16rem,3cqw,1.62rem); font-weight:750; line-height:1.16; letter-spacing:-.025em; text-wrap:balance; overflow-wrap:anywhere }
+.mqm-heading span,.mqm-note { color:var(--muted); font-size:.9rem; font-weight:550 }
+.mqm-heading span:not(:empty) { color:var(--green); border-radius:8px; padding:.3em .68em; background:#edf5ee }
+.mqm-stage,.mqm-art {
+  width:100%; position:relative; border-radius:15px; border:1px solid #bfd2d1;
+  background:#d2e7ea; overflow:hidden; isolation:isolate;
+}
+.mqm-stage { height:clamp(280px,55dvh,580px) }
+.mqm-world { height:clamp(255px,min(55dvh,67cqw),570px); background:#adcddc }
+.mqm-stage>svg,.mqm-art>svg { display:block; width:100%; height:100% }
+.mqm-surface { touch-action:none; user-select:none; -webkit-user-select:none; cursor:crosshair }
+.mqm-surface:active { cursor:grabbing }
+.mqm-surface:focus-visible { outline:3px solid var(--purple); outline-offset:-4px; border-radius:14px }
+.mqm-stage:has(.mqm-surface:focus-visible)::before,.mqm-stage:has(.mqm-surface:focus-visible)::after {
+  content:''; position:absolute; pointer-events:none; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:25px; height:2px; background:#27374d; box-shadow:0 0 1px 1px white;
+}
+.mqm-stage:has(.mqm-surface:focus-visible)::after { width:2px; height:25px }
+.mqm-tools {
+  position:absolute; right:10px; top:10px; display:flex; flex-direction:column;
+  border-radius:10px; border:1px solid #384e4530; background:#fffffff5; box-shadow:0 1px 6px #26474218;
+}
+.mqm-tools button {
+  box-sizing:border-box; border:none; color:var(--ink); background:none; border-radius:9px;
+  width:36px; height:36px; font:600 22px/1 system-ui,sans-serif; padding:0; margin:0;
+  display:grid; place-items:center; cursor:pointer; touch-action:manipulation;
+}
+.mqm-tools button:hover { background:#e3efea }
+.mqm-tools svg { width:18px; height:18px; pointer-events:none }
+.mqm-marker { transform:scale(var(--marker-scale,1)); transform-origin:0 0 }
+.mqm-back { fill:#eeeede; stroke:#b2c1b9; stroke-width:.65 }
+.mqm-shapes [data-pick] { fill:#b3cfac; stroke:#5a7c6f; stroke-width:.78; vector-effect:non-scaling-stroke; cursor:pointer; stroke-linejoin:round }
+.mqm-shapes circle[data-pick] { stroke-width:1.2; fill:#d2e3c0 }
+.mqm-shapes circle[data-pick]:not(.mqm-extra) { r:calc(6.5px * var(--marker-scale,1)) }
+.mqm-connector { fill:none; stroke:#465f59; stroke-width:.85; vector-effect:non-scaling-stroke; pointer-events:none }
+.mqm-shapes [data-kind="lake"] { fill:#8ac8db; stroke:#487da2 }
+.mqm-shapes [data-kind="forest"] { fill:#89b597 }
+.mqm-shapes [data-kind="land"] { fill:#d5e4be }
+.mqm-bydeler .mqm-shapes path { stroke-width:.65 }
+.mqm-fylker { height:clamp(315px,56dvh,565px) }
+@media (hover:hover) {
+  .mqm:not(.mqm-done) .mqm-shapes [data-pick]:hover { fill:#e5ca7e; stroke:#795d32; stroke-width:1.35 }
+}
+.mqm .mqm-shapes .mqm-wrong { fill:#dda08c!important; stroke:#ab624e }
+.mqm .mqm-right { fill:#248858!important; stroke:#105a3f }
+.mqm-done .mqm-shapes [data-pick],.mqm-done .mqm-surface { cursor:grab }
+.mqm-actions,.mqm>.mqm-note:not(:empty) { margin-top:10px }
+.mqm-note { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center }
+.mqm-actions .mqm-note { flex:1; min-width:120px }
+.mqm-actions .btn,.mqm-form .btn { min-width:90px; min-height:44px }
+.mqm-key { display:inline-flex; align-items:center; gap:6px }
+.mqm-key::before { content:''; width:10px; height:10px; border-radius:50%; background:#08704d }
+.mqm-key.mqm-mine::before { background:#bd452b }
+.mqm-layout { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(285px,1fr); align-items:center; gap:clamp(12px,3cqw,32px) }
+.mqm-art { height:clamp(285px,52dvh,490px); background:#edf4f5; border-color:#d3e3e2 }
+.mqm-terrain { background:radial-gradient(ellipse at 50% 44%,#eaf4f3,#d7e8e9) }
+.mqm-terrain>svg { height:calc(100% - 18px) }
+.mqm-terrain small { position:absolute; left:9px; bottom:6px; padding:2px 5px; color:#455c5b; font-size:.67rem; background:#eff7f6ed; border-radius:4px }
+.mqm-side { min-width:0 }
+.mqm-form { display:grid; align-items:center; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin:0 }
+.mqm-suggest { position:relative }
+.mqm-form .field { box-sizing:border-box; min-width:0; width:100%; min-height:44px; font-size:1rem }
+.mqm-message { grid-column:1/-1; color:#944529; font-size:.88rem }
+.mqm-message:empty { display:none }
+.mqm-suggest ul {
+  position:absolute; width:max(100%,230px); max-width:90vw; z-index:10; list-style:none;
+  padding:4px; margin:4px 0 0; box-sizing:border-box;
+  border-radius:10px; border:1px solid var(--line); box-shadow:0 10px 28px #142d2624;
+  background:white; max-height:min(225px,31dvh); overflow:auto; overscroll-behavior:contain;
+}
+.mqm-suggest li { min-height:36px; display:flex; align-items:center; padding:6px 10px; cursor:pointer; border-radius:7px; overflow-wrap:anywhere }
+.mqm-suggest li:is(:hover,[aria-selected=true]) { background:#e7f3ee; color:var(--green) }
+.mqm-history:not(:empty) { margin-top:12px; display:grid; gap:5px; font-size:.9rem }
+.mqm-history>div { display:flex; align-items:center; gap:10px; background:#f0f4f2; padding:8px 11px; border-radius:8px }
+.mqm-history strong { margin-right:auto; overflow-wrap:anywhere; font-weight:650 }
+.mqm-history span { font-variant-numeric:tabular-nums; color:var(--muted); white-space:nowrap }
+.mqm-history b { color:var(--purple); font:700 1.15rem/1 system-ui,sans-serif }
+.mqm-history .mqm-hit { background:#e6f3e9; color:var(--green) }
+.mqm-history .mqm-hit b { color:inherit }
+.mqm-done .mqm-history { margin-top:0 }
+@container (max-width:670px) {
+  .mqm-layout { grid-template-columns:minmax(0,1fr) }
+  .mqm-art { height:clamp(218px,min(80cqw,39dvh),355px) }
+  .mqm-continent { height:clamp(254px,min(85cqw,45dvh),405px) }
+  .mqm-fylker { height:clamp(305px,min(120cqw,52dvh),485px) }
+  .mqm-world { height:clamp(234px,min(75cqw,40dvh),380px) }
+  .mqm-heading span,.mqm-note { font-size:.82rem }
+  .mqm-tools { right:6px; top:6px }
+  .mqm-stage .mqm-tools { right:auto; top:auto; bottom:5px; left:5px; flex-direction:row }
+  .mqm-fylker .mqm-tools { right:5px; left:auto }
+  .mqm-tools button { width:33px; height:33px }
+  .mqm-actions .btn,.mqm-form .btn { min-width:76px }
+  .mqm-suggest ul { bottom:calc(100% + 4px); margin-top:0 }
+  .mqm-history:not(:empty) { margin-top:8px; font-size:.82rem }
+  .mqm-history>div { padding:5px 9px }
+}

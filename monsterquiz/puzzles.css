@@ -1,0 +1,69 @@
+/* Loaded inside the shared map frame only. Retain the game's map and SVG styles. */
+html:has(body.competition), body.competition {
+  margin:0!important;padding:0!important;min-height:0!important;height:auto!important;
+  background:transparent!important;overflow:hidden!important;
+}
+body.competition {
+  --line:#dce5e2;--green:#17674f;--greenSoft:#eaf4ef;--ink:#1d342f;
+  --muted:#566b66;--bg:#f5f8f7;--shadow:none;
+  font:15px/1.35 "Segoe UI",system-ui,sans-serif;
+}
+.competition [hidden], .competition .sidebar, .competition .footer-note,
+.competition .badge,.competition .module:not(.active),.competition .geo-distance-note,
+.competition #tradleOfflineNote,.competition #tradleSource{display:none!important}
+body.competition > main.content,.competition section.module.active{
+  display:block!important;margin:0!important;padding:0!important;min-width:0!important;max-width:none!important;
+  width:100%!important;min-height:0!important;height:auto!important;overflow:visible!important;
+}
+.competition .module.active > :is(.globle-layout,.travle-lab-layout,.tradle-layout){
+  display:grid;grid-template-columns:clamp(265px,34%,344px) minmax(0,1fr);
+  height:100vh;min-height:0;gap:10px;align-items:stretch;
+}
+.competition .module .panel{
+  min-width:0;min-height:0;height:100%;padding:7px;
+  border:1px solid var(--line);border-radius:14px;box-shadow:none;
+}
+.competition .module aside.panel{padding:14px;gap:10px;overflow:auto;scrollbar-width:thin}
+.competition .module aside h2{margin:0;font-size:18px;line-height:1.2;color:var(--ink)}
+.competition .module aside p{margin:0;color:var(--muted);font-size:13px;line-height:1.4}
+.competition :is(.field,.game-input-space){margin:0;min-width:0}
+.competition .module input{min-width:0;width:100%;font-size:16px}
+.competition :is(.globle-map-fit,.travle-mapbox,#tradleChart){height:100%;min-height:0}
+.competition #globlePlayControls{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) 76px;align-items:center}
+.competition #globlePlayControls .row{margin:0}
+.competition :is(#globleSubmit,#tradleSubmit){width:100%}
+.competition #globlePlayControls :is(.globle-stats,.feedback,.globle-history){grid-column:1/-1}
+.competition :is(.globle-country-menu,.travle-country-menu){max-height:165px}
+.competition .travle-side-columns{grid-template-columns:1fr}
+.competition :is(.globle-history,.travle-history,.tradle-history){max-height:none;height:auto;min-height:0;gap:4px}
+.competition :is(.travle-guess-chip,.globle-row,.tradle-row){padding:5px 8px;font-size:13px}
+.competition .tradle-help-bottom{margin-top:0}
+.competition .tradle-chart-head{flex-wrap:wrap;gap:3px}
+.competition .trade-list{font-size:13px;color:var(--ink)}
+.competition .trade-list > summary{cursor:pointer;font-weight:650;color:var(--green);padding:5px 0}
+.competition .trade-list > div{display:flex;justify-content:space-between;gap:5px;padding:4px 0;border-bottom:1px solid var(--line)}
+.competition .trade-list strong{white-space:nowrap}
+.competition .module button:focus-visible{outline:3px solid #8051ad;outline-offset:1px}
+@media(max-width:700px){
+  .competition .module.active > :is(.globle-layout,.travle-lab-layout,.tradle-layout){
+    grid-template-columns:minmax(0,1fr);height:auto;gap:6px;
+  }
+  .competition .module .panel{height:auto;padding:4px}
+  .competition .module :is(.globle-map-panel,.travle-map-panel,.tradle-chart-panel){
+    grid-row:1;height:clamp(230px,80vw,330px);min-height:0;
+  }
+  .competition .module .tradle-chart-panel{height:clamp(300px,100vw,400px)}
+  .competition .module aside.panel{gap:7px;padding:10px;overflow:visible}
+  .competition .module aside h2{font-size:16px}
+  .competition .module aside p{font-size:12px}
+  .competition .module :is(.globle-side,.travle-side,.tradle-side){min-height:270px}
+  .competition .module :is(.globle-history,.travle-history,.tradle-history){max-height:116px;overflow:auto}
+  .competition .module .tradle-side{display:grid!important;grid-template-columns:minmax(0,1fr) 76px;align-items:center;align-content:start!important}
+  .competition .tradle-side > *:not(.field,.row){grid-column:1/-1}
+  .competition .tradle-side .row{margin:0}
+  .competition .module :is(.travle-country-menu,.globle-country-menu){max-height:135px!important}
+  .competition .tradle-head-meta{display:none}
+  .competition .travle-route-card{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+  .competition .travle-route-card strong{font-size:14px;overflow-wrap:anywhere}
+}
+
