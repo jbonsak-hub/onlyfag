@@ -1,4 +1,4 @@
-@import url("./quiz-layout-248036a4a8a2.css");
+@import url("./quiz-meny.css?v=1");
 body[data-quiz-layout="geogrid"] .geogrid-board-panel{
  container-type:inline-size;
  padding:clamp(12px,2.1vw,34px)!important;
@@ -10,8 +10,8 @@ body[data-quiz-layout="geogrid"] .geogrid-board{
  gap:clamp(5px,.82cqw,10px)!important;
 }
 body[data-quiz-layout="geogrid"] .geogrid-criterion{
- font:700 clamp(14px,1.87cqw,21px)/1.23 "Segoe UI",system-ui,sans-serif!important;
- letter-spacing:-.02em; text-wrap:balance;hyphens:auto;
+ font:600 clamp(13.5px,calc(8px + .74cqw),16.5px)/1.28 "Segoe UI",system-ui,sans-serif!important;
+ letter-spacing:-.01em; text-wrap:balance;hyphens:auto;
  padding:clamp(6px,1.14cqw,14px)!important;
  color:var(--q-green,var(--green));
  background:color-mix(in srgb,var(--greenSoft) 88%,var(--green) 12%)!important;
@@ -20,8 +20,11 @@ body[data-quiz-layout="geogrid"] .geogrid-criterion{
 body[data-quiz-layout="geogrid"] :is(.geogrid-criterion,.geogrid-corner,.geogrid-cell){border-radius:clamp(6px,1.1cqw,13px)!important}
 body[data-quiz-layout="geogrid"] .geogrid-cell:not(.correct,.revealed){font-size:clamp(18px,2cqw,24px)!important;color:var(--q-green,var(--green))}
 @container (max-width:610px){
- body[data-quiz-layout="geogrid"] .geogrid-criterion{font-size:clamp(11.5px,3.5cqw,15px)!important;padding:3px!important;line-height:1.15!important}
- body[data-quiz-layout="geogrid"] .geogrid-board{grid-template-rows:minmax(81px,.98fr) repeat(3,minmax(0,1fr))!important;gap:4px!important}
+ body[data-quiz-layout="geogrid"] .geogrid-criterion{font-size:clamp(11px,3.2cqw,13.5px)!important;padding:3px 1px!important;line-height:1.18!important;letter-spacing:-.025em}
+ body[data-quiz-layout="geogrid"] .geogrid-board{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:minmax(81px,.98fr) repeat(3,minmax(0,1fr))!important;gap:4px!important}
+}
+@container (max-width:334px){
+ body[data-quiz-layout="geogrid"] .geogrid-criterion{padding-inline:0!important;letter-spacing:-.045em}
 }
 @media(max-width:700px){
  /* Keep the controls below the board even on short screens. */
@@ -29,6 +32,6 @@ body[data-quiz-layout="geogrid"] .geogrid-cell:not(.correct,.revealed){font-size
  body[data-quiz-layout="geogrid"] .geogrid-board-panel{padding:8px!important;min-height:376px!important}
 }
 @media(min-width:701px) and (max-height:480px){
- body[data-quiz-layout="geogrid"] .geogrid-criterion{font-size:clamp(12px,3.4vh,15px)!important;padding:4px!important}
+ body[data-quiz-layout="geogrid"] .geogrid-criterion{font-size:clamp(11.5px,3.2vh,13.5px)!important;padding:4px!important}
  body[data-quiz-layout="geogrid"] .geogrid-board{height:100%!important;grid-template-rows:repeat(4,minmax(0,1fr))!important}
 }

@@ -7,22 +7,33 @@
 #geography-navigation .submenu-item:hover{background:var(--of-tint)}
 .atlas-nav #geography-navigation [data-nav-tools]{margin-top:auto}
 .atlas-nav #geography-navigation [data-site-back]{margin:0 14px}
-.atlas-nav #geoMenu .geo-menu-head [data-info-trigger]{margin-right:auto}
 .atlas-nav #geoMenu summary{line-height:1.35}
-body.atlas-nav .map-toolbar{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
-.atlas-nav .map-toolbar .map-theme-toggle,.atlas-nav .map-toolbar [data-game-language] button,
-.atlas-nav .map-toolbar .geo-menu-toggle[data-menu-trigger]{
- display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--of-line);border-radius:8px;
- min-height:32px;min-width:32px;width:32px;height:32px;padding:0;flex:none;gap:0;
- background:var(--of-paper);color:var(--of-accent);box-shadow:none
-}
-.atlas-nav .map-toolbar .geo-menu-toggle[data-menu-trigger]{font-size:0}
-.atlas-nav .map-toolbar .geo-menu-toggle .of-icon{height:18px;width:18px}
-.atlas-nav .map-toolbar button:not(:disabled):hover{background:var(--of-tint)}
-.atlas-nav .map-toolbar [data-subject-home]{margin-inline-end:auto}
-.atlas-nav .map-toolbar [data-subject-home] .of-icon{width:17px;height:17px}
+/* Navigation lives in the subject menu. Only its opener stays on small screens. */
 .atlas-nav .panel-header .brand{display:none}
-.atlas-nav .panel-header .map-toolbar{width:100%}
+.atlas-nav #geography-navigation{container:subject / inline-size}
+.atlas-nav :is(#geography-navigation h1,.geo-menu-head) :is(button[data-nav-theme],[data-game-language] button){
+ display:inline-flex;align-items:center;justify-content:center;flex:none;
+ height:30px;min-width:30px;width:30px;padding:0;position:static;box-sizing:border-box;
+ border:1px solid var(--of-line);background:var(--of-paper);border-radius:8px;color:var(--of-muted)
+}
+.atlas-nav :is(#geography-navigation,.geo-menu-head) [data-game-language]{display:inline-flex;margin:0}
+.atlas-nav [data-game-language] svg{width:22px;height:16px;display:block}
+.atlas-nav [data-game-language] button:disabled{opacity:.48;cursor:default}
+.atlas-nav :is(#geography-navigation,.geo-menu-head) button:enabled:hover{background:var(--of-tint)}
+.atlas-nav #geoMenu .geo-menu-head [data-subject-home]{margin-right:auto}
+@container subject (max-width:207px){
+ .atlas-nav #geography-navigation h1 [data-subject-home]{flex-basis:100%}
+ .atlas-nav #geography-navigation h1{justify-content:flex-start;row-gap:6px}
+}
+@media(max-width:860px){
+ .atlas-nav .map-toolbar .geo-menu-toggle[data-menu-trigger]{
+  display:flex;align-items:center;justify-content:center;gap:0;position:static;box-shadow:none;
+  color:var(--of-accent);background:var(--of-paper);border:1px solid var(--of-line);
+  height:32px;min-width:32px;width:32px;padding:0;font-size:0;border-radius:8px
+ }
+ .atlas-nav .map-toolbar .geo-menu-toggle .of-icon{height:18px;width:18px}
+ .atlas-nav #geoMenu .geo-menu-head{flex-wrap:wrap}
+}
 .atlas-nav .game-panel{min-width:0;overflow-wrap:anywhere;scrollbar-gutter:auto}
 .atlas-nav .game-panel>*{min-width:0;max-width:100%}
 .atlas-nav .game-panel .target-block{background:#314563;border-radius:12px;color:#fff}
@@ -31,21 +42,16 @@ body.atlas-nav .map-toolbar{display:flex;align-items:center;gap:6px;min-width:0;
 .atlas-nav .stats{font-variant-numeric:tabular-nums}
 .atlas-nav .game-panel .stats>div{min-width:0}
 .atlas-nav .game-panel footer .quiz-page-back{display:inline-flex;justify-content:center;border-radius:8px}
-.atlas-nav .map-toolbar [data-game-language]{flex:none;margin:0}
 .atlas-nav .kart-selection-nav,.atlas-nav .municipality-selection-nav{gap:12px;flex-wrap:wrap}
-.atlas-nav .kart-selection-nav [data-subject-home],.atlas-nav .municipality-selection-nav [data-subject-home]{margin-right:8px}
 @media(min-width:861px){
  body.atlas-nav:not(.of-nav-minimized){--chart-offset:var(--of-nav-width,248px);padding-inline-start:var(--chart-offset)}
- body.atlas-nav .map-toolbar .geo-menu-toggle[data-menu-trigger]{display:none}
+ body.atlas-nav .panel-header,body.atlas-nav .map-toolbar{display:none!important}
+ body.atlas-nav .kart-overview{margin-inline-start:auto}
+ body.atlas-nav .municipality-selection-nav{padding-left:20px}
  body.atlas-nav .quiz-panel-resizer{left:calc(var(--chart-offset) + var(--q-panel) - 4px)}
  body.atlas-nav>button[data-nav-collapse]:not([hidden]){z-index:10100;inset-block-start:32px}
- body.atlas-nav:not([data-physical=true]) .game-panel{padding:clamp(12px,2.1vh,22px) clamp(12px,1.25vw,20px)}
- body.atlas-nav .panel-header .map-toolbar{padding-left:14px}
- .atlas-nav .panel-header .map-toolbar [data-subject-home]{font-size:15px;gap:5px}
+ body.atlas-nav:not([data-physical=true]) .game-panel{padding:clamp(12px,2.1vh,22px) clamp(12px,1.25vw,20px);padding-left:30px}
  .atlas-nav .kart-selection,.atlas-nav .municipality-selection{padding-inline:38px}
- body.atlas-nav[data-physical=true] .panel-header{left:calc(var(--chart-offset) + 32px);top:12px;width:max-content;padding:4px 5px 4px 10px;background:var(--of-paper);border:1px solid var(--of-line);border-radius:11px;box-shadow:0 2px 8px #234c3712}
- body.atlas-nav[data-physical=true] .panel-header .map-toolbar{gap:5px;padding:0}
- body.atlas-nav[data-physical=true] .panel-header [data-subject-home]{margin-right:6px}
  body.atlas-nav[data-physical=true] .game-panel{left:calc(var(--chart-offset) + 12px)}
 }
 @media(min-width:701px){
@@ -58,27 +64,20 @@ body.atlas-nav .map-toolbar{display:flex;align-items:center;gap:6px;min-width:0;
  .atlas-nav .game-panel footer .quiz-page-back{align-self:stretch;padding:8px}
  body.atlas-nav .game-panel footer{padding-top:6px}
  @container (max-width:205px){
-  body.atlas-nav .panel-header .map-toolbar{gap:4px}
-  body.atlas-nav .panel-header .map-toolbar [data-subject-home]{font-size:14px}
   .atlas-nav .target-block{padding:12px}
  }
 }
 body.atlas-nav[data-physical=true] .game-panel #targetName{font-size:19px}
 @media(max-width:860px){
- body.atlas-nav .map-toolbar [data-subject-home]{gap:4px;font-size:14px}
- body.atlas-nav .map-toolbar{gap:4px}
  body.atlas-nav .game-panel .panel-header .map-toolbar .geo-menu-toggle{order:-1}
  body.atlas-nav[data-physical=true] .panel-header{width:max-content;max-width:none}
- body.atlas-nav[data-physical=true] .panel-header [data-subject-home]{display:none}
 }
 @media(max-width:700px){
  body.atlas-nav .game-panel .panel-header{display:flex}
- body.atlas-nav .game-panel:not([hidden]) .panel-header .map-toolbar{gap:7px}
  body.atlas-nav .game-panel .panel-header .map-theme-toggle{margin-left:auto}
  .atlas-nav .game-panel .stats>div time{font-size:14px}
 }
 @media(max-width:490px){
- .atlas-nav .kart-selection-nav .map-toolbar [data-subject-home],.atlas-nav .municipality-selection-nav .map-toolbar [data-subject-home]{display:none}
  .atlas-nav #municipality-heading{font-size:18px}
 }
 /* A common rhythm for all fourteen choices. Let the artwork breathe on smaller cards. */
@@ -91,7 +90,8 @@ body.atlas-nav[data-physical=true] .game-panel #targetName{font-size:19px}
  border:1px solid color-mix(in srgb,var(--card-art,#60837b) 30%,var(--of-paper));border-radius:13px;
  box-shadow:0 1px 2px #15271c08;transition:box-shadow .18s,transform .18s,border-color .18s}
 .atlas-nav .kart-cards>[data-card] strong{max-width:70%;font-size:clamp(14px,1.4cqw,16px);font-weight:650;line-height:1.25}
-.atlas-nav .kart-cards>[data-card] .kart-card-art{opacity:.86;right:9px;top:10%;height:80%;width:30%}
+/* The Norwegian and US flags keep their original full-card watermark. */
+.atlas-nav .kart-cards>[data-card]:not([data-card=usa],[data-card=fylker]) .kart-card-art{opacity:.86;right:9px;top:10%;height:80%;width:30%}
 
 .atlas-nav .kart-cards>[data-card=bydeler]{--card-art:#448d80}
 .atlas-nav .kart-cards>[data-card=municipalities]{--card-art:#6487a3}
@@ -99,25 +99,26 @@ body.atlas-nav[data-physical=true] .game-panel #targetName{font-size:19px}
 .atlas-nav .kart-cards>[data-card=lakes]{--card-art:#4e969b}
 .atlas-nav .kart-cards>[data-card=mountains]{--card-art:#58846b}
 .atlas-nav .kart-cards>[data-card=seas]{--card-art:#507dad}
-.atlas-nav .kart-cards>:is([data-card=usa],[data-card=fylker]) .kart-card-art{left:auto;bottom:auto;width:24%;height:61%;right:6%;top:19.5%;border-radius:4px;opacity:.82;box-shadow:0 1px 4px #19393026}
 .atlas-nav .kart-cards>[data-card]:hover{border-color:var(--card-art,#619884);box-shadow:0 4px 12px #15332710;transform:translateY(-2px);filter:none}
 @container(max-width:856px){.atlas-nav .kart-map-groups{grid-template-columns:1fr;gap:20px}.atlas-nav .kart-map-groups>section:last-child .kart-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container(max-width:520px){
  .atlas-nav .kart-map-groups .kart-cards{gap:8px}
  .atlas-nav .kart-cards>[data-card]{padding:10px;min-height:79px;align-items:flex-end}
  .atlas-nav .kart-cards>[data-card] strong{max-width:100%;font-size:13px;line-height:1.17}
- .atlas-nav .kart-cards>[data-card] .kart-card-art{inset:5px 6px auto auto;width:38%;height:38px}
- .atlas-nav .kart-cards>:is([data-card=usa],[data-card=fylker]) .kart-card-art{width:43px;height:27px;top:10px;right:12px}
+ .atlas-nav .kart-cards>[data-card]:not([data-card=usa],[data-card=fylker]) .kart-card-art{inset:5px 6px auto auto;width:38%;height:38px}
 }
 @media(prefers-reduced-motion:reduce){.atlas-nav .kart-cards>[data-card]:hover{transform:none}}
 .atlas-nav #geoMenu .geo-menu-head{display:flex;gap:7px;align-items:center;justify-content:flex-start;padding:12px 14px}
 .atlas-nav #geoMenu{padding-top:0;color:var(--of-ink);background:var(--of-canvas)}
 .atlas-nav #geoMenu .geo-menu-head>[data-info-trigger]{position:static;display:inline-flex;align-items:center;justify-content:center;padding:0;width:32px;height:32px}
-.atlas-nav #geoMenu #geoMenuClose{position:static}
+.atlas-nav #geoMenu #geoMenuClose{
+ position:static;display:grid;place-items:center;padding:0;width:30px;height:30px;
+ color:var(--of-muted);background:var(--of-paper);border:1px solid var(--of-line);
+ font:400 20px/1 var(--of-ui);border-radius:8px
+}
 .atlas-nav #geoMenu nav{padding:9px 0}
 .atlas-nav #geoMenu details a{padding-left:34px}
 .atlas-nav #geoMenu [data-site-back]{display:inline-flex;align-items:center;flex-direction:row;margin:12px 14px;width:max-content;text-decoration:none}
-@media(min-width:701px) and (max-width:860px){.atlas-nav .panel-header [data-subject-home]{font-size:0!important;gap:0!important}}
 @media(max-width:700px){
  body.atlas-nav:not([data-physical=true]) .game-panel footer{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px}
  body.atlas-nav:not([data-physical=true]) .game-panel footer #statle-top-ten{width:auto;flex:1;margin:0;padding:8px 12px}
@@ -136,7 +137,6 @@ body.atlas-nav[data-physical=true] .game-panel #targetName{font-size:19px}
   grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:7px 10px;padding:9px 12px;overflow:auto
  }
  body.atlas-nav[data-physical=true] .panel-header{position:static;width:100%;grid-column:1/-1}
- body.atlas-nav[data-physical=true] .panel-header [data-subject-home]{display:inline-flex}
  body.atlas-nav[data-physical=true] .game-panel :is(.progress-track,.water-options,.ready-actions,#feedback,#statle-score,footer,.continent-practice-option){grid-column:1/-1}
  body.atlas-nav[data-physical=true] .game-panel #targetName{font-size:16px}
  body.atlas-nav[data-physical=true] .game-panel .stats{display:flex;gap:5px;justify-content:space-between}

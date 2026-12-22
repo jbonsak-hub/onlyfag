@@ -22,14 +22,13 @@
   body.classList.add('atlas-nav','of-nav-minimized');
   body.insertAdjacentHTML('afterbegin',`
     <nav class="sidebar" id="geography-navigation" data-subject-nav data-nav-start-closed aria-label="Geografimeny">
-      <h1>${home}<button type="button" data-nav-theme aria-label="Lys eller mørk modus" title="Lys eller mørk modus"></button>${about}</h1>
+      <h1>${home}${about}</h1>
       ${topics}
       <div class="sidebar-tools" data-nav-tools aria-label="Sideverktøy">
         <button type="button" data-nav-tool="print" title="Skriv ut" aria-label="Skriv ut" data-icon-only></button>
         <button type="button" data-nav-tool="fullscreen" title="Fullskjerm" aria-label="Fullskjerm" data-icon-only></button>
       </div>${back}
     </nav><div data-nav-resizer title="Dra for å endre bredden på menyen"></div>`);
-  document.querySelector('#geography-navigation [data-nav-theme]').onclick=()=>document.querySelector('.map-theme-toggle')?.click();
   dialog.querySelector('nav').innerHTML=topics+back;
   dialog.querySelector('.geo-menu-head a').outerHTML=home+about;
   for(const nav of [document.getElementById('geography-navigation'),dialog]){
@@ -39,13 +38,32 @@
     }));
   }
   for (const el of document.querySelectorAll('.map-toolbar')) {
-    el.insertAdjacentHTML('afterbegin',home);
-    el.querySelector('.map-theme-toggle').setAttribute('data-nav-theme','');
+    // Reuse the engine's button and its language control. The language
+    // observer expects the flag immediately after its theme anchor.
+    const theme=el.querySelector('.map-theme-toggle');
+    const flag=theme.nextElementSibling?.matches('[data-game-language]') && theme.nextElementSibling;
+    if(!document.querySelector('#geography-navigation [data-nav-theme]')){
+      theme.setAttribute('data-nav-theme','');
+      theme.title=theme.getAttribute('aria-label');
+      theme.textContent='';
+      document.querySelector('#geography-navigation [data-info-trigger]').before(theme,...(flag?[flag]:[]));
+    }else{
+      theme.remove();
+      if(flag)flag.remove();
+    }
     const menu=el.querySelector('.geo-menu-toggle');
     menu.setAttribute('data-menu-trigger','');
     menu.setAttribute('aria-label','Åpne geografimenyen');
     menu.title='Åpne geografimenyen';
   }
+  // Phones and narrow windows use the same tools in the menu dialog.
+  const close=dialog.querySelector('#geoMenuClose');
+  close.title=close.getAttribute('aria-label');
+  close.textContent='×';
+  const mobileTheme=dialog.querySelector('[data-language-anchor]');
+  const mobileFlag=mobileTheme?.nextElementSibling;
+  if(mobileTheme)dialog.querySelector('[data-info-trigger]').before(mobileTheme,
+    ...(mobileFlag?.matches('[data-game-language]')?[mobileFlag]:[]));
   // The floatable world-map panel uses viewport coordinates. Keep its handle in reach.
   function boundPanel(){
     if(body.dataset.physical!=='true')return;

@@ -1,0 +1,102 @@
+@import url("./quiz-layout-248036a4a8a2.css");
+
+/* The same header moves between setup, play and results. Its available
+   width follows the resizable panel, not the browser window. */
+body:is([data-quiz],[data-quiz-layout]) :is(.quiz-frame-nav,.quiz-page-header,.quiz-external-tools){
+ display:flex;align-items:center;justify-content:flex-start!important;gap:6px;
+ min-width:0;box-sizing:border-box;flex-shrink:0;line-height:1.15
+}
+body[data-quiz-layout] .quiz-frame-nav,
+body[data-quiz]:not(.quiz-mapwiz-playing) .quiz-page-header{
+ container:quiznav / inline-size;width:100%;max-width:100%;min-height:30px
+}
+body:is([data-quiz],[data-quiz-layout]) :is(.quiz-frame-nav,.quiz-page-header,.quiz-external-tools) [data-subject-home]{
+ display:inline-flex;align-items:center;gap:5px;flex:none;white-space:nowrap;
+ font:700 15px/1.15 var(--of-ui);letter-spacing:-.025em;color:var(--q-green);
+ text-decoration:none;margin:0 auto 0 0;padding:0;min-height:30px;width:auto
+}
+body:is([data-quiz],[data-quiz-layout]) :is(.quiz-frame-nav,.quiz-page-header,.quiz-external-tools) [data-subject-home] svg{
+ display:block;flex:none;width:19px;height:19px
+}
+body:is([data-quiz],[data-quiz-layout]) :is(.quiz-frame-nav,.quiz-page-header,.quiz-external-tools)
+ :is(.quiz-page-menu,.quiz-page-theme,[data-quiz-language]){
+ display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+ flex:none;gap:5px;margin:0!important;min-width:30px!important;width:30px!important;
+ height:30px!important;min-height:30px!important;max-height:30px!important;padding:0!important;
+ border:1px solid var(--q-line);border-radius:8px;background:var(--q-paper);color:var(--q-green);
+ box-shadow:none;white-space:nowrap;cursor:pointer
+}
+body:is([data-quiz],[data-quiz-layout]) :is(.quiz-frame-nav,.quiz-page-header,.quiz-external-tools) .quiz-page-menu[data-menu-trigger]{
+ display:inline-flex!important;flex-flow:row nowrap!important;align-items:center;box-sizing:border-box!important;justify-content:center;
+ font:600 12px/1 var(--of-ui);width:max-content!important;padding:0 8px!important
+}
+body :is(.quiz-frame-nav,.quiz-page-header,.quiz-external-tools) .quiz-page-menu svg{
+ width:16px;height:16px;flex:none
+}
+body:is([data-quiz],[data-quiz-layout]) button:is(.quiz-page-theme,#dark-mode-toggle)[data-nav-theme]{
+ font-size:0!important;gap:0!important
+}
+body:is([data-quiz],[data-quiz-layout]) :is(.quiz-frame-nav,.quiz-page-header,.quiz-external-tools) button:enabled:hover{
+ background:var(--q-soft);border-color:var(--q-green)
+}
+body:is([data-quiz],[data-quiz-layout]) [data-game-language]{
+ display:inline-flex;flex:none;align-items:center;margin:0;padding:0
+}
+body:is([data-quiz],[data-quiz-layout]) [data-game-language] svg{width:22px;height:16px;display:block}
+/* Map paths use non-scaling strokes. The Union Jack and the other
+   toolbar drawings need their own viewBox scale. */
+#travle .quiz-frame-nav svg path{vector-effect:none!important}
+body[data-quiz-layout] .quiz-frame-nav [data-quiz-language]:disabled,
+body[data-quiz] [data-game-language] button:disabled{opacity:.5;cursor:default}
+body[data-quiz] .sidebar #dark-mode-toggle[data-nav-theme]{
+ width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center
+}
+@container quiznav (max-width:268px){
+ body:is([data-quiz],[data-quiz-layout]) :is(.quiz-page-header,.quiz-frame-nav) .quiz-page-menu[data-menu-trigger]{
+  font-size:0!important;gap:0!important;padding:0!important;width:30px!important
+ }
+}
+@container quiznav (max-width:211px){
+ body:is([data-quiz],[data-quiz-layout]) :is(.quiz-page-header,.quiz-frame-nav) a[data-subject-home]{
+  font-size:13px;gap:3px
+ }
+}
+@container quiznav (max-width:193px){
+ body:is([data-quiz],[data-quiz-layout]) :is(.quiz-page-header,.quiz-frame-nav) a[data-subject-home]{
+  font-size:0!important;gap:0
+ }
+}
+/* Keep the close button in the subject heading, also on phones. */
+body[data-quiz] nav.sidebar:has(.quiz-drawer-close){padding-top:0!important}
+body[data-quiz] nav.sidebar:has(.quiz-drawer-close)>h1{
+ display:flex;align-items:center;margin:0;padding:14px 52px 14px 14px;
+ min-height:60px;box-sizing:border-box;gap:6px
+}
+body[data-quiz] nav.sidebar h1 [data-subject-home]{margin-right:auto}
+body[data-quiz] nav.sidebar .quiz-drawer-close{
+ display:grid;place-items:center;top:15px;right:14px;width:30px;height:30px;
+ color:var(--of-muted);background:var(--of-paper);border:1px solid var(--of-line);
+ border-radius:8px;font:400 20px/1 var(--of-ui);padding:0
+}
+body[data-quiz] .sidebar .quiz-drawer-close:hover{background:var(--of-tint)}
+/* The two floating headers share their row with the overview link. */
+body[data-quiz].quiz-external-host .quiz-external-tools,
+body[data-quiz].quiz-mapwiz-playing .geo-map-stage>.quiz-page-header{
+ flex-wrap:wrap;max-width:calc(100vw - 20px);padding:5px;
+ background:var(--q-paper);border:1px solid var(--q-line);border-radius:10px
+}
+@media(max-width:520px){
+ body[data-quiz] :is(.quiz-external-tools,.geo-map-stage .quiz-page-header) .quiz-page-menu[data-menu-trigger]{
+  width:30px!important;padding:0!important;font-size:0!important;gap:0!important
+ }
+}
+@media(max-width:425px){
+ body[data-quiz].quiz-mapwiz-playing .geo-map-stage .quiz-page-header a[data-subject-home]{font-size:0!important;gap:0}
+ body[data-quiz][data-mapwiz-prototype].quiz-mapwiz-playing .geo-map-stage>.quiz-page-header{
+  max-width:calc(100vw - 84px)!important;gap:4px!important;padding:3px
+ }
+ body[data-quiz][data-mapwiz-prototype].quiz-mapwiz-playing .quiz-page-header .quiz-page-back{padding-inline:5px!important;font-size:12px!important}
+}
+@media(max-width:380px){
+ body[data-quiz] :is(.quiz-external-tools,.geo-map-stage .quiz-page-header) a[data-subject-home]{font-size:0!important;gap:0}
+}

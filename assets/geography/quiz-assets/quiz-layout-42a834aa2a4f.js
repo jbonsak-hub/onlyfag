@@ -5,6 +5,7 @@
   const header = document.querySelector('.quiz-page-header');
   const menu = header.querySelector('.quiz-page-menu');
   const theme = header.querySelector('.quiz-page-theme');
+  theme.replaceChildren(); // site-nav.css draws the active icon for both colour schemes
   const back = header.querySelector('.quiz-page-back');
   const overviewHref=back.getAttribute('href');
   const cssUrl = document.querySelector('link[data-quiz-layout]').href;
@@ -39,16 +40,21 @@
   menu.setAttribute('aria-label', 'Åpne eller lukk geografimenyen');
   menu.setAttribute('aria-expanded', 'false');
   const drawer = document.querySelector('.sidebar');
-  const closeDrawer = document.createElement('button'); closeDrawer.type = 'button'; closeDrawer.className = 'quiz-drawer-close'; closeDrawer.textContent = 'Lukk ×'; closeDrawer.setAttribute('aria-label','Lukk geografimenyen'); drawer.prepend(closeDrawer);
+  const closeDrawer = document.createElement('button'); closeDrawer.type = 'button'; closeDrawer.className = 'quiz-drawer-close'; closeDrawer.textContent = '×'; closeDrawer.title = 'Lukk geografimenyen'; closeDrawer.setAttribute('aria-label','Lukk geografimenyen'); drawer.prepend(closeDrawer);
   const shade = document.createElement('button'); shade.type = 'button'; shade.className = 'quiz-drawer-shade'; shade.setAttribute('aria-label','Lukk geografimenyen'); document.body.append(shade);
   closeDrawer.addEventListener('click', () => window.toggleQuizSidebar());
-  shade.addEventListener('click', () => window.toggleQuizSidebar());
+  shade.addEventListener('click', () => { if(document.body.classList.contains('sidebar-open')) window.toggleQuizSidebar(); });
   window.toggleQuizSidebar = () => {
-    const open = document.body.classList.toggle('sidebar-open');
+    document.body.classList.toggle('sidebar-open');
+  };
+  const syncDrawer = () => {
+    const open = document.body.classList.contains('sidebar-open');
+    if (menu.getAttribute('aria-expanded')===String(open)) return;
     menu.setAttribute('aria-expanded', String(open));
     document.querySelectorAll('iframe').forEach(frame => {try{frame.contentDocument?.querySelector('.quiz-frame-nav .quiz-page-menu')?.setAttribute('aria-expanded',String(open));}catch(_){}});
-    if (open) closeDrawer.focus();
+    if (open && !drawer.contains(document.activeElement)) closeDrawer.focus();
   };
+  new MutationObserver(syncDrawer).observe(document.body,{attributes:true,attributeFilter:['class']});
   if (typeof window.toggleMenu !== 'function') window.toggleMenu = el => el.nextElementSibling.classList.toggle('open');
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('sidebar-open')) window.toggleQuizSidebar(); });
   document.querySelector('.sidebar').addEventListener('click', e => {
@@ -88,9 +94,9 @@
     doc.body.dataset.quizLayout = mode;
     const style = doc.createElement('link'); style.rel = 'stylesheet'; style.href = cssUrl; style.dataset.quizLayoutStyle = '';
     const nav = doc.createElement('div'); nav.className = 'quiz-frame-nav';
-    const toggle = doc.createElement('button'); toggle.type = 'button'; toggle.textContent = '◐'; toggle.className = 'quiz-page-theme'; toggle.setAttribute('aria-label','Lys eller mørk modus');
+    const toggle = doc.createElement('button'); toggle.type = 'button'; toggle.className = 'quiz-page-theme'; toggle.setAttribute('aria-label','Lys eller mørk modus'); toggle.title='Lys eller mørk modus';
     const localMenu = doc.createElement('button'); localMenu.type = 'button'; localMenu.className = 'quiz-page-menu'; localMenu.textContent = '☰ Meny';
-    localMenu.setAttribute('aria-label', 'Åpne geografimenyen'); localMenu.addEventListener('click', () => {window.toggleQuizSidebar(); localMenu.setAttribute('aria-expanded', String(document.body.classList.contains('sidebar-open')));});
+    localMenu.setAttribute('aria-label', 'Åpne geografimenyen'); localMenu.title='Fagmeny'; localMenu.setAttribute('aria-expanded','false'); localMenu.addEventListener('click', () => {window.toggleQuizSidebar(); localMenu.setAttribute('aria-expanded', String(document.body.classList.contains('sidebar-open')));});
     doc.addEventListener('keydown', event => {if(event.key === 'Escape'){document.body.classList.remove('sidebar-open');menu.setAttribute('aria-expanded','false');localMenu.setAttribute('aria-expanded','false');}});
     toggle.addEventListener('click', () => theme.click()); nav.append(localMenu, toggle);
     menu.hidden = true;
@@ -112,7 +118,7 @@
     const resize = () => frame.contentWindow.dispatchEvent(new frame.contentWindow.Event('resize'));
     style.addEventListener('load', resize); doc.head.append(style);
     if (window.ResizeObserver) new ResizeObserver(resize).observe(frame);
-    window.OnlyfagPanelResize({document:doc});
+    window.OnlyfagPanelResize({document:doc,defaultWidth:mode==='tradle'?338:280});
   }
   if (mapModes.includes(mode)) {
     document.body.classList.add('quiz-frame-host');
