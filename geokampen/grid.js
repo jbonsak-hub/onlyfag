@@ -1,9 +1,11 @@
+import {withLatitude} from '../assets/geography/quiz-assets/geogrid-latitudes.js';
 // Same ascending area order as the GeoGrid snapshot in grid.mjs.
 const pool=["Vatikanstaten","Monaco","San Marino","Liechtenstein","Malta","Andorra","São Tomé og Príncipe","Luxemburg","Palestina","Kypros","Vanuatu","Trinidad og Tobago","Libanon","Brunei","Kosovo","Qatar","Jamaica","Montenegro","Gambia","Øst-Timor","Bahamas","Kuwait","Eswatini","Slovenia","Fiji","El Salvador","Djibouti","Belize","Israel","Rwanda","Salomonøyene","Nord-Makedonia","Burundi","Ekvatorial-Guinea","Lesotho","Haiti","Armenia","Albania","Belgia","Moldova","Taiwan","Guinea-Bissau","Bhutan","Nederland","Danmark","Estland","Sveits","Slovakia","Den dominikanske republikk","Bosnia-Hercegovina","Costa Rica","Kroatia","Irland","Togo","Litauen","Latvia","Sri Lanka","Georgia","Panama","Sierra Leone","Serbia","De forente arabiske emirater","Tsjekkia","Østerrike","Jordan","Aserbajdsjan","Ungarn","Portugal","Liberia","Sør-Korea","Island","Guatemala","Bulgaria","Malawi","Honduras","Cuba","Benin","Eritrea","Nord-Korea","Nicaragua","Hellas","Bangladesh","Tadsjikistan","Surinam","Nepal","Tunisia","Uruguay","Kambodsja","Syria","Senegal","Kirgisistan","Belarus","Guyana","Laos","Romania","Guinea","Ghana","Uganda","Storbritannia","Ecuador","Gabon","Burkina Faso","New Zealand","Filippinene","Oman","Polen","Italia","Elfenbenskysten","Vietnam","Malaysia","Kongo-Brazzaville","Finland","Tyskland","Zimbabwe","Norge","Paraguay","Japan","Irak","Sverige","Jemen","Kamerun","Usbekistan","Papua Ny-Guinea","Turkmenistan","Somalia","Spania","Thailand","Ukraina","Madagaskar","Kenya","Marokko","Botswana","Den sentralafrikanske republikk","Sør-Sudan","Frankrike","Afghanistan","Myanmar","Zambia","Tyrkia","Mosambik","Chile","Namibia","Pakistan","Nigeria","Venezuela","Tanzania","Egypt","Mauritania","Bolivia","Etiopia","Colombia","Niger","Sør-Afrika","Mali","Angola","Tsjad","Peru","Mongolia","Iran","Libya","Indonesia","Sudan","Saudi-Arabia","Mexico","Algerie","DR Kongo","Kasakhstan","Argentina","India","Australia","Brasil","Kina","USA","Canada","Russland"];
 const sorted=pool.slice().sort((a,b)=>a.localeCompare(b,'nb'));
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f.]/g,'').trim().toLowerCase();
 const byName=new Map(pool.map((name,i)=>[norm(name),i]));
 export function render({root,question:q,submit,save,draft,signal,escape:esc}){
+  q={...q,rows:q.rows.map(withLatitude),cols:q.cols.map(withLatitude)};
   const cells=Array.from({length:9},(_,cell)=>{
     const mask=(1<<Math.floor(cell/3))|(8<<(cell%3));
     return q.profile.flatMap((v,i)=>(v&mask)===mask?[i]:[]);
@@ -18,11 +20,11 @@ export function render({root,question:q,submit,save,draft,signal,escape:esc}){
     return '<button type="button" class="gg-cell" data-cell="'+i+'" aria-label="'+esc(label(i).join(' · '))+'"><span aria-hidden="true">+</span></button>';
   }).join('');
   root.innerHTML=`<div class="gg">
-    <div class="gg-top"><h2>Fyll tre valgfrie ruter</h2>
+    <div class="gg-top"><div><h2>Fyll tre valgfrie ruter</h2><p class="gg-note">Mindre land gir flere poeng.</p></div>
     <div class="gg-totals" aria-live="polite"><b id="gg-count"></b><span id="gg-points"></span></div></div>
     <div class="gg-board"><div class="gg-axis gg-corner" aria-hidden="true">×</div>
       ${q.cols.map(axis).join('')}${q.rows.map(row).join('')}</div>
-    <p class="gg-help">Bruk hvert land én gang. Færre mulige svar og mindre land gir flere poeng. Feil svar koster 10 brettpoeng i den ruta.</p>
+    <p class="gg-help">Bruk hvert land én gang. Ruter med få mulige svar gir ekstra poeng. Feil svar koster 10 brettpoeng i den ruta.</p>
     <dialog class="gg-dialog" aria-labelledby="gg-title">
       <form><h2 id="gg-title">Hvilket land passer begge?</h2>
         <div id="gg-pair"></div>
@@ -45,6 +47,12 @@ export function render({root,question:q,submit,save,draft,signal,escape:esc}){
     submitted=true;
     submit(history.slice());
   }
+  function value(i,id){
+    const ids=cells[i],rank=ids.indexOf(id);
+    const base=100+Math.round(80*Math.max(0,Math.min(1,(32-ids.length)/30)))+
+      Math.round(26*(1-rank/(ids.length-1)));
+    return Math.max(25,base-10*wrong[i]);
+  }
   function move(i,id,replaying=false){
     if(!Number.isInteger(i)||i<0||i>8||!pool[id]||solved.has(i)||used.has(id)||solved.size>=3)return;
     const ids=cells[i],rank=ids.indexOf(id),name=pool[id];
@@ -59,9 +67,7 @@ export function render({root,question:q,submit,save,draft,signal,escape:esc}){
       }
       return;
     }
-    const base=100+Math.round(80*Math.max(0,Math.min(1,(32-ids.length)/30)))+
-      Math.round(26*(1-rank/(ids.length-1)));
-    const points=Math.max(25,base-10*wrong[i]);
+    const points=value(i,id);
     raw+=points;
     solved.set(i,id);
     used.add(id);
@@ -107,18 +113,33 @@ export function render({root,question:q,submit,save,draft,signal,escape:esc}){
   if(solved.size===3)setTimeout(finish,0);
   return result=>{
     if(dialog.open)dialog.close();
-    if(result.skipped){
-      // The disjoint axis guarantees an unused example for every empty cell.
-      for(let i=0;i<9;i++){
-        if(solved.has(i))continue;
-        const id=cells[i].find(n=>!used.has(n));
-        if(id===undefined)continue;
-        used.add(id);
-        buttons[i].textContent=pool[id];
-        buttons[i].classList.add('gg-example');
-      }
-      get('.gg-help').textContent='Grå ruter viser mulige svar.';
+    submitted=true;
+    get('.gg-help').textContent='Trykk på en rute for å se alle svar og brettpoeng.'+
+      (wrong.some(Boolean)?' Trekk for feil er regnet med i den aktuelle ruta.':'');
+    const item=(i,id)=>{
+      const chosen=solved.get(i)===id;
+      return `<div class="gg-option${chosen?' picked':''}"><span>${chosen?'✓ ':''}${esc(pool[id])}</span><b>${value(i,id)}</b></div>`;
+    };
+    for(const [i,ids] of cells.entries()){
+      const chosen=solved.get(i);
+      // Show a spread of scores, always including the player's own choice.
+      const examples=new Set([ids[0],ids.at(-1)]);
+      if(chosen!==undefined)examples.add(chosen);
+      if(examples.size<3)examples.add(ids[Math.floor(ids.length/2)]);
+      const button=buttons[i];
+      button.disabled=false;
+      button.classList.add('gg-review');
+      button.innerHTML=ids.filter(id=>examples.has(id)).map(id=>item(i,id)).join('');
+      button.setAttribute('aria-label',label(i).join(' · ')+'. Vis alle '+ids.length+' svar.');
+      button.onclick=()=>{
+        dialog.innerHTML=`<div class="gg-all"><h2 id="gg-title">Mulige svar</h2>
+          <div id="gg-pair">${label(i).map(s=>'<b>'+esc(s)+'</b>').join('<span>+</span>')}</div>
+          <p>Brettpoeng${wrong[i]?' etter '+wrong[i]+' feil i ruta':''}</p>
+          <div class="gg-options">${ids.map(id=>item(i,id)).join('')}</div>
+          <button type="button" class="btn wide">Lukk</button></div>`;
+        dialog.querySelector('button').onclick=()=>dialog.close();
+        dialog.showModal();
+      };
     }
   };
 }
-

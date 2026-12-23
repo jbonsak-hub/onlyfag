@@ -15,8 +15,8 @@ function load(region) {
 
 const instructions = {rivers:'elva',lakes:'innsjøen',seas:'havområdet',mountains:'fjellområdet'};
 
-export async function render(ctx,{viewport,zoomControl}) {
-  const {root,signal,question:q,escape:esc,save,submit,draft} = ctx;
+export async function render(ctx,{viewport,zoomControl,kartPicks}) {
+  const {root,signal,question:q,escape:esc} = ctx;
   const el = document.createElement('div');
   el.className = 'mqm mp-map';
   el.innerHTML = '<div class="mqm-loading" role="status">Laster kart …</div>';
@@ -27,7 +27,6 @@ export async function render(ctx,{viewport,zoomControl}) {
   const target = map.states.find(s => s.n === q.name);
   if (!target) throw Error('Ukjent kartmål');
   const valid = new Set(map.states.map(s=>s.n));
-  const attempts = Array.isArray(draft) ? [...new Set(draft.filter(name => valid.has(name)))].slice(0,3) : [];
   const background = [...(file.background || map.background),...(map.extraLand || [])]
     .map(s=>'<path class="mp-'+(s.kind === 'lake' ? 'pool' : 'land')+'" d="'+s.d+'" fill-rule="evenodd"/>').join('');
   const pick = s => 'data-pick="'+esc(s.n)+'"';
@@ -43,23 +42,9 @@ export async function render(ctx,{viewport,zoomControl}) {
     background+'<g class="mp-shapes">'+hits+shapes+markers+'</g></svg>'+zoomControl+'</div>'+
     '<div class="mqm-note" role="status"></div>';
   const svg=el.querySelector('svg');
-  const note=el.querySelector('.mqm-note');
-  const features=[...svg.querySelectorAll('[data-pick]')];
+  const picks=kartPicks(ctx,el,valid,instructions[q.region],'mp');
   const camera=viewport(svg,signal,map.viewBox,map.viewBox,(_,p)=>select(p));
-  let locked = attempts.includes(q.name) || attempts.length === 3;
-
-  function paint(done=false) {
-    for (const shape of features) {
-      const name = shape.dataset.pick;
-      shape.classList.toggle('mp-wrong',attempts.includes(name) && name !== q.name);
-      shape.classList.toggle('mp-right',done && name === q.name);
-    }
-    note.textContent = done ? '' : attempts.length ?
-      attempts.at(-1)+' · Prøv igjen for '+[100,75,50][attempts.length]+' poeng' :
-      'Trykk på '+instructions[q.region]+' · 100 / 75 / 50 poeng';
-  }
   function select(p) {
-    if (locked || signal.aborted || root.inert) return;
     const hit=document.elementFromPoint(...p);
     if (!svg.contains(hit)) return;
     let name=hit.dataset.pick;
@@ -74,14 +59,7 @@ export async function render(ctx,{viewport,zoomControl}) {
         if (distance < nearest) { nearest=distance; name=s.n; }
       }
     }
-    if (!valid.has(name) || attempts.includes(name)) return;
-    attempts.push(name);
-    save(attempts.slice());
-    if (name === q.name || attempts.length === 3) {
-      locked=true;
-      note.textContent='';
-      submit(attempts.slice());
-    } else paint();
+    picks.choose(name);
   }
   svg.addEventListener('keydown',e=>{
     if(e.key === 'Enter' || e.key === ' ') {
@@ -90,12 +68,8 @@ export async function render(ctx,{viewport,zoomControl}) {
       select([b.x+b.width/2,b.y+b.height/2]);
     }
   },{signal});
-  if (locked) setTimeout(()=>{if(!signal.aborted)submit(attempts.slice());},0);
-  else paint();
-  return () => {
-    locked=true;
-    el.classList.add('mqm-done');
-    paint(true);
+  return result => {
+    if (!picks.finish(result)) return;
     camera.reset();
     const [x,y]=target.c;
     svg.insertAdjacentHTML('beforeend','<g transform="translate('+x+' '+y+')" pointer-events="none"><g class="mqm-marker">'+

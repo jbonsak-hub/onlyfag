@@ -11,21 +11,32 @@ const mapPools = Object.fromEntries(continents.map(region =>
   [region, data.kart[region].filter(name => names.has(name))]));
 Object.assign(mapPools, {statle:data.statle, fylker:data.fylker, bydeler:data.bydeler});
 
+// Small island countries (roughly under 50,000 km²), including countries that
+// share an island. A tiny marker alone is not a reliable proxy, e.g. Haiti.
+const islandCodes = new Set('ag bb bh bn bs cv cy dm do fj fm gd ht jm ki km kn lc mh mt mu mv nr pw sb sc sg st tl to tt tv tw vc vu ws'.split(' '));
+const smallIslands = new Set(data.countries.filter(c => islandCodes.has(c.flagCode)).map(c => c.country));
+
 function mapRound(count, random) {
   if (!Number.isInteger(count) || count < 0 || count > 30) throw Error('invalid_config');
-  // Draw maps, not places, so Oslo and Oceania have the same chance as Africa.
-  // Only withdraw a map when its last unused target has been drawn.
-  const available = Object.entries(mapPools).map(([region,names])=>[region,names.slice()]);
+  const remaining = new Map(Object.entries(mapPools).map(([region,names])=>[region,new Set(names)]));
   // Each of the four physical maps and nine regional maps has an equal draw.
-  const usePhysical = Array.from({length:count}, () => random() < 4/(4+available.length));
+  const usePhysical = Array.from({length:count}, () => random() < 4/(4+remaining.size));
   const extra = physical.generate(usePhysical.filter(Boolean).length,random);
+  let countriesAsked = 0, islandDrawn = false;
   return usePhysical.map(use => {
     if (use) return extra.shift();
-    const i = Math.floor(random()*available.length);
-    const [region,pool] = available[i];
-    const [name] = pool.splice(Math.floor(random()*pool.length),1);
-    if (!pool.length) available.splice(i,1);
-    return {public:{region,name}, secret:name};
+    // Only country questions count towards the initial three. Reconsider all
+    // maps each time, as Oceania can become eligible again after that point.
+    const allowIsland = countriesAsked >= 3 && !islandDrawn;
+    const available = Array.from(remaining, ([region,names]) =>
+      [region, Array.from(names).filter(name => allowIsland || !smallIslands.has(name))]
+    ).filter(([,pool]) => pool.length);
+    const [region,pool] = available[Math.floor(random()*available.length)];
+    const name = pool[Math.floor(random()*pool.length)];
+    remaining.get(region).delete(name);
+    if (continents.includes(region)) countriesAsked++;
+    if (smallIslands.has(name)) islandDrawn = true;
+    return {public:{region,name,attempts:5}, secret:name};
   });
 }
 const retired = new Set(data.mapwizRetired);
@@ -66,7 +77,8 @@ export function skip(mode,q) {
 }
 
 export function grade(mode,q,answer) {
-  if (mode === 'kart' && q.public.physical) return physical.grade(q,answer);
+  if (mode === 'kart') return q.public.physical ? physical.grade(q,answer) :
+    physical.gradeTarget(q,answer,mapPools[q.public.region]);
   if (mode === 'mapwiz') {
     const {lat,lon} = answer || {};
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -84 || lat > 81 || Math.abs(lon) > 180) throw Error('invalid_answer');
@@ -77,11 +89,11 @@ export function grade(mode,q,answer) {
       reveal:q.secret
     };
   }
-  if (!['kart','worldle'].includes(mode)) throw Error('invalid_config');
-  const values = mode === 'kart' ? [100,75,50] : [100,80,60,40,20,10];
+  if (mode !== 'worldle') throw Error('invalid_config');
+  const values = [100,80,60,40,20,10];
   if (!Array.isArray(answer) || !answer.length || answer.length > values.length ||
       new Set(answer).size !== answer.length ||
-      answer.some(v => mode === 'kart' ? !mapPools[q.public.region]?.includes(v) : !names.has(v)) ||
+      answer.some(v => !names.has(v)) ||
       answer.slice(0,-1).includes(q.secret)) throw Error('invalid_answer');
   const solved = answer.at(-1) === q.secret;
   if (!solved && answer.length !== values.length) throw Error('invalid_answer');

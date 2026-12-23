@@ -1,0 +1,54 @@
+/* One route once solved. Guesses and the hints list are for play only. */
+#travle .travle-side > *{flex-shrink:0}
+#travle .travle-side-columns{flex:1 0 auto;min-height:min-content}
+#travle .travle-route-card{align-items:center}
+#travle .travle-route-card strong{white-space:normal;overflow-wrap:anywhere;min-width:0;line-height:1.25}
+#travle:has(#travleSolution:not(:empty)) :is(.travle-side-columns,.route-hint){display:none!important}
+#travle #travleSolution:not(:empty){
+  display:block;flex:none;padding:10px 12px;line-height:1.6;white-space:normal;overflow-wrap:anywhere;
+  border:1px solid var(--line);border-radius:9px;background:var(--greenSoft);color:var(--ink);font-size:14px
+}
+#travle #travleSolution:empty{display:none}
+#tradle .tradle-chart-head{flex-wrap:wrap;row-gap:4px}
+#tradle .tradle-head-meta{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
+#tradle #tradleScale,.mobile-trade-total{color:var(--green);font-size:14px;font-weight:750;white-space:nowrap}
+#tradle .mobile-streak-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px}
+#tradle :is(.tradle-chart-panel,.mobile-streak-visual){position:relative}
+#tradle #tradleGlobePopup:not([hidden]){
+  position:absolute!important;inset:0!important;transform:none!important;z-index:8;
+  width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;
+  min-width:0!important;min-height:0!important;aspect-ratio:auto!important;
+  display:flex!important;flex-direction:column;gap:0;padding:0;overflow:hidden;
+  background:var(--panel,#fff);border-radius:inherit;box-shadow:none
+}
+#tradle #tradleHelpGlobe{
+  display:block;flex:1;width:100%!important;height:0!important;min-height:0!important;
+  margin:0;background:#eef7fc;touch-action:none;cursor:grab;overflow:hidden;border-radius:0
+}
+#tradle #tradleHelpGlobe:active{cursor:grabbing}
+#tradle .trade-controls{
+  flex:none;display:flex;align-items:center;gap:6px;padding:6px 8px;
+  background:#fff;color:#25463f;border-bottom:1px solid #dbe7e4
+}
+#tradle .trade-controls strong{flex:1;font-size:14px;line-height:1.15;overflow-wrap:anywhere}
+#tradle .trade-controls .correct{color:#117249}
+#tradle .trade-controls button{
+  min-width:34px;min-height:34px;display:grid;place-items:center;margin:0;
+  cursor:pointer;padding:5px 8px;background:#f5f8f7;color:#225a4b;
+  border:1px solid #cbded7;border-radius:8px;font-size:18px;font-weight:700;line-height:1
+}
+#tradle .trade-controls :is([data-center],[data-dismiss]){font-size:13px}
+#tradle .trade-controls [data-dismiss]{background:#206953;color:white;border-color:#206953;font-size:16px}
+#tradle .trade-controls button:disabled{opacity:.45;cursor:default}
+#tradle .trade-controls button:hover:not(:disabled){box-shadow:inset 0 0 0 1px currentColor}
+#tradle .tradle-help-guess.correct{fill:#36ad71;stroke:#126a46}
+body.dark #tradle #tradleHelpGlobe{background:#183344}
+body.dark #tradle .trade-controls{background:#122632;color:#f5fbf9;border-color:#2e4c51}
+body.dark #tradle .trade-controls .correct,body.dark #tradle #tradleScale,body.dark .mobile-trade-total{color:#82e4b1}
+@media(max-width:700px){
+  #tradle .trade-controls{gap:4px;padding:5px}
+  #tradle .trade-controls button{padding:5px 6px;min-width:32px}
+  #tradle .trade-controls strong{font-size:13px}
+  #tradle .tradle-chart-head>strong{font-size:12px}
+  #tradle #tradleScale{font-size:13px}
+}

@@ -81,21 +81,29 @@ async function create(db,input,now,key) {
   }
   fail('retry');
 }
-async function dashboard(db,code,now) {
+async function dashboard(db,code,now,live) {
   const quiz=await db.prepare('SELECT code,title,layout,created FROM monster_quiz WHERE code=?').bind(code).first();
   if(!quiz) fail('not_found');
   const [scores,active]=await db.batch([
     db.prepare('SELECT player,nickname,score,splits,elapsed FROM monster_run WHERE code=? AND finished IS NOT NULL ORDER BY score DESC,elapsed,finished,player').bind(code),
-    db.prepare('SELECT COUNT(*) AS n FROM monster_run WHERE code=? AND finished IS NULL AND started>?').bind(code,now-day)
+    live ? db.prepare('SELECT player,nickname,idx,score,splits,started FROM monster_run WHERE code=? AND finished IS NULL AND started>? ORDER BY started,player').bind(code,now-day) :
+      db.prepare('SELECT COUNT(*) AS n FROM monster_run WHERE code=? AND finished IS NULL AND started>?').bind(code,now-day)
   ]);
-  return {quiz:small(quiz),active:active.results[0].n,rows:scores.results.map(r=>({...r,splits:JSON.parse(r.splits)}))};
+  const parse=r=>({...r,splits:JSON.parse(r.splits)});
+  const rows=scores.results.map(parse);
+  if(!live) return {quiz:small(quiz),active:active.results[0].n,rows};
+  const playing=active.results.map(({started,...r})=>({...parse(r),elapsed:Math.max(0,now-started)}));
+  return {quiz:small(quiz),active:playing.length,rows,playing};
 }
 function state(row,deck,withCountries=false) {
-  const next=deck[row.idx];
+  const next=deck[row.idx], last=row.last ? JSON.parse(row.last) : null;
+  const pending=last?.pending;
+  const question=pending?.guesses ? {...next.public,guesses:pending.guesses} : next?.public;
   return {
     player:row.player,nickname:row.nickname,index:row.idx,score:row.score,
-    elapsed:row.elapsed,finished:!!row.finished,last:row.last ? JSON.parse(row.last) : null,
-    next:next ? {mode:next.mode,question:next.public} : null,
+    elapsed:row.elapsed,finished:!!row.finished,last:pending ? null : last,
+    ...(pending?.hintUsed ? {hintUsed:true} : {}),
+    next:next ? {mode:next.mode,question} : null,
     ...(withCountries ? {countries} : {})
   };
 }
@@ -109,12 +117,35 @@ async function play(db,code,action,input,now,id) {
   const row=await db.prepare('SELECT r.*,q.deck FROM monster_run r JOIN monster_quiz q ON q.code=r.code WHERE r.id=? AND r.code=?').bind(id,code).first();
   if(!row || (!row.finished && now-row.started>=day)) fail('expired');
   const deck=JSON.parse(row.deck);
-  if(action!=='answer') return state(row,deck,true);
+  if(action==='start'||action==='status') return state(row,deck,true);
   if(!Number.isInteger(input.index) || input.index<0) fail('invalid_answer');
-  if(input.index===row.idx-1) return state(row,deck); // a lost reply is safe to retry
+  const pending=(row.last && JSON.parse(row.last).pending) || {};
+  if(action==='answer' && input.index===row.idx-1 && !pending.guesses && !pending.hintUsed) return state(row,deck); // a lost reply is safe to retry
   if(row.finished || row.idx!==input.index) fail('retry');
   const q=deck[row.idx], engine=modes.get(q.mode);
-  const result=input.skip===true ? {...engine.skip?.(q.mode,q),points:0,skipped:true} : engine.grade(q.mode,q,input.answer);
+  // The same conditional write guards guesses, hints and scoring, even in two tabs.
+  // Only the current run changes. The shared question is never modified.
+  async function savePending(value) {
+    const last=JSON.stringify({pending:value});
+    if(last!==row.last) {
+      const write=await db.prepare('UPDATE monster_run SET last=? WHERE id=? AND idx=? AND finished IS NULL AND last IS ?')
+        .bind(last,id,row.idx,row.last).run();
+      if(write.meta.changes!==1) fail('retry');
+    }
+    return state({...row,last},deck);
+  }
+  if(action==='hint'){
+    if(q.mode!=='travle' || !q.public.hints) fail('invalid_answer');
+    return savePending({hintUsed:true});
+  }
+  if(q.mode==='kart' && q.public.attempts===5 && input.skip!==true){
+    const guesses=pending.guesses || [], answer=input.answer;
+    if(!Array.isArray(answer)) fail('invalid_answer');
+    if(guesses.length && JSON.stringify(answer)===JSON.stringify(guesses)) return state(row,deck);
+    if(answer.length!==guesses.length+1 || guesses.some((g,i)=>g!==answer[i])) fail('retry');
+  }
+  const result=input.skip===true ? {...engine.skip?.(q.mode,q),points:0,skipped:true} : engine.grade(q.mode,q,input.answer,!!pending.hintUsed);
+  if(result.retry) return savePending({guesses:input.answer});
   if(!Number.isFinite(result.points) || result.points<0 || result.points>100) fail('invalid_answer');
   result.points=Math.round(result.points);
   const splits=JSON.parse(row.splits);
@@ -122,19 +153,19 @@ async function play(db,code,action,input,now,id) {
   const finished=row.idx+1===deck.length ? now : null;
   const update={idx:row.idx+1,score:row.score+result.points,splits:JSON.stringify(splits),last:JSON.stringify(result),finished,elapsed:finished ? Math.max(0,now-row.started) : null};
   // One conditional write advances the question AND publishes a completed run.
-  const write=await db.prepare('UPDATE monster_run SET idx=?,score=?,splits=?,last=?,finished=?,elapsed=? WHERE id=? AND idx=? AND finished IS NULL')
-    .bind(update.idx,update.score,update.splits,update.last,finished,update.elapsed,id,row.idx).run();
+  const write=await db.prepare('UPDATE monster_run SET idx=?,score=?,splits=?,last=?,finished=?,elapsed=? WHERE id=? AND idx=? AND finished IS NULL AND last IS ?')
+    .bind(update.idx,update.score,update.splits,update.last,finished,update.elapsed,id,row.idx,row.last).run();
   if(write.meta.changes!==1) fail('retry');
   return state({...row,...update},deck);
 }
 export async function monster(request,env,{cors,now,json,hash}) {
-  const path=new URL(request.url).pathname, route=path.match(/^\/monster\/(M[23456789A-HJ-NP-Z]{5})(?:\/(start|status|answer|scores))?$/);
+  const path=new URL(request.url).pathname, route=path.match(/^\/monster\/(M[23456789A-HJ-NP-Z]{5})(?:\/(start|status|answer|hint|scores))?$/);
   const reply=(value,status=200)=>json(value,status,cors);
   try {
     const db=env.DB;
     await ensure(db);
     if(request.method==='GET' && route) {
-      if(route[2]==='scores') return reply(await dashboard(db,route[1],now));
+      if(route[2]==='scores') return reply(await dashboard(db,route[1],now,new URL(request.url).searchParams.get('live')==='1'));
       if(!route[2]) {
         const row=await db.prepare('SELECT code,title,layout,created FROM monster_quiz WHERE code=?').bind(route[1]).first();
         if(!row) fail('not_found');
@@ -150,7 +181,7 @@ export async function monster(request,env,{cors,now,json,hash}) {
     try {input=JSON.parse(raw)} catch {fail('invalid_body')}
     if(!input || typeof input!=='object' || Array.isArray(input)) fail('invalid_body');
     if(path==='/monster/create') return reply({quiz:await create(db,input,now,await hash('create:'+secret))},201);
-    if(!route || !['start','status','answer'].includes(route[2])) fail('not_found');
+    if(!route || !['start','status','answer','hint'].includes(route[2])) fail('not_found');
     return reply(await play(db,route[1],route[2],input,now,await hash(route[1]+':'+secret)));
   } catch(e) {
     const status={invalid_config:400,invalid_body:400,invalid_name:400,invalid_answer:400,not_found:404,unauthorized:401,expired:410,retry:409}[e.message];

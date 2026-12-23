@@ -83,6 +83,67 @@ test('Counts, maximum size, names, all finishers and backwards compatibility',as
 });
 }
 
+if(process.env.MONSTER_PREVIEW!=='1'){
+ test('Map attempts survive reloads and cannot be reset, reused or counted twice',async()=>{
+  const {call,db}=fixture();
+  const {data}=await import('../services/geography-scores/rules.mjs');
+  const {quiz:{code:c}}=await call('create',{counts:{kart:1}},'a',201);
+  const {next:{question:q}}=await call(c+'/start',{nickname:'Lag 1'},'b');
+  const pool=q.region==='rivers'?data.kartRiversV2:data.kart[q.region]??data[q.region];
+  const wrong=pool.filter(n=>n!==q.name).slice(0,5);
+  const guess=(answer,token='b',status=200)=>call(c+'/answer',{index:0,answer},token,status);
+  await call(c+'/start',{nickname:'Lag 2'},'c');
+  await call(c+'/hint',{index:0},'b',400);
+  await guess(wrong,'b',409);
+  for(let n=1;n<=4;n++){
+   const guesses=wrong.slice(0,n);
+   const progress=await guess(guesses);
+   assert.equal(progress.index,0);
+   assert.equal(progress.last,null);
+   assert.deepEqual(progress.next.question.guesses,guesses);
+   assert.deepEqual(await guess(guesses),progress);
+   assert.deepEqual((await call(c+'/status',{},'b')).next,progress.next);
+   await guess([q.name],'b',409);
+  }
+  assert.deepEqual((await call(c+'/status',{},'c')).next.question,q);
+  assert.equal((await guess([...wrong.slice(0,4),q.name])).score,20);
+  for(let n=1;n<=5;n++)await guess(wrong.slice(0,n),'c');
+  assert.deepEqual((await call(c+'/scores')).rows.map(r=>r.score),[20,0]);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM monster_run WHERE finished IS NOT NULL').get().n,2);
+ });
+ test('Live shows progress, not guesses or tokens. Travle hint persists and halves remaining points exactly once',async()=>{
+  const {call,db}=fixture();
+  const {quiz:{code:c}}=await call('create',{counts:{flagg:1,travle:1}},'a',201);
+  const deck=JSON.parse(db.prepare('SELECT deck FROM monster_quiz WHERE code=?').get(c).deck);
+  const team=await call(c+'/start',{nickname:'Reiselaget'},'b');
+  await call(c+'/start',{nickname:'Fjellaget'},'c');
+  await call(c+'/answer',{index:0,answer:deck[0].secret.correctIndex},'b');
+  const get=()=>call(c+'/scores?live=1');
+  assert.equal((await call(c+'/scores')).playing,undefined);
+  const live=await get(),me=live.playing.find(r=>r.player===team.player);
+  assert.equal(live.active,2);
+  assert.deepEqual(Object.keys(me).sort(),['elapsed','idx','nickname','player','score','splits']);
+  assert.equal(me.idx,1);
+  assert.deepEqual(me.splits,{flagg:100});
+  const hint=await call(c+'/hint',{index:1},'b');
+  assert.equal(hint.hintUsed,true);
+  assert.deepEqual(await call(c+'/hint',{index:1},'b'),hint);
+  assert.equal((await call(c+'/status',{},'b')).hintUsed,true);
+  const path=deck[1].secret.path;
+  const {default:{graph}}=await import('../services/geography-scores/monster-puzzles.json',{with:{type:'json'}});
+  const extra=Object.keys(graph).find(n=>!path.includes(n));
+  const answer=[extra,...path.slice(1,-1)];
+  const result=await call(c+'/answer',{index:1,answer,hintUsed:false},'b');
+  assert.equal(result.last.points,44);
+  const after=await get();
+  assert.equal(after.active,1);
+  assert.equal(after.rows[0].score,144);
+  assert.equal(after.playing[0].idx,0);
+  await call(c+'/answer',{index:0,skip:true},'c');
+  assert.equal((await call(c+'/answer',{index:1,answer},'c')).last.points,88);
+  assert.equal((await get()).playing.length,0);
+ });
+}
 
 test('Kart draws the map separately for every target and uses the same geometry for grading',async()=>{
  const engine=await import('../services/geography-scores/monster-maps.mjs');

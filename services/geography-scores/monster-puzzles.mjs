@@ -41,7 +41,7 @@ function routes(count, random) {
     const optimal = path.length - 2, end = path.at(-1);
     const max = optimal + (optimal<=3 ? 4 : optimal<=6 ? 5 : 6);
     seen.add(start+'/'+end);
-    out.push({public:{start,end,optimal,max},secret:{path}});
+    out.push({public:{start,end,optimal,max,hints:true},secret:{path}});
     if(out.length === count) break;
   }
   return out;
@@ -65,7 +65,7 @@ export function generate(mode,count,random) {
     return {public:publicPart,secret:{target}};
   });
 }
-export function grade(mode,q,answer) {
+export function grade(mode,q,answer,hintUsed=false) {
   const p=q.public;
   if (!Array.isArray(answer)) invalid();
   if (answer.length>p.max || new Set(answer).size!==answer.length ||
@@ -73,9 +73,11 @@ export function grade(mode,q,answer) {
   if (mode==='travle') {
     if (answer.some(n=>!Object.hasOwn(graph,n) || n===p.start || n===p.end)) invalid();
     const route=paths(p.start,new Set([...answer,p.end])).get(p.end);
-    const points=route ? 100 - 12*(answer.length-p.optimal) : 0;
-    const prefix=route ? 'Din rute' : 'Korteste rute';
-    return {points,feedback:prefix+' · '+(route || q.secret.path).map(n=>names[n]).join(' → ')};
+    const hinted=p.hints===true && hintUsed===true;
+    const points=route ? (100 - 12*(answer.length-p.optimal)) / (hinted ? 2 : 1) : 0;
+    const feedback=route ? 'Rute funnet på '+answer.length+' forsøk.'+(hinted?' Halv poengsum med konturer.':'')
+      : 'Korteste rute gikk via '+p.optimal+' land.';
+    return {points,feedback};
   }
   const globle=mode==='globle';
   if (!globle && mode!=='tradle') invalid();

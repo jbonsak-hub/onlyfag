@@ -1,22 +1,34 @@
 import {render as classic} from './classics.js';
-import {render as maps,warmMaps} from './maps.js';
-import {render as puzzle,warmPuzzle} from './puzzles.js?v=2';
+import {render as maps,warmMaps} from './maps.js?v=4';
+import {render as puzzle,warmPuzzle} from './puzzles.js?v=4';
 
-import {render as grid} from './grid.js';
+import {render as grid} from './grid.js?v=4';
 
 const art='/assets/geography/quiz-card-art/';
 const modes=[
- ['flagg','Flagg','flags-17fa3afe370e',3,classic],
- ['hovedsteder','Hovedsteder','capitals-0125c13f43c2',3,classic],
- ['kart','Kart','./kart.svg',2,maps],
- ['mapwiz','MapWiz','mapwiz-c5d90f680025',3,maps],
- ['steder','Kjente steder','places-830fc9d17d9d',3,classic],
+ ['flagg','Flagg','flags-17fa3afe370e',5,classic],
+ ['hovedsteder','Hovedsteder','capitals-0125c13f43c2',5,classic],
+ ['kart','Kart','./kart.svg',5,maps],
+ ['mapwiz','MapWiz','mapwiz-c5d90f680025',5,maps],
+ ['steder','Kjente steder','places-830fc9d17d9d',5,classic],
  ['worldle','Worldle','worldle-29d4d35f3042',1,maps],
  ['tradle','Tradle','tradle-f2b3a7b1b437',1,puzzle],
  ['globle','Globle','./globle.webp',1,puzzle],
  ['travle','Travle','./travle.webp',1,puzzle],
  ['geogrid','GeoGrid','geogrid-8782b7ec9381',1,grid]
 ].map(([id,name,pic,n,render])=>({id,name,pic:pic.startsWith('.')?pic:art+pic+'.svg',n,render}));
+const tips={
+ flagg:'Kjenn igjen landet på flagget.',
+ hovedsteder:'Koble landet og hovedstaden som hører sammen.',
+ kart:'Finn stedet på kartet. Du har fem forsøk og mister 20 poeng for hver bom.',
+ mapwiz:'Sett en nål på verdenskartet. Jo nærmere du treffer, desto flere poeng får du.',
+ steder:'Velg riktig svar på spørsmål om kjente steder og severdigheter.',
+ worldle:'Kjenn igjen et land på formen og terrenget. Avstand og retning hjelper deg videre.',
+ tradle:'Bruk eksportvarer og eksportverdi til å finne landet.',
+ globle:'Finn det skjulte landet. Varmere farger betyr at du er nærmere.',
+ travle:'Koble to land med en sammenhengende rute over land. Konturhint halverer poengene du kan få.',
+ geogrid:'Finn land som passer begge kravene i tre valgfrie ruter. Mindre land gir flere poeng.'
+};
 const info=Object.fromEntries(modes.map(m=>[m.id,m]));
 const app=document.querySelector('#app'),dialog=document.querySelector('#dialog');
 const $=s=>document.querySelector(s);
@@ -82,15 +94,16 @@ function showCreated(ms){
 function builder(){
  const recent=storage.get('recent')||[],saved=storage.get('config');
  const standard=modes.reduce((n,m)=>n+m.n,0);
- const presets=[['Kort',modes.length,()=>1],['Klassisk',standard,m=>m.n],['Maraton',standard*2,m=>m.n*2]];
- const counts=Object.fromEntries(modes.map(m=>[m.id,saved?.counts?.[m.id]??m.n]));
+ const presets=[['Klassisk',standard,m=>m.n],['Maraton',standard*2,m=>m.n*2]];
+ const counts=Object.fromEntries(modes.map(m=>[m.id,saved?.version===2 ? saved.counts?.[m.id]??m.n : m.n]));
  const remember={...counts};
  app.innerHTML=top(`<button class="link" id="joinbtn">${icon('qr')} Har du en kode?</button>`)+`
  <header class="heading"><h1>Geokampen</h1>
  <div class="presets">${presets.map(([name,n],i)=>`<button data-preset="${i}">${name} <span>${n}</span></button>`).join('')}</div></header>
  <div class="builder"><section><div class="row choices"><h2>Velg moduser</h2><button id="toggle" class="link"></button></div>
  <div id="modes">${modes.map(m=>`<div class="mode" data-id="${m.id}">
- <button class="choose"><span class="tick">${icon('check')}</span><img src="${m.pic}" alt=""><span>${m.name}${m.id==='geogrid'?'<small>3 valgfrie ruter</small>':''}</span></button>
+ <span class="mode-tip" role="tooltip" id="tip-${m.id}">${tips[m.id]}</span>
+ <button class="choose" aria-describedby="tip-${m.id}"><span class="tick">${icon('check')}</span><img src="${m.pic}" alt=""><span>${m.name}${m.id==='geogrid'?'<small>3 valgfrie ruter</small>':''}</span></button>
  <div class="number"><button type="button" aria-label="Færre oppgaver i ${m.name}">${icon('minus')}</button>
  <input inputmode="numeric" type="text" maxlength="2" title="0–30 oppgaver" aria-label="Antall oppgaver i ${m.name}" value="${counts[m.id]}">
  <button type="button" aria-label="Flere oppgaver i ${m.name}">${icon('plus')}</button></div></div>`).join('')}</div></section>
@@ -115,7 +128,7 @@ function builder(){
   }catch{} // A temporarily unavailable quiz must not block the builder.
  });
  $('#joinbtn').onclick=join;
- const save=()=>storage.set('config',{counts,title:$('#title').value.trim()});
+ const save=()=>storage.set('config',{version:2,counts,title:$('#title').value.trim()});
  const cards=[...document.querySelectorAll('.mode')];
  function update(){
   const all=modes.reduce((v,m)=>v+counts[m.id],0),how=modes.filter(m=>counts[m.id]).length;
@@ -138,7 +151,7 @@ function builder(){
  cards.forEach(card=>{
   const k=card.dataset.id,input=card.querySelector('input');
   const set=n=>{counts[k]=Math.min(30,Math.max(0,n));if(counts[k])remember[k]=counts[k];update()};
-  card.querySelector('.choose').onclick=()=>set(counts[k]?0:remember[k]||1);
+  card.querySelector('.choose').onclick=()=>set(counts[k]?0:remember[k]||info[k].n);
   input.onfocus=()=>input.select();
   input.oninput=()=>{input.value=input.value.replace(/\D/g,'');if(+input.value>30)input.value=30;set(+input.value)};
   input.onblur=()=>input.value=counts[k];
@@ -149,7 +162,7 @@ function builder(){
  document.querySelectorAll('[data-preset]').forEach((el,i)=>el.onclick=()=>{for(const m of modes)remember[m.id]=counts[m.id]=presets[i][2](m);update()});
  $('#toggle').onclick=()=>{
   const reset=modes.every(m=>counts[m.id]);
-  for(const m of modes)counts[m.id]=reset?0:counts[m.id]||remember[m.id]||1;
+  for(const m of modes)counts[m.id]=reset?0:counts[m.id]||remember[m.id]||m.n;
   update();
  };
  $('#title').oninput=save;
@@ -198,7 +211,7 @@ function share(q){
 }
 function prefetch(q){
  if(!q.layout.some(b=>info[b.mode].render===puzzle) || $('link[rel=prefetch]'))return;
- const link=document.createElement('link');link.rel='prefetch';link.href='/assets/geography/maplab.html?quiz=monsterquiz';document.head.append(link);
+ const link=document.createElement('link');link.rel='prefetch';link.href='/assets/geography/maplab.html?quiz=monsterquiz&v=trade1';document.head.append(link);
 }
 const scoreURL=(c,player)=>'?resultater='+c+(player?'&spiller='+encodeURIComponent(player):'');
 async function start(q){
@@ -273,6 +286,16 @@ function play(q,state,token){
   const draft=storage.get(draftKey);
   const save=value=>{if(!signal.aborted&&state.index===index)storage.set(draftKey,{index,value})};
   let locked=false,reveal;
+  const hint=async()=>{
+   if(locked || signal.aborted || state.index!==index)throw Error('retry');
+   locked=true;skip.disabled=true;
+   try{
+    const send=()=>request('/'+c+'/hint',{index},token);
+    const progress=await send().catch(e=>{if(e.code)throw e;return send()});
+    state.hintUsed=progress.hintUsed;
+    return progress;
+   }finally{locked=false;if(!signal.aborted)skip.disabled=false}
+  };
   const finish=async(answer,skipped=false)=>{
    if(signal.aborted || locked || state.index!==index)return;
    locked=true;skip.disabled=true;root.inert=true;
@@ -286,11 +309,17 @@ function play(q,state,token){
     foot.scrollIntoView({block:'nearest'});
     return;
    }
+   if(state.index===index && state.next?.question.guesses){
+    locked=false;skip.disabled=false;root.inert=false;foot.hidden=true;foot.innerHTML='';
+    reveal({retry:true,guesses:state.next.question.guesses});
+    return;
+   }
    storage.set(draftKey,null);
    skip.hidden=true;
    const result=state.last;
    update();
    try{if(typeof reveal==='function')reveal(result)}catch(e){console.warn(e)}
+   if(mode==='tradle'||mode==='geogrid')root.inert=false;
    const next=state.next?.mode;
    const label=state.finished?'Vis resultater':mode===next?'Neste oppgave':'Neste · '+info[next].name;
    foot.className=result.points>0?'good':'miss';
@@ -306,7 +335,7 @@ function play(q,state,token){
    $('#pass').onclick=()=>{dialog.close();finish(null,true)};
   };
   try {
-   reveal=await m.render({mode,question,root,submit:a=>finish(a),signal,countries,escape:esc,save,draft:draft?.index===index?draft.value:null});
+   reveal=await m.render({mode,question,root,hint,hintUsed:!!state.hintUsed,submit:a=>finish(a),signal,countries,escape:esc,save,draft:draft?.index===index?draft.value:null});
    if(!signal.aborted && !locked)skip.disabled=false;
    if(!signal.aborted && !upcoming && info[sequence[index+1]]?.render===puzzle){
     const node=document.createElement('div');
@@ -330,18 +359,59 @@ async function dashboard(q,player){
  <div class="live" id="live">Henter resultater …</div></div>
  <section class="panel personal" hidden></section>
  <div class="scoregrid"><section class="panel ranking">
- <div class="row"><h2>${icon('trophy')} Resultatliste</h2><select id="filter" class="field" aria-label="Ranger etter"><option value="">Totalt</option>${q.layout.map(b=>`<option value="${b.mode}">${info[b.mode].name}</option>`).join('')}</select></div>
- <div id="board"></div></section>
+ <div class="row ranking-top"><div class="score-tabs" role="group" aria-label="Visning">
+ <button type="button" id="finals" aria-pressed="true">${icon('trophy')} Resultatliste</button>
+ <button type="button" id="follow" aria-pressed="false"><i></i> Live <span id="live-count"></span></button>
+ </div><select id="filter" class="field" aria-label="Ranger etter"><option value="">Totalt</option>${q.layout.map(b=>`<option value="${b.mode}">${info[b.mode].name}</option>`).join('')}</select></div>
+ <div id="scroll-hint" hidden>Rull sidelengs for å se alle rundene →</div>
+ <div id="board" tabindex="0" role="region" aria-label="Resultater"></div></section>
  <aside class="panel standing"><h2>Oversikt</h2><div id="stats"></div>
  <button class="qr" aria-label="Forstørr QR-koden"></button><b class="code">${format(c)}</b>
  <a class="btn wide" href="?del=${c}">Del quiz ${icon('open')}</a></aside></div>`;
  $('.qr').onclick=$('#project').onclick=()=>bigQR(q);
  drawQR($('.qr'),c);
- let data,last='',busy=false;
+ let data,last='',busy=false,live=false,synced=0;
+ function liveTable(rows,playing){
+  const teams=[...rows,...playing].sort((a,b)=>b.score-a.score || a.elapsed-b.elapsed);
+  if(!teams.length)return '<div class="empty"><h3>Venter på spillere</h3><p>Lagene vises her når de starter quizen.</p></div>';
+  const head=q.layout.map(({mode,count})=>{
+   const {name,pic}=info[mode];
+   return `<th scope="col" title="${name} · ${countLabel(count)} · ${num(100*count)} poeng">
+     <img alt="" src="${pic}">${name==='Hovedsteder'?'Hoved&shy;steder':name}</th>`;
+  }).join('');
+  return `<table class="live-table" aria-label="Poeng per runde, inkludert lag som spiller nå">
+    <thead><tr><th scope="col">Spiller / lag</th>${head}<th scope="col">Poeng<br>og tid</th></tr></thead><tbody>`+
+    teams.map((r,i)=>{
+     const playingNow=Number.isInteger(r.idx);
+     let offset=0;
+     const cells=q.layout.map(({mode,count})=>{
+      const step=playingNow ? r.idx-offset+1 : count+1;
+      offset+=count;
+      if(step<1)return '<td class="later">–</td>';
+      const score=num(r.splits[mode]??0);
+      if(step>count)return `<td>${score}</td>`;
+      return `<td class="current" aria-current="step" title="${info[mode].name} · Oppgave ${step} av ${count}">
+       <div>${score}<small><i></i>${step}/${count}</small></div></td>`;
+     }).join('');
+     return `<tr class="${r.player===player?'me':''}"><th scope="row"><span>${i+1}</span> ${esc(r.nickname)}</th>${cells}
+       <td><b>${num(r.score)}</b><small${playingNow?' data-ms="'+r.elapsed+'"':''}>${time(r.elapsed)}</small></td></tr>`;
+    }).join('')+'</tbody></table>';
+ }
+ function scrollHint(){
+  const board=$('#board');
+  $('#scroll-hint').hidden=!live || board.scrollWidth<=board.clientWidth+1;
+ }
+ window.addEventListener('resize',scrollHint);
+ function tick(){
+  if(!live||document.hidden)return;
+  const passed=performance.now()-synced;
+  for(const el of document.querySelectorAll('#board [data-ms]'))el.textContent=time(+el.dataset.ms+passed);
+ }
  const details=r=>`<div class="splits">${q.layout.map(b=>`<div><span>${info[b.mode].name}</span><i><em style="width:${r.splits[b.mode]/b.count}%"></em></i><b>${r.splits[b.mode]} / ${b.count*100}</b></div>`).join('')}</div>`;
  function render(){
   if(!data)return;
   const {rows,active}=data;
+  $('#live-count').textContent=active;
   const personal=$('.personal'),rank=rows.findIndex(r=>r.player===player);
   const mine=rows[rank];
   personal.hidden=!mine;
@@ -356,7 +426,16 @@ async function dashboard(q,player){
   const possible=filter?q.layout.find(b=>b.mode===filter).count*100:max;
   const sorted=filter?[...rows].sort((a,b)=>points(b)-points(a)||a.elapsed-b.elapsed):rows;
   $('#stats').innerHTML=[['Fullført',rows.length],['Pågår',active],['Snittpoeng',rows.length?num(Math.round(rows.reduce((t,r)=>t+r.score,0)/rows.length)):'–'],['Maks poeng',num(max)]].map(([l,v])=>`<div class="row">${l}<b>${v}</b></div>`).join('');
-  $('#board').innerHTML=rows.length?`<div class="entry labels"><span>#</span><span>Spiller</span><span>Poeng</span><span>Total tid</span></div>`+sorted.map((r,i)=>`
+  const board=$('#board'),left=board.scrollLeft,top=board.scrollTop;
+  if(live){
+   board.onclick=null;
+   board.innerHTML=liveTable(rows,data.playing||[]);
+   board.scrollLeft=left;board.scrollTop=top;
+   scrollHint();
+   tick();
+   return;
+  }
+  board.innerHTML=rows.length?`<div class="entry labels"><span>#</span><span>Spiller</span><span>Poeng</span><span>Total tid</span></div>`+sorted.map((r,i)=>`
   <button class="entry ${r.player===player?'me':''}" data-place="${i}">
    <b class="rank">${i+1}</b><span>${esc(r.nickname)}${r.player===player?' <small>Du</small>':''}</span>
    <span class="result"><i><em style="width:${points(r)/possible*100}%"></em></i>${num(points(r))}</span>
@@ -365,18 +444,41 @@ async function dashboard(q,player){
   $('#board').onclick=e=>{const btn=e.target.closest('[data-place]');if(btn)show(sorted[+btn.dataset.place])};
  }
  async function refresh(){
-  if(busy||document.hidden)return; busy=true;
+  if(busy||document.hidden)return;
+  const target=live;
+  busy=true;
   try{
-   data=await request('/'+c+'/scores');
+   const response=await request('/'+c+'/scores'+(target?'?live=1':''));
+   if(target!==live)return;
+   data=response;
+   synced=performance.now();
    const signature=JSON.stringify(data);
    if(last!==signature){render();last=signature}
    $('#live').classList.add('connected');$('#live').textContent='Oppdateres automatisk';
   }catch(e){
    $('#live').classList.remove('connected');$('#live').textContent='Prøver å koble til igjen …';
-  }finally{busy=false}
+  }finally{busy=false;if(target!==live)refresh()}
  }
+ function view(enabled){
+  if(live===enabled)return;
+  live=enabled;
+  app.classList.toggle('following',live);
+  $('#follow').setAttribute('aria-pressed',live);
+  $('#finals').setAttribute('aria-pressed',!live);
+  $('#filter').hidden=live;
+  $('#scroll-hint').hidden=true;
+  last='';
+  if(live && !data?.playing)$('#board').innerHTML='<p class="loading">Henter rundepoeng …</p>';
+  else render();
+  refresh();
+ }
+ $('#follow').onclick=()=>view(true);
+ $('#finals').onclick=()=>view(false);
  $('#filter').onchange=render;
- await refresh();setInterval(refresh,7000);document.addEventListener('visibilitychange',refresh);
+ await refresh();
+ setInterval(refresh,5000);
+ setInterval(tick,1000);
+ document.addEventListener('visibilitychange',refresh);
 }
 async function main(){
  const params=new URLSearchParams(location.search);

@@ -35,6 +35,18 @@ body.competition > main.content,.competition section.module.active{
 .competition #globlePlayControls :is(.globle-stats,.feedback,.globle-history){grid-column:1/-1}
 .competition :is(.globle-country-menu,.travle-country-menu){max-height:165px}
 .competition .travle-side-columns{grid-template-columns:1fr}
+.competition .route-hint {
+  display:flex; align-items:center; gap:9px; padding:8px;
+  background:#f5f1fa; border-radius:10px; color:#503570;
+  font-size:12px; font-weight:550; line-height:1.35;
+}
+.competition .route-hint button {
+  flex:none; border:1px solid #cbb9dd; border-radius:8px;
+  background:#fff; color:inherit; font-size:13px; font-weight:650; padding:8px;
+}
+.competition .route-hint button:not(:disabled):hover {background:#efe4f9}
+.competition .route-hint button:disabled {cursor:default;opacity:.75}
+.competition #travleFeedback:empty{display:none}
 .competition :is(.globle-history,.travle-history,.tradle-history){max-height:none;height:auto;min-height:0;gap:4px}
 .competition :is(.travle-guess-chip,.globle-row,.tradle-row){padding:5px 8px;font-size:13px}
 .competition .tradle-help-bottom{margin-top:0}
@@ -61,8 +73,10 @@ body.competition > main.content,.competition section.module.active{
   .competition .module .tradle-side{display:grid!important;grid-template-columns:minmax(0,1fr) 76px;align-items:center;align-content:start!important}
   .competition .tradle-side > *:not(.field,.row){grid-column:1/-1}
   .competition .tradle-side .row{margin:0}
+  .competition .trade-complete .tradle-side > :is(.field,.row,p,.trade-list){display:none}
+  .competition .module.trade-complete .tradle-side{min-height:0}
   .competition .module :is(.travle-country-menu,.globle-country-menu){max-height:135px!important}
-  .competition .tradle-head-meta{display:none}
+  .competition #tradleCoverage{display:none}
   .competition .travle-route-card{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
   .competition .travle-route-card strong{font-size:14px;overflow-wrap:anywhere}
 }

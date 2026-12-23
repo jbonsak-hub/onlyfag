@@ -1,4 +1,4 @@
-// Geokampen adapters for OnlyFag's Kart, Worldle and MapWiz.
+// Monsterquiz adapters for OnlyFag's Kart, Worldle and MapWiz.
 // Reuses the standalone page assets and the geography score service's catalogues.
 const base = '/assets/geography/';
 const relief = base + 'mapwiz-world-map/physical-dc1c74a143b2.webp';
@@ -154,12 +154,77 @@ function resumeFinal(ctx,attempts,target,limit) {
   return true;
 }
 
+// Keep the same camera and hit areas between attempts on all thirteen maps.
+// Only older decks count guesses locally and submit the complete list once.
+function kartPicks(ctx,el,names,label,prefix) {
+  const {question:q,root,signal,submit,save,draft}=ctx;
+  const perGuess=q.attempts===5;
+  const scores=perGuess?[100,80,60,40,20]:[100,75,50];
+  const history=perGuess?q.guesses:draft;
+  let guesses=Array.isArray(history)?[...new Set(history.filter(n=>names.has(n)))].slice(0,scores.length):[];
+  let locked=false,keyboard=false;
+  const surface=el.querySelector('.mqm-surface');
+  const shapes=surface.querySelectorAll('[data-pick]');
+  const note=el.querySelector('.mqm-note');
+  const message=document.createElement('span');
+  const scale=document.createElement('span');
+  scale.className='mqm-points';
+  scale.setAttribute('aria-hidden','true');
+  const steps=scores.map(value=>{
+    const step=document.createElement('b');
+    step.textContent=value;
+    scale.append(step);
+    return step;
+  });
+  note.append(message,scale);
+  function paint(done=false) {
+    for (const shape of shapes) {
+      const name=shape.dataset.pick;
+      shape.classList.toggle(prefix+'-wrong',guesses.includes(name)&&name!==q.name);
+      shape.classList.toggle(prefix+'-right',done&&name===q.name);
+    }
+    if (done) { note.replaceChildren(); return; }
+    const n=guesses.length;
+    const hint=n?'Du valgte '+guesses.at(-1):'Trykk på '+label;
+    message.textContent=hint+' · '+(scores.length-n)+' forsøk'+(n?' igjen':'')+' · '+scores[n]+' poeng';
+    steps.forEach((step,i)=>{
+      step.classList.toggle('current',i===n);
+      step.classList.toggle('spent',i<n);
+    });
+  }
+  function choose(name) {
+    if (locked || signal.aborted || root.inert || !names.has(name) || guesses.includes(name)) return;
+    guesses.push(name);
+    if (!perGuess) save(guesses.slice());
+    if (perGuess || name===q.name || guesses.length===scores.length) {
+      locked=true;
+      keyboard=surface.matches(':focus-visible');
+      submit(guesses.slice());
+    } else paint();
+  }
+  function finish(result) {
+    if (perGuess && result?.retry) {
+      guesses=result.guesses.slice();
+      locked=false;
+      paint();
+      // The shared loading state temporarily makes the question inert.
+      if (keyboard && document.activeElement===document.body) surface.focus({preventScroll:true});
+      return false;
+    }
+    locked=true;
+    flagLocked(el);
+    paint(true);
+    return true;
+  }
+  locked=!perGuess && resumeFinal(ctx,guesses,q.name,scores.length);
+  if(!locked)paint();
+  return {choose,finish};
+}
+
 async function kart(ctx,el) {
-  const {question:q,signal,submit,save,draft,escape,countries}=ctx;
+  const {question:q,signal,escape,countries}=ctx;
   const map=await mapFor(q.region);
   if(signal.aborted)return;
-  let locked=false;
-  const attempts=Array.isArray(draft)?draft.slice(0,3):[];
   const names=new Set(map.label ? map.states.map(s=>s.n) : countries.map(c=>c.country));
   const markers=map.states.filter(s=>s.marker);
   const marker=s=>`<circle data-pick="${escape(s.n)}" cx="${s.c[0]}" cy="${s.c[1]}" r="6" />`;
@@ -182,32 +247,18 @@ async function kart(ctx,el) {
       <g class="mqm-shapes">${map.states.map(s=>`<path ${names.has(s.n)?'data-pick="'+escape(s.n)+'"':'class="mqm-back"'} data-kind="${s.kind||''}" d="${s.d}" fill-rule="evenodd"/>`).join('')}
       ${markers.map(marker).join('')}${extras.join('')}</g></svg>`,'mqm-continent mqm-'+q.region)+
     '<div class="mqm-note" role="status"></div>';
-  const svg=el.querySelector('.mqm-surface'), note=el.querySelector('.mqm-note');
-  function paint(done=false){
-    for(const shape of svg.querySelectorAll('[data-pick]')){
-      const name=shape.dataset.pick;
-      shape.classList.toggle('mqm-wrong',attempts.includes(name)&&name!==q.name);
-      shape.classList.toggle('mqm-right',done&&name===q.name);
-    }
-    note.textContent=done?'':attempts.length ?
-      attempts.at(-1)+' · Prøv igjen for '+[100,75,50][attempts.length]+' poeng' : 'Trykk på '+(map.label||'landet')+' · 100 / 75 / 50 poeng';
-  }
+  const svg=el.querySelector('.mqm-surface');
+  const picks=kartPicks(ctx,el,names,map.label||'landet','mqm');
   function select(p){
-    if(locked || attempts.length>=3)return;
-    let name=document.elementFromPoint(...p)?.dataset.pick;
+    const hit=document.elementFromPoint(...p);
+    if(!svg.contains(hit))return;
+    let name=hit.dataset.pick;
     // A smaller area like Bygdøy can also be inside the requested borough.
     if(q.region==='bydeler' && name!==q.name){
       const path=[...svg.querySelectorAll('path[data-pick]')].find(s=>s.dataset.pick===q.name);
       if(path?.isPointInFill(new DOMPoint(...p).matrixTransform(path.getScreenCTM().inverse())))name=q.name;
     }
-    if(!name || !names.has(name) || attempts.includes(name))return;
-    attempts.push(name);
-    save(attempts.slice());
-    if(name===q.name||attempts.length===3){
-      locked=true;
-      note.textContent='';
-      submit(attempts.slice());
-    }else paint();
+    picks.choose(name);
   }
   const camera=viewport(svg,signal,map.viewBox,map.viewBox,(_,p)=>select(p));
   svg.addEventListener('keydown',e=>{
@@ -217,12 +268,8 @@ async function kart(ctx,el) {
       select([b.x+b.width/2,b.y+b.height/2]);
     }
   },{signal});
-  locked=resumeFinal(ctx,attempts,q.name,3);
-  if(!locked)paint();
-  return () => {
-    locked=true;
-    flagLocked(el);
-    paint(true);
+  return result => {
+    if(!picks.finish(result))return;
     const target=map.states.find(s=>s.n===q.name);
     if(!target)return;
     camera.reset();
@@ -256,11 +303,10 @@ async function mapwiz(ctx,el){
   const home=[0,top-mercator(78.5),360,mercator(78.5)-mercator(-58.8)];
   const bounds=[0,0,360,top-bottom];
   let pin=draft && Number.isFinite(draft.lat) ? project(draft):null,locked=false;
-  await imageReady(relief);
+  const terrain=(await imageReady(relief)).cloneNode();
   if(signal.aborted)return;
   el.innerHTML=heading('Plasser '+escape(q.name),categories[q.category])+
     stage(`<svg class="mqm-surface" role="application" aria-label="Verdenskart. Velg punkt med mus eller berøring. Bruk piltaster og Enter for å plassere i midten." tabindex="0">
-      <image width="360" height="${top-bottom}" href="${relief}" preserveAspectRatio="none"/>
       <g class="mqm-pins"></g>
     </svg>`,'mqm-world')+
     `<div class="mqm-actions"><span class="mqm-note" role="status"></span>
@@ -277,6 +323,31 @@ async function mapwiz(ctx,el){
     button.disabled=!pin;
   }
   const camera=viewport(svg,signal,home,bounds,place);
+  // Keep the relief on its own compositor layer. The SVG still controls the
+  // projection, score markers and aim point, including the letterbox margins.
+  terrain.className='mqm-relief';
+  terrain.alt='';
+  svg.before(terrain);
+  let refine;
+  function syncRelief() {
+    const box=svg.viewBox.baseVal, vw=svg.clientWidth, vh=svg.clientHeight;
+    if(!vw || !vh || !box.width || !box.height)return;
+    const k=Math.min(vw/box.width,vh/box.height);
+    const width=k*360, height=k*(top-bottom);
+    const left=k*box.x-(vw-k*box.width)/2, y=k*box.y-(vh-k*box.height)/2;
+    terrain.style.transform=`translate3d(${-left}px,${-y}px,0) scale(${width/3840},${height/3356})`;
+    refine?.({width,height,left,top:y,vw,vh,zoom:360/box.width});
+  }
+  const changes=new MutationObserver(syncRelief), sizing=new ResizeObserver(syncRelief);
+  changes.observe(svg,{attributes:true,attributeFilter:['viewBox']});
+  sizing.observe(svg);
+  signal.addEventListener('abort',()=>{changes.disconnect();sizing.disconnect();},{once:true});
+  syncRelief();
+  import('/assets/geography/quiz-assets/mapwiz-detail.js?v=1').then(()=>{
+    if(signal.aborted)return;
+    refine=window.MapWizDetail(terrain,null,signal);
+    syncRelief();
+  }).catch(()=>{}); // The native-resolution map remains playable offline.
   svg.addEventListener('keydown',e=>{
     if(e.key==='Enter'||e.key===' '){
       e.preventDefault();
@@ -494,8 +565,8 @@ async function identify(ctx,el) {
 export async function render(ctx) {
   const {mode,root,signal}=ctx;
   if(mode==='kart' && ctx.question.physical){
-    const physical=await import('./physical.js');
-    if(!signal.aborted)return physical.render(ctx,{viewport,zoomControl});
+    const physical=await import('./physical.js?v=4');
+    if(!signal.aborted)return physical.render(ctx,{viewport,zoomControl,kartPicks});
     return;
   }
   const el=document.createElement('div');

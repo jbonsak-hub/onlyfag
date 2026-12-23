@@ -1,8 +1,9 @@
 // Reuse the three Kartlaboratorium games. The special quiz parameter
 // suppresses standalone random rounds, mobile streaks and remote trade lookup.
 // Each frame has isolated listeners; only the original static assets are cached.
+import '../assets/geography/trade-route.js?v=trade1';
 const labels = {globle:'Globle',tradle:'Tradle',travle:'Travle'};
-const css = new URL('./puzzles.css',import.meta.url);
+const css = new URL('./puzzles.css?v=trade1',import.meta.url);
 function ready(node, signal) {
   return new Promise((resolve,reject)=>{
     let timer;
@@ -27,7 +28,7 @@ async function loadFrame(root,signal){
   frame.className='monster-puzzle';
   frame.style.cssText='display:block;width:100%;border:0;visibility:hidden;height:clamp(424px,calc(100svh - 245px),610px)';
   const loaded=ready(frame,signal);
-  frame.src='/assets/geography/maplab.html?quiz=monsterquiz';
+  frame.src=new URL('../assets/geography/maplab.html?quiz=monsterquiz&v=trade1',import.meta.url).href;
   root.append(frame);
   await loaded;
   if(signal?.aborted) return;
@@ -38,7 +39,7 @@ async function loadFrame(root,signal){
   link.href=css.href;
   const styled=ready(link,signal);
   d.head.append(link);
-  await styled;
+  await Promise.all([styled,window.installTradeRoute(w).ready]);
   if(signal?.aborted) return;
   return {frame,w,d};
 }
@@ -56,7 +57,7 @@ export async function render(ctx) {
   const loaded=warm || await loadFrame(root,signal);
   if(signal.aborted)return;
   const {frame,w,d}=loaded;
-  frame.title=labels[mode]+' · Geokampen';
+  frame.title=labels[mode]+' · Monsterquiz';
   if(!d.getElementById(mode))throw Error('Kunne ikke åpne '+labels[mode]+'.');
   // Land names are Norwegian for everyone.
   // A saved language setting for the standalone games remains untouched.
@@ -79,11 +80,15 @@ export async function render(ctx) {
   input.placeholder='Skriv et land …';
   const description = section.querySelector('aside p');
   const history=[];
-  let sent=false;
+  let sent=false, pendingHint=false;
+  const lock=()=>{
+    if(mode!=='tradle') section.inert=true;
+    else input.disabled=el('tradleSubmit').disabled=true;
+  };
   const answer=()=> {
     if(sent || signal?.aborted) return;
     sent=true;
-    section.inert=true;
+    lock();
     ctx.submit(history.slice());
   };
   const record=(value,done,replay)=>{
@@ -92,8 +97,46 @@ export async function render(ctx) {
     if (done && !replay) answer();
   };
 
+  function outlineHint() {
+    if (!q.hints || !ctx.hint) return ()=>{};
+    const box=d.createElement('div');
+    box.className='route-hint';
+    box.innerHTML='<button type="button" aria-describedby="route-cost">Vis konturer</button><span id="route-cost" role="status"></span>';
+    el('travleFeedback').after(box);
+    const button=box.firstChild, cost=box.lastChild;
+    const update=()=>{
+      if(current.solved) {box.hidden=true;return;}
+      const needed=w.travleMinCostPath(q.start,q.end,w.travleFree()).cost;
+      const count=history.length+needed;
+      const points=count>q.max ? 0 : 100-12*(count-q.optimal);
+      button.disabled=current.showAll || pendingHint || !points;
+      button.textContent=current.showAll?'Konturer vist':pendingHint?'Henter …':'Vis konturer';
+      cost.textContent=current.showAll?'Halv poengsum. Maks '+points/2+' poeng.':
+        'Koster 50 % av gjenværende poeng ('+points+'\u00a0→\u00a0'+points/2+').';
+    };
+    button.onclick=async ()=>{
+      if (button.disabled || sent || current.solved) return;
+      pendingHint=true;
+      update();
+      try {
+        const state=await ctx.hint();
+        if(signal.aborted || sent) return;
+        if(!state?.hintUsed) throw Error('hint_failed');
+        current.showAll=true;
+        w.drawTravle();
+      } catch {
+        if(!signal.aborted) el('travleFeedback').textContent='Fikk ikke hentet hintet. Prøv igjen.';
+      } finally {
+        pendingHint=false;
+        if(!signal.aborted) update();
+      }
+    };
+    current.showAll=!!ctx.hintUsed;
+    return update;
+  }
   function wireCountryGame() {
     const isGlobe=mode==='globle', isTrade=mode==='tradle';
+    let updateHint;
     const fn='submit'+labels[mode]+'Guess', original=w[fn];
     if (isGlobe) {
       current.started=true;
@@ -123,15 +166,17 @@ export async function render(ctx) {
       w.renderTradleHistory();
     } else {
       Object.assign(current,{start:q.start,end:q.end,max:q.max,optimal:q.optimal});
-      description.textContent='Finn landene mellom start og mål i valgfri rekkefølge. Hvert ekstra forsøk koster 12 poeng.';
+      description.textContent='Finn landene i valgfri rekkefølge. Hvert ekstra forsøk koster 12 poeng'+(q.hints?', eller 6 med hint.':'.');
+      updateHint=outlineHint();
       w.renderTravle();
       w.drawTravle();
     }
     function counter() {
+      updateHint?.();
       if (isGlobe) el('globleCount').textContent=history.length+' / '+q.max+' forsøk';
     }
     function guess(replay) {
-      if (sent || current.solved || signal?.aborted) return;
+      if (sent || current.solved || pendingHint || signal?.aborted) return;
       if (!input.value.trim()) {
         el(mode+'Feedback').textContent='Velg et land i lista.';
         input.focus();
@@ -175,18 +220,22 @@ export async function render(ctx) {
   frame.style.visibility='visible';
   if(!narrow.matches && !sent) input.focus({preventScroll:true});
   return result=>{
-    section.inert=true;
+    sent=true;
+    lock();
     if(mode==='globle' && !result.points) {
       current.solved=true;
       w.closeGlobleCountryMenu();
       w.rotateGlobleToFeature(current.target,450);
     } else if(mode==='tradle') {
-      w.closeTradleHelpGlobe();
+      section.classList.add('trade-complete');
       current.solved=true;
       w.drawTradle();
+      if(result.points && el('tradleGlobePopup').hidden) w.openTradleHelpGlobe();
     } else if(mode==='travle' && !result.points) {
       w.closeTravleCountryMenu();
-      current.hintNames=w.travleShortestPath(q.start,q.end).slice(1,-1);
+      const path=w.travleShortestPath(q.start,q.end);
+      el('travleSolution').textContent='Korteste rute · '+path.map(w.travleName).join(' → ');
+      current.hintNames=path.slice(1,-1);
       current.pan=[0,0];
       current.zoom=1;
       w.drawTravle();

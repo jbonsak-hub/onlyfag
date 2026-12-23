@@ -43,6 +43,7 @@
   const s=model();if(!s?.target)return;if(!mount())return;
   if(current===s.target&&shell.dataset.country===s.target.country)return;
   current=s.target;shell.dataset.country=current.country;locked=false;
+  if(tradle)window.TradeRoute?.mobileTotal(current);
   const visual=clonedVisual();shell.querySelector('.mobile-streak-visual').replaceChildren(...(visual?[visual]:[]));
   const target=current.country,pool=[...new Set(s.pool.map(p=>p.country))].filter(n=>n&&n!==target);
   const choices=shuffle([target,...shuffle(pool).slice(0,3)]),box=shell.querySelector('.quiz-mobile-answers');
@@ -54,7 +55,12 @@
   if(!mobile.matches||ended||locked||!current)return;locked=true;
   const correct=country===current.country,feedback=shell.querySelector('.mobile-streak-feedback');
   for(const b of shell.querySelectorAll('.quiz-mobile-answers button')){b.disabled=true;b.classList.toggle('is-correct',b.dataset.country===current.country);b.classList.toggle('is-wrong',!correct&&b.dataset.country===country);}
-  if(correct){score++;shell.querySelector('.mobile-streak-score').textContent='Riktige på rad: '+score;feedback.textContent='Riktig!';const run=session;advanceTimer=setTimeout(()=>{if(run!==session||!mobile.matches)return;if(worldle)nextKartdetektivRound();else embeddedTradle();refresh();},650);}
+  if(correct){
+   score++;shell.querySelector('.mobile-streak-score').textContent='Riktige på rad: '+score;feedback.textContent='Riktig!';
+   const run=session,advance=()=>{if(run!==session||!mobile.matches)return;if(worldle)nextKartdetektivRound();else embeddedTradle();refresh();};
+   if(tradle&&window.TradeRoute)window.TradeRoute.mobileWin(current,advance);
+   else advanceTimer=setTimeout(advance,650);
+  }
   else{ended=true;feedback.textContent='Feil. Riktig svar: '+current.country;shell.querySelector('.mobile-streak-restart').hidden=false;}
  }
  function restart(){clearTimeout(advanceTimer);session++;score=0;ended=false;locked=false;current=null;tradleAsked.clear();if(worldle)startWorldle2();else embeddedTradle();refresh();}
@@ -66,3 +72,4 @@
  mobile.addEventListener('change',()=>{clearTimeout(advanceTimer);if(mobile.matches)restart();else refresh();});
  if(tradle&&mobile.matches)embeddedTradle();refresh();
 })();
+
