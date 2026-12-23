@@ -93,7 +93,7 @@ export default [
 ["mlcn","CN Tower, Toronto","Canada",43.6426,-79.3871,75,"NA","Raul Heinrich","by-sa/3.0","d/d5","Toronto_360_degree_panorama_from_CN_Tower.jpg","u",5.924,true],
 ["mlrushmore","Mount Rushmore","USA",43.877,-103.456,5,"NA","Haveblu","by-sa/4.0","c/c4","Mt._Rushmore_panorama.jpg","k",2.443975],
 ["mlcristo","Utsikt fra Corcovado ved Kristusstatuen, Rio de Janeiro","Brasil",-22.9519,-43.2105,-91,"SA","Jens Hausherr","by-sa/2.0","f/fe","Panorama_from_Rio_de_Janeiro.jpg","u",4.766508],
-["mlsphinx","Sfinksen og pyramidene i Giza","Egypt",29.975,31.138,-22,"AF","kallerna","by-sa/3.0","c/c8","Sphinx_and_pyramids_of_Giza_panorama.jpg","k",3.466667],
+["mlsphinx","Sfinksen og pyramidene i Giza","Egypt",29.975,31.138,-123,"AF","kallerna","by-sa/3.0","c/c8","Sphinx_and_pyramids_of_Giza_panorama.jpg","k",3.466667],
 ["mlokavango","Okavangodeltaet","Botswana",-19.635474,22.844009,19,"AF","Pavel Špindler","by/3.0","f/fa","Okavango_delta_-_Botswana_-_panoramio_(3)_(cropped).jpg","v",7.002874],
 ["mlrum","Wadi Rum","Jordan",29.757644,35.474508,35,"AS","Hansueli Krapf","by-sa/3.0","d/de","2005-08-18_Wadi_Roum_08,_Jordanien.jpg","n",4.260997],
 ["mp6822229","Hvaldalen, Wadi al-Hitan","Egypt",29.342079,30.05413,-73,"AF","Tom Horton","by-sa/2.0","d/df","Wadi_Hitan_(Whale_Valley)_Panorama.jpg","n",6.728159,false],

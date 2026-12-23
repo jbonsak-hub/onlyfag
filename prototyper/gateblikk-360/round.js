@@ -1,6 +1,6 @@
 // Keep earlier links playable when we refine the framing or retire a photo.
 import {catalog as original} from './catalog.js?v=2';
-import landmarks from './world/landmarks.js?v=2';
+import landmarks from './world/landmarks.js?v=3';
 import batch0 from './world/set-1.js';
 import batch1 from './world/set-2.js';
 import batch2 from './world/set-3.js';
