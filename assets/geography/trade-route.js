@@ -21,7 +21,7 @@
     const d=w.document, el=id=>d.getElementById(id), game=w.state.tradle, geo=w.d3.geo;
     const style=d.createElement('link');
     style.rel='stylesheet';
-    style.href='trade-route.css?v=trade1';
+    style.href='trade-route.css?v=trade3';
     const ready=new Promise(resolve=>{style.onload=style.onerror=resolve});
     d.head.append(style);
     const en=()=>w.QuizLanguage?.language==='en' || d.documentElement.lang==='en';
@@ -36,11 +36,52 @@
 
     const popup=el('tradleGlobePopup'), globe=el('tradleHelpGlobe');
     const chart=d.querySelector('#tradle .tradle-chart-panel'), toggle=el('tradleGlobeHelp');
+    // Distances are between borders, so even a wrong guess may be 0 km.
+    // Green is reserved for an exact match. Map, history and key use one scale.
+    const palette=['#bc2039','#e8522c','#f59028','#efbe42','#63acc9','#4278ca','#5146a8'];
+    const heat=w.d3.scale.linear().domain([0,400,1200,2600,5000,9500,17000]).range(palette).clamp(true);
+    const tone=g=>g.correct?'#28a267':Number.isFinite(g.distance)?heat(g.distance):'#899793';
+    const history=w.renderTradleHistory;
+    w.renderTradleHistory=()=>{
+      history();
+      [...el('tradleHistory').children].forEach((row,i)=>row.style.setProperty('--trade-color',tone(game.guesses[i])));
+    };
+
+    // The text list is independent of the main map / treemap switch.
+    const listButton=d.createElement('button'), items=d.createElement('div');
+    listButton.type='button';
+    listButton.className='trade-list-toggle';
+    items.className='trade-items';
+    items.id='tradleProducts';
+    items.tabIndex=0;
+    items.setAttribute('role','region');
+    listButton.setAttribute('aria-controls',items.id);
+    toggle.setAttribute('aria-controls',popup.id);
+    toggle.before(listButton);
+    toggle.after(items);
+    function setList(open){
+      items.hidden=!open;
+      listButton.setAttribute('aria-expanded',String(open));
+      if(!open)return;
+      const rows=w.tradleItems(game.target).items.map(item=>{
+        const row=d.createElement('div'), value=d.createElement('strong');
+        value.textContent=item.share.toLocaleString(en()?'en':'nb-NO',{minimumFractionDigits:1,maximumFractionDigits:1})+' %';
+        row.append(item.name,value);
+        return row;
+      });
+      items.replaceChildren(...rows);
+      items.scrollTop=0;
+    }
+    setList(false);
+    listButton.onclick=()=>{if(game.target)setList(items.hidden)};
+
     const bar=d.createElement('div');
     bar.className='trade-controls';
-    bar.innerHTML='<strong></strong><button type="button" data-out>−</button><button type="button" data-in>+</button><button type="button" data-center></button><button type="button" data-dismiss></button>';
+    bar.innerHTML='<strong></strong><span class="trade-scale"><span></span><i></i><span></span></span><button type="button" data-out>−</button><button type="button" data-in>+</button><button type="button" data-center></button><button type="button" data-dismiss></button>';
     const label=bar.firstChild, minus=bar.querySelector('[data-out]'), plus=bar.querySelector('[data-in]');
     const center=bar.querySelector('[data-center]'), close=bar.lastChild;
+    const key=bar.querySelector('.trade-scale');
+    key.querySelector('i').style.background='linear-gradient(to right,'+palette.slice().reverse().join(',')+')';
     popup.prepend(bar);
     chart.append(popup);
     const view=w.tradleHelpGlobeState, contacts=new Map();
@@ -70,7 +111,7 @@
       const guesses=svg.selectAll('.tradle-help-guess').data(game.guesses.slice().reverse());
       guesses.exit().remove();
       guesses.enter().append('path').attr('class','tradle-help-guess');
-      guesses.classed('correct',g=>g.correct).attr('data-country',g=>g.profile.country)
+      guesses.classed('correct',g=>g.correct).attr('data-country',g=>g.profile.country).style('fill',tone)
         .attr('d',g=>{
           const feature=w.tradleFeature(g.profile), point=feature?null:w.tradleCoord(g.profile);
           // Preserve the location of tiny islands on a regional overview.
@@ -101,6 +142,8 @@
       view.zoom=main?clamp(.55/Math.sqrt(geo.area(main)),1.25,focusLimit):country?Math.min(12,focusLimit):1;
       label.textContent=country?.country || (en()?'Globe':'Globus');
       label.classList.toggle('correct',!!game.guesses[0]?.correct);
+      label.classList.toggle('trade-selected',!!country);
+      if(country)label.style.setProperty('--trade-color',tone(game.guesses[0]));
       draw();
     }
     function zoom(factor){
@@ -136,38 +179,52 @@
     minus.onclick=()=>zoom(1/1.6);
     plus.onclick=()=>zoom(1.6);
     center.onclick=focus;
+    function updateLabels(){
+      const english=en();
+      listButton.textContent=english?'Product list':'Vareliste';
+      items.setAttribute('aria-label',english?'Product groups':'Varegrupper');
+      toggle.setAttribute('aria-expanded',String(!popup.hidden));
+      toggle.textContent=popup.hidden?(english?'Show map':'Vis kart'):(english?'Show exports':'Vis varegrupper');
+      globe.setAttribute('title',english?'Drag to rotate · scroll or pinch to zoom':'Dra for å rotere · rull eller knip for å zoome');
+      minus.setAttribute('aria-label',english?'Zoom out':'Zoom ut');
+      plus.setAttribute('aria-label',english?'Zoom in':'Zoom inn');
+      center.textContent=english?'Center':'Sentrer';
+      close.hidden=!advance;
+      close.textContent=english?'Next':'Neste';
+      key.hidden=!!advance;
+      key.firstChild.textContent=english?'Far':'Langt unna';
+      key.lastChild.textContent=english?'Near':'Nær';
+      key.title=english?'Warmer colours mean closer. Green is correct.':'Varmere farge betyr nærmere. Grønt er riktig land.';
+    }
+    w.addEventListener('quiz-language-change',()=>{
+      updateLabels();
+      if(!items.hidden)setList(true);
+      if(!popup.hidden)focus();
+    });
+    updateLabels();
     function hide(){
       contacts.clear();
       popup.hidden=true;
-      toggle.setAttribute('aria-expanded','false');
-      toggle.textContent=en()?'🌐 Show globe':'🌐 Vis globus';
-      chart.append(popup);
+      if(advance)chart.append(popup);
       advance=null;
+      updateLabels();
     }
+    // Only the mobile streak needs a Next button after a correct guess.
     close.onclick=()=>{
       const next=advance;
       hide();
-      if(next) next();
-      else toggle.focus({preventScroll:true});
+      next?.();
     };
     w.drawTradleHelpGlobe=draw;
     w.closeTradleHelpGlobe=()=>{if(!advance)hide()};
     w.openTradleHelpGlobe=()=>{
-      globe.setAttribute('title',en()?'Drag to rotate · scroll or pinch to zoom':'Dra for å rotere · rull eller knip for å zoome');
-      minus.setAttribute('aria-label',en()?'Zoom out':'Zoom ut');
-      plus.setAttribute('aria-label',en()?'Zoom in':'Zoom inn');
-      center.textContent=en()?'Center':'Sentrer';
-      close.textContent=advance?(en()?'Next':'Neste'):'×';
-      close.setAttribute('aria-label',advance?close.textContent:en()?'Close globe':'Lukk globus');
       popup.hidden=false;
-      toggle.setAttribute('aria-expanded','true');
-      toggle.textContent=en()?'Show exports':'Vis eksport';
+      updateLabels();
       focus();
       queueDraw();
     };
-    d.addEventListener('keydown',e=>{if(e.key==='Escape'&&!popup.hidden&&!advance)close.click()});
     const submit=w.submitTradleGuess, reset=w.resetTradleUi;
-    w.resetTradleUi=()=>{hide();reset()};
+    w.resetTradleUi=()=>{hide();setList(false);reset()};
     w.submitTradleGuess=el('tradleSubmit').onclick=()=>{
       const before=game.guesses.length;
       submit();

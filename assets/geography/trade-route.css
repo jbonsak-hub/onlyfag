@@ -30,8 +30,39 @@
   flex:none;display:flex;align-items:center;gap:6px;padding:6px 8px;
   background:#fff;color:#25463f;border-bottom:1px solid #dbe7e4
 }
-#tradle .trade-controls strong{flex:1;font-size:14px;line-height:1.15;overflow-wrap:anywhere}
+#tradle .trade-controls strong{flex:1;min-width:0;font-size:14px;line-height:1.15;overflow-wrap:anywhere}
 #tradle .trade-controls .correct{color:#117249}
+#tradle .trade-controls [hidden],#tradle .trade-items[hidden]{display:none!important}
+#tradle .trade-scale{display:flex;align-items:center;gap:6px;margin-right:8px;font-weight:600;font-size:12px;white-space:nowrap}
+#tradle .trade-scale i{display:block;height:7px;width:clamp(54px,7vw,94px);border-radius:8px}
+#tradle .trade-controls .trade-selected::before,#tradle .tradle-row strong::before{
+  content:"";display:inline-block;margin-right:.5em;width:.72em;height:.72em;vertical-align:.02em;
+  border-radius:50%;background:var(--trade-color);box-shadow:inset 0 0 0 1px #10273122
+}
+#tradle .tradle-help-bottom{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
+#tradle .trade-list-toggle{
+  display:flex;align-items:center;gap:6px;justify-content:flex-start;
+  padding:5px 0;min-height:30px;border:0;background:none;color:var(--green);
+  font-size:13px;font-weight:650;cursor:pointer
+}
+#tradle .trade-list-toggle::before{
+  content:"";border:5px solid transparent;border-left-color:currentColor;
+  transform-origin:25% center;transition:transform .15s
+}
+#tradle .trade-list-toggle[aria-expanded=true]::before{transform:rotate(90deg)}
+#tradle .tradle-globe-help-btn{width:auto;min-width:9em}
+#tradle .trade-items{
+  grid-column:1/-1;min-width:0;max-height:clamp(90px,26vh,180px);overflow:auto;
+  scrollbar-width:thin;overscroll-behavior:contain;line-height:1.3;font-size:13px
+}
+#tradle .trade-items div{display:flex;justify-content:space-between;gap:6px;padding:4px 3px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#tradle .trade-items strong{white-space:nowrap}
+#tradle #tradleGlobePopup{container-type:inline-size}
+@container (max-width:520px){
+  #tradle .trade-controls{flex-wrap:wrap}
+  #tradle .trade-scale{order:1;flex:1 0 100%;justify-content:center;gap:7px;margin:0;font-size:11px}
+  #tradle .trade-scale i{width:74px}
+}
 #tradle .trade-controls button{
   min-width:34px;min-height:34px;display:grid;place-items:center;margin:0;
   cursor:pointer;padding:5px 8px;background:#f5f8f7;color:#225a4b;
@@ -44,7 +75,7 @@
 #tradle .tradle-help-guess.correct{fill:#36ad71;stroke:#126a46}
 body.dark #tradle #tradleHelpGlobe{background:#183344}
 body.dark #tradle .trade-controls{background:#122632;color:#f5fbf9;border-color:#2e4c51}
-body.dark #tradle .trade-controls .correct,body.dark #tradle #tradleScale,body.dark .mobile-trade-total{color:#82e4b1}
+body.dark #tradle .trade-list-toggle,body.dark #tradle .trade-controls .correct,body.dark #tradle #tradleScale,body.dark .mobile-trade-total{color:#82e4b1}
 @media(max-width:700px){
   #tradle .trade-controls{gap:4px;padding:5px}
   #tradle .trade-controls button{padding:5px 6px;min-width:32px}

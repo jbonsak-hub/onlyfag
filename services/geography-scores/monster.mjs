@@ -7,7 +7,7 @@ import {data} from './rules.mjs';
 
 const modes = new Map([
   ['flagg', classic], ['hovedsteder', classic], ['kart', maps],
-  ['mapwiz', maps], ['steder',classic], ['streetview',streetView], ['worldle', maps], ['tradle', puzzles], ['globle', puzzles],
+  ['mapwiz', maps], ['steder',classic], ['streetview',streetView], ['worldle', maps], ['tradle', puzzles],
   ['travle', puzzles], ['geogrid', grid]
 ]);
 const countries = data.countries.map(({id,country,flagCode})=>({id,country,flagCode}));
@@ -100,7 +100,8 @@ async function dashboard(db,code,now,live) {
 function state(row,deck,withCountries=false) {
   const next=deck[row.idx], last=row.last ? JSON.parse(row.last) : null;
   const pending=last?.pending;
-  const question=pending?.guesses ? {...next.public,guesses:pending.guesses} : next?.public;
+  const question=pending?.guesses ? {...next.public,guesses:pending.guesses}
+    : pending?.hintMoves ? {...next.public,hintMoves:pending.hintMoves} : next?.public;
   return {
     player:row.player,nickname:row.nickname,index:row.idx,score:row.score,
     elapsed:row.elapsed,finished:!!row.finished,last:pending ? null : last,
@@ -124,7 +125,8 @@ async function play(db,code,action,input,now,id) {
   const pending=(row.last && JSON.parse(row.last).pending) || {};
   if(action==='answer' && input.index===row.idx-1 && !pending.guesses && !pending.hintUsed) return state(row,deck); // a lost reply is safe to retry
   if(row.finished || row.idx!==input.index) fail('retry');
-  const q=deck[row.idx], engine=modes.get(q.mode);
+  // Existing codes keep their full deck, including the retired Globle round.
+  const q=deck[row.idx], engine=q.mode==='globle' ? puzzles : modes.get(q.mode);
   // The same conditional write guards guesses, hints and scoring, even in two tabs.
   // Only the current run changes. The shared question is never modified.
   async function savePending(value) {
@@ -137,6 +139,11 @@ async function play(db,code,action,input,now,id) {
     return state({...row,last},deck);
   }
   if(action==='hint'){
+    if(q.mode==='geogrid'){
+      if(pending.hintMoves) return state(row,deck);
+      grid.validateHint(q,input.moves);
+      return savePending({hintUsed:true,hintMoves:input.moves});
+    }
     if(q.mode!=='travle' || !q.public.hints) fail('invalid_answer');
     return savePending({hintUsed:true});
   }
@@ -146,7 +153,7 @@ async function play(db,code,action,input,now,id) {
     if(guesses.length && JSON.stringify(answer)===JSON.stringify(guesses)) return state(row,deck);
     if(answer.length!==guesses.length+1 || guesses.some((g,i)=>g!==answer[i])) fail('retry');
   }
-  const result=input.skip===true ? {...engine.skip?.(q.mode,q),points:0,skipped:true} : engine.grade(q.mode,q,input.answer,!!pending.hintUsed);
+  const result=input.skip===true ? {...engine.skip?.(q.mode,q),points:0,skipped:true} : engine.grade(q.mode,q,input.answer,q.mode==='geogrid' ? pending.hintMoves : !!pending.hintUsed);
   if(result.retry) return savePending({guesses:input.answer});
   if(!Number.isFinite(result.points) || result.points<0 || result.points>100) fail('invalid_answer');
   result.points=Math.round(result.points);

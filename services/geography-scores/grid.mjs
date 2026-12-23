@@ -23,16 +23,17 @@ export function generate(mode,count,random=Math.random) {
   if(mode!=='geogrid' || !Number.isInteger(count) || count<0 || count>30) throw Error('invalid_config');
   const label = c => c.label;
   return drawBoards(count, random).map(({rows,cols,cells,profile}) => ({
-    public:{rows:rows.map(label), cols:cols.map(label), profile, bonus, max:maximum(cells)},
+    public:{rows:rows.map(label), cols:cols.map(label), profile, bonus, hintsEnabled:true, max:maximum(cells)},
     secret:{}
   }));
 }
 function invalid(){ throw Error('invalid_answer'); }
-export function grade(mode,q,answer) {
-  if(mode!=='geogrid' || !Array.isArray(answer) || answer.length>183) invalid();
+// Validate the exact same move sequence at hint time and on submission.
+function evaluate(q,answer,fullPriceMoves=Infinity) {
+  if(!Array.isArray(answer) || answer.length>183) invalid();
   const cells=candidates(q.public.profile),used=new Set(),solved=new Set(),wrong=Array(9).fill(0);
   let raw=0;
-  for(const move of answer){
+  for(const [index,move] of answer.entries()){
     if(!Array.isArray(move) || move.length!==2 || solved.size===3) invalid();
     const [cell,name]=move;
     if(!Number.isInteger(cell) || cell<0 || cell>8 || solved.has(cell) || used.has(name)) invalid();
@@ -42,9 +43,21 @@ export function grade(mode,q,answer) {
     if(rank===-1){ if(++wrong[cell]>20) invalid(); continue; }
     used.add(name);
     solved.add(cell);
-    raw+=Math.max(25,cellPoints(q.public,ids,id)-10*wrong[cell]);
+    const points=Math.max(25,cellPoints(q.public,ids,id)-10*wrong[cell]);
+    raw+=index<fullPriceMoves ? points : Math.round(points/2);
   }
-  if(solved.size!==3) invalid();
+  return {raw,solved:solved.size};
+}
+export function validateHint(q,moves) {
+  if(!q.public.hintsEnabled || evaluate(q,moves).solved>=3) invalid();
+}
+export function grade(mode,q,answer,hintMoves) {
+  if(mode!=='geogrid' || !Array.isArray(answer)) invalid();
+  // The server owns the boundary. An empty prefix means the hint was used
+  // before the first guess. Neither a reload nor a later hint can move it.
+  if(hintMoves && JSON.stringify(answer.slice(0,hintMoves.length))!==JSON.stringify(hintMoves)) throw Error('retry');
+  const {solved,raw}=evaluate(q,answer,hintMoves?.length);
+  if(solved!==3) invalid();
   return {points:Math.round(100*raw/q.public.max),feedback:'Tre riktige · '+raw+' av '+q.public.max+' brettpoeng.'};
 }
 export function skip(){return {points:0,feedback:'Mulige svar er vist på brettet.'};}

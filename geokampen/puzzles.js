@@ -1,9 +1,9 @@
 // Reuse the three Kartlaboratorium games. The special quiz parameter
 // suppresses standalone random rounds, mobile streaks and remote trade lookup.
 // Each frame has isolated listeners; only the original static assets are cached.
-import '../assets/geography/trade-route.js?v=trade2';
+import '../assets/geography/trade-route.js?v=trade3';
 const labels = {globle:'Globle',tradle:'Tradle',travle:'Travle'};
-const css = new URL('./puzzles.css?v=trade2',import.meta.url);
+const css = new URL('./puzzles.css?v=trade3',import.meta.url);
 function ready(node, signal) {
   return new Promise((resolve,reject)=>{
     let timer;
@@ -28,7 +28,7 @@ async function loadFrame(root,signal){
   frame.className='monster-puzzle';
   frame.style.cssText='display:block;width:100%;border:0;visibility:hidden;height:clamp(424px,calc(100svh - 245px),610px)';
   const loaded=ready(frame,signal);
-  frame.src=new URL('../assets/geography/maplab.html?quiz=monsterquiz&v=trade1',import.meta.url).href;
+  frame.src=new URL('../assets/geography/maplab.html?quiz=monsterquiz&v=trade3',import.meta.url).href;
   root.append(frame);
   await loaded;
   if(signal?.aborted) return;
@@ -58,7 +58,7 @@ export async function render(ctx) {
   const loaded=warm || await loadFrame(root,signal);
   if(signal.aborted)return;
   const {frame,w,d}=loaded;
-  frame.title=labels[mode]+' · Monsterquiz';
+  frame.title=labels[mode]+' · Geokampen';
   if(!d.getElementById(mode))throw Error('Kunne ikke åpne '+labels[mode]+'.');
   // Land names are Norwegian for everyone.
   // A saved language setting for the standalone games remains untouched.
@@ -150,22 +150,7 @@ export async function render(ctx) {
     } else if (isTrade) {
       current.target=w.TRADLE_DATA[q.index];
       description.textContent='Seks forsøk. Hver feil koster 15 poeng.';
-      // Some slices are too small to label on touchscreens.
-      const list=d.createElement('details');
-      list.className='trade-list';
-      const heading=d.createElement('summary');
-      heading.textContent='Vis alle varegrupper';
-      list.append(heading);
-      for (const item of w.tradleItems(current.target).items) {
-        const row=d.createElement('div'), value=d.createElement('strong');
-        value.textContent=item.share.toFixed(1).replace('.',',')+' %';
-        row.append(item.name,value);
-        list.append(row);
-      }
-      const tools=d.createElement('div');
-      tools.className='trade-tools';
-      tools.append(list,section.querySelector('.tradle-help-bottom'));
-      description.after(tools);
+      description.after(section.querySelector('.tradle-help-bottom'));
       el('tradleFeedback').setAttribute('role','status');
       w.drawTradle();
       w.renderTradleHistory();

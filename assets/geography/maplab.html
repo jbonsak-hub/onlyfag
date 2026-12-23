@@ -3087,7 +3087,8 @@ function wire(){
   window.addEventListener('offline',refreshTradleOfflineNote);
   document.addEventListener('pointerdown',function(e){
     var popup=document.getElementById('tradleGlobePopup'),btn=document.getElementById('tradleGlobeHelp');
-    if(!popup||popup.hidden)return;
+    // The full-size Tradle map stays open while using the sidebar.
+    if(window.TradeRoute||!popup||popup.hidden)return;
     if(popup.contains(e.target)||btn===e.target||btn.contains(e.target))return;
     closeTradleHelpGlobe();
   });

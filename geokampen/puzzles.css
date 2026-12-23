@@ -67,8 +67,6 @@ body.competition > main.content,.competition section.module.active{
 .competition .tradle-side .row,.competition .tradle-side .feedback{margin:0}
 .competition .tradle-side .feedback{min-height:0;font-size:14px}
 .competition .tradle-side .feedback:empty,.competition #tradleHistory:empty{display:none}
-.competition .trade-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
-.competition .trade-tools:has([open]){grid-template-columns:1fr}
 .competition .tradle-help-bottom{margin:0;padding:0}
 .competition .tradle-globe-help-btn{padding:8px 10px}
 .competition .module #tradleHistory{margin:0;gap:3px;overflow:visible;max-height:none}
@@ -77,11 +75,20 @@ body.competition > main.content,.competition section.module.active{
 .competition .tradle-row:first-child{background:var(--greenSoft);border-color:#bddbcf}
 .competition .trade-complete .tradle-side > :is(.field,.row,p){display:none}
 .competition .tradle-chart-head{flex-wrap:wrap;gap:3px}
-.competition .trade-list{font-size:13px;color:var(--ink)}
-.competition .trade-list > summary{cursor:pointer;font-weight:650;color:var(--green);padding:5px 0}
-.competition .trade-list > div{display:flex;justify-content:space-between;gap:5px;padding:4px 0;border-bottom:1px solid var(--line)}
-.competition .trade-list strong{white-space:nowrap}
 .competition .module button:focus-visible{outline:3px solid #8051ad;outline-offset:1px}
+/* In a short frame, keep the input and the five previous attempts in
+   view together with the open product list. The list scrolls separately. */
+@media(min-width:701px) and (max-height:535px){
+  .competition #tradle aside.tradle-side:has(.trade-items:not([hidden])){
+    padding-block:8px;row-gap:4px;
+    --compact-row:2px;
+  }
+  .competition #tradle .tradle-side:has(.trade-items:not([hidden])):has(.tradle-row:nth-child(3)) > p{display:none}
+  .competition #tradle .trade-items{max-height:clamp(76px,calc(100vh - 345px),134px)}
+  .competition #tradle .tradle-row{padding-block:var(--compact-row,4px)}
+  .competition #tradle .trade-items div{padding-block:3px}
+  .competition #tradle #tradleHistory{gap:var(--compact-row,3px)}
+}
 @media(max-width:700px){
   .competition .module.active > :is(.globle-layout,.travle-lab-layout,.tradle-layout){
     grid-template-columns:minmax(0,1fr);height:auto;gap:6px;

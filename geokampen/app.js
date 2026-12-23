@@ -1,9 +1,9 @@
 import {render as classic} from './classics.js';
 import {render as maps,warmMaps} from './maps.js?v=5';
-import {render as puzzle,warmPuzzle} from './puzzles.js?v=5';
+import {render as puzzle,warmPuzzle} from './puzzles.js?v=6';
 
 import {render as streetView} from './streetview.js?v=1';
-import {render as grid} from './grid.js?v=5';
+import {render as grid} from './grid.js?v=6';
 
 import {scoreUpdates} from './score-updates.js?v=1';
 
@@ -17,7 +17,6 @@ const modes=[
  ['streetview','Street View','./streetview.svg',5,streetView],
  ['worldle','Worldle','worldle-29d4d35f3042',1,maps],
  ['tradle','Tradle','tradle-f2b3a7b1b437',1,puzzle],
- ['globle','Globle','./globle.webp',1,puzzle],
  ['travle','Travle','./travle.webp',1,puzzle],
  ['geogrid','GeoGrid','geogrid-8782b7ec9381',1,grid]
 ].map(([id,name,pic,n,render])=>({id,name,pic:pic.startsWith('.')?pic:art+pic+'.svg',n,render}));
@@ -30,11 +29,12 @@ const tips={
  streetview:'Se deg rundt fra et fast sted og sett en nål på kartet. Alle får samme utsikt. Innen 10 km får du full pott.',
  worldle:'Kjenn igjen et land på formen og terrenget. Avstand og retning hjelper deg videre.',
  tradle:'Bruk eksportvarer og eksportverdi til å finne landet.',
- globle:'Finn det skjulte landet. Varmere farger betyr at du er nærmere.',
  travle:'Koble to land med en sammenhengende rute over land. Konturhint halverer poengene du kan få.',
  geogrid:'Finn land som passer begge kravene i tre valgfrie ruter. Mindre kjente land gir flere poeng.'
 };
 const info=Object.fromEntries(modes.map(m=>[m.id,m]));
+// Only older, already shared quizzes can still have this round.
+info.globle={id:'globle',name:'Globle',pic:'./globle.webp',render:puzzle};
 const app=document.querySelector('#app'),dialog=document.querySelector('#dialog');
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -224,7 +224,7 @@ function share(q){
 }
 function prefetch(q){
  if(!q.layout.some(b=>info[b.mode].render===puzzle) || $('link[rel=prefetch]'))return;
- const link=document.createElement('link');link.rel='prefetch';link.href='/assets/geography/maplab.html?quiz=monsterquiz&v=trade1';document.head.append(link);
+ const link=document.createElement('link');link.rel='prefetch';link.href='/assets/geography/maplab.html?quiz=monsterquiz&v=trade3';document.head.append(link);
 }
 const scoreURL=(c,player)=>'?resultater='+c+(player?'&spiller='+encodeURIComponent(player):'');
 async function start(q){
@@ -299,13 +299,20 @@ function play(q,state,token){
   const draft=storage.get(draftKey);
   const save=value=>{if(!signal.aborted&&state.index===index)storage.set(draftKey,{index,value})};
   let locked=false,reveal;
-  const hint=async()=>{
+  const hint=async moves=>{
    if(locked || signal.aborted || state.index!==index)throw Error('retry');
    locked=true;skip.disabled=true;
    try{
-    const send=()=>request('/'+c+'/hint',{index},token);
+    const input=mode==='geogrid'?{index,moves}:{index};
+    const send=()=>request('/'+c+'/hint',input,token);
     const progress=await send().catch(e=>{if(e.code)throw e;return send()});
     state.hintUsed=progress.hintUsed;
+    if(mode==='geogrid'){
+     const accepted=progress.next?.question?.hintMoves;
+     if(!Array.isArray(accepted))throw Error('retry');
+     state.next=progress.next;
+     return accepted;
+    }
     return progress;
    }finally{locked=false;if(!signal.aborted)skip.disabled=false}
   };

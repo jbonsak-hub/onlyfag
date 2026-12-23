@@ -29,9 +29,9 @@ export function fixture(){
  }
  return {db,env,call};
 }
-const counts=Object.fromEntries('flagg hovedsteder kart mapwiz worldle tradle globle travle steder'.split(' ').map(m=>[m,1]));
+const counts=Object.fromEntries('flagg hovedsteder kart mapwiz worldle tradle travle steder'.split(' ').map(m=>[m,1]));
 if(process.env.MONSTER_PREVIEW!=='1'){
-test('One code pins all nine tasks and option orders, across devices, refresh and retries',async()=>{
+test('One code pins tasks and option orders, across devices, refresh and retries',async()=>{
  const {call,db}=fixture();
  const quiz=(await call('create',{counts},'a',201)).quiz;
  const c=quiz.code;
@@ -50,7 +50,7 @@ test('One code pins all nine tasks and option orders, across devices, refresh an
   assert.deepEqual(one.next,{mode:q.mode,question:q.public});
   assert.deepEqual((await call(c+'/status',{},'c')).next,one.next);
   const answer=q.secret?.correctIndex ?? (q.mode==='mapwiz'?q.secret:
-   ['kart','worldle'].includes(q.mode)?[q.secret]:['globle','tradle'].includes(q.mode)?[q.secret.target]:
+   ['kart','worldle'].includes(q.mode)?[q.secret]:q.mode==='tradle'?[q.secret.target]:
    q.mode==='travle'?q.secret.path.slice(1,-1):[]);
   one=await call(c+'/answer',{index,answer},'c');
   assert.equal(one.last.points,100);
@@ -58,7 +58,7 @@ test('One code pins all nine tasks and option orders, across devices, refresh an
   assert.deepEqual(await call(c+'/answer',{index,answer},'d'),two);
  }
  const {rows,active}=await call(c+'/scores');
- assert.equal(rows.length,2);assert.equal(rows[0].score,900);assert.equal(rows[1].score,0);
+ assert.equal(rows.length,2);assert.equal(rows[0].score,800);assert.equal(rows[1].score,0);
  assert.equal(active,0);assert.equal(rows[0].player,one.player);
  assert.equal((await call(other+'/scores')).rows.length,0);
  assert.equal((await call(c+'/start',{nickname:'Nytt'},'c')).finished,true);
@@ -69,7 +69,7 @@ test('Counts, maximum size, names, all finishers and backwards compatibility',as
  const {call,env}=fixture();
  for(const counts of [{},{geoguessr:1},{geogrid:31},{jeopardy:1},{land:1},{flagg:-1},{steder:31},{kart:1.5}])await call('create',{counts},'c',400);
  const max=Object.fromEntries(Object.keys(counts).map(k=>[k,30]));
- assert.equal(buildDeck(max).deck.length,270);
+ assert.equal(buildDeck(max).deck.length,240);
  const {quiz:{code:c}}=await call('create',{counts:{flagg:1}},'b',201);
  await call(c+'/start',{nickname:'<name>'},'c',400);
  for(let i=0;i<14;i++){
@@ -173,7 +173,7 @@ if(process.env.MONSTER_PREVIEW!=='1'){
   const quiz=(await call('create',settings,'d',201)).quiz;
   assert.ok(quiz.created>0);
   assert.equal(quiz.created,(await call(quiz.code)).quiz.created);
-  assert.deepEqual(quiz.layout.map(b=>b.mode),'flagg hovedsteder kart mapwiz steder worldle tradle globle travle geogrid'.split(' '));
+  assert.deepEqual(quiz.layout.map(b=>b.mode),'flagg hovedsteder kart mapwiz steder worldle tradle travle geogrid'.split(' '));
   assert.deepEqual(buildDeck({flagg:1,steder:2,kart:1}).layout.map(b=>b.mode),['flagg','steder','kart']);
   const grid=JSON.parse(db.prepare('SELECT deck FROM monster_quiz WHERE code=?').get(quiz.code).deck).at(-1);
   const c=(await call('create',{counts:{geogrid:1}},'e',201)).quiz.code;
@@ -197,8 +197,65 @@ if(process.env.MONSTER_PREVIEW!=='1'){
   const rows=(await call(c+'/scores')).rows;
   assert.equal(rows[0].splits.geogrid,result.score);
   const max=buildDeck(Object.fromEntries([...Object.keys(counts),'geogrid'].map(m=>[m,30]))).deck;
-  assert.equal(max.length,300);
+  assert.equal(max.length,270);
   assert.ok(Buffer.byteLength(JSON.stringify(max))<1800000);
+ });
+ test('Retired Globle stays playable on existing codes only',async()=>{
+  const {db,call}=fixture();
+  await call('create',{counts:{globle:1}},'a',400);
+  await call('create',{counts:{flagg:1,globle:1}},'a',400);
+  const {quiz:{code}}=await call('create',{counts:{tradle:1}},'b',201);
+  const puzzles=await import('../services/geography-scores/monster-puzzles.mjs');
+  const old={mode:'globle',...puzzles.generate('globle',1,Math.random)[0]};
+  db.prepare('UPDATE monster_quiz SET layout=?,deck=? WHERE code=?')
+    .run(JSON.stringify([{mode:'globle',count:1}]),JSON.stringify([old]),code);
+  const game=await call(code+'/start',{nickname:'Tidligere quiz'},'c');
+  assert.equal(game.next.mode,'globle');
+  assert.equal((await call(code+'/answer',{index:0,answer:[old.secret.target]},'c')).score,100);
+  assert.deepEqual((await call(code+'/scores')).rows[0].splits,{globle:100});
+ });
+
+ test('GeoGrid hints pin the prior moves, only reduce new scores, and reset at the next board', async()=>{
+  const {call}=fixture();
+  const {pool,candidates,cellPoints}=await import('../assets/geography/quiz-assets/geogrid-rules.js');
+  const {quiz:{code}}=await call('create',{counts:{geogrid:2}},'a',201);
+  const start=async token=>(await call(code+'/start',{nickname:'Lag '+token},token)).next.question;
+  const q=await start('b'),cells=candidates(q.profile);
+  assert.equal(q.hintsEnabled,true);
+  const ids=[];
+  for(const i of [0,1,2])ids.push(cells[i].find(id=>!ids.includes(id)));
+  const answers=ids.map((id,i)=>[i,pool[id]]);
+  const wrong=[1,pool.find((_,id)=>!ids.includes(id)&&!cells[1].includes(id))];
+  const moves=[answers[0],wrong,...answers.slice(1)];
+  const values=ids.map((id,i)=>cellPoints(q,cells[i],id)-(i===1?10:0));
+  const hint=(token,moves,status=200)=>call(code+'/hint',{index:0,moves},token,status);
+  for(const bad of [null,[[9,'Norge']],answers,[answers[0],answers[0]],Array(21).fill(wrong)])
+    await hint('b',bad,400);
+  for(const [token,cut] of [['b',2],['c',0],['d',3],['e',4]]){
+    assert.deepEqual(await start(token),q);
+    if(cut<4){
+      const prefix=moves.slice(0,cut);
+      const hinted=await hint(token,prefix);
+      assert.deepEqual(hinted.next.question.hintMoves,prefix);
+      assert.deepEqual((await hint(token,moves.slice(0,1))).next,hinted.next);
+      assert.deepEqual((await call(code+'/status',{},token)).next,hinted.next);
+      if(cut)await call(code+'/answer',{index:0,answer:answers},token,409);
+    }
+    const raw=values.reduce((sum,p,i)=>sum+([0,2,3][i]<cut?p:Math.round(p/2)),0);
+    const input={index:0,answer:moves,hintUsed:false,hintMoves:moves};
+    const state=await call(code+'/answer',input,token);
+    assert.equal(state.score,Math.round(100*raw/q.max));
+    assert.equal(state.last.feedback,'Tre riktige · '+raw+' av '+q.max+' brettpoeng.');
+    assert.equal(state.next.question.hintMoves,undefined);
+    assert.equal(state.hintUsed,undefined);
+    assert.deepEqual(await call(code+'/answer',input,token),state);
+    await call(code+'/answer',{index:1,skip:true},token);
+  }
+  const {rows}=await call(code+'/scores');
+  assert.equal(rows.length,4);
+  assert.ok(rows.every(r=>r.score===r.splits.geogrid));
+  assert.equal(rows[0].nickname,'Lag e');
+  assert.equal(rows.at(-1).nickname,'Lag c');
  });
  test('All place choices match their type, with only one Norway slot per 13 questions',async()=>{
   const {data,create}=await import('../services/geography-scores/rules.mjs');
@@ -236,14 +293,14 @@ if(process.env.MONSTER_PREVIEW!=='1'){
 
 if(process.env.MONSTER_PREVIEW!=='1'){
  test('Street View follows places and precedes Worldle for all presets and custom games',()=>{
-  const names='flagg hovedsteder kart mapwiz steder streetview worldle tradle globle travle geogrid'.split(' ');
+  const names='flagg hovedsteder kart mapwiz steder streetview worldle tradle travle geogrid'.split(' ');
   const simple=buildDeck(Object.fromEntries(names.map(m=>[m,1])));
   assert.deepEqual(simple.layout,names.map(mode=>({mode,count:1})));
   assert.deepEqual(simple.deck.map(q=>q.mode),names);
   for(const n of [1,2,6]){
    const {deck,layout}=buildDeck(Object.fromEntries(names.map((m,i)=>[m,i<6?5*n:n])));
    assert.deepEqual(layout.map(q=>q.mode),names);
-   assert.equal(deck.length,35*n);
+   assert.equal(deck.length,34*n);
    const photos=deck.filter(q=>q.mode==='streetview');
    assert.equal(photos.length,5*n);
    assert.equal(new Set(photos.map(q=>q.secret.country)).size,5*n);
@@ -254,7 +311,7 @@ if(process.env.MONSTER_PREVIEW!=='1'){
   assert.throws(()=>buildDeck({streetview:31}),/invalid_config/);
   assert.equal(buildDeck({streetview:0,flagg:1}).deck.length,1);
   const max=buildDeck(Object.fromEntries(names.map(m=>[m,30])));
-  assert.equal(max.deck.length,330);
+  assert.equal(max.deck.length,300);
   assert.ok(Buffer.byteLength(JSON.stringify(max.deck))<1800000);
  });
 

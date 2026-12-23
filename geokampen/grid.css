@@ -14,6 +14,29 @@
 .gg-cell.gg-right{opacity:1;background:#dcf4e7;border-color:#79ba9b;cursor:default}
 .gg-cell strong{font-weight:700;max-width:100%;font-size:clamp(15px,1.5vw,19px)}
 .gg-cell small{font-size:14px;font-weight:600}
+.gg-use-hint{
+  flex-direction:row;gap:7px;color:#57307e;background:#f6f1fc;border-color:#d7c5eb;
+  font-size:15px;line-height:1.15
+}
+.gg-use-hint svg{flex:none}
+.gg-use-hint small{padding:4px 7px;border-radius:7px;background:#e9dcf5;font-size:13px;white-space:nowrap;font-weight:700}
+.gg-use-hint:enabled:hover,.gg-use-hint:focus-visible{background:#eee3f9;border-color:#9568bd}
+.gg-use-hint:disabled{opacity:1;border-color:var(--line);background:#f6f5f9;color:#645674}
+.gg-clued strong{font-size:21px;letter-spacing:.025em;color:#57307e}
+.gg-clued small{display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gg-clued s{color:var(--muted);font-weight:500;font-size:.9em}
+.gg-clued b{font-weight:700}
+.gg-dialog.gg-confirm{padding:clamp(16px,4vw,26px)}
+.gg-confirm [role="alert"]{color:#964829}
+#gg-cost{background:var(--lilac);padding:12px 14px;border-radius:10px;color:#55327e}
+#gg-cost strong{display:block;margin-bottom:3px}
+#gg-clue{font-size:15px;text-align:center;font-weight:650;color:#57307e;margin:-4px 0 14px}
+@container(max-width:650px){
+  .gg-use-hint{flex-direction:column;gap:4px;font-size:14px}
+  .gg-use-hint small{padding:3px 5px;font-size:12px}
+  .gg-clued small{flex-direction:column;gap:1px}
+  .gg-cell.gg-clued strong{font-size:18px}
+}
 
 .gg-help{margin:12px 0 0;color:var(--muted);font-size:14px;line-height:1.4}
 .gg-dialog{width:min(440px,94vw);max-height:88dvh;border:1px solid var(--line);border-radius:20px;color:var(--ink);padding:0;box-shadow:0 18px 65px #12372e2b}
