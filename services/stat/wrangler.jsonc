@@ -1,0 +1,32 @@
+{
+  "name": "onlyfag-stat",
+  "main": "worker.mjs",
+  "account_id": "288c455a88972467b90df3399eae62dd",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": false
+  },
+  "routes": [
+    {
+      "pattern": "onlyfag.no/stat*",
+      "zone_name": "onlyfag.no"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "15 3 * * *"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "onlyfag-stat",
+      "database_id": "27d60f98-3249-4d12-9d5b-8a226b9458b1"
+    }
+  ],
+  "build": {
+    "command": "node build.cjs"
+  }
+}

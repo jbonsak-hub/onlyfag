@@ -23,3 +23,12 @@
   script.setAttribute('data-cf-beacon', JSON.stringify({token:'1b3cf01bc1c645a99f02736c18c9ab78', spa:false}));
   document.head.appendChild(script);
 })();
+
+/* The page tracker and subject usage counters have different scopes. */
+if (self === top && !window.__onlyfagRedirecting && location.hostname === 'onlyfag.no' &&
+    /^\/(?:$|(?:index|fysikk[12]|matematikk(?:_phi)?|irrasjonal|mandelbrot|naturfag|geografi)(?:\.html)?$|(?:geografi|naturfag|matematikk|matte|data\/fysikk2)\/)/.test(location.pathname)) {
+  const usage = document.createElement('script');
+  usage.src = '/assets/usage.js?v=1';
+  usage.referrerPolicy = 'no-referrer';
+  document.head.appendChild(usage);
+}

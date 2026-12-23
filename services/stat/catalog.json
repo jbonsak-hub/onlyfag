@@ -1,0 +1,66 @@
+{
+  "fysikk": {
+    "formler": "Formler og konstanter",
+    "periodesystem": "Periodesystem",
+    "nuklidekart": "Nuklidekart",
+    "hr-diagram": "HR-diagrammet",
+    "eksamen": "Fysikk 2 eksamen",
+    "trivia-quiz": "Trivia-quiz",
+    "bohr": "Bohrs atommodell",
+    "planck": "Planck-kurve"
+  },
+  "matematikk": {
+    "hurtigfaktorisering": "Hurtigfaktorisering",
+    "mandelbrot": "Mandelbrot",
+    "pi-trener": "π",
+    "primtall": "Primtall",
+    "juniper-green": "Juniper Green",
+    "phi-lab": "φ",
+    "irrasjonal": "Sifferlaboratoriet",
+    "derivert": "Den deriverte"
+  },
+  "naturfag": {
+    "kjemi": "Kjemi",
+    "ernaering": "Næringsstoffer og fordøyelsen",
+    "bolger-straling": "Bølger og stråling"
+  },
+  "geografi": {
+    "kart": "Kart",
+    "indre": "Indre krefter og landformer",
+    "ytre": "Ytre krefter og landformer",
+    "klima": "Vær og klima",
+    "ressurs": "Ressurser, næring, lokalisering og interessekonflikter",
+    "demografi": "Demografi",
+    "verden": "Fakta og quiz"
+  },
+  "quizzes": {
+    "flaggquiz": "Flagg",
+    "hovedstadsquiz": "Hovedsteder",
+    "kart": "Kart · meny",
+    "landquiz": "Land",
+    "mapwiz": "MapWiz",
+    "geoguessr": "GeoGuessr",
+    "worldle": "Worldle",
+    "tradle": "Tradle",
+    "globle": "Globle",
+    "travle": "Travle",
+    "geogrid": "GeoGrid",
+    "jeopardy": "Jeopardy",
+    "stedsquiz": "Kjente steder på jorda",
+    "geokampen": "Geokampen",
+    "kart-europe": "Kart · Europa",
+    "kart-asia": "Kart · Asia",
+    "kart-northamerica": "Kart · Nord- og Mellom-Amerika",
+    "kart-southamerica": "Kart · Sør-Amerika",
+    "kart-africa": "Kart · Afrika",
+    "kart-oceania": "Kart · Oseania",
+    "fylker": "Kart · Norske fylker",
+    "kart-rivers": "Kart · Verdens elver",
+    "kart-mountains": "Kart · Fjellkjeder og høyland",
+    "kart-lakes": "Kart · Innsjøer",
+    "kart-seas": "Kart · Havområder, bukter og stred",
+    "statle": "Kart · Stater i USA",
+    "oslo-bydeler": "Kart · Oslo",
+    "kommuner": "Kart · Kommuner i Norge"
+  }
+}
