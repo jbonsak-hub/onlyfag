@@ -405,58 +405,60 @@ body.dark .geogrid-popup-hint{background:#3b351d;border-color:#716328;color:#f0d
 
 
 .geogrid-cell.reveal-list{
-  align-items:stretch;
-  justify-content:flex-start;
+  display:block;
+  min-height:0;
   text-align:left;
-  padding:7px 8px;
-  overflow:hidden;
+  padding:6px!important;
+  background:var(--q-paper,var(--card));
+  color:var(--q-ink,var(--ink));
+  border-color:var(--q-line,var(--line));
+  overflow:auto;
+  scrollbar-width:thin;
+  scrollbar-color:color-mix(in srgb,var(--q-green,var(--green)) 52%,transparent) transparent;
+  container-type:inline-size;
 }
-.geogrid-reveal-wrap{
-  width:100%;
-  display:flex;
-  flex-direction:column;
-  gap:3px;
-  min-width:0;
-}
+.reveal-list::-webkit-scrollbar{width:5px}
+.reveal-list::-webkit-scrollbar-thumb{border-radius:5px;background:var(--q-muted,var(--muted))}
+.geogrid-cell.reveal-list:focus-visible{outline:2px solid var(--q-green,var(--green));outline-offset:1px}
 .geogrid-reveal-title{
   font-size:.64rem;
   text-transform:uppercase;
   letter-spacing:.035em;
-  color:var(--muted);
-  font-weight:900;
-  margin-bottom:1px;
+  color:var(--q-muted,var(--muted));
+  font-weight:800;
+  margin:0 3px 4px;
 }
 .geogrid-reveal-item{
   display:grid;
   grid-template-columns:minmax(0,1fr) auto;
   gap:5px;
   align-items:center;
-  font-size:.70rem;
-  line-height:1.12;
+  font-size:.72rem;
+  font-weight:600;
+  line-height:1.18;
   padding:3px 4px;
   border-radius:5px;
-  background:color-mix(in srgb,var(--greenSoft) 52%,var(--card));
+  background:color-mix(in srgb,var(--q-soft,var(--greenSoft)) 52%,var(--q-paper,var(--card)));
 }
-.geogrid-reveal-item.user-answer{
-  border:1px solid color-mix(in srgb,var(--green) 45%,var(--line));
-  background:color-mix(in srgb,var(--greenSoft) 85%,var(--card));
-  font-weight:850;
-}
-.geogrid-reveal-country{
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
+.geogrid-reveal-item + .geogrid-reveal-item{margin-top:2px}
+.geogrid-reveal-country{overflow-wrap:anywhere;hyphens:auto}
 .geogrid-reveal-points{
   white-space:nowrap;
-  color:var(--green);
-  font-weight:900;
-  font-size:.65rem;
+  color:var(--q-green,var(--green));
+  font-weight:800;
+  font-size:.66rem;
+  font-variant-numeric:tabular-nums;
 }
-.geogrid-reveal-more{
-  color:var(--muted);
-  font-size:.62rem;
-  margin-top:1px;
+.geogrid-reveal-item.user-answer{
+  background:var(--q-green,var(--green));
+  color:var(--q-paper,var(--card));
+  font-weight:750;
+}
+.geogrid-reveal-item.user-answer .geogrid-reveal-points{color:inherit}
+.geogrid-reveal-item.user-answer .geogrid-reveal-country::before{content:'✓ '}
+@container (max-width:130px){
+  .geogrid-reveal-item{grid-template-columns:minmax(0,1fr);gap:1px;padding:3px}
+  .geogrid-reveal-title{margin-inline:1px}
 }
 @media(max-width:1100px){
   .geogrid-reveal-item{font-size:.67rem}
@@ -1586,7 +1588,7 @@ function detailLevelGeo(level){return DETAIL_LEVEL_GEO[level]||(DETAIL_LEVEL_GEO
 function detailCoastGeo(){return DETAIL_COAST_GEO||(DETAIL_COAST_GEO=detailMultiLine('coast'))}
 function detailBorderGeo(){return DETAIL_BORDER_GEO||(DETAIL_BORDER_GEO=detailMultiLine('borders'))}
 var R=6371.0088, graticule=d3.geo.graticule(), worldFeatures=WORLD.features, worldCollection=WORLD;
-var state={projection:{type:'mercator',selected:null,home:[10.75,59.91],target:[10.75,59.91],showTissot:false,drag:false,lastPointer:null,raf:0,zoom:1,pan:[0,0]},coord:{point:[10.75,59.91],locked:false,projection:null,marker:null,globeOpen:false,globeRotate:[-10.75,-25,0],globeDrag:false,globeDragStart:null,globeRotateStart:null,showLatitudes:true,showLongitudes:true},route:{A:[10.75,59.91],B:[139.69,35.68],pick:'A',globeRotate:[-70,-25,0],globeZoom:1,showAntipode:false},anti:{point:[10.75,59.91],flip:false,rotate:[-10.75,-59.91,0],drag:false,dragStart:null,rotateStart:null},quiz:{running:false,mode:'place',round:0,score:0,current:null,answered:false,startedAt:0,timer:null,showGrid:true,guess:null},scale:{running:false,round:0,correct:0,total:10,current:null,answered:false,difficulty:'beginner'},basicScale:{round:0,score:0,current:null,answered:false,running:false},terrain:{kind:'hills',interval:100,quiz:null,yaw:.72,tilt:.55,drag:false,dragStart:null,yawStart:.72,tiltStart:.55,showPoints3d:false,showColors2d:false},day:{n:172,hour:12,point:[10.75,59.91]},globle:{target:null,guesses:[],solved:false,rotate:[-10,-20,0],zoom:1,sampleCache:{}},travle:{start:null,end:null,guesses:[],solved:false,max:0,optimal:0,hints:0,hintNames:[],showAll:false,showInitials:false,historyOpen:true,zoom:1,pan:[0,0],drag:false,dragStart:null,panStart:null,raf:0},tradle:{target:null,guesses:[],solved:false,max:6,loadSeq:0,source:'embedded'},geogrid:{rows:[],cols:[],cells:[],answers:[],revealed:[],revealOptions:[],active:-1,solved:0,points:0,wrong:0,hintsLeft:3,hintUsed:[],cellWrongs:[],cellScores:[],finished:false},watershed:{selected:null,view:'basin',grid:null},calc:{expr:'',ans:0,history:[]}};
+var state={projection:{type:'mercator',selected:null,home:[10.75,59.91],target:[10.75,59.91],showTissot:false,drag:false,lastPointer:null,raf:0,zoom:1,pan:[0,0]},coord:{point:[10.75,59.91],locked:false,projection:null,marker:null,globeOpen:false,globeRotate:[-10.75,-25,0],globeDrag:false,globeDragStart:null,globeRotateStart:null,showLatitudes:true,showLongitudes:true},route:{A:[10.75,59.91],B:[139.69,35.68],pick:'A',globeRotate:[-70,-25,0],globeZoom:1,showAntipode:false},anti:{point:[10.75,59.91],flip:false,rotate:[-10.75,-59.91,0],drag:false,dragStart:null,rotateStart:null},quiz:{running:false,mode:'place',round:0,score:0,current:null,answered:false,startedAt:0,timer:null,showGrid:true,guess:null},scale:{running:false,round:0,correct:0,total:10,current:null,answered:false,difficulty:'beginner'},basicScale:{round:0,score:0,current:null,answered:false,running:false},terrain:{kind:'hills',interval:100,quiz:null,yaw:.72,tilt:.55,drag:false,dragStart:null,yawStart:.72,tiltStart:.55,showPoints3d:false,showColors2d:false},day:{n:172,hour:12,point:[10.75,59.91]},globle:{target:null,guesses:[],solved:false,rotate:[-10,-20,0],zoom:1,sampleCache:{}},travle:{start:null,end:null,guesses:[],solved:false,max:0,optimal:0,hints:0,hintNames:[],showAll:false,showInitials:false,historyOpen:true,zoom:1,pan:[0,0],drag:false,dragStart:null,panStart:null,raf:0},tradle:{target:null,guesses:[],solved:false,max:6,loadSeq:0,source:'embedded'},geogrid:{rows:[],cols:[],cells:[],answers:[],revealOptions:null,active:-1,solved:0,points:0,wrong:0,hintsLeft:3,hintUsed:[],cellWrongs:[],cellScores:[],finished:false},watershed:{selected:null,view:'basin',grid:null},calc:{expr:'',ans:0,history:[]}};
 var NO_COUNTRY={"Fiji":"Fiji","Tanzania":"Tanzania","W. Sahara":"Vest-Sahara","Canada":"Canada","United States of America":"USA","Kazakhstan":"Kasakhstan","Uzbekistan":"Usbekistan","Papua New Guinea":"Papua Ny-Guinea","Indonesia":"Indonesia","Argentina":"Argentina","Chile":"Chile","Dem. Rep. Congo":"DR Kongo","Somalia":"Somalia","Kenya":"Kenya","Sudan":"Sudan","Chad":"Tsjad","Haiti":"Haiti","Dominican Rep.":"Den dominikanske republikk","Russia":"Russland","Bahamas":"Bahamas","Falkland Is.":"Falklandsøyene","Norway":"Norge","Greenland":"Grønland","Fr. S. Antarctic Lands":"De franske sørterritoriene","Timor-Leste":"Øst-Timor","South Africa":"Sør-Afrika","Lesotho":"Lesotho","Mexico":"Mexico","Uruguay":"Uruguay","Brazil":"Brasil","Bolivia":"Bolivia","Peru":"Peru","Colombia":"Colombia","Panama":"Panama","Costa Rica":"Costa Rica","Nicaragua":"Nicaragua","Honduras":"Honduras","El Salvador":"El Salvador","Guatemala":"Guatemala","Belize":"Belize","Venezuela":"Venezuela","Guyana":"Guyana","Suriname":"Surinam","France":"Frankrike","Ecuador":"Ecuador","Puerto Rico":"Puerto Rico","Jamaica":"Jamaica","Cuba":"Cuba","Zimbabwe":"Zimbabwe","Botswana":"Botswana","Namibia":"Namibia","Senegal":"Senegal","Mali":"Mali","Mauritania":"Mauritania","Benin":"Benin","Niger":"Niger","Nigeria":"Nigeria","Cameroon":"Kamerun","Togo":"Togo","Ghana":"Ghana","Côte d'Ivoire":"Elfenbenskysten","Guinea":"Guinea","Guinea-Bissau":"Guinea-Bissau","Liberia":"Liberia","Sierra Leone":"Sierra Leone","Burkina Faso":"Burkina Faso","Central African Rep.":"Den sentralafrikanske republikk","Congo":"Republikken Kongo","Gabon":"Gabon","Eq. Guinea":"Ekvatorial-Guinea","Zambia":"Zambia","Malawi":"Malawi","Mozambique":"Mosambik","eSwatini":"Eswatini","Angola":"Angola","Burundi":"Burundi","Israel":"Israel","Lebanon":"Libanon","Madagascar":"Madagaskar","Palestine":"Palestina","Gambia":"Gambia","Tunisia":"Tunisia","Algeria":"Algerie","Jordan":"Jordan","United Arab Emirates":"De forente arabiske emirater","Qatar":"Qatar","Kuwait":"Kuwait","Iraq":"Irak","Oman":"Oman","Vanuatu":"Vanuatu","Cambodia":"Kambodsja","Thailand":"Thailand","Laos":"Laos","Myanmar":"Myanmar","Vietnam":"Vietnam","North Korea":"Nord-Korea","South Korea":"Sør-Korea","Mongolia":"Mongolia","India":"India","Bangladesh":"Bangladesh","Bhutan":"Bhutan","Nepal":"Nepal","Pakistan":"Pakistan","Afghanistan":"Afghanistan","Tajikistan":"Tadsjikistan","Kyrgyzstan":"Kirgisistan","Turkmenistan":"Turkmenistan","Iran":"Iran","Syria":"Syria","Armenia":"Armenia","Sweden":"Sverige","Belarus":"Belarus","Ukraine":"Ukraina","Poland":"Polen","Austria":"Østerrike","Hungary":"Ungarn","Moldova":"Moldova","Romania":"Romania","Lithuania":"Litauen","Latvia":"Latvia","Estonia":"Estland","Germany":"Tyskland","Bulgaria":"Bulgaria","Greece":"Hellas","Turkey":"Tyrkia","Albania":"Albania","Croatia":"Kroatia","Switzerland":"Sveits","Luxembourg":"Luxembourg","Belgium":"Belgia","Netherlands":"Nederland","Portugal":"Portugal","Spain":"Spania","Ireland":"Irland","New Caledonia":"Ny-Caledonia","Solomon Is.":"Salomonøyene","New Zealand":"New Zealand","Australia":"Australia","Sri Lanka":"Sri Lanka","China":"Kina","Taiwan":"Taiwan","Italy":"Italia","Denmark":"Danmark","United Kingdom":"Storbritannia","Iceland":"Island","Azerbaijan":"Aserbajdsjan","Georgia":"Georgia","Philippines":"Filippinene","Malaysia":"Malaysia","Brunei":"Brunei","Slovenia":"Slovenia","Finland":"Finland","Slovakia":"Slovakia","Czechia":"Tsjekkia","Eritrea":"Eritrea","Japan":"Japan","Paraguay":"Paraguay","Yemen":"Jemen","Saudi Arabia":"Saudi-Arabia","Antarctica":"Antarktis","N. Cyprus":"Nord-Kypros","Cyprus":"Kypros","Morocco":"Marokko","Egypt":"Egypt","Libya":"Libya","Ethiopia":"Etiopia","Djibouti":"Djibouti","Somaliland":"Somaliland","Uganda":"Uganda","Rwanda":"Rwanda","Bosnia and Herz.":"Bosnia-Hercegovina","Macedonia":"Nord-Makedonia","Serbia":"Serbia","Montenegro":"Montenegro","Kosovo":"Kosovo","Trinidad and Tobago":"Trinidad og Tobago","S. Sudan":"Sør-Sudan"};
 var aliases={"fiji":"Fiji","tanzania":"Tanzania","vest-sahara":"W. Sahara","canada":"Canada","usa":"United States of America","kasakhstan":"Kazakhstan","usbekistan":"Uzbekistan","papua ny-guinea":"Papua New Guinea","indonesia":"Indonesia","argentina":"Argentina","chile":"Chile","dr kongo":"Dem. Rep. Congo","somalia":"Somalia","kenya":"Kenya","sudan":"Sudan","tsjad":"Chad","haiti":"Haiti","den dominikanske republikk":"Dominican Rep.","russland":"Russia","bahamas":"Bahamas","falklandsøyene":"Falkland Is.","norge":"Norway","grønland":"Greenland","de franske sørterritoriene":"Fr. S. Antarctic Lands","øst-timor":"Timor-Leste","sør-afrika":"South Africa","lesotho":"Lesotho","mexico":"Mexico","uruguay":"Uruguay","brasil":"Brazil","bolivia":"Bolivia","peru":"Peru","colombia":"Colombia","panama":"Panama","costa rica":"Costa Rica","nicaragua":"Nicaragua","honduras":"Honduras","el salvador":"El Salvador","guatemala":"Guatemala","belize":"Belize","venezuela":"Venezuela","guyana":"Guyana","surinam":"Suriname","frankrike":"France","ecuador":"Ecuador","puerto rico":"Puerto Rico","jamaica":"Jamaica","cuba":"Cuba","zimbabwe":"Zimbabwe","botswana":"Botswana","namibia":"Namibia","senegal":"Senegal","mali":"Mali","mauritania":"Mauritania","benin":"Benin","niger":"Niger","nigeria":"Nigeria","kamerun":"Cameroon","togo":"Togo","ghana":"Ghana","elfenbenskysten":"Côte d'Ivoire","guinea":"Guinea","guinea-bissau":"Guinea-Bissau","liberia":"Liberia","sierra leone":"Sierra Leone","burkina faso":"Burkina Faso","den sentralafrikanske republikk":"Central African Rep.","republikken kongo":"Congo","gabon":"Gabon","ekvatorial-guinea":"Eq. Guinea","zambia":"Zambia","malawi":"Malawi","mosambik":"Mozambique","eswatini":"eSwatini","angola":"Angola","burundi":"Burundi","israel":"Israel","libanon":"Lebanon","madagaskar":"Madagascar","palestina":"Palestine","gambia":"Gambia","tunisia":"Tunisia","algerie":"Algeria","jordan":"Jordan","de forente arabiske emirater":"United Arab Emirates","qatar":"Qatar","kuwait":"Kuwait","irak":"Iraq","oman":"Oman","vanuatu":"Vanuatu","kambodsja":"Cambodia","thailand":"Thailand","laos":"Laos","myanmar":"Myanmar","vietnam":"Vietnam","nord-korea":"North Korea","sør-korea":"South Korea","mongolia":"Mongolia","india":"India","bangladesh":"Bangladesh","bhutan":"Bhutan","nepal":"Nepal","pakistan":"Pakistan","afghanistan":"Afghanistan","tadsjikistan":"Tajikistan","kirgisistan":"Kyrgyzstan","turkmenistan":"Turkmenistan","iran":"Iran","syria":"Syria","armenia":"Armenia","sverige":"Sweden","belarus":"Belarus","ukraina":"Ukraine","polen":"Poland","østerrike":"Austria","ungarn":"Hungary","moldova":"Moldova","romania":"Romania","litauen":"Lithuania","latvia":"Latvia","estland":"Estonia","tyskland":"Germany","bulgaria":"Bulgaria","hellas":"Greece","tyrkia":"Turkey","albania":"Albania","kroatia":"Croatia","sveits":"Switzerland","luxembourg":"Luxembourg","belgia":"Belgium","nederland":"Netherlands","portugal":"Portugal","spania":"Spain","irland":"Ireland","ny-caledonia":"New Caledonia","salomonøyene":"Solomon Is.","new zealand":"New Zealand","australia":"Australia","sri lanka":"Sri Lanka","kina":"China","taiwan":"Taiwan","italia":"Italy","danmark":"Denmark","storbritannia":"United Kingdom","island":"Iceland","aserbajdsjan":"Azerbaijan","georgia":"Georgia","filippinene":"Philippines","malaysia":"Malaysia","brunei":"Brunei","slovenia":"Slovenia","finland":"Finland","slovakia":"Slovakia","tsjekkia":"Czechia","eritrea":"Eritrea","japan":"Japan","paraguay":"Paraguay","jemen":"Yemen","saudi-arabia":"Saudi Arabia","antarktis":"Antarctica","nord-kypros":"N. Cyprus","kypros":"Cyprus","marokko":"Morocco","egypt":"Egypt","libya":"Libya","etiopia":"Ethiopia","djibouti":"Djibouti","somaliland":"Somaliland","uganda":"Uganda","rwanda":"Rwanda","bosnia-hercegovina":"Bosnia and Herz.","nord-makedonia":"Macedonia","serbia":"Serbia","montenegro":"Montenegro","kosovo":"Kosovo","trinidad og tobago":"Trinidad and Tobago","sør-sudan":"S. Sudan","u.s.a.":"United States of America","united states":"United States of America","amerika":"United States of America","uk":"United Kingdom","england":"United Kingdom","gronland":"Greenland","sor-korea":"South Korea","sor-afrika":"South Africa","osterrike":"Austria","ost-timor":"Timor-Leste","ivory coast":"Côte d'Ivoire","dr congo":"Dem. Rep. Congo","kongo-kinshasa":"Dem. Rep. Congo","kongo-brazzaville":"Congo","uae":"United Arab Emirates","emiratene":"United Arab Emirates","nord makedonia":"Macedonia","bosnia":"Bosnia and Herz."};
 var TRAVLE_GRAPH={"Tanzania":["Burundi","Dem. Rep. Congo","Kenya","Malawi","Mozambique","Rwanda","Uganda","Zambia"],"W. Sahara":["Algeria","Mauritania","Morocco"],"Canada":["Greenland","United States of America"],"United States of America":["Canada","Mexico"],"Kazakhstan":["China","Kyrgyzstan","Russia","Turkmenistan","Uzbekistan"],"Uzbekistan":["Afghanistan","Kazakhstan","Kyrgyzstan","Tajikistan","Turkmenistan"],"Papua New Guinea":["Indonesia"],"Indonesia":["Malaysia","Papua New Guinea","Timor-Leste"],"Argentina":["Bolivia","Brazil","Chile","Paraguay","Uruguay"],"Chile":["Argentina","Bolivia","Peru"],"Dem. Rep. Congo":["Angola","Burundi","Central African Rep.","Congo","Rwanda","S. Sudan","Tanzania","Uganda","Zambia"],"Somalia":["Ethiopia","Kenya","Somaliland"],"Kenya":["Ethiopia","S. Sudan","Somalia","Tanzania","Uganda"],"Sudan":["Central African Rep.","Chad","Egypt","Eritrea","Ethiopia","Libya","S. Sudan"],"Chad":["Cameroon","Central African Rep.","Libya","Niger","Sudan"],"Haiti":["Dominican Rep."],"Dominican Rep.":["Haiti"],"Russia":["Azerbaijan","Belarus","China","Estonia","Finland","Georgia","Kazakhstan","Latvia","Mongolia","North Korea","Norway","Ukraine"],"Norway":["Finland","Russia","Sweden"],"Greenland":["Canada"],"Timor-Leste":["Indonesia"],"South Africa":["Botswana","Lesotho","Mozambique","Namibia","Zimbabwe","eSwatini"],"Lesotho":["South Africa"],"Mexico":["Belize","Guatemala","United States of America"],"Uruguay":["Argentina","Brazil"],"Brazil":["Argentina","Bolivia","Colombia","Guyana","Paraguay","Peru","Suriname","Uruguay","Venezuela"],"Bolivia":["Argentina","Brazil","Chile","Paraguay","Peru"],"Peru":["Bolivia","Brazil","Chile","Colombia","Ecuador"],"Colombia":["Brazil","Ecuador","Panama","Peru","Venezuela"],"Panama":["Colombia","Costa Rica"],"Costa Rica":["Nicaragua","Panama"],"Nicaragua":["Costa Rica","Honduras"],"Honduras":["El Salvador","Guatemala","Nicaragua"],"El Salvador":["Guatemala","Honduras"],"Guatemala":["Belize","El Salvador","Honduras","Mexico"],"Belize":["Guatemala","Mexico"],"Venezuela":["Brazil","Colombia","Guyana"],"Guyana":["Brazil","Suriname","Venezuela"],"Suriname":["Brazil","Guyana"],"France":["Belgium","Germany","Italy","Luxembourg","Spain","Switzerland","United Kingdom"],"Ecuador":["Colombia","Peru"],"Zimbabwe":["Botswana","Mozambique","South Africa","Zambia"],"Botswana":["Namibia","South Africa","Zambia","Zimbabwe"],"Namibia":["Angola","Botswana","South Africa","Zambia"],"Senegal":["Gambia","Guinea","Guinea-Bissau","Mali","Mauritania"],"Mali":["Algeria","Burkina Faso","Côte d'Ivoire","Guinea","Mauritania","Niger","Senegal"],"Mauritania":["Algeria","Mali","Senegal","W. Sahara"],"Benin":["Burkina Faso","Niger","Nigeria","Togo"],"Niger":["Algeria","Benin","Burkina Faso","Cameroon","Chad","Libya","Mali","Nigeria"],"Nigeria":["Benin","Cameroon","Niger"],"Cameroon":["Central African Rep.","Chad","Congo","Eq. Guinea","Gabon","Niger","Nigeria"],"Togo":["Benin","Burkina Faso","Ghana"],"Ghana":["Burkina Faso","Côte d'Ivoire","Togo"],"Côte d'Ivoire":["Burkina Faso","Ghana","Guinea","Liberia","Mali"],"Guinea":["Côte d'Ivoire","Guinea-Bissau","Liberia","Mali","Senegal","Sierra Leone"],"Guinea-Bissau":["Guinea","Senegal"],"Liberia":["Côte d'Ivoire","Guinea","Sierra Leone"],"Sierra Leone":["Guinea","Liberia"],"Burkina Faso":["Benin","Côte d'Ivoire","Ghana","Mali","Niger","Togo"],"Central African Rep.":["Cameroon","Chad","Congo","Dem. Rep. Congo","S. Sudan","Sudan"],"Congo":["Cameroon","Central African Rep.","Dem. Rep. Congo","Gabon"],"Gabon":["Cameroon","Congo","Eq. Guinea"],"Eq. Guinea":["Cameroon","Gabon"],"Zambia":["Angola","Botswana","Dem. Rep. Congo","Malawi","Mozambique","Namibia","Tanzania","Zimbabwe"],"Malawi":["Mozambique","Tanzania","Zambia"],"Mozambique":["Malawi","South Africa","Tanzania","Zambia","Zimbabwe","eSwatini"],"eSwatini":["Mozambique","South Africa"],"Angola":["Dem. Rep. Congo","Namibia","Zambia"],"Burundi":["Dem. Rep. Congo","Rwanda","Tanzania"],"Israel":["Egypt","Jordan","Lebanon","Palestine"],"Lebanon":["Israel","Syria"],"Palestine":["Israel"],"Gambia":["Senegal"],"Tunisia":["Algeria","Libya"],"Algeria":["Libya","Mali","Mauritania","Morocco","Niger","Tunisia","W. Sahara"],"Jordan":["Egypt","Iraq","Israel","Saudi Arabia","Syria"],"United Arab Emirates":["Oman","Saudi Arabia"],"Qatar":["Saudi Arabia"],"Kuwait":["Iraq","Saudi Arabia"],"Iraq":["Iran","Jordan","Kuwait","Saudi Arabia","Syria","Turkey"],"Oman":["Saudi Arabia","United Arab Emirates","Yemen"],"Cambodia":["Laos","Thailand","Vietnam"],"Thailand":["Cambodia","Laos","Malaysia","Myanmar"],"Laos":["Cambodia","China","Myanmar","Thailand","Vietnam"],"Myanmar":["Bangladesh","China","India","Laos","Thailand"],"Vietnam":["Cambodia","China","Laos"],"North Korea":["China","Russia","South Korea"],"South Korea":["North Korea"],"Mongolia":["China","Russia"],"India":["Bangladesh","Bhutan","China","Myanmar","Nepal","Pakistan"],"Bangladesh":["India","Myanmar"],"Bhutan":["China","India"],"Nepal":["China","India"],"Pakistan":["Afghanistan","China","India","Iran"],"Afghanistan":["China","Iran","Pakistan","Tajikistan","Turkmenistan","Uzbekistan"],"Tajikistan":["Afghanistan","China","Kyrgyzstan","Uzbekistan"],"Kyrgyzstan":["China","Kazakhstan","Tajikistan","Uzbekistan"],"Turkmenistan":["Afghanistan","Iran","Kazakhstan","Uzbekistan"],"Iran":["Afghanistan","Armenia","Azerbaijan","Iraq","Pakistan","Turkey","Turkmenistan"],"Syria":["Iraq","Jordan","Lebanon","Turkey"],"Armenia":["Azerbaijan","Georgia","Iran","Turkey"],"Sweden":["Denmark","Finland","Norway"],"Belarus":["Latvia","Lithuania","Poland","Russia","Ukraine"],"Ukraine":["Belarus","Hungary","Moldova","Poland","Romania","Russia"],"Poland":["Belarus","Czechia","Germany","Lithuania","Slovakia","Ukraine"],"Austria":["Czechia","Germany","Hungary","Italy","Slovakia","Slovenia","Switzerland"],"Hungary":["Austria","Croatia","Romania","Serbia","Slovakia","Slovenia","Ukraine"],"Moldova":["Romania","Ukraine"],"Romania":["Bulgaria","Hungary","Moldova","Serbia","Ukraine"],"Lithuania":["Belarus","Latvia","Poland"],"Latvia":["Belarus","Estonia","Lithuania","Russia"],"Estonia":["Latvia","Russia"],"Germany":["Austria","Belgium","Czechia","Denmark","France","Luxembourg","Netherlands","Poland","Switzerland"],"Bulgaria":["Greece","Macedonia","Romania","Serbia","Turkey"],"Greece":["Albania","Bulgaria","Macedonia","Turkey"],"Turkey":["Armenia","Bulgaria","Georgia","Greece","Iran","Iraq","Syria"],"Albania":["Greece","Kosovo","Macedonia","Montenegro"],"Croatia":["Bosnia and Herz.","Hungary","Montenegro","Serbia","Slovenia"],"Switzerland":["Austria","France","Germany","Italy"],"Luxembourg":["Belgium","France","Germany"],"Belgium":["France","Germany","Luxembourg","Netherlands"],"Netherlands":["Belgium","Germany"],"Portugal":["Spain"],"Spain":["France","Portugal"],"Ireland":["United Kingdom"],"China":["Afghanistan","Bhutan","India","Kazakhstan","Kyrgyzstan","Laos","Mongolia","Myanmar","Nepal","North Korea","Pakistan","Russia","Tajikistan","Vietnam"],"Italy":["Austria","France","Slovenia","Switzerland"],"Denmark":["Germany","Sweden"],"United Kingdom":["France","Ireland"],"Azerbaijan":["Armenia","Georgia","Iran","Russia"],"Georgia":["Armenia","Azerbaijan","Russia","Turkey"],"Malaysia":["Brunei","Indonesia","Thailand"],"Brunei":["Malaysia"],"Slovenia":["Austria","Croatia","Hungary","Italy"],"Finland":["Norway","Russia","Sweden"],"Slovakia":["Austria","Czechia","Hungary","Poland"],"Czechia":["Austria","Germany","Poland","Slovakia"],"Eritrea":["Djibouti","Ethiopia","Sudan"],"Paraguay":["Argentina","Bolivia","Brazil"],"Yemen":["Oman","Saudi Arabia"],"Saudi Arabia":["Iraq","Jordan","Kuwait","Oman","Qatar","United Arab Emirates","Yemen"],"N. Cyprus":["Cyprus"],"Cyprus":["N. Cyprus"],"Morocco":["Algeria","W. Sahara"],"Egypt":["Israel","Jordan","Libya","Sudan"],"Libya":["Algeria","Chad","Egypt","Niger","Sudan","Tunisia"],"Ethiopia":["Djibouti","Eritrea","Kenya","S. Sudan","Somalia","Somaliland","Sudan"],"Djibouti":["Eritrea","Ethiopia","Somaliland"],"Somaliland":["Djibouti","Ethiopia","Somalia"],"Uganda":["Dem. Rep. Congo","Kenya","S. Sudan","Tanzania"],"Rwanda":["Burundi","Dem. Rep. Congo","Tanzania"],"Bosnia and Herz.":["Croatia","Montenegro","Serbia"],"Macedonia":["Albania","Bulgaria","Greece","Kosovo"],"Serbia":["Bosnia and Herz.","Bulgaria","Croatia","Hungary","Kosovo","Montenegro","Romania"],"Montenegro":["Albania","Bosnia and Herz.","Croatia","Kosovo","Serbia"],"Kosovo":["Albania","Macedonia","Montenegro","Serbia"],"S. Sudan":["Central African Rep.","Dem. Rep. Congo","Ethiopia","Kenya","Sudan","Uganda"]};
@@ -2696,29 +2698,13 @@ function geoScoreAnswer(m,idx){
   var penalty=(state.geogrid.hintUsed[idx]?30:0)+(state.geogrid.cellWrongs[idx]||0)*10;
   return Math.max(25,geoPotentialScore(m,idx)-penalty);
 }
-function geoRevealExamples(idx){
-  var cand=state.geogrid.cells[idx].slice();
-  var used={};
-  state.geogrid.answers.forEach(function(a){if(a)used[a.country]=1});
-  var user=state.geogrid.answers[idx]||null;
-
-  cand=cand.filter(function(m){return !used[m.country]||(user&&m.country===user.country)});
-  cand.sort(function(a,b){return geoPotentialScore(a,idx)-geoPotentialScore(b,idx)});
-
-  if(cand.length<=5)return cand;
-
-  var pickIdx=[0,1,Math.floor((cand.length-1)/2),cand.length-2,cand.length-1];
-  var out=[],seen={};
-  pickIdx.forEach(function(i){
-    var m=cand[Math.max(0,Math.min(cand.length-1,i))];
-    if(m&&!seen[m.country]){seen[m.country]=1;out.push(m)}
-  });
-
-  if(user&&!seen[user.country]){
-    if(out.length>=5)out[2]=user;else out.push(user);
-  }
-  out.sort(function(a,b){return geoPotentialScore(a,idx)-geoPotentialScore(b,idx)});
-  return out.slice(0,5);
+function geoRevealOptions(idx){
+  var selected=state.geogrid.answers[idx];
+  // Keep the player's answer visible above the other available countries.
+  var options=state.geogrid.cells[idx].filter(function(m){return !geoCountryUsed(m.country)});
+  options.sort(function(a,b){return geoPotentialScore(a,idx)-geoPotentialScore(b,idx)});
+  if(selected)options.unshift(selected);
+  return options;
 }
 function geoRarityLabel(points){
   if(points>=185)return'💎 svært sjelden';
@@ -2758,7 +2744,7 @@ async function newGeoGrid(){
     return;
   }
   state.geogrid={
-    rows:rows,cols:cols,cells:cells,answers:new Array(9),revealed:new Array(9).fill(false),revealOptions:new Array(9),
+    rows:rows,cols:cols,cells:cells,answers:new Array(9),revealOptions:null,
     active:-1,solved:0,points:0,wrong:0,hintsLeft:3,hintUsed:new Array(9).fill(false),
     cellWrongs:new Array(9).fill(0),cellScores:new Array(9).fill(0),finished:false
   };
@@ -2769,32 +2755,39 @@ async function newGeoGrid(){
   populateGeoGridAnswers();renderGeoGrid()
 }
 function renderGeoGrid(){
-  var b=document.getElementById('geogridBoard');if(!b||!state.geogrid.rows.length)return;b.innerHTML='';
+  var b=document.getElementById('geogridBoard');if(!b||!state.geogrid.rows.length)return;
+  // Keep focus and the nine independent scroll positions on resize.
+  if(state.geogrid.revealOptions&&b.querySelector('.reveal-list'))return;
+  b.innerHTML='';
   function div(cls,txt){var e=document.createElement('div');e.className=cls;e.textContent=txt;return e}
   b.appendChild(div('geogrid-corner','×'));
-  state.geogrid.cols.forEach(function(c){var x=div('geogrid-criterion',c.label);x.title=c.label;b.appendChild(x)});
+  state.geogrid.cols.forEach(function(c,i){var x=div('geogrid-criterion',c.label);x.id='gg-col-'+i;x.title=c.label;b.appendChild(x)});
   for(var r=0;r<3;r++){
-    var rh=div('geogrid-criterion',state.geogrid.rows[r].label);rh.title=state.geogrid.rows[r].label;b.appendChild(rh);
+    var rh=div('geogrid-criterion',state.geogrid.rows[r].label);rh.id='gg-row-'+r;rh.title=state.geogrid.rows[r].label;b.appendChild(rh);
     for(var c=0;c<3;c++){(function(idx){
-      var a=state.geogrid.answers[idx],revealed=state.geogrid.revealed&&state.geogrid.revealed[idx],e=document.createElement('button');
-      e.type='button';
-      e.className='geogrid-cell'+(a&&!revealed?' correct':'')+(revealed?' revealed':'')+(state.geogrid.active===idx&&!a?' active':'');
-      if(state.geogrid.finished&&state.geogrid.revealOptions&&state.geogrid.revealOptions[idx]){
-        e.className='geogrid-cell revealed reveal-list';
-        var opts=state.geogrid.revealOptions[idx],user=state.geogrid.answers[idx];
-        var html='<div class="geogrid-reveal-wrap"><div class="geogrid-reveal-title">Mulige svar</div>';
-        opts.forEach(function(m){
-          var isUser=user&&user.country===m.country;
-          html+='<div class="geogrid-reveal-item'+(isUser?' user-answer':'')+'"><span class="geogrid-reveal-country">'+
-            (isUser?'✓ ':'')+m.country+'</span><span class="geogrid-reveal-points">'+geoPotentialScore(m,idx)+' p</span></div>';
+      var a=state.geogrid.answers[idx],options=state.geogrid.revealOptions?.[idx];
+      if(options){
+        var list=div('geogrid-cell revealed reveal-list','');
+        list.tabIndex=0;
+        list.setAttribute('role','group');
+        list.setAttribute('aria-labelledby','gg-row-'+r+' gg-col-'+c);
+        var en=window.QuizLanguage?.language==='en';
+        list.appendChild(div('geogrid-reveal-title',options.length+(en?(options.length===1?' answer':' answers'):' svar')));
+        options.forEach(function(m){
+          var item=div('geogrid-reveal-item'+(a&&a.country===m.country?' user-answer':''),'');
+          item.appendChild(div('geogrid-reveal-country',m.country));
+          item.appendChild(div('geogrid-reveal-points',geoPotentialScore(m,idx)+' p'));
+          list.appendChild(item);
         });
-        var total=state.geogrid.cells[idx].filter(function(m){return !geoCountryUsed(m.country)||(user&&m.country===user.country)}).length;
-        if(total>opts.length)html+='<div class="geogrid-reveal-more">+'+(total-opts.length)+' andre mulige</div>';
-        html+='</div>';e.innerHTML=html;
-      }else if(a){
+        b.appendChild(list);
+        return;
+      }
+      var e=document.createElement('button');
+      e.type='button';
+      e.className='geogrid-cell'+(a?' correct':'')+(state.geogrid.active===idx&&!a?' active':'');
+      if(a){
         e.innerHTML='<span class="cell-country">'+a.country+
-          (revealed?'<span class="cell-points">avslørt</span>':'<span class="cell-points">+'+state.geogrid.cellScores[idx]+' p</span><span class="cell-rarity">'+geoRarityLabel(state.geogrid.cellScores[idx])+'</span>')+
-          '</span>';
+          '<span class="cell-points">+'+state.geogrid.cellScores[idx]+' p</span><span class="cell-rarity">'+geoRarityLabel(state.geogrid.cellScores[idx])+'</span></span>';
       }else{
         e.innerHTML='<span class="cell-number">'+(idx+1)+'</span><span>+</span>';
         if(!state.geogrid.finished)e.onclick=function(){openGeoGridEntry(idx)}
@@ -2807,7 +2800,9 @@ function renderGeoGrid(){
   var mean=state.geogrid.cells.reduce(function(a,x){return a+x.length},0)/9;
   document.getElementById('geogridDifficulty').textContent=mean<7?'Vanskelig':mean<13?'Middels':'Lett';
   document.getElementById('geogridHintCount').textContent=state.geogrid.hintsLeft+' hint';
-  document.getElementById('geogridReveal').disabled=!!state.geogrid.finished
+  var reveal=document.getElementById('geogridReveal');
+  reveal.disabled=!!state.geogrid.revealOptions;
+  reveal.textContent=state.geogrid.solved===9?(window.QuizLanguage?.language==='en'?'Show possible answers':'Vis mulige svar'):'Avslutt og vis';
 }
 function openGeoGridEntry(idx){
   if(state.geogrid.finished||state.geogrid.answers[idx])return;
@@ -2870,18 +2865,21 @@ function submitGeoGrid(){
   }
 }
 function finishGeoGrid(){
-  if(state.geogrid.finished)return;
+  if(state.geogrid.revealOptions)return;
   state.geogrid.finished=true;
-  state.geogrid.revealOptions=new Array(9);
-  for(var i=0;i<9;i++){
-    state.geogrid.revealed[i]=true;
-    state.geogrid.revealOptions[i]=geoRevealExamples(i);
+  state.geogrid.revealOptions=Array.from({length:9},function(_,i){return geoRevealOptions(i)});
+  closeGeoGridEntry();
+  var en=window.QuizLanguage?.language==='en';
+  var res=document.getElementById('geogridResult');
+  if(state.geogrid.solved<9){
+    res.hidden=false;
+    res.innerHTML='<strong>Avsluttet · '+state.geogrid.points+' poeng</strong>';
   }
-  closeGeoGridEntry();renderGeoGrid();
-  var res=document.getElementById('geogridResult');res.hidden=false;
-  res.innerHTML='<strong>Avsluttet · '+state.geogrid.points+' poeng</strong>Hver rute viser opptil fem mulige svar. Poengene ved alternativene er mulig grunnscore uten trekk for feil eller hint.';
-  document.getElementById('geogridFeedback').textContent='Fra vanlige til mer krevende svar – se hvor mange løsninger hver kombinasjon har.';
-  document.getElementById('geogridFeedback').className='feedback'
+  var note=document.createElement('div');
+  note.textContent=en?'Scores are shown before deductions. Countries used in other cells are excluded.':'Poengene vises før trekk for feil og hint. Land brukt i andre ruter er utelatt.';
+  res.appendChild(note);
+  document.getElementById('geogridFeedback').textContent=en?'Scroll within each cell to see more answers.':'Rull i hver rute for å se flere svar.';
+  document.getElementById('geogridFeedback').className='feedback';
 }
 function drawActive(){var a=document.querySelector('.module.active').id;if(a==='projection')drawProjection();if(a==='coordinates')drawCoordinates();if(a==='coordinatequiz')drawQuizMap();if(a==='routes')drawRoutes();if(a==='antipodes')drawAntipodes();if(a==='terrain'){drawTerrainModule();if(!state.terrain.quiz)newTerrainQuiz();}if(a==='daynight')drawDayNight();if(a==='globle')drawGloble();if(a==='travle')drawTravle();if(a==='tradle')drawTradle();if(a==='geogrid')renderGeoGrid();}
 

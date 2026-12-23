@@ -235,8 +235,11 @@ if(process.env.MONSTER_PREVIEW!=='1'){
 
 
 if(process.env.MONSTER_PREVIEW!=='1'){
- test('Street View follows places and precedes Worldle for both presets and custom games',()=>{
+ test('Street View follows places and precedes Worldle for all presets and custom games',()=>{
   const names='flagg hovedsteder kart mapwiz steder streetview worldle tradle globle travle geogrid'.split(' ');
+  const simple=buildDeck(Object.fromEntries(names.map(m=>[m,1])));
+  assert.deepEqual(simple.layout,names.map(mode=>({mode,count:1})));
+  assert.deepEqual(simple.deck.map(q=>q.mode),names);
   for(const n of [1,2,6]){
    const {deck,layout}=buildDeck(Object.fromEntries(names.map((m,i)=>[m,i<6?5*n:n])));
    assert.deepEqual(layout.map(q=>q.mode),names);

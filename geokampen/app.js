@@ -5,6 +5,8 @@ import {render as puzzle,warmPuzzle} from './puzzles.js?v=5';
 import {render as streetView} from './streetview.js?v=1';
 import {render as grid} from './grid.js?v=5';
 
+import {scoreUpdates} from './score-updates.js?v=1';
+
 const art='/assets/geography/quiz-card-art/';
 const modes=[
  ['flagg','Flagg','flags-17fa3afe370e',5,classic],
@@ -52,6 +54,7 @@ const storage={
 };
 const icons={
  back:'m14 6-6 6 6 6', next:'M4 12h16m-6-6 6 6-6 6', plus:'M5 12h14M12 5v14', minus:'M5 12h14',
+ pause:'M8 5v14m8-14v14', resume:'m7 4 12 8-12 8z', refresh:'M20 12a8 8 0 1 1-2.3-5.7L20 9m0-6v6h-6',
  check:'m5 12 5 5 9-10', open:'M14 4h6v6m0-6L10 14m0-9H4v15h15v-6', close:'m6 6 12 12m0-12L6 18',
  copy:'M8 8h12v13H8zM4 16V3h11', chart:'M4 20h16M6 16v-6m6 6V4m6 12v-3',
  qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4m-7 4h3m4 0v-1m0-7v1',
@@ -60,8 +63,9 @@ const icons={
 };
 const icon=name=>`<svg aria-hidden="true" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="${icons[name]}"/></svg>`;
 const msg={not_found:'Fant ikke quizen. Sjekk koden.',invalid_name:'Bruk et kort navn uten lenker, @ eller vinkelparenteser.',invalid_config:'Velg minst én modus og mellom 1 og 30 oppgaver i hver.',invalid_answer:'Svaret kunne ikke registreres. Prøv igjen.',expired:'Spilløkten er utløpt. Du kan starte på nytt.',retry:'Økten er oppdatert. Last siden på nytt for å fortsette.',rate_limited:'Mange spiller samtidig. Prøv igjen om litt.'};
-async function request(path,body,token){
- const response=await fetch(api+path,{cache:'no-store',method:body?'POST':'GET',signal:AbortSignal.timeout(20000),
+async function request(path,body,token,signal){
+ const timeout=AbortSignal.timeout(20000);
+ const response=await fetch(api+path,{cache:'no-store',method:body?'POST':'GET',signal:signal && AbortSignal.any?AbortSignal.any([signal,timeout]):timeout,
    headers:{...(body?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined});
  const data=await response.json();
  if(!response.ok)throw Object.assign(Error(data.error),{code:data.error});
@@ -97,10 +101,10 @@ function showCreated(ms){
 function builder(){
  const recent=storage.get('recent')||[],saved=storage.get('config');
  const standard=modes.reduce((n,m)=>n+m.n,0);
- const presets=[['Klassisk',standard,m=>m.n],['Maraton',standard*2,m=>m.n*2]];
+ const presets=[['Enkel',modes.length,()=>1],['Klassisk',standard,m=>m.n],['Maraton',standard*2,m=>m.n*2]];
  // Migrate old presets while leaving custom lists and deselected modes alone.
  const previous=saved?.version===2 && saved.counts;
- const oldPreset=previous && presets.find(([, ,amount])=>modes.every(m=>m.id==='streetview'||previous[m.id]===amount(m)));
+ const oldPreset=previous && presets.slice(1).find(([, ,amount])=>modes.every(m=>m.id==='streetview'||previous[m.id]===amount(m)));
  const counts=Object.fromEntries(modes.map(m=>{
   const defaultCount=previous && m.id==='streetview' ? (oldPreset?oldPreset[2](m):0) : m.n;
   return [m.id,previous?.[m.id]??defaultCount];
@@ -108,7 +112,7 @@ function builder(){
  const remember={...counts};
  app.innerHTML=top(`<button class="link" id="joinbtn">${icon('qr')} Har du en kode?</button>`)+`
  <header class="heading"><h1>Geokampen</h1>
- <div class="presets">${presets.map(([name,n],i)=>`<button data-preset="${i}">${name} <span>${n}</span></button>`).join('')}</div></header>
+ <div class="presets" role="group" aria-label="Hurtigvalg for antall oppgaver">${presets.map(([name,n],i)=>`<button data-preset="${i}">${name} <span>${n}</span></button>`).join('')}</div></header>
  <div class="builder"><section><div class="row choices"><h2>Velg moduser</h2><button id="toggle" class="link"></button></div>
  <div id="modes">${modes.map(m=>`<div class="mode" data-id="${m.id}">
  <span class="mode-tip" role="tooltip" id="tip-${m.id}">${tips[m.id]}</span>
@@ -365,7 +369,8 @@ async function dashboard(q,player){
  const c=q.code,n=total(q),max=n*100;
  app.innerHTML=top(`<button class="link" id="project">${icon('qr')} ${format(c)}</button>`)+`
  <div class="heading"><div><p class="kicker">Resultater</p><h1>${esc(q.title)}</h1></div>
- <div class="live" id="live">Henter resultater …</div></div>
+ <div class="updates"><span class="live" id="live" role="status">Henter resultater …</span>
+ <button class="btn" type="button" id="toggle-updates"></button></div></div>
  <section class="panel personal" hidden></section>
  <div class="scoregrid"><section class="panel ranking">
  <div class="row ranking-top"><div class="score-tabs" role="group" aria-label="Visning">
@@ -379,7 +384,7 @@ async function dashboard(q,player){
  <a class="btn wide" href="?del=${c}">Del quiz ${icon('open')}</a></aside></div>`;
  $('.qr').onclick=$('#project').onclick=()=>bigQR(q);
  drawQR($('.qr'),c);
- let data,last='',busy=false,live=false,synced=0;
+ let data,last='',live=false,synced=0;
  function liveTable(rows,playing){
   const teams=[...rows,...playing].sort((a,b)=>b.score-a.score || a.elapsed-b.elapsed);
   if(!teams.length)return '<div class="empty"><h3>Venter på spillere</h3><p>Lagene vises her når de starter quizen.</p></div>';
@@ -412,7 +417,7 @@ async function dashboard(q,player){
  }
  window.addEventListener('resize',scrollHint);
  function tick(){
-  if(!live||document.hidden)return;
+  if(!live||document.hidden||updates.paused)return;
   const passed=performance.now()-synced;
   for(const el of document.querySelectorAll('#board [data-ms]'))el.textContent=time(+el.dataset.ms+passed);
  }
@@ -452,22 +457,34 @@ async function dashboard(q,player){
   function show(r){modal(`<h2>${esc(r.nickname)}</h2><p>${num(r.score)} av ${num(max)} poeng · ${time(r.elapsed)}</p>${details(r)}`)}
   $('#board').onclick=e=>{const btn=e.target.closest('[data-place]');if(btn)show(sorted[+btn.dataset.place])};
  }
- async function refresh(){
-  if(busy||document.hidden)return;
-  const target=live;
-  busy=true;
-  try{
-   const response=await request('/'+c+'/scores'+(target?'?live=1':''));
-   if(target!==live)return;
+ const badge=$('#live'),toggle=$('#toggle-updates');
+ const updates=scoreUpdates({
+  tick,
+  load:(follow,signal)=>request('/'+c+'/scores'+(follow?'?live=1':''),null,null,signal),
+  show(response){
    data=response;
    synced=performance.now();
    const signature=JSON.stringify(data);
    if(last!==signature){render();last=signature}
-   $('#live').classList.add('connected');$('#live').textContent='Oppdateres automatisk';
-  }catch(e){
-   $('#live').classList.remove('connected');$('#live').textContent='Prøver å koble til igjen …';
-  }finally{busy=false;if(target!==live)refresh()}
- }
+   else tick();
+  },
+  status(state,paused){
+   const done=state==='finished';
+   if(paused && !done && $('#board .loading'))$('#board .loading').textContent='Trykk på «Fortsett» for å hente rundepoeng.';
+   badge.classList.toggle('connected',state==='connected');
+   badge.classList.toggle('stopped',paused);
+   const label=done?'Oppdatert kl. '+new Date().toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'}):
+    paused?'Oppdatering på pause':state==='retry'?'Prøver igjen om litt …':
+    state==='loading'?'Henter resultater …':'Oppdateres automatisk';
+   if(badge.textContent!==label)badge.textContent=label;
+   const action=done?'Oppdater':paused?'Fortsett':'Pause';
+   if(toggle.textContent.trim()!==action){
+    toggle.innerHTML=icon(done?'refresh':paused?'resume':'pause')+' '+action;
+    toggle.title=done?'Hent nye resultater':paused?'Fortsett automatisk oppdatering':'Sett automatisk oppdatering på pause';
+   }
+  }
+ });
+ toggle.onclick=()=>updates.paused?updates.resume():updates.pause();
  function view(enabled){
   if(live===enabled)return;
   live=enabled;
@@ -477,17 +494,19 @@ async function dashboard(q,player){
   $('#filter').hidden=live;
   $('#scroll-hint').hidden=true;
   last='';
-  if(live && !data?.playing)$('#board').innerHTML='<p class="loading">Henter rundepoeng …</p>';
-  else render();
-  refresh();
+  if(live && !data?.playing && data?.active!==0){
+   $('#board').innerHTML='<p class="loading">'+(updates.paused?'Trykk på «Fortsett» for å hente rundepoeng.':'Henter rundepoeng …')+'</p>';
+  }else render();
+  updates.view(live);
  }
  $('#follow').onclick=()=>view(true);
  $('#finals').onclick=()=>view(false);
  $('#filter').onchange=render;
- await refresh();
- setInterval(refresh,5000);
- setInterval(tick,1000);
- document.addEventListener('visibilitychange',refresh);
+ const onVisibility=()=>updates.visibility(!document.hidden);
+ document.addEventListener('visibilitychange',onVisibility);
+ window.addEventListener('pagehide',()=>updates.visibility(false),{once:true});
+ onVisibility();
+ updates.resume();
 }
 async function main(){
  const params=new URLSearchParams(location.search);
