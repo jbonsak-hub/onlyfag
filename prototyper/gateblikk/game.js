@@ -1,12 +1,12 @@
 import {createViewer} from './viewer.js?v=1';
-import {createAtlas} from './atlas.js?v=2';
+import {createAtlas} from './atlas.js?v=3';
 import * as streets from './places.js?v=3';
 
 const $=id=>document.getElementById(id), game=$('game'), panel=$('panel');
 const fixed=game.hasAttribute('data-fixed');
 const {km,points}=streets;
 const {generate,getPlace,parseGame,encodeGame,remember}=fixed
-  ?await import('../gateblikk-360/round.js?v=1'):streets;
+  ?await import('../gateblikk-360/round.js?v=2'):streets;
 const icons={
   left:'M15 5 8 12l7 7',right:'m9 5 7 7-7 7',up:'m5 15 7-7 7 7',down:'m5 9 7 7 7-7',
   plus:'M5 12h14M12 5v14',minus:'M5 12h14',close:'m6 6 12 12M18 6 6 18',
@@ -164,7 +164,7 @@ function start(hash=''){
   allKeys=Promise.all(deck).then(keys=>{
     if(signal.aborted)return;
     const url=new URL(location.href);
-    url.hash=encodeGame(keys);
+    url.hash=pinned?hash:encodeGame(keys);
     shareURL=url.href;
     history.replaceState(null,'',url);
     return keys;

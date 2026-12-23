@@ -14,6 +14,9 @@ function geography(){
     return r.json();
   }).then(({land,dots})=>{
     const countries=land.map(([name,lon,lat,area,rings],i)=>{
+      // Fiji straddles the date line. Centre its label on Viti Levu instead
+      // of using the arithmetic mean of positive and negative longitudes.
+      if(name==='Fiji'){lon=178;lat=-17.8}
       const path=new Path2D();
       let min=1,max=0,north=1,south=0;
       // Delta-coded Natural Earth rings, longitude and latitude in millidegrees.

@@ -20,10 +20,9 @@ figure b,figure a{position:absolute;background:#071e21ce;padding:2px 5px;color:w
 <details><summary>Bildekilder og posisjoner</summary><textarea aria-label="Kildeliste" readonly></textarea></details>
 <script type="module">
 const $=q=>document.querySelector(q);
-import {catalog} from './catalog.js?v=1';
-import {getPlace} from './round.js?v=1';
-const sets=await (await fetch('./kilder.json')).json();
-sets.push(catalog);
+import {active,getPlace} from './round.js?v=2';
+const sets=await (await fetch('./kilder.json?v=2')).json();
+sets.push(active);
 let page=0,controller;
 const pause=ms=>new Promise(done=>setTimeout(done,ms));
 async function draw(){
