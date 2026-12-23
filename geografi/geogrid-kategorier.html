@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kategorier og poeng · GeoGrid · OnlyFag</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+:root{--dark:#17352f;--green:#17674e;--muted:#496560;--line:#dce7df;--purple:#603589;--soft:#eff6f1;color:var(--dark);background:#edf3ef;font:16px/1.48 "Segoe UI",system-ui,sans-serif}
+body{margin:0 auto;padding:0 clamp(14px,4vw,42px) 56px;max-width:1180px}
+nav,.head,.filters,summary,.card-head,.item{display:flex;align-items:center;gap:12px}
+nav,summary,.card-head,.item{justify-content:space-between}
+nav{padding:20px 0;font-weight:650;font-size:14px}
+a{color:var(--green);text-underline-offset:3px}
+nav a{text-decoration:none}
+a:hover{text-decoration:underline}
+.head{gap:20px;margin:20px 0 24px}
+.head img{width:clamp(110px,16vw,170px);border-radius:13px;border:1px solid var(--line)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4.5vw,42px);line-height:1.1;letter-spacing:-.04em;color:var(--purple)}
+.head p{font-weight:600;color:var(--muted);margin-top:6px}
+.filters{flex-wrap:wrap;gap:10px}
+input,select,button{appearance:none;font:inherit;color:inherit;background:white;border:1px solid #c2d4ca;border-radius:11px;min-width:0;padding:11px 14px}
+input{flex:1 1 250px}
+select{appearance:auto}
+button{font-weight:650;cursor:pointer;color:var(--green)}
+button:hover{background:var(--soft)}
+:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+#status{font-size:14px;color:var(--muted);margin:13px 0 16px}
+#catalogue{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+section,.notes{border:1px solid var(--line);background:#fff;border-radius:17px;box-shadow:0 3px 9px #1d433808;overflow:hidden}
+.card-head{padding:13px 17px;background:#f7fbf7}
+h2{font-size:19px;letter-spacing:-.02em}
+.card-head span{color:var(--muted);font-weight:600;font-size:14px}
+summary{cursor:pointer;list-style:none;font-weight:550;font-size:15px;padding:11px 16px;line-height:1.32}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"";width:7px;height:7px;border:solid var(--green);border-width:0 1.8px 1.8px 0;transform:rotate(-45deg);flex-shrink:0}
+details[open]>summary:before{transform:rotate(45deg)}
+summary:hover,details[open]>summary{background:var(--soft);color:var(--green)}
+summary:focus-visible{outline-offset:-3px}
+summary span{flex:1}
+summary b{font-size:14px;background:#e8f4ed;color:var(--green);border-radius:9px;min-width:36px;text-align:center;padding:4px 6px;font-variant-numeric:tabular-nums}
+details+details,section details{border-top:1px solid var(--line)}
+.item{font-size:14px;padding:5px 16px 5px 35px}
+.item b{color:var(--purple);font-variant-numeric:tabular-nums}
+.item:nth-child(even){background:#f8faf9}
+.item:last-of-type{margin-bottom:7px}
+.hit{color:var(--green);font-weight:750}
+.notes{margin:18px 0}
+.notes summary{justify-content:start;font-weight:700;font-size:16px;padding:16px}
+.copy{padding:4px 18px 16px;font-size:15px;max-width:84ch}
+.copy p{margin-top:10px}
+h3{font-size:16px;margin:18px 0 4px}
+@media(max-width:770px){#catalogue{grid-template-columns:1fr}.head img{width:90px}.head{gap:12px;margin:6px 0 18px}.head p{font-size:14px}input{flex-basis:100%}select{flex:1}.filters{gap:8px}select,button{padding:10px}.head img{display:none}summary{padding-inline:13px}}
+@media print{nav,.filters,.head img{display:none}body{padding:0;font-size:10pt}section{break-inside:avoid}summary{padding:4px 6px;font-size:11pt}.card-head{padding:7px}}
+</style>
+</head>
+<body>
+<nav><a href="/geografi/geogrid.html">← GeoGrid</a><a href="/geokampen/">Geokampen →</a></nav>
+<main>
+<div class="head"><img alt="" src="/assets/geography/quiz-card-art/geogrid-8782b7ec9381.svg"><div><h1>Kategorier i GeoGrid</h1><p id="count"></p></div></div>
+<form class="filters" role="search">
+<input type="search" placeholder="Søk etter kategori eller land" aria-label="Søk etter kategori eller land" autocomplete="off">
+<select aria-label="Tema"><option value="">Alle temaer</option></select>
+<button type="reset">Nullstill</button>
+</form>
+<p id="status" role="status"></p>
+<div id="catalogue"></div>
+<details class="notes" id="poeng"><summary>Hvordan regnes poengene ut?</summary>
+<div class="copy">
+<p>Hvert riktig svar gir 100 brettpoeng pluss to bonuser. En rute med få mulige svar gir opptil 80 ekstra poeng. Land som er vanskelige å komme på, gir inntil 80 til. Tallet ved hvert land i lista er bare landbonusen.</p>
+<p>I samme rute gir Mali 46 i bonus og Sveits 12. Feil svar koster 10 poeng i den aktuelle ruta. Hint i originalspillet koster 30. Et riktig svar gir alltid minst 25 poeng.</p>
+<p>I Geokampen får du en andel av 100 poeng basert på de tre svarene dine. Full pott krever den beste kombinasjonen av tre ulike land i tre ulike ruter. I det vanlige spillet får du 100 ekstra poeng for å fullføre alle ni rutene.</p>
+<h3>Hvordan anslår vi hvor kjent et land er?</h3>
+<p>Vi bruker svarstatistikk fra JetPunk. Vi rangerer landene i hver quiz etter hvor mange som husket dem. Ved lik andel bruker vi gjennomsnittlig plassering. Landquizen på <a href="https://www.jetpunk.com/quizzes/how-many-countries-can-you-name/stats">engelsk</a> teller 28 %, og de på <a href="https://www.jetpunk.com/user-quizzes/20889/verdens-land/stats">norsk</a>, <a href="https://www.jetpunk.com/quizzes/lander-der-welt-quiz/stats">tysk</a> og <a href="https://www.jetpunk.com/quizzes/pays-du-monde/stats">fransk</a> teller 14 % hver. <a href="https://www.jetpunk.com/user-quizzes/176412/random-countries-on-the-world-map/stats">Kart</a> og <a href="https://www.jetpunk.com/quizzes/name-world-capitals/stats">hovedsteder</a> teller 15 % hver.</p>
+<p>For Guinea, Niger og de to Kongo-landene teller kart og hovedsteder halvparten hver, siden fritekstsvar lett kan treffe flere land. For Palestina brukes plasseringen i <a href="https://www.jetpunk.com/user-quizzes/309965/recognized-and-non-recognized-countries-of-the-world-quiz/stats">en utvidet landquiz</a>. Tallene anslår hva quizspillere husker. Deltakerne representerer ikke nødvendigvis befolkningen i et bestemt land.</p>
+</div></details>
+<details class="notes"><summary>Avgrensninger og kilder</summary><div class="copy">
+<p>Tallene gjelder de 175 landene i det norske spillet. En rute krever at begge kategoriene stemmer. Hvert land kan bare brukes én gang. Tre eller flere svar må være mulige i hver rute ved start. «Dobbelt landlåst» (2 land) og «Hovedstad på O» (3 land) er tatt ut av trekningen.</p>
+<h3>Kart og land</h3>
+<p>Verdensdelene følger inndelingen i GeoGrid. Nord-Amerika omfatter også Mellom-Amerika og Karibia. Kyst ved Middelhavet omfatter også delhav som Adriaterhavet. Donau teller både når den renner gjennom et land og når den danner grense. Ekvator må krysse land. <a href="https://www.icpdr.org/danube-basin/danube-river-basin/danube-river-basin-overview-map">ICPDR</a> · <a href="https://www.peakbagger.com/list.aspx?lid=1100">Fjelltopper</a></p>
+<p>Vi teller ulike naboer over land, også langs grenseelver. Avhengige områder regnes for seg. Canada grenser til USA og Grønland, Danmark i Europa bare til Tyskland. Kaspihavet teller som innsjø. Areal inkluderer innsjøer. Norge inkluderer Svalbard og Jan Mayen, Danmark er uten Grønland og Færøyene. <a href="https://unstats.un.org/unsd/demographic-social/products/dyb/documents/DYB2025/table03.pdf">FN</a> · <a href="https://kartverket.no/en/on-land/fakta-om-norge/storleiken-pa-landet">Kartverket</a> · <a href="https://www.canada.ca/en/global-affairs/news/2022/06/boundary-dispute.html">Hans Ø</a></p>
+<h3>Klima og religion</h3>
+<p>Årsmiddel er lufttemperaturen over hele landarealet i perioden 1991–2020, fra <a href="https://cv.cm/en/datasets/hottest-countries/">Verdensbankens klimadata</a>. For religion må over 60 % av befolkningen tilhøre religionen i 2020, ifølge <a href="https://www.pewresearch.org/religion/2025/06/09/how-the-global-religious-landscape-changed-from-2010-to-2020/">Pew Research Center</a>, supplert med <a href="https://academic.oup.com/view-large/442261887">Oxford Academic</a> for fem europeiske småstater.</p>
+<h3>Historie og samfunn</h3>
+<p>Selvstendighet fra Storbritannia og Frankrike omfatter også protektorater og mandatområder. Vi bruker landet som er oppgitt ved selvstendighet i <a href="https://start.csail.mit.edu/mirror/cia.gov/library/publications/the-world-factbook/fields/2088.html">The World Factbook</a>. For eksempel ble Bangladesh selvstendig fra Pakistan. For <a href="https://en.wikipedia.org/wiki/List_of_countries_that_have_gained_independence_from_Spain">spansk styre</a> teller også overganger til annen statsmakt på 1800-tallet. Sommer-OL følger dagens grenser rundt vertsbyen. <a href="https://www.worldstandards.eu/cars/list-of-left-driving-countries/">Kjøreside</a> · <a href="https://europa.eu/youreurope/citizens/travel/carry/using-euro/index_en.htm">Euro</a> · <a href="https://www.topendsports.com/events/summer/hosts/list-countries.html">OL-vertsland</a></p>
+<h3>Flagg og navn</h3>
+<p>Vi teller hovedfelter, striper, kors og frittstående symboler på <a href="https://flagpedia.net/">flaggene</a>. Små detaljer i riksvåpen teller ikke. Gull regnes som gult. Flere farger enn dem som er nevnt, er tillatt. Vi bruker det hvite flagget med svart skrift for Afghanistan.</p>
+<p>Vi teller bare bokstaver i navnene slik de skrives i spillet. For land med flere hovedsteder bruker vi blant annet Pretoria, Sucre, Mbabane og Sri Jayawardenepura Kotte. For Palestina bruker vi administrasjonssenteret Ramallah. Språk omfatter også språk som fungerer som offisielle i praksis.</p>
+</div></details>
+</main>
+<script type="module">
+import {catalogue,pool,bonus} from '../assets/geography/quiz-assets/geogrid-data.js';
+import {withLatitude} from '../assets/geography/quiz-assets/geogrid-latitudes.js?v=2';
+const find=s=>document.querySelector(s), results=find('#catalogue'), search=find('input'), select=find('select');
+const groups=[...new Set(catalogue.map(c=>c.topic))];
+const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ø','o');
+const element=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e};
+const names=pool.map(clean), order=(a,b)=>pool[a].localeCompare(pool[b],'nb');
+find('#count').textContent=catalogue.length+' kategorier · '+groups.length+' temaer · '+pool.length+' land';
+for(const g of groups) select.add(new Option(g,g));
+function render(){
+ const query=clean(search.value.trim());
+ const exact=names.indexOf(query);
+ const matches=i=>exact>=0 ? i===exact : query&&names[i].includes(query);
+ let count=0;
+ results.replaceChildren();
+ for(const g of groups){
+   if(select.value&&select.value!==g)continue;
+   const entries=catalogue.filter(c=>c.topic===g&&((exact<0&&clean(g+' '+withLatitude(c.label)).includes(query))||c.indices.some(matches)));
+   if(!entries.length)continue;
+   const section=element('section'), head=element('div',null,'card-head');
+   head.append(element('h2',g),element('span','Land'));
+   section.append(head);
+   for(const c of entries){
+     const card=element('details'), row=element('summary');
+     row.append(element('span',withLatitude(c.label)),element('b',String(c.indices.length)));
+     card.append(row);
+     card.ontoggle=()=>{
+       if(!card.open||card.childElementCount>1)return;
+       const items=element('div',null,'item');
+       items.append(element('b','Land'),element('b','Bonus'));
+       card.append(items);
+       for(const i of c.indices.slice().sort((a,b)=>Number(matches(b))-Number(matches(a))||order(a,b))){
+         const line=element('div',null,'item');
+         line.append(element('span',pool[i],matches(i)?'hit':''),element('b','+'+bonus[i]));
+         card.append(line);
+       }
+     };
+     section.append(card);
+     count++;
+   }
+   results.append(section);
+ }
+ find('#status').textContent=(count?count+' av '+catalogue.length+' kategorier. Velg en kategori for å se land og bonuspoeng.':'Ingen treff. Prøv et annet søk.');
+}
+find('form').onsubmit=e=>e.preventDefault();
+find('form').onreset=()=>queueMicrotask(render);
+search.oninput=select.onchange=render;
+render();
+</script>
+</body>
+</html>
+

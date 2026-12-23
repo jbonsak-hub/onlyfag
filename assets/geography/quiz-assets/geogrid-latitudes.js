@@ -17,11 +17,11 @@ function attach(doc){
   if(!heading || !board || heading.nextElementSibling?.classList.contains('area-note'))return;
   const note=doc.createElement('div');
   note.className='area-note';
-  note.style.cssText='font-size:14px;font-weight:600;line-height:1.35;margin-top:5px;color:var(--q-green,var(--green))';
+  note.style.cssText='font-size:14px;font-weight:650;line-height:1.35;margin-top:7px;padding:6px 10px;border-radius:8px;background:#fff3cd;color:#654204;width:fit-content;max-width:100%;box-sizing:border-box;text-wrap:balance';
   heading.after(note);
   function update(){
     const en=doc.documentElement.lang==='en';
-    const line=en?'Smaller countries earn more points.':'Mindre land gir flere poeng.';
+    const line=en?'Less familiar countries earn more points.':'Mindre kjente land gir flere poeng.';
     if(note.textContent!==line)note.textContent=line;
     for(const el of doc.querySelectorAll('.geogrid-criterion,.geogrid-modal-criteria span')){
       // Preserve the original text node for the game's language switcher.
@@ -55,3 +55,4 @@ if(frame){
   frame.addEventListener('load',()=>attach(frame.contentDocument));
   if(frame.contentDocument?.readyState==='complete')attach(frame.contentDocument);
 }
+

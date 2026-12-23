@@ -1,9 +1,9 @@
 // Reuse the three Kartlaboratorium games. The special quiz parameter
 // suppresses standalone random rounds, mobile streaks and remote trade lookup.
 // Each frame has isolated listeners; only the original static assets are cached.
-import '../assets/geography/trade-route.js?v=trade1';
+import '../assets/geography/trade-route.js?v=trade2';
 const labels = {globle:'Globle',tradle:'Tradle',travle:'Travle'};
-const css = new URL('./puzzles.css?v=trade1',import.meta.url);
+const css = new URL('./puzzles.css?v=trade2',import.meta.url);
 function ready(node, signal) {
   return new Promise((resolve,reject)=>{
     let timer;
@@ -39,7 +39,8 @@ async function loadFrame(root,signal){
   link.href=css.href;
   const styled=ready(link,signal);
   d.head.append(link);
-  await Promise.all([styled,window.installTradeRoute(w).ready]);
+  // Open at a regional scale without limiting manual zoom.
+  await Promise.all([styled,window.installTradeRoute(w,{regionalFocus:true}).ready]);
   if(signal?.aborted) return;
   return {frame,w,d};
 }
@@ -148,7 +149,7 @@ export async function render(ctx) {
       w.drawGloble();
     } else if (isTrade) {
       current.target=w.TRADLE_DATA[q.index];
-      description.textContent='Finn landet ut fra vareeksporten. Du har seks forsøk og mister 15 poeng per feil.';
+      description.textContent='Seks forsøk. Hver feil koster 15 poeng.';
       // Some slices are too small to label on touchscreens.
       const list=d.createElement('details');
       list.className='trade-list';
@@ -161,7 +162,11 @@ export async function render(ctx) {
         row.append(item.name,value);
         list.append(row);
       }
-      description.after(list);
+      const tools=d.createElement('div');
+      tools.className='trade-tools';
+      tools.append(list,section.querySelector('.tradle-help-bottom'));
+      description.after(tools);
+      el('tradleFeedback').setAttribute('role','status');
       w.drawTradle();
       w.renderTradleHistory();
     } else {

@@ -181,8 +181,7 @@ if(process.env.MONSTER_PREVIEW!=='1'){
   assert.deepEqual(a.next,b.next);
   const q=a.next.question;
   assert.ok(grid.public.max>0&&q.max>0);
-  const src=fs.readFileSync(new URL('../geokampen/grid.js',import.meta.url),'utf8');
-  const names=JSON.parse(src.match(/^const pool=(.+);/m)[1]);
+  const {pool:names}=await import('../assets/geography/quiz-assets/geogrid-rules.js');
   const answer=[];
   for(const i of [8,1,4]){
    const mask=1<<Math.floor(i/3)|8<<(i%3);
@@ -293,3 +292,4 @@ if(process.env.MONSTER_PREVIEW!=='1'){
   assert.deepEqual(rows.map(p=>[p.score,p.splits.streetview]),[[500,500],[0,0]]);
  });
 }
+

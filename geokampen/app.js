@@ -1,9 +1,9 @@
 import {render as classic} from './classics.js';
 import {render as maps,warmMaps} from './maps.js?v=5';
-import {render as puzzle,warmPuzzle} from './puzzles.js?v=4';
+import {render as puzzle,warmPuzzle} from './puzzles.js?v=5';
 
 import {render as streetView} from './streetview.js?v=1';
-import {render as grid} from './grid.js?v=4';
+import {render as grid} from './grid.js?v=5';
 
 const art='/assets/geography/quiz-card-art/';
 const modes=[
@@ -30,7 +30,7 @@ const tips={
  tradle:'Bruk eksportvarer og eksportverdi til å finne landet.',
  globle:'Finn det skjulte landet. Varmere farger betyr at du er nærmere.',
  travle:'Koble to land med en sammenhengende rute over land. Konturhint halverer poengene du kan få.',
- geogrid:'Finn land som passer begge kravene i tre valgfrie ruter. Mindre land gir flere poeng.'
+ geogrid:'Finn land som passer begge kravene i tre valgfrie ruter. Mindre kjente land gir flere poeng.'
 };
 const info=Object.fromEntries(modes.map(m=>[m.id,m]));
 const app=document.querySelector('#app'),dialog=document.querySelector('#dialog');
@@ -508,6 +508,7 @@ async function main(){
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 main();
+
 
 
 

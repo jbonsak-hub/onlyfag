@@ -49,7 +49,33 @@ body.competition > main.content,.competition section.module.active{
 .competition #travleFeedback:empty{display:none}
 .competition :is(.globle-history,.travle-history,.tradle-history){max-height:none;height:auto;min-height:0;gap:4px}
 .competition :is(.travle-guess-chip,.globle-row,.tradle-row){padding:5px 8px;font-size:13px}
-.competition .tradle-help-bottom{margin-top:0}
+/* Make room for all six guesses. Only the whole panel, never a tiny
+   history inside it, can scroll when the product list is expanded. */
+.competition .module aside.tradle-side{
+  display:grid!important;grid-template-columns:minmax(0,1fr) 76px;
+  grid-auto-rows:max-content;align-items:center;align-content:start!important;
+  padding:12px;gap:7px;
+}
+@media(min-width:701px){
+  .competition .module.active > .tradle-layout{grid-template-columns:clamp(312px,34%,344px) minmax(0,1fr)}
+}
+.competition .tradle-side .globle-stats{flex-wrap:nowrap;align-items:center}
+.competition .tradle-side .pill{padding:5px 8px;font-size:13px}
+.competition #tradleCount{white-space:nowrap}
+.competition #tradleBest{overflow-wrap:anywhere}
+.competition .tradle-side > *:not(.field,.row){grid-column:1/-1}
+.competition .tradle-side .row,.competition .tradle-side .feedback{margin:0}
+.competition .tradle-side .feedback{min-height:0;font-size:14px}
+.competition .tradle-side .feedback:empty,.competition #tradleHistory:empty{display:none}
+.competition .trade-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
+.competition .trade-tools:has([open]){grid-template-columns:1fr}
+.competition .tradle-help-bottom{margin:0;padding:0}
+.competition .tradle-globe-help-btn{padding:8px 10px}
+.competition .module #tradleHistory{margin:0;gap:3px;overflow:visible;max-height:none}
+.competition .tradle-row{font-size:14px;line-height:1.25;padding:4px 8px}
+.competition .tradle-row strong{overflow-wrap:anywhere}
+.competition .tradle-row:first-child{background:var(--greenSoft);border-color:#bddbcf}
+.competition .trade-complete .tradle-side > :is(.field,.row,p){display:none}
 .competition .tradle-chart-head{flex-wrap:wrap;gap:3px}
 .competition .trade-list{font-size:13px;color:var(--ink)}
 .competition .trade-list > summary{cursor:pointer;font-weight:650;color:var(--green);padding:5px 0}
@@ -69,11 +95,7 @@ body.competition > main.content,.competition section.module.active{
   .competition .module aside h2{font-size:16px}
   .competition .module aside p{font-size:12px}
   .competition .module :is(.globle-side,.travle-side,.tradle-side){min-height:270px}
-  .competition .module :is(.globle-history,.travle-history,.tradle-history){max-height:116px;overflow:auto}
-  .competition .module .tradle-side{display:grid!important;grid-template-columns:minmax(0,1fr) 76px;align-items:center;align-content:start!important}
-  .competition .tradle-side > *:not(.field,.row){grid-column:1/-1}
-  .competition .tradle-side .row{margin:0}
-  .competition .trade-complete .tradle-side > :is(.field,.row,p,.trade-list){display:none}
+  .competition .module :is(.globle-history,.travle-history){max-height:116px;overflow:auto}
   .competition .module.trade-complete .tradle-side{min-height:0}
   .competition .module :is(.travle-country-menu,.globle-country-menu){max-height:135px!important}
   .competition #tradleCoverage{display:none}

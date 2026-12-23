@@ -16,7 +16,7 @@
     Tyrkia:261778,Argentina:79703,Peru:74713,Indonesia:264706,Thailand:300740
   };
 
-  function install(w) {
+  function install(w,{regionalFocus=false}={}) {
     if (w.TradeRoute) return w.TradeRoute;
     const d=w.document, el=id=>d.getElementById(id), game=w.state.tradle, geo=w.d3.geo;
     const style=d.createElement('link');
@@ -47,7 +47,7 @@
     let advance=null, radius=1;
     const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
     const latest=()=>game.guesses[0]?.profile;
-    const maxZoom=64;
+    const maxZoom=64, focusLimit=regionalFocus?3:13;
     view.zoom=1;
     function draw(){
       if(popup.hidden) return;
@@ -73,6 +73,10 @@
       guesses.classed('correct',g=>g.correct).attr('data-country',g=>g.profile.country)
         .attr('d',g=>{
           const feature=w.tradleFeature(g.profile), point=feature?null:w.tradleCoord(g.profile);
+          // Preserve the location of tiny islands on a regional overview.
+          if(regionalFocus && feature && geo.area(feature)*radius*radius<20){
+            return path({type:'Point',coordinates:geo.centroid(feature)});
+          }
           return feature?path(feature):point?path({type:'Point',coordinates:point}):null;
         });
       minus.disabled=view.zoom<=1;
@@ -94,7 +98,7 @@
       const position=main?geo.centroid(main):country && w.tradleCoord(country);
       const [lon,lat]=position || [15,22];
       view.rotate=[-lon,-lat,0];
-      view.zoom=main?clamp(.55/Math.sqrt(geo.area(main)),1.25,13):country?12:1;
+      view.zoom=main?clamp(.55/Math.sqrt(geo.area(main)),1.25,focusLimit):country?Math.min(12,focusLimit):1;
       label.textContent=country?.country || (en()?'Globe':'Globus');
       label.classList.toggle('correct',!!game.guesses[0]?.correct);
       draw();

@@ -1,15 +1,12 @@
-import {withLatitude} from '../assets/geography/quiz-assets/geogrid-latitudes.js';
-// Same ascending area order as the GeoGrid snapshot in grid.mjs.
-const pool=["Vatikanstaten","Monaco","San Marino","Liechtenstein","Malta","Andorra","São Tomé og Príncipe","Luxemburg","Palestina","Kypros","Vanuatu","Trinidad og Tobago","Libanon","Brunei","Kosovo","Qatar","Jamaica","Montenegro","Gambia","Øst-Timor","Bahamas","Kuwait","Eswatini","Slovenia","Fiji","El Salvador","Djibouti","Belize","Israel","Rwanda","Salomonøyene","Nord-Makedonia","Burundi","Ekvatorial-Guinea","Lesotho","Haiti","Armenia","Albania","Belgia","Moldova","Taiwan","Guinea-Bissau","Bhutan","Nederland","Danmark","Estland","Sveits","Slovakia","Den dominikanske republikk","Bosnia-Hercegovina","Costa Rica","Kroatia","Irland","Togo","Litauen","Latvia","Sri Lanka","Georgia","Panama","Sierra Leone","Serbia","De forente arabiske emirater","Tsjekkia","Østerrike","Jordan","Aserbajdsjan","Ungarn","Portugal","Liberia","Sør-Korea","Island","Guatemala","Bulgaria","Malawi","Honduras","Cuba","Benin","Eritrea","Nord-Korea","Nicaragua","Hellas","Bangladesh","Tadsjikistan","Surinam","Nepal","Tunisia","Uruguay","Kambodsja","Syria","Senegal","Kirgisistan","Belarus","Guyana","Laos","Romania","Guinea","Ghana","Uganda","Storbritannia","Ecuador","Gabon","Burkina Faso","New Zealand","Filippinene","Oman","Polen","Italia","Elfenbenskysten","Vietnam","Malaysia","Kongo-Brazzaville","Finland","Tyskland","Zimbabwe","Norge","Paraguay","Japan","Irak","Sverige","Jemen","Kamerun","Usbekistan","Papua Ny-Guinea","Turkmenistan","Somalia","Spania","Thailand","Ukraina","Madagaskar","Kenya","Marokko","Botswana","Den sentralafrikanske republikk","Sør-Sudan","Frankrike","Afghanistan","Myanmar","Zambia","Tyrkia","Mosambik","Chile","Namibia","Pakistan","Nigeria","Venezuela","Tanzania","Egypt","Mauritania","Bolivia","Etiopia","Colombia","Niger","Sør-Afrika","Mali","Angola","Tsjad","Peru","Mongolia","Iran","Libya","Indonesia","Sudan","Saudi-Arabia","Mexico","Algerie","DR Kongo","Kasakhstan","Argentina","India","Australia","Brasil","Kina","USA","Canada","Russland"];
+import {withLatitude} from '../assets/geography/quiz-assets/geogrid-latitudes.js?v=2';
+import {pool, candidates, cellPoints} from '../assets/geography/quiz-assets/geogrid-rules.js';
 const sorted=pool.slice().sort((a,b)=>a.localeCompare(b,'nb'));
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f.]/g,'').trim().toLowerCase();
 const byName=new Map(pool.map((name,i)=>[norm(name),i]));
 export function render({root,question:q,submit,save,draft,signal,escape:esc}){
   q={...q,rows:q.rows.map(withLatitude),cols:q.cols.map(withLatitude)};
-  const cells=Array.from({length:9},(_,cell)=>{
-    const mask=(1<<Math.floor(cell/3))|(8<<(cell%3));
-    return q.profile.flatMap((v,i)=>(v&mask)===mask?[i]:[]);
-  });
+  const cells=candidates(q.profile);
+  if(q.bonus) for(const ids of cells) ids.sort((a,b)=>q.bonus[b]-q.bonus[a]||pool[a].localeCompare(pool[b],'nb'));
   const solved=new Map(),used=new Set(),wrong=Array(9).fill(0),history=[];
   let active=-1,raw=0,submitted=false;
   const label=i=>[q.rows[Math.floor(i/3)],q.cols[i%3]];
@@ -20,7 +17,8 @@ export function render({root,question:q,submit,save,draft,signal,escape:esc}){
     return '<button type="button" class="gg-cell" data-cell="'+i+'" aria-label="'+esc(label(i).join(' · '))+'"><span aria-hidden="true">+</span></button>';
   }).join('');
   root.innerHTML=`<div class="gg">
-    <div class="gg-top"><div><h2>Fyll tre valgfrie ruter</h2><p class="gg-note">Mindre land gir flere poeng.</p></div>
+    <div class="gg-top"><div class="gg-heading"><h2>Fyll tre valgfrie ruter</h2>
+      <p class="gg-note"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="m12 1 3.2 7.1 7.8.9-5.8 5.5 1.6 7.6-6.8-3.9-6.8 3.9 1.6-7.6L1 9l7.8-.9Z"/></svg>${q.bonus?'Mindre kjente land':'Mindre land'} gir flere poeng</p></div>
     <div class="gg-totals" aria-live="polite"><b id="gg-count"></b><span id="gg-points"></span></div></div>
     <div class="gg-board"><div class="gg-axis gg-corner" aria-hidden="true">×</div>
       ${q.cols.map(axis).join('')}${q.rows.map(row).join('')}</div>
@@ -48,9 +46,7 @@ export function render({root,question:q,submit,save,draft,signal,escape:esc}){
     submit(history.slice());
   }
   function value(i,id){
-    const ids=cells[i],rank=ids.indexOf(id);
-    const base=100+Math.round(80*Math.max(0,Math.min(1,(32-ids.length)/30)))+
-      Math.round(26*(1-rank/(ids.length-1)));
+    const base=cellPoints(q,cells[i],id);
     return Math.max(25,base-10*wrong[i]);
   }
   function move(i,id,replaying=false){
@@ -143,3 +139,4 @@ export function render({root,question:q,submit,save,draft,signal,escape:esc}){
     }
   };
 }
+
