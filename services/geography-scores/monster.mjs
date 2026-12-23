@@ -1,3 +1,4 @@
+import * as streetView from './monster-streetview.mjs';
 import * as grid from './grid.mjs';
 import * as maps from './monster-maps.mjs';
 import * as classic from './monster-classics.mjs';
@@ -6,7 +7,7 @@ import {data} from './rules.mjs';
 
 const modes = new Map([
   ['flagg', classic], ['hovedsteder', classic], ['kart', maps],
-  ['mapwiz', maps], ['steder',classic], ['worldle', maps], ['tradle', puzzles], ['globle', puzzles],
+  ['mapwiz', maps], ['steder',classic], ['streetview',streetView], ['worldle', maps], ['tradle', puzzles], ['globle', puzzles],
   ['travle', puzzles], ['geogrid', grid]
 ]);
 const countries = data.countries.map(({id,country,flagCode})=>({id,country,flagCode}));
@@ -44,7 +45,8 @@ export function buildDeck(counts, random=Math.random) {
   const order=[...modes].filter(([mode])=>Object.hasOwn(counts,mode));
   const active=order.filter(([mode])=>counts[mode]>0);
   const places=active.find(([mode])=>mode==='steder');
-  if(places){
+  // With Street View the menu order takes priority, including for custom subsets.
+  if(places && !(counts.streetview>0)){
     order.splice(order.indexOf(places),1);
     const before=active.filter(pair=>pair!==places)[Math.floor((active.length-1)/2)];
     order.splice(before ? order.indexOf(before) : 0,0,places);

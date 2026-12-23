@@ -2,6 +2,7 @@ import {render as classic} from './classics.js';
 import {render as maps,warmMaps} from './maps.js?v=5';
 import {render as puzzle,warmPuzzle} from './puzzles.js?v=4';
 
+import {render as streetView} from './streetview.js?v=1';
 import {render as grid} from './grid.js?v=4';
 
 const art='/assets/geography/quiz-card-art/';
@@ -11,6 +12,7 @@ const modes=[
  ['kart','Kart','./kart.svg',5,maps],
  ['mapwiz','MapWiz','mapwiz-c5d90f680025',5,maps],
  ['steder','Kjente steder','places-830fc9d17d9d',5,classic],
+ ['streetview','Street View','./streetview.svg',5,streetView],
  ['worldle','Worldle','worldle-29d4d35f3042',1,maps],
  ['tradle','Tradle','tradle-f2b3a7b1b437',1,puzzle],
  ['globle','Globle','./globle.webp',1,puzzle],
@@ -23,6 +25,7 @@ const tips={
  kart:'Finn stedet på kartet. Du har fem forsøk og mister 20 poeng for hver bom.',
  mapwiz:'Sett en nål på verdenskartet. Jo nærmere du treffer, desto flere poeng får du.',
  steder:'Velg riktig svar på spørsmål om kjente steder og severdigheter.',
+ streetview:'Se deg rundt fra et fast sted og sett en nål på kartet. Alle får samme utsikt. Innen 10 km får du full pott.',
  worldle:'Kjenn igjen et land på formen og terrenget. Avstand og retning hjelper deg videre.',
  tradle:'Bruk eksportvarer og eksportverdi til å finne landet.',
  globle:'Finn det skjulte landet. Varmere farger betyr at du er nærmere.',
@@ -95,7 +98,13 @@ function builder(){
  const recent=storage.get('recent')||[],saved=storage.get('config');
  const standard=modes.reduce((n,m)=>n+m.n,0);
  const presets=[['Klassisk',standard,m=>m.n],['Maraton',standard*2,m=>m.n*2]];
- const counts=Object.fromEntries(modes.map(m=>[m.id,saved?.version===2 ? saved.counts?.[m.id]??m.n : m.n]));
+ // Migrate old presets while leaving custom lists and deselected modes alone.
+ const previous=saved?.version===2 && saved.counts;
+ const oldPreset=previous && presets.find(([, ,amount])=>modes.every(m=>m.id==='streetview'||previous[m.id]===amount(m)));
+ const counts=Object.fromEntries(modes.map(m=>{
+  const defaultCount=previous && m.id==='streetview' ? (oldPreset?oldPreset[2](m):0) : m.n;
+  return [m.id,previous?.[m.id]??defaultCount];
+ }));
  const remember={...counts};
  app.innerHTML=top(`<button class="link" id="joinbtn">${icon('qr')} Har du en kode?</button>`)+`
  <header class="heading"><h1>Geokampen</h1>
@@ -319,7 +328,7 @@ function play(q,state,token){
    const result=state.last;
    update();
    try{if(typeof reveal==='function')reveal(result)}catch(e){console.warn(e)}
-   if(['kart','mapwiz','tradle','geogrid'].includes(mode))root.inert=false;
+   if(['kart','mapwiz','streetview','tradle','geogrid'].includes(mode))root.inert=false;
    const next=state.next?.mode;
    const label=state.finished?'Vis resultater':mode===next?'Neste oppgave':'Neste · '+info[next].name;
    foot.className=result.points>0?'good':'miss';

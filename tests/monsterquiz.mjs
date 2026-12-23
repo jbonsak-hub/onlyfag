@@ -234,3 +234,62 @@ if(process.env.MONSTER_PREVIEW!=='1'){
  });
 }
 
+
+if(process.env.MONSTER_PREVIEW!=='1'){
+ test('Street View follows places and precedes Worldle for both presets and custom games',()=>{
+  const names='flagg hovedsteder kart mapwiz steder streetview worldle tradle globle travle geogrid'.split(' ');
+  for(const n of [1,2,6]){
+   const {deck,layout}=buildDeck(Object.fromEntries(names.map((m,i)=>[m,i<6?5*n:n])));
+   assert.deepEqual(layout.map(q=>q.mode),names);
+   assert.equal(deck.length,35*n);
+   const photos=deck.filter(q=>q.mode==='streetview');
+   assert.equal(photos.length,5*n);
+   assert.equal(new Set(photos.map(q=>q.secret.country)).size,5*n);
+   assert.ok(photos.every(q=>Object.keys(q.public).sort().join()==='key,yaw' && Number.isFinite(q.public.yaw)));
+  }
+  const custom=buildDeck({worldle:1,streetview:2,steder:1,tradle:1});
+  assert.deepEqual(custom.layout.map(q=>q.mode),['steder','streetview','worldle','tradle']);
+  assert.throws(()=>buildDeck({streetview:31}),/invalid_config/);
+  assert.equal(buildDeck({streetview:0,flagg:1}).deck.length,1);
+  const max=buildDeck(Object.fromEntries(names.map(m=>[m,30])));
+  assert.equal(max.deck.length,330);
+  assert.ok(Buffer.byteLength(JSON.stringify(max.deck))<1800000);
+ });
+
+ test('Street View is fixed for all players, scored on the server and included in live and final scores',async()=>{
+  const {call,db}=fixture();
+  const input={counts:{streetview:5}};
+  const {quiz}=await call('create',input,'a',201);
+  assert.deepEqual((await call('create',input,'a',201)).quiz,quiz);
+  const code=quiz.code;
+  const deck=JSON.parse(db.prepare('SELECT deck FROM monster_quiz WHERE code=?').get(code).deck);
+  let a=await call(code+'/start',{nickname:'Bylaget'},'b');
+  let b=await call(code+'/start',{nickname:'Fjellaget'},'c');
+  for(const answer of [null,{},[0,0],{lat:'5',lon:0},{lat:91,lon:11},{lat:5,lon:-181}]){
+   await call(code+'/answer',{index:0,answer},'b',400);
+  }
+  for(let index=0;index<deck.length;index++){
+   assert.deepEqual(a.next,b.next);
+   assert.deepEqual(a.next.question,deck[index].public);
+   assert.deepEqual((await call(code+'/status',{},'b')).next,a.next);
+   const {lat,lon,city}=deck[index].secret;
+   const input={index,answer:{lat,lon}};
+   a=await call(code+'/answer',input,'b');
+   assert.deepEqual(await call(code+'/answer',input,'b'),a);
+   assert.equal(a.last.points,100);
+   assert.equal(a.last.km,0);
+   assert.ok(a.last.feedback.includes(city));
+   b=await call(code+'/answer',{index,skip:index>0,answer:{lat:-lat,lon:lon>0?lon-180:lon+180,points:100}},'c');
+   assert.equal(b.last.points,0);
+   assert.equal(b.last.city,city);
+   if(!index){
+    const {playing}=await call(code+'/scores?live=1');
+    assert.equal(playing.length,2);
+    assert.equal(playing.find(p=>p.player===a.player).splits.streetview,100);
+   }
+  }
+  const {rows,active}=await call(code+'/scores');
+  assert.equal(active,0);
+  assert.deepEqual(rows.map(p=>[p.score,p.splits.streetview]),[[500,500],[0,0]]);
+ });
+}

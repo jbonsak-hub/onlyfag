@@ -1,0 +1,123 @@
+/* Match the map rounds' edge-to-edge surface. Only this round loads the atlas. */
+#app.playing:has(#task .sv-stage){
+  --sv-pad:clamp(10px,1.2vw,19px);
+  --sv-paper:#fffffff5;
+  --sv-shadow:0 1px 3px #14293224,0 4px 20px #14293224;
+  display:flex;flex-direction:column;
+  width:min(97%,max(1200px,196dvh),1780px);height:100dvh;min-height:370px;
+  padding:10px 0 max(12px,env(safe-area-inset-bottom));
+}
+.playing:has(.sv-stage) .track{margin:8px 0 11px}
+.playing:has(.sv-stage) .round img{height:45px;width:97px}
+.playing:has(.sv-stage) .gamehead h1{font-size:22px}
+.game:has(.sv-stage){
+  display:flex;flex-direction:column;isolation:isolate;position:relative;
+  padding:0;overflow:hidden;flex:1;min-height:0;border-color:#193e4638;
+}
+#task:has(.sv-stage){position:relative;margin:0;width:100%;flex:1;min-height:0}
+.sv-stage,.sv-scene,.sv-wait{position:absolute;inset:0}
+.sv-stage{isolation:isolate;background:#e1efe9}
+.sv-wait{
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  z-index:2;gap:10px;background:#edf4f0;color:#375e55;font-weight:600;
+}
+.sv-scene:focus-visible{outline-offset:-4px}
+.game:has(.sv-stage) .status{display:contents}
+.game:has(.sv-stage) :is(#progress,#skip),.sv-lens,.sv-panel{
+  position:absolute;border:1px solid #193e461a;background:var(--sv-paper);
+  color:#163633;box-shadow:var(--sv-shadow);border-radius:13px;
+}
+.game:has(.sv-stage) :is(#progress,#skip){
+  top:var(--sv-pad);z-index:2;display:inline-flex;align-items:center;
+  font-size:14px;min-height:39px;padding:8px 12px;font-weight:650;
+}
+.game:has(.sv-stage) #progress{left:var(--sv-pad);pointer-events:none}
+.game:has(.sv-stage) #skip{right:var(--sv-pad);color:var(--green)}
+.game:has(.sv-stage) #skip:hover{background:white;color:var(--purple)}
+.sv-stage:not(.sv-ready) :is(.sv-lens,.sv-credit,.sv-mobile),
+.sv-stage:not(.sv-ready,.sv-finished) .sv-panel,
+.sv-stage.sv-large :is(.sv-lens,.sv-credit,.sv-mobile),
+.sv-stage.sv-finished .sv-answer,.sv-stage:not(.sv-finished) .sv-legend{display:none}
+.sv-lens{
+  left:var(--sv-pad);bottom:calc(var(--sv-pad) + 33px);
+  display:grid;padding:2px;
+}
+.sv-lens button,.sv-open{
+  width:37px;height:37px;display:grid;place-items:center;border-radius:10px;
+}
+.sv-lens button:hover,.sv-open:hover{background:#ebf4ef;color:var(--green)}
+.sv-lens button+button{border-top:1px solid #16363316}
+.sv-credit{
+  position:absolute;left:var(--sv-pad);bottom:var(--sv-pad);
+  max-width:calc(100% - clamp(295px,27vw,450px) - 3 * var(--sv-pad));
+  font-size:12px;line-height:1.35;border-radius:8px;padding:5px 9px;
+  background:#102128dc;color:#fff;overflow-wrap:anywhere;
+}
+.sv-credit summary{cursor:pointer;font-weight:550}
+.sv-credit[open] summary{margin-bottom:4px}
+.sv-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.sv-panel{
+  bottom:var(--sv-pad);right:var(--sv-pad);z-index:1;
+  width:clamp(295px,27vw,450px);display:flex;flex-direction:column;
+  gap:5px;padding:5px;border-radius:18px;
+}
+.sv-wrap{position:relative;isolation:isolate;overflow:hidden;border-radius:13px 13px 8px 8px;height:clamp(165px,15.7vw,268px)}
+.sv-wrap .sv-map{height:100%;container-type:inline-size}
+.sv-open{
+  position:absolute;top:9px;right:9px;z-index:1;
+  background:white;box-shadow:0 2px 8px #09213923;
+}
+.sv-stage:not(.sv-large) .atlas-tools{top:auto;bottom:7px;left:7px}
+.sv-stage .sv-answer:disabled{opacity:1;background:#e5f0ea;color:#255943}
+.sv-mobile.btn{
+  display:none;position:absolute;bottom:calc(var(--sv-pad) + 33px);right:var(--sv-pad);
+  box-shadow:var(--sv-shadow);
+}
+.sv-large .sv-panel{inset:calc(var(--sv-pad) + 48px) var(--sv-pad) var(--sv-pad);width:auto}
+.sv-large .sv-wrap{height:auto;flex:1;min-height:0}
+.sv-legend{
+  display:flex;align-items:center;justify-content:center;gap:20px;
+  font-size:13px;font-weight:650;line-height:1.6;
+}
+.sv-legend span::before{
+  content:"";display:inline-block;width:9px;height:9px;margin-right:6px;
+  background:#08724c;border-radius:50%;
+}
+.sv-legend span:first-child::before{background:#be412a}
+.game:has(.sv-stage) #feedback:not([hidden]){
+  flex-direction:row;align-items:center;margin:0;gap:14px;
+  border-radius:0;padding:10px 13px 10px 18px;
+}
+.game:has(.sv-stage) #feedback .btn{max-width:50%}
+.game:has(.sv-stage) #feedback b{white-space:nowrap}
+
+@media(max-width:740px),(max-height:540px){
+  #app.playing:has(#task .sv-stage){padding-top:7px;--sv-pad:9px}
+  .playing:has(.sv-stage) .round img{height:37px;width:68px}
+  .playing:has(.sv-stage) .gamehead h1{font-size:19px}
+  .playing:has(.sv-stage) .track{margin:7px 0 9px}
+  .game:has(.sv-stage) :is(#progress,#skip){font-size:13px;padding:6px 9px;gap:4px;min-height:36px}
+  .sv-stage:not(.sv-large) .sv-panel{display:none}
+  .sv-stage .sv-mobile{display:inline-flex}
+  .sv-lens{grid-auto-flow:column}
+  .sv-lens button+button{border-top:0;border-left:1px solid #16363316}
+  .sv-lens button{width:34px}
+  .sv-mobile.btn{padding:8px 11px;font-size:14px}
+  .sv-credit{max-width:calc(100% - 2 * var(--sv-pad));font-size:11px}
+  .sv-large .sv-panel{top:calc(var(--sv-pad) + 43px)}
+  .game:has(.sv-stage) #feedback:not([hidden]){padding:7px 8px 7px 12px;font-size:13px;gap:8px}
+  .game:has(.sv-stage) #feedback .btn{font-size:14px;padding:8px 10px;max-width:46%}
+  .game:has(.sv-stage) #feedback b{display:block}
+}
+@media(max-height:510px){
+  #app.playing:has(#task .sv-stage){padding:4px 0 6px;min-height:300px;--sv-pad:6px}
+  .playing:has(.sv-stage) .round img{display:none}
+  .playing:has(.sv-stage) :is(.round>div,.player){display:flex;align-items:center;gap:10px}
+  .playing:has(.sv-stage) .gamehead h1{font-size:17px}
+  .playing:has(.sv-stage) .track{margin:4px 0 6px}
+  .game:has(.sv-large) #progress{display:none}
+  .game:has(.sv-large) #skip{top:var(--sv-pad);left:var(--sv-pad);right:auto}
+  .sv-large.sv-finished .sv-panel{top:var(--sv-pad)}
+  .sv-large .sv-answer{min-height:36px;padding:6px}
+  .sv-large .sv-map .atlas-tools button{width:29px;height:29px}
+}
