@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id), game=$('game'), panel=$('panel');
 const fixed=game.hasAttribute('data-fixed');
 const {km,points}=streets;
 const {generate,getPlace,parseGame,encodeGame,remember}=fixed
-  ?await import('../gateblikk-360/round.js?v=4'):streets;
+  ?await import('../gateblikk-360/round.js?v=5'):streets;
 const icons={
   left:'M15 5 8 12l7 7',right:'m9 5 7 7-7 7',up:'m5 15 7-7 7 7',down:'m5 9 7 7 7-7',
   plus:'M5 12h14M12 5v14',minus:'M5 12h14',close:'m6 6 12 12M18 6 6 18',
@@ -59,7 +59,6 @@ function credit(p){
     return a;
   };
   const author=p.source+' · '+p.author;
-  // Some source URLs contain the answer. Keep credit visible during play.
   if(fixed&&state()==='play'){
     // Source names, photographers and URLs can all give away the location.
     const details=document.createElement('details'),summary=document.createElement('summary');
@@ -107,7 +106,7 @@ function renderPhoto(p,img,token,first=false){
   photo=p;
   viewer.set(img,p.offset,first?p.offset+(p.yaw||0):heading,p.coverage,p.panorama);
   if(fixed){
-    const label=p.panorama&&!p.panorama.loop?(p.panorama.ratio<2?'Utsnitt':'Panorama'):'360°';
+    const label=p.panorama&&!p.panorama.loop?'Utsnitt':'360°';
     game.querySelector('.brand span').textContent=label==='360°'?'Fast ståsted':label;
     $('scene').setAttribute('aria-label',label+'. Dra med mus eller bruk piltastene. Zoom med pluss og minus.');
   }
@@ -208,7 +207,7 @@ async function step(i,isReview=false){
     remember(key);
     change('play');renderPhoto(p,img,token,true);
     if(review){showResult();return}
-    if(p.panorama&&!p.panorama.loop)tip(p.panorama.ratio<2?'Utsnitt · Zoom inn for å se detaljer':'Panorama · Dra sidelengs for å se mer',3200);
+    if(p.panorama&&!p.panorama.loop)tip('Dra eller zoom for å se mer',3200);
     else if(!i)tip(fixed?'Dra for å se deg rundt · Zoom inn':p.next||p.prev?'Dra for å se deg rundt · Gå med pilene':'Dra for å se deg rundt · Zoom for å finne spor',4200);
     else if(!fixed&&!p.next&&!p.prev)tip('360° · Ett ståsted',2400);
     // Only one following preview, never the whole set of full-resolution photos.

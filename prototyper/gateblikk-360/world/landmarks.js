@@ -177,5 +177,8 @@ export default [
 ["mp49563113","Bangui","Den sentralafrikanske republikk",4.36197,18.58295,-19,"AF","Alllexxxis","by-sa/4.0","0/04","Bangui_City_WV_banner.jpg","u",6.993007,false],
 ["mp62534575","Hamoudi-moskeen i Djibouti","Djibouti",11.592469,43.145964,0,"AF","Francisco Anzola","by/2.0","d/dc","Hamoudi_mosque_(24856003400).jpg","k",1.504061,false],
 ["mp205136430","Bissau","Guinea-Bissau",11.861436,-15.583244,-38,"AF","Aboubacarkhoraa","by-sa/4.0","5/5a","View_of_Bissau_03.jpg","u"],
-["mp53017508","Torre de la Libertad, Bata","Ekvatorial-Guinea",1.873221,9.769807,0,"AF","tadpolefarm","by-sa/3.0","e/e2","Torre_libertad,_Bata_-_panoramio.jpg","k",1.333333,false]
+["mp53017508","Torre de la Libertad, Bata","Ekvatorial-Guinea",1.873221,9.769807,0,"AF","tadpolefarm","by-sa/3.0","e/e2","Torre_libertad,_Bata_-_panoramio.jpg","k",1.333333,false],
+["mp195346172","Markedsgata i Bayanga","Den sentralafrikanske republikk",2.8833,16.3167,0,"AF","JosepMGracia","by-sa/4.0","4/42","Market_street_in_Bayanga,_Central_African_Republic.jpg","b",1.505618,false],
+["mp54526861","Salto Ángel, Canaima","Venezuela",5.97779,-62.543707,0,"SA","Eduardo Manchon","by-sa/3.0","3/38","Salto_del_Angel,_Canaima_-_panoramio_(3).jpg","v",1.5,false],
+["mp182102817","Salar de Uyuni","Bolivia",-20.495526,-67.030334,-20,"SA","Abel Maestro Garcia","pd","8/80","Uyuni_Salt_Lake_(Salar_de_Uyuni),_Bolivia,_12-2022.jpg","n",2.533049,false]
 ];

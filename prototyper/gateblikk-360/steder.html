@@ -56,7 +56,7 @@ button:first-child{grid-column:span 2}button{font-size:14px;padding:8px}
 <div class="head">
 <div><h1>Steder i Gateblikk 360</h1><div id="sub" aria-live="polite"></div></div>
 <div class="filters">
-<select id="motif" aria-label="Motiv"><option value="">Alle motiver</option><option value="historie">Byggverk og historiske steder</option></select>
+<select id="motif" aria-label="Motiv"><option value="">Alle motiver</option><option value="historie">Byggverk og historiske steder</option><option value="natursteder">Kjente natursteder</option></select>
 <select id="site" aria-label="Velg et kjent sted" hidden></select>
 </div>
 </div>
@@ -71,16 +71,18 @@ button:first-child{grid-column:span 2}button{font-size:14px;padding:8px}
 <footer><a href="utvalg.html">Bla i panoramaene →</a><span>Kart fra <a href="https://www.naturalearthdata.com/">Natural Earth</a> · Stedsnavn fra <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</span></footer>
 </main>
 <script type="module">
-import {active,theme} from './round.js?v=4';
+import {active,theme} from './round.js?v=5';
 const $=s=>document.querySelector(s), canvas=$('#map'),ctx=canvas.getContext('2d');
 const regions={'':'Hele verden',EU:'Europa',AS:'Asia',AF:'Afrika',NA:'Nord-Amerika',SA:'Sør-Amerika',OC:'Oseania'};
 const themes={u:'Bymiljø',b:'Småsteder',k:'Kultur og arkitektur',r:'Veier og kulturlandskap',f:'Fjell og høyland',v:'Vann og kyst',n:'Natur og skog'};
 const fmt=n=>n.toLocaleString('nb-NO');
 const heritage=new Set('mlathens mlangkor mlbagan mlchichen p7 mldelphi mlefes mp30666363 ml185936502 mlbel mlpers mp108350131 mlpompeii mlstones mltikal mltroy mlthames mlberlin mp77013428 mlcn mlparis mlmidtown ml180149742 mlcristo mlrushmore mlsphinx mlalhambra mlforbidden mlwhitehouse mlhagia mlsagrada w65 mlnotre mlmoscow mltaj mlversailles mlgolden'.split(' '));
+const nature=new Set('mp54526861 w28 mlniagara mf71274322 mlvalley mlcanyon mlokavango a6fd8f7 mp182102817 mf121086914 mp84651731 mlrum mlyellow mlyosemite'.split(' '));
+const collections=new Map([['historie',heritage],['natursteder',nature]]);
 const motif=$('#motif'), site=$('#site');
-const nameOf=r=>r[0]==='w65'?'Louvre, Paris':r[1];
+const nameOf=r=>r[0]==='w65'?'Louvre, Paris':r[0]==='a6fd8f7'?'Pampas, sør for Pehuajó':r[1];
 const params=new URLSearchParams(location.search);
-if(params.get('motiv')==='historie')motif.value='historie';
+if(collections.has(params.get('motiv')))motif.value=params.get('motiv');
 for(const [key,name] of Object.entries(themes))motif.add(new Option(name,key));
 let region='',rows=active,selected=null,points=[];
 const land=new Path2D();
@@ -145,9 +147,10 @@ canvas.onclick=e=>{
   inspect(hit);
 };
 function update(){
-  const t=motif.value, matches=active.filter(r=>t==='historie'?heritage.has(r[0]):!t||theme(r)===t);
+  const t=motif.value, collection=collections.get(t);
+  const matches=active.filter(r=>collection?collection.has(r[0]):!t||theme(r)===t);
   rows=matches.filter(r=>!region||r[6]===region);
-  site.hidden=t!=='historie'||!rows.length;
+  site.hidden=!collection||!rows.length;
   if(!site.hidden){
     site.replaceChildren(new Option('Velg et sted',''));
     for(const r of rows.slice().sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'nb')))
@@ -171,7 +174,7 @@ for(const [key,name] of Object.entries(regions)){
   $('aside').append(el);
 }
 motif.onchange=()=>{
-  history.replaceState(null,'',location.pathname+(motif.value==='historie'?'?motiv=historie':''));
+  history.replaceState(null,'',location.pathname+(collections.has(motif.value)?'?motiv='+motif.value:''));
   update();
 };
 site.onchange=()=>inspect(rows.find(r=>r[0]===site.value));

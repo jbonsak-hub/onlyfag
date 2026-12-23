@@ -1,6 +1,6 @@
 // Keep earlier links playable when we refine the framing or retire a photo.
 import {catalog as original} from './catalog.js?v=2';
-import landmarks from './world/landmarks.js';
+import landmarks from './world/landmarks.js?v=2';
 import batch0 from './world/set-1.js';
 import batch1 from './world/set-2.js';
 import batch2 from './world/set-3.js';
@@ -164,7 +164,7 @@ const coverage={mx110303315:[59,38],mx110073179:[47,37],mx134837258:[35,25],
   "ma13":[90,55],
   "ma29":[90,52]};
 // Sites identified by the viewpoint in the scene rather than camera EXIF.
-const estimated=new Set(['mp49563113','mp3147294','mp116815551','mlsphinx','mlefes','mlstones','mlangkor','mlnotre','mlforbidden','mlcn','mlrushmore','mlcristo']);
+const estimated=new Set(['mp195346172','mp49563113','mp3147294','mp116815551','mlsphinx','mlefes','mlstones','mlangkor','mlnotre','mlforbidden','mlcn','mlrushmore','mlcristo']);
 export async function getPlace(key,signal){
   const [,city,country,lat,lon,direction,,credit,lic,dir,file]=entries.get(key);
   const yaw=location.hash.startsWith('#2.')?(previousYaw[key]??direction):direction;
