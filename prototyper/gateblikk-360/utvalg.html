@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="nb">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bildeutvalg · Gateblikk 360</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1d403a;background:#edf2ef;font:14px system-ui}nav{display:flex;gap:8px;align-items:center;min-height:50px;padding:6px 12px;flex-wrap:wrap}
+a{color:inherit;text-decoration:none}button,select{font:inherit;background:white;border:1px solid #c5d4cc;border-radius:7px;padding:6px;color:inherit;cursor:pointer}button:disabled{opacity:.45}
+section{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:0 5px 5px}figure{display:flex;position:relative;align-items:center;justify-content:center;margin:0;min-width:0;overflow:hidden;height:calc((100dvh - 74px)/5);min-height:105px;border-radius:6px;background:#d8e5e1}
+figure img{max-width:100%;height:100%;width:100%;object-fit:cover}
+figure b,figure a{position:absolute;background:#071e21ce;padding:2px 5px;color:white;border-radius:4px;font-size:11px;max-width:99%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}figure b{top:3px;left:3px}figure a{bottom:2px;left:3px}figure a:hover{text-decoration:underline}details{padding:9px}textarea{width:100%;height:50vh}summary{cursor:pointer}
+@media(max-width:850px){section{grid-template-columns:repeat(3,1fr)}}@media(max-width:520px){section{grid-template-columns:repeat(2,1fr)}}
+</style>
+<nav><a href="../">‹ Prototyper</a><strong>Gateblikk 360</strong>
+<select id="source" aria-label="Bildekilde"><option>Wikimedia Commons</option><option>Poly Haven</option><option>Panoramax</option></select>
+<button id="back">Forrige</button><span id="status"></span><button id="forward">Neste</button>
+<button id="retry">Prøv igjen</button></nav>
+<section></section>
+<details><summary>Bildekilder og posisjoner</summary><textarea aria-label="Kildeliste" readonly></textarea></details>
+<script type="module">
+const $=q=>document.querySelector(q);
+const sets=await (await fetch('./kilder.json')).json();
+let page=0,controller;
+const pause=ms=>new Promise(done=>setTimeout(done,ms));
+async function draw(){
+ controller?.abort();controller=new AbortController();
+ const {signal}=controller, mode=$('select').selectedIndex, data=sets[mode];
+ const start=page*25, end=Math.min(data.length,start+25);
+ $('#back').disabled=!start;$('#forward').disabled=end>=data.length;
+ $('#status').textContent=(start+1)+'–'+end+' / '+data.length;
+ $('section').replaceChildren();
+ const exports=new Map();
+ $('textarea').value='';
+ const jobs=data.slice(start,end).map((record,i)=>{
+  const index=start+i,cell=document.createElement('figure'),tag=document.createElement('b'),credit=document.createElement('a');
+  const [town,region,lat,lon,author,license,dir,file]=record;
+  tag.textContent=(index+1)+' · '+town; cell.append(tag,credit);$('section').append(cell);
+  const show=(urls,link,name,lic,ref)=>{
+   const img=new Image();img.alt='';img.referrerPolicy='no-referrer';
+   credit.href=link;credit.target='_blank';credit.rel='noopener';
+   credit.textContent=name+' · '+lic;
+   img.onload=()=>{
+    if(signal.aborted)return;
+    exports.set(index,index+1+' '+ref);
+    $('textarea').value=[...exports.keys()].sort((a,b)=>a-b).map(i=>exports.get(i)).join('\n');
+   };
+   const load=()=>{if(signal.aborted)return;if(urls.length)img.src=urls.shift();else img.remove()};
+   img.onerror=load;cell.prepend(img);load()
+  };
+  if(mode===0){
+   const f=encodeURIComponent(file);
+   show([500,960].map(w=>'https://upload.wikimedia.org/wikipedia/commons/thumb/'+dir+'/'+f+'/'+w+'px-'+f),
+    'https://commons.wikimedia.org/wiki/File:'+f,author,'CC '+license,town+' '+lat+' '+lon)
+  }else if(mode===1){
+   show(['https://cdn.polyhaven.com/asset_img/primary/'+file+'.png?width=420&height=210&format=webp','https://cdn.polyhaven.com/asset_img/primary/'+file+'.png?width=400'],
+    'https://polyhaven.com/a/'+file,author,'CC0',file+' '+lat+' '+lon)
+  }else return async()=>{
+   const b=[lon-.05,lat-.04,lon+.05,lat+.04].map(n=>n.toFixed(4)).join(',');
+   const api='https://api.panoramax.xyz/api/search?bbox='+b+'&filter=field_of_view%3D360&limit=8';
+   try{
+    const r=await fetch(api,{signal:AbortSignal.any([signal,AbortSignal.timeout(8000)])});
+    const {features}=await r.json();
+    const f=features.find(f=>{
+     const p=f.properties;
+     return p['pers:interior_orientation']?.field_of_view===360&&p['geovisio:producer']&&/^CC(-BY(-SA)?-[234]\.0|0-1\.0)$/.test(p.license)&&f.assets.sd?.href?.startsWith('https://')
+    });
+    if(!f){credit.textContent='Ingen treff';return}
+    show([f.assets.thumb?.href,f.assets.sd.href].filter(url=>url?.startsWith('https://')),
+     'https://api.panoramax.xyz/#focus=pic&pic='+f.id,f.properties['geovisio:producer'],f.properties.license,f.id)
+   }catch{credit.textContent='Ingen kontakt'}
+  };
+ }).filter(Boolean);
+ async function worker(){while(jobs.length&&!signal.aborted){await jobs.shift()();await pause(400)}}
+ if(mode===2)await Promise.all([worker(),worker()]);
+}
+$('select').onchange=()=>{page=0;draw()};
+$('#back').onclick=()=>{page--;draw()};
+$('#forward').onclick=()=>{page++;draw()};
+$('#retry').onclick=draw;
+draw();
+</script>
+</html>
