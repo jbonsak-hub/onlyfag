@@ -27,3 +27,4 @@
   .mp-map .mp-river { stroke-width:2 }
   .mp-map .mp-hit { stroke-width:9 }
 }
+.mp-map .mp-dot { transform-box:fill-box; transform-origin:center; transform:scaleX(var(--mqm-x,1)) }

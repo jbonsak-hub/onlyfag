@@ -10,6 +10,8 @@ const names = new Set(countries.map(c => c.country));
 const mapPools = Object.fromEntries(continents.map(region =>
   [region, data.kart[region].filter(name => names.has(name))]));
 Object.assign(mapPools, {statle:data.statle, fylker:data.fylker, bydeler:data.bydeler});
+const allMaps = {...mapPools,...physical.pools};
+const regions = Object.keys(allMaps);
 
 // Small island countries (roughly under 50,000 km²), including countries that
 // share an island. A tiny marker alone is not a reliable proxy, e.g. Haiti.
@@ -18,25 +20,27 @@ const smallIslands = new Set(data.countries.filter(c => islandCodes.has(c.flagCo
 
 function mapRound(count, random) {
   if (!Number.isInteger(count) || count < 0 || count > 30) throw Error('invalid_config');
-  const remaining = new Map(Object.entries(mapPools).map(([region,names])=>[region,new Set(names)]));
-  // Each of the four physical maps and nine regional maps has an equal draw.
-  const usePhysical = Array.from({length:count}, () => random() < 4/(4+remaining.size));
-  const extra = physical.generate(usePhysical.filter(Boolean).length,random);
+  // A single shuffled cycle keeps all 13 maps in every 13-question window,
+  // including where two cycles meet. Draw a fresh target on every visit.
+  const cycle = sample(regions,Math.min(count,regions.length),random);
+  const seen = new Set();
   let countriesAsked = 0, islandDrawn = false;
-  return usePhysical.map(use => {
-    if (use) return extra.shift();
-    // Only country questions count towards the initial three. Reconsider all
-    // maps each time, as Oceania can become eligible again after that point.
+  return Array.from({length:count}, (_,i) => {
+    const region = cycle[i % cycle.length];
+    const country = continents.includes(region);
     const allowIsland = countriesAsked >= 3 && !islandDrawn;
-    const available = Array.from(remaining, ([region,names]) =>
-      [region, Array.from(names).filter(name => allowIsland || !smallIslands.has(name))]
-    ).filter(([,pool]) => pool.length);
-    const [region,pool] = available[Math.floor(random()*available.length)];
+    const pool = allMaps[region].filter(name => !seen.has(name) &&
+      (!country || allowIsland || !smallIslands.has(name)));
+    if (!pool.length) throw Error('invalid_config');
     const name = pool[Math.floor(random()*pool.length)];
-    remaining.get(region).delete(name);
-    if (continents.includes(region)) countriesAsked++;
-    if (smallIslands.has(name)) islandDrawn = true;
-    return {public:{region,name,attempts:5}, secret:name};
+    seen.add(name);
+    if (country) {
+      countriesAsked++;
+      if (smallIslands.has(name)) islandDrawn = true;
+    }
+    const question = {region,name,attempts:5};
+    if (Object.hasOwn(physical.pools,region)) question.physical = true;
+    return {public:question,secret:name};
   });
 }
 const retired = new Set(data.mapwizRetired);
@@ -44,6 +48,34 @@ const pointCategories = ['capitals','cities','landmarks','nature','mountains','s
 const targets = pointCategories.flatMap(category => data.mapwiz[category]).filter(t =>
   !retired.has(t.id) && t.lat <= 78.5 && t.lat >= -58.8 && t.name !== 'Pampas'
 );
+// Use the same assignments as standalone MapWiz, limited to point targets.
+const byId = new Map(targets.map(t=>[t.id,t]));
+const levels = [['easy','Normal'],['medium','Vanskelig'],['hard','Hjerterå']].map(([key,label])=>({
+  label, pool:data.mapwizDifficulties[key].map(id=>byId.get(id)).filter(Boolean)
+}));
+const norwegian = targets.filter(t=>t.category==='place:Norge');
+
+function mapwizRound(count,random) {
+  if (!Number.isInteger(count) || count < 0 || count > 30) throw Error('invalid_config');
+  const domestic = new Set(sample(norwegian,24,random));
+  const seen = new Set();
+  let lastNorway = -13, previous;
+  return Array.from({length:count}, (_,i) => {
+    const {label,pool} = levels[i < 5 ? 0 : (i-5) % levels.length];
+    const eligible = pool.filter(t=>!seen.has(t.name) &&
+      (t.category!=='place:Norge' || (i-lastNorway>=13 && domestic.has(t))));
+    // Prefer a new category and a different part of the world within this level.
+    const varied = previous && eligible.filter(t=>t.category!==previous.category && distance(t,previous)>=1800);
+    const choices = varied?.length ? varied : eligible;
+    if (!choices.length) throw Error('invalid_config');
+    const target = choices[Math.floor(random()*choices.length)];
+    const {name,category,lat,lon} = target;
+    if (category==='place:Norge') lastNorway=i;
+    seen.add(name);
+    previous=target;
+    return {public:{name,category,level:label},secret:{lat,lon}};
+  });
+}
 
 function sample(pool, count, random) {
   const list = pool.slice();
@@ -57,13 +89,7 @@ function sample(pool, count, random) {
 
 export function generate(mode,count,random) {
   if (mode === 'kart') return mapRound(count,random);
-  if (mode === 'mapwiz') {
-    // Draw from multiple categories, with a small cap on the domestic group.
-    const pool = [...targets.filter(t => t.category !== 'place:Norge'),
-      ...sample(targets.filter(t => t.category === 'place:Norge'), 24, random)];
-    return sample(pool,count,random).map(({name,category,lat,lon}) =>
-      ({public:{name,category}, secret:{lat,lon}}));
-  }
+  if (mode === 'mapwiz') return mapwizRound(count,random);
   if (mode !== 'worldle') throw Error('invalid_config');
   return sample(countries,count,random).map(({country,region,index}) => ({
     public:{index,region}, secret:country

@@ -1,22 +1,12 @@
 import data from './data.json' with {type:'json'};
 
 // Same four maps and current 41-river revision as the standalone quiz.
-const pools = {
+export const pools = {
   rivers:data.kartRiversV2,
   mountains:data.kart.mountains,
   lakes:data.kart.lakes,
   seas:data.kart.seas
 };
-
-export function generate(count,random) {
-  if (!Number.isInteger(count) || count < 0 || count > 30) throw Error('invalid_config');
-  const groups = Object.entries(pools).map(([key,list])=>[key,list.slice()]);
-  return Array.from({length:count}, () => {
-    const [region,list] = groups[Math.floor(random()*groups.length)];
-    const [name] = list.splice(Math.floor(random()*list.length),1);
-    return {public:{physical:true,region,name,attempts:5},secret:name};
-  });
-}
 
 export function skip(q) {
   return {feedback:q.secret,reveal:q.secret};

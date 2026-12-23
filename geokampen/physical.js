@@ -15,7 +15,7 @@ function load(region) {
 
 const instructions = {rivers:'elva',lakes:'innsjøen',seas:'havområdet',mountains:'fjellområdet'};
 
-export async function render(ctx,{viewport,zoomControl,kartPicks}) {
+export async function render(ctx,{viewport,zoomControl,kartPicks,mapHeading}) {
   const {root,signal,question:q,escape:esc} = ctx;
   const el = document.createElement('div');
   el.className = 'mqm mp-map';
@@ -37,13 +37,13 @@ export async function render(ctx,{viewport,zoomControl,kartPicks}) {
     '<path '+pick(s)+' class="mp-hit" d="'+s.d+'"/>').join('') : '';
   const markers = map.states.filter(s => s.marker || q.region === 'lakes').map(s =>
     '<circle '+pick(s)+' class="mp-dot" cx="'+s.c[0]+'" cy="'+s.c[1]+'" r="4.5"/>').join('');
-  el.innerHTML = '<div class="mqm-heading"><h2>Finn '+esc(q.name)+'</h2><span>'+esc(map.title)+'</span></div>'+
+  el.innerHTML = mapHeading(ctx,map.title)+
     '<div class="mqm-stage mp-stage"><svg class="mqm-surface" tabindex="0" role="application" aria-label="Velg på kartet. Bruk piltastene for å flytte kartet, pluss og minus for å zoome, og Enter for å velge i midten.">'+
-    background+'<g class="mp-shapes">'+hits+shapes+markers+'</g></svg>'+zoomControl+'</div>'+
-    '<div class="mqm-note" role="status"></div>';
+    background+'<g class="mp-shapes">'+hits+shapes+markers+'</g></svg>'+zoomControl+'</div>';
   const svg=el.querySelector('svg');
   const picks=kartPicks(ctx,el,valid,instructions[q.region],'mp');
-  const camera=viewport(svg,signal,map.viewBox,map.viewBox,(_,p)=>select(p));
+  // The atlas covers 360° by 154° on the 1000 by 540 original canvas.
+  const camera=viewport(svg,signal,map.viewBox,map.viewBox,(_,p)=>select(p),360/154*540/1000);
   function select(p) {
     const hit=document.elementFromPoint(...p);
     if (!svg.contains(hit)) return;
@@ -75,5 +75,6 @@ export async function render(ctx,{viewport,zoomControl,kartPicks}) {
     svg.insertAdjacentHTML('beforeend','<g transform="translate('+x+' '+y+')" pointer-events="none"><g class="mqm-marker">'+
       '<circle r="15" fill="none" stroke="white" stroke-width="6"/><circle r="15" fill="none" stroke="#147354" stroke-width="3"/>'+
       '<circle r="4" fill="#0c5538" stroke="white" stroke-width="2"/></g></g>');
+    camera.showResult(target.c);
   };
 }

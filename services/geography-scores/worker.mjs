@@ -2,6 +2,7 @@ import {data,config,board,create,answer,issue,finish,publicQuestion} from './rul
 import {applyScoreCorrections} from './score-corrections.mjs';
 import {handleQuizlab,cleanupQuizlab} from './quizlab.mjs';
 import {monster,cleanupMonster} from './monster.mjs';
+import {physicsTrivia} from './physics-trivia.mjs';
 const TTL=2*60*60*1000,allowed=new Set(['https://onlyfag.no','https://www.onlyfag.no']);
 const json=(body,status=200,headers={})=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers}});
 const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');
@@ -30,9 +31,11 @@ async function handler(request,env){
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
  try{
   const limitKind=request.method==='POST'&&['/monster/create','/quizlab/quizzes'].includes(url.pathname)?'create':
+    url.pathname==='/physics-trivia/create' ? 'start' :
     url.pathname.startsWith('/monster/') ? (url.pathname.endsWith('/start')?'monster_start':'monster') :
     url.pathname==='/session'||/^\/quizlab\/quizzes\/[^/]+\/sessions$/.test(url.pathname)?'start':'request';
   await limit(request,env,limitKind,now);
+  if(url.pathname.startsWith('/physics-trivia/'))return await physicsTrivia(request,env,{now,cors,json,body});
   if(url.pathname.startsWith('/monster/'))return await monster(request,env,{now,cors,json,hash});
   if(url.pathname.startsWith('/quizlab/'))return handleQuizlab(request,env,{now,cors});
   if(url.pathname==='/scores'&&request.method==='GET'){

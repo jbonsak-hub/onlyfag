@@ -101,19 +101,20 @@ function gestures(el,signal,{zoom,pan,tap,reset}) {
 
 // Keep the map's native coordinates under the pinch centre or mouse pointer.
 // A short movement is a tap; dragging and pinching never submit an answer.
-export function viewport(svg,signal,home,bounds,tap) {
+export function viewport(svg,signal,home,bounds,tap,wide=1) {
   const [x0,y0,width,height]=home;
   const centre = () => [x0+width/2,y0+height/2];
-  let focus=centre(), scale=1;
+  let focus=centre(), scale=1,frameW=width,frameH=height;
   const coord = ([x,y]) => {
     const p=new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse());
     return [p.x,p.y];
   };
   function draw() {
-    const w=width/scale,h=height/scale;
+    const w=frameW/scale,h=frameH/scale;
     for(let i=0;i<2;i++){
-      const half=(i?h:w)/2;
-      focus[i]=clamp(focus[i],bounds[i]+half,bounds[i]+bounds[i+2]-half);
+      // Even at 1×, allow the player to drag an edge out from under a card.
+      const inset=(i?height:width)*.24/scale;
+      focus[i]=clamp(focus[i],bounds[i]+inset,bounds[i]+bounds[i+2]-inset);
     }
     svg.setAttribute('viewBox',[focus[0]-w/2,focus[1]-h/2,w,h].join(' '));
     svg.style.setProperty('--marker-scale',String(1/scale));
@@ -126,23 +127,90 @@ export function viewport(svg,signal,home,bounds,tap) {
     draw();
   }
   function pan(dx,dy) {
-    const k=svg.getScreenCTM().a;
-    focus=[focus[0]-dx/k,focus[1]-dy/k];
+    const matrix=svg.getScreenCTM();
+    focus=[focus[0]-dx/matrix.a,focus[1]-dy/matrix.d];
     draw();
   }
   function reset(){focus=centre();scale=1;draw();}
+  // The result and Next button are laid out after the answer renderer.
+  // Reframe only if the correct marker would be hidden on this screen.
+  function showResult(point) {
+    requestAnimationFrame(()=>{
+      if(signal.aborted || !svg.isConnected)return;
+      const markers=svg.querySelectorAll('.mqm-marker');
+      const marker=markers[markers.length-1]?.getBoundingClientRect();
+      if(!marker)return;
+      const frame=svg.getBoundingClientRect();
+      const clipped=marker.top<frame.top||marker.bottom>frame.bottom||marker.left<frame.left||marker.right>frame.right;
+      const boxes=svg.closest('.game').querySelectorAll('.mqm-card,.mqm-tools,#feedback');
+      const covered=[...boxes].some(el=>{
+        const b=el.getBoundingClientRect();
+        return marker.left<b.right+4 && marker.right>b.left-4 && marker.top<b.bottom+4 && marker.bottom>b.top-4;
+      });
+      if(clipped||covered){focus=point.slice();scale=Math.max(scale,1.6);draw();}
+    });
+  }
   gestures(svg,signal,{pan,zoom,reset,tap:p=>tap(coord(p),p)});
-  draw();
+  if(wide>1){
+    // Fit both world projections to the pane without sacrificing the poles
+    // or the date line. The SVG is the coordinate system for all hit tests.
+    svg.setAttribute('preserveAspectRatio','none');
+    const fit=()=>{
+      if(!svg.clientHeight||!svg.clientWidth)return;
+      const aspect=svg.clientWidth/svg.clientHeight;
+      const stretch=clamp(aspect*height/width,1,wide);
+      frameW=Math.max(width,height*aspect/stretch);
+      frameH=Math.max(height,width*stretch/aspect);
+      svg.style.setProperty('--mqm-x',1/stretch);
+      draw();
+    };
+    const observer=new ResizeObserver(fit);
+    observer.observe(svg);
+    signal.addEventListener('abort',()=>observer.disconnect(),{once:true});
+    fit();
+  }else draw();
   return {
-    reset, focus(p,k){focus=p.slice();scale=clamp(k,1,22);draw();},
+    reset, showResult, focus(p,k){focus=p.slice();scale=clamp(k,1,22);draw();},
     center(){return focus.slice();}
   };
 }
 
 const heading=(title,detail='')=>`<div class="mqm-heading"><h2>${title}</h2><span>${detail}</span></div>`;
 const stage=(svg,cls='')=>`<div class="mqm-stage ${cls}">${svg}${zoomControl}</div>`;
+function mapHeading(ctx,detail) {
+  const {root,question,escape}=ctx;
+  const progress=root.closest('.game')?.querySelector('#progress')?.textContent;
+  const meta=[detail,question.level].filter(Boolean).map(escape).join(' · ');
+  return `<div class="mqm-card" title="Dra for å flytte boksen">
+    <div class="mqm-heading"><div class="mqm-progress">${escape(progress||'')}</div>
+      <h2>${ctx.mode==='mapwiz'?'Plasser':'Finn'} ${escape(question.name)}</h2>
+      <div class="mqm-meta">${meta}</div></div>
+    <div class="mqm-note" role="status"></div></div>`;
+}
+function floatCard(el,signal) {
+  const card=el.querySelector('.mqm-card');
+  let start;
+  card.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    card.setPointerCapture(e.pointerId);
+    start=[e.clientX-card.offsetLeft,e.clientY-card.offsetTop];
+  },{signal});
+  card.addEventListener('pointermove',e=>{
+    if(!start||!card.hasPointerCapture(e.pointerId))return;
+    card.style.left=clamp(e.clientX-start[0],6,el.clientWidth-card.offsetWidth-6)+'px';
+    card.style.bottom=clamp(el.clientHeight-card.offsetHeight-e.clientY+start[1],6,el.clientHeight-card.offsetHeight-6)+'px';
+    card.style.top='auto';
+  },{signal});
+  const reset=()=>{start=null;card.removeAttribute('style')};
+  card.addEventListener('lostpointercapture',()=>{start=null},{signal});
+  card.addEventListener('dblclick',reset,{signal});
+  const resize=new ResizeObserver(reset);
+  resize.observe(el);
+  signal.addEventListener('abort',()=>resize.disconnect(),{once:true});
+}
 function flagLocked(el) {
   el.classList.add('mqm-done');
+  el.querySelector('.mqm-card')?.removeAttribute('style');
   for(const control of el.querySelectorAll('input,button:not([data-zoom])'))control.disabled=true;
 }
 
@@ -158,6 +226,7 @@ function resumeFinal(ctx,attempts,target,limit) {
 // Only older decks count guesses locally and submit the complete list once.
 function kartPicks(ctx,el,names,label,prefix) {
   const {question:q,root,signal,submit,save,draft}=ctx;
+  floatCard(el,signal);
   const perGuess=q.attempts===5;
   const scores=perGuess?[100,80,60,40,20]:[100,75,50];
   const history=perGuess?q.guesses:draft;
@@ -186,7 +255,8 @@ function kartPicks(ctx,el,names,label,prefix) {
     if (done) { note.replaceChildren(); return; }
     const n=guesses.length;
     const hint=n?'Du valgte '+guesses.at(-1):'Trykk på '+label;
-    message.textContent=hint+' · '+(scores.length-n)+' forsøk'+(n?' igjen':'')+' · '+scores[n]+' poeng';
+    message.textContent=hint+' · '+(scores.length-n)+' forsøk'+(n?' igjen':'');
+    message.setAttribute('aria-label',message.textContent+' · '+scores[n]+' poeng');
     steps.forEach((step,i)=>{
       step.classList.toggle('current',i===n);
       step.classList.toggle('spent',i<n);
@@ -241,12 +311,11 @@ async function kart(ctx,el) {
   if(q.region==='fylker')extra('Oslo',640,1345,30);
   const background=[map.context,...(map.neighbours||[]).map(s=>s.d)].filter(Boolean)
     .map(d=>`<path class="mqm-back" d="${d}" fill-rule="evenodd"/>`).join('');
-  el.innerHTML=heading('Finn '+escape(q.name),escape(map.title))+
+  el.innerHTML=mapHeading(ctx,map.title)+
     stage(`<svg class="mqm-surface" tabindex="0" role="application" aria-label="Velg område på kartet. Bruk piltastene til å flytte kartet, pluss og minus for å zoome, og Enter for å velge i midten.">
       ${background}
       <g class="mqm-shapes">${map.states.map(s=>`<path ${names.has(s.n)?'data-pick="'+escape(s.n)+'"':'class="mqm-back"'} data-kind="${s.kind||''}" d="${s.d}" fill-rule="evenodd"/>`).join('')}
-      ${markers.map(marker).join('')}${extras.join('')}</g></svg>`,'mqm-continent mqm-'+q.region)+
-    '<div class="mqm-note" role="status"></div>';
+      ${markers.map(marker).join('')}${extras.join('')}</g></svg>`,'mqm-continent mqm-'+q.region);
   const svg=el.querySelector('.mqm-surface');
   const picks=kartPicks(ctx,el,names,map.label||'landet','mqm');
   function select(p){
@@ -279,6 +348,7 @@ async function kart(ctx,el) {
       <circle r="15" fill="none" stroke="white" stroke-width="6"/>
       <circle r="15" fill="none" stroke="#157451" stroke-width="3"/>
       <circle r="4" fill="#07593c" stroke="white" stroke-width="2"/></g></g>`);
+    camera.showResult(target.c);
   };
 }
 
@@ -305,12 +375,12 @@ async function mapwiz(ctx,el){
   let pin=draft && Number.isFinite(draft.lat) ? project(draft):null,locked=false;
   const terrain=(await imageReady(relief)).cloneNode();
   if(signal.aborted)return;
-  el.innerHTML=heading('Plasser '+escape(q.name),categories[q.category])+
+  el.innerHTML=mapHeading(ctx,categories[q.category])+
     stage(`<svg class="mqm-surface" role="application" aria-label="Verdenskart. Velg punkt med mus eller berøring. Bruk piltaster og Enter for å plassere i midten." tabindex="0">
       <g class="mqm-pins"></g>
     </svg>`,'mqm-world')+
-    `<div class="mqm-actions"><span class="mqm-note" role="status"></span>
-    <button class="btn primary" type="button" data-confirm>Svar</button></div>`;
+    `<div class="mqm-actions"><button class="btn primary" type="button" data-confirm>Svar</button></div>`;
+  floatCard(el,signal);
   const svg=el.querySelector('.mqm-surface'), pins=el.querySelector('.mqm-pins');
   const button=el.querySelector('[data-confirm]'), note=el.querySelector('.mqm-note');
   function place(p){
@@ -322,7 +392,7 @@ async function mapwiz(ctx,el){
     note.textContent=pin ? 'Trykk igjen for å flytte nåla' : 'Trykk i kartet · Full pott innen 90 km';
     button.disabled=!pin;
   }
-  const camera=viewport(svg,signal,home,bounds,place);
+  const camera=viewport(svg,signal,home,bounds,place,1.3);
   // Keep the relief on its own compositor layer. The SVG still controls the
   // projection, score markers and aim point, including the letterbox margins.
   terrain.className='mqm-relief';
@@ -332,9 +402,9 @@ async function mapwiz(ctx,el){
   function syncRelief() {
     const box=svg.viewBox.baseVal, vw=svg.clientWidth, vh=svg.clientHeight;
     if(!vw || !vh || !box.width || !box.height)return;
-    const k=Math.min(vw/box.width,vh/box.height);
-    const width=k*360, height=k*(top-bottom);
-    const left=k*box.x-(vw-k*box.width)/2, y=k*box.y-(vh-k*box.height)/2;
+    const kx=vw/box.width,ky=vh/box.height;
+    const width=kx*360, height=ky*(top-bottom);
+    const left=kx*box.x, y=ky*box.y;
     terrain.style.transform=`translate3d(${-left}px,${-y}px,0) scale(${width/3840},${height/3356})`;
     refine?.({width,height,left,top:y,vw,vh,zoom:360/box.width});
   }
@@ -380,6 +450,7 @@ async function mapwiz(ctx,el){
     }else camera.focus(target,2.2);
     pins.innerHTML=line+(pin?marker(pin,'#bd452b'):'')+marker(target,'#08704d',true);
     note.innerHTML=(pin?'<span class="mqm-key mqm-mine">Ditt svar</span>':'')+'<span class="mqm-key">Riktig sted</span>';
+    camera.showResult(target);
   };
 }
 
@@ -565,8 +636,8 @@ async function identify(ctx,el) {
 export async function render(ctx) {
   const {mode,root,signal}=ctx;
   if(mode==='kart' && ctx.question.physical){
-    const physical=await import('./physical.js?v=4');
-    if(!signal.aborted)return physical.render(ctx,{viewport,zoomControl,kartPicks});
+    const physical=await import('./physical.js?v=5');
+    if(!signal.aborted)return physical.render(ctx,{viewport,zoomControl,kartPicks,mapHeading});
     return;
   }
   const el=document.createElement('div');

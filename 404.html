@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>OnlyFag</title><script>
 (() => {
+  const physics = location.pathname.match(/^\/(F[23456789A-HJ-NP-Z]{5})\/?$/i)?.[1];
+  if (physics) {
+    document.documentElement.style.visibility = 'hidden';
+    return location.replace('/fysikk2.html#trivia-quiz/' + physics.toUpperCase());
+  }
   const monster = location.pathname.match(/^\/(M[23456789A-HJ-NP-Z]{5})\/?$/i)?.[1];
   if (monster) {
     document.documentElement.style.visibility = 'hidden';

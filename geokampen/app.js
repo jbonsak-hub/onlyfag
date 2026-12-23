@@ -1,5 +1,5 @@
 import {render as classic} from './classics.js';
-import {render as maps,warmMaps} from './maps.js?v=4';
+import {render as maps,warmMaps} from './maps.js?v=5';
 import {render as puzzle,warmPuzzle} from './puzzles.js?v=4';
 
 import {render as grid} from './grid.js?v=4';
@@ -319,7 +319,7 @@ function play(q,state,token){
    const result=state.last;
    update();
    try{if(typeof reveal==='function')reveal(result)}catch(e){console.warn(e)}
-   if(mode==='tradle'||mode==='geogrid')root.inert=false;
+   if(['kart','mapwiz','tradle','geogrid'].includes(mode))root.inert=false;
    const next=state.next?.mode;
    const label=state.finished?'Vis resultater':mode===next?'Neste oppgave':'Neste · '+info[next].name;
    foot.className=result.points>0?'good':'miss';

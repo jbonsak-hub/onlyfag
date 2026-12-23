@@ -116,3 +116,132 @@
   .mqm-history:not(:empty) { margin-top:8px; font-size:.82rem }
   .mqm-history>div { padding:5px 9px }
 }
+
+/* Kart and MapWiz share a single edge-to-edge play surface. Worldle stays
+   in its usual two-column layout. Keep the controls off the map's centre. */
+#app.playing:has(#task:is([data-mode="kart"],[data-mode="mapwiz"])) {
+  --float-pad:clamp(10px,1.2vw,19px);
+  --float-bg:rgba(255,255,253,.945);
+  --float-shadow:0 1px 2px #16394219,0 5px 18px #1639421c;
+  display:flex; flex-direction:column;
+  width:min(97%,max(1200px,196dvh),1780px); height:100dvh;
+  min-height:370px; padding:10px 0 max(12px,env(safe-area-inset-bottom));
+}
+.playing:has(#task .mqm-stage) .track { margin:8px 0 11px }
+.playing:has(#task .mqm-stage) .round img { height:45px; width:97px }
+.playing:has(#task .mqm-stage) .gamehead h1 { font-size:22px }
+.game:has(#task .mqm-stage) {
+  position:relative; isolation:isolate; flex:1; min-height:0;
+  border:1px solid #193e4638; padding:0; background:#d2e7ea;
+  overflow:hidden; box-shadow:0 2px 10px #2c564708;
+}
+#task:has(.mqm-stage),#task .mqm:has(.mqm-stage) { margin:0; width:100%; height:100%; position:relative }
+#task .mqm .mqm-stage { position:absolute; inset:0; height:100%; border:0; border-radius:0 }
+.game:has(#task .mqm-stage) .status { display:contents }
+.game:has(#task .mqm-stage) #progress { display:none }
+.game:has(#task .mqm-stage) :is(#skip,#task .mqm-card,.mqm-tools,#feedback,.mqm-actions .btn) {
+  position:absolute; z-index:2; margin:0; border-radius:13px;
+  box-shadow:var(--float-shadow); border:1px solid #193e461a;
+}
+.game:has(#task .mqm-stage) :is(#skip,#task .mqm-card,.mqm-tools,#feedback) {
+  background:var(--float-bg); color:#163633;
+}
+#task .mqm-marker { transform:scale(var(--marker-scale,1)) scaleX(var(--mqm-x,1)) }
+.game:has(#task .mqm-stage) #skip {
+  right:var(--float-pad); top:var(--float-pad); padding:8px 12px;
+  min-height:40px; color:#145443; font-size:14px;
+}
+.game:has(#task .mqm-stage) #skip:hover { background:white; color:var(--purple) }
+#task .mqm-stage .mqm-tools {
+  right:var(--float-pad); left:auto; top:calc(50px + var(--float-pad)); bottom:auto;
+  flex-direction:column;
+}
+#task .mqm-done .mqm-tools { top:var(--float-pad) }
+#task .mqm-tools button { width:39px; height:39px }
+#task .mqm-tools button+button { border-top:1px solid #1e453916 }
+#task .mqm-card {
+  width:clamp(221px,21.5cqw,278px); max-width:calc(100% - 2 * var(--float-pad));
+  left:var(--float-pad); bottom:var(--float-pad); padding:14px 16px;
+  cursor:grab; user-select:none; -webkit-user-select:none; touch-action:none;
+}
+#task .mqm-card:active { cursor:grabbing }
+#task .mqm-card::before {
+  content:''; position:absolute; top:14px; right:13px;
+  width:15px; height:12px; background:radial-gradient(circle,#6b8981 1.2px,transparent 1.4px) 0 0/5px 6px;
+}
+#task .mqm-card .mqm-heading { display:block; margin:0 }
+#task .mqm-progress { color:#27604f; font-weight:700; text-transform:uppercase; letter-spacing:.04em; font-size:11.5px; margin-bottom:5px }
+#task .mqm-card h2 { font-size:clamp(19px,2cqw,24px); display:block }
+#task .mqm-meta { color:#3d655a; font-size:13px; font-weight:600; margin-top:3px }
+#task .mqm-card .mqm-note {
+  font-size:13px; font-weight:600; color:#28483f; gap:7px 12px; margin-top:10px;
+  padding-top:9px; border-top:1px solid #1e453925;
+}
+#task .mqm-card .mqm-note:empty { display:none }
+#task .mqm-points { width:100% }
+#task .mqm-points b { flex:1; font-size:13px }
+#task .mqm-actions .btn {
+  right:var(--float-pad); bottom:var(--float-pad); min-width:112px; font-size:16px;
+}
+#task .mqm-actions .btn:disabled {
+  color:#4b4161; background:#f4eff9f5; opacity:1;
+}
+.game:has(#task .mqm-stage) #feedback {
+  display:flex; width:fit-content; max-width:calc(100% - 2 * var(--float-pad));
+  right:var(--float-pad); bottom:var(--float-pad); padding:8px 8px 8px 15px;
+  gap:18px; align-items:center; flex-direction:row; font-size:14px;
+}
+.game:has(#task .mqm-stage) #feedback b { font-weight:750; margin-right:8px; white-space:nowrap }
+.game:has(#task .mqm-stage) #feedback .btn { min-height:42px }
+.game:has(#task .mqm-stage) #feedback>span:only-child { padding:6px 8px 6px 0 }
+.game:has(#task .mqm-stage):has(#feedback:not([hidden])) #task .mqm:not(.mqm-done) .mqm-actions { visibility:hidden }
+
+@media (max-width:720px) {
+  #app.playing:has(#task:is([data-mode="kart"],[data-mode="mapwiz"])) { width:97%; padding-top:7px }
+  .playing:has(#task .mqm-stage) .round img { height:37px; width:68px }
+  .playing:has(#task .mqm-stage) .gamehead h1 { font-size:19px }
+  .playing:has(#task .mqm-stage) .track { margin:7px 0 9px }
+  .game:has(#task .mqm-stage) #skip { min-height:36px; font-size:13px; padding:6px 9px; gap:4px }
+  .game:has(#task .mqm-stage) #skip svg { width:15px }
+  #task .mqm-card { padding:10px 12px; width:222px }
+  #task .mqm-progress { font-size:11px }
+  #task .mqm-card .mqm-note,#task .mqm-meta { font-size:12.5px }
+  #task .mqm-stage .mqm-tools {
+    flex-direction:row; right:var(--float-pad); top:calc(var(--float-pad) + 44px)
+  }
+  #task .mqm-tools button { width:34px; height:36px }
+  #task .mqm-tools button+button { border:none; border-left:1px solid #1e453916 }
+  #task .mqm-actions .btn { min-width:76px; font-size:15px }
+  #task .mqm-done .mqm-card { bottom:calc(var(--float-pad) + 78px) }
+  .game:has(#task .mqm-stage) #feedback { padding:7px 7px 7px 11px; gap:7px; font-size:13px }
+  .game:has(#task .mqm-stage) #feedback .btn { max-width:50%; padding:8px 10px; font-size:14px }
+  .game:has(#task .mqm-stage) #feedback b { display:block }
+}
+@media (min-width:560px) and (orientation:landscape) {
+  #task .mqm-done .mqm-card { bottom:var(--float-pad) }
+  #task .mqm-done .mqm-tools { top:var(--float-pad) }
+  .game:has(#task .mqm-stage) #feedback { max-width:calc(100% - clamp(225px,21.5vw,280px) - 3 * var(--float-pad)) }
+}
+@media(max-height:510px) {
+  #app.playing:has(#task:is([data-mode="kart"],[data-mode="mapwiz"])) { min-height:300px; padding:4px 0 6px; --float-pad:7px }
+  .playing:has(#task .mqm-stage) .round img { display:none }
+  .playing:has(#task .mqm-stage) :is(.round>div,.player) { display:flex; align-items:center; gap:10px }
+  .playing:has(#task .mqm-stage) .gamehead h1 { font-size:17px }
+  .playing:has(#task .mqm-stage) .track { margin:4px 0 6px }
+  #task .mqm-card { padding:8px 10px; width:209px }
+  #task .mqm-card h2 { font-size:18px }
+  #task .mqm-progress { font-size:10.5px; margin-bottom:2px }
+  #task .mqm-card .mqm-note,#task .mqm-meta { font-size:12px }
+  #task .mqm-card .mqm-note { padding-top:5px; margin-top:5px; gap:4px }
+  #task .mqm-points b { font-size:11px }
+}
+@media (orientation:portrait) {
+  #task .mqm .mqm-card {
+    top:var(--float-pad); bottom:auto; max-width:calc(100% - 136px);
+    min-width:min(185px,calc(100% - 136px));
+  }
+  #task .mqm-points b { min-width:0; padding:4px 2px; font-size:12px }
+  #task .mqm-card::before { width:10px; right:8px; top:12px }
+  #task .mqm-stage .mqm-tools { flex-direction:column; top:calc(var(--float-pad) + 46px) }
+  #task .mqm-tools button+button { border:none; border-top:1px solid #1e453916 }
+}
