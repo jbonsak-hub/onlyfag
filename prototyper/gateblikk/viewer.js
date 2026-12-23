@@ -149,6 +149,7 @@ function software(canvas) {
 }
 
 export function createViewer(host, onView = () => {}) {
+  let limits;
   let yaw = 0, start = 0, offset = 0, pitch = 0, mag = 1, last = NaN;
   let canvas, output, image, cpu = false, pending = 0, timer, moving = false;
   const points = new Map();
@@ -165,7 +166,17 @@ export function createViewer(host, onView = () => {}) {
     const w = Math.round(width * ratio), h = Math.round(height * ratio);
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== h) canvas.height = h;
-    output.draw(w, h, focal(w, h) * mag, wrap(180 + yaw - offset) / 360, pitch * RAD);
+    let focus = focal(w, h) * mag;
+    if (limits) {
+      // Keep blank zenith/nadir bands outside the visible field. On narrow
+      // screens avoid shifting the optical centre too far off the horizon.
+      const [above, below] = limits;
+      const span = Math.min((above + below) / 2, Math.min(above, below) + 12);
+      focus = Math.max(focus, h / (2 * Math.tan(span * RAD)));
+      const half = Math.atan(h / (2 * focus)) / RAD;
+      pitch = clamp(pitch, half - below, above - half);
+    }
+    output.draw(w, h, focus, wrap(180 + yaw - offset) / 360, pitch * RAD);
     if (yaw !== last) onView(last = yaw);
   }
   function schedule() {
@@ -255,7 +266,8 @@ export function createViewer(host, onView = () => {}) {
     image = source;
     schedule();
   }
-  function set(source, midpoint = 0, bearing = midpoint) {
+  function set(source, midpoint = 0, bearing = midpoint, coverage) {
+    limits = coverage;
     points.clear();
     offset = midpoint;
     start = wrap(bearing);

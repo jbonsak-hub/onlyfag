@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="nb">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Stedskart · Gateblikk 360</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f1;color:#153d36;font:15px/1.4 system-ui,sans-serif}
+main{max-width:1430px;margin:auto;padding:clamp(14px,3vw,42px)}
+header,.head,footer,.place{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:clamp(16px,3vh,36px)}
+a{color:inherit;font-weight:650;text-decoration:none}a:hover{text-decoration:underline}
+.play{color:white;background:#27624f;border-radius:10px;padding:10px 16px}
+h1{margin:0;font-size:clamp(25px,3vw,40px);letter-spacing:-.045em;line-height:1.25}
+#sub{color:#45675f;margin-top:3px}
+select,button{font:inherit;color:inherit;cursor:pointer}
+select{background:white;border:1px solid #cddbd3;border-radius:10px;padding:10px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(222px,21vw,290px);gap:16px;margin:20px 0 16px}
+section,aside{background:#fff;border:1px solid #d2dfd8;border-radius:18px;overflow:hidden}
+section{display:flex;flex-direction:column}
+aside{padding:12px;display:flex;flex-direction:column;gap:4px}
+button{border:0;border-radius:10px;background:none;text-align:left;padding:10px 12px;flex:1}
+button span{display:flex;justify-content:space-between;font-weight:600;gap:5px}
+button i{display:block;background:#e6eee9;height:5px;margin-top:7px;border-radius:5px}
+button b{display:block;background:#4e9381;height:100%;border-radius:inherit}
+button:hover{background:#f1f5f1}button[aria-pressed=true]{background:#205846;color:white}
+button[aria-pressed=true] b{background:#ffc36e}button[aria-pressed=true] i{background:#ffffff38}
+#map{display:block;width:100%;aspect-ratio:2.2;min-height:320px;flex:1;background:#c6e2e6;cursor:crosshair}
+.place{padding:14px 17px;min-height:66px}
+.place a{color:#693d87;font-size:14px}
+footer{font-size:12px;color:#556b63}
+#inspect{display:block;font-size:13px;color:#557268}
+@media(min-width:841px) and (max-height:800px){
+main{padding:12px clamp(16px,3vw,40px)}
+header{margin-bottom:8px}h1{font-size:28px}
+.layout{height:clamp(424px,calc(100dvh - 172px),580px);margin:10px 0}
+aside{padding:8px}button{padding:6px 12px}#map{min-height:0;aspect-ratio:auto}
+.place{padding:8px 14px;min-height:56px}
+}
+@media(max-width:365px){header{font-size:13px}.play{padding:8px}h1{font-size:23px}}
+@media(max-width:840px){
+.layout{grid-template-columns:1fr;gap:10px}aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px}
+button:first-child{grid-column:span 2}button{font-size:14px;padding:8px}
+#map{min-height:0;aspect-ratio:2.04;flex:none}.place{min-height:80px;padding:10px 12px}
+}
+@media(max-width:490px){select{width:100%;font-size:16px}.layout{margin-top:12px}.place{font-size:14px}footer{font-size:11px}}
+</style>
+<main>
+<header><a href="../">‹ &nbsp; Prototyper</a><a class="play" href="./">Spill Gateblikk 360 &nbsp; →</a></header>
+<div class="head">
+<div><h1>Steder i Gateblikk 360</h1><div id="sub" aria-live="polite"></div></div>
+<select aria-label="Motiv"><option value="">Alle motiver</option></select>
+</div>
+<div class="layout">
+<section>
+<canvas id="map" aria-label="Verdenskart med ståstedene i spillet"></canvas>
+<div class="place"><div><strong id="label">Velg en prikk på kartet</strong><span id="inspect"></span></div>
+<a id="source" target="_blank" rel="noopener noreferrer" hidden>Se bildekilden ↗</a></div>
+</section>
+<aside aria-label="Verdensdel"></aside>
+</div>
+<footer><a href="utvalg.html">Bla i panoramaene →</a><span>Kart fra <a href="https://www.naturalearthdata.com/">Natural Earth</a> · Stedsnavn fra <a href="https://www.geonames.org/">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</span></footer>
+</main>
+<script type="module">
+import {active,theme} from './round.js?v=3';
+const $=s=>document.querySelector(s), canvas=$('#map'),ctx=canvas.getContext('2d');
+const regions={'':'Hele verden',EU:'Europa',AS:'Asia',AF:'Afrika',NA:'Nord-Amerika',SA:'Sør-Amerika',OC:'Oseania'};
+const themes={u:'Bymiljø',b:'Småsteder',k:'Kultur og arkitektur',r:'Veier og kulturlandskap',f:'Fjell og høyland',v:'Vann og kyst',n:'Natur og skog'};
+const fmt=n=>n.toLocaleString('nb-NO');
+for(const [key,name] of Object.entries(themes))$('select').add(new Option(name,key));
+let region='',rows=active,selected=null,points=[];
+const land=new Path2D();
+// The game atlas stores delta-encoded rings in thousandths of a degree.
+fetch('../gateblikk/atlas.json').then(r=>r.json()).then(data=>{
+  for(const [,,,,rings] of data.land)for(const encoded of rings){
+    const bytes=atob(encoded);
+    let j=0,x=0,y=0;
+    function delta(){
+      let bits=0,shift=0,b;
+      do{b=bytes.charCodeAt(j++);bits|=(b&127)<<shift;shift+=7}while(b&128);
+      return (bits>>>1)^-(bits&1);
+    }
+    while(j<bytes.length){
+      const first=j===0;
+      x+=delta();y+=delta();
+      land[first?'moveTo':'lineTo'](x/1000,-y/1000);
+    }
+    land.closePath();
+  }
+  paint();
+}).catch(()=>{$('#inspect').textContent='Kartgrunnlaget kunne ikke lastes inn.'});
+function paint(){
+  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(3,devicePixelRatio||1);
+  if(!w||!h)return;
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  const bounds={EU:[-30,65,25,82],AS:[22,190,-15,80],AF:[-27,68,-40,41],NA:[-174,-11,5,84],SA:[-85,-31,-58,17],OC:[106,220,-52,26]};
+  const [west,east,south,north]=bounds[region]||[-182,182,-61,86];
+  const mid=(east+west)/2,scale=Math.min((w-8)/(east-west),(h-8)/(north-south));
+  const cx=w/2-mid*scale,cy=h/2+(north+south)/2*scale;
+  ctx.scale(dpr,dpr);ctx.save();ctx.translate(cx,cy);ctx.scale(scale,scale);
+  ctx.fillStyle='#f7f6df';ctx.strokeStyle='#aec6b6';ctx.lineWidth=.75/scale;
+  for(const shift of (region?[-360,0,360]:[0])){
+    ctx.save();ctx.translate(shift,0);ctx.fill(land,'evenodd');ctx.stroke(land);ctx.restore();
+  }
+  ctx.restore();
+  points=rows.map(r=>({r,x:cx+(r[4]+360*Math.round((mid-r[4])/360))*scale,y:cy-r[3]*scale}));
+  function dot(p,rad,color){
+    ctx.beginPath();ctx.arc(p.x,p.y,rad,0,Math.PI*2);
+    ctx.fillStyle=color;ctx.fill();ctx.lineWidth=rad>5?2:.65;ctx.strokeStyle='#fff';ctx.stroke();
+  }
+  for(const p of points)dot(p,region?3.35:Math.min(2.9,1.15+w/650),'#0f685be0');
+  const focus=points.find(p=>p.r===selected);
+  if(focus)dot(focus,6,'#c95027');
+}
+function inspect(r){
+  selected=r;paint();
+  $('#label').textContent=r?(r[1]===r[2]?r[1]:r[1]+' · '+r[2]):'Velg en prikk på kartet';
+  $('#inspect').textContent=r?themes[theme(r)]:'';
+  $('#source').hidden=!r;
+  if(!r)return;
+  $('#source').href=/^[as]/.test(r[0])?'https://api.panoramax.xyz/#focus=pic&pic='+r[7]:
+    r[0][0]==='p'?'https://polyhaven.com/a/'+r[10]:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(r[10]);
+}
+canvas.onclick=e=>{
+  let min=22,hit;
+  for(const p of points){
+    const d=Math.hypot(e.offsetX-p.x,e.offsetY-p.y);
+    if(d<min){min=d;hit=p.r}
+  }
+  inspect(hit);
+};
+function update(){
+  const t=$('select').value, matches=active.filter(r=>!t||theme(r)===t);
+  rows=matches.filter(r=>!region||r[6]===region);
+  const total=new Set(rows.map(r=>r[2])).size;
+  $('#sub').textContent=fmt(rows.length)+' ståsteder · '+fmt(total)+(total===1?' land eller område':' land og områder');
+  const counts=Object.keys(regions).map(k=>k?matches.filter(r=>r[6]===k).length:matches.length);
+  const max=Math.max(...counts.slice(1));
+  for(const [i,button] of Array.from($('aside').children).entries()){
+    button.setAttribute('aria-pressed',button.value===region);
+    button.querySelector('strong').textContent=fmt(counts[i]);
+    if(i)button.querySelector('b').style.width=100*counts[i]/max+'%';
+  }
+  inspect(null);
+}
+for(const [key,name] of Object.entries(regions)){
+  const el=document.createElement('button');el.value=key;
+  el.innerHTML='<span>'+name+'<strong></strong></span>'+(key?'<i><b></b></i>':'');
+  el.onclick=()=>{region=key;update()};
+  $('aside').append(el);
+}
+$('select').onchange=update;
+new ResizeObserver(paint).observe(canvas);
+update();
+</script>
+</html>

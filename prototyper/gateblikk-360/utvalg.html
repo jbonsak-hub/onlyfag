@@ -12,7 +12,7 @@ figure img{max-width:100%;height:100%;width:100%;object-fit:cover}
 figure b,figure a{position:absolute;background:#071e21ce;padding:2px 5px;color:white;border-radius:4px;font-size:11px;max-width:99%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}figure b{top:3px;left:3px}figure a{bottom:2px;left:3px}figure a:hover{text-decoration:underline}details{padding:9px}textarea{width:100%;height:50vh}summary{cursor:pointer}
 @media(max-width:850px){section{grid-template-columns:repeat(3,1fr)}}@media(max-width:520px){section{grid-template-columns:repeat(2,1fr)}}
 </style>
-<nav><a href="../">‹ Prototyper</a><strong>Gateblikk 360</strong>
+<nav><a href="../">‹ Prototyper</a><strong>Gateblikk 360</strong><a href="./steder.html">Stedskart</a>
 <select id="source" aria-label="Bildekilde"><option>Wikimedia Commons</option><option>Poly Haven</option><option>Panoramax</option><option>I spillet</option></select>
 <button id="back">Forrige</button><span id="status"></span><button id="forward">Neste</button>
 <button id="retry">Prøv igjen</button></nav>
@@ -20,9 +20,10 @@ figure b,figure a{position:absolute;background:#071e21ce;padding:2px 5px;color:w
 <details><summary>Bildekilder og posisjoner</summary><textarea aria-label="Kildeliste" readonly></textarea></details>
 <script type="module">
 const $=q=>document.querySelector(q);
-import {active,getPlace} from './round.js?v=2';
+import {active,getPlace} from './round.js?v=3';
 const sets=await (await fetch('./kilder.json?v=2')).json();
 sets.push(active);
+$('select').selectedIndex=3;
 let page=0,controller;
 const pause=ms=>new Promise(done=>setTimeout(done,ms));
 async function draw(){
@@ -50,19 +51,20 @@ async function draw(){
    const load=()=>{if(signal.aborted)return;if(urls.length)img.src=urls.shift();else img.remove()};
    img.onerror=load;cell.prepend(img);load()
   };
+  if(mode===3)tag.textContent=region+' · '+record[2];
   if(mode===3)return async()=>{
-    tag.textContent=town+' · '+region;
     try{
       const p=await getPlace(town,signal);
       credit.textContent=p.author+' · '+p.license;
       credit.href=p.link;credit.target='_blank';credit.rel='noopener';
       const img=new Image();img.alt='';img.crossOrigin='anonymous';
-      for(const url of p.urls){
+      const small=p.source==='Wikimedia Commons'?p.urls.at(-1):p.urls[0];
+      for(const url of new Set([small,...p.urls])){
         if(signal.aborted)return;
         img.src=url;
         try{await img.decode()}catch{continue}
         if(Math.abs(img.naturalWidth/img.naturalHeight-2)>.05)continue;
-        cell.prepend(img);tag.textContent+=' · '+img.naturalWidth;
+        img.alt=p.city+', '+p.country;cell.prepend(img);
         exports.set(index,town+' '+p.city+' '+p.lat+' '+p.lon+' '+p.link);
         $('textarea').value=[...exports.keys()].sort((a,b)=>a-b).map(i=>exports.get(i)).join('\n');
         return;
@@ -93,7 +95,7 @@ async function draw(){
    }catch{credit.textContent='Ingen kontakt'}
   };
  }).filter(Boolean);
- async function worker(){while(jobs.length&&!signal.aborted){await jobs.shift()();await pause(400)}}
+ async function worker(){while(jobs.length&&!signal.aborted){await jobs.shift()();await pause(mode===3?750:400)}}
  if(mode>=2)await Promise.all([worker(),worker()]);
 }
 $('select').onchange=()=>{page=0;draw()};

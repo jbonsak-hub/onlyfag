@@ -1,4 +1,4 @@
-import {createViewer} from './viewer.js?v=1';
+import {createViewer} from './viewer.js?v=2';
 import {createAtlas} from './atlas.js?v=3';
 import * as streets from './places.js?v=3';
 
@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id), game=$('game'), panel=$('panel');
 const fixed=game.hasAttribute('data-fixed');
 const {km,points}=streets;
 const {generate,getPlace,parseGame,encodeGame,remember}=fixed
-  ?await import('../gateblikk-360/round.js?v=2'):streets;
+  ?await import('../gateblikk-360/round.js?v=3'):streets;
 const icons={
   left:'M15 5 8 12l7 7',right:'m9 5 7 7-7 7',up:'m5 15 7-7 7 7',down:'m5 9 7 7 7-7',
   plus:'M5 12h14M12 5v14',minus:'M5 12h14',close:'m6 6 12 12M18 6 6 18',
@@ -99,7 +99,7 @@ function updateWalk(){
 }
 function renderPhoto(p,img,token,first=false){
   photo=p;
-  viewer.set(img,p.offset,first?p.offset+(p.yaw||0):heading);
+  viewer.set(img,p.offset,first?p.offset+(p.yaw||0):heading,p.coverage);
   updateWalk();
   if(p.hd&&img.src!==p.hd){
     // Upgrade in place; turning the camera must never interrupt the new texture.
@@ -151,6 +151,7 @@ function error(message){
   $('retry').hidden=false;$('replace').hidden=false;
 }
 function start(hash=''){
+  if(fixed)for(const dialog of game.querySelectorAll('dialog[open]'))dialog.close();
   controller?.abort();
   controller=new AbortController();
   results=[];index=0;review=false;shareURL='';
