@@ -373,5 +373,30 @@
   }
   return out;
  }
- globalThis.OnlyFagPlaces={prepare,draw};
+ // Geokampen codes store the original shuffled choices. Keep every index
+ // intact so a saved run can resume without changing its scoring or its deck.
+ function asNames(q,source){
+  const names=new Map([
+   // Earlier versions of the competition and the reference table used different clues.
+   ['Verdens største varme ørken, i Nord-Afrika.','Sahara'],
+   ['Stort ørkenområde som dekker store deler av Botswana.','Kalahari'],
+   ['Svært gammel kystørken langs Atlanterhavet i det sørvestlige Afrika.','Namib'],
+   ['Europas nest lengste elv (renner gjennom Sentral- og Øst-Europa)','Donau'],
+   ['Lengste elv i Italia','Po'],
+   ['Fjell i Argentina, høyeste i Sør-Amerika (6962 m).','Aconcagua'],
+   ['Fjellområde langs vestkysten av Sør-Amerika.','Andes'],
+   ['Fjellområde mellom Europa og Asia.','Ural'],
+   ['Verdens dypeste innsjø, i Sibir.','Bajkal']
+  ]);
+  for(const t of source){
+   if(t.category===q.topic&&!names.has(t.explanation))names.set(t.explanation,t.place);
+  }
+  // Comparable modern options can span multiple topics (e.g. Skagerrak).
+  for(const t of prepare(source).items)names.set(t.explanation,t.place);
+  const options=q.options.map(clue=>names.get(clue));
+  const title=q.options[options.indexOf(q.title)];
+  if(!title||options.includes(undefined)||new Set(options).size!==options.length)throw Error('invalid_place_question');
+  return {kind:'places',topic:q.topic,prompt:'Hvilket sted passer til beskrivelsen?',title,options};
+ }
+ globalThis.OnlyFagPlaces={prepare,draw,asNames};
 })();

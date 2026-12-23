@@ -20,7 +20,16 @@ function flagImage(code, alt) {
   return img;
 }
 
-export function render({root,question:q,submit,signal,escape:esc,save,draft}) {
+export async function render({root,question:q,submit,signal,escape:esc,save,draft}) {
+  // During the Worker rollout, adapt older responses before building any DOM.
+  if (q.kind === 'descriptions') {
+    await Promise.all([
+      import('/assets/geography/quiz-assets/quiz-data-d35ecaa0ff3b.js'),
+      import('/assets/geography/quiz-assets/place-pools.js?v=names1')
+    ]);
+    if (signal.aborted) return;
+    q = window.OnlyFagPlaces.asNames(q,window.GEO_QUIZ_DATA.places);
+  }
   const section = document.createElement('section');
   section.className = 'mc-classic mc-' + (q.kind === 'flag' ? q.kind + '-round' : q.kind);
   if (q.kind === 'places' && q.options.some(name => /[^\s-]{14,}/.test(name))) {

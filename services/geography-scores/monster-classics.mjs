@@ -55,28 +55,26 @@ function countryQuestion(mode, item, reverse, random) {
 
 import '../../assets/geography/quiz-assets/place-pools.js';
 const bank=globalThis.OnlyFagPlaces.prepare(data.places);
-function placeQuestion(item,reverse,random) {
+function placeQuestion(item,random) {
   const pool = bank.groups.get(item.group).filter(t => t !== item);
   const choices = [item,...shuffled(pool,random).slice(0,5)];
   return choice({
-    kind:reverse ? 'descriptions' : 'places',
+    kind:'places',
     topic:item.category,
-    prompt:reverse ? 'Hvilken beskrivelse passer?' : 'Hvilket sted passer til beskrivelsen?',
-    title:reverse ? item.place : item.explanation
-  }, choices.map(t => reverse ? t.explanation : t.place),item.place + ' · ' + item.explanation,random);
+    prompt:'Hvilket sted passer til beskrivelsen?',
+    title:item.explanation
+  }, choices.map(t => t.place),item.place + ' · ' + item.explanation,random);
 }
 
 export function generate(mode,count,random) {
   if (!['flagg','hovedsteder','steder'].includes(mode)) throw Error('invalid_config');
-  const targets = mode === 'steder'
-    ? globalThis.OnlyFagPlaces.draw(bank,items=>shuffled(items,random),count)
-    : shuffled(mode === 'flagg' ? flags : capitals,random).slice(0,count);
+  if (mode === 'steder') {
+    return globalThis.OnlyFagPlaces.draw(bank,items=>shuffled(items,random),count)
+      .map(item=>placeQuestion(item,random));
+  }
+  const targets = shuffled(mode === 'flagg' ? flags : capitals,random).slice(0,count);
   const first = random() < .5 ? 0 : 1;
-  return targets.map((item,i) => {
-    const reverse = i % 2 === first;
-    return mode === 'steder' ? placeQuestion(item,reverse,random)
-      : countryQuestion(mode,item,reverse,random);
-  });
+  return targets.map((item,i) => countryQuestion(mode,item,i % 2 === first,random));
 }
 
 export function skip(mode,q) {

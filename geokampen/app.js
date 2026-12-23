@@ -1,4 +1,4 @@
-import {render as classic} from './classics.js';
+import {render as classic} from './classics.js?v=2';
 import {render as maps,warmMaps} from './maps.js?v=5';
 import {render as puzzle,warmPuzzle} from './puzzles.js?v=6';
 
@@ -25,7 +25,7 @@ const tips={
  hovedsteder:'Koble landet og hovedstaden som hører sammen.',
  kart:'Finn stedet på kartet. Du har fem forsøk og mister 20 poeng for hver bom.',
  mapwiz:'Sett en nål på verdenskartet. Jo nærmere du treffer, desto flere poeng får du.',
- steder:'Velg riktig svar på spørsmål om kjente steder og severdigheter.',
+ steder:'Les beskrivelsen og velg riktig stedsnavn.',
  streetview:'Se deg rundt fra et fast sted og sett en nål på kartet. Alle får samme utsikt. Innen 10 km får du full pott.',
  worldle:'Kjenn igjen et land på formen og terrenget. Avstand og retning hjelper deg videre.',
  tradle:'Bruk eksportvarer og eksportverdi til å finne landet.',

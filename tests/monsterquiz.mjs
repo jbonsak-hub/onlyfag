@@ -278,10 +278,12 @@ if(process.env.MONSTER_PREVIEW!=='1'){
   for(let i=0;i<150;i++){
    const deck=buildDeck({steder:30}).deck;
    const chosen=deck.map(q=>{
-    const text=q.public.options[q.secret.correctIndex],f=q.public.kind==='places'?'place':'explanation';
-    const match=items.find(t=>t[f]===text);
-    assert.equal(q.public.options.length,6);
-    assert.ok(q.public.options.every(label=>groups.get(match.group).some(t=>t[f]===label)));
+    assert.equal(q.public.kind,'places');
+    const match=items.find(t=>t.explanation===q.public.title);
+    assert.ok(match);
+    assert.equal(q.public.options[q.secret.correctIndex],match.place);
+    assert.equal(new Set(q.public.options).size,6);
+    assert.ok(q.public.options.every(label=>groups.get(match.group).some(t=>t.place===label)));
     return match;
    });
    assert.equal(new Set(chosen).size,30);
@@ -292,6 +294,23 @@ if(process.env.MONSTER_PREVIEW!=='1'){
 
 
 if(process.env.MONSTER_PREVIEW!=='1'){
+ test('Existing codes show a clue and names without moving the correct choice',async()=>{
+  const {call,db}=fixture();
+  const {quiz}=await call('create',{counts:{steder:1}},'a',201);
+  const {data}=await import('../services/geography-scores/rules.mjs');
+  const {items}=globalThis.OnlyFagPlaces.prepare(data.places);
+  const rivers=items.filter(t=>t.group==='elver').slice(0,6);
+  const original={kind:'descriptions',topic:'Elver',title:rivers[3].place,
+   options:rivers.map(t=>t.explanation),prompt:'Hvilken beskrivelse passer?'};
+  const deck=JSON.stringify([{mode:'steder',public:original,secret:{correctIndex:3,feedback:'OK'}}]);
+  db.prepare('UPDATE monster_quiz SET deck=? WHERE code=?').run(deck,quiz.code);
+  const {next}=await call(quiz.code+'/start',{nickname:'Lag'},'b');
+  assert.deepEqual(next.question,{kind:'places',topic:'Elver',title:rivers[3].explanation,
+   prompt:'Hvilket sted passer til beskrivelsen?',options:rivers.map(t=>t.place)});
+  const result=await call(quiz.code+'/answer',{index:0,answer:3},'b');
+  assert.equal(result.score,100);
+  assert.equal(db.prepare('SELECT deck FROM monster_quiz WHERE code=?').get(quiz.code).deck,deck);
+ });
  test('Street View follows places and precedes Worldle for all presets and custom games',()=>{
   const names='flagg hovedsteder kart mapwiz steder streetview worldle tradle travle geogrid'.split(' ');
   const simple=buildDeck(Object.fromEntries(names.map(m=>[m,1])));

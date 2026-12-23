@@ -101,7 +101,9 @@ function state(row,deck,withCountries=false) {
   const next=deck[row.idx], last=row.last ? JSON.parse(row.last) : null;
   const pending=last?.pending;
   const question=pending?.guesses ? {...next.public,guesses:pending.guesses}
-    : pending?.hintMoves ? {...next.public,hintMoves:pending.hintMoves} : next?.public;
+    : pending?.hintMoves ? {...next.public,hintMoves:pending.hintMoves}
+    : next?.public.kind==='descriptions' ? globalThis.OnlyFagPlaces.asNames(next.public,data.places)
+    : next?.public;
   return {
     player:row.player,nickname:row.nickname,index:row.idx,score:row.score,
     elapsed:row.elapsed,finished:!!row.finished,last:pending ? null : last,
