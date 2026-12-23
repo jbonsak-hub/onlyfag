@@ -81,13 +81,14 @@ export function km(a,b){
 }
 export const points=d=>Math.round(100*Math.exp(-Math.max(0,d-10)/2050));
 const cache=new Map();
-function feature(f,idx){
+function feature(f,idx,location=windows[idx]){
   const p=f?.properties,c=f?.geometry?.coordinates;
   if(!p||p['pers:interior_orientation']?.field_of_view!==360||!idPattern.test(f.id)||
     !/^(?:CC-BY(-SA)?-[234]\.0|CC0-1\.0)$/.test(p.license)||!c?.slice(0,2).every(Number.isFinite)||
     !secure(f.assets?.sd?.href)||!p['geovisio:producer'])return null;
-  const [city,country]=windows[idx];
+  const [city,country]=location;
   const neighbour=rel=>{
+    if(idx==null)return null;
     const l=f.links.find(l=>l.rel===rel);
     const id=l?.id||l?.href?.split('?')[0].split('/').pop();
     return idPattern.test(id)?'p'+idx+'_'+id:null;
@@ -100,13 +101,20 @@ function feature(f,idx){
     author:p['geovisio:producer'],license:p.license.replace('CC-','CC ').replace(/-(\d\.0)$/,' $1'),
     licenseURL:'https://creativecommons.org/'+(p.license==='CC0-1.0'?'publicdomain/zero/1.0':'licenses/'+lic)+'/',
     link:'https://api.panoramax.xyz/#focus=pic&pic='+f.id};
-  cache.set(key,photo);
+  if(idx!=null)cache.set(key,photo);
   return photo;
 }
 async function search(query,signal){
   const res=await fetch(api+query,{signal:AbortSignal.any([signal,AbortSignal.timeout(6500)])});
   if(!res.ok)throw Error('Klarte ikke å hente gaten');
   return (await res.json()).features;
+}
+export async function fixedPanorama(id,city,country,signal){
+  if(!idPattern.test(id))throw Error('Ukjent bilde');
+  const f=(await search('ids='+id,signal)).find(f=>f.id===id);
+  const photo=feature(f,null,[city,country]);
+  if(!photo)throw Error('Bildet er ikke tilgjengelig');
+  return photo;
 }
 export async function getPlace(key,signal){
   if(!validKey(key))throw Error('Ukjent bilde');

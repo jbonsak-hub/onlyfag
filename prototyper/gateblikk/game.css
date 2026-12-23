@@ -180,3 +180,7 @@ dialog .action{width:100%;margin-top:16px}
   .tools #help{display:inline-flex}
   .tools button{min-width:29px}
 }
+
+#game[data-fixed] #walk{display:none}
+#game[data-fixed] #credit{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:355px){#game[data-fixed] h1{font-size:13px;letter-spacing:-.6px}}

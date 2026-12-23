@@ -1,8 +1,12 @@
 import {createViewer} from './viewer.js?v=1';
 import {createAtlas} from './atlas.js?v=2';
-import {generate,km,points,getPlace,parseGame,encodeGame,remember} from './places.js?v=2';
+import * as streets from './places.js?v=3';
 
 const $=id=>document.getElementById(id), game=$('game'), panel=$('panel');
+const fixed=game.hasAttribute('data-fixed');
+const {km,points}=streets;
+const {generate,getPlace,parseGame,encodeGame,remember}=fixed
+  ?await import('../gateblikk-360/round.js?v=1'):streets;
 const icons={
   left:'M15 5 8 12l7 7',right:'m9 5 7 7-7 7',up:'m5 15 7-7 7 7',down:'m5 9 7 7 7-7',
   plus:'M5 12h14M12 5v14',minus:'M5 12h14',close:'m6 6 12 12M18 6 6 18',
@@ -54,7 +58,9 @@ function credit(p){
     a.href=href;a.textContent=title;a.target='_blank';a.rel='noopener noreferrer';
     return a;
   };
-  $('credit').replaceChildren(link(p.link,p.source+' · '+p.author),' · ',link(p.licenseURL,p.license));
+  const author=p.source+' · '+p.author;
+  // Some source URLs contain the answer. Keep credit visible during play.
+  $('credit').replaceChildren(fixed&&state()==='play'?author:link(p.link,author),' · ',link(p.licenseURL,p.license));
 }
 const images=new Map();
 function image(url){
@@ -72,7 +78,7 @@ function image(url){
     img.src=url;
   });
   images.set(url,task);
-  if(images.size>5)images.delete(images.keys().next().value);
+  if(images.size>(fixed?2:5))images.delete(images.keys().next().value);
   task.catch(()=>images.delete(url));
   return task;
 }
@@ -93,7 +99,7 @@ function updateWalk(){
 }
 function renderPhoto(p,img,token,first=false){
   photo=p;
-  viewer.set(img,p.offset,first?p.offset:heading);
+  viewer.set(img,p.offset,first?p.offset+(p.yaw||0):heading);
   updateWalk();
   if(p.hd&&img.src!==p.hd){
     // Upgrade in place; turning the camera must never interrupt the new texture.
@@ -107,7 +113,7 @@ function renderPhoto(p,img,token,first=false){
   }
 }
 async function walk(dir){
-  if(walking||!photo?.[dir]||isLarge()||!['play','answer'].includes(state()))return;
+  if(fixed||walking||!photo?.[dir]||isLarge()||!['play','answer'].includes(state()))return;
   const token=++loadToken;
   walking=true;updateWalk();tip('Henter gatebilde …',0);
   try{
@@ -190,8 +196,8 @@ async function step(i,isReview=false){
     remember(key);
     change('play');renderPhoto(p,img,token,true);
     if(review){showResult();return}
-    if(!i)tip(p.next||p.prev?'Dra for å se deg rundt · Gå med pilene':'Dra for å se deg rundt · Zoom for å finne spor',4200);
-    else if(!p.next&&!p.prev)tip('360° · Ett ståsted',2400);
+    if(!i)tip(fixed?'Dra for å se deg rundt · Zoom inn':p.next||p.prev?'Dra for å se deg rundt · Gå med pilene':'Dra for å se deg rundt · Zoom for å finne spor',4200);
+    else if(!fixed&&!p.next&&!p.prev)tip('360° · Ett ståsted',2400);
     // Only one following preview, never the whole set of full-resolution photos.
     if(i<4&&!navigator.connection?.saveData){
       setTimeout(async()=>{
@@ -217,6 +223,7 @@ function submit(){
 function showResult(){
   const r=results[index];
   tip();change('answer');
+  if(fixed)credit(original);
   $('submit').hidden=true;
   $('result').hidden=false;
   $('location').textContent=r.place.city;

@@ -13,14 +13,17 @@ figure b,figure a{position:absolute;background:#071e21ce;padding:2px 5px;color:w
 @media(max-width:850px){section{grid-template-columns:repeat(3,1fr)}}@media(max-width:520px){section{grid-template-columns:repeat(2,1fr)}}
 </style>
 <nav><a href="../">‹ Prototyper</a><strong>Gateblikk 360</strong>
-<select id="source" aria-label="Bildekilde"><option>Wikimedia Commons</option><option>Poly Haven</option><option>Panoramax</option></select>
+<select id="source" aria-label="Bildekilde"><option>Wikimedia Commons</option><option>Poly Haven</option><option>Panoramax</option><option>I spillet</option></select>
 <button id="back">Forrige</button><span id="status"></span><button id="forward">Neste</button>
 <button id="retry">Prøv igjen</button></nav>
 <section></section>
 <details><summary>Bildekilder og posisjoner</summary><textarea aria-label="Kildeliste" readonly></textarea></details>
 <script type="module">
 const $=q=>document.querySelector(q);
+import {catalog} from './catalog.js?v=1';
+import {getPlace} from './round.js?v=1';
 const sets=await (await fetch('./kilder.json')).json();
+sets.push(catalog);
 let page=0,controller;
 const pause=ms=>new Promise(done=>setTimeout(done,ms));
 async function draw(){
@@ -48,6 +51,26 @@ async function draw(){
    const load=()=>{if(signal.aborted)return;if(urls.length)img.src=urls.shift();else img.remove()};
    img.onerror=load;cell.prepend(img);load()
   };
+  if(mode===3)return async()=>{
+    tag.textContent=town+' · '+region;
+    try{
+      const p=await getPlace(town,signal);
+      credit.textContent=p.author+' · '+p.license;
+      credit.href=p.link;credit.target='_blank';credit.rel='noopener';
+      const img=new Image();img.alt='';img.crossOrigin='anonymous';
+      for(const url of p.urls){
+        if(signal.aborted)return;
+        img.src=url;
+        try{await img.decode()}catch{continue}
+        if(Math.abs(img.naturalWidth/img.naturalHeight-2)>.05)continue;
+        cell.prepend(img);tag.textContent+=' · '+img.naturalWidth;
+        exports.set(index,town+' '+p.city+' '+p.lat+' '+p.lon+' '+p.link);
+        $('textarea').value=[...exports.keys()].sort((a,b)=>a-b).map(i=>exports.get(i)).join('\n');
+        return;
+      }
+      throw Error();
+    }catch{credit.textContent='Bilde utilgjengelig'}
+  };
   if(mode===0){
    const f=encodeURIComponent(file);
    show([500,960].map(w=>'https://upload.wikimedia.org/wikipedia/commons/thumb/'+dir+'/'+f+'/'+w+'px-'+f),
@@ -72,7 +95,7 @@ async function draw(){
   };
  }).filter(Boolean);
  async function worker(){while(jobs.length&&!signal.aborted){await jobs.shift()();await pause(400)}}
- if(mode===2)await Promise.all([worker(),worker()]);
+ if(mode>=2)await Promise.all([worker(),worker()]);
 }
 $('select').onchange=()=>{page=0;draw()};
 $('#back').onclick=()=>{page--;draw()};

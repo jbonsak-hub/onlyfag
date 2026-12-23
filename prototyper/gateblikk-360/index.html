@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#173832">
+<title>Gateblikk 360 · OnlyFag</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://upload.wikimedia.org">
+<link rel="stylesheet" href="../gateblikk/atlas.css?v=1">
+<link rel="stylesheet" href="../gateblikk/game.css?v=3">
+<script type="module" src="../gateblikk/game.js?v=3"></script>
+</head>
+<body>
+<main id="game" data-fixed data-state="loading">
+  <div id="scene" role="application" aria-label="Gatebilde i 360 grader. Dra for å se deg rundt, eller bruk piltastene. Bruk pluss og minus for å zoome."></div>
+  <header>
+    <div class="brand glass">
+      <a href="../" title="Til Prototyper" aria-label="Til Prototyper" data-icon="left"></a>
+      <h1>Gateblikk 360</h1><span class="mode">Fast ståsted</span>
+    </div>
+    <div class="progress glass">
+      <div><span id="counter">Sted 1 av 5</span><ol id="steps" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol></div>
+      <strong id="total">0 p</strong>
+    </div>
+    <div class="tools glass">
+      <button id="help" data-icon="help" aria-label="Slik spiller du" title="Slik spiller du"></button>
+      <button id="share" data-icon="share" title="Del samme runde" aria-label="Del samme runde"><span>Del runde</span></button>
+      <button id="full" data-icon="full" title="Fullskjerm" aria-label="Fullskjerm"></button>
+    </div>
+  </header>
+  <section id="load" class="glass status" aria-live="polite"><span id="wait">Henter gatebilde …</span>
+    <button id="retry" hidden>Prøv igjen</button><button id="replace" hidden>Ny runde</button>
+  </section>
+  <div id="controls" class="street">
+    <button class="compass glass" id="north" title="Vend mot nord" aria-label="Vend mot nord" hidden>
+      <span>N</span><svg viewBox="0 0 36 36"><path fill="#cc4635" d="M18 2 24 18 18 16 12 18Z"/><path fill="#264841" d="M18 34 24 18 18 20 12 18Z"/></svg></button>
+    <div class="glass lens">
+      <button id="in" title="Zoom inn" aria-label="Zoom inn i gatebildet" data-icon="plus"></button>
+      <button id="out" title="Zoom ut" aria-label="Zoom ut i gatebildet" data-icon="minus"></button>
+      <button id="home" title="Til startutsnittet" aria-label="Til startutsnittet" data-icon="home"></button>
+    </div>
+  </div>
+  <nav hidden class="street" id="walk" aria-label="Gå langs gata">
+    <button id="prev" class="glass" data-icon="down" title="Gå bakover" aria-label="Gå bakover"></button>
+    <button id="next" class="glass" data-icon="up" title="Gå framover" aria-label="Gå framover"></button>
+    <span id="stepsAway" class="glass"></span>
+  </nav>
+  <div id="tip" class="street" aria-live="polite"></div>
+  <div id="credit" class="street"></div>
+  <button id="mobile" data-icon="map" class="street action">Vis kart</button>
+  <div id="backdrop" hidden></div>
+  <section id="panel" aria-label="Verdenskart" class="glass">
+    <div class="map-wrap">
+      <div id="atlas" class="atlas"></div>
+      <button id="size" class="glass" data-icon="expand" title="Større kart" aria-label="Større kart"></button>
+    </div>
+    <button id="submit" class="action" data-icon="pin">Velg sted på kartet</button>
+    <div id="result" hidden>
+      <div class="where"><strong id="location"></strong><small id="nation"></small></div>
+      <div class="numbers"><strong id="dist"></strong><small>fra stedet</small></div>
+      <strong id="award"></strong>
+      <button id="advance" class="action"><span>Neste sted</span><i data-icon="right"></i></button>
+    </div>
+  </section>
+  <button id="reveal" class="action" data-icon="map" hidden>Vis fasit</button>
+  <section id="end" hidden class="glass">
+    <div class="eyebrow">Gateblikk 360 · Verden</div>
+    <h2 id="score"></h2>
+    <div id="list"></div>
+    <div class="end-actions"><button id="challenge" data-icon="share">Del runden</button>
+      <button id="new" class="action">Ny runde <i data-icon="right"></i></button></div>
+  </section>
+  <dialog id="info">
+    <button class="close" aria-label="Lukk" data-icon="close"></button>
+    <h2>Slik spiller du</h2>
+    <p>Dra i bildet for å se deg rundt. Zoom med rullehjulet eller to fingre. Du står på samme sted hele tiden. Se etter språk, veimerking, vegetasjon og byggestil.</p>
+    <p>Sett en nål på verdenskartet der du tror bildet ble tatt. Du kan flytte den helt til du svarer.</p>
+    <p>Du får opptil <b>100 poeng per sted</b>. Innen 10 km får du full pott. Rundt 1 430 km gir 50 poeng.</p>
+    <p class="fine">Bruk piltastene i bildet eller kartet. Trykk Enter i kartet for å plassere nålen i midten. Esc lukker stort kart.</p>
+    <button class="action close">Fortsett</button>
+  </dialog>
+  <dialog id="sharing">
+    <button class="close" aria-label="Lukk" data-icon="close"></button>
+    <h2>Del runden</h2>
+    <p>Alle får de samme fem bildene i samme rekkefølge og med samme utsikt fra start. Sammenlign poeng når dere er ferdige.</p>
+    <div id="qr"></div>
+    <span id="shareStatus" role="status"></span>
+    <input id="link" aria-label="Lenke til runden" readonly hidden>
+    <button class="action" id="copy" data-icon="copy" hidden>Kopier lenke</button>
+  </dialog>
+</main>
+</body>
+</html>
