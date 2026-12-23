@@ -1,6 +1,6 @@
 import {createViewer} from './viewer.js?v=1';
-import {createAtlas} from './atlas.js?v=1';
-import {generate,km,points,getPlace,parseGame,encodeGame,remember} from './places.js?v=1';
+import {createAtlas} from './atlas.js?v=2';
+import {generate,km,points,getPlace,parseGame,encodeGame,remember} from './places.js?v=2';
 
 const $=id=>document.getElementById(id), game=$('game'), panel=$('panel');
 const icons={
@@ -190,7 +190,7 @@ async function step(i,isReview=false){
     remember(key);
     change('play');renderPhoto(p,img,token,true);
     if(review){showResult();return}
-    if(!i)tip('Dra for å se deg rundt · Zoom for å finne spor',4200);
+    if(!i)tip(p.next||p.prev?'Dra for å se deg rundt · Gå med pilene':'Dra for å se deg rundt · Zoom for å finne spor',4200);
     else if(!p.next&&!p.prev)tip('360° · Ett ståsted',2400);
     // Only one following preview, never the whole set of full-resolution photos.
     if(i<4&&!navigator.connection?.saveData){

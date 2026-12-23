@@ -128,12 +128,16 @@ export function createAtlas(root,onGuess){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
     pixel=Math.min(2,devicePixelRatio||1);
+    const changedSize=width!==w||height!==h||canvas.width!==Math.round(w*pixel);
     width=w;height=h;
-    canvas.width=Math.round(w*pixel);canvas.height=Math.round(h*pixel);
+    if(changedSize){canvas.width=Math.round(w*pixel);canvas.height=Math.round(h*pixel);}
     const next=Math.min(w,h/(yFor(-61)-yFor(81)));
     scale=clamp(scale*next/base,next,maxScale);
     base=next;
     if(automatic)fit();else constrain();
+    // ResizeObserver fires after the frame callback. Draw in this paint so
+    // the new canvas never flashes black during the map transition.
+    if(changedSize){cancelAnimationFrame(frame);draw()}
   }
   function zoom(f,x=width/2,y=height/2){
     const anchor=locationAt(x,y);
@@ -234,7 +238,9 @@ export function createAtlas(root,onGuess){
 
   function names(a,b){
     if(!atlas)return;
-    const taken=[[0,0,47,111],[width-46,0,width,47],[width-94,height-17,width,height]];
+    const tool=buttons[0].parentElement;
+    const taken=[[tool.offsetLeft-4,tool.offsetTop-4,tool.offsetLeft+tool.offsetWidth+4,tool.offsetTop+tool.offsetHeight+4],
+      [width-50,0,width,50],[width-94,height-17,width,height]];
     for(const point of [a,b])if(point)taken.push([point[0]-15,point[1]-29,point[0]+15,point[1]+3]);
     ctx.textBaseline='middle';ctx.textAlign='center';ctx.lineJoin='round';
     const label=(value,x,y,size,color,style,halo)=>{

@@ -167,3 +167,16 @@ dialog .action{width:100%;margin-top:16px}
   #end .eyebrow{display:none}
   #end .action,#end #challenge{min-height:34px}
 }
+
+#game:not(.large) #panel .atlas-tools{
+  display:grid;top:auto;left:7px;bottom:7px;padding:1px;border-radius:10px
+}
+#game:not(.large) #panel .atlas-tools button{
+  width:30px;height:30px;min-width:30px;min-height:30px
+}
+#game .atlas-tools button{min-width:0}
+#game .atlas-credit a{min-width:0}
+@media(max-width:355px){
+  .tools #help{display:inline-flex}
+  .tools button{min-width:29px}
+}

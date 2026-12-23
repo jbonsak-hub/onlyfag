@@ -84,7 +84,7 @@ const cache=new Map();
 function feature(f,idx){
   const p=f?.properties,c=f?.geometry?.coordinates;
   if(!p||p['pers:interior_orientation']?.field_of_view!==360||!idPattern.test(f.id)||
-    !/^CC-(?:BY(-SA)?-[234]\.0|0-1\.0)$/.test(p.license)||!c?.slice(0,2).every(Number.isFinite)||
+    !/^(?:CC-BY(-SA)?-[234]\.0|CC0-1\.0)$/.test(p.license)||!c?.slice(0,2).every(Number.isFinite)||
     !secure(f.assets?.sd?.href)||!p['geovisio:producer'])return null;
   const [city,country]=windows[idx];
   const neighbour=rel=>{
@@ -98,7 +98,7 @@ function feature(f,idx){
     prev:neighbour('prev'),next:neighbour('next'),source:'Panoramax',
     urls:[f.assets.sd.href,f.assets.hd?.href].filter(secure),hd:secure(f.assets.hd?.href)?f.assets.hd.href:null,
     author:p['geovisio:producer'],license:p.license.replace('CC-','CC ').replace(/-(\d\.0)$/,' $1'),
-    licenseURL:'https://creativecommons.org/'+(lic.startsWith('0-')?'publicdomain/zero/1.0':'licenses/'+lic)+'/',
+    licenseURL:'https://creativecommons.org/'+(p.license==='CC0-1.0'?'publicdomain/zero/1.0':'licenses/'+lic)+'/',
     link:'https://api.panoramax.xyz/#focus=pic&pic='+f.id};
   cache.set(key,photo);
   return photo;
@@ -147,18 +147,32 @@ const pools=[
 ];
 const recentKey='gateblikk:history:1';
 function historyList(){
-  try{return JSON.parse(localStorage.getItem(recentKey)||'[]')}catch{return []}
+  try{
+    const stored=JSON.parse(localStorage.getItem(recentKey)||'[]');
+    return Array.isArray(stored)?stored.filter(k=>typeof k==='string'&&validKey(k)):[];
+  }catch{return []}
 }
 export function remember(key){
   try{localStorage.setItem(recentKey,JSON.stringify([...new Set([key,...historyList()])].slice(0,15)))}catch{}
 }
 export function generate(signal) {
   const recent=historyList(),order=shuffle([0,1,2,3,4]);
-  if(order[0]===4) [order[0],order[1]]=[order[1],order[0]];
+  const recentCities=recent.map(k=>k[0]==='w'?photos[k.slice(1)][0]:windows[keyParts(k)[1]][0]);
+  // Prefer a continuous street at the first stop. Rotate cities even when
+  // a provider has thousands of alternative pictures of the same city.
+  const available=n=>!recentCities.slice(0,5).includes(windows[n][0]);
+  const first=order.findIndex(g=>pools[g][1].some(available));
+  const pos=first<0?order.findIndex(g=>g!==4):first;
+  [order[0],order[pos]]=[order[pos],order[0]];
   return order.map(async (group,i)=>{
     const [all,core,alternates]=pools[group];
-    const choose=arr=>shuffle(arr).sort((a,b)=>Number(recent.includes('w'+a))-Number(recent.includes('w'+b)))[0];
-    const candidates=core.length&&i===0?[choose(core)]:[choose(all),...(core.length?[choose(core)]:[])];
+    const orderByCity=(arr,source=windows)=>{
+      const penalty=k=>{const j=recentCities.indexOf(source[k][0]);return j===-1?0:16-j};
+      return shuffle(arr).sort((a,b)=>penalty(a)-penalty(b));
+    };
+    const main=orderByCity(core);
+    const other=orderByCity(all.filter(available));
+    const candidates=i===0?[main[0]]:[other[0],main.find(available)??other[1]].filter(n=>n!=null);
     if(i>0)await new Promise(done=>setTimeout(done,220*i));
     for(const n of new Set(candidates)){
       signal.throwIfAborted();
@@ -167,6 +181,6 @@ export function generate(signal) {
         if(key&&!recent.includes(key))return key;
       }catch{signal.throwIfAborted()}
     }
-    return 'w'+choose(alternates);
+    return 'w'+orderByCity(alternates,photos)[0];
   });
 }
