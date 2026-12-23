@@ -148,8 +148,26 @@ function software(canvas) {
   };
 }
 
+// A stitched view may cover only a section of the horizon. Preserve the
+// photographer's projection and aspect ratio, and never loop a partial view.
+function strip(canvas){
+  const ctx=canvas.getContext('2d',{alpha:false});
+  let source;
+  return {
+    load(img){source=img},
+    paint(w,h,x,y,width,height,loop){
+      ctx.drawImage(source,x,y,width,height);
+      if(loop){
+        if(x>0)ctx.drawImage(source,x-width,y,width,height);
+        if(x+width<w)ctx.drawImage(source,x+width,y,width,height);
+      }
+    },
+    dispose(){source=null}
+  };
+}
+
 export function createViewer(host, onView = () => {}) {
-  let limits;
+  let limits, panorama, dragWidth;
   let yaw = 0, start = 0, offset = 0, pitch = 0, mag = 1, last = NaN;
   let canvas, output, image, cpu = false, pending = 0, timer, moving = false;
   const points = new Map();
@@ -166,6 +184,19 @@ export function createViewer(host, onView = () => {}) {
     const w = Math.round(width * ratio), h = Math.round(height * ratio);
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== h) canvas.height = h;
+    if(panorama){
+      const aspect=image.naturalWidth/image.naturalHeight;
+      const scale=Math.max(1,mag);
+      const sw=Math.max(w,h*aspect)*scale,sh=sw/aspect;
+      dragWidth=sw/ratio;
+      const bound=180*(1-w/sw);
+      if(!panorama.loop)yaw=clamp(yaw,-bound,bound);
+      const vertical=180*(sh-h)/sw;
+      pitch=clamp(pitch,-vertical,vertical);
+      const u=panorama.loop?wrap(yaw+180)/360:.5+yaw/360;
+      output.paint(w,h,w/2-u*sw,(h-sh)/2+pitch*sw/360,sw,sh,panorama.loop);
+      return;
+    }
     let focus = focal(w, h) * mag;
     if (limits) {
       // Keep blank zenith/nadir bands outside the visible field. On narrow
@@ -183,9 +214,9 @@ export function createViewer(host, onView = () => {}) {
     if (!pending && !signal.aborted) pending = requestAnimationFrame(draw);
   }
   function update(degrees, elevation = 0, factor = 1) {
-    yaw = wrap(yaw + degrees);
+    yaw = panorama && !panorama.loop ? yaw+degrees : wrap(yaw + degrees);
     pitch = clamp(pitch + elevation, -85, 85);
-    mag = clamp(mag * factor, .8, 6);
+    mag = clamp(mag * factor, panorama ? 1 : .8, 6);
     if (cpu) {
       moving = true;
       clearTimeout(timer);
@@ -210,7 +241,7 @@ export function createViewer(host, onView = () => {}) {
     view.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none';
     host.appendChild(view);
     try {
-      output = cpu ? software(canvas) : renderer(canvas);
+      output = panorama ? strip(canvas) : cpu ? software(canvas) : renderer(canvas);
     } catch (e) {
       if (!cpu) return mount(true);
       throw e;
@@ -240,7 +271,7 @@ export function createViewer(host, onView = () => {}) {
         pinch = distance(to) / distance(from);
       }
       points.set(e.pointerId, to);
-      const step = 1 / (span * RAD * points.size);
+      const step = (panorama ? 360/(dragWidth||host.clientWidth) : 1/(span*RAD))/points.size;
       update((from[0] - to[0]) * step, (to[1] - from[1]) * step, pinch);
     }, {signal});
     const release = e => {
@@ -266,11 +297,14 @@ export function createViewer(host, onView = () => {}) {
     image = source;
     schedule();
   }
-  function set(source, midpoint = 0, bearing = midpoint, coverage) {
+  function set(source, midpoint = 0, bearing = midpoint, coverage, stripView) {
+    const remount=!!panorama!==!!stripView;
+    panorama=stripView;
+    if(remount)mount(false);
     limits = coverage;
     points.clear();
     offset = midpoint;
-    start = wrap(bearing);
+    start = panorama ? bearing : wrap(bearing);
     last = NaN;
     reset();
     refine(source);

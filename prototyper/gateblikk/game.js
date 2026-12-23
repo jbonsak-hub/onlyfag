@@ -1,4 +1,4 @@
-import {createViewer} from './viewer.js?v=2';
+import {createViewer} from './viewer.js?v=3';
 import {createAtlas} from './atlas.js?v=3';
 import * as streets from './places.js?v=3';
 
@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id), game=$('game'), panel=$('panel');
 const fixed=game.hasAttribute('data-fixed');
 const {km,points}=streets;
 const {generate,getPlace,parseGame,encodeGame,remember}=fixed
-  ?await import('../gateblikk-360/round.js?v=3'):streets;
+  ?await import('../gateblikk-360/round.js?v=4'):streets;
 const icons={
   left:'M15 5 8 12l7 7',right:'m9 5 7 7-7 7',up:'m5 15 7-7 7 7',down:'m5 9 7 7 7-7',
   plus:'M5 12h14M12 5v14',minus:'M5 12h14',close:'m6 6 12 12M18 6 6 18',
@@ -60,10 +60,16 @@ function credit(p){
   };
   const author=p.source+' · '+p.author;
   // Some source URLs contain the answer. Keep credit visible during play.
-  $('credit').replaceChildren(fixed&&state()==='play'?author:link(p.link,author),' · ',link(p.licenseURL,p.license));
+  if(fixed&&state()==='play'){
+    // Source names, photographers and URLs can all give away the location.
+    const details=document.createElement('details'),summary=document.createElement('summary');
+    summary.textContent='Bildekilde og lisens';
+    details.append(summary,link(p.link,author),' · ',link(p.licenseURL,p.license));
+    $('credit').replaceChildren(details);
+  }else $('credit').replaceChildren(link(p.link,author),' · ',link(p.licenseURL,p.license));
 }
 const images=new Map();
-function image(url){
+function image(url,panorama){
   if(images.has(url))return images.get(url);
   const task=new Promise((resolve,reject)=>{
     const img=new Image();
@@ -72,7 +78,7 @@ function image(url){
     img.onerror=()=>{clearTimeout(timeout);reject(Error('Bilde mangler'))};
     img.onload=()=>{
       clearTimeout(timeout);
-      if(Math.abs(img.naturalWidth/img.naturalHeight-2)>.05)reject(Error('Ikke et helt panorama'));
+      if(Math.abs(img.naturalWidth/img.naturalHeight-(panorama?.ratio||2))>.06)reject(Error('Ikke et helt panorama'));
       else resolve(img);
     };
     img.src=url;
@@ -85,7 +91,7 @@ function image(url){
 async function picture(p,token){
   for(const url of p.urls){
     if(token!==loadToken)return;
-    try{return await image(url)}catch{}
+    try{return await image(url,p.panorama)}catch{}
   }
   throw Error('Bildet er utilgjengelig');
 }
@@ -99,13 +105,18 @@ function updateWalk(){
 }
 function renderPhoto(p,img,token,first=false){
   photo=p;
-  viewer.set(img,p.offset,first?p.offset+(p.yaw||0):heading,p.coverage);
+  viewer.set(img,p.offset,first?p.offset+(p.yaw||0):heading,p.coverage,p.panorama);
+  if(fixed){
+    const label=p.panorama&&!p.panorama.loop?(p.panorama.ratio<2?'Utsnitt':'Panorama'):'360°';
+    game.querySelector('.brand span').textContent=label==='360°'?'Fast ståsted':label;
+    $('scene').setAttribute('aria-label',label+'. Dra med mus eller bruk piltastene. Zoom med pluss og minus.');
+  }
   updateWalk();
   if(p.hd&&img.src!==p.hd){
     // Upgrade in place; turning the camera must never interrupt the new texture.
     setTimeout(()=>{
       if(token!==loadToken||state()!=='play')return;
-      image(p.hd).then(large=>{
+      image(p.hd,p.panorama).then(large=>{
         images.delete(p.hd);
         if(token===loadToken&&img.width<large.width)viewer.refine(large);
       }).catch(()=>{});
@@ -197,7 +208,8 @@ async function step(i,isReview=false){
     remember(key);
     change('play');renderPhoto(p,img,token,true);
     if(review){showResult();return}
-    if(!i)tip(fixed?'Dra for å se deg rundt · Zoom inn':p.next||p.prev?'Dra for å se deg rundt · Gå med pilene':'Dra for å se deg rundt · Zoom for å finne spor',4200);
+    if(p.panorama&&!p.panorama.loop)tip(p.panorama.ratio<2?'Utsnitt · Zoom inn for å se detaljer':'Panorama · Dra sidelengs for å se mer',3200);
+    else if(!i)tip(fixed?'Dra for å se deg rundt · Zoom inn':p.next||p.prev?'Dra for å se deg rundt · Gå med pilene':'Dra for å se deg rundt · Zoom for å finne spor',4200);
     else if(!fixed&&!p.next&&!p.prev)tip('360° · Ett ståsted',2400);
     // Only one following preview, never the whole set of full-resolution photos.
     if(i<4&&!navigator.connection?.saveData){
@@ -206,7 +218,7 @@ async function step(i,isReview=false){
           const key=await deck[i+1];
           if(token!==loadToken)return;
           const p=await getPlace(key,controller.signal);
-          if(token===loadToken)await image(p.urls[0]);
+          if(token===loadToken)await image(p.urls[0],p.panorama);
         }catch{}
       },1500);
     }
@@ -228,7 +240,7 @@ function showResult(){
   $('submit').hidden=true;
   $('result').hidden=false;
   $('location').textContent=r.place.city;
-  $('nation').textContent=r.place.country;
+  $('nation').textContent=r.place.country+(r.place.estimated?' · Omtrentlig posisjon':'');
   $('dist').textContent=distance(r.d);
   $('award').textContent='+'+r.points+' p';
   $('advance').querySelector('span').textContent=review?'Til resultatet':index===4?'Vis resultat':'Neste sted';
@@ -247,7 +259,7 @@ function end(){
     row.innerHTML='<span></span><em></em><b></b>'+icon('right');
     const city=row.querySelector('span'),nation=document.createElement('small');
     city.textContent=r.place.city;
-    nation.textContent=r.place.country;
+    nation.textContent=r.place.country+(r.place.estimated?' · Omtrentlig posisjon':'');
     city.append(nation);
     row.querySelector('em').textContent=distance(r.d);
     row.querySelector('b').textContent=r.points+' p';
