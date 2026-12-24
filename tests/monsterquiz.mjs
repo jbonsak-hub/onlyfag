@@ -145,6 +145,23 @@ if(process.env.MONSTER_PREVIEW!=='1'){
  });
 }
 
+test('Worldle skips tiny islands without changing country indexes or saved answers',async()=>{
+ const {data}=await import('../services/geography-scores/rules.mjs');
+ const maps=await import('../services/geography-scores/monster-maps.mjs');
+ const skip=new Set('ag bb bh bs cv dm fj fm gd ki km kn lc mh mt mu mv nr pw sb sc sg st to tv vc vu ws'.split(' '));
+ const expected=data.countries.filter(c=>!skip.has(c.flagCode));
+ // Draw every eligible country as the first item of an ordinary round.
+ for(const [i,{country}] of expected.entries()){
+  const {deck}=buildDeck({worldle:1},()=>(i+.5)/expected.length);
+  const q=deck[0];
+  assert.equal(q.secret,country);
+  assert.equal(data.countries[q.public.index].country,country);
+  assert.equal(maps.grade('worldle',q,[country]).points,100);
+ }
+ assert.equal(maps.grade('worldle',{secret:'Mikronesia'},['Mikronesia']).points,100);
+ assert.equal(maps.grade('worldle',{secret:'Norge'},['Mikronesia','Norge']).points,80);
+});
+
 test('Kart draws the map separately for every target and uses the same geometry for grading',async()=>{
  const engine=await import('../services/geography-scores/monster-maps.mjs');
  const hits=new Map();

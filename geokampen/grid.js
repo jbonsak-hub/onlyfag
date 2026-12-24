@@ -12,15 +12,16 @@ export function render({root,question:q,submit,save,draft,signal,escape:esc,hint
   let active=-1,raw=0,submitted=false,protectedCells=null;
   const label=i=>[q.rows[Math.floor(i/3)],q.cols[i%3]];
   const axis=s=>'<div class="gg-axis">'+esc(s).replace(/(\d) (?=\d{3})/g,'$1 ').replace(/–/g,'–&#8203;').replace(/(Hoved|hoved)(stad)/g,'$1&shy;$2')
-    .replace(/(lande)(grens)/g,'$1&shy;$2').replace(/(bok)(staver)/g,'$1&shy;$2')+'</div>';
+    .replace(/(venstre|vende|himmel|null|lande)(kjøring|krets|retning|meridian|grens)/gi,'$1&shy;$2').replace(/(bok)(staver)/g,'$1&shy;$2')+'</div>';
   const row=(s,r)=>axis(s)+[0,1,2].map(c=>{
     const i=r*3+c;
     return '<button type="button" class="gg-cell" data-cell="'+i+'" aria-label="'+esc(label(i).join(' · '))+'"><span aria-hidden="true">+</span></button>';
   }).join('');
   root.innerHTML=`<div class="gg">
-    <div class="gg-top"><div class="gg-heading"><h2>Fyll tre valgfrie ruter</h2>
-      <p class="gg-note"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="m12 1 3.2 7.1 7.8.9-5.8 5.5 1.6 7.6-6.8-3.9-6.8 3.9 1.6-7.6L1 9l7.8-.9Z"/></svg>${q.bonus?'Mindre kjente land':'Mindre land'} gir flere poeng</p></div>
-    <div class="gg-totals" aria-live="polite"><b id="gg-count"></b><span id="gg-points"></span></div></div>
+    <div class="gg-top">
+      <h2>Hvilke land passer til beskrivelsene? <span>Fyll tre valgfrie ruter.</span></h2>
+      <p class="gg-note"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="m12 1 3.2 7.1 7.8.9-5.8 5.5 1.6 7.6-6.8-3.9-6.8 3.9 1.6-7.6L1 9l7.8-.9Z"/></svg>${q.bonus?'Mindre kjente land':'Mindre land'} gir flere poeng</p>
+      <div class="gg-totals" aria-live="polite"><b id="gg-count"></b><span id="gg-points"></span></div></div>
     <div class="gg-board">${hintsEnabled?`<button type="button" class="gg-axis gg-corner gg-use-hint" aria-haspopup="dialog" aria-label="Vis hint. Nye svar på brettet gir 50 % av poengene.">
       <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9H9Zm1 3h4m-3 2h2"/></svg>
       <b>Hint</b><small>−50 %</small></button>`:'<div class="gg-axis gg-corner" aria-hidden="true">×</div>'}

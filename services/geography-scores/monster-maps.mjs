@@ -18,6 +18,12 @@ const regions = Object.keys(allMaps);
 const islandCodes = new Set('ag bb bh bn bs cv cy dm do fj fm gd ht jm ki km kn lc mh mt mu mv nr pw sb sc sg st tl to tt tv tw vc vu ws'.split(' '));
 const smallIslands = new Set(data.countries.filter(c => islandCodes.has(c.flagCode)).map(c => c.country));
 
+// Worldle only. Omit island states smaller than 5,000 km², and scattered
+// archipelagos covering less than 2% of the Worldle artwork (BS, FJ, SB, VU).
+// Filter after assigning indexes. Saved decks and guesses use the full list.
+const tinyWorldleIslands = new Set('ag bb bh bs cv dm fj fm gd ki km kn lc mh mt mu mv nr pw sb sc sg st to tv vc vu ws'.split(' '));
+const worldleTargets = countries.filter(({index}) => !tinyWorldleIslands.has(data.countries[index].flagCode));
+
 function mapRound(count, random) {
   if (!Number.isInteger(count) || count < 0 || count > 30) throw Error('invalid_config');
   // A single shuffled cycle keeps all 13 maps in every 13-question window,
@@ -91,7 +97,7 @@ export function generate(mode,count,random) {
   if (mode === 'kart') return mapRound(count,random);
   if (mode === 'mapwiz') return mapwizRound(count,random);
   if (mode !== 'worldle') throw Error('invalid_config');
-  return sample(countries,count,random).map(({country,region,index}) => ({
+  return sample(worldleTargets,count,random).map(({country,region,index}) => ({
     public:{index,region}, secret:country
   }));
 }

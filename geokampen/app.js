@@ -3,7 +3,7 @@ import {render as maps,warmMaps} from './maps.js?v=5';
 import {render as puzzle,warmPuzzle} from './puzzles.js?v=6';
 
 import {render as streetView} from './streetview.js?v=1';
-import {render as grid} from './grid.js?v=6';
+import {render as grid} from './grid.js?v=7';
 
 import {scoreUpdates} from './score-updates.js?v=1';
 
