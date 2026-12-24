@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f8f6">
+<title>Ressursatlas – energi, naturressurser og handel | OnlyFag</title>
+<meta name="description" content="Undersøk verdens energikilder, mineraler, naturressurser og handelsruter. Sammenlign land, følg råvarene og se hvordan kraftproduksjonen har endret seg.">
+<link rel="stylesheet" href="../assets/geography/ressursatlas/atlas.css">
+<script src="../assets/analytics.js" defer></script>
+</head>
+<body>
+<header>
+<a id="home" href="../geografi.html#ressurs-fagstoff" aria-label="Tilbake til geografi" title="Tilbake til geografi"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>
+<h1><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#095d57"/><path d="M3 18Q10 13 14 19T29 17M4 21Q10 17 14 22T27 21M7 24Q10 21 14 25T23 25" stroke="#92e5cb" stroke-width="1.6"/><path d="M8 15 14 6l3 5 2-2 5 8-8-2Z" fill="#fff"/><circle cx="22.8" cy="8.6" r="2.4" fill="#ffc175"/></svg>Ressursatlas</h1>
+<nav aria-label="Tema"></nav>
+<div class="tools"><button data-do="source" title="Om kartet og kildene" aria-label="Om kartet og kildene"></button><button data-do="share" title="Kopier lenke til visningen" aria-label="Kopier lenke til visningen"></button><button data-do="full" title="Fullskjerm" aria-label="Fullskjerm"></button></div>
+</header>
+<main>
+<section id="water" aria-label="Verdenskart">
+<div class="stage">
+<svg id="map" aria-label="Dra eller bruk piltastene for å flytte. Zoom med hjul, pluss og minus. Velg land med søkefelt eller på kartet." tabindex="0"></svg>
+<canvas id="pins" aria-hidden="true"></canvas>
+</div>
+<div class="maptop">
+<div id="finder"><div class="searchwrap"><span id="loupe"></span><input id="seek" type="search" autocomplete="off" placeholder="Søk etter land" aria-label="Finn et land" aria-controls="hits"></div><div id="hits" hidden></div></div>
+<div id="overlays"></div>
+</div>
+<div id="zoom"><button data-do="in" aria-label="Zoom inn" title="Zoom inn">+</button><button data-do="out" aria-label="Zoom ut" title="Zoom ut">−</button><button data-do="reset" aria-label="Vis hele verden" title="Vis hele verden"></button></div>
+<div id="legend"></div>
+<div id="hover" hidden></div>
+<div id="point" hidden></div>
+<div id="loading">Laster verdenskartet …</div>
+</section>
+<aside aria-label="Kartlag og verdier">
+<div id="choose"></div><div id="details"></div><section id="timebar" aria-label="Tidslinje"></section>
+</aside>
+</main>
+<dialog id="sheet"><div id="sheetHead"><h2 id="sheetTitle"></h2><button data-do="close" aria-label="Lukk">×</button></div><div id="sheetBody"></div></dialog>
+<div role="status" id="feedback"></div>
+<script src="../assets/geography/ressursatlas/d3.min.js"></script>
+<script src="../assets/geography/ressursatlas/topojson.min.js"></script>
+<script src="../assets/geography/ressursatlas/atlas-mineraler.js"></script>
+<script src="../assets/geography/ressursatlas/atlas-ruter.js"></script>
+<script type="module" src="../assets/geography/ressursatlas/atlas.js"></script>
+</body></html>

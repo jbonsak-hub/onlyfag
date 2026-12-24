@@ -1,0 +1,98 @@
+// Kjør fra en ren utsjekk med «node tests/ressursatlas.mjs». Ingen nett- eller npm-avhengigheter.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {Script} from 'node:vm';
+const build = process.argv.includes('--build');
+const root = new URL(build ? './' : '../', import.meta.url);
+const folder = 'assets/geography/ressursatlas/';
+const read = path => readFileSync(new URL(path, root), 'utf8');
+const asset = file => read(build ? (file.startsWith('atlas-') ? file : 'out/'+file) : folder+file);
+const html = read(build ? 'ressursatlas.html' : 'geografi/ressursatlas.html');
+const scripts = [...html.matchAll(/<script\b[^>]*?src="([^"?]+)(?:\?[^"]*)?"/g)].map(m => m[1]);
+const files = ['d3.min.js','topojson.min.js','atlas-mineraler.js','atlas-ruter.js','atlas.js'];
+assert.deepEqual(scripts.filter(s => s.includes('ressursatlas/')), files.map(f => '../' + folder + f));
+assert.match(html, /<script\b[^>]*type="module"[^>]*atlas\.js/);
+const main = asset('atlas.js');
+for (const name of ['layers.js','stories.js','map.js','serier.json','verden.json']) assert(main.includes(name), name);
+globalThis.window = {};
+for (const file of files.slice(0,-1)) new Script(asset(file), {filename:file}).runInThisContext();
+const load = file => import('data:text/javascript;base64,' + Buffer.from(asset(file)).toString('base64'));
+const {layers, layerById, fuels, groups} = await load('layers.js');
+const {stories} = await load('stories.js');
+assert.equal(typeof (await load('map.js')).createMap,'function');
+const {minerals, routes, passages} = window;
+assert(minerals.length >= 22 && routes.length >= 28 && passages.length >= 12 && stories.length >= 8);
+const topo = JSON.parse(asset('verden.json'));
+const features = topojson.feature(topo, topo.objects.countries).features;
+const countries = new Set(features.map(f => f.id));
+const point = p => p?.length === 2 && p.every((n,i) => Number.isFinite(n) && Math.abs(n) <= [180,90][i]);
+assert(countries.size >= 230 && !countries.has('WLD'));
+for (const {id,properties:p,geometry} of features)
+  assert(/^[A-Z]{3}$/.test(id) && p.name && point([p.x,p.y]) && geometry.coordinates.length, id);
+const series = JSON.parse(asset('serier.json'));
+for (const [id, [keys, rows]] of Object.entries(series)) {
+  const codes = keys.match(/.../g);
+  assert(codes.join('') === keys && new Set(codes).size === codes.length, id);
+  assert(codes.every(c => countries.has(c) || c === 'WLD'), id);
+  assert(Object.keys(rows).length > 1, id);
+  for (const [year,row] of Object.entries(rows)) {
+    assert(Number.isInteger(+year) && +year >= 2000 && +year <= 2025, id + ' ' + year);
+    const cells = row.split(',');
+    assert(cells.length === codes.length && cells.some(Boolean) && cells.every(s => s === '' || (s.trim() && Number.isFinite(+s))), id);
+  }
+}
+assert.equal(Object.keys(layerById).length, layers.length);
+for (const {id,name,description,unit,scale,group,cuts} of layers) {
+  assert(name && description && groups[group] && Number.isFinite(scale) && scale > 0, id);
+  if (id === 'mix') continue;
+  assert(unit && (series[id] || minerals.some(m => m.id === id)), id);
+  if (series[id]) assert(cuts?.length && cuts.every((x,i) => Number.isFinite(x) && (!i || x > cuts[i-1])), id);
+}
+function value(id, year, code) {
+  const [keys, rows] = series[id];
+  const entry = rows[year].split(',')[keys.match(/.../g).indexOf(code)];
+  return entry ? Number(entry) / layerById[id].scale : null;
+}
+for (const [id,year,code,unit,n] of [
+  ['electricity_generation',2025,'NOR','TWh',160.81], ['net_elec_imports',2025,'NOR','TWh',-23.1],
+  ['AG.PRD.CREL.MT',2024,'WLD','mill. tonn',3130.5], ['IS.SHP.GOOD.TU',2024,'SGP','mill. TEU',41.1241],
+  ['ER.FSH.AQUA.MT',2024,'NOR','tusen tonn',1667.25], ['AG.LND.ARBL.HA',2024,'IND','mill. ha',153.81],
+  ['coal_production',2024,'NOR','TWh',null], ['nuclear_electricity',2025,'NOR','TWh',0]
+]) {
+  assert.deepEqual([layerById[id].unit, value(id,year,code)], [unit,n], id);
+}
+const sum = nums => nums.reduce((x,y) => x+y,0);
+const mix = Object.keys(fuels).map(k => value(k + '_electricity',2025,'WLD'));
+assert(mix.every(Number.isFinite) && Math.abs(sum(mix) - value('electricity_generation',2025,'WLD')) < 1);
+for (const m of minerals) {
+  assert(Number.isFinite(m.world) && m.world > 0 && m.values && layerById[m.id]?.unit === m.unit, m.id);
+  for (const [data,world,year] of [[m.values,m.world,m.year],[m.reserves,m.reserveWorld,m.reserveYear]]) {
+    if (!data && year === undefined) continue;
+    assert(year === 2025 && Object.entries(data).every(([c,n]) => countries.has(c) && Number.isFinite(n) && n>0), m.id);
+    if (world != null) assert(sum(Object.values(data)) <= world*1.02, m.id);
+  }
+}
+const trade = new Map([...routes,...passages].map(r => [r.id,r]));
+assert.equal(trade.size, routes.length + passages.length);
+for (const x of [...layers,...trade.values()]) assert(x.name && x.description && x.source && new URL(x.url).protocol === 'https:',x.id);
+for (const p of passages) {
+  assert(point(p.xy) && routes.some(r => r.via.includes(p.id)),p.id);
+  if (p.oil) assert(p.oil.length===6 && p.oil.every(n => Number.isFinite(n) && n>=0),p.id);
+}
+assert.deepEqual(trade.get('hormuz').oil.slice(2), [21.6,15,5.1,9.1]);
+for (const r of routes) {
+  assert(['Varer','Metaller','Kull','Gass','Strøm','Mat','Olje'].includes(r.cargo), r.id);
+  assert(['Skip','Rør','Jernbane','Kraftledning'].includes(r.type) && r.from && r.to && r.path.length>=2 && r.path.every(point),r.id);
+  assert(r.via.every(id => trade.get(id)?.xy), r.id);
+}
+for (const story of stories) for (const [id,title,text,code,xy,url,source] of story.steps) {
+  assert(title && text && (id.endsWith('@') ? trade.has(id.slice(0,-1)) : layerById[id]),id);
+  if (code) {
+    const key = id === 'mix' ? 'electricity_generation' : id;
+    const valid = series[key] ? Object.keys(series[key][1]).some(y => value(key,y,code) != null) : layerById[key]?.values?.[code] > 0;
+    assert(countries.has(code) && valid, code + ' ' + key);
+  }
+  if (xy) assert(point(xy),title);
+  if (url) assert(source && new URL(url).protocol === 'https:',title);
+}
+console.log(`OK · ${countries.size} land/områder · ${layers.length} lag · ${routes.length} ruter · ${passages.length} passasjer · ${stories.length} opplegg`);

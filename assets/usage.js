@@ -65,6 +65,7 @@
     if (/^(plategrenser|hotspot|tsunami|geologiske-kart)$/.test(page)) return ['geografi', 'indre', ''];
     if (/^(marin-grense|vassdrag)$/.test(page)) return ['geografi', 'ytre', ''];
     if (/^(global-sirkulasjon|jord-mane-sol|arstider-solbane|milankovitch)$/.test(page)) return ['geografi', 'klima', ''];
+    if (page === 'ressursatlas') return ['geografi', 'ressurs', ''];
     if (page === 'mapwiz-steder') return ['geografi', 'verden', ''];
     if (page === 'kart') {
       // The map engine sets data-region on menu choice and on validated deep links.
