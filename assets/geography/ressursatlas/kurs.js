@@ -1,13 +1,16 @@
-import {stories} from './stories.js?v=2';
-import {lessonMap,mapKey} from './kurskart.js';
+import {stories} from './stories.js?v=3';
+import {reflections} from './svar.js';
+import {lessonMap,mapKey} from './kurskart.js?v=3';
+import {auraMap,placeNames} from './aura-kart.js';
+import {auralab} from './auralab.js';
 import {kraftlab} from './kraftlab.js';
 import {layerById} from './layers.js';
 import {countries,amount,allYears,scaleFor} from './engine.js';
 import {icon,safe,fmt,src} from './ui.js';
 
-const order=[8,9,10,11,0,1,2,3,4,5,6,7];
-const symbols=['Mineral','Trade','Trade','Energy','Nature','pin','Nature','Mineral','Energy','Energy','Nature','Explore'];
-const hues=['#b05726','#784371','#1d6382','#0a716b','#146e91','#855139','#37774e','#8b5526','#0a716b','#5c4c94','#457343','#12668a'];
+const order=[12,0,8,9,10,11,1,2,3,4,5,6,7];
+const symbols=['Mineral','Trade','Trade','Energy','Nature','pin','Nature','Mineral','Energy','Energy','Nature','Explore','Mineral'];
+const hues=['#b05726','#784371','#1d6382','#0a716b','#146e91','#855139','#37774e','#8b5526','#0a716b','#5c4c94','#457343','#12668a','#155e83'];
 const chartColors=['#0b827a','#cf6b33','#695390'];
 const q=s=>document.querySelector(s);
 const b=(act,text,cls='',title='')=>`<button type="button" data-k="${act}" class="${cls}" ${title?'aria-label="'+safe(title)+'" title="'+safe(title)+'"':''}>${text}</button>`;
@@ -81,12 +84,14 @@ function experiment(el,data,story){
 }
 function extra(data){
  const {s,layer,r,year}=data,links=(s.source?.length?(Array.isArray(s.source[0])?[...s.source]:[s.source]):[]);
+ if(s.area)links.push(...auraMap.sources);
  if(layer||r){const a=layer||r;links.push([a.source,a.url])}
  if(r?.oil)links.push(['EIA · Olje gjennom stredene','https://www.eia.gov/outlooks/steo/report/energysecurity/article.php']);
  const list=[...new Map(links.map(([name,url])=>[url,name])).entries()].map(([url,source])=>src({url,source})).join('');
  return `<div class="kDeep"><p>${safe(s.deep)}</p>
  ${layer?`<h3>Om kartet · ${year}</h3><p>${safe(layer.description)} ${safe(s.reserve?layer.reserveNote:layer.note)}</p>`:''}
  ${r?`<h3>${safe(r.name)}</h3><p>${safe(r.description)} ${safe(r.fact)}</p>`:''}
+ ${s.area==='region'?'<p class="tiny">Mørkeblå flater viser utvalgte magasiner ved høyeste regulerte vannstand. Vannstanden varierer gjennom året. Stiplede linjer viser utvalgte vannveier i fjellet.</p>':''}
  ${s.lines?.length||r?'<p class="tiny">Linjene er forenklede. De viser ikke sanntidstrafikk, mengde eller nøyaktig trasé.</p>':''}
  ${list?`<h3>Kilder</h3>${list}`:''}</div>`
 }
@@ -121,7 +126,8 @@ export function classroom({geo,ways,openSheet,stop,restore,notify}){
   </div>
  </div>`;
  const map=lessonMap(local('.kMap'),geo,ways);
- let story=null,index=0,step=0,data,answers={},prevFocus;
+ let story=null,index=0,step=0,data,prevFocus;
+ const notes=reflections(host,sheet,popup,stories,show);
  const params=new URLSearchParams(location.hash.slice(1));
  const range=(id,lo,hi,def,inc=1)=>{
     const n=+params.get(id);
@@ -135,11 +141,11 @@ export function classroom({geo,ways,openSheet,stop,restore,notify}){
     history.replaceState(null,'','#'+p)
  }
  function popup(title,body,cls=''){
-   sheet.classList.remove('kCatalogue','kSteps','kMore');
+   sheet.classList.remove('kCatalogue','kSteps','kMore','rSheet','rReviewSheet');
    if(cls)sheet.classList.add(cls);
-   openSheet(title,body,cls!=='kMore')
+   openSheet(title,body,!['kMore','rSheet'].includes(cls))
  }
- sheet.addEventListener('close',()=>{if(!sheet.open)sheet.classList.remove('kCatalogue','kSteps','kMore')});
+ sheet.addEventListener('close',()=>{if(!sheet.open)sheet.classList.remove('kCatalogue','kSteps','kMore','rSheet','rReviewSheet')});
  function list(){
    popup('Undervisningsopplegg',`<div class="kTopics">${order.map(i=>{
     const t=stories[i];
@@ -162,24 +168,25 @@ export function classroom({geo,ways,openSheet,stop,restore,notify}){
    local('.kTitle').textContent=t.title;
    local('.kProgress').innerHTML=`<div class="kMeter" aria-hidden="true">${t.steps.map((z,j)=>`<i class="${j===i?'now':j<i?'past':''}"></i>`).join('')}</div>`+
     b('steps',`Steg ${i+1} av ${t.steps.length} ${icon('down',15)}`,'kCounter','Velg steg');
-   const selected=answers[n+'.'+i];
-   const guess=story.steps[i-1]?.choices?.[answers[n+'.'+(i-1)]];
+   const guess=i?notes.read(n,t.steps[i-1]).choice:null;
    local('.kCopy').innerHTML=`<div class="kInner">
     ${guess?`<div class="kGuess">Du valgte «${safe(guess)}»</div>`:''}<h2 tabindex="-1">${safe(s.title)}</h2><p>${safe(s.text)}</p>
     <div class="kQuestion">
      <div class="kThink"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 17c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8zM10 21h4"/></svg>${last?'Diskuter':'Tenk etter'}</div>
      <div>${safe(s.q)}</div>
-     ${s.choices?`<div class="kVote">${s.choices.map((v,j)=>`<button data-k="vote-${j}" aria-pressed="${selected===j}">${safe(v)}</button>`).join('')}</div>`:''}
+     ${s.choices?`<div class="kVote">${s.choices.map((v,j)=>`<button data-k="vote-${j}" aria-pressed="false">${safe(v)}</button>`).join('')}</div>`:''}
     </div>
     ${b('deep',icon('source',17)+'Fordypning og kilder','kMoreBtn')}
    </div>`;
+   notes.mount(n,i);
    local('.kCopy').scrollTop=0;
    local('.kFooter').innerHTML=b(i?'prev':'list',icon('prev',17)+(i?'Forrige':'Opplegg'),'kBack')+
      b('deep',icon('source',15)+'Mer','kTinyMore','Fordypning og kilder')+
-     b(last?(n===8?'start-9':'list'):'next',(last?(n===8?'Prøv kraftmiksen':'Flere opplegg'):'Neste steg')+icon('arrow',19),'kNext');
+     b(last?(n===8?'start-9':n===0?'start-12':'list'):'next',(last?(n===8?'Prøv kraftmiksen':n===0?'Til Sunndalsøra':'Flere opplegg'):'Neste steg')+icon('arrow',19),'kNext');
    local('.kGeo').hidden=!!s.sim;
    const lab=local('.kLab');lab.replaceChildren();lab.hidden=!s.sim;
-   if(s.sim)kraftlab(lab,s.sim,state,sync);
+   if(s.sim==='fall'||s.sim==='lager')auralab(lab,s.sim);
+   else if(s.sim)kraftlab(lab,s.sim,state,sync);
    else{
      const label=layer?layer.name+(s.reserve?' · reserver':'')+' · '+year:r?.name||s.mapTitle||(s.polar?'Arktis · sett fra nord':t.tag);
      const toggle=local('.kSwitch');
@@ -189,7 +196,7 @@ export function classroom({geo,ways,openSheet,stop,restore,notify}){
      if(!toggle.hidden)toggle.lastElementChild.setAttribute('aria-pressed','true');
      local('.kBadge').textContent=label;
      local('.kKey').innerHTML=mapKey(data);local('.kChart').innerHTML=chart(data);experiment(local('.kChart'),data,story);
-     local('.kMap svg').setAttribute('aria-label',label+' · '+(s.labels||[]).map(a=>a[2]).join(', '));
+     local('.kMap svg').setAttribute('aria-label',label+' · '+(s.area?s.pins.map(k=>placeNames[k]):(s.labels||[]).map(a=>a[2])).join(', '));
      map.draw(data)
    }
    sync();
@@ -198,9 +205,13 @@ export function classroom({geo,ways,openSheet,stop,restore,notify}){
  function fitText(){
    if(!story)return;
    const box=local('.kCopy');
-   for(const level of ['normal','trim','compact','tight']){
-     host.dataset.fit=level;
-     if(box.scrollHeight<=box.clientHeight+1)break
+   const small=window.matchMedia('(max-width:840px),(max-height:510px)').matches;
+   for(const mini of small?[true]:[false,true]){
+     host.classList.toggle('kMiniWrite',mini);
+     for(const level of (mini?['normal','trim','compact','tight']:['normal','trim'])){
+       host.dataset.fit=level;
+       if(box.scrollHeight<=box.clientHeight+1)return
+     }
    }
  }
  new ResizeObserver(()=>{if(!host.classList.contains('kWide'))fitText()}).observe(local('.kCopy'));
@@ -210,13 +221,11 @@ export function classroom({geo,ways,openSheet,stop,restore,notify}){
     case 'start':return show(+val,0);
     case 'list':return list();
     case 'exit':return exit();
-    case 'steps':return popup(story.title,`<div class="kJump">${story.steps.map((s,i)=>b('jump-'+i,`<span>${i+1}</span>${safe(s.title)}`,i===step?'kCurrent':'')).join('')}</div>`,'kSteps');
+    case 'steps':return popup(story.title,`<div class="kJump">${story.steps.map((s,i)=>b('jump-'+i,`<span>${i+1}</span>${safe(s.title)}${notes.answered(index,s)?'<b class="rCheck" aria-label="Besvart">✓</b>':''}`,i===step?'kCurrent':'')).join('')}</div>`,'kSteps');
     case 'jump':return show(index,+val);
     case 'prev':return show(index,step-1);
     case 'next':return show(index,step+1);
-    case 'vote':
-      answers[index+'.'+step]=+val;
-      host.querySelectorAll('.kVote button').forEach((el,i)=>el.setAttribute('aria-pressed',i===+val));return;
+    case 'vote':return notes.vote(+val);
     case 'march':case 'sept':{
       const month=key==='march'?story.steps[step-1]:data.s;
       local('.kSwitch').querySelectorAll('button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.k===key));

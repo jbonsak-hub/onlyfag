@@ -1,0 +1,72 @@
+.rMine{font-size:14px;white-space:nowrap}
+.rMine b{padding:1px 6px;background:#dff2ec;border-radius:20px;font-size:12px}
+.rMine b:empty{display:none}
+.rResponse{margin-top:12px}
+.rField{font-size:15px;font-weight:400;line-height:1.35;color:var(--ink)}
+.rField textarea{display:block;width:100%;min-height:54px;padding:10px 12px;border:1px solid #d7cbab;outline-offset:1px;resize:none;border-radius:9px;font:inherit;line-height:1.4;background:#fffefa;color:inherit;scroll-margin:16px}
+.rField textarea::placeholder{color:#6c706b}
+.rField textarea:focus{outline:2px solid #17716a;border-color:transparent}
+.rLine,.rEnd,.rTools,.rEmpty{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rLine{min-height:24px}
+.rLine button{width:29px;height:25px;border-radius:6px}
+.rLine button:hover,.rSmall:hover{background:#fff}
+.rStatus{font-size:12px;color:#605439;font-weight:500}
+.rStatus.rWarn,.rDot{color:#943809;font-weight:650}
+.rSmall{display:none}
+.rPeek{font-style:italic;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1;min-width:0;text-align:left;color:#6b5741;font-weight:450}
+.rLabel{white-space:nowrap}
+.rEditor .rQ{margin:0 0 15px}
+.rEditor textarea{font-size:16px;max-height:42dvh}
+.rEnd{margin-top:16px}
+.rEnd .primary{padding:10px 21px}
+.rPlain{color:#07685f;padding:6px}
+.rQ{font-size:16px;font-weight:630;line-height:1.4}
+.rReview h3{font-size:18px;text-transform:none;letter-spacing:0;color:var(--ink)}
+.rReview article{padding:17px 0 13px;border-top:1px solid var(--line)}
+.rText{margin:8px 0;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.rChoice{color:var(--sea);margin-top:6px;font-size:14px;font-weight:620}
+.rTools,.rEmpty,.rReview .rPlain{font-size:14px}
+.rEmpty{width:100%;text-align:left;padding:12px 0;border-block:1px solid var(--line);color:#465f61;border-radius:0}
+.rEmpty+.rEmpty{border-top:0}
+.rEmpty span{flex:none;color:var(--sea)}
+.rTools{margin:12px 0}
+.rTools button{color:#08695e;background:#e8f5ef;padding:9px 12px}
+.rTools button:disabled{opacity:.5;cursor:default}
+.rReview .rInfo{font-size:13px;color:#526969}
+.rRemove{font-size:14px;color:#984121;padding:8px;margin-top:8px}
+.rEnd .rRemove{margin-top:0}
+.rRemove:hover{color:#873516;background:#fff1ec}
+.rDone{position:relative}
+.rDone:after{content:'';position:absolute;width:5px;height:5px;border-radius:50%;background:var(--hue);top:calc(100% + 3px);left:calc(50% - 2px)}
+.kJump button .rCheck{margin-left:auto;flex:none;color:inherit;font-size:15px}
+#kurs[data-fit=trim] .rResponse{margin-top:7px}
+#kurs[data-fit=trim] .rResponse textarea{padding:6px 10px;min-height:42px}
+#kurs[data-fit=compact] .rResponse,.kMiniWrite .rResponse{margin-top:8px}
+#kurs.kMiniWrite .rField{display:none}
+#kurs.kMiniWrite .rSmall{display:flex;justify-content:flex-start;width:100%;font-size:13px;line-height:1.25;background:#fffdf5;border:1px solid #ecd7ad;padding:6px 9px;color:#78510b}
+.rSmall svg{flex:none}
+@media(max-width:840px){
+ .rMine span,.rMine b{display:none}
+ .kActions .rMine{color:#0a635a;background:#e6f5ef}
+ .rResponse textarea{font-size:16px}
+}
+@media(max-height:740px) and (orientation:portrait),(max-height:510px) and (orientation:landscape){
+ #kurs.kMiniWrite .rResponse{margin-top:4px}
+ #kurs.kMiniWrite .rSmall{font-size:12px;padding:4px 6px}
+ #kurs.kMiniWrite[data-fit=tight] .rResponse{display:inline}
+ #kurs.kMiniWrite[data-fit=tight] .rSmall{display:inline-flex;padding:3px 6px;margin:0 0 0 5px;vertical-align:middle;width:auto}
+ #kurs.kMiniWrite[data-fit=tight] .rSmall :is(.rPeek,svg:last-child){display:none}
+ #kurs.kMiniWrite[data-fit=tight] .kQuestion>div:nth-child(2){display:inline}
+ #kurs.kMiniWrite[data-fit=tight] .kVote{display:inline-flex}
+ #kurs.kMiniWrite[data-fit=tight] .kVote button{font-size:11px;padding:3px 4px}
+ .rQ{font-size:14px}
+ .rEditor textarea{max-height:34dvh}
+}
+@media(max-width:374px){
+ .kTop .kTitle{font-size:13px}
+ .rTools,.rEmpty{font-size:12px}
+}
+
+.kInner .rCompare{display:inline;padding:0;font:inherit;color:#08695e;text-decoration:underline;text-underline-offset:3px}
+.rEarlier{padding:12px 15px;background:#ecf6f3;border-radius:10px;margin-bottom:16px;color:#175753;font-size:14px}
+.rEarlier .rText{max-height:20dvh;overflow:auto;margin:3px 0 0}

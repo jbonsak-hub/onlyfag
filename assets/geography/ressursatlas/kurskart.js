@@ -1,4 +1,5 @@
 // Kartelementene gjenbrukes ved stegskifte. Stedsnavnene legges oppå kartet i skjermkoordinater.
+import {auraMap,placeNames} from './aura-kart.js';
 import {countries} from './engine.js';
 import {safe,fmt} from './ui.js';
 const paint=['#087c79','#c25a20','#7350a2'];
@@ -9,6 +10,13 @@ export function lessonMap(root,geo,ways){
  const tip=root.querySelector('.kTip'),main=svg.append('g'),texts=svg.append('g').attr('pointer-events','none');
  const natural=d3.geoNaturalEarth1().precision(.21).fitExtent([[0,0],[1280,650]],{type:'FeatureCollection',features:land});
  const pole=d3.geoAzimuthalEquidistant().rotate([0,-90]).translate([640,325]).scale(300/(Math.PI/3)).clipAngle(86);
+ // De lokale kartbildene og vannveiene bruker samme Mercator-projeksjon.
+ const areas={};
+ for(const id of ['region','town']){
+   const {bounds:[w,s,e,n],url}=auraMap[id];
+   const p=d3.geoMercator().center([w,n]).translate([0,0]).scale(1200*180/(Math.PI*(e-w)));
+   areas[id]={p,url,size:p([e,s])}
+ }
  let projection,paths,routes,ice,scene,labels=[],tracks=[],width,height,home,frame;
  const zoom=d3.zoom().clickDistance(6).on('zoom',({transform:t})=>{
     main.attr('transform',t);tip.hidden=true;
@@ -17,6 +25,13 @@ export function lessonMap(root,geo,ways){
  svg.call(zoom).on('dblclick.zoom',null);
  function project(p){
    projection=p;main.selectAll('*').remove();
+   if(scene.s.area){
+     const {size:[w,h],url}=areas[scene.s.area];
+     main.append('image').attr('href',new URL(url,import.meta.url).href)
+       .attr('width',w).attr('height',h).attr('preserveAspectRatio','none');
+     routes=main.append('g').attr('pointer-events','none');
+     return
+   }
    const path=d3.geoPath(p).digits(2);
    main.append('path').attr('class','kGrid').attr('d',path(d3.geoGraticule().step([15,10])()));
    ice=main.append('path').attr('pointer-events','none');
@@ -67,6 +82,17 @@ export function lessonMap(root,geo,ways){
    if(!scene||!root.clientWidth||!root.clientHeight)return;
    width=root.clientWidth;height=root.clientHeight;
    const {s,r}=scene,polar=!!s.polar;
+   if(s.area){
+     const {size:[w,h]}=areas[s.area];
+     const pts=[...labels,...tracks.flatMap(t=>t.points)].map(projection);
+     const [x,X]=d3.extent(pts,p=>p[0]),[y,Y]=d3.extent(pts,p=>p[1]);
+     const k=Math.min(Math.max(width*.58,width-165)/(X-x||1),Math.max(height*.64,height-90)/(Y-y||1),Math.max(width/w,height/h)*(s.area==='town'?1.22:2.3));
+     const shift=(span,len,c,margin)=>span+2*margin>len*k?(span-len*k)/2:Math.min(-margin,Math.max(span+margin-len*k,span/2-c*k));
+     home=d3.zoomIdentity.translate(shift(width,w,(x+X)/2,0),shift(height,h,(y+Y)/2,root.offsetTop)).scale(k);
+     zoom.scaleExtent([Math.min(width/w,height/h,k),k*5]).translateExtent([[0,0],[w,h]]);
+     svg.interrupt().call(zoom.transform,home);
+     return
+   }
    let k=polar?Math.min(width,height)/620:Math.min(width/1280,height/650);
    let center=polar?[640,325]:natural([0,8]);
    if(s.focus){
@@ -85,9 +111,13 @@ export function lessonMap(root,geo,ways){
    svg.interrupt().call(zoom.transform,home)
  }
  function draw(data){
-   scene=data;const {s,view,r}=scene,p=s.polar?pole:natural;
+   scene=data;const {s,view,r}=scene,p=areas[s.area]?.p||(s.polar?pole:natural);
    if(projection!==p)project(p);
    const path=d3.geoPath(p).digits(2);
+   if(s.area){
+     tracks=(s.water||[]).map(k=>({points:auraMap.lines[k],color:'#004d8f',dash:true}));
+     labels=s.pins.map(k=>label(auraMap.points[k],placeNames[k],['hydro','aura','osbu','kai','dam'].includes(k)?'#ba4913':'#005294'))
+   }else{
    ice.attr('d',s.ice?path(s.ice):null).attr('fill',s.iceColor||'#fcfeff').attr('stroke','#54a1c4').attr('stroke-width',1.1).attr('vector-effect','non-scaling-stroke');
    const selected=[s.land,s.compare].filter(Boolean);
    paths.attr('fill',f=>view?view.color(f.id):s.highlights?.[f.id]|| (s.polar?'#acbfb4':'#b4cec1'))
@@ -109,6 +139,7 @@ export function lessonMap(root,geo,ways){
    if(!s.labels&&!r)for(let [i,id] of selected.entries()){
      const point=byId.get(id);if(point)labels.push([point.x,point.y,point.name,paint[i]])
    }
+   }
    routes.selectAll('*').remove();
    for(const [i,a] of tracks.entries()){
      const d=path({type:'MultiLineString',coordinates:a.parts||[a.points]});
@@ -123,6 +154,7 @@ export function lessonMap(root,geo,ways){
 }
 export function mapKey({s,layer,view,r}){
  const item=(text,color)=>`<span><i style="background:${color}"></i>${safe(text)}</span>`;
+ if(s.area)return (s.area==='region'?item('Magasin','#2276ab'):'')+(s.water?.length?'<span>┄ Tunnel</span>':'')+'<span>© Kartverket · NVE</span>';
  if(view?.pal?.cuts?.length){
    const {ramp,cuts}=view.pal;
    return `<span class="kRange">${safe(layer.unit)}<b>‹ ${fmt(cuts[0])}</b>${ramp.map((c,i)=>`<i style="background:${c}" title="${i?fmt(cuts[i-1]):'…'} – ${i===cuts.length?'…':fmt(cuts[i])}"></i>`).join('')}<b>≥ ${fmt(cuts.at(-1))}</b></span>`+item('Ukjent','#d4dfdd')

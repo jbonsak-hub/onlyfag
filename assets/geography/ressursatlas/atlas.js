@@ -1,5 +1,5 @@
 import {fuels,layers,layerById,groups} from './layers.js';
-import {classroom} from './kurs.js';
+import {classroom} from './kurs.js?v=3';
 import {createMap} from './map.js';
 import {init,series,sourceMix,values,allYears,countries,byName,amount,scaleFor} from './engine.js';
 import {icon,cargo,fuelNames,safe,fmt,keyText,src,spark,barList} from './ui.js';

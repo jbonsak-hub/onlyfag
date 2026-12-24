@@ -188,7 +188,7 @@ body.teaching #feedback{z-index:400}
  #kurs.kWide .kMedia{height:100%;width:100%}
  #kurs.kWide .kExpand{background:#086960;color:white}
 }
-@media(max-height:625px) and (orientation:portrait),(max-height:410px) and (orientation:landscape){
+@media(max-height:740px) and (orientation:portrait),(max-height:510px) and (orientation:landscape){
  #kurs .kInner .kMoreBtn{display:none}
  .kTinyMore{display:inline-flex;font-size:12px;color:var(--sea);gap:3px}
  .kFooter{gap:5px;padding-inline:10px}

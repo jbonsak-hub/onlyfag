@@ -55,14 +55,14 @@ export const grunn=[
  'TWh måler energi. Én terawattime er én milliard kilowattimer. Landets samlede produksjon forteller lite om hvor mye strøm en ny fabrikk kan få akkurat ved en havn. Et smelteverk trenger et kraftig nett, forutsigbare leveranser og en pris eierne kan leve med over mange år.',
  {...layer('hydro_electricity','NOR','BRA'),source:['Hydro · Aluminiumoksid og elektrolyse','https://www.hydro.com/en-CA/global/aluminium/products/bauxite--alumina/']}),
  step('Kraftverk, kai og kunnskap',
- 'På Karmøy møtes havn, strømnett og folk med erfaring. I tillegg gir norsk kraftproduksjon relativt lave klimagassutslipp per kWh. Dette er fordeler som avstanden til gruven ikke viser.',
+ 'På Karmøy møtes havn, strømnett og folk med erfaring. I tillegg gir norsk kraftproduksjon relativt lave klimagassutslipp per kWh. På Sunndalsøra finner vi også et smelteverk, langt inne i en fjord.',
  'Hvilke deler av reisen kan vi hoppe over hvis vi smelter om en brukt boks?',
  'Kartet viser gjennomsnitt for kraftproduksjonen i hvert land. Et smelteverk kan kjøpe strøm fra bestemte kraftverk. For å vurdere klimaavtrykket fra en boks må vi også ta med gruvedrift, varme, transport og utslipp fra reaksjoner i smelteverket.',
  {...layer('carbon_intensity_elec','NOR','BRA'),...site(5.34,59.26,'Karmøy',7)}),
  step('Når boksen blir råstoff',
  'Med brukt metall slipper vi ny gruvedrift, raffinering og elektrolyse for den delen vi får tilbake. Omsmelting krever bare rundt fem prosent av energien til å lage nytt aluminium.',
  'Hvis du skal velge sted for et gjenvinningsanlegg, hvilke to kart ville du bedt om først? Hvorfor?',
- 'Én mulighet er å lete etter mye innsamlet metall og kunder i nærheten. En annen er en havn med ledig kraft og fagfolk. Brukt metall må sorteres fordi ulike produkter inneholder ulike blandinger av metaller. Mye aluminium sitter dessuten i bygg og biler i mange år før det kan samles inn.',
+ 'Én mulighet er å lete etter mye innsamlet metall og kunder i nærheten. En annen er en havn med ledig kraft og fagfolk. Brukt metall må sorteres fordi ulike produkter inneholder ulike blandinger av metaller. Mye aluminium sitter dessuten i bygg og biler i mange år før det kan samles inn. Gå videre til Sunndalsøra og undersøk hvorfor et verk som lager nytt metall, ligger flere mil fra åpent hav.',
  {...metal('aluminium','NOR','BRA'),bars:[['Nytt metall',100,'%'],['Omsmelting',5,'%']],note:'Energi for samme mengde metall. Nytt metall = 100 %.',source:['Hydro · Omsmelting og resirkulering','https://www.hydro.com/no/global/aluminium/produkter/ekstruderte-profiler/tjenester/omsmelting-og-resirkulering/']})
 ]},
 {title:'Når Hormuz blir trangt',tag:'Energisikkerhet',intro:'Følg en oljetanker og finn ut hvordan ett sund kan påvirke prisen på en norsk bensinstasjon.',steps:[

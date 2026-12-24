@@ -19,10 +19,10 @@ for (const file of files.slice(0,-1)) new Script(asset(file), {filename:file}).r
 const load = file => import('data:text/javascript;base64,' + Buffer.from(asset(file)).toString('base64'));
 const {layers, layerById, fuels, groups} = await load('layers.js');
 const dataURI=file=>'data:text/javascript;base64,'+Buffer.from(asset(file)).toString('base64');
-const linked=asset('stories.js').replace(/from '\.\/([^']+)'/g,(_,name)=>"from '"+dataURI(name)+"'");
+const linked=asset('stories.js').replace(/from '\.\/([^']+)'/g,(_,name)=>"from '"+dataURI(name.split('?')[0])+"'");
 const {stories}=await import('data:text/javascript;base64,'+Buffer.from(linked).toString('base64'));
-for(const file of ['kurs.css','kraftlab.css'])assert(html.includes(folder+file));
-for(const file of ['kurskart.js','kraftlab.js','stories.js'])assert(asset('kurs.js').includes(file));
+for(const file of ['kurs.css','kraftlab.css','auralab.css','svar.css'])assert(html.includes(folder+file));
+for(const file of ['kurskart.js','kraftlab.js','stories.js','auralab.js','svar.js'])assert(asset('kurs.js').includes(file));
 assert.equal(typeof (await load('map.js')).createMap,'function');
 const {minerals, routes, passages} = window;
 assert(minerals.length >= 22 && routes.length >= 28 && passages.length >= 12 && stories.length >= 8);
@@ -92,11 +92,22 @@ for (const r of routes) {
 const potential=JSON.parse(asset('potensial.json'));
 assert.deepEqual(potential.map(x=>x.id),['solressurs','havvindpotensial']);
 const experiments=new Set(), sims=new Set();
+const {auraMap,placeNames}=await load('aura-kart.js');
+const {notebook,answerKey,answerSheet,answered}=await load('svarlager.js');
+const keys=new Set();
 let steps=0;
 for(const story of stories){
   assert(story.title && story.tag && story.intro && story.steps.length>=7);
   for(const s of story.steps){
     steps++;
+    const key=answerKey(stories.indexOf(story),s);
+    assert(!keys.has(key),key);keys.add(key);
+    if(s.area){
+      const {url,bounds:[w,S,e,N]}=auraMap[s.area],inside=([x,y])=>x>=w&&x<=e&&y>=S&&y<=N;
+      assert(asset(url).startsWith('RIFF'));
+      assert(s.pins.length&&s.pins.every(k=>placeNames[k]&&inside(auraMap.points[k])),s.title);
+      for(const k of s.water||[])assert(auraMap.lines[k].every(inside),s.title);
+    }
     const {layer:id,route,title,text,q,deep,source,land,compare,year,reserve}=s;
     assert(title && text && text.length<=240 && q?.endsWith('?') && q.length<=125 && deep?.length>=80,title);
     assert(route?trade.has(route):id==='base'||layerById[id],title);
@@ -120,8 +131,26 @@ for(const story of stories){
     }
   }
 }
-assert.equal(stories.length,12);
-assert.equal(steps,114);
-assert.deepEqual(sims,new Set(['need','build','stress','cost']));
+assert.equal(stories.length,13);
+assert.equal(steps,130);
+assert.deepEqual(sims,new Set(['need','build','stress','cost','fall','lager']));
 assert.deepEqual(experiments,new Set(['cobalt','grain','speed','ice']));
+const memory=new Map(),storage=()=>({
+  getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)
+});
+const t=stories[12],s=t.steps.find(a=>a.choices),choice=s.choices[0];
+const valueText='ÆØÅ <tekst>\nNeste linje';
+const student=notebook(storage);
+student.edit(12,s,{text:valueText});
+student.edit(12,s,{choice});
+const reopened=notebook(storage);
+assert.deepEqual(reopened.read(12,s),{choice,text:valueText});
+assert(!answered(reopened.read(0,s)));
+const txt=answerSheet(t,t.steps.map(z=>reopened.read(12,z)));
+assert(txt.includes(valueText)&&txt.includes(s.q)&&txt.includes(choice));
+reopened.edit(12,s,{text:'',choice:undefined});
+assert.equal(memory.size,0);
+const blocked=notebook(()=>{throw Error('Lagring er blokkert')});
+assert(blocked.edit(12,s,{text:valueText}).temporary);
+assert.equal(blocked.read(12,s).text,valueText);
 console.log(`OK · ${countries.size} land/områder · ${layers.length+potential.length} lag · ${routes.length} ruter · ${passages.length} passasjer · ${stories.length} opplegg · ${steps} steg`);
