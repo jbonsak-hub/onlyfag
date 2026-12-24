@@ -1,5 +1,5 @@
 import {fuels,layers,layerById,groups} from './layers.js';
-import {stories} from './stories.js';
+import {classroom} from './kurs.js';
 import {createMap} from './map.js';
 import {init,series,sourceMix,values,allYears,countries,byName,amount,scaleFor} from './engine.js';
 import {icon,cargo,fuelNames,safe,fmt,keyText,src,spark,barList} from './ui.js';
@@ -17,7 +17,7 @@ const defaultYear=l=>l.values?l.year:l.id==='mix'||l.section.startsWith('Strøm'
 if(!years.includes(year))year=defaultYear(layer);
 function validLand(s){return byName.some(c=>c.id===s)?s:''}
 let sel=validLand(param.get('land')),comp=sel?validLand(param.get('mot')):'',compare=false,route=ways[param.get('rute')]?.id||'',category=route||param.has('handel')?4:layer.group;
-let filter='',story=null,step=0,view,trade=false,activeWays=[],activePass=[],marker,markerName,playing=null,names=param.get('navn')==='1';
+let filter='',view,trade=false,activeWays=[],activePass=[],marker,markerName,playing=null,names=param.get('navn')==='1';
 const cache={},catalog={kraftverk:'Kraftverk',felt:'Olje- og gassfelt',gruver:'Gruver og forekomster',lng:'LNG-terminaler'};
 let overlay='',filterPin='',pinRows=[],pinVersion=0;
 const tabs=['Energy','Mineral','Nature','Work','Trade','Explore'];
@@ -36,11 +36,11 @@ const pinColor=r=>overlay==='kraftverk'?fuels[powerPalette[r[4]]]?.[1]||'#595659
 const map=createMap(geo,{
  info:id=>[countries[id],trade?'':view.text(id),!trade&&layer.id==='mix'&&series.electricity_generation[year]?.[id]>0?fmt(series.electricity_generation[year][id])+' TWh totalt':''],
  wayInfo:id=>[ways[id].name,ways[id].type||'Passasje'],pinColor,pinInfo,
- country:id=>selectLand(id),way:pickWay,pin:showPoint,clear:()=>{if(!story){if(trade)pickWay('');else{sel=comp='';compare=false;render()}}}
+ country:id=>selectLand(id),way:pickWay,pin:showPoint,clear:()=>{if(trade)pickWay('');else{sel=comp='';compare=false;render()}}
 });
 $('#loading').remove();$('#loupe').innerHTML=icon('search');
 for(let id of ['source','share','full','reset'])$(`[data-do="${id}"]`).innerHTML=icon(id,19);
-nav.innerHTML=groups.map((g,i)=>btn('tab',i,icon(tabs[i],19)+g)).join('');
+nav.innerHTML=groups.map((g,i)=>btn('tab',i,icon(tabs[i],19)+(i===5?'Opplegg':g))).join('');
 const currentNames=()=>[sel,comp].filter(Boolean);
 const indicator=()=>res?'Reserver':layer.name;
 const chosenRoute=()=>ways[route];
@@ -49,7 +49,7 @@ function changeLayer(id,keep=true){
  layer=layerById[id];years=allYears(layer);
  if(!keep||!years.includes(year)||last.values||last.section!==layer.section&&layer.group!==last.group)year=defaultYear(layer);
  res=!!(keep&&oldRes&&layer.reserves);
- route=filter='';category=layer.group;compare=false;story=null;marker=null;
+ route=filter='';category=layer.group;compare=false;marker=null;
 }
 function selectLand(id,fly=false){
  if(!validLand(id))return;
@@ -60,9 +60,9 @@ function selectLand(id,fly=false){
 }
 function changeTab(i){
  stop();compare=false;
- if(i===5){storyList();return}
- if(i===category&&!story){if(i<4)layerList();else routeList();return}
- const prev=category;story=null;marker=null;filter=route='';resetPins();
+ if(i===5){courses.list();return}
+ if(i===category){if(i<4)layerList();else routeList();return}
+ const prev=category;marker=null;filter=route='';resetPins();
  if(i===4){sel=comp='';category=i;map.zoomBy(1)}
  else{changeLayer(['mix','bauxitt','AG.LND.FRST.ZS','SL.AGR.EMPL.ZS'][i],false);if(prev===4)map.zoomBy(1)}
  render()
@@ -72,18 +72,9 @@ function selectWay(id,focus){
  const r=ways[id];
  if(focus){if(r?.xy)map.zoomTo(r.xy,4.1);else if(r)map.fitWay(r);else map.zoomBy(1)}
 }
-function pickWay(id){stop();story=null;marker=null;filter='';selectWay(id,true);render()}
-function lesson(n,i){
- const s=stories[n];if(!s||!s.steps[i])return;
- stop();resetPins();filter='';res=false;sel=comp='';marker=null;
- let [id,title,,,coords]=s.steps[i];const code=s.steps[i][3];
- if(id.endsWith('@'))selectWay(id.slice(0,-1),true);
- else{changeLayer(id,false);sel=code||'';if(coords){marker=coords;markerName=title.split(' · ')[0];map.zoomTo(coords,18)}else if(code)map.focus(code);else map.zoomBy(1)}
- story=s;step=i;render()
-}
+function pickWay(id){stop();marker=null;filter='';selectWay(id,true);render()}
 function shareState(){
  const p=new URLSearchParams();
- if(story){p.set('opplegg',stories.indexOf(story)+1);p.set('steg',step+1)}
  if(trade){p.set('handel',filter);if(route)p.set('rute',route)}
  else{p.set('lag',layer.id);if(!layer.values)p.set('aar',year);if(res)p.set('vis','reserver');if(sel)p.set('land',sel);if(comp)p.set('mot',comp)}
  if(names)p.set('navn','1');
@@ -124,15 +115,6 @@ function cover(){
  ${btn('source','',icon('source',14)+'Kilde','textbtn')}</div>`+
  (layer.reserves&&!trade?`<div class="toggle">${btn('production','', 'Utvinning',res?'':'on')}${btn('reserve','','Reserver',res?'on':'')}</div>`:'');
 }
-function lessonBox(){
- if(!story)return '';
- let [,title,txt,,,url,source]=story.steps[step];
- return `<article class="lesson"><div class="between"><button class="textbtn" data-do="stories">${icon('Explore',16)}${story.tag} · ${step+1}/${story.steps.length}</button>
- <button data-do="leave" class="exit" aria-label="Avslutt opplegg">${icon('close',17)}</button></div>
- <h2>${title}</h2><p>${txt}</p>${url?src({url,source}):''}
- <div class="between">${step?btn('prev','','← Forrige','textbtn'):'<span></span>'}${btn(step===story.steps.length-1?'stories':'next','',step===story.steps.length-1?'Flere opplegg':'Neste steg →','primary')}</div></article>`
-}
-
 function countriesBox(){
  if(!sel)return '';
  return `<div class="picked">${currentNames().map((c,i)=>`<div class="between">
@@ -201,7 +183,7 @@ function metricPanel(){
 function stats(){
  const coverage=year===2025&&!layer.values&&layer.section.startsWith('Strøm')?`<div class="missing">2025 har tall for ${view.list.length} områder. ${btn('year',2024,'Vis 2024 for bredere dekning','textbtn')}</div>`:'';
  const note=(res?layer.reserveNote:layer.note)||'';
- return countriesBox()+(!story?`<p class="intro">${safe(layer.description)}</p>`:'')+
+ return countriesBox()+`<p class="intro">${safe(layer.description)}</p>`+
  (res?`<p class="tiny">Reserver er påviste mengder som kan utvinnes økonomisk under dagens forhold.</p>`:'')+
  (note?`<p class="tiny metanote">${safe(note)}</p>`:'')+coverage+
  (layer.id==='mix'?mixPanel():metricPanel())+
@@ -249,12 +231,12 @@ function play(){
 function render(stay=false){
  trade=category===4;
  $('#point').hidden=true;hits.hidden=true;
- nav.querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===(story?5:category))));
+ nav.querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===category)));
  if(!trade)view=scaleFor(layer,year,res);
  draw();legend();overlays();
  choose.innerHTML=cover();
  const scroll=details.scrollTop;
- details.innerHTML=lessonBox()+(trade?tradeDetails():stats());
+ details.innerHTML=(trade?tradeDetails():stats());
  details.scrollTop=stay?scroll:0;
  time();shareState();
 }
@@ -321,9 +303,6 @@ function layerList(){
 }
 function routeList(){openSheet('Handel og transport',`<div class="chips">${btn('cargo','','Alle ruter')}${Object.keys(cargo).map(c=>btn('cargo',c,badge(c,cargo[c]))).join('')}</div>
  ${subhead('Passasjer og knutepunkter')}<div class="options">${passages.map(wayOption).join('')}</div>${subhead('Eksempler på varestrømmer')}<div class="options">${routes.map(wayOption).join('')}</div>`,true)}
-function storyList(){
- openSheet('Utforsk sammenhenger',`<p>Velg et opplegg. Kartet følger hvert steg, og du kan fortsatt zoome, sammenligne og velge land.</p><div class="topics">${stories.map((s,i)=>btn('lesson',i,`<span>${s.tag} · ${s.steps.length} steg</span><strong>${s.title}</strong>${icon('arrow',18)}`,'lessonbtn')).join('')}</div>`,true)
-}
 function sources(){
  const c=chosenRoute()||layer;
  openSheet('Om kartet og kildene',`<div class="explain">${!trade||chosenRoute()?`<h3>${safe(c.name)}</h3><p>${safe(c.description)} ${safe(res?c.reserveNote:c.note)}</p>${src(c)}`:''}
@@ -359,13 +338,13 @@ hits.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault()
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#finder'))hits.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.open){hits.hidden=true;compare=false;render()}});
 sheet.addEventListener('click',e=>{if(e.target===sheet&&e.clientX<sheet.getBoundingClientRect().left||e.target===sheet&&e.clientX>sheet.getBoundingClientRect().right)sheet.close()});
-sheet.addEventListener('cancel',()=>{if(!story)marker=null});
+sheet.addEventListener('cancel',()=>{marker=null});
 document.addEventListener('click',async e=>{
  const el=e.target.closest('[data-do]');if(!el)return;
  const {do:act,id}=el.dataset;
  if(el.closest('#sheetBody')&&!['pfilter','pins','names'].includes(act))sheet.close();
  if(!['play','full','in','out','reset','dismiss'].includes(act))stop();
- const si=stories.indexOf(story);
+
  switch(act){
  case 'in':return map.zoomBy(1.65);
  case 'out':return map.zoomBy(1/1.65);
@@ -374,11 +353,6 @@ document.addEventListener('click',async e=>{
  case 'tab':return changeTab(+id);
  case 'list':return layerList();
  case 'routeList':return routeList();
- case 'stories':return storyList();
- case 'lesson':return lesson(+id,0);
- case 'next':return lesson(si,step+1);
- case 'prev':return lesson(si,step-1);
- case 'leave':story=marker=null;break;
  case 'layer':changeLayer(id);break;
  case 'production':res=false;break;
  case 'reserve':res=true;break;
@@ -396,7 +370,7 @@ document.addEventListener('click',async e=>{
  case 'backyear':return changeYear(year-1);
  case 'nextyear':return changeYear(year+1);
  case 'way':return pickWay(id);
- case 'cargo':filter=id;story=marker=null;selectWay('',true);break;
+ case 'cargo':filter=id;marker=null;selectWay('',true);break;
  case 'overlay':return overlaySheet();
  case 'noPins':resetPins();break;
  case 'pins':case 'pfilter':
@@ -418,13 +392,10 @@ document.addEventListener('click',async e=>{
  }
  render()
 });
-if(+param.get('opplegg')>0&&stories[+param.get('opplegg')-1]?.steps[+param.get('steg')-1]){
- lesson(+param.get('opplegg')-1,+param.get('steg')-1);
- if(years.includes(+param.get('aar')))year=+param.get('aar');
- if(layer.reserves&&param.get('vis')==='reserver')res=true;
- sel=validLand(param.get('land'));comp=validLand(param.get('mot'))
-}else if(category===4){
+const courses=classroom({geo,ways,openSheet,stop,notify:announce,restore:()=>render(true)});
+if(category===4){
  filter=Object.hasOwn(cargo,param.get('handel'))?param.get('handel'):'';selectWay(route,true);
 }else if(sel&&!comp)map.focus(sel);
 render();
-if(Object.hasOwn(catalog,param.get('punkt')))pins(param.get('punkt'),param.get('type')||'')
+if(param.has('opplegg'))courses.openLink(param);
+else if(Object.hasOwn(catalog,param.get('punkt')))pins(param.get('punkt'),param.get('type')||'')

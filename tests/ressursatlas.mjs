@@ -13,12 +13,16 @@ const files = ['d3.min.js','topojson.min.js','atlas-mineraler.js','atlas-ruter.j
 assert.deepEqual(scripts.filter(s => s.includes('ressursatlas/')), files.map(f => '../' + folder + f));
 assert.match(html, /<script\b[^>]*type="module"[^>]*atlas\.js/);
 const main = asset('atlas.js');
-for (const name of ['layers.js','stories.js','map.js','serier.json','verden.json']) assert(main.includes(name), name);
+for (const name of ['layers.js','kurs.js','map.js','serier.json','verden.json']) assert(main.includes(name), name);
 globalThis.window = {};
 for (const file of files.slice(0,-1)) new Script(asset(file), {filename:file}).runInThisContext();
 const load = file => import('data:text/javascript;base64,' + Buffer.from(asset(file)).toString('base64'));
 const {layers, layerById, fuels, groups} = await load('layers.js');
-const {stories} = await load('stories.js');
+const dataURI=file=>'data:text/javascript;base64,'+Buffer.from(asset(file)).toString('base64');
+const linked=asset('stories.js').replace(/from '\.\/([^']+)'/g,(_,name)=>"from '"+dataURI(name)+"'");
+const {stories}=await import('data:text/javascript;base64,'+Buffer.from(linked).toString('base64'));
+for(const file of ['kurs.css','kraftlab.css'])assert(html.includes(folder+file));
+for(const file of ['kurskart.js','kraftlab.js','stories.js'])assert(asset('kurs.js').includes(file));
 assert.equal(typeof (await load('map.js')).createMap,'function');
 const {minerals, routes, passages} = window;
 assert(minerals.length >= 22 && routes.length >= 28 && passages.length >= 12 && stories.length >= 8);
@@ -85,14 +89,39 @@ for (const r of routes) {
   assert(['Skip','Rør','Jernbane','Kraftledning'].includes(r.type) && r.from && r.to && r.path.length>=2 && r.path.every(point),r.id);
   assert(r.via.every(id => trade.get(id)?.xy), r.id);
 }
-for (const story of stories) for (const [id,title,text,code,xy,url,source] of story.steps) {
-  assert(title && text && (id.endsWith('@') ? trade.has(id.slice(0,-1)) : layerById[id]),id);
-  if (code) {
-    const key = id === 'mix' ? 'electricity_generation' : id;
-    const valid = series[key] ? Object.keys(series[key][1]).some(y => value(key,y,code) != null) : layerById[key]?.values?.[code] > 0;
-    assert(countries.has(code) && valid, code + ' ' + key);
+const potential=JSON.parse(asset('potensial.json'));
+assert.deepEqual(potential.map(x=>x.id),['solressurs','havvindpotensial']);
+const experiments=new Set(), sims=new Set();
+let steps=0;
+for(const story of stories){
+  assert(story.title && story.tag && story.intro && story.steps.length>=7);
+  for(const s of story.steps){
+    steps++;
+    const {layer:id,route,title,text,q,deep,source,land,compare,year,reserve}=s;
+    assert(title && text && text.length<=240 && q?.endsWith('?') && q.length<=125 && deep?.length>=80,title);
+    assert(route?trade.has(route):id==='base'||layerById[id],title);
+    if(id==='base')assert(source?.length,title);
+    if(source) for(const [name,url] of Array.isArray(source[0])?source:[source])
+      assert(name && new URL(url).protocol==='https:',title);
+    if(s.focus) assert(point(s.focus.slice(0,2)) && s.focus[2]>0,title);
+    if(s.ice) assert(d3.geoArea(s.ice)>0 && d3.geoArea(s.ice)<Math.PI,title);
+    if(s.sim)sims.add(s.sim);
+    if(s.experiment)experiments.add(s.experiment);
+    for(const l of s.lines||[])for(const p of l.parts||[l.points])assert(p.length>=2 && p.every(point),title);
+    for(const [x,y,name] of s.labels||[])assert(point([x,y]) && name,title);
+    for(const [name,n] of s.bars||[])assert(name && Number.isFinite(n),title);
+    for(const c of [land,compare].filter(Boolean)){
+      assert(countries.has(c),title+' '+c);
+      if(id==='base')continue;
+      const key=id==='mix'?'electricity_generation':id;
+      const ok=series[key]?(year?[year]:Object.keys(series[key][1])).some(y=>value(key,y,c)!=null):
+        Number.isFinite((reserve?layerById[key].reserves:layerById[key].values)?.[c]);
+      assert(ok,title+' '+c+' '+key);
+    }
   }
-  if (xy) assert(point(xy),title);
-  if (url) assert(source && new URL(url).protocol === 'https:',title);
 }
-console.log(`OK · ${countries.size} land/områder · ${layers.length} lag · ${routes.length} ruter · ${passages.length} passasjer · ${stories.length} opplegg`);
+assert.equal(stories.length,12);
+assert.equal(steps,114);
+assert.deepEqual(sims,new Set(['need','build','stress','cost']));
+assert.deepEqual(experiments,new Set(['cobalt','grain','speed','ice']));
+console.log(`OK · ${countries.size} land/områder · ${layers.length+potential.length} lag · ${routes.length} ruter · ${passages.length} passasjer · ${stories.length} opplegg · ${steps} steg`);
