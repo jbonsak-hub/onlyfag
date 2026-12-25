@@ -27,6 +27,9 @@ if(!PlaceStore.check(PlaceStore.defaults(values),details))throw Error('Ugyldig s
 function editorData(){
   const file=read('../../assets/geography/quiz-assets/mapwiz-prototype-data-e1f055944754.js');
   const data=JSON.parse(file.slice(file.indexOf('window.MAPWIZ_PROTOTYPE_DATA=')+'window.MAPWIZ_PROTOTYPE_DATA='.length).trim().replace(/;$/,''));
+  const {image,width,height,top,bottom,initialView,hydrology,projection}=data.worldMap;
+  if(projection!=='mercator'||!image||!hydrology?.image)throw Error('Mangler MapWiz-kart');
+  const worldMap={image,width,height,water:hydrology.image,top,bottom,initialView};
   const flags=new Map(data.countries.map(c=>[c.name,c.flag]));
   const themeLabels={};
   const rows=ids.map((id,i)=>{
@@ -48,11 +51,12 @@ function editorData(){
   });
   const {levels,version,retiredTargets}=data.difficulties;
   if(new Set(rows.map(r=>JSON.stringify(r.slice(0,2)))).size!==rows.length)throw Error('Dobbelt navn i samme kategori');
-  return JSON.stringify({rows,details,levels,version,retiredTargets,legacySize,previousSize,v5Size,themeLabels}).replaceAll('<','\\u003c')
+  return JSON.stringify({rows,details,worldMap,levels,version,retiredTargets,legacySize,previousSize,v5Size,themeLabels}).replaceAll('<','\\u003c')
 }
 const hashes = {}, output = [];
 for(const name of ['login','dashboard','hub','editor']){
-  const html=read('_templates/'+name+'.html').replace('@@DATA@@',editorData).replace('@@STORE@@',()=>read('../../assets/geography/place-store.js'));
+  const html=read('_templates/'+name+'.html').replace('@@DATA@@',editorData).replace('@@STORE@@',()=>read('../../assets/geography/place-store.js'))
+    .replace('@@MAP@@',()=>read('_templates/places-map.js'));
   const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)];
   hashes[name]=scripts.map(([,src])=>"'sha256-"+createHash('sha256').update(src).digest('base64')+"'").join(' ')||"'none'";
   output.push('export const '+name+' = '+JSON.stringify(html)+';');

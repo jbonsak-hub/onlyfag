@@ -78,7 +78,7 @@ test('Browser and worker agree on every clue and ID, with distinct answers in bo
   runInNewContext(source('jb-browser.js'),context);
   const directory=context.JBDirectory;
   assert.equal(await directory.refresh(),true);
-  assert.equal(directory.values,changed+'10101');
+  assert.equal(directory.values,changed+'101011100');
   const fields=({country,slot,...row})=>({...row,country:country?.country,flag:country?.flagCode});
   assert.deepEqual(directory.bank.targets.slice(0,1124).map(fields),jbBank.targets.map(fields));
   const {texts,names}=context.GEO_QUIZ_EN;
@@ -100,7 +100,7 @@ test('Browser and worker agree on every clue and ID, with distinct answers in bo
   for(const revision of [2,4]){
     settings={revision,values:revision===2?defaultLevels:'012'};
     await directory.refresh();
-    assert.equal(directory.values,changed+'10101');
+    assert.equal(directory.values,changed+'101011100');
   }
 });
 
@@ -168,24 +168,24 @@ import globe from '../assets/geography/globe-quiz/targets.json' with {type:'json
 test('Published places share IDs, points and clues, even after an earlier place is deleted',()=>{
   const snapshot=PlaceStore.defaults(defaultLevels,10);
   const borders=splitLevels(structuredClone(snapshot)).catalog;
-  assert.equal(borders.ids.length,1129);
-  assert.equal(borders.values.slice(-5),'10101');
-  assert.ok(borders.ids.slice(-5).every(id=>borders.byId.get(id).categoryLabel==='Trippelgrenser'));
+  assert.equal(borders.ids.length,1133);
+  assert.equal(borders.values.slice(-9),'101011100');
+  assert.ok(borders.ids.slice(1124,1129).every(id=>borders.byId.get(id).categoryLabel==='Trippelgrenser'));
   // Restrict the easy pool to the two Norwegian tripoints and one new city.
   const edit={type:'cities',name:'Testbyen',description:'Et teststed ved elva.',lat:-20,lon:30,geo:'AF'};
   snapshot.edits[0]=null;
   snapshot.edits[1]={...edit,type:'capitals',name:'Testhovedstad'};
-  snapshot.edits[1129]=edit;
-  snapshot.values='1'.repeat(1124)+snapshot.values.slice(-5)+'0';
+  snapshot.edits[1133]=edit;
+  snapshot.values='1'.repeat(1124)+'1010111110';
   const pools=splitLevels(snapshot), bank=liveBank(pools);
   const t=bank.targets.find(t=>t.place===edit.name);
-  assert.equal(t.index,1128);
+  assert.equal(t.index,1132);
   assert.equal(t.explanation,edit.description);
   assert.equal(bank.targets[0].place,'Testhovedstad');
   assert.ok(!bank.targets.some(t=>t.slot===0));
   assert.equal(pools.catalog.byId.get(t.key).lon,30);
   const world=mapwizCatalog(globe,snapshot);
-  assert.equal(world.find(t=>t.levelIndex===1129).name,edit.name);
+  assert.equal(world.find(t=>t.levelIndex===1133).name,edit.name);
   assert.ok(!world.some(t=>t.levelIndex===0));
   const deck=buildDeck({mapwiz:3,steder:5},Math.random,pools).deck;
   assert.ok(deck.some(q=>q.mode==='mapwiz'&&q.public.name===edit.name&&q.secret.lat===-20));
@@ -201,7 +201,7 @@ test('Published places share IDs, points and clues, even after an earlier place 
   const active=JSON.parse(JSON.stringify(create({game:'mapwiz',map:'world',difficulties:['easy'],contentVersion:7},0,splitLevels(playable))));
   const point=active.points[0];
   const next=structuredClone(snapshot);
-  next.edits[1129]=null;
+  next.edits[1133]=null;
   assert.ok(!splitLevels(next).catalog.byId.has(t.key));
   assert.equal(answer(active,{question:active.current.id,lat:point.lat,lon:point.lon},1).km,0);
 });

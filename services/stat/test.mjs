@@ -170,14 +170,16 @@ assert.equal(migrated.prepare('SELECT levels FROM mapwiz_settings_v4 WHERE id=1'
 assert.equal(migrated.prepare('SELECT levels FROM mapwiz_settings WHERE id=1').get().levels,old);
 const path7='/jb/levels?v=7';
 const first7=await (await send(path7)).json();
-assert.equal(first7.values,updated.values+'10101');
+assert.equal(first7.values,updated.values+'101011100');
 assert.equal(first7.revision,102);
 assert.equal(first7.edits[1128].name,'Kazungula');
+assert.deepEqual([1129,1130,1131,1132].map(i=>first7.edits[i].name),['Mississippideltaet','Madeira','Mallorca','Ibiza']);
+assert.equal((await send('/jb?next=mapwiz-map')).headers.get('location'),'/jb/mapwiz?view=map');
 assert.equal((await send(path7,first7,{headers:{Cookie:''}})).status,401);
 const custom={name:'Testbyen',type:'cities',lat:-23.5,lon:0,description:'Ved elva',geo:'AF'};
-const body7={...first7,values:first7.values+'2',edits:{...first7.edits,0:null,1129:custom}};
+const body7={...first7,values:first7.values+'2',edits:{...first7.edits,0:null,1133:custom}};
 for(const invalid of [{lat:91},{lon:-181},{type:'bad'},{description:'<img>'},{name:''},{lat:'12'}]){
-  assert.equal((await send(path7,{...body7,edits:{...body7.edits,1129:{...custom,...invalid}}})).status,400);
+  assert.equal((await send(path7,{...body7,edits:{...body7.edits,1133:{...custom,...invalid}}})).status,400);
 }
 assert.equal((await send(path7,{...first7,values:body7.values})).status,400);
 const both=await Promise.all([send(path7,body7),send(path7,body7)]);
@@ -186,9 +188,20 @@ const persisted=await (await send('/stat/mapwiz-levels?v=7')).json();
 assert.deepEqual(persisted,{...body7,revision:103});
 assert.equal((await save({...updated,revision:103})).status,426);
 assert.deepEqual(await (await levels()).json(),{revision:103,values:updated.values});
-persisted.edits[1129]={...custom,lat:38.9,name:'Testby 2'};
+persisted.edits[1133]={...custom,lat:38.9,name:'Testby 2'};
 assert.equal((await send(path7,persisted)).status,200);
-assert.deepEqual((await (await send(path7)).json()).edits[1129],persisted.edits[1129]);
+assert.deepEqual((await (await send(path7)).json()).edits[1133],persisted.edits[1133]);
+// A v7 database with a custom row at 1129 must keep that ID. A v8 deletion
+// must stay deleted even when the old v7 table still exists.
+migrated.exec('DROP TABLE mapwiz_settings_v8; CREATE TABLE mapwiz_settings_v7(id INTEGER PRIMARY KEY,revision INTEGER,levels TEXT,edits TEXT)');
+migrated.prepare('INSERT INTO mapwiz_settings_v7 VALUES (1,105,?,?)').run(first7.values.slice(0,1129)+'2',JSON.stringify({...Object.fromEntries(Object.entries(first7.edits).slice(0,5)),1129:custom}));
+const existing=await (await send(path7)).json();
+assert.equal(existing.revision,106);
+assert.deepEqual(existing.edits[1129],custom);
+assert.equal(existing.edits[1130].name,'Mississippideltaet');
+existing.edits[1130]=null;
+assert.equal((await send(path7,existing)).status,200);
+assert.deepEqual(await (await send(path7)).json(),{...existing,revision:107});
 migrated.close();env.DB=DB;cookie=originalCookie;
 assert.deepEqual((await get()).total.visitors,0);
 assert.equal((await event({foo:'illegal'})).status,400);

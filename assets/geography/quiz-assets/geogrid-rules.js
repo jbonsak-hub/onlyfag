@@ -1,4 +1,4 @@
-import {catalogue, pool, bonus} from './geogrid-data.js';
+import {catalogue, pool, bonus} from './geogrid-data.js?v=20261225';
 
 export {catalogue, pool, bonus};
 

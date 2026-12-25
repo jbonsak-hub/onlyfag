@@ -14,12 +14,29 @@
     ['Treriksrøysa på Krokfjellet','Norge, Finland og Russland','Norge, Finland og Russland møtes i Pasvikdalen i Finnmark.',69.052,28.9289,'EU:NO'],
     ['Kazungula','Hvor er Botswana, Zambia, Namibia og Zimbabwe nærmest hverandre?','I Zambezi ligger to trippelgrenser tett sammen. En kort grense mellom Botswana og Zambia skiller Namibia fra Zimbabwe.',-17.7905,25.2617,'AF']
   ];
+  // Append after any places already published in JB. Never reuse a slot,
+  // including one that was deleted. Run once on the previous catalog.
+  function appendCoasts({values,edits,revision}) {
+    const additions=[
+      ['nature','Mississippideltaet','Sør for New Orleans deler elva seg i flere løp som munner ut i Mexicogolfen.',29.151,-89.253,'NA:US',1],
+      ['islands','Madeira','Portugisisk vulkanøy i Atlanterhavet med Funchal som største by.',32.7464,-16.9686,'EU:PT',1],
+      ['islands','Mallorca','Den største av Balearene. Her ligger byen Palma.',39.617,2.983,'EU:ES',0],
+      ['islands','Ibiza','Spansk øy i Balearene, kjent for nattelivet og den befestede gamlebyen Dalt Vila.',38.98,1.42,'EU:ES',0]
+    ];
+    const next={...edits};
+    for(const [type,name,description,lat,lon,geo,level] of additions){
+      if(Object.values(next).some(t=>t?.name.toLowerCase()===name.toLowerCase()))continue;
+      next[values.length]={type,name,description,lat,lon,geo};
+      values+=level;
+    }
+    return {values,edits:next,revision};
+  }
   function defaults(values,revision=0) {
     const edits={};
     borders.forEach(([name,prompt,description,lat,lon,geo],i)=>{
       edits[start+i]={type:'borders',name,prompt,answer:name,description,lat,lon,geo};
     });
-    return {values:values+'10101',edits,revision};
+    return appendCoasts({values:values+'10101',edits,revision});
   }
   function valid(s) {
     return Number.isSafeInteger(s?.revision)&&s.revision>=0&&typeof s.values==='string'&&s.values.length>=start+borders.length&&
@@ -114,5 +131,5 @@
     }
     return {targets,items,groups,values:seed.values};
   }
-  globalThis.PlaceStore={start,labels,defaults,valid,check,expand,bank};
+  globalThis.PlaceStore={start,labels,defaults,appendCoasts,valid,check,expand,bank};
 })();

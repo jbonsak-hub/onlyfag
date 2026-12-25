@@ -7,9 +7,9 @@ function seeded(s) {
   return () => ((s = Math.imul(1664525,s)+1013904223 >>> 0) / 4294967296);
 }
 const countries=id=>catalogue.find(c=>c.id===id).indices.map(i=>pool[i]);
-test('90 categories, complete country bonus data and explicit geography',()=>{
- assert.equal(catalogue.length,90);
- assert.equal(new Set(catalogue.map(c=>c.label)).size,90);
+test('94 categories, complete country bonus data and explicit geography',()=>{
+ assert.equal(catalogue.length,94);
+ assert.equal(new Set(catalogue.map(c=>c.label)).size,94);
  assert.equal(new Set(pool).size,175);
  assert.equal(pool.length,bonus.length);
  assert.ok(bonus.every(v=>Number.isInteger(v)&&v>=0&&v<=80));
@@ -17,8 +17,12 @@ test('90 categories, complete country bonus data and explicit geography',()=>{
    assert.equal(new Set(indices).size,indices.length);
    assert.ok(indices.every(i=>pool[i]));
  }
- for(const [id,n] of Object.entries({russia:14,china:14,danube:10,peak:15,equator:11,landlocked:45,eu27:27,med:22}))assert.equal(countries(id).length,n,id);
+ for(const [id,n] of Object.entries({g20:19,nato:32,stars:19,crescent:11,russia:14,china:14,danube:10,peak:15,equator:11,landlocked:45,eu27:27,med:22}))assert.equal(countries(id).length,n,id);
  for(const [id,name] of [['nob','Sri Lanka'],['landlocked','Kosovo'],['manyb','Sveits'],['manyb','Mali'],['danube','Moldova'],['four','Sør-Afrika'],['capS','Sri Lanka']])assert.ok(countries(id).includes(name));
+ for(const [id,yes,no] of [['nato','Sverige','Østerrike'],['g20','Sør-Afrika','Spania'],['stars','Panama','Vietnam'],['crescent','Nepal','Japan']]){
+   assert.ok(countries(id).includes(yes));
+   assert.ok(!countries(id).includes(no));
+ }
  assert.ok(!countries('peak').includes('Canada'));
  assert.ok(!countries('fra').includes('Mali'));
 });

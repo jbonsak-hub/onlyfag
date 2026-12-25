@@ -20,7 +20,7 @@ const server=http.createServer((req,res)=>{try{const file=path.resolve(root,'.'+
   const all=await names();
   assert.equal(await page.locator('#mw-directory').count(),0);
   assert.equal(all.length,new Set(all).size);
-  assert.equal(all.length,1025);
+  assert.equal(all.length,1029);
   assert.equal(await page.locator('#catalog-count').innerText(),all.length+' steder');
   assert.equal(await page.locator('#hovedsteder tbody tr').count(),200);
   assert.equal(await page.locator('#land-og-flagg tbody tr').count(),139);
@@ -35,8 +35,8 @@ const server=http.createServer((req,res)=>{try{const file=path.resolve(root,'.'+
   }
   await search.clear();
   const topic=name=>page.locator('.catalog-topics').getByRole('button',{name,exact:true}).click();
-  await topic('Nye');assert.equal(await rows.count(),5);
-  for(const [i,n] of [2,3,0].entries()){
+  await topic('Nye');assert.equal(await rows.count(),9);
+  for(const [i,n] of [4,5,0].entries()){
     await page.selectOption('#catalog-level',String(i));assert.equal(await rows.count(),n);
   }
   await page.selectOption('#catalog-level','');await search.fill('Zambia');assert.deepEqual(await names(),['Kazungula']);
@@ -51,8 +51,8 @@ const server=http.createServer((req,res)=>{try{const file=path.resolve(root,'.'+
   await page.getByRole('button',{name:'English',exact:true}).click();await page.waitForFunction(()=>QuizLanguage.language==='en');assert.equal(await page.locator('h1').innerText(),'Places');assert.equal(await page.locator('#byer h2').innerText(),'Cities');assert.match(await page.locator('[data-catalog-topic]').first().locator('h2').innerText(),/Rivers/);assert.equal(await page.locator('#catalog-count').innerText(),all.length+' places');await page.locator('#catalog-search').fill('Nile');assert(await page.locator('tbody tr:visible').count()>0,'Search follows displayed English place names');await page.locator('#catalog-search').clear();
   await page.setViewportSize({width:390,height:844});
   assert(await page.locator('#catalog-topic').isVisible());
-  await page.selectOption('#catalog-topic','Nye');assert.equal(await rows.count(),5);
-  await page.reload();await page.locator('#nye').waitFor();assert.equal(await rows.count(),5);
+  await page.selectOption('#catalog-topic','Nye');assert.equal(await rows.count(),9);
+  await page.reload();await page.locator('#nye').waitFor();assert.equal(await rows.count(),9);
   await page.selectOption('#catalog-topic','');assert.equal(await rows.count(),all.length);
   assert.equal(new Set(await names()).size,all.length);
   for(const viewport of [{width:1366,height:768},{width:390,height:844},{width:844,height:390}]){await page.setViewportSize(viewport);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Catalog fits the viewport width');if(process.env.LAYOUT_SCREENSHOTS){fs.mkdirSync(process.env.LAYOUT_SCREENSHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.LAYOUT_SCREENSHOTS,'catalog-'+viewport.width+'.png')});}}

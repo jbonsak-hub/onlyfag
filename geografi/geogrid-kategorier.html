@@ -84,14 +84,15 @@ h3{font-size:16px;margin:18px 0 4px}
 <h3>Klima og religion</h3>
 <p>Årsmiddel er lufttemperaturen over hele landarealet i perioden 1991–2020, fra <a href="https://cv.cm/en/datasets/hottest-countries/">Verdensbankens klimadata</a>. For religion må over 60 % av befolkningen tilhøre religionen i 2020, ifølge <a href="https://www.pewresearch.org/religion/2025/06/09/how-the-global-religious-landscape-changed-from-2010-to-2020/">Pew Research Center</a>, supplert med <a href="https://academic.oup.com/view-large/442261887">Oxford Academic</a> for fem europeiske småstater.</p>
 <h3>Historie og samfunn</h3>
+<p>Vi teller de 19 landene som selv er medlemmer av <a href="https://audiovisual.ec.europa.eu/en/stories/M-010096">G20</a>. Medlemskap i EU eller Den afrikanske union alene er ikke nok. <a href="https://www.nato.int/en/what-is-nato.html">NATO</a> har 32 medlemsland.</p>
 <p>Selvstendighet fra Storbritannia og Frankrike omfatter også protektorater og mandatområder. Vi bruker landet som er oppgitt ved selvstendighet i <a href="https://start.csail.mit.edu/mirror/cia.gov/library/publications/the-world-factbook/fields/2088.html">The World Factbook</a>. For eksempel ble Bangladesh selvstendig fra Pakistan. For <a href="https://en.wikipedia.org/wiki/List_of_countries_that_have_gained_independence_from_Spain">spansk styre</a> teller også overganger til annen statsmakt på 1800-tallet. Sommer-OL følger dagens grenser rundt vertsbyen. <a href="https://www.worldstandards.eu/cars/list-of-left-driving-countries/">Kjøreside</a> · <a href="https://europa.eu/youreurope/citizens/travel/carry/using-euro/index_en.htm">Euro</a> · <a href="https://www.topendsports.com/events/summer/hosts/list-countries.html">OL-vertsland</a></p>
 <h3>Flagg og navn</h3>
-<p>Vi teller hovedfelter, striper, kors og frittstående symboler på <a href="https://flagpedia.net/">flaggene</a>. Små detaljer i riksvåpen teller ikke. Gull regnes som gult. Flere farger enn dem som er nevnt, er tillatt. Vi bruker det hvite flagget med svart skrift for Afghanistan.</p>
+<p>Vi teller hovedfelter, striper, kors og frittstående symboler på <a href="https://flagpedia.net/">flaggene</a>. Stjerner og halvmåner inne i riksvåpen teller ikke. Halvmånen i Nepals flagg teller med. Gull regnes som gult. Flere farger enn dem som er nevnt, er tillatt. Vi bruker det hvite flagget med svart skrift for Afghanistan.</p>
 <p>Vi teller bare bokstaver i navnene slik de skrives i spillet. For land med flere hovedsteder bruker vi blant annet Pretoria, Sucre, Mbabane og Sri Jayawardenepura Kotte. For Palestina bruker vi administrasjonssenteret Ramallah. Språk omfatter også språk som fungerer som offisielle i praksis.</p>
 </div></details>
 </main>
 <script type="module">
-import {catalogue,pool,bonus} from '../assets/geography/quiz-assets/geogrid-data.js';
+import {catalogue,pool,bonus} from '../assets/geography/quiz-assets/geogrid-data.js?v=20261225';
 import {withLatitude} from '../assets/geography/quiz-assets/geogrid-latitudes.js?v=2';
 const find=s=>document.querySelector(s), results=find('#catalogue'), search=find('input'), select=find('select');
 const groups=[...new Set(catalogue.map(c=>c.topic))];

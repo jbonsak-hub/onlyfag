@@ -150,6 +150,44 @@ a{color:var(--green);font-weight:600;text-underline-offset:3px}
 #edit [hidden]{display:none}#error{color:#aa3838}#error:empty{display:none}
 #edit .buttons button{padding-inline:10px}
 @media(max-width:780px){#places{margin-top:14px}.tools{order:3;margin:0}.filters{order:2}#placeForm{gap:10px}#edit .buttons button{font-size:13px;padding-inline:8px}}
+body.map-open main.wrap{height:calc(100dvh - var(--nav));min-height:350px;display:flex;flex-direction:column;padding:0 0 12px}
+.map-open #places{display:flex;flex-direction:column;flex:1;min-height:0}
+.map-open #places .columns,.map-open #flags,.map-open .summary{display:none}
+#atlas{display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden;background:#fff;border:1px solid #c8dbd6;border-radius:15px;box-shadow:0 2px 8px #152f2810}
+#map-frame{flex:1;min-height:0;position:relative;background:#dceae9;isolation:isolate;overflow:hidden}
+#map-frame canvas{position:absolute;width:100%;height:100%;inset:0;touch-action:none;cursor:crosshair;outline-offset:-3px}
+#map-image,#map-water{position:absolute;top:0;left:0;pointer-events:none;user-select:none;transform-origin:top left;max-width:none;will-change:transform}
+#map-image{filter:saturate(1.32) contrast(1.08) brightness(.99)}
+.map-controls{position:absolute;right:12px;top:12px;display:grid;border-radius:11px;background:#fff;box-shadow:0 2px 9px #132c3d35;overflow:hidden}
+.map-controls button{padding:0;min-height:37px;width:38px;border:0;border-radius:0;background:#ffffffee;color:#163f44}
+.map-controls button+button{border-top:1px solid #d6e2e2}
+.map-controls button:hover{background:#eaf3ef}
+.map-controls button:focus-visible{outline-offset:-4px}
+#map-tip,#map-state{position:absolute;z-index:1;pointer-events:none;color:white;background:#102f35f5;border-radius:9px;box-shadow:0 2px 10px #172e3530;padding:8px 11px;max-width:min(260px,90%);font-size:14px;line-height:1.28;overflow-wrap:anywhere}
+#map-tip small{display:block;font-size:12px;color:#def0eb;margin-top:3px}
+#map-state{top:12px;left:12px;font-size:13px}
+.map-bar,.map-toggles{display:flex;align-items:center;gap:5px}
+.map-bar{padding:6px 10px;justify-content:space-between;flex-wrap:wrap}
+.map-toggles button{padding:4px 9px;min-height:31px;font-size:13px;border-color:transparent;border-radius:8px;gap:6px}
+.map-toggles button[aria-pressed=true]{background:#f1f5f5}
+.map-toggles button[aria-pressed=false]{color:#6c7777;text-decoration:line-through}
+.map-toggles button:hover{border-color:#b3c8c4}
+.map-toggles button::before{content:'';display:block;border-radius:50%;width:10px;height:10px;background:var(--dot)}
+.map-toggles [aria-pressed=false]::before{background:#c9d4d3}
+.map-toggles #map-flags::before{transform:rotate(45deg);border-radius:2px;background:#526f7a;width:9px;height:9px}
+#map-position{font-size:13px;font-variant-numeric:tabular-nums;color:#426265;margin-right:5px;white-space:nowrap}
+#move-point select,#edit select{max-width:100%}
+#move-point select{width:100%;margin-top:10px}
+#move-point p{white-space:pre-line;font-size:14px;font-variant-numeric:tabular-nums}
+#move-point h2{overflow-wrap:anywhere}
+@media(max-width:780px){
+ body.map-open main.wrap{padding-bottom:7px}
+ .map-bar{padding:6px 4px;justify-content:center}.map-toggles{gap:2px;justify-content:space-around;flex:1}
+ .map-toggles button{padding:4px 5px;font-size:12px;gap:4px}
+ .map-controls{top:8px;right:8px}
+ #map-position{display:none}
+}
+@media(max-width:365px){.map-toggles button{font-size:11px;padding-inline:2px}.map-toggles button::before{width:8px;height:8px}}
 </style>
 </head>
 <body>
@@ -164,6 +202,7 @@ a{color:var(--green);font-weight:600;text-underline-offset:3px}
 <nav aria-label="Gå til">
 <button data-jump="places" aria-pressed="true">Steder <b id="totalP"></b></button>
 <button data-jump="flags" aria-pressed="false">Flagg <b id="totalF"></b></button>
+<button data-jump="map" data-icon="map" aria-pressed="false" aria-controls="atlas">Kart</button>
 </nav>
 <div class="actions">
 <span class="status" id="status"></span>
@@ -181,6 +220,30 @@ a{color:var(--green);font-weight:600;text-underline-offset:3px}
 <div class="filters"><label class="search" data-icon="search"><input type="search" id="ps" placeholder="Søk i navn og beskrivelser" aria-label="Søk i navn og beskrivelser" autocomplete="off"></label>
 <select id="kind" aria-label="Stedskategori"><option value="">Alle kategorier</option></select></div>
 </div>
+<div id="atlas" hidden>
+<div id="map-frame">
+<img alt="" id="map-image" draggable="false">
+<img alt="" id="map-water" draggable="false">
+<canvas id="place-map" tabindex="0" aria-label="Verdenskart med steder. Klikk på et punkt for å redigere eller på kartet for å legge til. Bruk piltastene til å flytte kartet og pluss og minus til å zoome."></canvas>
+<div class="map-controls">
+<button id="zoom-in" data-icon="plus" title="Zoom inn" aria-label="Zoom inn"></button>
+<button id="zoom-out" data-icon="minus" title="Zoom ut" aria-label="Zoom ut"></button>
+<button id="map-fit" data-icon="fit" title="Vis alle treff" aria-label="Vis alle treff"></button>
+<button id="map-home" data-icon="globe" title="Tilbakestill kartet" aria-label="Tilbakestill kartet"></button>
+</div>
+<div id="map-tip" hidden></div>
+<div id="map-state" role="status" hidden></div>
+</div>
+<div class="map-bar">
+<div class="map-toggles" role="group" aria-label="Vis på kartet">
+<button data-map-level="0" aria-pressed="true">Normal</button>
+<button data-map-level="1" aria-pressed="true">Vanskelig</button>
+<button data-map-level="2" aria-pressed="true">Hjerterå</button>
+<button id="map-flags" aria-pressed="true">Flagg</button>
+</div>
+<output id="map-position" aria-live="off"></output>
+</div>
+</div>
 <div class="columns"></div>
 </section>
 <section id="flags" aria-labelledby="flagsTitle">
@@ -193,9 +256,16 @@ a{color:var(--green);font-weight:600;text-underline-offset:3px}
 </main>
 <div id="menu" class="menu" hidden></div>
 <div id="notice" role="status" aria-live="polite"></div>
+<dialog id="move-point" aria-labelledby="move-title">
+<h2 id="move-title"></h2>
+<select id="move-which" aria-label="Velg punkt som skal flyttes" hidden></select>
+<p></p>
+<form method="dialog"><button value="cancel" autofocus>Avbryt</button><button class="primary" value="ok">Flytt</button></form>
+</dialog>
 <dialog id="edit" aria-labelledby="editTitle">
 <form id="placeForm">
 <h2 id="editTitle" class="wide">Rediger sted</h2>
+<label id="nearby" class="wide" hidden>Flere treff her<select id="nearby-choice"></select></label>
 <label class="wide">Navn<input id="placeName" maxlength="120" autocomplete="off" required></label>
 <label>Kategori<select id="placeType"></select></label>
 <label>Nivå<select id="level"></select></label>
@@ -216,9 +286,14 @@ a{color:var(--green);font-weight:600;text-underline-offset:3px}
 <script>'use strict';
 const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
 @@STORE@@
-const {rows:baseRows,details,levels,version,retiredTargets,legacySize,previousSize,v5Size,themeLabels}=JSON.parse($('#data').textContent);
+const {rows:baseRows,details,worldMap,levels,version,retiredTargets,legacySize,previousSize,v5Size,themeLabels}=JSON.parse($('#data').textContent);
 
+let mapMode=false;
 const paths={
+ map:'m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2Zm6-2v15m6-12v15',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14',
+ globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2C6 7 6 17 12 22M12 2c6 5 6 15 0 20',
+ fit:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5m11-3a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  pin:'M19.5 10c0 6-7.5 12-7.5 12S4.5 16 4.5 10a7.5 7.5 0 1 1 15 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  flag:'M5 22V3m0 1c6-5 9 5 16 0v10c-7 5-10-5-16 0',
  search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
@@ -288,7 +363,7 @@ function updateKinds(){
    select.add(new Option('Tidligere temaoppgaver','themes'));
    select.add(new Option('Steder og flagg ('+(previousSize-legacySize)+')','previous'));
  }
- for(const k of Object.keys(groups).filter(k=>k!=='flags').sort((a,b)=>collator.compare(groups[a],groups[b]))){
+ for(const k of Object.keys(groups).filter(k=>mapMode||k!=='flags').sort((a,b)=>collator.compare(groups[a],groups[b]))){
    const n=source.filter(r=>r[0]===k).length;
    if(n)select.add(new Option(groups[k]+' ('+n+')',k))
  }
@@ -319,6 +394,7 @@ function draw(j,reset=false){
    }
    $('#flags').hidden=newOnly||Boolean($('#kind').value&&$('#kind').value!=='previous');
  }
+ if(mapMode){if(!j)atlas.refresh(reset);return}
  const query=fold($(j?'#fs':'#ps').value.trim()),cat=$('#kind').value;
  const matched=[[],[],[]],total=[0,0,0],filter=query||cat||changedOnly||newOnly;
  for(const i of ids){
@@ -361,7 +437,7 @@ function save(){
 }
 function apply(next,i,changes=edits){
  values=next.slice();if(changes!==edits){edits=changes;rebuild();i=null}save();
- if(i==null){draw(0);draw(1);return}
+ if(i==null||mapMode){draw(0);draw(1);return}
  draw(which(i));
  const el=cards[i];
  if(!el.isConnected)return;
@@ -410,10 +486,18 @@ function showMenu(el,html){
  menu.style.top=Math.max(6,Math.min(innerHeight-h-6,a.bottom+h+10<=innerHeight?a.bottom+5:a.top-h-5))+'px';
  menu.querySelector('button:not(:disabled)')?.focus({preventScroll:true})
 }
-function pick(el){
+function pick(el,point=null,nearby=[]){
  const i=el?+el.dataset.row:values.length, t=detail(i);
  const d=$('#edit'),type=$('#placeType'),area=$('#area'),isNew=!t;
  const proposed=$('#kind').value;
+ const choice=$('#nearby-choice');
+ $('#nearby').hidden=nearby.length<2;
+ if(nearby.length>1){
+   atlas.options(choice,nearby);
+   choice.value=i;choice.disabled=false;
+   choice.onchange=()=>pick(cards[+choice.value],null,nearby);
+ }
+ $('#placeForm').oninput=e=>{if(e.target!==choice)choice.disabled=true};
  $('#editTitle').textContent=isNew?'Legg til sted':'Rediger sted';
  $('#error').textContent='';
  $('#remove').hidden=isNew;
@@ -422,9 +506,10 @@ function pick(el){
  type.value=t?.type||(Object.hasOwn(PlaceStore.labels,proposed)?proposed:'cities');
  type.disabled=!isNew;
  $('#level').replaceChildren(...levels.map((v,j)=>new Option(v.label,j)));
- $('#level').value=values[i]??0;
+ $('#level').value=values[i]??(mapMode?atlas.defaultLevel():0);
  area.value=t?.geo.split(':')[0]||'XX';
  for(const k of ['prompt','answer','description','lat','lon'])$('#'+k).value=t?.[k]??'';
+ if(point){$('#lat').value=point.lat;$('#lon').value=point.lon}
  $('#placeName').value=t?.name||'';
  let lastName=t?.name||'';
  $('#placeName').oninput=()=>{
@@ -460,10 +545,13 @@ function pick(el){
    if(!PlaceStore.check({values:next.join(''),edits:changes,revision},details))
      return error('Sjekk at alle feltene er fylt ut, og at navnet eller kartspørsmålet er unikt i kategorien. Unngå tegnene < > og |.');
    d.close();
-   if(isNew){clearFilters();newOnly=true}
+   if(isNew&&mapMode){
+     if(proposed&&proposed!==entry.type)$('#kind').value='';
+     $('#ps').value='';atlas.reveal(next[i])
+   }else if(isNew){clearFilters();newOnly=true}
    record(next,null,name+' er lagret i utkastet',changes);
  };
- d.showModal();$('#placeName').focus()
+ if(!d.open)d.showModal();$('#placeName').focus()
 }
 $('#add').onclick=()=>pick(null);
 document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!owner?.contains(e.target))closeMenu()},true);
@@ -471,7 +559,7 @@ window.addEventListener('resize',()=>closeMenu());
 document.addEventListener('scroll',e=>{if(owner&&Math.abs(owner.getBoundingClientRect().y-anchorY)>4)closeMenu()},true);
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){closeMenu(true);cancelDrag()}
- if($('#edit').open||$('#confirm').open||e.target.matches('input,select'))return;
+ if($('#move-point').open||$('#edit').open||$('#confirm').open||e.target.matches('input,select'))return;
  if((e.ctrlKey||e.metaKey)&&['y','z'].includes(e.key.toLowerCase())){
   e.preventDefault();historyMove(e.key.toLowerCase()==='y'||e.shiftKey)
  }
@@ -559,13 +647,30 @@ $('#options').onclick=e=>{
  $('#import').onclick=()=>{closeMenu();$('#file').click()};
  $('#reset').onclick=()=>{closeMenu();ask('Forkast utkastet?','Alle upubliserte endringer blir fjernet.','Forkast',()=>{clearFilters();record(live,null,'Utkast forkastet',liveEdits)})}
 };
+@@MAP@@
 const jumps=$$('[data-jump]');
+function switchView(map){
+ mapMode=map;
+ document.body.classList.toggle('map-open',map);
+ $('#atlas').hidden=!map;
+ if(!map&&$('#kind').value==='flags')$('#kind').value='';
+ updateKinds();
+ redraw();
+ if(map){window.scrollTo(0,0);atlas.show()}
+ else atlas.hide();
+ const url=new URL(location.href);
+ if(map)url.searchParams.set('view','map');else url.searchParams.delete('view');
+ history.replaceState(null,'',url)
+}
 function active(){
  if(!$('#flags'))return;
  const flags=!$('#flags').hidden&&($('#flags').getBoundingClientRect().top<innerHeight*.45||scrollY+innerHeight>=document.documentElement.scrollHeight-3);
- jumps.forEach((el,j)=>el.setAttribute('aria-pressed',Boolean(j)===flags))
+ jumps.forEach(el=>el.setAttribute('aria-pressed',el.dataset.jump===(mapMode?'map':flags?'flags':'places')))
 }
 for(const b of jumps)b.onclick=()=>{
+ if(revision===null)return;
+ if(b.dataset.jump==='map'){if(!mapMode)switchView(true);return}
+ if(mapMode)switchView(false);
  if(b.dataset.jump==='flags'&&$('#flags').hidden)filter('');
  const motion=matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth';
  if(b.dataset.jump==='flags')$('#flags').scrollIntoView({behavior:motion,block:'start'});
@@ -620,7 +725,7 @@ async function start(){
   rebuild();
   if(['states','previous','themes','borders'].includes(initial))$('#kind').value=initial;
   document.querySelector('main').inert=false;
-  redraw()
+  if(new URLSearchParams(location.search).get('view')==='map')switchView(true);else redraw()
  }catch{
   document.querySelector('main').inert=false;
   document.querySelector('main').innerHTML='<p class="overview">Kunne ikke hente stedene. <a href="/jb/mapwiz">Prøv igjen</a></p>';
@@ -634,7 +739,7 @@ async function publish(){
   const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,values:next.join(''),edits:local})});
   if(r.status===401){
     const kind=$('#kind').value;
-    location.replace('/jb?next=mapwiz'+(newOnly?'-new':['states','previous','themes'].includes(kind)?'-'+kind:''));
+    location.replace('/jb?next=mapwiz'+(mapMode?'-map':newOnly?'-new':['states','previous','themes'].includes(kind)?'-'+kind:''));
     return
   }
   if(r.status===400){message('Sjekk navn, duplikater og koordinater i utkastet.');return}

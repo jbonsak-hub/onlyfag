@@ -2721,7 +2721,7 @@ function geoCriterionPool(){
 async function newGeoGrid(){
   var request=++gridRequest;
   try{
-    gridRules=await import('./quiz-assets/geogrid-rules.js');
+    gridRules=await import('./quiz-assets/geogrid-rules.js?v=20261225');
     if(request!==gridRequest)return;
     var en=window.QuizLanguage?.language==='en';
     // quiz-language localizes name and capital predicates as well as their text.

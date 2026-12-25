@@ -233,6 +233,8 @@ group("Historie og samfunn", [
   ["fromFR","Selvstendig fra fransk styre","Independence from French rule","bf bj cf cg ci cm dj dz ga gn ht kh la lb ma mg ml mr ne sn sy td tg tn vn vu"],
   ["fromES","Slutt på spansk styre 1801–1900","Spanish rule ended in 1801–1900","ar bo cl co cr cu do ec gt hn mx ni pa pe ph py sv uy ve"],
   ["ussr","Var en del av Sovjetunionen","Former Soviet republic","am az by ee ge kg kz lt lv md ru tj tm ua uz"],
+  ["g20","G20-medlem","G20 member","ar au br ca cn de fr gb id in it jp kr mx ru sa tr us za"],
+  ["nato","NATO-medlem","NATO member","al be bg ca cz de dk ee es fi fr gb gr hr hu is it lt lu lv me mk nl no pl pt ro se si sk tr us"],
   ["eu27","Medlem av EU","EU member","at be bg cy cz de dk ee es fi fr gr hr hu ie it lt lu lv mt nl pl pt ro se si sk"],
   ["currency","Bruker euro som valuta","Uses the euro","ad at be bg cy de ee es fi fr gr hr ie it lt lu lv mc me mt nl pt si sk sm va xk"],
   ["left","Venstrekjøring","Drives on the left","au bd bn bs bt bw cy fj gb gy id ie in jm jp ke lk ls mt mw my mz na np nz pg pk sb sr sz th tl tt tz ug za zm zw"],
@@ -246,6 +248,8 @@ group("Religion", [
 ]);
 
 group("Flagg", [
+  ["stars","Minst to stjerner i flagget","At least two stars on the flag","au ba bi br cn hn nz pa pg ph sb st sy tj tm us uz ve xk"],
+  ["crescent","Halvmåne i flagget","Crescent on the flag","az dz ly mr my np pk tm tn tr uz"],
   ["blue","Blått i flagget","Blue in the flag","ad am ar au az ba br bs bw bz cd cf cl co cr cu cz dj do ec ee er et fi fj fr ga gb gm gq gr gt hn hr ht il in is kh kp kr kz la li lr ls lu md mn my na ni nl no np nz pa ph py ro rs ru rw sb se si sk sl sm so ss sv sz td th tw tz ua us uy uz ve xk za"],
   ["green","Grønt i flagget","Green in the flag","ae az bd bf bg bi bj bo br by cf cg ci cm cy dj dz er et ga gh gm gn gq gw gy hu ie in iq ir it jm jo ke kw lb lk ls lt ly ma mg ml mm mr mw mx mz na ne ng om pk ps pt rw sa sb sd sl sn sr ss st sy tg tj tm tz uz vu za zm zw"],
   ["yellow","Gult i flagget","Yellow in the flag","ad ao ar ba be bf bj bn bo br bs bt cd cf cg cm cn co de ec er es et ga gh gn gw gy jm kg kz li lk lt md me mk ml mm mn mr my mz na pg ph ro rw sb se sn sr ss st sz td tg tj tl tz ua ug uy va ve vn vu xk za zw"],

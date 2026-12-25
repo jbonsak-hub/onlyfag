@@ -211,6 +211,7 @@ try {
       await get('#earth-quiz tbody tr').first().waitFor();
       await fits();
       assert.equal(await get('#earth-quiz tbody tr').count(),5);
+      assert(!await get('.eq-info').isVisible());
       assert.equal(await get('#earth-quiz input').count(),0);
       assert.equal(calls('/finish')[0].body.guesses.length,21);
       assert.equal(calls('/name').length,0);
@@ -277,6 +278,7 @@ try {
       await finish.click();
       const entry = get('.eq-current input');
       await entry.waitFor();
+      assert(!await get('.eq-info').isVisible());
       await fits();
       assert(!await route.isVisible());
       const rows = get('#earth-quiz tbody tr');
@@ -304,6 +306,7 @@ try {
       assert.deepEqual(calls('/name').map(c=>c.body),[{name:'Ada'}]);
       await get('.eq-next').click();
       await flag.waitFor();
+      assert(await get('.eq-info').isVisible());
       assert(!await finish.isVisible());
       // Cross the date line between frames. The API only accepts ±180°.
       await page.evaluate(()=>{

@@ -180,9 +180,7 @@ export function createQuiz(home, globe) {
   const category = find('.eq-category'), body = find('.eq-body'), info = find('.eq-info');
   const next=find('.eq-next'), finish=find('.eq-finish'), tip=tooltip(home,panel);
   let count, sum, target, result, game, ended, retry, save, round=0;
-  tip.bind(info,()=>ended
-    ? 'Lavt snitt teller mest. Lange runder får en fordel på 7,2 % ved 50 svar og opptil 12 %. Tabellen viser faktisk snitt.'
-    : 'Sikt mot midten av området. For elver velger du punktet halvveis langs løpet. For flagg velger du midten av landet.');
+  tip.bind(info,()=>'Sikt mot midten av området. For elver velger du punktet halvveis langs løpet. For flagg velger du midten av landet.');
   function wait(message) {
     tip.hide();
     next.hidden=true;
@@ -239,6 +237,7 @@ export function createQuiz(home, globe) {
     count=sum=0;
     target=result=game=null;
     ended=false;
+    info.hidden=false;
     finish.hidden=true;
     category.textContent='Geografiquiz';
     wait('Henter steder …');
@@ -332,6 +331,7 @@ export function createQuiz(home, globe) {
       next.hidden=false;
       return;
     }
+    info.hidden=true;
     category.textContent='Topp 5';
     publish();
   }

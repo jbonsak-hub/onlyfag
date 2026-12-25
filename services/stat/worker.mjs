@@ -69,6 +69,7 @@ function page(name,html,status=200) {
   });
 }
 function target(next) {
+  if(next==='mapwiz-map')return '/jb/mapwiz?view=map';
   if(next==='mapwiz-new')return '/jb/mapwiz?filter=new';
   if(next==='mapwiz-themes')return '/jb/mapwiz?filter=themes';
   if(next==='mapwiz-previous')return '/jb/mapwiz?filter=previous';
@@ -201,16 +202,21 @@ async function cleanup(db,now,day) {
 const isLevels=(s,size=defaultLevels.length)=>typeof s==='string'&&s.length===size&&!/[^012]/.test(s);
 async function storedLevels(db,table){
   try {
-    return await db.prepare('SELECT revision, levels'+(table==='mapwiz_settings_v7'?', edits':'')+' FROM '+table+' WHERE id=1').first();
+    return await db.prepare('SELECT revision, levels'+(['mapwiz_settings_v7','mapwiz_settings_v8'].includes(table)?', edits':'')+' FROM '+table+' WHERE id=1').first();
   } catch(e) {
     // Missing optional tables are expected before a first publication.
-    if(!/no such table: (?:main\.)?mapwiz_settings(?:_v[4567])?\b/i.test(e.message))throw e;
+    if(!/no such table: (?:main\.)?mapwiz_settings(?:_v[45678])?\b/i.test(e.message))throw e;
     return null;
   }
 }
 async function currentLevels(db){
-  const active=await storedLevels(db,'mapwiz_settings_v7');
+  const active=await storedLevels(db,'mapwiz_settings_v8');
   if(active)return active;
+  const old=await storedLevels(db,'mapwiz_settings_v7');
+  if(old){
+    const updated=PlaceStore.appendCoasts({values:old.levels,edits:JSON.parse(old.edits),revision:old.revision+1});
+    return {revision:updated.revision,levels:updated.values,edits:JSON.stringify(updated.edits),initial:true};
+  }
   // Read the most recent distribution without writing to any earlier table.
   for(const [table,size] of [['mapwiz_settings_v6',defaultLevels.length],['mapwiz_settings_v5',v5Size],['mapwiz_settings_v4',previousSize],['mapwiz_settings',legacySize]]){
     const row=await storedLevels(db,table);
@@ -237,15 +243,15 @@ async function writePlaces(request,db){
   const {values,edits,revision}=body;
   const current=await currentLevels(db);
   if(current.revision!==revision)return placesJSON(current,409);
-  if(values.length<current.levels.length)return reply(null,400);
+  if(values.length<(current.edits?current.levels:PlaceStore.defaults(current.levels).values).length)return reply(null,400);
   const counts=[0,0,0];
   for(let i=0;i<values.length;i++)if(playableMask[i]==='1'&&edits[i]!==null)counts[values[i]]++;
   if(counts.some(n=>n<14))return reply(null,422);
-  if(!current.edits)await db.prepare('CREATE TABLE IF NOT EXISTS mapwiz_settings_v7 (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL, levels TEXT NOT NULL, edits TEXT NOT NULL)').run();
+  if(!current.edits||current.initial)await db.prepare('CREATE TABLE IF NOT EXISTS mapwiz_settings_v8 (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL, levels TEXT NOT NULL, edits TEXT NOT NULL)').run();
   const payload=JSON.stringify(edits);
-  const saved=current.edits
-    ?await db.prepare('UPDATE mapwiz_settings_v7 SET revision=revision+1,levels=?,edits=? WHERE id=1 AND revision=? RETURNING revision,levels,edits').bind(values,payload,revision).first()
-    :await db.prepare('INSERT INTO mapwiz_settings_v7 (id,revision,levels,edits) VALUES (1,?,?,?) ON CONFLICT(id) DO NOTHING RETURNING revision,levels,edits').bind(revision+1,values,payload).first();
+  const saved=current.edits&&!current.initial
+    ?await db.prepare('UPDATE mapwiz_settings_v8 SET revision=revision+1,levels=?,edits=? WHERE id=1 AND revision=? RETURNING revision,levels,edits').bind(values,payload,revision).first()
+    :await db.prepare('INSERT INTO mapwiz_settings_v8 (id,revision,levels,edits) VALUES (1,?,?,?) ON CONFLICT(id) DO NOTHING RETURNING revision,levels,edits').bind(revision+1,values,payload).first();
   return saved?placesJSON(saved):placesJSON(await currentLevels(db),409);
 }
 async function writeLevels(request,db){
@@ -310,7 +316,7 @@ async function serve(request,env,ctx) {
   if(!sid){
     if(path==='/jb')return login(next);
     const filter=url.searchParams.get('filter');
-    const mapwizNext=['new','states','previous','themes'].includes(filter)?'mapwiz-'+filter:'mapwiz';
+    const mapwizNext=url.searchParams.get('view')==='map'?'mapwiz-map':['new','states','previous','themes'].includes(filter)?'mapwiz-'+filter:'mapwiz';
     if(isPage)return reply(null,303,{Location:'/jb?next='+(path==='/stat'?'stat':mapwizNext)});
     return reply(null,401);
   }
