@@ -120,15 +120,20 @@ export async function readLevels(url) {
 
 
 // During a staggered rollout JB may still serve the previous 992 assignments.
-// Preserve the editor's changes and start only the appended questions at Normal.
-export async function currentLevels(url) {
+// Use each appended target's own default level, keeping all manual changes.
+export async function currentLevels(url,targets) {
   let result = await readLevels(url + '?v=5');
   if (result?.values?.length === 842) {
     const previous = await readLevels(url + '?v=4');
     if (previous?.values?.length === 992) result = previous;
   }
-  if (typeof result?.values === 'string' && result.values.length === 992 && /^[012]+$/.test(result.values)) {
-    return {...result,values:result.values.padEnd(1102,'0')};
+  const previous = result?.values;
+  if (typeof previous === 'string' && [842,992].includes(previous.length) && /^[012]+$/.test(previous)) {
+    const values = [...previous];
+    for (const t of targets) {
+      if (t.levelIndex >= previous.length) values[t.levelIndex] = levels.indexOf(t.level);
+    }
+    return {...result,values:values.join('')};
   }
   return result;
 }

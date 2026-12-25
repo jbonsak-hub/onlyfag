@@ -7,7 +7,7 @@ let latest={revision:-1,values:null};
 export async function catalog(env,values) {
   if (env.CATALOG) return {data:env.CATALOG,source:'test'};
   if (values===undefined) {
-    const settings=await currentLevels('https://onlyfag.no/stat/mapwiz-levels');
+    const settings=await currentLevels('https://onlyfag.no/stat/mapwiz-levels',targets);
     if (Number.isSafeInteger(settings?.revision) && settings.revision>=latest.revision &&
         mapwizCatalog(targets,settings.values)!==targets) latest=settings;
     values=latest.values;

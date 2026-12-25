@@ -157,8 +157,9 @@ Moving an entry in JB takes effect in the next game. No rebuild is required.
 Never reorder existing IDs when adding places.
 
 The first 842 IDs are shared with v3 and the first 992 with v4. Keep those
-prefixes intact. MapWiz v5 appends 110 short prompts. Look up their answers
-and locations in `seed.themes[id]`. These prompts start on Normal. A draw
+prefixes intact. MapWiz v5 appends short prompts on Normal and Vanskelig.
+Look up the answer, category label and site in `seed.themes[id]`. The
+initial level comes from `seed.values`, including for record clues. A draw
 prefers a theme roughly one time in five when the selected level permits it.
 Place names and nearby coordinates are checked to avoid repeated solutions.
 Kjente steder and Jeopardy use the v4 prefix, so the new questions cannot

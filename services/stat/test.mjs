@@ -44,7 +44,8 @@ const levels=()=>send('/jb/levels?v=5');
 const publicPath='/stat/mapwiz-levels?v=5';
 const save=(version,headers)=>send('/jb/levels?v=5',version,{headers});
 assert(defaultLevels.length>992);
-assert.match(defaultLevels.slice(992),/^0+$/);
+assert.equal(defaultLevels.slice(992).split('1').length-1,18);
+assert.match(defaultLevels.slice(992),/^[01]+$/);
 const previousDefault=defaultLevels.slice(0,992);
 for(const url of ['/jb/levels?v=4','/stat/mapwiz-levels?v=4']){
   assert.deepEqual(await (await send(url)).json(),{revision:0,values:previousDefault});
@@ -79,9 +80,9 @@ for(const path of ['/stat','/jb','/jb/mapwiz']){
     const {rows,previousSize,themeLabels}=JSON.parse(html.match(/<script id="data" type="application\/json">([\s\S]+?)<\/script>/)[1]);
     assert.equal(previousSize,992);
     assert.equal(rows.length,defaultLevels.length);
-    for(const [kind,,base,,answer] of rows.slice(previousSize)){
+    for(const [index,[kind,,base,,answer]] of rows.slice(previousSize).entries()){
       assert(themeLabels[kind]&&answer);
-      assert.equal(base,0);
+      assert.equal(base,+defaultLevels[previousSize+index]);
     }
   }
   for(const [,src] of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)){

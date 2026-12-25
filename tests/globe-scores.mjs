@@ -70,10 +70,12 @@ test('Published MapWiz inputs and the fallback snapshot agree, and level changes
   assert.equal(mapwizCatalog(targets,'garbage'),targets);
   assert.equal(mapwizCatalog(targets,'0'.repeat(seed.ids.length)),targets);
   const clues=targets.filter(t=>t.answer);
-  assert.equal(clues.length,110);
+  assert.equal(clues.length,Object.keys(seed.themes).length);
+  assert.equal(clues.filter(t=>t.level==='medium').length,18);
+  assert.equal(clues.filter(t=>t.categoryLabel==='Fotballstadion').length,6);
   for (const t of clues) {
     assert.equal(t.answer,seed.themes[seed.ids[t.levelIndex]].answer);
-    assert.equal(t.level,'easy');
+    assert.equal(t.level,['easy','medium','hard'][seed.values[t.levelIndex]]);
   }
   assert.equal(clues.find(t=>t.site==='Sørpolen').lat,-90);
   assert.equal(targets.filter(t=>t.category==='states').length,50);
@@ -242,6 +244,7 @@ test('An older level service preserves all manual assignments during rollout', a
   t.mock.method(globalThis,'fetch',async url=>Response.json({
     revision:3, values:url.endsWith('?v=4') ? edits : edits.slice(0,842)
   }));
-  const {values}=await currentLevels('/jb/levels');
-  assert.equal(values,edits+'0'.repeat(110));
+  const {values}=await currentLevels('/jb/levels',targets);
+  const seed=JSON.parse(readFileSync(new URL('../assets/geography/mapwiz-levels.json',import.meta.url)));
+  assert.equal(values,edits+seed.values.slice(992));
 });

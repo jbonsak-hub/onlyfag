@@ -183,10 +183,12 @@ function mapHeading(ctx,detail) {
   const name=question.category==='states'?question.name.replace(/^Delstaten /,''):question.name;
   const progress=root.closest('.game')?.querySelector('#progress')?.textContent;
   const meta=[detail,question.level].filter(Boolean).map(escape).join(' · ');
+  const subtitle=`<div class="mqm-meta">${meta}</div>`;
   return `<div class="mqm-card" title="Dra for å flytte boksen">
     <div class="mqm-heading"><div class="mqm-progress">${escape(progress||'')}</div>
+      ${themed?subtitle:''}
       <h2>${themed?'':ctx.mode==='mapwiz'?'Plasser ':'Finn '}${escape(name)}</h2>
-      <div class="mqm-meta">${meta}</div></div>
+      ${themed?'':subtitle}</div>
     <div class="mqm-note" role="status"></div></div>`;
 }
 function floatCard(el,signal) {

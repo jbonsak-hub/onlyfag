@@ -1,5 +1,5 @@
 import {render as classic} from './classics.js?v=2';
-import {render as maps,warmMaps} from './maps.js?v=7';
+import {render as maps,warmMaps} from './maps.js?v=8';
 import {render as puzzle,warmPuzzle} from './puzzles.js?v=6';
 
 import {render as streetView} from './streetview.js?v=1';

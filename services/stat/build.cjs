@@ -26,7 +26,8 @@ function editorData(){
     const row=[type,name,+values[i]];
     if(i>=previousSize){
       const {answer,categoryLabel}=themes[id];
-      themeLabels[type]=categoryLabel;
+      // Each group can contain several display labels, e.g. Sport and Fotballstadion.
+      themeLabels[type]=({sport:'Sport',records:'Geografiske rekorder'})[type]||categoryLabel;
       row.push(null,answer)
     }else if(type==='flags'){
       const flag=added[id]?.flag??flags.get(name);

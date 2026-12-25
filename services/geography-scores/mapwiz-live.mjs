@@ -16,7 +16,7 @@ const valid = value => typeof value==='string' && value.length===ids.length && !
 const previous = new Set(Object.values(bank.mapwizDifficulties).flat());
 const mapwiz=Object.fromEntries(Object.entries(bank.mapwiz).map(([k,list])=>[k,list.slice()]));
 mapwiz.states=[];
-for (const category of ['events','film','sport','oldnames','industry','mystery','records','olympics']) mapwiz[category]=[];
+for (const category of ['events','film','sport','oldnames','industry','mystery','records']) mapwiz[category]=[];
 for (const id of ids) {
   if (previous.delete(id)) continue;
   const [category,name,lat,lon] = JSON.parse(id);
@@ -47,11 +47,21 @@ export async function readMapWizLevels(){
   const abort=new AbortController();
   const timer=setTimeout(()=>abort.abort(),2800);
   try{
-    const res=await fetch('https://onlyfag.no/stat/mapwiz-levels?v=5',{
-      method:'GET',redirect:'error',cache:'no-store',signal:abort.signal
-    });
-    if(!res.ok)return latest.values;
-    const {revision,values:published}=await res.json();
+    const settings=async version=>{
+      const res=await fetch('https://onlyfag.no/stat/mapwiz-levels?v='+version,{
+        method:'GET',redirect:'error',cache:'no-store',signal:abort.signal
+      });
+      return res.ok ? res.json() : null;
+    };
+    let current=await settings(5);
+    // A v4 endpoint returns the v3 prefix for unknown versions. Ask for
+    // the last 150 published edits before filling in the new defaults.
+    if(current?.values?.length===previousSize){
+      const v4=await settings(4).catch(()=>null);
+      if(v4?.values?.length===v4Size)current=v4;
+    }
+    if(!current)return latest.values;
+    const {revision,values:published}=current;
     const values=typeof published==='string'&&[previousSize,v4Size].includes(published.length)
       ? published+defaultLevels.slice(published.length) : published;
     if(!Number.isSafeInteger(revision)||revision<0||!valid(values))return latest.values;

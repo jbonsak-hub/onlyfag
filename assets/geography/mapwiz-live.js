@@ -3,34 +3,14 @@
  'use strict';
  const game=window.MapWizPrototype, catalog=document.querySelector('#mw-directory');
  const levels=['easy','medium','hard'],names=['Normal','Vanskelig','Hjerterå'];
- const types={states:'USAs delstater',flags:'Flagg',capitals:'Hovedsteder',cities:'Byer',rivers:'Elver',mountains:'Fjell og vulkaner',ranges:'Fjellkjeder',lakes:'Innsjøer',deserts:'Ørkener',islands:'Øyer og halvøyer',regions:'Regioner',seas:'Havområder',straits:'Stred og kanaler',landmarks:'Severdigheter',nature:'Natursteder','place:Norge':'Norge',historical:'Historiske navn',events:'Historiske hendelser',film:'Film og TV',sport:'Sport',oldnames:'Tidligere navn',industry:'Næring og industri',mystery:'Gåter',records:'Rekorder',olympics:'OL-byer'};
+ const types={states:'USAs delstater',flags:'Flagg',capitals:'Hovedsteder',cities:'Byer',rivers:'Elver',mountains:'Fjell og vulkaner',ranges:'Fjellkjeder',lakes:'Innsjøer',deserts:'Ørkener',islands:'Øyer og halvøyer',regions:'Regioner',seas:'Havområder',straits:'Stred og kanaler',landmarks:'Severdigheter',nature:'Natursteder','place:Norge':'Norge',historical:'Historiske navn',events:'Historiske hendelser',film:'Film og TV',sport:'Sport',oldnames:'Tidligere navn',industry:'Næring og industri',mystery:'Gåter',records:'Rekorder'};
  const valid=(v,n)=>typeof v==='string'&&v.length===n&&!/[^012]/.test(v);
  const json=async(path,timeout)=>{
    const ctl=new AbortController(),handle=setTimeout(()=>ctl.abort(),timeout);
    try{const r=await fetch(path,{cache:'no-store',signal:ctl.signal});if(r.ok)return await r.json()}catch{}finally{clearTimeout(handle)}
  };
- const seed=json('/assets/geography/mapwiz-levels.json?v=5',7000);
- const practice=game&&new URLSearchParams(window.location.search).get('tema')==='ny';
- let model,current,pending,version,themed=[];
-
- function menu(){
-   const links=document.querySelector('.mapwiz-prototype-setup .prototype-notes');
-   if(!links||!themed.length)return;
-   if(!links.querySelector('.mw-theme-link')){
-     const link=document.createElement('a');
-     link.className='mapwiz-places-link mw-theme-link';
-     link.href=practice?window.location.pathname:'?tema=ny';
-     link.textContent=practice?'Til vanlig spill':'Prøv temarunden';
-     links.prepend(link)
-   }
-   if(practice){
-     document.body.classList.add('mw-practice');
-     const list=document.querySelector('.prototype-notes .mapwiz-places-link:not(.mw-theme-link)');
-     if(list)list.href='/geografi/mapwiz-steder.html?filter=new';
-     document.querySelector('#mapwiz-level-title').textContent='Temarunde';
-     document.querySelector('#mapwiz-level-count').textContent=themed.length+' spørsmål · uten toppliste'
-   }
- }
+ const seed=json('/assets/geography/mapwiz-levels.json?v=5b',7000);
+ let model,current,pending,version;
 
  function updateQuiz(data,values,online){
    const buckets=levels.map(()=>[]),index=new Map(),pools=new Map();
@@ -72,7 +52,6 @@
      }
      game.difficultyPools.set(key,online===4?buckets[j].filter(t=>!t.theme):buckets[j]);
    });
-   themed=buckets.flat().filter(t=>t.theme);
    game.reference.contentVersion=online;
    const count=document.querySelector('#mapwiz-level-count');
    if(count)count.textContent=game.difficultyPools.get(game.selected()[0]).length+' oppgaver'
@@ -110,7 +89,7 @@
      let values=latest?.values;
      // The v4 level service returns only 842 rows for unknown versions.
      // Ask for v4 explicitly to retain edits to the next 150 as well.
-     if(data.added&&(valid(values,842)||(!data.themes&&valid(values,1102)))){
+     if(data.added&&(valid(values,842)||(!data.themes&&typeof values==='string'&&values.length>data.ids.length))){
        const old=await json('/jb/levels?v=4',2800);
        if(valid(old?.values,992))values=old.values
      }
@@ -122,7 +101,6 @@
      if(current===values&&version===online)return;
      if(game)updateQuiz(data,values,online);
      model=data;current=values;version=online;
-     if(game)menu();
      if(catalog)renderList()
    })().catch(error=>console.warn(error.message)).finally(()=>pending=null);
    return pending
@@ -144,10 +122,6 @@
    window.renderGeoGuessrRound=function(...args){
      const result=render.apply(this,args),s=geoGuessrState;
      const t=s?.rounds[s.index],label=document.querySelector('#geo-hud .geo-target-label');
-     if(practice&&themed.length&&s&&s.index>=s.rounds.length){
-       const button=document.querySelector('#prototype-settings');
-       if(button)button.textContent='Meny'
-     }
      if(t?.theme&&label){
        const topic=document.createElement('div');
        topic.className='mw-topic';topic.textContent=t.categoryLabel;
@@ -176,24 +150,22 @@
      }
      return result
    };
-   // Practice is always local. A failed network session also falls back
-   // to a local round with the full set of questions for that difficulty.
+   // Keep all assigned questions available locally if the score service is offline.
    const legacyStart=window.startGeoGuessr;
-   const localStart=window.startGeoGuessr=function(...args){
+   window.startGeoGuessr=function(...args){
      if(!model?.geo||!window.MapWizDraw)return legacyStart.apply(this,args);
      const all=[...game.pools.values()].flat();
-     const choices=practice&&themed.length?[themed]:game.selected().map(key=>all.filter(t=>t.difficulty===key));
+     const choices=game.selected().map(key=>all.filter(t=>t.difficulty===key));
      const pools=Array.from({length:10},(_,i)=>choices[i%choices.length]);
      return game.begin(MapWizDraw.draw({pools,seed:model}))
    };
    // Wait for the online wrapper before hooking menu actions.
    document.addEventListener('DOMContentLoaded',()=>{
      const init=window.initGeoGuessr;
-     window.initGeoGuessr=function(...args){const r=init.apply(this,args);menu();refresh();return r};
+     window.initGeoGuessr=function(...args){const r=init.apply(this,args);refresh();return r};
      const start=window.startGeoGuessr;
      window.startGeoGuessr=async function(...args){
        if(pending)await pending;
-       if(practice&&themed.length)return localStart.apply(this,args);
        return start.apply(this,args)
      }
    },{once:true})

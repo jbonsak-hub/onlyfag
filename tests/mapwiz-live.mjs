@@ -44,7 +44,7 @@ function mockLevels(t,values,revision){
 }
 
 test('The default contains all 50 states once and keeps v1/v2 target IDs and ranking keys',()=>{
- assert.equal(seed.ids.length,1102);assert.equal(new Set(seed.ids).size,1102);
+ assert.equal(seed.ids.length,992+Object.keys(seed.themes).length);assert.equal(new Set(seed.ids).size,seed.ids.length);
  const points=seed.ids.map(id=>JSON.parse(id));
  const old=points.filter(([k,n])=>k==='regions'&&['Florida','Alaska'].includes(n)||k==='islands'&&n==='Hawaii');
  assert.equal(old.length,3);assert.equal(data.mapwiz.states.length,47);
@@ -143,7 +143,7 @@ test('Quizlab catalog and new sessions follow edits, but an existing session kee
  const token=session.token;
  const catalog=await call('/quizlab/catalog');
  const map=catalog.modules.find(m=>m.id==='mapwiz');
- assert.equal(map.poolSize,1102);assert.equal(catalog.categories.find(c=>c.id==='mapwiz').count,1102);
+ assert.equal(map.poolSize,seed.ids.length);assert.equal(catalog.categories.find(c=>c.id==='mapwiz').count,seed.ids.length);
  assert.deepEqual(map.difficulties.map(d=>d.count),Object.values(splitLevels(stateOnly)).map(v=>v.length));
  write(stateOnly.replaceAll('0','x').replaceAll('1','0').replaceAll('x','1'));
  const newer=await call('/quizlab/quizzes/quizstate/sessions',{});
@@ -245,19 +245,31 @@ test('The v5 suffix contains only approved themes. Older clients never receive t
  const current={...config,contentVersion:5};
  assert.equal(board(current),board(config));
  assert.deepEqual(new Set(Object.keys(seed.themes)),new Set(seed.ids.slice(992)));
- assert.equal(Object.keys(seed.themes).length,110);
+ assert.equal(Object.keys(seed.themes).length,new Set(Object.values(seed.themes).map(t=>t.number)).size);
  const numbers=new Set();
  for(const [i,id] of seed.ids.slice(992).entries()){
    const [category,prompt,lat,lon]=JSON.parse(id),theme=seed.themes[id];
-   assert.equal(seed.values[i+992],'0');
+   const level=seed.values[i+992];
+   assert.ok(['0','1'].includes(level));
+   assert.ok(data.mapwizDifficulties[keys[level]].includes(id));
+   assert.doesNotMatch(prompt,/\bOL\b|Vikersund|Nessie|Nord-Sentinel|Pripjat|Port Royal|fotball-VM 2022/i);
+   if(theme.number>=189&&theme.number<=194)assert.equal(theme.categoryLabel,'Fotballstadion');
+   if(theme.number===274||theme.number===275)assert.equal(level,'1');
    assert.ok(theme.answer&&theme.categoryLabel&&theme.site&&theme.explanation);
    assert.ok(lat>=-84&&lat<=81&&Math.abs(lon)<=180,prompt);
    assert.equal(data.mapwiz[category].find(t=>t.id===id).answer,theme.answer);
    numbers.add(theme.number);
  }
- for(const n of [163,175,177,179,185,186,188,198,200,223,224])assert.ok(!numbers.has(n));
+ for(const n of [163,175,177,179,185,186,188,198,200,202,203,204,223,224,241,248,251,256])assert.ok(!numbers.has(n));
  for(let n=211;n<=240;n++)if(n<=220||n>=225&&n!==232)assert.ok(!numbers.has(n));
- for(const n of [232,241,248,251,254,256])assert.ok(numbers.has(n));
+ for(let n=288;n<=306;n++)assert.ok(!numbers.has(n));
+ for(const n of [189,190,191,192,193,194,232,254,274,275])assert.ok(numbers.has(n));
+ const city=seed.ids.find(id=>seed.themes[id]?.site==='Istanbul'&&JSON.parse(id)[0]==='records');
+ assert.ok(data.mapwizDifficulties.easy.includes(city));
+ const records=data.mapwizDifficulties.medium.filter(id=>seed.themes[id]);
+ assert.ok(records.length>=10);
+ const difficult=create({...current,difficulties:['medium']},0,{medium:records});
+ assert.ok(difficult.targets.every(id=>records.includes(id)));
  for(let i=0;i<50;i++)assert.ok(create(config,0).targets.every(id=>!seed.themes[id]));
  const id=seed.ids.find(id=>seed.themes[id]?.number===254);
  const s=create(current,0);s.current.target=s.plan[0].target=s.targets[0]=id;
@@ -315,4 +327,32 @@ test('A v4 snapshot keeps manual levels and appends the new questions at their d
  const values=stateOnly.slice(0,992);
  mockLevels(t,values,29);
  assert.equal(await readMapWizLevels(),values+defaultLevels.slice(992));
+});
+
+test('The stadium label is visible in Geokampen and Quizlab, the answer only after grading',()=>{
+ const easy=seed.ids.filter(id=>seed.themes[id]?.categoryLabel==='Fotballstadion');
+ assert.equal(easy.length,6);
+ const questions=generate('mapwiz',5,Math.random,{...data.mapwizDifficulties,easy});
+ for(const q of questions){
+   assert.equal(q.public.categoryLabel,'Fotballstadion');
+   assert.ok(!q.public.answer);
+   assert.ok(grade('mapwiz',q,q.secret).feedback.includes(q.secret.name));
+ }
+ const s=createQuizSession({categories:[{id:'mapwiz',difficulty:'easy'}],mode:'fixed',questionCount:2,secondsPerQuestion:10},0);
+ const id=easy.find(id=>JSON.parse(id)[1]==='Anfield');
+ s.buckets.mapwiz=[id];
+ answerQuizSession(s,{question:s.current.question.id,skip:true},0);
+ assert.equal(s.current.question.prompt,'Anfield');
+ assert.equal(s.current.question.categoryLabel,'Fotballstadion');
+ assert.ok(!s.current.question.answerLabel);
+ assert.equal(answerQuizSession(s,{question:s.current.question.id,skip:true},0).answerLabel,seed.themes[id].answer);
+});
+
+test('Unknown versions at a v4 endpoint preserve edits beyond the v3 prefix',async t=>{
+ const edits=stateOnly.slice(0,992);
+ const get=t.mock.method(globalThis,'fetch',async url=>Response.json({
+   revision:30,values:url.endsWith('?v=4')?edits:edits.slice(0,842)
+ }));
+ assert.equal(await readMapWizLevels(),edits+defaultLevels.slice(992));
+ assert.equal(get.mock.callCount(),2);
 });
