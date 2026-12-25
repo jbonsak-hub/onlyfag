@@ -13,7 +13,7 @@ export async function catalog(env,values) {
     values=latest.values;
   }
   // Keep the original deck size for games started before this rollout.
-  const snapshot=[842,992].includes(values?.length) ? targets.filter(t=>t.levelIndex<values.length) : targets;
+  const snapshot=[842,992,1093].includes(values?.length) ? targets.filter(t=>t.levelIndex<values.length) : targets;
   return {data:mapwizCatalog(snapshot,values),values,source:values?'mapwiz':'snapshot'};
 }
 

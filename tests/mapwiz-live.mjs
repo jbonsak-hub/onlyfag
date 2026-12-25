@@ -69,7 +69,7 @@ test('Only anonymous GET to the fixed URL. Bad HTTP, JSON, invalid settings and 
  const get=t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:404}));
  assert.equal(await readMapWizLevels(),defaultLevels);
  const [url,options]=get.mock.calls[0].arguments;
- assert.equal(url,'https://onlyfag.no/stat/mapwiz-levels?v=5');
+ assert.equal(url,'https://onlyfag.no/stat/mapwiz-levels?v=6');
  assert.deepEqual(options,{method:'GET',cache:'no-store',redirect:'error',signal:options.signal});
  get.mock.mockImplementation(async()=>Response.json({revision:1,values:stateOnly}));
  assert.equal(await readMapWizLevels(),stateOnly);
@@ -241,8 +241,16 @@ test('The session API filters brand new IDs for v3 and returns a complete v4 pla
  }
 });
 
-test('The v5 suffix contains only approved themes. Older clients never receive them',()=>{
- const current={...config,contentVersion:5};
+test('The v6 suffix contains only approved themes. Older clients never receive them',()=>{
+ const current={...config,contentVersion:6};
+ const suffix=seed.ids.slice(1093);
+ assert.deepEqual(suffix.map(id=>seed.themes[id].number-323),[1,3,4,6,7,8,11,12,13,14,15,16,20,21,22,23,24,25,26,27,29,30,31,32,33,34,36,38,44,45,46]);
+ assert.deepEqual([0,1,2].map(i=>seed.values.slice(1093).split(i).length-1),[13,15,3]);
+ for(let i=0;i<50;i++)assert.ok(create({...config,contentVersion:5},0).targets.every(id=>!suffix.includes(id)));
+ const zero=suffix.find(id=>seed.themes[id].site==='Null Island');
+ const testZero=create(current,0);testZero.current.target=testZero.plan[0].target=testZero.targets[0]=zero;
+ const hit=answer(testZero,{question:testZero.current.id,lat:0,lon:0},100);
+ assert.equal(hit.km,0);assert.equal(hit.answer.label,seed.themes[zero].answer);
  assert.equal(board(current),board(config));
  assert.deepEqual(new Set(Object.keys(seed.themes)),new Set(seed.ids.slice(992)));
  assert.equal(Object.keys(seed.themes).length,new Set(Object.values(seed.themes).map(t=>t.number)).size);
@@ -250,7 +258,7 @@ test('The v5 suffix contains only approved themes. Older clients never receive t
  for(const [i,id] of seed.ids.slice(992).entries()){
    const [category,prompt,lat,lon]=JSON.parse(id),theme=seed.themes[id];
    const level=seed.values[i+992];
-   assert.ok(['0','1'].includes(level));
+   assert.ok((i<101?['0','1']:['0','1','2']).includes(level));
    assert.ok(data.mapwizDifficulties[keys[level]].includes(id));
    assert.doesNotMatch(prompt,/\bOL\b|Vikersund|Nessie|Nord-Sentinel|Pripjat|Port Royal|fotball-VM 2022/i);
    if(theme.number>=189&&theme.number<=194)assert.equal(theme.categoryLabel,'Fotballstadion');
@@ -354,5 +362,13 @@ test('Unknown versions at a v4 endpoint preserve edits beyond the v3 prefix',asy
    revision:30,values:url.endsWith('?v=4')?edits:edits.slice(0,842)
  }));
  assert.equal(await readMapWizLevels(),edits+defaultLevels.slice(992));
- assert.equal(get.mock.callCount(),2);
+ assert.equal(get.mock.callCount(),3);
+});
+
+test('A v5 endpoint retains all 1093 published choices when v6 launches',async t=>{
+ const edits=stateOnly.slice(0,1093);
+ t.mock.method(globalThis,'fetch',async url=>Response.json({
+   revision:31,values:url.endsWith('?v=5')?edits:edits.slice(0,842)
+ }));
+ assert.equal(await readMapWizLevels(),edits+defaultLevels.slice(1093));
 });

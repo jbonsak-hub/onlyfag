@@ -1,4 +1,4 @@
-import {data,addedTargets,themedTargets,answerPoint,drawMapWiz} from './mapwiz-live.mjs';
+import {data,addedTargets,themedTargets,newestTargets,answerPoint,drawMapWiz} from './mapwiz-live.mjs';
 const retiredMapTargets=new Set(data.mapwizRetired),expandedMapTargets=new Set(data.mapwizExpansion);
 const stateTargets=new Set(data.mapwiz.states.map(t=>t.id));
 export {data};
@@ -28,7 +28,7 @@ export function config(input){
  else if(c.game==='statle'){if(input.variant!==undefined){if(!['capitals','largest-city'].includes(input.variant))throw Error('invalid_config');c.variant=input.variant;}}
  else if(shapeQuiz(c.game)){}else if(c.game==='countries'){c.region=input.region||'world';if(!Object.hasOwn(data.regions,c.region))throw Error('invalid_config');}
  else{c.variant=input.variant||variants[c.game][0];if(!variants[c.game].includes(c.variant))throw Error('invalid_config');c.region=input.region||'world';if(c.game!=='places'&&!Object.hasOwn(data.regions,c.region))throw Error('invalid_config');if(c.game==='places')c.region='world';}
- if(input.contentVersion!==undefined){if(c.game==='places'?![4,5].includes(input.contentVersion):c.game!=='mapwiz'||![2,3,4,5].includes(input.contentVersion))throw Error('invalid_config');c.contentVersion=input.contentVersion;}
+ if(input.contentVersion!==undefined){if(c.game==='places'?![4,5].includes(input.contentVersion):c.game!=='mapwiz'||![2,3,4,5,6].includes(input.contentVersion))throw Error('invalid_config');c.contentVersion=input.contentVersion;}
  if(input.map!==undefined){if(c.game!=='mapwiz'||input.map!=='world')throw Error('invalid_config');c.map='world';}
  if(input.questionMode!==undefined){if(c.game!=='kommuner'||input.questionMode!=='centres')throw Error('invalid_config');c.questionMode=input.questionMode;}
  if(input.scoring!==undefined){if(!shapeQuiz(c.game)||input.scoring!=='attempts-v1')throw Error('invalid_config');c.scoring='attempts-v1';}
@@ -52,7 +52,7 @@ export function pool(c){
  return data.countries.filter(t=>names.has(t.country)&&(c.game==='flags'||c.game==='flagcapital'||c.game==='capitals'&&c.countryDisplay==='flag'?t.hasFlag:true));
 }
 function mapRounds(c,difficulties=data.mapwizDifficulties){
- const available=id=>(c.contentVersion>=5||!themedTargets.has(id))&&(c.contentVersion>=4||!addedTargets.has(id))&&(c.contentVersion>=3||!stateTargets.has(id))&&(c.contentVersion>=2||!expandedMapTargets.has(id));
+ const available=id=>(c.contentVersion>=6||!newestTargets.has(id))&&(c.contentVersion>=5||!themedTargets.has(id))&&(c.contentVersion>=4||!addedTargets.has(id))&&(c.contentVersion>=3||!stateTargets.has(id))&&(c.contentVersion>=2||!expandedMapTargets.has(id));
  if(c.difficulties){
   const additions=c.map==='world'?null:new Set(data.mapwizAdditions);
   const buckets=c.difficulties.map(level=>difficulties[level].filter(id=>(!additions||!additions.has(id))&&available(id)));

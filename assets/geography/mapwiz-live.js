@@ -3,13 +3,13 @@
  'use strict';
  const game=window.MapWizPrototype, catalog=document.querySelector('#mw-directory');
  const levels=['easy','medium','hard'],names=['Normal','Vanskelig','Hjerterå'];
- const types={states:'USAs delstater',flags:'Flagg',capitals:'Hovedsteder',cities:'Byer',rivers:'Elver',mountains:'Fjell og vulkaner',ranges:'Fjellkjeder',lakes:'Innsjøer',deserts:'Ørkener',islands:'Øyer og halvøyer',regions:'Regioner',seas:'Havområder',straits:'Stred og kanaler',landmarks:'Severdigheter',nature:'Natursteder','place:Norge':'Norge',historical:'Historiske navn',events:'Historiske hendelser',film:'Film og TV',sport:'Sport',oldnames:'Tidligere navn',industry:'Næring og industri',mystery:'Gåter',records:'Rekorder'};
+ const types={states:'USAs delstater',flags:'Flagg',capitals:'Hovedsteder',cities:'Byer',rivers:'Elver',mountains:'Fjell og vulkaner',ranges:'Fjellkjeder',lakes:'Innsjøer',deserts:'Ørkener',islands:'Øyer og halvøyer',regions:'Regioner',seas:'Havområder',straits:'Stred og kanaler',landmarks:'Severdigheter',nature:'Natursteder','place:Norge':'Norge',historical:'Historiske navn',events:'Historiske hendelser',film:'Film og TV',sport:'Sport',oldnames:'Tidligere navn',industry:'Næring og industri',mystery:'Gåter',records:'Rekorder',curiosities:'Kuriositeter'};
  const valid=(v,n)=>typeof v==='string'&&v.length===n&&!/[^012]/.test(v);
  const json=async(path,timeout)=>{
    const ctl=new AbortController(),handle=setTimeout(()=>ctl.abort(),timeout);
    try{const r=await fetch(path,{cache:'no-store',signal:ctl.signal});if(r.ok)return await r.json()}catch{}finally{clearTimeout(handle)}
  };
- const seed=json('/assets/geography/mapwiz-levels.json?v=5b',7000);
+ const seed=json('/assets/geography/mapwiz-levels.json?v=6',7000);
  let model,current,pending,version;
 
  function updateQuiz(data,values,online){
@@ -50,7 +50,7 @@
        target.difficulty=key;
        assignments[target.quizCategory][target.name]=key
      }
-     game.difficultyPools.set(key,online===4?buckets[j].filter(t=>!t.theme):buckets[j]);
+     game.difficultyPools.set(key,online===4?buckets[j].filter(t=>!t.theme):online===5?buckets[j].filter(t=>!t.theme||t.theme.number<=323):buckets[j]);
    });
    game.reference.contentVersion=online;
    const count=document.querySelector('#mapwiz-level-count');
@@ -64,8 +64,8 @@
      let [type,name]=JSON.parse(id);
      if(['Alaska','Florida','Hawaii'].includes(name))type='states';
      if(type==='states')name=name.replace(/^Delstaten /,'');
-     return {name,type,level:+current[i],added:!!model.added?.[id],theme:model.themes?.[id]}
-   }).filter(t=>(!cat.value||(cat.value==='themes'?t.theme:cat.value==='added'?t.added:t.type===cat.value))&&[t.name,t.theme?.answer,t.theme?.site].some(s=>s?.toLocaleLowerCase('nb').includes(q)))
+     return {name,type,latest:i>=1093,level:+current[i],added:!!model.added?.[id],theme:model.themes?.[id]}
+   }).filter(t=>(!cat.value||(cat.value==='latest'?t.latest:cat.value==='themes'?t.theme&&!t.latest:cat.value==='added'?t.added:t.type===cat.value))&&[t.name,t.theme?.answer,t.theme?.site].some(s=>s?.toLocaleLowerCase('nb').includes(q)))
      .sort((a,b)=>a.name.localeCompare(b.name,'nb',{sensitivity:'base'}));
    box.replaceChildren();
    names.forEach((n,j)=>{
@@ -83,19 +83,22 @@
  async function refresh(){
    if(pending)return pending;
    pending=(async()=>{
-     const [data,latest]=await Promise.all([seed,json('/jb/levels?v=5',2800)]);
+     const [data,latest]=await Promise.all([seed,json('/jb/levels?v=6',2800)]);
      if(!data||!valid(data.values,data.ids.length))return;
      // While the two services roll out, keep all published edits to the original IDs.
      let values=latest?.values;
-     // The v4 level service returns only 842 rows for unknown versions.
-     // Ask for v4 explicitly to retain edits to the next 150 as well.
+     // A previous endpoint returns the v3 prefix for unknown versions.
+     if(valid(values,842)){
+       const v5=await json('/jb/levels?v=5',2800);
+       if(valid(v5?.values,1093))values=v5.values
+     }
      if(data.added&&(valid(values,842)||(!data.themes&&typeof values==='string'&&values.length>data.ids.length))){
        const old=await json('/jb/levels?v=4',2800);
        if(valid(old?.values,992))values=old.values
      }
-     const online=data.themes&&valid(values,data.ids.length)?5:data.added?4:3;
+     const online=valid(values,1124)&&data.ids.length===1124?6:data.themes&&valid(values,1093)?5:data.added?4:3;
      if(!valid(values,data.ids.length)){
-       const legacy=(data.themes&&valid(values,992))||(data.added&&valid(values,842));
+       const legacy=(data.themes&&(valid(values,1093)||valid(values,992)))||(data.added&&valid(values,842));
        values=legacy?values+data.values.slice(values.length):(current||data.values);
      }
      if(current===values&&version===online)return;
@@ -107,11 +110,12 @@
  }
  if(catalog){
    const select=catalog.querySelector('select');
-   select.add(new Option('Nye temaspørsmål','themes'));
+   select.add(new Option('Nye (31)','latest'));
+   select.add(new Option('Forrige temaoppgaver (101)','themes'));
    select.add(new Option('Forrige tillegg','added'));
    for(const [id,label] of Object.entries(types))select.add(new Option(label,id));
    if(new URLSearchParams(window.location.search).get('filter')==='new'){
-     select.value='themes';catalog.open=true
+     select.value='latest';catalog.open=true
    }
    select.onchange=renderList;catalog.querySelector('input').oninput=renderList;
    catalog.ontoggle=()=>{if(catalog.open)refresh()}

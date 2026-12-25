@@ -119,16 +119,20 @@ export async function readLevels(url) {
 }
 
 
-// During a staggered rollout JB may still serve the previous 992 assignments.
+// During a staggered rollout JB may still serve the previous assignments.
 // Use each appended target's own default level, keeping all manual changes.
 export async function currentLevels(url,targets) {
-  let result = await readLevels(url + '?v=5');
+  let result = await readLevels(url + '?v=6');
+  if (result?.values?.length === 842) {
+    const v5 = await readLevels(url + '?v=5');
+    if (v5?.values?.length === 1093) result = v5;
+  }
   if (result?.values?.length === 842) {
     const previous = await readLevels(url + '?v=4');
     if (previous?.values?.length === 992) result = previous;
   }
   const previous = result?.values;
-  if (typeof previous === 'string' && [842,992].includes(previous.length) && /^[012]+$/.test(previous)) {
+  if (typeof previous === 'string' && [842,992,1093].includes(previous.length) && /^[012]+$/.test(previous)) {
     const values = [...previous];
     for (const t of targets) {
       if (t.levelIndex >= previous.length) values[t.levelIndex] = levels.indexOf(t.level);

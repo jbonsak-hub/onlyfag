@@ -188,8 +188,8 @@ a{color:var(--green);font-weight:600;text-underline-offset:3px}
 <script id="data" type="application/json">@@DATA@@</script>
 <script>'use strict';
 const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
-const {rows,levels,version,retiredTargets,legacySize,previousSize,themeLabels}=JSON.parse($('#data').textContent);
-$('#new').textContent='Nye ('+(rows.length-previousSize)+')';
+const {rows,levels,version,retiredTargets,legacySize,previousSize,v5Size,themeLabels}=JSON.parse($('#data').textContent);
+$('#new').textContent='Nye ('+(rows.length-v5Size)+')';
 const paths={
  pin:'M19.5 10c0 6-7.5 12-7.5 12S4.5 16 4.5 10a7.5 7.5 0 1 1 15 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  flag:'M5 22V3m0 1c6-5 9 5 16 0v10c-7 5-10-5-16 0',
@@ -234,9 +234,12 @@ const cards=rows.map(([type,name,base,flag,answer],i)=>{
 });
 function updateKinds(){
  const select=$('#kind'),selected=select.value;
- const source=newOnly?rows.slice(previousSize):rows;
+ const source=newOnly?rows.slice(v5Size):rows;
  select.replaceChildren(new Option('Alle kategorier',''));
- if(!newOnly)select.add(new Option('Forrige tillegg ('+(previousSize-legacySize)+')','previous'));
+ if(!newOnly){
+   select.add(new Option('Forrige temaoppgaver ('+(v5Size-previousSize)+')','themes'));
+   select.add(new Option('Steder og flagg ('+(previousSize-legacySize)+')','previous'));
+ }
  for(const k of Object.keys(groups).filter(k=>k!=='flags').sort((a,b)=>collator.compare(groups[a],groups[b]))){
    const n=source.filter(r=>r[0]===k).length;
    if(n)select.add(new Option(groups[k]+' ('+n+')',k))
@@ -255,7 +258,8 @@ function message(s,canUndo=false){
  noticeTimer=setTimeout(()=>el.replaceChildren(),canUndo?3800:2500)
 }
 function inScope(i,kind){
- if(newOnly&&i<previousSize)return false;
+ if(newOnly&&i<v5Size)return false;
+ if(kind==='themes')return i>=previousSize&&i<v5Size;
  if(kind==='previous')return i>=legacySize&&i<previousSize;
  return !kind||rows[i][0]===kind
 }
@@ -448,7 +452,7 @@ $('#file').onchange=async e=>{
   if(file.size>2000000)throw Error();
   const a=JSON.parse(await file.text()).assignments;
   const size=Object.values(a).reduce((s,g)=>s+Object.keys(g).length,0);
-  if(![rows.length,previousSize,legacySize].includes(size))throw Error();
+  if(![rows.length,v5Size,previousSize,legacySize].includes(size))throw Error();
   const next=rows.map(([k,n],i)=>i>=size?values[i]:levels.findIndex(v=>v.id===a[k][n]));
   if(!valid(next))throw Error();
   replace(next,'Importer fordelingen')
@@ -473,7 +477,7 @@ for(const b of jumps)b.onclick=()=>{
  else window.scrollTo({top:0,behavior:motion})
 };
 window.addEventListener('scroll',active,{passive:true});window.addEventListener('resize',active);
-const endpoint='/jb/levels?v=5';
+const endpoint='/jb/levels?v=6';
 function accept(data){
  if(!Number.isSafeInteger(data.revision)||typeof data.values!=='string'||data.values.length!==rows.length||/[^012]/.test(data.values))throw Error();
  live=Array.from(data.values,Number);revision=data.revision
@@ -494,9 +498,9 @@ async function start(){
   accept(await r.json());values=live.slice();
   const initial=new URLSearchParams(location.search).get('filter');
   newOnly=initial==='new';updateKinds();$('#kind').dataset.scope=String(newOnly);
-  if(initial==='states'||initial==='previous')$('#kind').value=initial;
+  if(['states','previous','themes'].includes(initial))$('#kind').value=initial;
   try{
-    for(const size of [rows.length,previousSize,legacySize]){
+    for(const size of [rows.length,v5Size,previousSize,legacySize]){
       const source=draftKey(size);
       let saved;
       try{saved=JSON.parse(localStorage.getItem(source))}catch{continue}
@@ -525,7 +529,7 @@ async function publish(){
   const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,values:next.join('')})});
   if(r.status===401){
     const kind=$('#kind').value;
-    location.replace('/jb?next=mapwiz'+(newOnly?'-new':['states','previous'].includes(kind)?'-'+kind:''));
+    location.replace('/jb?next=mapwiz'+(newOnly?'-new':['states','previous','themes'].includes(kind)?'-'+kind:''));
     return
   }
   if(r.status===422){message('Behold minst 14 kartoppgaver til Geokampen på hvert nivå.');return}

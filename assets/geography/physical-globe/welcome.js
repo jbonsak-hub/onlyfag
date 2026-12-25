@@ -46,7 +46,7 @@
     quizButton.setAttribute('aria-busy','true');
     try {
       if (!quiz) {
-        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=d2a8fbebe5fe',directory));
+        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=7eb778b259a2',directory));
         quiz=await createQuiz(home,globe);
       }
       if (home.style.display!=='none') await quiz.open();

@@ -3,8 +3,10 @@ const path = require('node:path');
 const {createHash} = require('node:crypto');
 const read = relative => fs.readFileSync(path.join(__dirname,relative),'utf8').replace(/\r\n?/g,'\n');
 const {ids,values,added,themes}=JSON.parse(read('../../assets/geography/mapwiz-levels.json'));
-const legacySize=842, previousSize=992;
-if(typeof values!=='string'||values.length<=previousSize||/[^012]/.test(values)) throw new Error('Ugyldig MapWiz-fordeling');
+const legacySize=842, previousSize=992, v5Size=1093;
+if(createHash('sha256').update(JSON.stringify(ids.slice(0,v5Size))).digest('hex')!=='b155767c9fda3e90aa16ac9cf9f4a5d4406216bdcd37d831fecec622e6eab53c')
+  throw new Error('Rekkefølgen i MapWiz versjon 5 er endret');
+if(typeof values!=='string'||values.length<=v5Size||/[^012]/.test(values)) throw new Error('Ugyldig MapWiz-fordeling');
 if(!Array.isArray(ids)||ids.length!==values.length||new Set(ids).size!==ids.length)throw new Error('Ugyldige MapWiz-ID-er');
 // D1 and draft positions are immutable. Sort the display only.
 if(createHash('sha256').update(JSON.stringify(ids.slice(0,legacySize))).digest('hex')!=='0fdf50bc9a8a57c6c0faa10e1102cea3b96c85e7cde966cc2f53a99c85299fc5')
@@ -27,7 +29,7 @@ function editorData(){
     if(i>=previousSize){
       const {answer,categoryLabel}=themes[id];
       // Each group can contain several display labels, e.g. Sport and Fotballstadion.
-      themeLabels[type]=({sport:'Sport',records:'Geografiske rekorder'})[type]||categoryLabel;
+      themeLabels[type]=({sport:'Sport',records:'Geografiske rekorder',curiosities:'Kuriositeter'})[type]||categoryLabel;
       row.push(null,answer)
     }else if(type==='flags'){
       const flag=added[id]?.flag??flags.get(name);
@@ -38,7 +40,7 @@ function editorData(){
   });
   const {levels,version,retiredTargets}=data.difficulties;
   if(new Set(rows.map(r=>JSON.stringify(r.slice(0,2)))).size!==rows.length)throw Error('Dobbelt navn i samme kategori');
-  return JSON.stringify({rows,levels,version,retiredTargets,legacySize,previousSize,themeLabels}).replaceAll('<','\\u003c')
+  return JSON.stringify({rows,levels,version,retiredTargets,legacySize,previousSize,v5Size,themeLabels}).replaceAll('<','\\u003c')
 }
 const hashes = {}, output = [];
 for(const name of ['login','dashboard','hub','editor']){
@@ -49,10 +51,11 @@ for(const name of ['login','dashboard','hub','editor']){
 }
 const playable = new Set(['capitals','cities','landmarks','nature','mountains','straits','islands','lakes','seas','deserts','ranges','rivers','states']);
 const mask=ids.map(id=>playable.has(JSON.parse(id)[0])?'1':'0').join('');
-const ddl=read('migrations/20261225_jb_mapwiz_v5.sql');
+const ddl=read('migrations/20261225_jb_mapwiz_v6.sql');
 output.push('export const scriptHashes = '+JSON.stringify(hashes)+';',
   'export const legacySize = '+legacySize+';',
   'export const previousSize = '+previousSize+';',
+  'export const v5Size = '+v5Size+';',
   'export const defaultLevels = '+JSON.stringify(values)+';',
   'export const playableMask = '+JSON.stringify(mask)+';',
   'export const levelsDDL = '+JSON.stringify(ddl)+';');

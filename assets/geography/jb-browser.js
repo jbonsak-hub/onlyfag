@@ -11,7 +11,7 @@
   let loading,revision=-1;
   function load() {
     if(!loading)loading=Promise.all([
-      json('/assets/geography/mapwiz-levels.json?v=5b',7000),
+      json('/assets/geography/mapwiz-levels.json?v=6',7000),
       json('/assets/geography/us-capitals.json',7000)
     ]).then(([seed,states])=>{
       directory.bank=JBPlaces.prepare(seed,GEO_QUIZ_DATA,states,GEO_QUIZ_EN.texts);
@@ -21,7 +21,8 @@
   }
   directory.ready=load();
   directory.refresh=async()=>{
-    const [,settings]=await Promise.all([load(),json('/jb/levels?v=5',2800).catch(()=>null)]);
+    let [,settings]=await Promise.all([load(),json('/jb/levels?v=6',2800).catch(()=>null)]);
+    if(settings?.values?.length===842)settings=await json('/jb/levels?v=5',2800).catch(()=>null);
     if(!directory.bank)return false;
     let values=settings?.values;
     // A refreshed tab can be on the previous static catalog during a rollout.
@@ -32,7 +33,7 @@
       loading=null;
       await load();
       if(directory.bank.targets.length===saved.length)directory.values=saved;
-      if(values.length===992&&revision===-1)values+=directory.bank.values.slice(992);
+      if([992,1093].includes(values.length)&&revision===-1)values+=directory.bank.values.slice(values.length);
     }
     if(Number.isSafeInteger(settings?.revision)&&settings.revision>=revision&&
        typeof values==='string'&&values.length===directory.bank.targets.length&&!/[^012]/.test(values)) {

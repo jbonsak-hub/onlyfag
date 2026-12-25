@@ -31,9 +31,9 @@ test('All geographic targets and theme questions keep their original order and l
   for(const t of capitals)assert.ok(t.country.capital.includes(t.place),t.place);
   assert.deepEqual(items,targets.filter(t=>t.type!=='flags'&&t.theme!==322));
   assert.equal(items.filter(t=>t.type==='capitals').length,200);
-  assert.equal(items.filter(t=>t.theme).length,100);
-  assert.equal(new Set(items.map(t=>t.place)).size,874);
-  assert.equal(byId.size,953);
+  assert.equal(items.filter(t=>t.theme).length,131);
+  assert.equal(new Set(items.map(t=>t.place)).size,889);
+  assert.equal(byId.size,984);
   assert.equal(items.filter(t=>t.topic==='Norge').length,143);
   const stateNames=groups.get('delstater').map(t=>t.place.replace(/^Delstaten /,''));
   assert.deepEqual(stateNames.sort(),Object.keys(states).sort());

@@ -1,6 +1,6 @@
 // The globe owns projection and camera input. The quiz only receives taps on land or sea.
-import {greatCircle} from './game.js?v=174a1ca2268a';
-import {startGame} from './online.js?v=00474cefd849';
+import {greatCircle} from './game.js?v=4af78ca264b5';
+import {startGame} from './online.js?v=1844176513d5';
 const categoryNames = {
   historical:'Historisk navn', states:'Delstat i USA', flags:'Flagg', countries:'Land', capitals:'Hovedstad', cities:'By', rivers:'Elv',
   mountains:'Fjell', ranges:'Fjellkjede', deserts:'Ørken', lakes:'Innsjø',

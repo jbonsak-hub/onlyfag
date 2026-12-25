@@ -71,7 +71,8 @@ test('Published MapWiz inputs and the fallback snapshot agree, and level changes
   assert.equal(mapwizCatalog(targets,'0'.repeat(seed.ids.length)),targets);
   const clues=targets.filter(t=>t.answer);
   assert.equal(clues.length,Object.keys(seed.themes).length);
-  assert.equal(clues.filter(t=>t.level==='medium').length,18);
+  assert.equal(clues.filter(t=>t.level==='medium').length,33);
+  assert.equal(clues.filter(t=>t.level==='hard').length,3);
   assert.equal(clues.filter(t=>t.categoryLabel==='Fotballstadion').length,6);
   for (const t of clues) {
     assert.equal(t.answer,seed.themes[seed.ids[t.levelIndex]].answer);
@@ -98,7 +99,7 @@ test('New games read public MapWiz levels, batches retain their own revision', a
   const assignments=seed.ids.map((id,i)=>JSON.parse(id)[0]==='states'?'0':1+i%2).join('');
   let reads=0;
   t.mock.method(globalThis,'fetch',async(url,options)=>{
-    assert.equal(url,'https://onlyfag.no/stat/mapwiz-levels?v=5');
+    assert.equal(url,'https://onlyfag.no/stat/mapwiz-levels?v=6');
     assert.equal(options.method,'GET');
     return Response.json({revision:++reads,values:reads===1?assignments:seed.values});
   });
