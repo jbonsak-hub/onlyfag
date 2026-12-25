@@ -56,6 +56,7 @@ for (const name of ['Bahamas', 'Cuba', 'Jamaica', 'Trinidad og Tobago']) locatio
 // Keep administrative seats and special capital arrangements accurate, without
 // repeating long parenthetical notes from the country table inside the panel.
 const specialCountries = {
+  'Sri Lanka': 'Øystat i Indiahavet sørøst for India.',
   Benin: 'Land i Vest-Afrika med Porto-Novo som hovedstad og regjeringen i Cotonou.',
   Bolivia: 'Andesland med Sucre som hovedstad og regjeringen i La Paz.',
   Djibouti: 'Land på Afrikas horn mellom Eritrea, Etiopia og Somalia.',
@@ -336,7 +337,7 @@ const source = seed.ids.map((tuple, levelIndex) => {
   const name = category === 'states' ? label.replace(/^Delstaten /, '') : label;
   const level = levels[seed.values[levelIndex]];
   const id = category + ':' + name;
-  const target = { id, name, lat, lon, category, level, levelIndex, description: describe(category, name), ...centres.get(name) };
+  const target = { id, name, lat, lon, category, level, levelIndex, geo: seed.geo[levelIndex], description: category === 'flags' ? describe(category, name) : (seed.added?.[tuple]?.explanation || describe(category, name)), ...centres.get(name) };
   assert(Number.isFinite(target.lat) && Math.abs(target.lat) <= 90, id);
   assert(Number.isFinite(target.lon) && Math.abs(target.lon) <= 180, id);
   if (category === 'flags') {
@@ -347,8 +348,8 @@ const source = seed.ids.map((tuple, levelIndex) => {
   return target;
 });
 assert.equal(source.filter(t => t.category === 'states').length, 50, 'Expected all 50 US states');
-const named = source.filter(t => t.flag).map(({ name, lat, lon, level, levelIndex, description }) =>
-  ({ id: 'countries:' + name, name, lat, lon, category: 'countries', level, levelIndex, description }));
+const named = source.filter(t => t.flag).map(({ name, lat, lon, level, levelIndex, description, geo }) =>
+  ({ id: 'countries:' + name, name, lat, lon, category: 'countries', level, levelIndex, description, geo }));
 const targets = [...source, ...named];
 const counts = Object.fromEntries(levels.map(level => [level, targets.filter(t => t.level === level).length]));
 assert.equal(new Set(targets.map(t => t.id)).size, targets.length, 'Duplicate globe IDs');
@@ -360,3 +361,4 @@ if (process.argv.includes('--check')) {
   fs.writeFileSync(output, json);
 }
 console.log(JSON.stringify({ counts, total: targets.length, bytes: Buffer.byteLength(json) }));
+

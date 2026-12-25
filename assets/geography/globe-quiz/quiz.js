@@ -1,6 +1,6 @@
 // The globe owns projection and camera input. The quiz only receives taps on land or sea.
-import {greatCircle} from './game.js?v=0ac3f138db17';
-import {startGame} from './online.js?v=be17521c19cd';
+import {greatCircle} from './game.js?v=09114f3a8167';
+import {startGame} from './online.js?v=f3e193d20001';
 const categoryNames = {
   historical:'Historisk navn', states:'Delstat i USA', flags:'Flagg', countries:'Land', capitals:'Hovedstad', cities:'By', rivers:'Elv',
   mountains:'Fjell', ranges:'Fjellkjede', deserts:'Ørken', lakes:'Innsjø',
@@ -9,8 +9,11 @@ const categoryNames = {
 };
 function categoryFor(target) {
   if (target.name==='Glomma') return 'Elv';
-  if (['Jylland','Krim'].includes(target.name)) return 'Halvøy';
-  if (['Færøyene','Kanariøyene'].includes(target.name)) return 'Øygruppe';
+  if (['Jylland','Krim','Kamtsjatkahalvøya'].includes(target.name)) return 'Halvøy';
+  if (['Færøyene','Kanariøyene','Aleutene','Bermuda'].includes(target.name)) return 'Øygruppe';
+  if (['Nordøstpassasjen','Nordvestpassasjen','Drakepassasjen'].includes(target.name)) return 'Passasje';
+  if (target.name.startsWith('Kapp ')) return 'Kapp';
+  if (target.name==='Bikiniatollen') return 'Atoll';
   return categoryNames[target.category] || 'Sted';
 }
 const km = n => n.toLocaleString('nb-NO', {maximumFractionDigits:n < 100 ? 1 : 0});

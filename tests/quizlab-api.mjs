@@ -6,6 +6,8 @@ import {handleQuizlab,cleanupQuizlab,ensureQuizlabSchema} from '../services/geog
 import {normalizeQuiz,createQuizSession,advanceClock,answerQuizSession,viewSession} from '../services/geography-scores/quizlab-rules.mjs';
 import catalog from '../assets/quizlab/catalog.json' with{type:'json'};
 
+// The catalog refreshes shared MapWiz levels. Keep these tests offline.
+test.beforeEach(t=>{t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:404}));});
 export function quizFixture({migrate=true}={}){
  const db=new DatabaseSync(':memory:');
  db.exec(fs.readFileSync(new URL('../services/geography-scores/schema.sql',import.meta.url),'utf8'));

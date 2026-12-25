@@ -42,17 +42,39 @@ export function drawQuestions(data, count, state, random = Math.random) {
   for (const t of data) pools[t.level].push(t);
   const recent = state.recent ??= [];
   const used = new Set(state.used);
+  const places = state.places ??= [];
   const result = [];
   for(let i=0;i<count;i++) {
     const n = random();
     const pool = pools[n<.75 ? 'easy' : n<.95 ? 'medium' : 'hard'];
-    const available = pool.filter(t=>!recent.includes(t.name));
-    const fresh = available.filter(t=>!used.has(t.id));
-    if (!fresh.length) for(const t of pool) used.delete(t.id);
-    const options = fresh.length ? fresh : available.length ? available : pool;
-    const different = options.filter(t=>t.category!==state.previous);
-    const choices = different.length ? different : options;
-    const t = choices[Math.floor(random()*choices.length)];
+    // Preserve the selected level and avoid clustering large pools within a
+    // country. Keep this history across refills and offline single draws.
+    const start = Math.floor(random()*pool.length);
+    const areas = new Map(), countries = new Set();
+    for (const geo of places.slice(-9)) {
+      const [area,code] = geo.split(':');
+      areas.set(area, (areas.get(area)||0)+1);
+      if (code) countries.add(code);
+    }
+    const norway = places.includes('EU:NO');
+    const previous = places.at(-1)?.split(':')[0];
+    let best = Infinity, t;
+    for (let offset=0; offset<pool.length; offset++) {
+      // A prime stride above the catalog size avoids favouring adjacent
+      // entries when successive IDs describe the same country.
+      const candidate = pool[(start+1423*offset)%pool.length];
+      const [area,code] = (candidate.geo||'XX').split(':');
+      const penalty = (recent.includes(candidate.name)?10000:0) +
+        (norway && code==='NO'?5000:0) +
+        (countries.has(code)?800:0) + (candidate.category===state.previous?200:0) +
+        ((areas.get(area)||0)>=3?60:0) + (area===previous?40:0) +
+        (used.has(candidate.id)?10:0) + (code==='NO' && offset<2?1:0);
+      if (penalty<best) { best=penalty; t=candidate; }
+      if (!best) break;
+    }
+    places.push(t.geo||'XX');
+    if (places.length>12) places.shift();
+    if (used.has(t.id)) for (const entry of pool) used.delete(entry.id);
     used.add(t.id);
     recent.push(t.name);
     if (recent.length>10) recent.shift();
@@ -81,3 +103,4 @@ export async function readLevels(url) {
   } catch {}
   return null;
 }
+

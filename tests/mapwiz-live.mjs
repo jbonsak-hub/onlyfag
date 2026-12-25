@@ -5,10 +5,12 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../services/geography-scores/worker.mjs';
 import seed from '../assets/geography/mapwiz-levels.json' with {type:'json'};
-import {data,defaultLevels,readMapWizLevels,splitLevels} from '../services/geography-scores/mapwiz-live.mjs';
+import {data,defaultLevels,readMapWizLevels,splitLevels,drawMapWiz} from '../services/geography-scores/mapwiz-live.mjs';
+import {generate} from '../services/geography-scores/monster-maps.mjs';
+import {createQuizSession,answerQuizSession} from '../services/geography-scores/quizlab-rules.mjs';
 import {create,board} from '../services/geography-scores/rules.mjs';
 
-const config={game:'mapwiz',difficulties:['easy'],contentVersion:3,map:'world'};
+const config={game:'mapwiz',difficulties:['easy'],contentVersion:4,map:'world'};
 const keys=['easy','medium','hard'];
 const stateID=id=>JSON.parse(id)[0]==='states';
 const stateOnly=seed.ids.map((id,i)=>stateID(id)?0:1+(i%2)).join('');
@@ -42,7 +44,7 @@ function mockLevels(t,values,revision){
 }
 
 test('The default contains all 50 states once and keeps v1/v2 target IDs and ranking keys',()=>{
- assert.equal(seed.ids.length,842);assert.equal(new Set(seed.ids).size,842);
+ assert.equal(seed.ids.length,992);assert.equal(new Set(seed.ids).size,992);
  const points=seed.ids.map(id=>JSON.parse(id));
  const old=points.filter(([k,n])=>k==='regions'&&['Florida','Alaska'].includes(n)||k==='islands'&&n==='Hawaii');
  assert.equal(old.length,3);assert.equal(data.mapwiz.states.length,47);
@@ -52,9 +54,13 @@ test('The default contains all 50 states once and keeps v1/v2 target IDs and ran
  for(const [i,id] of seed.ids.entries())assert.ok(data.mapwizDifficulties[keys[+seed.values[i]]].includes(id),id);
  for(const key of keys){
    const current={...config,difficulties:[key]};
-   for(const v of [undefined,2]){
+   for(const v of [undefined,2,3]){
      const previous={...current,contentVersion:v};assert.equal(board(previous),board(current));
-     for(let i=0;i<15;i++)assert.ok(!create(previous,0).targets.some(stateID));
+     for(let i=0;i<15;i++){
+       const ids=create(previous,0).targets;
+       if(v!==3)assert.ok(!ids.some(stateID));
+       assert.ok(ids.every(id=>seed.ids.indexOf(id)<842));
+     }
    }
  }
 });
@@ -63,7 +69,7 @@ test('Only anonymous GET to the fixed URL. Bad HTTP, JSON, invalid settings and 
  const get=t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:404}));
  assert.equal(await readMapWizLevels(),defaultLevels);
  const [url,options]=get.mock.calls[0].arguments;
- assert.equal(url,'https://onlyfag.no/stat/mapwiz-levels');
+ assert.equal(url,'https://onlyfag.no/stat/mapwiz-levels?v=4');
  assert.deepEqual(options,{method:'GET',cache:'no-store',redirect:'error',signal:options.signal});
  get.mock.mockImplementation(async()=>Response.json({revision:1,values:stateOnly}));
  assert.equal(await readMapWizLevels(),stateOnly);
@@ -137,7 +143,7 @@ test('Quizlab catalog and new sessions follow edits, but an existing session kee
  const token=session.token;
  const catalog=await call('/quizlab/catalog');
  const map=catalog.modules.find(m=>m.id==='mapwiz');
- assert.equal(map.poolSize,842);assert.equal(catalog.categories.find(c=>c.id==='mapwiz').count,842);
+ assert.equal(map.poolSize,992);assert.equal(catalog.categories.find(c=>c.id==='mapwiz').count,992);
  assert.deepEqual(map.difficulties.map(d=>d.count),Object.values(splitLevels(stateOnly)).map(v=>v.length));
  write(stateOnly.replaceAll('0','x').replaceAll('1','0').replaceAll('x','1'));
  const newer=await call('/quizlab/quizzes/quizstate/sessions',{});
@@ -148,5 +154,89 @@ test('Quizlab catalog and new sessions follow edits, but an existing session kee
    session=await call('/quizlab/answer',{requestId:crypto.randomUUID(),question:session.question.id,lat:location.lat,lon:location.lon},token);
  }
  assert.equal(session.correct,50);assert.ok(session.complete);
- assert.equal(get.mock.callCount(),2);
+ assert.equal(get.mock.callCount(),3);
+});
+
+test('The 150 approved positions and their exact levels are available to v4 clients',()=>{
+ const omitted=new Set([140,126,72,43,42,37,34,33,31,29]);
+ const normal=new Set([1,2,3,4,5,8,11,12,19,20,26,35,36,38,45,54,55,58,59,60,61,62,63,64,65,67,69,71,74,76,77,78,81,82,85,86,89,91,98,99,107,108,109,110,111,112,113,114,115,116,118,121,122,130,131,132,137,139,141,142,143,144,145,146,147]);
+ const brutal=new Set([10,17,23,28,30,32,41,93,94,96,127,157,158,159,160]);
+ const expected=Array.from({length:160},(_,i)=>i+1).filter(n=>!omitted.has(n));
+ const added=seed.ids.slice(842);
+ assert.deepEqual(added.map(id=>seed.added[id].number).sort((a,b)=>a-b),expected);
+ const lookup=new Map(Object.values(data.mapwiz).flat().map(t=>[t.id,t]));
+ for(const [i,id] of added.entries()){
+   const n=seed.added[id].number;
+   assert.equal(seed.values[842+i],normal.has(n)?'0':brutal.has(n)?'2':'1',id);
+   const t=lookup.get(id);
+   assert.equal(JSON.stringify([t.category,t.name,t.lat,t.lon]),id);
+   assert.ok(t.lat<=81&&t.lat>=-84&&Math.abs(t.lon)<=180,id);
+   if(n>140)assert.ok(t.category==='flags'&&data.countries.some(c=>c.country===t.name&&c.hasFlag),id);
+ }
+ for(const level of keys){
+  const subset=added.filter(id=>data.mapwizDifficulties[level].includes(id));
+  const state=create({...config,difficulties:[level]},0,{[level]:subset});
+  assert.ok(state.targets.every(id=>subset.includes(id)));
+ }
+});
+
+const geo=new Map(seed.ids.map((id,i)=>[id,seed.geo[i].split(':')]));
+function checkRound(ids){
+ const tags=ids.map(id=>geo.get(id));
+ assert.ok(tags.filter(([,country])=>country==='NO').length<=1);
+ assert.ok(new Set(tags.map(([c])=>c).filter(c=>c!=='XX')).size>=4);
+ const countries=tags.map(([,country])=>country).filter(Boolean);
+ assert.equal(countries.length,new Set(countries).size);
+}
+test('Ten-question rounds and long Geokampen decks cover the world across all levels',()=>{
+ let state=2710;
+ const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
+ for(const difficulty of keys){
+  const pool=data.mapwizDifficulties[difficulty];
+  for(let i=0;i<100;i++)checkRound(drawMapWiz(Array(10).fill(pool),random));
+  for(let i=0;i<10;i++)checkRound(create({...config,difficulties:[difficulty]},0).targets);
+ }
+ for(let i=0;i<100;i++){
+  const ids=generate('mapwiz',30,random).map(({public:q,secret:t})=>JSON.stringify([q.category,q.name,t.lat,t.lon]));
+  for(let j=0;j<30;j+=10)checkRound(ids.slice(j,j+10));
+  for(let j=0;j<=17;j++)assert.ok(ids.slice(j,j+13).filter(id=>geo.get(id)[1]==='NO').length<=1);
+ }
+});
+test('Quizlab does not cluster Norwegian targets even across batches',()=>{
+ const s=createQuizSession({categories:[{id:'mapwiz',difficulty:'easy'}],mode:'fixed',questionCount:70,secondsPerQuestion:10},0);
+ const all=[];
+ while(!s.complete){
+  all.push(s.current.answer);
+  answerQuizSession(s,{question:s.current.question.id,skip:true},0);
+ }
+ for(let i=0;i<70;i+=10) checkRound(all.slice(i,i+10));
+ for(let i=0;i<=57;i++)assert.ok(all.slice(i,i+13).filter(id=>geo.get(id)[1]==='NO').length<=1);
+});
+test('A v3 publication keeps its edits while saved v3 Quizlab sessions retain their old length',async t=>{
+ const values=stateOnly.slice(0,842);
+ mockLevels(t,values,25);
+ assert.equal(await readMapWizLevels(),values+defaultLevels.slice(842));
+ const s=createQuizSession({categories:[{id:'mapwiz',difficulty:'easy'}],mode:'fixed',questionCount:12,secondsPerQuestion:10},0);
+ s.mapwizLevels=values;delete s.mapwizHistory;s.buckets.mapwiz=[];
+ answerQuizSession(s,{question:s.current.question.id,skip:true},0);
+ assert.equal(s.buckets.mapwiz.length,46);
+ assert.ok(s.buckets.mapwiz.every(stateID));
+});
+
+test('The session API filters brand new IDs for v3 and returns a complete v4 plan',async t=>{
+ const {call}=database(t);
+ const fewOld=seed.ids.map((id,i)=>i>=842||i<14?'0':String(1+i%2)).join('');
+ const {write}=mockLevels(t,fewOld,28);
+ const v3=await call('/session',{...config,contentVersion:3});
+ assert.ok(v3.targets.every(id=>seed.ids.indexOf(id)<14));
+ write(fewOld.slice(0,14).replaceAll('0','1')+fewOld.slice(14));
+ const v4=await call('/session',config);
+ assert.equal(v4.questions.length,10);
+ for(const q of v4.questions)assert.ok(seed.ids.indexOf(q.target)>=842,q.target);
+ for(let i=0;i<10;i++){
+  const q=v3.questions[i],[,,lat,lon]=JSON.parse(q.target);
+  const answer=await call('/answer',{question:q.id,lat,lon,requestId:crypto.randomUUID()},v3.token);
+  assert.equal(answer.feedback.base,100);
+  if(i<9)await call('/next',{requestId:crypto.randomUUID()},v3.token);
+ }
 });

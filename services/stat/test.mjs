@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import worker from './worker.mjs';
 import {defaultLevels,playableMask} from './pages.mjs';
 import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 const sql = new DatabaseSync(':memory:');
 const adapter=sql=>({
   prepare(query){
@@ -26,7 +27,7 @@ const send=async(path,body,opts={})=>{
 };
 const event=(row,opts)=>send('/stat/event',{subject:'geografi',category:'verden',quiz:'geokampen',kind:'page',source:'search',...row},opts);
 const get=async(period='7')=>(await send('/stat/data?period='+period)).json();
-for(const [path,next] of [['/stat','stat'],['/stat/','stat'],['/jb/mapwiz','mapwiz'],['/jb/mapwiz/','mapwiz']]){
+for(const [path,next] of [['/stat','stat'],['/stat/','stat'],['/jb/mapwiz','mapwiz'],['/jb/mapwiz/','mapwiz'],['/jb/mapwiz?filter=new','mapwiz-new'],['/jb/mapwiz?filter=states','mapwiz-states']]){
   const res=await send(path);
   assert.equal(res.status,303);
   assert.equal(res.headers.get('location'),'/jb?next='+next);
@@ -39,11 +40,17 @@ assert.equal((await send('/jb/not-a-page')).status,404);
 assert.equal((await send('/jb/login')).status,405);
 assert.equal((await send('/stat/login','password=x')).status,404);
 const seed={revision:0,values:defaultLevels};
-const levels=()=>send('/jb/levels');
-const publicPath='/stat/mapwiz-levels';
-const save=(version,headers)=>send('/jb/levels',version,{headers});
+const levels=()=>send('/jb/levels?v=4');
+const publicPath='/stat/mapwiz-levels?v=4';
+const save=(version,headers)=>send('/jb/levels?v=4',version,{headers});
+assert.equal(defaultLevels.length,992);
+const legacyDefault=defaultLevels.slice(0,842);
+for(const url of ['/jb/levels','/stat/mapwiz-levels','/jb/levels?v=3']){
+  assert.deepEqual(await (await send(url)).json(),{revision:0,values:legacyDefault});
+}
 assert.deepEqual(await (await send(publicPath)).json(),seed);
 assert.deepEqual(await (await levels()).json(),seed);
+assert.equal(sql.prepare("SELECT count(*) c FROM sqlite_master WHERE name LIKE 'mapwiz_settings%'").get().c,0);
 assert.equal((await send(publicPath,seed)).status,405);
 for(const method of ['HEAD','PUT','DELETE','OPTIONS'])assert.equal((await worker.fetch(new Request(origin+publicPath,{method}),env,{})).status,405);
 assert.equal((await save(seed)).status,401);
@@ -70,9 +77,12 @@ for(const path of ['/stat','/jb','/jb/mapwiz']){
 }
 assert.equal((await send('/jb?next=stat')).headers.get('location'),'/stat');
 assert.equal((await send('/jb?next=mapwiz')).headers.get('location'),'/jb/mapwiz');
+assert.equal((await send('/jb?next=mapwiz-new')).headers.get('location'),'/jb/mapwiz?filter=new');
+assert.equal((await send('/jb?next=mapwiz-states')).headers.get('location'),'/jb/mapwiz?filter=states');
 assert.equal((await send('/jb?next=https://example.invalid')).status,200);
 assert.equal((await save(seed,{'Content-Type':'text/plain'})).status,415);
-assert.equal((await save(seed,{'Content-Length':'1025'})).status,413);
+assert.equal((await save(seed,{'Content-Length':'1121'})).status,413);
+assert.equal((await send('/jb/levels',{...seed,values:legacyDefault})).status,426);
 assert.equal((await save({...seed,extra:1})).status,400);
 for(const revision of [null,-1,1.1,'0'])assert.equal((await save({...seed,revision})).status,400);
 for(const values of [null,[],{},false,'',defaultLevels+'2','x'+defaultLevels.slice(1)])assert.equal((await save({...seed,values})).status,400);
@@ -92,7 +102,37 @@ const update=await save({...seed,revision:1});
 assert.equal(update.status,200);
 assert.deepEqual(await update.json(),{revision:2,values:defaultLevels});
 assert.equal((await save(assigned)).status,409);
-assert.equal(sql.prepare('SELECT revision FROM mapwiz_settings WHERE id=1').get().revision,2);
+assert.equal(sql.prepare('SELECT revision FROM mapwiz_settings_v4 WHERE id=1').get().revision,2);
+// Existing installations keep published edits for every old ID and the 150
+// newly appended default values. Reads must not create or modify tables.
+const migrated=new DatabaseSync(':memory:');
+migrated.exec(readFileSync(new URL('./migrations/20261225_jb_mapwiz_settings.sql',import.meta.url),'utf8'));
+const old=assigned.values.slice(0,842);
+migrated.prepare("INSERT INTO mapwiz_settings VALUES (1,99,?)").run(old);
+env.DB=adapter(migrated);
+const extended={revision:99,values:old+defaultLevels.slice(842)};
+assert.deepEqual(await (await levels()).json(),extended);
+assert.deepEqual(await (await send(publicPath)).json(),extended);
+assert.equal(migrated.prepare("SELECT count(*) c FROM sqlite_master WHERE name='mapwiz_settings_v4'").get().c,0);
+const loginV4=await send('/jb/login','password=local-test-only&next=mapwiz-new');
+const originalCookie=cookie;
+cookie=loginV4.headers.get('Set-Cookie').split(';')[0];
+assert.equal(loginV4.headers.get('location'),'/jb/mapwiz?filter=new');
+assert.equal((await save({revision:99,values:old})).status,400);
+assert.equal((await send('/jb/levels',{revision:99,values:old})).status,426);
+assert.equal((await save({...extended,revision:98})).status,409);
+const newer={revision:99,values:defaultLevels.slice(0,842)+assigned.values.slice(842)};
+const results=await Promise.all([save(newer),save(newer)]);
+assert.deepEqual(results.map(x=>x.status).sort(),[200,409]);
+const updated={...newer,revision:100};
+for(const res of results)assert.deepEqual(await res.json(),updated);
+assert.deepEqual(await (await send('/stat/mapwiz-levels')).json(),{revision:100,values:legacyDefault});
+assert.deepEqual(await (await send('/stat/mapwiz-levels?v=4')).json(),updated);
+assert.equal((await send('/jb/levels',{revision:100,values:old})).status,426);
+assert.equal((await save(updated)).status,200);
+assert.deepEqual(await (await levels()).json(),{...updated,revision:101});
+assert.equal(migrated.prepare('SELECT levels FROM mapwiz_settings WHERE id=1').get().levels,old);
+migrated.close();env.DB=DB;cookie=originalCookie;
 assert.deepEqual((await get()).total.visitors,0);
 assert.equal((await event({foo:'illegal'})).status,400);
 assert.equal((await event({quiz:'__proto__'})).status,400);

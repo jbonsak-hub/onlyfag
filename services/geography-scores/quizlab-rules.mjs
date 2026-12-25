@@ -1,4 +1,4 @@
-import {data,legacyPools,defaultLevels,splitLevels} from './mapwiz-live.mjs';
+import {data,legacyPools,defaultLevels,splitLevels,drawMapWiz} from './mapwiz-live.mjs';
 import catalog from '../../assets/quizlab/catalog.json' with {type:'json'};
 import {shuffle,distance} from './rules.mjs';
 
@@ -50,7 +50,18 @@ function categoryAt(s,index){
 }
 function nextTarget(s,category){
  let bucket=s.buckets[category.id];
- if(!bucket?.length){bucket=shuffle(targetPool(category,s.mapwizLevels));if(!bucket.length)fail('invalid_config');s.buckets[category.id]=bucket;}
+ if(!bucket?.length){
+   const pool=targetPool(category,s.mapwizLevels);
+   if(!pool.length)fail('invalid_config');
+   if(category.id==='mapwiz'&&s.mapwizHistory){
+     // Build only the next ten. Exhausting an entire deck in order would
+     // cluster Norwegian questions at the end of a long quiz.
+     const batch=drawMapWiz(Array(10).fill(pool),Math.random,s.mapwizHistory);
+     s.mapwizHistory=s.mapwizHistory.concat(batch).slice(-12);
+     bucket=batch.reverse();
+   }else bucket=shuffle(pool);
+   s.buckets[category.id]=bucket;
+ }
  return bucket.pop();
 }
 function makeQuestion(s,issuedAt){
@@ -75,7 +86,7 @@ function makeQuestion(s,issuedAt){
 }
 export function createQuizSession(quiz,now,levels=defaultLevels){
  const s={quiz,startedAt:now,deadline:quiz.mode==='fixed'?null:now+quiz.minutes*60000,answered:0,correct:0,complete:false,buckets:{},current:null,timeMs:0};
- if(quiz.categories.some(c=>c.id==='mapwiz'))s.mapwizLevels=levels;
+ if(quiz.categories.some(c=>c.id==='mapwiz')){s.mapwizLevels=levels;s.mapwizHistory=[];}
  s.current=makeQuestion(s,now);return s;
 }
 const questionEnd=s=>Math.min(s.current.issuedAt+s.quiz.secondsPerQuestion*1000,s.deadline??Infinity);

@@ -1,5 +1,6 @@
 // Same catalogues, map projection and base points as the individual geography quizzes.
 import { data, distance, mapScore } from './rules.mjs';
+import {drawMapWiz} from './mapwiz-live.mjs';
 import * as physical from './monster-physical.mjs';
 
 const continents = ['europe', 'asia', 'africa', 'northAmerica', 'southAmerica', 'oceania'];
@@ -60,29 +61,15 @@ const targets = pointCategories.flatMap(category => data.mapwiz[category]).conca
 // Use the same assignments as standalone MapWiz, limited to point targets.
 const byId = new Map(targets.map(t=>[t.id,t]));
 const labels = [['easy','Normal'],['medium','Vanskelig'],['hard','Hjerterå']];
-const norwegian = targets.filter(t=>t.category==='place:Norge');
 
 function mapwizRound(count,random,difficulties=data.mapwizDifficulties) {
   const levels=labels.map(([key,label])=>({label,pool:difficulties[key].map(id=>byId.get(id)).filter(Boolean)}));
   if (!Number.isInteger(count) || count < 0 || count > 30) throw Error('invalid_config');
-  const domestic = new Set(sample(norwegian,24,random));
-  const seen = new Set();
-  let lastNorway = -13, previous;
-  return Array.from({length:count}, (_,i) => {
-    const {label,pool} = levels[i < 5 ? 0 : (i-5) % levels.length];
-    const eligible = pool.filter(t=>!seen.has(t.name) &&
-      (t.category!=='place:Norge' || (i-lastNorway>=13 && domestic.has(t))));
-    // Prefer a new category and a different part of the world within this level.
-    const varied = previous && eligible.filter(t=>t.category!==previous.category && distance(t,previous)>=1800);
-    const choices = varied?.length ? varied : eligible;
-    if (!choices.length) throw Error('invalid_config');
-    const target = choices[Math.floor(random()*choices.length)];
-    const {name,category,lat,lon} = target;
-    if (category==='place:Norge') lastNorway=i;
-    seen.add(name);
-    previous=target;
-    return {public:{name,category,level:label},secret:{lat,lon}};
-  });
+  const slots=Array.from({length:count},(_,i)=>levels[i<5 ? 0 : (i-5)%levels.length]);
+  const targets=drawMapWiz(slots.map(slot=>slot.pool),random);
+  return targets.map(({name,category,lat,lon},i)=>({
+    public:{name,category,level:slots[i].label},secret:{lat,lon}
+  }));
 }
 
 function sample(pool, count, random) {

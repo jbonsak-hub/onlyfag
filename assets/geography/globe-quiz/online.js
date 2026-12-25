@@ -1,4 +1,4 @@
-import {drawQuestions,mapwizCatalog,readLevels} from './game.js?v=0ac3f138db17';
+import {drawQuestions,mapwizCatalog,readLevels} from './game.js?v=09114f3a8167';
 
 const service='https://onlyfag-globe-quiz.jack-bonsak.workers.dev';
 
@@ -19,9 +19,9 @@ export async function startGame() {
   let session;
   try {session=await post('start',{});}
   catch {
-    const response=await fetch(new URL('targets.json?v=055083b03b34',import.meta.url));
+    const response=await fetch(new URL('targets.json?v=060d6578c585',import.meta.url));
     if (!response.ok) throw Error('Stedene kunne ikke lastes');
-    const levels=await readLevels('/jb/levels');
+    const levels=await readLevels('/jb/levels?v=4');
     const data=mapwizCatalog(await response.json(),levels?.values), state={};
     return {
       offline:true,
@@ -57,3 +57,4 @@ export async function startGame() {
     saveName:name=>post('name',{name},token)
   };
 }
+

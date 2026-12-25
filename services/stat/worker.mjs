@@ -1,5 +1,5 @@
 import catalog from './catalog.json' with {type:'json'};
-import {login as loginHtml, dashboard, hub, editor, scriptHashes, defaultLevels, levelsDDL, playableMask} from './pages.mjs';
+import {login as loginHtml, dashboard, hub, editor, scriptHashes, defaultLevels, legacySize, levelsDDL, playableMask} from './pages.mjs';
 
 const HOST = 'https://onlyfag.no';
 const HOUR = 3600000, DAY = 24 * HOUR;
@@ -68,6 +68,8 @@ function page(name,html,status=200) {
   });
 }
 function target(next) {
+  if(next==='mapwiz-new')return '/jb/mapwiz?filter=new';
+  if(next==='mapwiz-states')return '/jb/mapwiz?filter=states';
   return next==='stat'?'/stat':next==='mapwiz'?'/jb/mapwiz':'/jb';
 }
 function login(next,message='',status=200) {
@@ -193,20 +195,33 @@ async function cleanup(db,now,day) {
 }
 // Den publiserte fordelingen har revisjon 0 inntil eieren lagrer første endring.
 // Spiltjenesten leser samme fordeling over HTTP uten egen databasetilgang.
-const readLevels='SELECT revision, levels FROM mapwiz_settings WHERE id=1';
-async function currentLevels(db){
+const isLevels=(s,size=defaultLevels.length)=>typeof s==='string'&&s.length===size&&!/[^012]/.test(s);
+async function storedLevels(db,table){
   try {
-    return await db.prepare(readLevels).first();
+    return await db.prepare('SELECT revision, levels FROM '+table+' WHERE id=1').first();
   } catch(e) {
-    if(!/no such table: (?:main\.)?mapwiz_settings/i.test(e.message)) throw e;
-    await db.prepare(levelsDDL).run();
-    return db.prepare(readLevels).first();
+    // Missing optional tables are expected before a first publication.
+    if(!/no such table: (?:main\.)?mapwiz_settings(?:_v4)?\b/i.test(e.message))throw e;
+    return null;
   }
 }
-const isLevels=s=>typeof s==='string'&&s.length===defaultLevels.length&&/^[012]+$/.test(s);
-function levelsJSON(row,status=200){
-  if(row&&!isLevels(row.levels))return reply(null,503);
-  return reply(JSON.stringify({revision:row?.revision??0,values:row?.levels??defaultLevels}),status,
+async function currentLevels(db){
+  // Public reads never create a table or change a saved level. Existing sites keep
+  // their full v3 history until the owner first publishes a v4 distribution.
+  const row=await storedLevels(db,'mapwiz_settings_v4');
+  if(row){
+    if(!isLevels(row.levels))throw Error('Ugyldig nivåfordeling');
+    return row;
+  }
+  const earlier=await storedLevels(db,'mapwiz_settings');
+  if(earlier){
+    if(!isLevels(earlier.levels,legacySize))throw Error('Ugyldig tidligere nivåfordeling');
+    return {revision:earlier.revision,levels:earlier.levels+defaultLevels.slice(legacySize),initial:true};
+  }
+  return {revision:0,levels:defaultLevels,initial:true};
+}
+function levelsJSON(row,status=200,legacy=false){
+  return reply(JSON.stringify({revision:row.revision,values:legacy?row.levels.slice(0,legacySize):row.levels}),status,
     {'Content-Type':'application/json;charset=utf-8'});
 }
 async function writeLevels(request,db){
@@ -221,10 +236,11 @@ async function writeLevels(request,db){
   if(counts.some(n=>n<14))return reply(null,422);
   // SQL-betingelsen i selve skrivingen hindrer overskriving fra en eldre fane.
   const current=await currentLevels(db);
-  if((current?.revision??0)!==revision)return levelsJSON(current,409);
-  const saved=revision===0
-    ? await db.prepare('INSERT INTO mapwiz_settings (id, revision, levels) VALUES (1, 1, ?) ON CONFLICT(id) DO NOTHING RETURNING revision, levels').bind(values).first()
-    : await db.prepare('UPDATE mapwiz_settings SET revision=revision+1, levels=? WHERE id=1 AND revision=? RETURNING revision, levels').bind(values,revision).first();
+  if(current.revision!==revision)return levelsJSON(current,409);
+  if(current.initial)await db.prepare(levelsDDL).run();
+  const saved=current.initial
+    ? await db.prepare('INSERT INTO mapwiz_settings_v4 (id, revision, levels) VALUES (1, ?, ?) ON CONFLICT(id) DO NOTHING RETURNING revision, levels').bind(revision+1,values).first()
+    : await db.prepare('UPDATE mapwiz_settings_v4 SET revision=revision+1, levels=? WHERE id=1 AND revision=? RETURNING revision, levels').bind(values,revision).first();
   return saved?levelsJSON(saved):levelsJSON(await currentLevels(db),409);
 }
 
@@ -243,10 +259,11 @@ async function serve(request,env,ctx) {
   if(writing){
     if(request.headers.get('Origin')!==HOST)return reply(null,403);
     const length=Number(request.headers.get('content-length')??-1);
-    if(!Number.isInteger(length)||(length<0&&!logout)||length>1024)return reply(null,413);
+    if(!Number.isInteger(length)||(length<0&&!logout)||length>(isLevelsPath?defaultLevels.length+128:1024))return reply(null,413);
   }
   const db=env.DB;
-  if(isLevelsPath&&!writing)return db?levelsJSON(await currentLevels(db)):reply(null,503);
+  const v4=url.searchParams.get('v')==='4';
+  if(isLevelsPath&&!writing)return db?levelsJSON(await currentLevels(db),200,!v4):reply(null,503);
   const now=Date.now(),time=oslo(now);
   const ip=request.headers.get('CF-Connecting-IP')||'';
   if(!db||!env.STAT_PASSWORD)return reply('Ikke konfigurert',503);
@@ -265,12 +282,14 @@ async function serve(request,env,ctx) {
   const next=url.searchParams.get('next');
   if(!sid){
     if(path==='/jb')return login(next);
-    if(isPage)return reply(null,303,{Location:'/jb?next='+(path==='/stat'?'stat':'mapwiz')});
+    const filter=url.searchParams.get('filter');
+    const mapwizNext=['new','states'].includes(filter)?'mapwiz-'+filter:'mapwiz';
+    if(isPage)return reply(null,303,{Location:'/jb?next='+(path==='/stat'?'stat':mapwizNext)});
     return reply(null,401);
   }
   if(path==='/jb')return target(next)==='/jb'?page('hub',hub):reply(null,303,{Location:target(next)});
   if(path==='/jb/mapwiz')return page('editor',editor);
-  if(isLevelsPath)return writeLevels(request,db);
+  if(isLevelsPath)return v4?writeLevels(request,db):reply('Last inn redigeringssiden på nytt.',426);
   if(path==='/stat'){
     ctx.waitUntil(cleanup(db,now,time.day));
     return page('dashboard',dashboard);

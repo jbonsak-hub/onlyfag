@@ -2,8 +2,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 const read = relative => fs.readFileSync(path.join(__dirname,relative),'utf8').replace(/\r\n?/g,'\n');
+const {ids,values,added}=JSON.parse(read('../../assets/geography/mapwiz-levels.json'));
+const legacySize=842;
+if(typeof values!=='string'||!/^[012]{992}$/.test(values)) throw new Error('Ugyldig MapWiz-fordeling');
+if(!Array.isArray(ids)||ids.length!==values.length||new Set(ids).size!==ids.length)throw new Error('Ugyldige MapWiz-ID-er');
+// D1 and draft positions are immutable. Sort the display only.
+if(createHash('sha256').update(JSON.stringify(ids.slice(0,legacySize))).digest('hex')!=='0fdf50bc9a8a57c6c0faa10e1102cea3b96c85e7cde966cc2f53a99c85299fc5')
+  throw new Error('Rekkefølgen i den gamle MapWiz-lista er endret');
+if(Object.keys(added).length!==150||ids.slice(legacySize).some(id=>!added[id]))throw new Error('Ugyldig gruppe av nye MapWiz-oppgaver');
 function editorData(){
-  const {ids,values}=JSON.parse(read('../../assets/geography/mapwiz-levels.json'));
   const file=read('../../assets/geography/quiz-assets/mapwiz-prototype-data-e1f055944754.js');
   const data=JSON.parse(file.slice(file.indexOf('window.MAPWIZ_PROTOTYPE_DATA=')+'window.MAPWIZ_PROTOTYPE_DATA='.length).trim().replace(/;$/,''));
   const flags=new Map(data.countries.map(c=>[c.name,c.flag]));
@@ -12,11 +19,16 @@ function editorData(){
     if(type==='states')name=name.replace(/^Delstaten /,'');
     else if(['Alaska','Florida','Hawaii'].includes(name))type='states';
     const row=[type,name,+values[i]];
-    if(type==='flags'){if(!flags.get(name))throw Error('Mangler flagg '+name);row.push(flags.get(name))}
+    if(type==='flags'){
+      const flag=added[id]?.flag??flags.get(name);
+      if(!flag||!/^data:image\/svg\+xml;|^\/assets\/geography\/map-symbols\/countries\/[a-z0-9-]+\.svg$/.test(flag))throw Error('Mangler flagg '+name);
+      row.push(flag)
+    }
     return row
   });
   const {levels,version,retiredTargets}=data.difficulties;
-  return JSON.stringify({rows,levels,version,retiredTargets,ref:'842'}).replaceAll('<','\\u003c')
+  if(new Set(rows.map(r=>JSON.stringify(r.slice(0,2)))).size!==rows.length)throw Error('Dobbelt navn i samme kategori');
+  return JSON.stringify({rows,levels,version,retiredTargets,legacySize}).replaceAll('<','\\u003c')
 }
 const hashes = {}, output = [];
 for(const name of ['login','dashboard','hub','editor']){
@@ -25,13 +37,11 @@ for(const name of ['login','dashboard','hub','editor']){
   hashes[name]=scripts.map(([,src])=>"'sha256-"+createHash('sha256').update(src).digest('base64')+"'").join(' ')||"'none'";
   output.push('export const '+name+' = '+JSON.stringify(html)+';');
 }
-const {ids,values}=JSON.parse(read('../../assets/geography/mapwiz-levels.json'));
-if(typeof values!=='string'||!/^[012]{842}$/.test(values)) throw new Error('Ugyldig MapWiz-fordeling');
-if(!Array.isArray(ids)||ids.length!==values.length||new Set(ids).size!==ids.length)throw new Error('Ugyldige MapWiz-ID-er');
 const playable = new Set(['capitals','cities','landmarks','nature','mountains','straits','islands','lakes','seas','deserts','ranges','rivers','states']);
 const mask=ids.map(id=>playable.has(JSON.parse(id)[0])?'1':'0').join('');
-const ddl=read('migrations/20261225_jb_mapwiz_settings.sql');
+const ddl=read('migrations/20261225_jb_mapwiz_v4.sql');
 output.push('export const scriptHashes = '+JSON.stringify(hashes)+';',
+  'export const legacySize = '+legacySize+';',
   'export const defaultLevels = '+JSON.stringify(values)+';',
   'export const playableMask = '+JSON.stringify(mask)+';',
   'export const levelsDDL = '+JSON.stringify(ddl)+';');

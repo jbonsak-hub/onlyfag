@@ -1,4 +1,4 @@
-import {currentMapWizLevels,readMapWizLevels} from './mapwiz-live.mjs';
+import {readMapWizLevels} from './mapwiz-live.mjs';
 import {normalizeQuiz,catalogView,createQuizSession,advanceClock,viewSession,answerQuizSession,finishQuizSession} from './quizlab-rules.mjs';
 import schema from './quizlab-schema.json' with {type:'json'};
 
@@ -42,7 +42,7 @@ export async function handleQuizlab(request,env,{now=Date.now(),cors={}}={}){
  const url=new URL(request.url);
  try{
   await ensureQuizlabSchema(env);
-  if(url.pathname==='/quizlab/catalog'&&request.method==='GET')return json(catalogView(currentMapWizLevels()),200,cors);
+  if(url.pathname==='/quizlab/catalog'&&request.method==='GET')return json(catalogView(await readMapWizLevels()),200,cors);
   const route=url.pathname.match(/^\/quizlab\/quizzes\/([a-z0-9-]+)(?:\/(sessions|scores))?$/);
   if(request.method==='GET'&&route){
    const {row,quiz}=await getQuiz(env,route[1],route[2]==='scores'?url.searchParams.get('version')||undefined:undefined);
