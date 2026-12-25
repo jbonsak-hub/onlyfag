@@ -240,7 +240,15 @@ const source = seed.ids.map((tuple, levelIndex) => {
   const name = category === 'states' ? label.replace(/^Delstaten /, '') : label;
   const level = levels[seed.values[levelIndex]];
   const id = category + ':' + name;
-  const target = { id, name, lat, lon, category, level, levelIndex, geo: seed.geo[levelIndex], description: ['flags', 'cities'].includes(category) ? describe(category, name) : (seed.added?.[tuple]?.explanation || describe(category, name)), ...centres.get(name) };
+  const clue = seed.themes?.[tuple];
+  const target = { id, name, lat, lon, category, level, levelIndex, geo: seed.geo[levelIndex], description: ['flags', 'cities'].includes(category) ? describe(category, name) : (clue?.explanation || seed.added?.[tuple]?.explanation || describe(category, name)), ...centres.get(name) };
+  if (clue) {
+    target.answer = clue.answer;
+    target.categoryLabel = clue.categoryLabel;
+    target.site = clue.site;
+    // MapWiz clips the map at 84° S. On the globe we can use the actual pole.
+    if (clue.number === 254) target.lat = -90;
+  }
   assert(Number.isFinite(target.lat) && Math.abs(target.lat) <= 90, id);
   assert(Number.isFinite(target.lon) && Math.abs(target.lon) <= 180, id);
   if (category === 'flags') {

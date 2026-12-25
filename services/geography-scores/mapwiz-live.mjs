@@ -5,19 +5,25 @@ import seed from '../../assets/geography/mapwiz-levels.json' with {type:'json'};
 import '../../assets/geography/mapwiz-draw.js';
 
 const {ids,values} = seed;
-const previousSize=842;
-export const addedTargets=new Set(ids.slice(previousSize));
+const previousSize=842, v4Size=992;
+export const addedTargets=new Set(ids.slice(previousSize,v4Size));
+export const themedTargets=new Set(ids.slice(v4Size));
+// The polar edge in the flat projection is a line rather than one point.
+export const answerPoint=(t,input)=>({lat:t.lat,lon:t.number===254&&Number.isFinite(input?.lon)?input.lon:t.lon});
 export const drawMapWiz=(pools,random,history)=>globalThis.MapWizDraw.draw({pools,seed,random,history});
 const keys = ['easy','medium','hard'];
 const valid = value => typeof value==='string' && value.length===ids.length && !/[^012]/.test(value);
 const previous = new Set(Object.values(bank.mapwizDifficulties).flat());
 const mapwiz=Object.fromEntries(Object.entries(bank.mapwiz).map(([k,list])=>[k,list.slice()]));
 mapwiz.states=[];
+for (const category of ['events','film','sport','oldnames','industry','mystery','records','olympics']) mapwiz[category]=[];
 for (const id of ids) {
   if (previous.delete(id)) continue;
   const [category,name,lat,lon] = JSON.parse(id);
   if (!Object.hasOwn(mapwiz,category)||!name||!Number.isFinite(lat)||!Number.isFinite(lon)) throw Error('Unknown MapWiz target '+id);
-  mapwiz[category].push({id,category,name,lat,lon});
+  const theme=seed.themes?.[id];
+  if (themedTargets.has(id)!==!!theme || theme&&(!theme.answer||!theme.categoryLabel||!theme.site)) throw Error('Invalid MapWiz theme '+id);
+  mapwiz[category].push({id,category,name,lat,lon,...theme});
 }
 if (previous.size || new Set(ids).size!==ids.length || seed.geo?.length!==ids.length || !valid(values)) throw Error('Invalid default MapWiz levels');
 
@@ -41,16 +47,16 @@ export async function readMapWizLevels(){
   const abort=new AbortController();
   const timer=setTimeout(()=>abort.abort(),2800);
   try{
-    const res=await fetch('https://onlyfag.no/stat/mapwiz-levels?v=4',{
+    const res=await fetch('https://onlyfag.no/stat/mapwiz-levels?v=5',{
       method:'GET',redirect:'error',cache:'no-store',signal:abort.signal
     });
     if(!res.ok)return latest.values;
     const {revision,values:published}=await res.json();
-    const values=typeof published==='string'&&published.length===previousSize
-      ? published+defaultLevels.slice(previousSize) : published;
+    const values=typeof published==='string'&&[previousSize,v4Size].includes(published.length)
+      ? published+defaultLevels.slice(published.length) : published;
     if(!Number.isSafeInteger(revision)||revision<0||!valid(values))return latest.values;
     const counts=[0,0,0];
-    for(const n of values)counts[n]++;
+    for(const n of values.slice(0,v4Size))counts[n]++;
     if(counts.some(n=>n<14))return latest.values;
     // Concurrent requests can finish out of order. An older snapshot may serve
     // its own game but must not replace the most recent working fallback.

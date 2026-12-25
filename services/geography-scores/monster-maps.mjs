@@ -1,6 +1,6 @@
 // Same catalogues, map projection and base points as the individual geography quizzes.
 import { data, distance, mapScore } from './rules.mjs';
-import {drawMapWiz} from './mapwiz-live.mjs';
+import {drawMapWiz,themedTargets} from './mapwiz-live.mjs';
 import * as physical from './monster-physical.mjs';
 
 const continents = ['europe', 'asia', 'africa', 'northAmerica', 'southAmerica', 'oceania'];
@@ -55,7 +55,7 @@ const pointCategories = ['states','capitals','cities','landmarks','nature','moun
 // These two states have always been in the regions pool. Hawaii is already
 // part of the islands pool. Reuse all three old points and their stable IDs.
 const regionStates=data.mapwiz.regions.filter(t=>['Alaska','Florida'].includes(t.name));
-const targets = pointCategories.flatMap(category => data.mapwiz[category]).concat(regionStates).filter(t =>
+const targets = pointCategories.flatMap(category => data.mapwiz[category]).concat(regionStates,Object.values(data.mapwiz).flat().filter(t=>themedTargets.has(t.id))).filter(t =>
   !retired.has(t.id) && t.lat <= 78.5 && t.lat >= -58.8 && t.name !== 'Pampas'
 );
 // Use the same assignments as standalone MapWiz, limited to point targets.
@@ -67,8 +67,9 @@ function mapwizRound(count,random,difficulties=data.mapwizDifficulties) {
   if (!Number.isInteger(count) || count < 0 || count > 30) throw Error('invalid_config');
   const slots=Array.from({length:count},(_,i)=>levels[i<5 ? 0 : (i-5)%levels.length]);
   const targets=drawMapWiz(slots.map(slot=>slot.pool),random);
-  return targets.map(({name,category,lat,lon},i)=>({
-    public:{name,category,level:slots[i].label},secret:{lat,lon}
+  return targets.map(({name,category,lat,lon,categoryLabel,answer},i)=>({
+    public:{name,category,level:slots[i].label,...(categoryLabel?{categoryLabel}:{})},
+    secret:{lat,lon,...(answer?{name:answer}:{})}
   }));
 }
 
@@ -93,7 +94,7 @@ export function generate(mode,count,random,difficulties) {
 
 export function skip(mode,q) {
   if (mode === 'kart' && q.public.physical) return physical.skip(q);
-  if (mode === 'mapwiz') return {feedback:q.public.name, reveal:q.secret};
+  if (mode === 'mapwiz') return {feedback:q.secret.name||q.public.name, reveal:q.secret};
   return {feedback:q.secret, reveal:q.secret};
 }
 
@@ -106,7 +107,7 @@ export function grade(mode,q,answer) {
     const km = distance({lat,lon},q.secret);
     return {
       points:Math.round(mapScore(km,30,false).base),
-      feedback:Math.round(km).toLocaleString('nb-NO')+' km fra '+q.public.name,
+      feedback:Math.round(km).toLocaleString('nb-NO')+' km fra '+(q.secret.name||q.public.name),
       reveal:q.secret
     };
   }

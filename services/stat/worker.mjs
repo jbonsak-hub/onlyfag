@@ -1,5 +1,5 @@
 import catalog from './catalog.json' with {type:'json'};
-import {login as loginHtml, dashboard, hub, editor, scriptHashes, defaultLevels, legacySize, levelsDDL, playableMask} from './pages.mjs';
+import {login as loginHtml, dashboard, hub, editor, scriptHashes, defaultLevels, legacySize, previousSize, levelsDDL, playableMask} from './pages.mjs';
 
 const HOST = 'https://onlyfag.no';
 const HOUR = 3600000, DAY = 24 * HOUR;
@@ -69,6 +69,7 @@ function page(name,html,status=200) {
 }
 function target(next) {
   if(next==='mapwiz-new')return '/jb/mapwiz?filter=new';
+  if(next==='mapwiz-previous')return '/jb/mapwiz?filter=previous';
   if(next==='mapwiz-states')return '/jb/mapwiz?filter=states';
   return next==='stat'?'/stat':next==='mapwiz'?'/jb/mapwiz':'/jb';
 }
@@ -201,27 +202,23 @@ async function storedLevels(db,table){
     return await db.prepare('SELECT revision, levels FROM '+table+' WHERE id=1').first();
   } catch(e) {
     // Missing optional tables are expected before a first publication.
-    if(!/no such table: (?:main\.)?mapwiz_settings(?:_v4)?\b/i.test(e.message))throw e;
+    if(!/no such table: (?:main\.)?mapwiz_settings(?:_v[45])?\b/i.test(e.message))throw e;
     return null;
   }
 }
 async function currentLevels(db){
-  // Public reads never create a table or change a saved level. Existing sites keep
-  // their full v3 history until the owner first publishes a v4 distribution.
-  const row=await storedLevels(db,'mapwiz_settings_v4');
-  if(row){
-    if(!isLevels(row.levels))throw Error('Ugyldig nivåfordeling');
-    return row;
-  }
-  const earlier=await storedLevels(db,'mapwiz_settings');
-  if(earlier){
-    if(!isLevels(earlier.levels,legacySize))throw Error('Ugyldig tidligere nivåfordeling');
-    return {revision:earlier.revision,levels:earlier.levels+defaultLevels.slice(legacySize),initial:true};
+  // Read the most recent distribution without writing to any earlier table.
+  for(const [table,size] of [['mapwiz_settings_v5',defaultLevels.length],['mapwiz_settings_v4',previousSize],['mapwiz_settings',legacySize]]){
+    const row=await storedLevels(db,table);
+    if(!row)continue;
+    if(!isLevels(row.levels,size))throw Error('Ugyldig nivåfordeling');
+    if(size===defaultLevels.length)return row;
+    return {revision:row.revision,levels:row.levels+defaultLevels.slice(size),initial:true};
   }
   return {revision:0,levels:defaultLevels,initial:true};
 }
-function levelsJSON(row,status=200,legacy=false){
-  return reply(JSON.stringify({revision:row.revision,values:legacy?row.levels.slice(0,legacySize):row.levels}),status,
+function levelsJSON(row,status=200,size=defaultLevels.length){
+  return reply(JSON.stringify({revision:row.revision,values:row.levels.slice(0,size)}),status,
     {'Content-Type':'application/json;charset=utf-8'});
 }
 async function writeLevels(request,db){
@@ -239,8 +236,8 @@ async function writeLevels(request,db){
   if(current.revision!==revision)return levelsJSON(current,409);
   if(current.initial)await db.prepare(levelsDDL).run();
   const saved=current.initial
-    ? await db.prepare('INSERT INTO mapwiz_settings_v4 (id, revision, levels) VALUES (1, ?, ?) ON CONFLICT(id) DO NOTHING RETURNING revision, levels').bind(revision+1,values).first()
-    : await db.prepare('UPDATE mapwiz_settings_v4 SET revision=revision+1, levels=? WHERE id=1 AND revision=? RETURNING revision, levels').bind(values,revision).first();
+    ? await db.prepare('INSERT INTO mapwiz_settings_v5 (id, revision, levels) VALUES (1, ?, ?) ON CONFLICT(id) DO NOTHING RETURNING revision, levels').bind(revision+1,values).first()
+    : await db.prepare('UPDATE mapwiz_settings_v5 SET revision=revision+1, levels=? WHERE id=1 AND revision=? RETURNING revision, levels').bind(values,revision).first();
   return saved?levelsJSON(saved):levelsJSON(await currentLevels(db),409);
 }
 
@@ -262,8 +259,9 @@ async function serve(request,env,ctx) {
     if(!Number.isInteger(length)||(length<0&&!logout)||length>(isLevelsPath?defaultLevels.length+128:1024))return reply(null,413);
   }
   const db=env.DB;
-  const v4=url.searchParams.get('v')==='4';
-  if(isLevelsPath&&!writing)return db?levelsJSON(await currentLevels(db),200,!v4):reply(null,503);
+  const version=url.searchParams.get('v');
+  const size=version==='5'?defaultLevels.length:version==='4'?previousSize:legacySize;
+  if(isLevelsPath&&!writing)return db?levelsJSON(await currentLevels(db),200,size):reply(null,503);
   const now=Date.now(),time=oslo(now);
   const ip=request.headers.get('CF-Connecting-IP')||'';
   if(!db||!env.STAT_PASSWORD)return reply('Ikke konfigurert',503);
@@ -283,13 +281,13 @@ async function serve(request,env,ctx) {
   if(!sid){
     if(path==='/jb')return login(next);
     const filter=url.searchParams.get('filter');
-    const mapwizNext=['new','states'].includes(filter)?'mapwiz-'+filter:'mapwiz';
+    const mapwizNext=['new','states','previous'].includes(filter)?'mapwiz-'+filter:'mapwiz';
     if(isPage)return reply(null,303,{Location:'/jb?next='+(path==='/stat'?'stat':mapwizNext)});
     return reply(null,401);
   }
   if(path==='/jb')return target(next)==='/jb'?page('hub',hub):reply(null,303,{Location:target(next)});
   if(path==='/jb/mapwiz')return page('editor',editor);
-  if(isLevelsPath)return v4?writeLevels(request,db):reply('Last inn redigeringssiden på nytt.',426);
+  if(isLevelsPath)return version==='5'?writeLevels(request,db):reply('Last inn redigeringssiden på nytt.',426);
   if(path==='/stat'){
     ctx.waitUntil(cleanup(db,now,time.day));
     return page('dashboard',dashboard);

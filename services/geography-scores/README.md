@@ -22,7 +22,7 @@ Fysiske kart og andre karttyper godtar ikke flaggmodusen. Oppdater Worker før
 nettsiden; endringen trenger ingen databaseskjemaendring eller migrering.
 
 
-- MapWiz: topp 10 for fullførte runder med ti spørsmål, egen liste per nivåvalg (`difficulties`: én eller flere av `easy`, `medium`, `hard`). Serveren fordeler spørsmålene jevnt mellom valgte nivåer. Nye klienter sender `map: "world"` og bruker verdensformelen for alle oppgaver, også norske steder. `map` godtar bare `"world"` og er bare gyldig for MapWiz; feltet holdes utenfor topplistenøkkelen slik at nivålistene beholdes. Bufrede klienter og pågående økter uten `map` bruker fortsatt sine opprinnelige kartspesifikke poengregler. Tidligere klienters kategorivalg (`categories`) og topplister støttes fortsatt. Nivå- og kategorivalg kan ikke kombineres; alle 776 opprinnelige oppføringer og eksisterende resultater beholdes; 18 godkjente historiske/polare steder gir 794 mål totalt, uten migrering eller sletting.
+- MapWiz: topp 10 for fullførte runder med ti spørsmål, egen liste per nivåvalg (`difficulties`: én eller flere av `easy`, `medium`, `hard`). Serveren fordeler spørsmålene jevnt mellom valgte nivåer. Nye klienter sender `map: "world"` og bruker verdensformelen for alle oppgaver, også norske steder. `map` godtar bare `"world"` og er bare gyldig for MapWiz; feltet holdes utenfor topplistenøkkelen slik at nivålistene beholdes. Bufrede klienter og pågående økter uten `map` bruker fortsatt sine opprinnelige kartspesifikke poengregler. Tidligere klienters kategorivalg (`categories`) og topplister støttes fortsatt. Et spill velger enten nivåer eller kategorier. Versjon 5 har 1102 aktive mål, inkludert 110 temaspørsmål. Tidligere resultater beholdes.
 - Flagg, Hovedsteder og Flagg+Hovedstad: topp 10, egen liste per område og retning. Runde avsluttes ved første feil eller når alle oppgavene er løst.
 - Kjente steder: topp 10 for «på rad», egen liste per retning. Varianten med 20 spørsmål forblir lokal uten ny konkurranseregel.
 - Statle: topp 10 etter fullførte 50 stater. Serveren tildeler 100/75/50/0 poeng etter grønn/gul/oransje/rød kategori, maksimalt 5000. Feil, tidsbruk og hopp over kontrolleres; ufullførte runder kan ikke publiseres.
@@ -150,11 +150,24 @@ remain supported. Deploy the Worker before publishing the new frontend.
 ## JB place catalog and difficulty levels
 
 The ordered IDs in `assets/geography/mapwiz-levels.json` define the available
-locations. The public GET routes `/jb/levels?v=4` and `/stat/mapwiz-levels?v=4`
+locations. The public GET routes `/jb/levels?v=5` and `/stat/mapwiz-levels?v=5`
 return the same revision and one level per ID. The three codes 0, 1 and 2
 mean Normal, Vanskelig and Hjerterå. The seed contains the offline defaults.
 Moving an entry in JB takes effect in the next game. No rebuild is required.
 Never reorder existing IDs when adding places.
+
+The first 842 IDs are shared with v3 and the first 992 with v4. Keep those
+prefixes intact. MapWiz v5 appends 110 short prompts. Look up their answers
+and locations in `seed.themes[id]`. These prompts start on Normal. A draw
+prefers a theme roughly one time in five when the selected level permits it.
+Place names and nearby coordinates are checked to avoid repeated solutions.
+Kjente steder and Jeopardy use the v4 prefix, so the new questions cannot
+appear as place names in their answer options. Geokampen omits all targets
+outside its map crop. On the flat map the South Pole spans the bottom edge.
+
+Publish the settings Worker before the scores Worker so the latest level
+edits are available when v5 games start. The scores Worker preserves active
+sessions and accepts earlier client versions with their original target IDs.
 
 MapWiz and Quizlab use the current levels via `mapwiz-live.mjs`. Geokampen
 takes one snapshot when a code is created. Kjente steder uses the same

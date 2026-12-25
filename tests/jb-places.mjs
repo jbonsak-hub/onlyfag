@@ -15,12 +15,13 @@ const source=file=>readFileSync(new URL('../assets/geography/'+file,import.meta.
 
 test('The 992 geographic targets keep their original order and levels',()=>{
   const {targets,items,groups}=jbBank;
-  assert.equal(new Set(seed.ids).size,992);
-  assert.equal(seed.ids.length,992);
-  assert.deepEqual(targets.map(t=>t.key),seed.ids);
+  const ids=seed.ids.filter(key=>!seed.themes?.[key]);
+  assert.equal(new Set(ids).size,992);
+  assert.equal(ids.length,992);
+  assert.deepEqual(targets.map(t=>t.key),ids);
   targets.forEach((t,i)=>assert.equal(t.index,i));
-  assert.equal(JBPlaces.levels(jbBank),defaultLevels);
-  assert.equal(JBPlaces.levels(jbBank,splitLevels(changed)),changed);
+  assert.equal(JBPlaces.levels(jbBank),defaultLevels.slice(0,992));
+  assert.equal(JBPlaces.levels(jbBank,splitLevels(changed)),changed.slice(0,992));
   const flags=targets.filter(t=>t.type==='flags');
   const capitals=targets.filter(t=>t.type==='capitals');
   assert.equal(flags.length,139);
@@ -42,7 +43,7 @@ test('The 992 geographic targets keep their original order and levels',()=>{
 });
 
 test('Browser and worker agree on every clue and ID, with distinct answers in both languages',async()=>{
-  let settings={revision:3,values:changed};
+  let settings={revision:3,values:changed.slice(0,992)};
   const context={JBPlaces,AbortSignal,document:{body:{dataset:{quiz:'places'}}},startWorldTrainer(){},
     fetch:async url=>({ok:true,json:()=>url.startsWith('/jb/')?settings:url.includes('us-capitals')?states:seed})};
   context.window=context;
@@ -52,7 +53,7 @@ test('Browser and worker agree on every clue and ID, with distinct answers in bo
   runInNewContext(source('jb-browser.js'),context);
   const directory=context.JBDirectory;
   assert.equal(await directory.refresh(),true);
-  assert.equal(directory.values,changed);
+  assert.equal(directory.values,changed.slice(0,992));
   const fields=({country,...row})=>({...row,country:country?.country,flag:country?.flagCode});
   assert.deepEqual(directory.bank.targets.map(fields),jbBank.targets.map(fields));
   const {texts,names}=context.GEO_QUIZ_EN;
@@ -73,7 +74,7 @@ test('Browser and worker agree on every clue and ID, with distinct answers in bo
   for(const revision of [2,4]){
     settings={revision,values:revision===2?defaultLevels:'012'};
     await directory.refresh();
-    assert.equal(directory.values,changed);
+    assert.equal(directory.values,changed.slice(0,992));
   }
 });
 
@@ -94,7 +95,7 @@ test('Offline draws use live levels without mutating the default bank',()=>{
     checkDraw(all,values);
     assert.deepEqual(draw(10),all.slice(0,10));
   }
-  assert.equal(jbBank.values,defaultLevels);
+  assert.equal(jbBank.values,defaultLevels.slice(0,992));
 });
 
 for(const variant of ['desc-place-mc','place-desc-mc']){

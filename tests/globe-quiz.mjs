@@ -233,7 +233,7 @@ try {
           await canvas.press('Enter');
         }
         const target = questions[count-1], place = get('.eq-place');
-        assert.equal(await place.innerText(),target.name);
+        assert.equal(await place.innerText(),target.answer||target.name);
         const distance = distanceFrom(target,guess);
         if (count===1) {
           await markerAt(route.locator(':scope > circle'),x,y);

@@ -1,4 +1,4 @@
-import {data,legacyPools,defaultLevels,splitLevels,drawMapWiz} from './mapwiz-live.mjs';
+import {data,legacyPools,defaultLevels,splitLevels,drawMapWiz,answerPoint} from './mapwiz-live.mjs';
 import catalog from '../../assets/quizlab/catalog.json' with {type:'json'};
 import {shuffle,distance} from './rules.mjs';
 
@@ -80,6 +80,9 @@ function makeQuestion(s,issuedAt){
  }else if(module.id==='mapwiz'){
   location=locations.get(target);if(!location)fail('invalid_config');
   question.targetName=location.name;question.prompt='Finn '+location.name+' på kartet.';question.mapKey='world';answerLabel=location.name;
+  if(location.answer){
+   question.prompt=location.name;question.categoryLabel=location.categoryLabel;answerLabel=location.answer;
+  }
   if(location.category==='flags'){question.flag=countries.get(location.name)?.flagCode;question.prompt='Finn '+location.name+' på kartet.';}
  }else{question.targetName=target;question.prompt='Finn '+target+' på kartet.';}
  return {question,answer,answerLabel,location,issuedAt};
@@ -108,6 +111,7 @@ export function answerQuizSession(s,input,now){
  if(s.complete)fail('complete');
  if(input.question!==s.current.question.id)fail('wrong_question');
  let correct=false,km;
+ const location=s.current.location,point=location&&answerPoint(location,input.skip?null:input);
  if(input.skip!==undefined&&input.skip!==true)fail('invalid_answer');
  if(!input.skip){
   const kind=s.current.question.type;
@@ -119,10 +123,10 @@ export function answerQuizSession(s,input,now){
    correct=input.targetId===s.current.answer;
   }else{
    if(typeof input.lat!=='number'||!Number.isFinite(input.lat)||input.lat < -90||input.lat>90||typeof input.lon!=='number'||!Number.isFinite(input.lon)||input.lon < -180||input.lon>180)fail('invalid_answer');
-   km=distance(s.current.location,{lat:input.lat,lon:input.lon});correct=km<=90;
+   km=distance(point,{lat:input.lat,lon:input.lon});correct=km<=90;
   }
  }
- const feedback={correct,answerLabel:s.current.answerLabel,...(s.current.location?{lat:s.current.location.lat,lon:s.current.location.lon,...(km===undefined?{}:{distanceKm:Math.round(km)})}:{})};
+ const feedback={correct,answerLabel:s.current.answerLabel,...(location?.answer?{isThemed:true}:{}),...(point?{...point,...(km===undefined?{}:{distanceKm:Math.round(km)})}:{})};
  record(s,correct,now);return feedback;
 }
 export function finishQuizSession(s,now){advanceClock(s,now);if(!s.complete)fail('incomplete');return s;}

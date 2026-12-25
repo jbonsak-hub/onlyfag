@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import worker from '../services/globe-quiz/worker.mjs';
-import {drawQuestions,mapwizCatalog} from '../assets/geography/globe-quiz/game.js';
+import {drawQuestions,mapwizCatalog,currentLevels} from '../assets/geography/globe-quiz/game.js';
 
 const targets = JSON.parse(readFileSync(new URL('../assets/geography/globe-quiz/targets.json', import.meta.url)));
 const origin = 'https://onlyfag.no';
@@ -69,6 +69,13 @@ test('Published MapWiz inputs and the fallback snapshot agree, and level changes
   assert.deepEqual(mapwizCatalog(targets,seed.values),targets);
   assert.equal(mapwizCatalog(targets,'garbage'),targets);
   assert.equal(mapwizCatalog(targets,'0'.repeat(seed.ids.length)),targets);
+  const clues=targets.filter(t=>t.answer);
+  assert.equal(clues.length,110);
+  for (const t of clues) {
+    assert.equal(t.answer,seed.themes[seed.ids[t.levelIndex]].answer);
+    assert.equal(t.level,'easy');
+  }
+  assert.equal(clues.find(t=>t.site==='Sørpolen').lat,-90);
   assert.equal(targets.filter(t=>t.category==='states').length,50);
   assert.equal(targets.filter(t=>t.flag).length,139);
   assert.equal(targets.filter(t=>t.category==='countries').length,139);
@@ -89,7 +96,7 @@ test('New games read public MapWiz levels, batches retain their own revision', a
   const assignments=seed.ids.map((id,i)=>JSON.parse(id)[0]==='states'?'0':1+i%2).join('');
   let reads=0;
   t.mock.method(globalThis,'fetch',async(url,options)=>{
-    assert.equal(url,'https://onlyfag.no/stat/mapwiz-levels?v=4');
+    assert.equal(url,'https://onlyfag.no/stat/mapwiz-levels?v=5');
     assert.equal(options.method,'GET');
     return Response.json({revision:++reads,values:reads===1?assignments:seed.values});
   });
@@ -224,6 +231,17 @@ test('Geography is varied across globe refills and offline single draws', () => 
       const recent=stream.slice(Math.max(i-9,0),i+1);
       assert(recent.filter(t=>t.geo==='EU:NO').length<=1);
       assert.equal(new Set(recent.map(t=>t.name)).size,recent.length);
+      assert.equal(new Set(recent.map(t=>t.site||t.name)).size,recent.length);
+      assert(!(stream[i].answer && stream[i-1]?.answer));
     }
   }
+});
+
+test('An older level service preserves all manual assignments during rollout', async t=>{
+  const edits='2010'.repeat(248);
+  t.mock.method(globalThis,'fetch',async url=>Response.json({
+    revision:3, values:url.endsWith('?v=4') ? edits : edits.slice(0,842)
+  }));
+  const {values}=await currentLevels('/jb/levels');
+  assert.equal(values,edits+'0'.repeat(110));
 });

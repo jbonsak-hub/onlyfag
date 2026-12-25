@@ -1,6 +1,6 @@
 // The globe owns projection and camera input. The quiz only receives taps on land or sea.
-import {greatCircle} from './game.js?v=09114f3a8167';
-import {startGame} from './online.js?v=e468503390a4';
+import {greatCircle} from './game.js?v=1a92e4357ff8';
+import {startGame} from './online.js?v=a92f91337ef6';
 const categoryNames = {
   historical:'Historisk navn', states:'Delstat i USA', flags:'Flagg', countries:'Land', capitals:'Hovedstad', cities:'By', rivers:'Elv',
   mountains:'Fjell', ranges:'Fjellkjede', deserts:'Ørken', lakes:'Innsjø',
@@ -8,6 +8,7 @@ const categoryNames = {
   landmarks:'Landemerke', nature:'Natursted', 'place:Norge':'Sted'
 };
 function categoryFor(target) {
+  if (target.categoryLabel) return target.categoryLabel;
   if (target.name==='Glomma') return 'Elv';
   if (['Jylland','Krim','Kamtsjatkahalvøya'].includes(target.name)) return 'Halvøy';
   if (['Færøyene','Kanariøyene','Aleutene','Bermuda'].includes(target.name)) return 'Øygruppe';
@@ -265,7 +266,7 @@ export function createQuiz(home, globe) {
       <strong>${km(result.distance)} km unna</strong>
       <div class="eq-stats"><span>Antall <b>${count}</b></span><span>Snitt <b>${km(sum/count)} km</b></span></div>`;
     const place=find('.eq-place');
-    place.textContent=target.name;
+    place.textContent=target.answer||target.name;
     tip.bind(place,()=>target.description || categoryFor(target));
     next.hidden=false;
     finish.hidden=count<=20;

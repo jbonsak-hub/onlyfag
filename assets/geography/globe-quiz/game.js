@@ -43,6 +43,16 @@ export function drawQuestions(data, count, state, random = Math.random) {
   const recent = state.recent ??= [];
   const used = new Set(state.used);
   const places = state.places ??= [];
+  // A city can also be an Olympic host or the answer to a film clue.
+  // Treat nearby landmarks within 20 km as the same place for ten draws.
+  const sites = state.sites ??= [];
+  const threshold = Math.sin(20 / (2 * 6371.0088)) ** 2;
+  function repeated(t) {
+    return sites.some(([name,lat,lon]) => name === (t.site || t.name) ||
+      (Math.abs(lat-t.lat) < .18 &&
+        Math.sin((lat-t.lat)*radians/2)**2 +
+        Math.cos(lat*radians)*Math.cos(t.lat*radians)*Math.sin((lon-t.lon)*radians/2)**2 < threshold));
+  }
   const result = [];
   for(let i=0;i<count;i++) {
     const n = random();
@@ -64,7 +74,8 @@ export function drawQuestions(data, count, state, random = Math.random) {
       // entries when successive IDs describe the same country.
       const candidate = pool[(start+1423*offset)%pool.length];
       const [area,code] = (candidate.geo||'XX').split(':');
-      const penalty = (recent.includes(candidate.name)?10000:0) +
+      const penalty = (recent.includes(candidate.name) || repeated(candidate) ? 10000 : 0) +
+        (state.clue && candidate.answer ? 1200 : 0) +
         (norway && code==='NO'?5000:0) +
         (countries.has(code)?800:0) + (candidate.category===state.previous?200:0) +
         ((areas.get(area)||0)>=3?60:0) + (area===previous?40:0) +
@@ -72,6 +83,9 @@ export function drawQuestions(data, count, state, random = Math.random) {
       if (penalty<best) { best=penalty; t=candidate; }
       if (!best) break;
     }
+    sites.push([t.site || t.name, t.lat, t.lon]);
+    if (sites.length > 10) sites.shift();
+    state.clue = Boolean(t.answer);
     places.push(t.geo||'XX');
     if (places.length>12) places.shift();
     if (used.has(t.id)) for (const entry of pool) used.delete(entry.id);
@@ -104,3 +118,17 @@ export async function readLevels(url) {
   return null;
 }
 
+
+// During a staggered rollout JB may still serve the previous 992 assignments.
+// Preserve the editor's changes and start only the appended questions at Normal.
+export async function currentLevels(url) {
+  let result = await readLevels(url + '?v=5');
+  if (result?.values?.length === 842) {
+    const previous = await readLevels(url + '?v=4');
+    if (previous?.values?.length === 992) result = previous;
+  }
+  if (typeof result?.values === 'string' && result.values.length === 992 && /^[012]+$/.test(result.values)) {
+    return {...result,values:result.values.padEnd(1102,'0')};
+  }
+  return result;
+}

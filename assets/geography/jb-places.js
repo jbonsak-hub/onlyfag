@@ -31,7 +31,9 @@
     const capitals=new Map();
     for(const c of source.countries) for(const city of c.capital.split(/\s*[/(]/)) capitals.set(city.trim(),c);
     const items=[],targets=[],groups=new Map();
+    // The v5 suffix contains questions, not place names or answer options.
     seed.ids.forEach((key,index)=>{
+      if(seed.themes?.[key])return;
       const [original,label]=JSON.parse(key);
       // Keep the original indices for the three states which predate the states category.
       const type=['Alaska','Florida','Hawaii'].includes(label)?'states':original;
@@ -66,7 +68,7 @@
       if(!groups.has(group))groups.set(group,[]);
       groups.get(group).push(row);
     });
-    return {items,targets,groups,values:seed.values};
+    return {items,targets,groups,values:seed.values.slice(0,targets.length)};
   }
 
   // Each source ID is in one of the three current JB pools. The server takes

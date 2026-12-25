@@ -1,4 +1,4 @@
-import {data,addedTargets,drawMapWiz} from './mapwiz-live.mjs';
+import {data,addedTargets,themedTargets,answerPoint,drawMapWiz} from './mapwiz-live.mjs';
 const retiredMapTargets=new Set(data.mapwizRetired),expandedMapTargets=new Set(data.mapwizExpansion);
 const stateTargets=new Set(data.mapwiz.states.map(t=>t.id));
 export {data};
@@ -28,7 +28,7 @@ export function config(input){
  else if(c.game==='statle'){if(input.variant!==undefined){if(!['capitals','largest-city'].includes(input.variant))throw Error('invalid_config');c.variant=input.variant;}}
  else if(shapeQuiz(c.game)){}else if(c.game==='countries'){c.region=input.region||'world';if(!Object.hasOwn(data.regions,c.region))throw Error('invalid_config');}
  else{c.variant=input.variant||variants[c.game][0];if(!variants[c.game].includes(c.variant))throw Error('invalid_config');c.region=input.region||'world';if(c.game!=='places'&&!Object.hasOwn(data.regions,c.region))throw Error('invalid_config');if(c.game==='places')c.region='world';}
- if(input.contentVersion!==undefined){if(c.game==='places'?input.contentVersion!==4:c.game!=='mapwiz'||![2,3,4].includes(input.contentVersion))throw Error('invalid_config');c.contentVersion=input.contentVersion;}
+ if(input.contentVersion!==undefined){if(c.game==='places'?input.contentVersion!==4:c.game!=='mapwiz'||![2,3,4,5].includes(input.contentVersion))throw Error('invalid_config');c.contentVersion=input.contentVersion;}
  if(input.map!==undefined){if(c.game!=='mapwiz'||input.map!=='world')throw Error('invalid_config');c.map='world';}
  if(input.questionMode!==undefined){if(c.game!=='kommuner'||input.questionMode!=='centres')throw Error('invalid_config');c.questionMode=input.questionMode;}
  if(input.scoring!==undefined){if(!shapeQuiz(c.game)||input.scoring!=='attempts-v1')throw Error('invalid_config');c.scoring='attempts-v1';}
@@ -52,7 +52,7 @@ export function pool(c){
  return data.countries.filter(t=>names.has(t.country)&&(c.game==='flags'||c.game==='flagcapital'||c.game==='capitals'&&c.countryDisplay==='flag'?t.hasFlag:true));
 }
 function mapRounds(c,difficulties=data.mapwizDifficulties){
- const available=id=>(c.contentVersion>=4||!addedTargets.has(id))&&(c.contentVersion>=3||!stateTargets.has(id))&&(c.contentVersion>=2||!expandedMapTargets.has(id));
+ const available=id=>(c.contentVersion>=5||!themedTargets.has(id))&&(c.contentVersion>=4||!addedTargets.has(id))&&(c.contentVersion>=3||!stateTargets.has(id))&&(c.contentVersion>=2||!expandedMapTargets.has(id));
  if(c.difficulties){
   const additions=c.map==='world'?null:new Set(data.mapwizAdditions);
   const buckets=c.difficulties.map(level=>difficulties[level].filter(id=>(!additions||!additions.has(id))&&available(id)));
@@ -120,10 +120,11 @@ export function answer(s,input,now){
  const t=target(s,s.current.target);
  if(s.config.game==='mapwiz'){
   if(typeof input.lat!=='number'||typeof input.lon!=='number'||!Number.isFinite(input.lat)||!Number.isFinite(input.lon)||Math.abs(input.lat)>90||Math.abs(input.lon)>180)throw Error('invalid_answer');
-  const km=distance(input,t),elapsed=Math.max(0,(now-s.current.issuedAt)/1000),norway=s.config.map!=='world'&&(s.config.difficulties?t.category==='place:Norge':s.config.categories.length===1&&s.config.categories[0]==='place:Norge'),points=mapScore(km,elapsed,norway);
-  s.score+=points.points;s.baseTotal+=points.base;s.bonusTotal+=points.bonus;s.results.push({name:t.name,...points,km});s.index++;
+  const point=answerPoint(t,input);
+  const km=distance(input,point),elapsed=Math.max(0,(now-s.current.issuedAt)/1000),norway=s.config.map!=='world'&&(s.config.difficulties?t.category==='place:Norge':s.config.categories.length===1&&s.config.categories[0]==='place:Norge'),points=mapScore(km,elapsed,norway);
+  s.score+=points.points;s.baseTotal+=points.base;s.bonusTotal+=points.bonus;s.results.push({name:t.answer||t.name,...points,km});s.index++;
   if(s.index===10)finish(s,now);else s.awaitingNext=true;
-  return {correct:true,...points,km,answer:{lat:t.lat,lon:t.lon}};
+  return {correct:true,...points,km,answer:t.answer?{...point,label:t.answer}:point};
  }
  if(!s.current.options.includes(input.choice))throw Error('invalid_answer');
  const correct=input.choice===s.current.target;s.index++;if(correct)s.score++;else s.failed=true;

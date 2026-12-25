@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 import worker from '../services/geography-scores/worker.mjs';
 import seed from '../assets/geography/mapwiz-levels.json' with {type:'json'};
 import {data,defaultLevels,readMapWizLevels,splitLevels,drawMapWiz} from '../services/geography-scores/mapwiz-live.mjs';
-import {generate} from '../services/geography-scores/monster-maps.mjs';
+import {generate,grade,skip} from '../services/geography-scores/monster-maps.mjs';
 import {createQuizSession,answerQuizSession} from '../services/geography-scores/quizlab-rules.mjs';
-import {create,board} from '../services/geography-scores/rules.mjs';
+import {create,board,answer,distance} from '../services/geography-scores/rules.mjs';
 
 const config={game:'mapwiz',difficulties:['easy'],contentVersion:4,map:'world'};
 const keys=['easy','medium','hard'];
@@ -44,7 +44,7 @@ function mockLevels(t,values,revision){
 }
 
 test('The default contains all 50 states once and keeps v1/v2 target IDs and ranking keys',()=>{
- assert.equal(seed.ids.length,992);assert.equal(new Set(seed.ids).size,992);
+ assert.equal(seed.ids.length,1102);assert.equal(new Set(seed.ids).size,1102);
  const points=seed.ids.map(id=>JSON.parse(id));
  const old=points.filter(([k,n])=>k==='regions'&&['Florida','Alaska'].includes(n)||k==='islands'&&n==='Hawaii');
  assert.equal(old.length,3);assert.equal(data.mapwiz.states.length,47);
@@ -69,7 +69,7 @@ test('Only anonymous GET to the fixed URL. Bad HTTP, JSON, invalid settings and 
  const get=t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:404}));
  assert.equal(await readMapWizLevels(),defaultLevels);
  const [url,options]=get.mock.calls[0].arguments;
- assert.equal(url,'https://onlyfag.no/stat/mapwiz-levels?v=4');
+ assert.equal(url,'https://onlyfag.no/stat/mapwiz-levels?v=5');
  assert.deepEqual(options,{method:'GET',cache:'no-store',redirect:'error',signal:options.signal});
  get.mock.mockImplementation(async()=>Response.json({revision:1,values:stateOnly}));
  assert.equal(await readMapWizLevels(),stateOnly);
@@ -143,7 +143,7 @@ test('Quizlab catalog and new sessions follow edits, but an existing session kee
  const token=session.token;
  const catalog=await call('/quizlab/catalog');
  const map=catalog.modules.find(m=>m.id==='mapwiz');
- assert.equal(map.poolSize,992);assert.equal(catalog.categories.find(c=>c.id==='mapwiz').count,992);
+ assert.equal(map.poolSize,1102);assert.equal(catalog.categories.find(c=>c.id==='mapwiz').count,1102);
  assert.deepEqual(map.difficulties.map(d=>d.count),Object.values(splitLevels(stateOnly)).map(v=>v.length));
  write(stateOnly.replaceAll('0','x').replaceAll('1','0').replaceAll('x','1'));
  const newer=await call('/quizlab/quizzes/quizstate/sessions',{});
@@ -162,7 +162,7 @@ test('The 150 approved positions and their exact levels are available to v4 clie
  const normal=new Set([1,2,3,4,5,8,11,12,19,20,26,35,36,38,45,54,55,58,59,60,61,62,63,64,65,67,69,71,74,76,77,78,81,82,85,86,89,91,98,99,107,108,109,110,111,112,113,114,115,116,118,121,122,130,131,132,137,139,141,142,143,144,145,146,147]);
  const brutal=new Set([10,17,23,28,30,32,41,93,94,96,127,157,158,159,160]);
  const expected=Array.from({length:160},(_,i)=>i+1).filter(n=>!omitted.has(n));
- const added=seed.ids.slice(842);
+ const added=seed.ids.slice(842,992);
  assert.deepEqual(added.map(id=>seed.added[id].number).sort((a,b)=>a-b),expected);
  const lookup=new Map(Object.values(data.mapwiz).flat().map(t=>[t.id,t]));
  for(const [i,id] of added.entries()){
@@ -239,4 +239,80 @@ test('The session API filters brand new IDs for v3 and returns a complete v4 pla
   assert.equal(answer.feedback.base,100);
   if(i<9)await call('/next',{requestId:crypto.randomUUID()},v3.token);
  }
+});
+
+test('The v5 suffix contains only approved themes. Older clients never receive them',()=>{
+ const current={...config,contentVersion:5};
+ assert.equal(board(current),board(config));
+ assert.deepEqual(new Set(Object.keys(seed.themes)),new Set(seed.ids.slice(992)));
+ assert.equal(Object.keys(seed.themes).length,110);
+ const numbers=new Set();
+ for(const [i,id] of seed.ids.slice(992).entries()){
+   const [category,prompt,lat,lon]=JSON.parse(id),theme=seed.themes[id];
+   assert.equal(seed.values[i+992],'0');
+   assert.ok(theme.answer&&theme.categoryLabel&&theme.site&&theme.explanation);
+   assert.ok(lat>=-84&&lat<=81&&Math.abs(lon)<=180,prompt);
+   assert.equal(data.mapwiz[category].find(t=>t.id===id).answer,theme.answer);
+   numbers.add(theme.number);
+ }
+ for(const n of [163,175,177,179,185,186,188,198,200,223,224])assert.ok(!numbers.has(n));
+ for(let n=211;n<=240;n++)if(n<=220||n>=225&&n!==232)assert.ok(!numbers.has(n));
+ for(const n of [232,241,248,251,254,256])assert.ok(numbers.has(n));
+ for(let i=0;i<50;i++)assert.ok(create(config,0).targets.every(id=>!seed.themes[id]));
+ const id=seed.ids.find(id=>seed.themes[id]?.number===254);
+ const s=create(current,0);s.current.target=s.plan[0].target=s.targets[0]=id;
+ const r=answer(s,{question:s.current.id,lat:-84,lon:176},100);
+ assert.equal(r.km,0);assert.equal(r.answer.lon,176);assert.equal(r.answer.label,seed.themes[id].answer);
+});
+
+test('Thematic draws avoid aliases, retain geographic spread and do not impose a quota',()=>{
+ const easy=data.mapwizDifficulties.easy;
+ let n=0,state=12970;
+ const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
+ for(let i=0;i<400;i++){
+   const ids=drawMapWiz(Array(10).fill(easy),random);
+   checkRound(ids);
+   const points=[];
+   for(const id of ids){
+     const [,name,lat,lon]=JSON.parse(id),site=(seed.themes[id]?.site||name).toLowerCase();
+     if(seed.themes[id])n++;
+     for(const t of points){
+       assert.notEqual(t.site,site);
+       assert.ok(distance(t,{lat,lon})>=20);
+     }
+     points.push({site,lat,lon});
+   }
+ }
+ assert.ok(n>400&&n<1200,String(n));
+});
+
+test('Geokampen reveals the solution only on grading or skipping, within its map crop',()=>{
+ const easy=seed.ids.slice(992);
+ const questions=generate('mapwiz',5,Math.random,{...data.mapwizDifficulties,easy});
+ for(const q of questions){
+   const {name,category,categoryLabel}=q.public,{lat,lon}=q.secret;
+   const theme=seed.themes[JSON.stringify([category,name,lat,lon])];
+   assert.ok(lat>=-58.8&&lat<=78.5);
+   assert.equal(categoryLabel,theme.categoryLabel);assert.ok(!q.public.answer);
+   const result=grade('mapwiz',q,{lat,lon});
+   assert.equal(result.points,100);assert.ok(result.feedback.includes(theme.answer));
+   assert.equal(skip('mapwiz',q).feedback,theme.answer);
+ }
+});
+
+test('Quizlab uses the question as written and reveals the polar solution at the guessed longitude',()=>{
+ const id=seed.ids.find(id=>seed.themes[id]?.number===254);
+ const s=createQuizSession({categories:[{id:'mapwiz',difficulty:'easy'}],mode:'fixed',questionCount:2,secondsPerQuestion:10},0);
+ s.buckets.mapwiz=[id];
+ answerQuizSession(s,{question:s.current.question.id,skip:true},0);
+ assert.equal(s.current.question.prompt,JSON.parse(id)[1]);
+ const feedback=answerQuizSession(s,{question:s.current.question.id,lat:-84,lon:-170},0);
+ assert.equal(feedback.isThemed,true);assert.equal(feedback.answerLabel,seed.themes[id].answer);
+ assert.equal(feedback.lon,-170);assert.equal(feedback.correct,true);
+});
+
+test('A v4 snapshot keeps manual levels and appends the new questions at their defaults',async t=>{
+ const values=stateOnly.slice(0,992);
+ mockLevels(t,values,29);
+ assert.equal(await readMapWizLevels(),values+defaultLevels.slice(992));
 });

@@ -66,6 +66,8 @@ h3{font-size:19px;letter-spacing:-.45px;font-weight:700}
 .item .handle{display:flex;align-items:center;justify-content:center;align-self:stretch;min-width:23px;color:#9dadaa;touch-action:none}
 .item:hover .handle{color:var(--accent)}
 .item .name{overflow-wrap:anywhere;min-width:0;flex:1}
+.item .answer{display:block;margin-top:3px;color:var(--accent);font-size:.89em;font-weight:500}
+.item .name:has(.answer){padding-block:3px}
 .item .cat{color:#647679;font-size:12.5px;font-weight:450;text-align:right;margin-left:auto}
 .item img{object-fit:contain;width:39px;max-height:28px;filter:drop-shadow(0 0 1px #001b2044);pointer-events:none}
 .item .arrows{color:var(--accent);opacity:.4}
@@ -161,11 +163,11 @@ a{color:var(--green);font-weight:600;text-underline-offset:3px}
 <main class="wrap">
 <div class="overview">
 <div><h1>Nivåfordeling</h1><p class="hint">Dra et kort eller trykk for å flytte det. Publiser når du er ferdig.</p></div>
-<div class="tools"><button id="new" aria-pressed="false" title="Vis de sist tillagte stedene og flaggene">Nye (150)</button><button id="states" aria-pressed="false">USAs delstater</button><button id="changes" data-icon="filter" aria-pressed="false">Vis flyttede <span>0</span></button></div>
+<div class="tools"><button id="new" aria-pressed="false" title="Vis de nye temaoppgavene">Nye</button><button id="states" aria-pressed="false">USAs delstater</button><button id="changes" data-icon="filter" aria-pressed="false">Vis flyttede <span>0</span></button></div>
 </div>
 <section id="places" aria-labelledby="placesTitle">
 <div class="boardhead"><h2 id="placesTitle" data-icon="pin">Steder <small></small></h2>
-<div class="filters"><label class="search" data-icon="search"><input type="search" id="ps" placeholder="Søk etter sted" aria-label="Søk etter sted" autocomplete="off"></label>
+<div class="filters"><label class="search" data-icon="search"><input type="search" id="ps" placeholder="Søk i sted og svar" aria-label="Søk i sted og svar" autocomplete="off"></label>
 <select id="kind" aria-label="Stedskategori"><option value="">Alle kategorier</option></select></div>
 </div>
 <div class="columns"></div>
@@ -186,7 +188,8 @@ a{color:var(--green);font-weight:600;text-underline-offset:3px}
 <script id="data" type="application/json">@@DATA@@</script>
 <script>'use strict';
 const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
-const {rows,levels,version,retiredTargets,legacySize}=JSON.parse($('#data').textContent);
+const {rows,levels,version,retiredTargets,legacySize,previousSize,themeLabels}=JSON.parse($('#data').textContent);
+$('#new').textContent='Nye ('+(rows.length-previousSize)+')';
 const paths={
  pin:'M19.5 10c0 6-7.5 12-7.5 12S4.5 16 4.5 10a7.5 7.5 0 1 1 15 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  flag:'M5 22V3m0 1c6-5 9 5 16 0v10c-7 5-10-5-16 0',
@@ -208,31 +211,32 @@ const hills=[
  '<path fill="var(--mount)" d="M0 60 40 24 80 60"/><path fill="var(--peak)" d="M33 60 85 13 139 60"/><path fill="#fff" d="M69 27 85 13 102 28 90 26 86 31 79 25Z"/><path fill="var(--mount)" d="M86 60 123 37 150 60"/>',
  '<path fill="var(--mount)" d="M1 60 39 21 76 60M71 60l40-39 38 39"/><path fill="var(--peak)" d="M28 60 72 5 119 60"/><path fill="white" d="m55 26 17-21 19 22-13-4-6 8-8-9ZM29 31l10-10 9 10-9-3ZM103 29l8-8 10 10-10-4Z"/>'
 ];
-const groups={states:'Delstat i USA',capitals:'Hovedstad',cities:'By',rivers:'Elv',mountains:'Fjell / vulkan',ranges:'Fjellkjede',lakes:'Innsjø',deserts:'Ørken',islands:'Øy / halvøy',regions:'Region',seas:'Havområde',straits:'Stred / kanal m.m.',landmarks:'Severdighet',nature:'Natursted','place:Norge':'Norge',historical:'Historisk navn',flags:'Flagg'};
+const groups={states:'Delstat i USA',capitals:'Hovedstad',cities:'By',rivers:'Elv',mountains:'Fjell / vulkan',ranges:'Fjellkjede',lakes:'Innsjø',deserts:'Ørken',islands:'Øy / halvøy',regions:'Region',seas:'Havområde',straits:'Stred / kanal m.m.',landmarks:'Severdighet',nature:'Natursted','place:Norge':'Norge',historical:'Historisk navn',flags:'Flagg',...themeLabels};
 const collator=new Intl.Collator('nb',{sensitivity:'base'});
 const baseline=rows.map(r=>r[2]),ids=rows.map((r,i)=>i).sort((a,b)=>collator.compare(rows[a][1],rows[b][1]));
-const key='onlyfag:jb:mapwiz:'+rows.length,legacyKey='onlyfag:jb:mapwiz:'+legacySize;
+const draftKey=size=>'onlyfag:jb:mapwiz:'+size,key=draftKey(rows.length);
 const valid=(v,size=rows.length)=>Array.isArray(v)&&v.length===size&&v.every(x=>[0,1,2].includes(x));
 const same=(a,b)=>a.every((v,i)=>v===b[i]);
 let values=baseline.slice(),live=baseline.slice(),revision=null,publishing=false,hasLocal=true;
 const undo=[],redo=[],boards=['places','flags'],counts=[0,0],menu=$('#menu');
 let anchorY=0;let changedOnly=false,newOnly=false,owner=null,noticeTimer;
 const fold=s=>s.toLowerCase().replace(/æ/g,'ae').replace(/ø/g,'o').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const names=rows.map(r=>fold(r[1]));
+const names=rows.map(r=>fold(r[1]+' '+(r[4]||'')));
 const which=i=>rows[i][0]==='flags'?1:0;
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const cards=rows.map(([type,name,base,flag],i)=>{
+const cards=rows.map(([type,name,base,flag,answer],i)=>{
  counts[which(i)]++;
  const card=document.createElement('button');
  card.type='button';card.className='item';card.dataset.row=i;
- card.innerHTML=`<span class="handle">${icon('grip',19)}</span>${flag?`<img alt="" src="${esc(flag)}" draggable="false">`:''}<span class="name">${esc(name)}</span><span class="was" hidden>Fra ${levels[base].label}</span>${flag?'':`<span class="cat">${groups[type]}</span>`}${icon('move',15,'arrows')}`;
+ card.innerHTML=`<span class="handle">${icon('grip',19)}</span>${flag?`<img alt="" src="${esc(flag)}" draggable="false">`:''}<span class="name">${esc(name)}${answer?'<span class="answer">→ '+esc(answer)+'</span>':''}</span><span class="was" hidden>Fra ${levels[base].label}</span>${flag?'':`<span class="cat">${esc(groups[type])}</span>`}${icon('move',15,'arrows')}`;
  card.setAttribute('aria-haspopup','true');
  return card
 });
 function updateKinds(){
  const select=$('#kind'),selected=select.value;
- const source=newOnly?rows.slice(legacySize):rows;
+ const source=newOnly?rows.slice(previousSize):rows;
  select.replaceChildren(new Option('Alle kategorier',''));
+ if(!newOnly)select.add(new Option('Forrige tillegg ('+(previousSize-legacySize)+')','previous'));
  for(const k of Object.keys(groups).filter(k=>k!=='flags').sort((a,b)=>collator.compare(groups[a],groups[b]))){
    const n=source.filter(r=>r[0]===k).length;
    if(n)select.add(new Option(groups[k]+' ('+n+')',k))
@@ -250,6 +254,11 @@ function message(s,canUndo=false){
  if(canUndo){const b=document.createElement('button');b.textContent='Angre';b.onclick=()=>historyMove(false);el.append(b)}
  noticeTimer=setTimeout(()=>el.replaceChildren(),canUndo?3800:2500)
 }
+function inScope(i,kind){
+ if(newOnly&&i<previousSize)return false;
+ if(kind==='previous')return i>=legacySize&&i<previousSize;
+ return !kind||rows[i][0]===kind
+}
 function draw(j,reset=false){
  if(!j){
    $('#new').setAttribute('aria-pressed',newOnly);
@@ -258,17 +267,17 @@ function draw(j,reset=false){
    }
    const states=$('#kind').value==='states';
    $('#states').setAttribute('aria-pressed',states);
-   $('#flags').hidden=states;
+   $('#flags').hidden=newOnly||Boolean($('#kind').value&&$('#kind').value!=='previous');
  }
- const query=fold($(j?'#fs':'#ps').value.trim()),cat=j?'':$('#kind').value;
+ const query=fold($(j?'#fs':'#ps').value.trim()),cat=$('#kind').value;
  const matched=[[],[],[]],total=[0,0,0],filter=query||cat||changedOnly||newOnly;
  for(const i of ids){
   if(which(i)!==j)continue;
   const [type,name]=rows[i],v=values[i],diff=live[i]!==v;
   total[v]++;
-  if((newOnly&&i<legacySize)||(cat&&type!==cat)||(changedOnly&&!diff)||(query&&!names[i].includes(query)))continue;
+  if(!inScope(i,cat)||(changedOnly&&!diff)||(query&&!names[i].includes(query)))continue;
   const el=cards[i];el.classList.toggle('changed',diff);el.querySelector('.was').hidden=!diff;if(diff)el.querySelector('.was').textContent='Fra '+levels[live[i]].label;
-  el.setAttribute('aria-label',name+', '+groups[type]+', '+levels[v].label+'. Velg nytt nivå');
+  el.setAttribute('aria-label',name+(rows[i][4]?', '+rows[i][4]:'')+', '+groups[type]+', '+levels[v].label+'. Velg nytt nivå');
   matched[v].push(el)
  }
  const before=lists[j].map(el=>el.scrollTop);
@@ -284,7 +293,8 @@ function draw(j,reset=false){
 }
 function status(){
  $('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length;
- $('#changes span').textContent=ids.filter(i=>(!newOnly||i>=legacySize)&&values[i]!==live[i]).length;
+ const kind=$('#kind').value;
+ $('#changes span').textContent=ids.filter(i=>inScope(i,kind)&&values[i]!==live[i]).length;
  $('#changes').setAttribute('aria-pressed',changedOnly);
  $('#totals').textContent=rows.length+' oppgaver  ·  '+levels.map(({label},v)=>label+' '+values.filter(n=>n===v).length).join('  ·  ');
  const dirty=!same(values,live);
@@ -330,13 +340,14 @@ function filter(mode){
  clearFilters();newOnly=mode==='new';
  // Rebuild before selecting a category that did not exist in the new batch.
  updateKinds();$('#kind').dataset.scope=String(newOnly);
- if(mode==='states')$('#kind').value='states';
+ if(mode==='states'||mode==='previous')$('#kind').value=mode;
  draw(0,true);draw(1,true);status();window.scrollTo(0,0);active()
 }
 $('#new').onclick=()=>filter(newOnly?'':'new');
 $('#states').onclick=()=>filter($('#kind').value==='states'?'':'states');
 $('#changes').onclick=()=>{changedOnly=!changedOnly;draw(0,true);draw(1,true);status()};
-$('#kind').onchange=$('#ps').oninput=()=>draw(0,true);$('#fs').oninput=()=>draw(1,true);
+$('#kind').onchange=()=>{draw(0,true);draw(1,true);status();active()};
+$('#ps').oninput=()=>draw(0,true);$('#fs').oninput=()=>draw(1,true);
 function clearFilters(){$('#ps').value=$('#fs').value=$('#kind').value='';changedOnly=newOnly=false}
 function closeMenu(focus=false){
  if(!owner)return;owner.setAttribute('aria-expanded','false');menu.hidden=true;
@@ -353,7 +364,7 @@ function showMenu(el,html){
 }
 function pick(el){
  const i=+el.dataset.row;
- showMenu(el,`<div class="mt">${esc(rows[i][1])}</div><div class="sub">${groups[rows[i][0]]} · Flytt til</div>`+levels.map(({label},v)=>`<button class="option column c${v}" data-to="${v}" ${values[i]===v?'disabled':''}><i></i>${label} ${values[i]===v?'<small>Nåværende</small>':''}</button>`).join(''));
+ showMenu(el,`<div class="mt">${esc(rows[i][1])}</div><div class="sub">${esc(groups[rows[i][0]])} · Flytt til</div>`+levels.map(({label},v)=>`<button class="option column c${v}" data-to="${v}" ${values[i]===v?'disabled':''}><i></i>${label} ${values[i]===v?'<small>Nåværende</small>':''}</button>`).join(''));
  menu.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{closeMenu();move(i,+b.dataset.to);el.focus({preventScroll:true})})
 }
 document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!owner?.contains(e.target))closeMenu()},true);
@@ -437,7 +448,7 @@ $('#file').onchange=async e=>{
   if(file.size>2000000)throw Error();
   const a=JSON.parse(await file.text()).assignments;
   const size=Object.values(a).reduce((s,g)=>s+Object.keys(g).length,0);
-  if(size!==rows.length&&size!==legacySize)throw Error();
+  if(![rows.length,previousSize,legacySize].includes(size))throw Error();
   const next=rows.map(([k,n],i)=>i>=size?values[i]:levels.findIndex(v=>v.id===a[k][n]));
   if(!valid(next))throw Error();
   replace(next,'Importer fordelingen')
@@ -456,13 +467,13 @@ function active(){
  jumps.forEach((el,j)=>el.setAttribute('aria-pressed',Boolean(j)===flags))
 }
 for(const b of jumps)b.onclick=()=>{
- if(b.dataset.jump==='flags'&&$('#flags').hidden){$('#kind').value='';draw(0,true)}
+ if(b.dataset.jump==='flags'&&$('#flags').hidden)filter('');
  const motion=matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth';
  if(b.dataset.jump==='flags')$('#flags').scrollIntoView({behavior:motion,block:'start'});
  else window.scrollTo({top:0,behavior:motion})
 };
 window.addEventListener('scroll',active,{passive:true});window.addEventListener('resize',active);
-const endpoint='/jb/levels?v=4';
+const endpoint='/jb/levels?v=5';
 function accept(data){
  if(!Number.isSafeInteger(data.revision)||typeof data.values!=='string'||data.values.length!==rows.length||/[^012]/.test(data.values))throw Error();
  live=Array.from(data.values,Number);revision=data.revision
@@ -483,18 +494,20 @@ async function start(){
   accept(await r.json());values=live.slice();
   const initial=new URLSearchParams(location.search).get('filter');
   newOnly=initial==='new';updateKinds();$('#kind').dataset.scope=String(newOnly);
-  if(initial==='states')$('#kind').value='states';
+  if(initial==='states'||initial==='previous')$('#kind').value=initial;
   try{
-    const saved=JSON.parse(localStorage.getItem(key));
-    if(valid(saved?.values)&&valid(saved?.live))rebase(saved.live,saved.values);
-    else {
-      const previous=JSON.parse(localStorage.getItem(legacyKey));
-      if(valid(previous?.values,legacySize)&&valid(previous?.live,legacySize)){
-        const rest=live.slice(legacySize);
-        rebase(previous.live.concat(rest),previous.values.concat(rest));
+    for(const size of [rows.length,previousSize,legacySize]){
+      const source=draftKey(size);
+      let saved;
+      try{saved=JSON.parse(localStorage.getItem(source))}catch{continue}
+      if(!valid(saved?.values,size)||!valid(saved?.live,size))continue;
+      const rest=live.slice(size);
+      rebase(saved.live.concat(rest),saved.values.concat(rest));
+      if(source!==key){
         save();
-        if(hasLocal)localStorage.removeItem(legacyKey)
+        if(hasLocal)localStorage.removeItem(source)
       }
+      break
     }
   }catch{hasLocal=false}
   document.querySelector('main').inert=false;
@@ -510,7 +523,11 @@ async function publish(){
  const next=values.slice(),before=live.slice();publishing=true;status();
  try{
   const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,values:next.join('')})});
-  if(r.status===401){location.replace('/jb?next=mapwiz'+(newOnly?'-new':$('#kind').value==='states'?'-states':''));return}
+  if(r.status===401){
+    const kind=$('#kind').value;
+    location.replace('/jb?next=mapwiz'+(newOnly?'-new':['states','previous'].includes(kind)?'-'+kind:''));
+    return
+  }
   if(r.status===422){message('Behold minst 14 kartoppgaver til Geokampen på hvert nivå.');return}
   if(r.status===409){
     accept(await r.json());rebase(before,values);undo.length=redo.length=0;

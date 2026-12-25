@@ -179,12 +179,13 @@ const heading=(title,detail='')=>`<div class="mqm-heading"><h2>${title}</h2><spa
 const stage=(svg,cls='')=>`<div class="mqm-stage ${cls}">${svg}${zoomControl}</div>`;
 function mapHeading(ctx,detail) {
   const {root,question,escape}=ctx;
+  const themed=ctx.mode==='mapwiz'&&question.categoryLabel;
   const name=question.category==='states'?question.name.replace(/^Delstaten /,''):question.name;
   const progress=root.closest('.game')?.querySelector('#progress')?.textContent;
   const meta=[detail,question.level].filter(Boolean).map(escape).join(' · ');
   return `<div class="mqm-card" title="Dra for å flytte boksen">
     <div class="mqm-heading"><div class="mqm-progress">${escape(progress||'')}</div>
-      <h2>${ctx.mode==='mapwiz'?'Plasser':'Finn'} ${escape(name)}</h2>
+      <h2>${themed?'':ctx.mode==='mapwiz'?'Plasser ':'Finn '}${escape(name)}</h2>
       <div class="mqm-meta">${meta}</div></div>
     <div class="mqm-note" role="status"></div></div>`;
 }
@@ -378,7 +379,7 @@ async function mapwiz(ctx,el){
   const terrain=(await imageReady(relief)).cloneNode();
   if(signal.aborted)return;
   const category=['Alaska','Florida','Hawaii'].includes(q.name)?'states':q.category;
-  el.innerHTML=mapHeading(ctx,categories[category])+
+  el.innerHTML=mapHeading(ctx,q.categoryLabel||categories[category])+
     stage(`<svg class="mqm-surface" role="application" aria-label="Verdenskart. Velg punkt med mus eller berøring. Bruk piltaster og Enter for å plassere i midten." tabindex="0">
       <g class="mqm-pins"></g>
     </svg>`,'mqm-world')+
@@ -441,6 +442,7 @@ async function mapwiz(ctx,el){
     button.hidden=true;
     note.textContent='';
     if(!loc || !Number.isFinite(loc.lat))return;
+    if(q.categoryLabel&&loc.name)el.querySelector('.mqm-heading h2').textContent=loc.name;
     const target=project(loc);
     let line='';
     if(pin){
