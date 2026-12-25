@@ -143,6 +143,7 @@ try {
     assert(!await start.isVisible());
     assert.equal(await flag.getAttribute('src'), flagTarget.flag);
     assert(!(await panel.innerText()).includes(flagTarget.name));
+    assert.equal(await get('.eq-intro').innerText(),'Klikk på stedet i kartet.');
     async function tooltip(trigger, expected) {
       const before = await panel.boundingBox();
       if (mobile) await trigger.tap();
@@ -194,11 +195,16 @@ try {
       const dy = radius * 1.25**10 * (Math.sin(lat)*Math.cos(47*d)-Math.cos(lat)*Math.sin(47*d)*Math.cos(dl));
       await page.touchscreen.tap(x+dx,y-dy);
       await get('.eq-stats').waitFor();
+      assert(await get('#earth-overview').isVisible());
+      assert.match(await get('.eq-intro').innerText(),/Sikt mot midten av området/);
       await markerAt(correct,x+dx,y-dy);
       assert(!await arrow.isVisible());
       assert(parseKm(await get('.eq-body strong').innerText()) < 9);
       await fits();
       await tooltip(get('.eq-place'),flagTarget.description);
+      await get('#earth-overview').tap();
+      await get('.earth-layers').waitFor({state:'hidden'});
+      assert.equal(await get('.eq-stats b').first().innerText(),'1');
       // The mobile run ends at 21 and misses the list. No name input is offered.
       await page.evaluate(() => {
         const el = document.getElementById('earth-canvas');
@@ -240,6 +246,8 @@ try {
         }
         const target = questions[count-1], place = get('.eq-place');
         assert.equal(await place.innerText(),target.answer||target.name);
+        if (count===1) assert.match(await get('.eq-intro').innerText(),/landet, elva eller fjellkjeden/);
+        else assert.equal(await get('.eq-intro').count(),0);
         const distance = distanceFrom(target,guess);
         if (count===1) {
           await markerAt(route.locator(':scope > circle'),x,y);
@@ -307,6 +315,7 @@ try {
       await get('.eq-next').click();
       await flag.waitFor();
       assert(await get('.eq-info').isVisible());
+      assert.equal(await get('.eq-intro').count(),0);
       assert(!await finish.isVisible());
       // Cross the date line between frames. The API only accepts ±180°.
       await page.evaluate(()=>{

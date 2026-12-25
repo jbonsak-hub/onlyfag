@@ -181,6 +181,21 @@ export function createQuiz(home, globe) {
   const next=find('.eq-next'), finish=find('.eq-finish'), tip=tooltip(home,panel);
   let count, sum, target, result, game, ended, retry, save, round=0;
   tip.bind(info,()=>'Sikt mot midten av området. For elver velger du punktet halvveis langs løpet. For flagg velger du midten av landet.');
+  // Remember each step separately, including when a player closes the quiz before answering.
+  const seen = new Set();
+  function guideOnce(step, text) {
+    const key='onlyfag:globus:tips:'+step;
+    if (seen.has(step)) return;
+    seen.add(step);
+    try {
+      if (localStorage.getItem(key)==='1') return;
+      localStorage.setItem(key,'1');
+    } catch { /* A private browser can still remember the tips for this page. */ }
+    const note=document.createElement('small');
+    note.className='eq-intro';
+    note.textContent=text;
+    body.append(note);
+  }
   function wait(message) {
     tip.hide();
     next.hidden=true;
@@ -218,13 +233,14 @@ export function createQuiz(home, globe) {
       img.onerror = () => {
         if (!img.isConnected) return;
         category.textContent=categoryNames.countries;
-        body.textContent=target.name;
+        img.replaceWith(document.createTextNode(target.name));
       };
       img.src = target.flag;
       body.replaceChildren(img);
     } else body.textContent=target.name;
     next.hidden=true;
     home.classList.add('eq-guessing');
+    if (!count) guideOnce('start','Klikk på stedet i kartet.');
     if (game.offline) body.insertAdjacentHTML('beforeend','<small>Frakoblet · uten poengliste</small>');
     globe.focus();
   }
@@ -267,6 +283,7 @@ export function createQuiz(home, globe) {
     const place=find('.eq-place');
     place.textContent=target.answer||target.name;
     tip.bind(place,()=>target.description || categoryFor(target));
+    if (count===1) guideOnce('resultat','Sikt mot midten av området – landet, elva eller fjellkjeden.');
     next.hidden=false;
     finish.hidden=count<=20;
     globe.hold();

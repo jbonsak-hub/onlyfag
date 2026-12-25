@@ -10,7 +10,7 @@
   const narrow = matchMedia('(max-width: 860px)');
   const rad = Math.PI / 180;
   const radiusFraction = .3728;
-  const maxZoom = 16;
+  const maxZoom = 512;
   const initialLatitude = 47, initialLongitude = 16;
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const pointers = new Map();
@@ -46,7 +46,7 @@
     quizButton.setAttribute('aria-busy','true');
     try {
       if (!quiz) {
-        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=1184ef7943e2',directory));
+        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=69e418986c2c',directory));
         quiz=await createQuiz(home,globe);
       }
       if (home.style.display!=='none') await quiz.open();
@@ -60,6 +60,84 @@
       if (!quiz?.active) requestFrame();
     }
   });
+
+  // The camera is independent of tile loading. Never hold up a gesture, a
+  // question or the result markers while a higher resolution view is loading.
+  const layers=home.querySelector('.earth-layers'), credits=home.querySelector('.earth-credits');
+  const satelliteButton=layers.querySelector('#earth-satellite');
+  const terrainButton=layers.querySelector('#earth-terrain');
+  const layerStatus=layers.querySelector('[role=status]');
+  const satelliteZoom=8;
+  let preferPhoto=!navigator.connection?.saveData, layerVisible=false;
+  let photoImport, photoCache, photoRenderer, offMap=false, photoState='', statusTimer;
+  function reportPhoto(state) {
+    if (state===photoState && (state!=='ready'||photoRenderer===renderer))return;
+    photoState=state;
+    clearTimeout(statusTimer);
+    layerStatus.textContent='';
+    if(state==='loading'){
+      statusTimer=setTimeout(()=>{layerStatus.textContent='Henter satellittbilde …';},550);
+    }else if(state==='ready'){
+      offMap=false;
+      photoRenderer=renderer;
+      requestFrame();
+    }else if(state==='fallback'){
+      layerStatus.textContent='Viser terreng her';
+      offMap=true;
+      requestFrame();
+    }
+  }
+  function chooseLayer(photo){
+    preferPhoto=photo;
+    terrainButton.setAttribute('aria-pressed',String(!photo));
+    satelliteButton.setAttribute('aria-pressed',String(photo));
+    reportPhoto('');
+    if(!photo || offMap){photoCache?.pause();credits.open=false;}
+    requestFrame();
+  }
+  layers.querySelector('#earth-overview').onclick=()=>{
+    aim(initialLatitude,initialLongitude,1);
+    globe.focus();
+  };
+  terrainButton.onclick=()=>chooseLayer(false);
+  satelliteButton.onclick=()=>chooseLayer(true);
+  chooseLayer(preferPhoto);
+  home.addEventListener('pointerdown',e=>{if(credits.open&&!credits.contains(e.target))credits.open=false;});
+  credits.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&credits.open){event.stopPropagation();credits.open=false;}
+  });
+  function photosEnabled(){
+    return zoom>=satelliteZoom && typeof createImageBitmap==='function';
+  }
+  function showPhotos(){
+    const show=photosEnabled();
+    if(layerVisible!==show){
+      layers.hidden=!show;
+      layerVisible=show;
+      if(!show){photoCache?.pause();reportPhoto('');credits.open=false;}
+    }
+    let active=false;
+    if(show && preferPhoto && !offMap && photoRenderer===renderer) {
+      const w=canvas.clientWidth,h=canvas.clientHeight;
+      active=photoCache.covers(lat*rad,lon*rad,Math.min(w,h)*zoom*radiusFraction,w,h);
+    }
+    if (credits.hidden===active) credits.hidden=!active;
+    return active;
+  }
+  const photoIdle=()=>visible && !document.hidden && photosEnabled() && preferPhoto &&
+    !moving && !transition && !pointers.size && !!renderer && !(rotationPreference&&!quiz?.active);
+  function updatePhoto(){
+    if(!photoIdle())return;
+    if(!photoCache) {
+      photoImport??=import(new URL('satellite.js?v=08e593c7d032',directory)).then(({satelliteCache})=>{
+        photoCache=satelliteCache(requestFrame,photoIdle,reportPhoto);
+        updatePhoto();
+      }).catch(()=>reportPhoto('fallback'));
+      return;
+    }
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    photoCache.update(renderer,lat*rad,lon*rad,Math.min(w,h)*zoom*radiusFraction,w,h,devicePixelRatio||1);
+  }
 
   // Full quality at rest. Only scale down during a gesture if the device is
   // dropping frames, and restore the original pixel ratio after the gesture.
@@ -85,7 +163,8 @@
     const spinning = !quizButton.disabled && !quiz?.active && !pointers.size && (rotationPreference ?? (!reducedMotion.matches && zoom<=1.15));
     const inMotion = moving || !!transition;
     // Sparse key presses and wheel events should not be treated as dropped frames.
-    if (inMotion && previousMove && now-previousMove>28 && requestedAt-previousMove<25) slowFrames++;
+    const closeUp=zoom>=satelliteZoom;
+    if (inMotion && previousMove && now-previousMove>(closeUp?22:28) && requestedAt-previousMove<(closeUp?45:25)) slowFrames++;
     if (slowFrames>=3) {
       motionScale=motionScale===1 ? .62 : .4;
       slowFrames=0;
@@ -100,13 +179,14 @@
     } else if (spinning && previous) lon += Math.min(now - previous, 80) * .0012;
     previous = now;
     lon = ((lon + 180) % 360 + 360) % 360 - 180;
-    const pixelRadius = renderer.draw(lat * rad, lon * rad, zoom, inMotion);
+    const pixelRadius = renderer.draw(lat * rad, lon * rad, zoom, inMotion, showPhotos());
     if (quiz?.active) quiz.draw(lat*rad,lon*rad,Math.min(canvas.clientWidth,canvas.clientHeight)*radiusFraction*zoom,
       canvas.clientWidth/2,canvas.clientHeight/2);
     // At the centre of the screen the atlas supplies one texel per 2πR pixels.
     if (!inMotion && pixelRadius*2*Math.PI > texture.naturalWidth*.84 && (zoom>1 || !navigator.connection?.saveData)) improve();
     if (!inMotion && !spinning && !pointers.size && zoom>=4 &&
         (pixelRadius*2*Math.PI>6400 || zoom>=6)) requestDetails();
+    if(!inMotion && !spinning && !pointers.size && layerVisible)updatePhoto();
     surface.classList.add('has-surface');
     if (transition || inMotion && !moving) requestFrame();
     else if (spinning) timer = setTimeout(requestFrame, 30);
@@ -115,6 +195,7 @@
     clearTimeout(timer);
     cancelAnimationFrame(frame);
     frame = previous = 0;
+    photoCache?.pause();
   }
   function stopTransition() {
     transition = null;
@@ -125,14 +206,15 @@
     for (const pointer of pointers.values()) pointer.tap=false;
     const next=clamp(zoom * factor, .78, maxZoom);
     if (anchor && next!==zoom) {
-      // Keep the geographic point under the cursor fixed when zooming.
+      // Keep the geographic point under the cursor fixed even across the date line.
       const x=anchor.x*zoom/next, y=anchor.y*zoom/next;
       if (x*x+y*y<.99) {
         const z=Math.sqrt(1-x*x-y*y);
         const angle=Math.asin(clamp(Math.sin(anchor.lat*rad)/Math.sqrt(1-x*x),-1,1));
         const tilt=clamp(angle-Math.atan2(y,z),-Math.PI/2,Math.PI/2);
         const bearing=anchor.lon-Math.atan2(x,z*Math.cos(tilt)-y*Math.sin(tilt))/rad;
-        if (Math.abs(bearing-lon)<60) {lat=tilt/rad;lon=bearing;}
+        const delta=((bearing-lon+540)%360)-180;
+        if (Math.abs(delta)<60) {lat=tilt/rad;lon+=delta;}
       }
     }
     zoom=next;
@@ -160,7 +242,9 @@
         dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);
         vec3 land=texture2DGradEXT(relief,uv,dx*.78,dy*.78).rgb;`:'vec3 land=texture2D(relief,uv).rgb;';
     const fragment = extensions+`precision highp float;
-      uniform sampler2D relief,tiles,pages;
+      uniform sampler2D relief,tiles,pages,satellite;
+      uniform vec4 bounds;
+      uniform float showSatellite;
       uniform float detail;
       uniform vec2 view;
       uniform float radius,longitude;
@@ -172,11 +256,21 @@
         if(coverage<=0.)discard;
         float z=sqrt(max(0.,1.-d*d));
         vec3 n=vec3(p,z);
-        float lat=asin(clamp(p.y*tilt.y+z*tilt.x,-1.,1.));
+        float north=p.y*tilt.y+z*tilt.x;
+        float lat=showSatellite>0. ? atan(north,length(vec2(p.x,z*tilt.y-p.y*tilt.x))) : asin(clamp(north,-1.,1.));
         float lon=longitude+atan(p.x,z*tilt.y-p.y*tilt.x);
         vec2 uv=vec2(lon/6.283185307+.5,.5-lat/3.141592654);
         float light=dot(n,vec3(-.40,.44,.805));
         float gain=.68+.40*max(0.,light);
+        if(showSatellite>0.){
+          vec2 delta=uv-bounds.xy;
+          delta.x-=floor(delta.x+.5);
+          vec2 st=delta*bounds.zw+.5;
+          // Coverage was checked once for the entire frame.
+          vec3 c=texture2D(satellite,st).rgb;
+          gl_FragColor=vec4(c*(1.73-.73*c)*gain,coverage);
+          return;
+        }
         if(detail>0.){
           vec2 q=vec2(fract(uv.x),clamp(uv.y,0.,.999999));
           vec2 grid=vec2(24.,12.);
@@ -219,7 +313,7 @@
     const point = gl.getAttribLocation(program, 'point');
     gl.enableVertexAttribArray(point);
     gl.vertexAttribPointer(point, 2, gl.FLOAT, false, 0, 0);
-    const locations = Object.fromEntries(['view','radius','longitude','tilt','detail'].map(n=>[n,gl.getUniformLocation(program,n)]));
+    const locations = Object.fromEntries(['view','radius','longitude','tilt','detail','bounds','showSatellite'].map(n=>[n,gl.getUniformLocation(program,n)]));
     const map = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, map);
     const deviceMax = gl.getParameter(gl.MAX_TEXTURE_SIZE);
@@ -238,10 +332,18 @@
     }
     textureUnit('tiles',1,gl.LINEAR);
     textureUnit('pages',2,gl.NEAREST);
+    textureUnit('satellite',3,gl.LINEAR);
     const pages=new Uint8Array(24*12*4);
     let ready=false;
     return {
+      maxMosaic:Math.min(12,Math.floor(deviceMax/256)),
       supportsDetail:deviceMax>=3616,
+      satellite(sheet,bounds){
+        gl.activeTexture(gl.TEXTURE3);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheet);
+        gl.uniform4fv(locations.bounds,bounds);
+        gl.activeTexture(gl.TEXTURE0);
+      },
       storeTile(index,slot,evicted,bitmap) {
         gl.activeTexture(gl.TEXTURE1);
         if (!ready) gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,3616,3616,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
@@ -275,13 +377,14 @@
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
         gl.generateMipmap(gl.TEXTURE_2D);
       },
-      draw(latitude, longitude, scale, active) {
+      draw(latitude, longitude, scale, active, photo) {
         const ratio = Math.min(devicePixelRatio || 1, active ? motionScale : 2, 2600/Math.max(1,canvas.clientWidth,canvas.clientHeight));
         const width = Math.max(1,Math.round(canvas.clientWidth*ratio)), height = Math.max(1,Math.round(canvas.clientHeight*ratio));
         if (width!==canvas.width || height!==canvas.height) {
           canvas.width=width; canvas.height=height; gl.viewport(0,0,width,height);
         }
         gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform1f(locations.showSatellite,photo ? 1 : 0);
         gl.uniform2f(locations.view,width,height);
         const radius=Math.min(width,height)*radiusFraction*scale;
         gl.uniform1f(locations.radius,radius);
@@ -301,8 +404,14 @@
     let pixels, mapWidth, mapHeight, cachedLatitude, cachedRadius, cachedWidth, cachedHeight;
     let lookup, rows, lights, output, left, top;
     const detail=new Array(288);
-    let tileContext;
+    let tileContext, mosaic;
+    const tone=Float32Array.from({length:256},(_,c)=>c*(1.73-.73*c/255));
     return {
+      satellite(sheet,[cx,cy,spanX,spanY]){
+        const {width,height}=sheet;
+        mosaic={cx,cy,dx:spanX*width,dy:spanY*height,width,height,
+          pixels:sheet.getContext('2d').getImageData(0,0,width,height).data};
+      },
       supportsDetail:typeof createImageBitmap==='function',
       storeTile(index,slot,evicted,bitmap) {
         if (!tileContext) {
@@ -323,7 +432,7 @@
         pixels=off.getImageData(0,0,mapWidth,mapHeight).data;
         cachedLatitude=NaN;
       },
-      draw(latitude,longitude,scale,active) {
+      draw(latitude,longitude,scale,active,photo) {
         // Limit work during gestures on devices without WebGL. Rebuild at
         // display resolution only once the viewport has settled.
         const max=active?Math.max(448,(scale>1.15 ? 480 : 580)*motionScale):scale>1.15||quiz?.active?1460:960;
@@ -358,6 +467,29 @@
         const shift=longitude/(2*Math.PI)+1, fine=scale>=4 && !!tileContext;
         for(let i=0;i<lookup.length;i++)if(lookup[i]>=0){
           const u=lookup[i]+shift-Math.floor(lookup[i]+shift), v=rows[i], k=4*i,light=lights[i];
+          if(photo && mosaic){
+            const du=u-mosaic.cx;
+            const x=(du-Math.floor(du+.5))*mosaic.dx+mosaic.width*.5;
+            const y=(v-mosaic.cy)*mosaic.dy+mosaic.height*.5;
+            if(x>=0 && y>=0 && x<mosaic.width && y<mosaic.height){
+              const tex=mosaic.pixels;
+              if(active) {
+                const j=4*(Math.floor(y)*mosaic.width+Math.floor(x));
+                output.data[k]=tone[tex[j]]*light;output.data[k+1]=tone[tex[j+1]]*light;output.data[k+2]=tone[tex[j+2]]*light;
+              } else {
+                // Bilinear interpolation at rest, including across tile boundaries.
+                const ix=clamp(x-.5,0,mosaic.width-1),iy=clamp(y-.5,0,mosaic.height-1);
+                const x0=Math.floor(ix),y0=Math.floor(iy),fx=ix-x0,fy=iy-y0;
+                const j=4*(y0*mosaic.width+x0),r=x0===mosaic.width-1?0:4,b=y0===mosaic.height-1?0:4*mosaic.width;
+                for(let c=0;c<3;c++){
+                  const top=tone[tex[j+c]]*(1-fx)+tone[tex[j+c+r]]*fx;
+                  const bottom=tone[tex[j+c+b]]*(1-fx)+tone[tex[j+c+r+b]]*fx;
+                  output.data[k+c]=(top*(1-fy)+bottom*fy)*light;
+                }
+              }
+              continue;
+            }
+          }
           let source=pixels, j=(Math.floor(v*mapHeight)*mapWidth+Math.floor(u*mapWidth))*4;
           if (fine) {
             const x=Math.floor(u*24),y=Math.floor(v*12),tile=detail[y*24+x];
