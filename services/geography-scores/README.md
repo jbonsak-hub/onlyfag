@@ -147,23 +147,29 @@ and direction, without moving or deleting records. The standalone flag/capital
 page now redirects to the capital quiz; legacy API clients and active sessions
 remain supported. Deploy the Worker before publishing the new frontend.
 
-## MapWiz difficulty pools
+## JB place catalog and difficulty levels
 
-The shared classification in `assets/geography/mapwiz-difficulties.json` covers
-all 776 original category/name entries and 18 approved historical/polar additions
-(794 total): Normal 216, Vanskelig 350, Hjerterå 228. The generated client
-reference and server data use the same assignment. `reference.extraTargets`
-contains the source records for the additions; historical targets use
-`historical`, and the three polar targets join `regions`. Existing target IDs,
-all 111 Norwegian targets and their coordinates are retained. The new Arctic
-region target uses 80° N, 0° E as a representative point inside the requested
-northern crop; the original core-data record at 82° N is untouched.
+The ordered IDs in `assets/geography/mapwiz-levels.json` define the available
+locations. The public GET routes `/jb/levels?v=4` and `/stat/mapwiz-levels?v=4`
+return the same revision and one level per ID. The three codes 0, 1 and 2
+mean Normal, Vanskelig and Hjerterå. The seed contains the offline defaults.
+Moving an entry in JB takes effect in the next game. No rebuild is required.
+Never reorder existing IDs when adding places.
 
-`data.mapwizDifficulties` references the original-format target IDs.
-`data.mapwizAdditions` records the 18 additions so cached level clients without
-`map: "world"` still receive only their original 776 possible targets. Cached
-category clients and in-progress sessions retain their previous target IDs and
-scoring rules.
+MapWiz and Quizlab use the current levels via `mapwiz-live.mjs`. Geokampen
+takes one snapshot when a code is created. Kjente steder uses the same
+`jb-places.js` rules for its local and scored rounds. The extra dictionaries
+supply descriptions, translations and distractor groups. The available names
+come from the shared IDs. Older cached clients can still use their original
+IDs and scoreboards. The globus quiz derives its coordinate and description
+snapshot with `node scripts/build-globe-quiz-targets.cjs` and uses the live
+levels at the start of every round.
+
+Jeopardy uses JB for locations, flags and capitals. For a typical column the
+first two clues use Normal, the middle clue alternates randomly between Normal
+and Vanskelig, and 400 uses Vanskelig. One third of the 500 slots use Hjerterå,
+distributed across the board. The rest use Vanskelig. Sparse categories fall
+back to available levels and give extra choices on low-value clues.
 
 New clients send `map: "world"` and use the world map and 90 km/1800 km formula
 for every target. The world map covers the polar answers too. Omitted `map`

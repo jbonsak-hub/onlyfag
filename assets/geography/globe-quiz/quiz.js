@@ -1,6 +1,6 @@
 // The globe owns projection and camera input. The quiz only receives taps on land or sea.
 import {greatCircle} from './game.js?v=09114f3a8167';
-import {startGame} from './online.js?v=f3e193d20001';
+import {startGame} from './online.js?v=e468503390a4';
 const categoryNames = {
   historical:'Historisk navn', states:'Delstat i USA', flags:'Flagg', countries:'Land', capitals:'Hovedstad', cities:'By', rivers:'Elv',
   mountains:'Fjell', ranges:'Fjellkjede', deserts:'Ørken', lakes:'Innsjø',
@@ -129,6 +129,17 @@ function editName(cell,game,initial) {
   return save;
 }
 
+// Point along the route at the viewport edge, or over the horizon. If the
+// whole route has left the view, use the bearing from the centre of the globe.
+function guide(arrow, exit, target, radius, cx, cy) {
+  const {x,y,dx,dy} = exit ?? {x:0,y:0,dx:target.x,dy:target.y};
+  const angle = Math.atan2(dy,dx), u = Math.cos(angle), v = Math.sin(angle);
+  const edge = (limit,origin,direction) => Math.abs(direction)<1e-8 ? Infinity
+    : (limit-12-Math.sign(direction)*origin)/Math.abs(direction);
+  const distance = Math.min(radius-9,edge(cx,x,u),edge(cy,y,v));
+  arrow.setAttribute('transform',`translate(${cx+x+distance*u} ${cy+y+distance*v}) rotate(${angle*180/Math.PI})`);
+}
+
 export function createQuiz(home, globe) {
   const start = home.querySelector('#earth-quiz-start');
   const panel = document.createElement('aside');
@@ -160,7 +171,8 @@ export function createQuiz(home, globe) {
   route.setAttribute('aria-hidden','true');
   route.innerHTML = `<path stroke="#132f36" stroke-width="3.8"/><path stroke="white" stroke-width="2"/>
     <circle r="5.5" fill="#d34a36" stroke="white" stroke-width="2"/>
-    <g stroke="white" stroke-width="2"><circle r="8" fill="#097751"/><circle r="2.5" fill="white" stroke="none"/></g>`;
+    <g stroke="white" stroke-width="2"><circle r="8" fill="#097751"/><circle r="2.5" fill="white" stroke="none"/></g>
+    <polygon points="-7,-6 8,0 -7,6 -4,0" fill="#097751" stroke="white" stroke-width="1.8"/>`;
   home.append(route,panel);
   draggable(panel);
   const find = s => panel.querySelector(s);
@@ -257,7 +269,7 @@ export function createQuiz(home, globe) {
     tip.bind(place,()=>target.description || categoryFor(target));
     next.hidden=false;
     finish.hidden=count<=20;
-    globe.reveal(result);
+    globe.hold();
     next.focus({preventScroll:true});
   }
   function showBoard(rows) {
@@ -355,20 +367,32 @@ export function createQuiz(home, globe) {
     draw(lat,lon,radius,cx,cy) {
       if (!result) return;
       const sl=Math.sin(lon), cl=Math.cos(lon), st=Math.sin(lat), ct=Math.cos(lat);
-      const [, , marker, correct]=route.children;
-      let path='', drawing=false;
+      const [outline,line,marker,correct,arrow]=route.children;
+      let path='', drawing=false, last, exit;
       result.points.forEach(([a,b,c],i) => {
         const forward=a*cl+b*sl, visible=forward*ct+c*st>=-1e-8;
-        const x=(cx+radius*(b*cl-a*sl)).toFixed(2), y=(cy-radius*(c*ct-forward*st)).toFixed(2);
-        if (visible) path+=(drawing?'L':'M')+x+' '+y;
+        const x=radius*(b*cl-a*sl), y=radius*(forward*st-c*ct);
+        const onScreen=visible && Math.abs(x)<=cx-12 && Math.abs(y)<=cy-12;
+        if (onScreen) {
+          last={x,y};
+          exit=null;
+        } else if (last && !exit) {
+          exit=visible ? {...last,dx:x-last.x,dy:y-last.y} : {x:0,y:0,dx:last.x,dy:last.y};
+        }
+        if (visible) path+=(drawing?'L':'M')+(cx+x).toFixed(2)+' '+(cy+y).toFixed(2);
         drawing=visible;
         const pin=i===0?marker:i===result.points.length-1?correct:null;
         if (pin) {
-          pin.style.display=visible?'':'none';
-          pin.setAttribute('transform',`translate(${x} ${y})`);
+          pin.style.display=(pin===correct ? onScreen : visible)?'':'none';
+          pin.setAttribute('transform',`translate(${cx+x} ${cy+y})`);
+          if (pin===correct) {
+            arrow.style.display=onScreen?'none':'';
+            if (!onScreen) guide(arrow,exit,{x,y},radius,cx,cy);
+          }
         }
       });
-      for (const line of route.querySelectorAll('path')) line.setAttribute('d',path);
+      outline.setAttribute('d',path);
+      line.setAttribute('d',path);
     }
   };
 }

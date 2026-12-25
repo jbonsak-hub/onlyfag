@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import worker from '../services/geography-scores/worker.mjs';
 import {buildDeck} from '../services/geography-scores/monster.mjs';
+import {jbBank} from '../services/geography-scores/jb-bank.mjs';
 
 // These tests exercise the bundled defaults, never the live editor.
 test.beforeEach(t=>{t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:404}));});
@@ -276,24 +277,28 @@ if(process.env.MONSTER_PREVIEW!=='1'){
   assert.equal(rows[0].nickname,'Lag e');
   assert.equal(rows.at(-1).nickname,'Lag c');
  });
- test('All place choices match their type, with only one Norway slot per 13 questions',async()=>{
+ test('Standalone place choices match their type on pre-JB and current clients',async()=>{
   const {data,create}=await import('../services/geography-scores/rules.mjs');
-  const {items,groups}=globalThis.OnlyFagPlaces.prepare(data.places);
-  assert.equal(items.length,new Set(items.map(t=>t.place)).size);
-  for(const group of groups.values()){
-   assert.ok(group.length>=6);
-   assert.equal(group.length,new Set(group.map(t=>t.explanation)).size);
-   for(const t of group) assert.ok(!t.explanation.toLowerCase().includes(t.place.toLowerCase()),t.id);
-  }
-  const byId=new Map(items.map(t=>[t.id,t]));
-  for(const variant of ['place-desc-mc','desc-place-mc']){
-   const s=create({game:'places',variant},Date.now());
-   for(const step of s.plan){
-    assert.equal(step.options.length,6);
-    assert.ok(step.options.includes(step.target));
-    assert.ok(step.options.every(id=>byId.get(id).group===byId.get(step.target).group));
+  for(const [contentVersion,{items,groups}] of [[undefined,globalThis.OnlyFagPlaces.prepare(data.places)],[4,jbBank]]){
+   assert.equal(items.length,new Set(items.map(t=>t.place)).size);
+   for(const group of groups.values()){
+    assert.ok(group.length>=6);
+    assert.equal(group.length,new Set(group.map(t=>t.explanation)).size);
+    for(const t of group) assert.ok(!t.explanation.toLowerCase().includes(t.place.toLowerCase()),t.id);
+   }
+   const byId=new Map(items.map(t=>[t.id,t]));
+   for(const variant of ['place-desc-mc','desc-place-mc']){
+    const s=create({game:'places',variant,contentVersion},Date.now());
+    for(const step of s.plan){
+     assert.equal(step.options.length,6);
+     assert.ok(step.options.includes(step.target));
+     assert.ok(step.options.every(id=>byId.get(id).group===byId.get(step.target).group));
+    }
    }
   }
+ });
+ test('Geokampen draws only JB places and peers, with one Norway slot per 13 questions',()=>{
+  const {items,groups}=jbBank;
   for(let i=0;i<150;i++){
    const deck=buildDeck({steder:30}).deck;
    const chosen=deck.map(q=>{
@@ -308,6 +313,49 @@ if(process.env.MONSTER_PREVIEW!=='1'){
    assert.equal(new Set(chosen).size,30);
    for(let j=0;j<=17;j++)assert.equal(chosen.slice(j,j+13).filter(t=>t.topic==='Norge').length,1);
   }
+ });
+ test('Geokampen flags and capitals have four eligible, distinct JB options in both directions',()=>{
+  const flags=jbBank.targets.filter(t=>t.type==='flags'&&t.country.hasFlag);
+  const codeByName=new Map(flags.map(t=>[t.place,t.country.flagCode]));
+  const codes=new Set(codeByName.values());
+  const cities=jbBank.targets.filter(t=>t.type==='capitals'&&t.place!==t.country.country&&
+   !['gq','id','il','ps','nr'].includes(t.country.flagCode));
+  const countryByCity=new Map(cities.map(t=>[t.place,t.country.country]));
+  const countries=new Set(countryByCity.values());
+  const kinds=new Set(), flagTargets=new Set();
+  let seed=1786;
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(let i=0;i<32;i++){
+   const seen={flagg:new Set(),hovedsteder:new Set()};
+   for(const {public:q,secret,mode} of buildDeck({flagg:30,hovedsteder:30},random).deck){
+    kinds.add(q.kind);
+    const answer=q.options[secret.correctIndex];
+    assert.equal(new Set(q.options).size,4);
+    assert.equal(q.options.length,4);
+    if(q.flag)assert.ok(codes.has(q.flag));
+    let country;
+    if(mode==='flagg'){
+     country=q.kind==='flag'?answer:q.title;
+     flagTargets.add(country);
+     const choices=q.kind==='flag'?q.options.map(name=>codeByName.get(name)):q.options;
+     assert.ok(choices.every(code=>codes.has(code)));
+     assert.equal(codeByName.get(country),q.kind==='flag'?q.flag:answer);
+     for(const pair of [['ro','td'],['id','mc'],['lu','nl'],['ie','ci']]){
+      assert.ok(!pair.every(code=>choices.includes(code)));
+     }
+    }else{
+     country=q.kind==='capital'?answer:q.title;
+     const city=q.kind==='capital'?q.title:answer;
+     assert.equal(countryByCity.get(city),country);
+     assert.ok(q.options.every(value=>q.kind==='capital'?countries.has(value):countryByCity.has(value)));
+     if(q.kind==='country')assert.equal(q.options.filter(value=>countryByCity.get(value)===country).length,1);
+    }
+    assert.ok(!seen[mode].has(country),country);
+    seen[mode].add(country);
+   }
+  }
+  assert.deepEqual(kinds,new Set(['flag','flag-options','country','capital']));
+  assert.ok(flagTargets.has('Australia')&&flagTargets.has('New Zealand'));
  });
 }
 
@@ -329,6 +377,51 @@ if(process.env.MONSTER_PREVIEW!=='1'){
   const result=await call(quiz.code+'/answer',{index:0,answer:3},'b');
   assert.equal(result.score,100);
   assert.equal(db.prepare('SELECT deck FROM monster_quiz WHERE code=?').get(quiz.code).deck,deck);
+ });
+ test('Geokampen reads JB once per new eligible code and freezes the complete draw',async t=>{
+  const {call,db}=fixture();
+  t.after(()=>db.close());
+  const easyFlags=['Australia','New Zealand','Salomonøyene','Norge','Brasil'];
+  const easyCapitals=['Berlin','Paris','Madrid','Roma','London'];
+  const easy=t=>t.type==='flags'?easyFlags.includes(t.place):
+   t.type==='capitals'?easyCapitals.includes(t.place):t.type==='cities'||t.topic==='Norge';
+  let values=jbBank.targets.map(t=>easy(t)?0:1+t.index%2).join('');
+  let revision=10;
+  const reads=[];
+  fetch.mock.mockImplementation(async url=>{
+   reads.push(url);
+   return Response.json({values,revision});
+  });
+  const deck=code=>JSON.parse(db.prepare('SELECT deck FROM monster_quiz WHERE code=?').get(code).deck);
+  await call('create',{counts:{kart:1,steder:0,worldle:1}},'a',201);
+  assert.equal(reads.length,0);
+  for(const [i,mode] of ['steder','flagg','hovedsteder','mapwiz'].entries()){
+   await call('create',{counts:{[mode]:1}},String(i),201);
+   assert.equal(reads.length,i+1);
+  }
+  const spec={counts:{mapwiz:4,steder:5,flagg:5,hovedsteder:5}};
+  const {quiz}=await call('create',spec,'b',201);
+  assert.equal(reads.length,5);
+  assert.ok(reads.every(url=>url==='https://onlyfag.no/stat/mapwiz-levels?v=4'));
+  const saved=deck(quiz.code);
+  const answers=(deck,mode)=>deck.filter(q=>q.mode===mode).map(q=>q.secret.feedback);
+  assert.deepEqual(new Set(answers(saved,'flagg')),new Set(easyFlags));
+  assert.deepEqual(new Set(answers(saved,'hovedsteder').map(s=>s.split(' · ')[1])),new Set(easyCapitals));
+  for(const {public:q} of saved.filter(q=>q.mode==='steder')){
+   const row=jbBank.items.find(t=>t.explanation===q.title);
+   assert.ok(row.type==='cities'||row.topic==='Norge');
+  }
+  values=values.replaceAll('0','x').replaceAll('1','0').replaceAll('x','1');
+  revision++;
+  await call('create',spec,'b',201);
+  await call(quiz.code+'/start',{nickname:'Gamle spørsmål'},'c');
+  assert.equal(reads.length,5);
+  assert.deepEqual(deck(quiz.code),saved);
+  const newer=await call('create',spec,'d',201);
+  assert.equal(reads.length,6);
+  const changed=deck(newer.quiz.code);
+  assert.ok(answers(changed,'flagg').every(name=>!easyFlags.includes(name)));
+  assert.ok(answers(changed,'hovedsteder').every(s=>!easyCapitals.includes(s.split(' · ')[1])));
  });
  test('Street View follows places and precedes Worldle for all presets and custom games',()=>{
   const names='flagg hovedsteder kart mapwiz steder streetview worldle tradle travle geogrid'.split(' ');

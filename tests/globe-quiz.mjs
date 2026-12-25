@@ -102,6 +102,7 @@ try {
     const start = page.getByRole('button',{name:'Start geografiquiz'});
     const canvas = get('#earth-canvas'), panel = get('#earth-quiz'), finish = get('.eq-finish');
     const route = get('.earth-route'), line = route.locator('path').first();
+    const arrow = route.locator('polygon'), correct = route.locator('g');
     const fits = async () => {
       await page.waitForFunction(() => {
         const el = document.getElementById('earth-quiz'), r = el.getBoundingClientRect();
@@ -115,6 +116,16 @@ try {
     assert.equal(await panel.count(),0);
     const box = await canvas.boundingBox();
     const x = box.x+box.width/2, y = box.y+box.height/2;
+    const radius = .3728 * Math.min(box.width,box.height);
+    async function markerAt(marker,x,y) {
+      // The SVG is redrawn on the same animation frame as the globe.
+      await page.evaluate(()=>new Promise(requestAnimationFrame));
+      const point = await marker.evaluate(el=>{
+        const {e,f} = el.getScreenCTM();
+        return {x:e,y:f};
+      });
+      assert(Math.hypot(x-point.x,y-point.y)<1,'The quiz moved the camera');
+    }
     const icon = await start.boundingBox();
     assert(icon.width <= 48 && icon.x >= box.x+box.width-70 && icon.y <= box.y+24);
     assert.equal(calls('/start').length,0);
@@ -174,11 +185,12 @@ try {
       // Project the actual flag target into the front hemisphere, beyond the old 2.25× limit.
       for (let i=0; i<10; i++) await canvas.press('=');
       const d = Math.PI/180, lat = flagTarget.lat*d, dl = (flagTarget.lon-16)*d;
-      const radius = .3728 * Math.min(box.width, box.height) * 1.25**10;
-      const dx = radius * Math.cos(lat)*Math.sin(dl);
-      const dy = radius * (Math.sin(lat)*Math.cos(47*d)-Math.cos(lat)*Math.sin(47*d)*Math.cos(dl));
+      const dx = radius * 1.25**10 * Math.cos(lat)*Math.sin(dl);
+      const dy = radius * 1.25**10 * (Math.sin(lat)*Math.cos(47*d)-Math.cos(lat)*Math.sin(47*d)*Math.cos(dl));
       await page.touchscreen.tap(x+dx,y-dy);
       await get('.eq-stats').waitFor();
+      await markerAt(correct,x+dx,y-dy);
+      assert(!await arrow.isVisible());
       assert(parseKm(await get('.eq-body strong').innerText()) < 9);
       await fits();
       await tooltip(get('.eq-place'),flagTarget.description);
@@ -206,7 +218,7 @@ try {
       assert(!await start.isVisible());
     } else {
       const guesses = [];
-      let sum = 0;
+      let sum = 0, checkedHorizon = false;
       for (let count=1; count<=41; count++) {
         let guess = home;
         if (count===1) await page.mouse.click(x,y);
@@ -222,7 +234,10 @@ try {
         }
         const target = questions[count-1], place = get('.eq-place');
         assert.equal(await place.innerText(),target.name);
+        const distance = distanceFrom(target,guess);
         if (count===1) {
+          await markerAt(route.locator(':scope > circle'),x,y);
+          assert(await correct.isVisible() && !await arrow.isVisible());
           await tooltip(place,target.description);
           await line.waitFor();
           const path = await line.getAttribute('d');
@@ -233,9 +248,18 @@ try {
           await canvas.press('Home');
           for (let i=0;i<4;i++) await canvas.press('=');
           await canvas.press('ArrowRight');
+        } else if (count===2 || (!checkedHorizon && distance>10100)) {
+          // The second destination is cropped at 2.44×. A later one is behind the globe.
+          await markerAt(route.locator(':scope > circle'),x,y);
+          assert(!await correct.isVisible());
+          const tip = await arrow.boundingBox();
+          assert(tip && tip.x>=box.x && tip.y>=box.y && tip.x+tip.width<=box.x+box.width && tip.y+tip.height<=box.y+box.height);
+          if (count!==2) {
+            assert(Math.abs(Math.hypot(tip.x+tip.width/2-x,tip.y+tip.height/2-y)-radius)<14);
+            checkedHorizon=true;
+          }
         }
         guesses.push(guess);
-        const distance = distanceFrom(target,guess);
         sum += distance;
         const [n,mean] = await get('.eq-stats b').allTextContents();
         assert.equal(Number(n),count);
@@ -243,6 +267,7 @@ try {
         assert(Math.abs(parseKm(mean)-sum/count)<=.5);
         assert.equal(await finish.isVisible(),count>20);
       }
+      assert(checkedHorizon);
       await fits();
       await finish.click();
       const entry = get('.eq-current input');
@@ -281,6 +306,7 @@ try {
         const press=key=>el.dispatchEvent(new KeyboardEvent('keydown',{key}));
         press('Home');
         for(let i=0;i<21;i++) press('ArrowRight');
+        press('=');
         press('Enter');
         for(let i=0;i<20;i++) {
           document.querySelector('.eq-next').click();
@@ -289,10 +315,18 @@ try {
       });
       await finish.click();
       await entry.waitFor();
-      assert.equal(calls('/finish')[1].body.guesses[0].lon,-176);
+      assert(calls('/finish')[1].body.guesses.every(g=>g.lon===-176 && g.lat===47));
       assert.equal(await entry.inputValue(),'');
       await get('.eq-close').click();
       assert.equal(calls('/name').length,1); // blank is already stored
+      // Finishing, closing and reopening must preserve position and manual zoom.
+      await start.click();
+      await flag.waitFor();
+      await canvas.press('ArrowRight');
+      await canvas.press('Enter');
+      const expected = distanceFrom(flagTarget,{lat:47, lon:-176+8/1.25});
+      assert(Math.abs(parseKm(await get('.eq-body strong').innerText())-expected)<=.5);
+      await get('.eq-close').click();
     }
     assert.deepEqual(errors,[]);
     await page.close();

@@ -6,6 +6,22 @@
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+<style>
+body[data-quiz="places"] .world-card :is(.world-prompt,.world-option,.world-feedback){
+  min-width:0;
+  overflow-wrap:anywhere;
+  hyphens:auto;
+}
+@media(max-width:480px){
+  /* Full sentences need more room than place names on a narrow screen. */
+  body[data-quiz="places"] #verden-quiz .places-descriptions{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  body[data-quiz="places"] #verden-quiz .places-descriptions .world-option{
+    text-align:left!important;
+  }
+}
+</style>
 <script src="/assets/site-nav.js?v=20261201-2" defer></script>
 </head><body data-quiz="places">
 <header class="quiz-page-header"><button class="quiz-page-menu" type="button" onclick="toggleQuizSidebar()">☰ Meny</button><strong class="quiz-page-title">Kjente steder på jorda</strong><button class="quiz-page-theme" type="button" aria-label="Bytt mellom lys og mørk modus" title="Lys/mørk modus">◐</button><a class="quiz-page-back" href="../geografi.html#verden-quiz">← Oversikt</a></header>
@@ -82,7 +98,7 @@
 </div>
 <script src="../assets/geography/quiz-assets/quiz-data-d35ecaa0ff3b.js"></script>
 <script src="../assets/geography/quiz-assets/core-4c5272881fa7.js"></script>
-<script src="../assets/geography/quiz-assets/question-difficulty-dbea98203231.js"></script>
+<script src="../assets/geography/question-difficulty.js?v=848f0ed3e144"></script>
 <script src="../assets/geography/quiz-assets/scoreboards-25a4b8a89f26.js"></script>
 <script src="../assets/geography/quiz-assets/flags-simple-e946dc1c17a3.js"></script>
 <script src="../assets/geography/quiz-assets/flags-detailed-a0f2878a1248.js"></script>
@@ -94,7 +110,11 @@
 <script src="../assets/geography/quiz-assets/worldle-statle-03e2715d37bc.js"></script>
 <script src="../assets/geography/quiz-assets/geowiz-categories-4650b625ce3d.js"></script>
 <script src="../assets/geography/quiz-assets/quiz-page-048100c1583b.js"></script>
-<script src="../assets/geography/quiz-assets/quiz-layout-42a834aa2a4f.js?v=2"></script><script src="../assets/geography/quiz-assets/score-service-0bf91f3dbe8c.js"></script><script src="../assets/geography/quiz-assets/place-pools.js"></script>
-<script src="../assets/geography/quiz-assets/place-round.js"></script>
-<script src="../assets/geography/quiz-assets/online-highscores-93c6eac42fb8.js"></script><script src="../assets/geography/quiz-assets/quiz-language-200d0d9f046c.js"></script><script>OnlyFagPlaces.prepare(GEO_QUIZ_DATA.places,window.GEO_QUIZ_EN.texts)</script></body></html>
+<script src="../assets/geography/quiz-assets/quiz-layout-42a834aa2a4f.js?v=2"></script><script src="../assets/geography/quiz-assets/score-service-0bf91f3dbe8c.js"></script><script src="../assets/geography/quiz-assets/place-pools.js?v=ac9487eadf4a"></script>
+<script src="../assets/geography/jb-round.js?v=e2c9bf7cdd75"></script>
+<script src="../assets/geography/online-highscores.js?v=f6fba354fa76"></script><script src="../assets/geography/quiz-assets/quiz-language-200d0d9f046c.js"></script>
+<script src="../assets/geography/jb-place-clues.js?v=7c15d26cc9a3"></script>
+<script src="../assets/geography/jb-city-clues.js?v=624cb7b43073"></script>
+<script src="../assets/geography/jb-places.js?v=a4d2f7f7c1cc"></script>
+<script src="../assets/geography/jb-browser.js?v=91db9035209a"></script></body></html>
 

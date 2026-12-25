@@ -9,7 +9,7 @@ const seed = require('../assets/geography/mapwiz-levels.json');
 const levels = ['easy', 'medium', 'hard'];
 const { countries, places, regions } = require('../services/geography-scores/data.json');
 const stateCapitals = require('../assets/geography/us-capitals.json');
-const { cities } = require('../assets/geography/mapwiz-cities.json');
+require('../assets/geography/jb-city-clues.js');
 const { targets: additions } = require('../assets/geography/mapwiz-curated-targets.json');
 const symbols = require('../assets/geography/map-symbols/manifest.json').countries;
 const output = path.join(root, 'assets/geography/globe-quiz/targets.json');
@@ -45,7 +45,6 @@ const continents = {
   southamerica: 'Sør-Amerika', oceania: 'Oseania'
 };
 const countryByName = new Map(countries.map(c => [c.country, c]));
-const countryByCode = new Map(countries.map(c => [c.flagCode, c.country]));
 const countryByCapital = new Map(countries.map(c => [c.capital, c.country]));
 const locationByCountry = new Map(Object.entries(continents).flatMap(([key, label]) =>
   regions[key].map(name => [name, label])));
@@ -115,98 +114,6 @@ function capitalDescription(name) {
 // Keep place descriptions from the Norwegian reference list, using scoped
 // overrides for missing, ambiguous, outdated or excessively long entries.
 const notes = {
-  cities: {
-    'New York': 'By ved munningen av Hudsonelva på USAs østkyst.',
-    'Los Angeles': 'Storby ved Stillehavet sør i California i USA.',
-    Chicago: 'By ved sørvestbredden av Michigansjøen i USA.',
-    'San Francisco': 'By ved Golden Gate-stredet i California i USA.',
-    Seattle: 'Havneby ved Puget Sound i det nordvestlige USA.',
-    Boston: 'Hovedstaden i delstaten Massachusetts nordøst i USA.',
-    Miami: 'By ved Atlanterhavet sørøst i Florida i USA.',
-    'Las Vegas': 'By i Mojaveørkenen i Nevada i USA.',
-    Houston: 'Storby i Texas nær Mexicogolfen i USA.',
-    Dallas: 'By ved Trinity River nord i Texas i USA.',
-    'New Orleans': 'Havneby i Louisiana nær Mississippis utløp i Mexicogolfen.',
-    Detroit: 'Industriby i Michigan i USA, ved grensen til Canada.',
-    Philadelphia: 'By ved Delawareelva i Pennsylvania i USA.',
-    Atlanta: 'Hovedstad i delstaten Georgia i det sørøstlige USA.',
-    Denver: 'By i Colorado i USA, ved foten av Rocky Mountains.',
-    'San Diego': 'Kystby i California i USA, like nord for grensen til Mexico.',
-    Honolulu: 'Delstatshovedstad på øya Oahu i Hawaii i USA.',
-    Toronto: 'Canadas største by ligger ved Ontariosjøen.',
-    Montreal: 'By på en øy i St. Lawrence-elva i Québec i Canada.',
-    Vancouver: 'Havneby på Canadas vestkyst, rett nord for grensen til USA.',
-    Calgary: 'By i Alberta i Canada, øst for Rocky Mountains.',
-    Manchester: 'Industriby øst for Liverpool i Nordvest-England.',
-    Liverpool: 'Havneby ved utløpet av Mersey i Nordvest-England.',
-    Birmingham: 'Storby i Midlands i den sentrale delen av England.',
-    Edinburgh: 'Skottlands hovedstad ligger ved fjorden Firth of Forth.',
-    Glasgow: 'By ved elva Clyde vest i Skottland.',
-    Milano: 'By på Posletta i Lombardia i Nord-Italia.',
-    Venezia: 'By på øyer i en lagune ved Adriaterhavet i Italia.',
-    Firenze: 'By ved elva Arno i Toscana i Italia.',
-    Napoli: 'Havneby ved foten av Vesuv i Sør-Italia.',
-    Torino: 'By ved elva Po i Piemonte nordvest i Italia.',
-    Barcelona: 'By ved Middelhavet i den spanske regionen Catalonia.',
-    Sevilla: 'By ved elva Guadalquivir i Andalucía i Sør-Spania.',
-    Lyon: 'By der elvene Rhône og Saône møtes i Frankrike.',
-    Marseille: 'Fransk havneby ved Middelhavet, øst for Rhône-deltaet.',
-    Nice: 'Kystby på den franske rivieraen, nær grensen til Italia.',
-    Hamburg: 'Havneby ved elva Elben i Nord-Tyskland.',
-    München: 'Hovedstaden i delstaten Bayern i Sør-Tyskland.',
-    Frankfurt: 'By ved elva Main i den tyske delstaten Hessen.',
-    Köln: 'By ved Rhinen i den vestlige delen av Tyskland.',
-    Rotterdam: 'Nederlandsk havneby i deltaområdet der Rhinen og Maas møter Nordsjøen.',
-    Antwerpen: 'Belgisk havneby ved elva Schelde.',
-    Zurich: 'Sveits’ største by ligger ved nordenden av Zürichsjøen.',
-    Geneva: 'Sveitsisk by der Rhône renner ut av Genèvesjøen.',
-    'St. Petersburg': 'Russisk by ved utløpet av Neva innerst i Finskebukta.',
-    Istanbul: 'Tyrkisk by på begge sider av Bosporos, i Europa og Asia.',
-    Izmir: 'Tyrkisk havneby ved Egeerhavet.',
-    Bergen: 'By på Vestlandet mellom Byfjorden og de sju fjell.',
-    Trondheim: 'By der Nidelva munner ut i Trondheimsfjorden.',
-    Stavanger: 'Kystby i Rogaland ved nordenden av Jæren.',
-    Göteborg: 'Havneby ved utløpet av Göta älv på Sveriges vestkyst.',
-    Malmö: 'Svensk by ved Øresund, rett overfor København.',
-    Sydney: 'Havneby på Australias østkyst, kjent for operahuset.',
-    Melbourne: 'By ved Port Phillip-bukta i delstaten Victoria sørøst i Australia.',
-    Brisbane: 'Hovedstad i delstaten Queensland på Australias østkyst.',
-    Perth: 'By ved Indiahavet på vestkysten av Australia.',
-    Auckland: 'By på Nordøya på New Zealand, mellom to havner.',
-    Christchurch: 'By på østkysten av Sørøya på New Zealand.',
-    'São Paulo': 'Brasils største by ligger på en høyslette innenfor atlanterhavskysten.',
-    'Rio de Janeiro': 'Kystby i Brasil ved Guanabarabukta, kjent for Sukkertoppen.',
-    Salvador: 'Hovedstad i delstaten Bahia på østkysten av Brasil.',
-    Medellín: 'Colombiansk by i en dal i Andesfjellene.',
-    Cartagena: 'Colombiansk havneby ved Det karibiske hav.',
-    Valparaíso: 'Havneby ved Stillehavet vest for Santiago i Chile.',
-    Johannesburg: 'Storby på høysletta nordøst i Sør-Afrika, sør for Pretoria.',
-    Lagos: 'By ved en lagune på kysten av Nigeria, ved Guineabukta.',
-    Alexandria: 'Egyptisk havneby ved Middelhavet, vest for Nildeltaet.',
-    Casablanca: 'Marokkansk havneby ved Atlanterhavet, sørvest for Rabat.',
-    Marrakech: 'By ved foten av Atlasfjellene i Marokko.',
-    Durban: 'Sørafrikansk havneby ved Indiahavet.',
-    'Dar es Salaam': 'Havneby ved Indiahavet på kysten av Tanzania.',
-    Mumbai: 'Indisk storby ved Arabiahavet på vestkysten av India.',
-    Kolkata: 'By ved en sidearm av Ganges i det østlige India.',
-    Chennai: 'By ved Bengalbukta på sørøstkysten av India.',
-    Bengaluru: 'By på Deccanplatået sør i India.',
-    Shanghai: 'Kinesisk storby ved Yangtzes utløp i Øst-Kinahavet.',
-    'Hong Kong': 'Kinesisk særadministrativ region ved munningen av Perleelva.',
-    Guangzhou: 'By ved Perleelva i Sør-Kina, nordvest for Hongkong.',
-    'Xi’an': 'Kinesisk by ved det østlige utgangspunktet for Silkeveien.',
-    Osaka: 'Japansk havneby på Honshu, sørvest for Kyoto.',
-    Kyoto: 'Tidligere keiserby i Japan, i innlandet på øya Honshu.',
-    Yokohama: 'Japansk havneby ved Tokyobukta, sør for Tokyo.',
-    Busan: 'Havneby ved Koreastredet sørøst i Sør-Korea.',
-    'Ho Chi Minh-byen': 'By i Sør-Vietnam like nord for Mekongdeltaet, tidligere kalt Saigon.',
-    Dubai: 'By ved Persiabukta i De forente arabiske emirater.',
-    Jeddah: 'Havneby ved Rødehavet på vestkysten av Saudi-Arabia.',
-    Mekka: 'Pilegrimsby i Saudi-Arabia, i innlandet øst for Jeddah.',
-    Karachi: 'Pakistansk havneby ved Arabiahavet, vest for Indusdeltaet.',
-    Lahore: 'By i den pakistanske delen av Punjab, nær grensen til India.',
-    Agra: 'Indisk by ved elva Yamuna, kjent for Taj Mahal.',
-  },
   rivers: {
     Amazonas: 'Verdens mest vannrike elv renner østover gjennom regnskogen i Sør-Amerika.',
     Jordan: 'Renner fra Genesaretsjøen sørover til Dødehavet.',
@@ -292,7 +199,6 @@ const notes = {
     Preussen: 'Tidligere stat ved Østersjøen med historiske røtter rundt Königsberg.',
   },
 };
-const cityCountry = new Map(cities.map(c => [c.name, countryByCode.get(c.countryCode.toLowerCase())]));
 const placeNotes = new Map(places.map(p => [p.place, p.explanation]));
 for (const t of additions) placeNotes.set(t.name, t.explanation);
 const stateAreas = {
@@ -318,10 +224,7 @@ function describe(category, name) {
   if (notes[category]?.[name]) return notes[category][name];
   if (category === 'flags' || category === 'countries') return countryDescription(name);
   if (category === 'capitals') return capitalDescription(name);
-  if (category === 'cities') {
-    const country = cityCountry.get(name);
-    if (country) return 'By ' + (islandStates.has(country) ? 'på ' : 'i ') + country + '.';
-  }
+  if (category === 'cities') return globalThis.JBCityClues[name][0];
   const note = placeNotes.get(name);
   assert(note && !note.includes(';'), 'Check description: ' + name);
   return note.trim().replace(/([^.!?])$/, '$1.');
@@ -337,7 +240,7 @@ const source = seed.ids.map((tuple, levelIndex) => {
   const name = category === 'states' ? label.replace(/^Delstaten /, '') : label;
   const level = levels[seed.values[levelIndex]];
   const id = category + ':' + name;
-  const target = { id, name, lat, lon, category, level, levelIndex, geo: seed.geo[levelIndex], description: category === 'flags' ? describe(category, name) : (seed.added?.[tuple]?.explanation || describe(category, name)), ...centres.get(name) };
+  const target = { id, name, lat, lon, category, level, levelIndex, geo: seed.geo[levelIndex], description: ['flags', 'cities'].includes(category) ? describe(category, name) : (seed.added?.[tuple]?.explanation || describe(category, name)), ...centres.get(name) };
   assert(Number.isFinite(target.lat) && Math.abs(target.lat) <= 90, id);
   assert(Number.isFinite(target.lon) && Math.abs(target.lon) <= 180, id);
   if (category === 'flags') {

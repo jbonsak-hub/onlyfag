@@ -179,11 +179,12 @@ const heading=(title,detail='')=>`<div class="mqm-heading"><h2>${title}</h2><spa
 const stage=(svg,cls='')=>`<div class="mqm-stage ${cls}">${svg}${zoomControl}</div>`;
 function mapHeading(ctx,detail) {
   const {root,question,escape}=ctx;
+  const name=question.category==='states'?question.name.replace(/^Delstaten /,''):question.name;
   const progress=root.closest('.game')?.querySelector('#progress')?.textContent;
   const meta=[detail,question.level].filter(Boolean).map(escape).join(' · ');
   return `<div class="mqm-card" title="Dra for å flytte boksen">
     <div class="mqm-heading"><div class="mqm-progress">${escape(progress||'')}</div>
-      <h2>${ctx.mode==='mapwiz'?'Plasser':'Finn'} ${escape(question.name)}</h2>
+      <h2>${ctx.mode==='mapwiz'?'Plasser':'Finn'} ${escape(name)}</h2>
       <div class="mqm-meta">${meta}</div></div>
     <div class="mqm-note" role="status"></div></div>`;
 }
@@ -355,7 +356,8 @@ async function kart(ctx,el) {
 const categories={
   capitals:'Hovedstad',cities:'By',landmarks:'Severdighet',nature:'Natur',mountains:'Fjelltopp',
   straits:'Sund og streder',islands:'Øy eller øygruppe',lakes:'Innsjø',seas:'Havområde',
-  deserts:'Ørken',ranges:'Fjellkjede',rivers:'Elv','place:Norge':'Norge'
+  deserts:'Ørken',ranges:'Fjellkjede',rivers:'Elv','place:Norge':'Norge',
+  states:'Delstat i USA',regions:'Region'
 };
 const rad=Math.PI/180;
 const mercator=lat=>Math.asinh(Math.tan(lat*rad))/rad;
@@ -375,7 +377,8 @@ async function mapwiz(ctx,el){
   let pin=draft && Number.isFinite(draft.lat) ? project(draft):null,locked=false;
   const terrain=(await imageReady(relief)).cloneNode();
   if(signal.aborted)return;
-  el.innerHTML=mapHeading(ctx,categories[q.category])+
+  const category=['Alaska','Florida','Hawaii'].includes(q.name)?'states':q.category;
+  el.innerHTML=mapHeading(ctx,categories[category])+
     stage(`<svg class="mqm-surface" role="application" aria-label="Verdenskart. Velg punkt med mus eller berøring. Bruk piltaster og Enter for å plassere i midten." tabindex="0">
       <g class="mqm-pins"></g>
     </svg>`,'mqm-world')+

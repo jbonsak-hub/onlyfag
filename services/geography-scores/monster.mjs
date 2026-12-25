@@ -71,7 +71,8 @@ async function create(db,input,now,key) {
   if(existing) return small(existing);
   const title=clean(input.title || 'Geokampen',52);
   // Only this path can draw tasks. Store even the option order and map locations.
-  const pools=input.counts?.mapwiz>0?splitLevels(await readMapWizLevels()):undefined;
+  const useJB=['mapwiz','steder','flagg','hovedsteder'].some(mode=>input.counts?.[mode]>0);
+  const pools=useJB?splitLevels(await readMapWizLevels()):undefined;
   const {deck,layout}=buildDeck(input.counts,Math.random,pools);
   const serialized=JSON.stringify(deck);
   if(new TextEncoder().encode(serialized).length>1800000) fail('invalid_config');

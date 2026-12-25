@@ -17,13 +17,12 @@
   let lat = initialLatitude, lon = initialLongitude, zoom = 1, rotationPreference = null;
   let visible = false, loading = false, frame = 0, timer = 0, previous = 0;
   let renderer, texture, transition, lastTap;
-  let quiz, savedView, settling, moving=false, previousMove=0, motionScale=1, slowFrames=0;
+  let quiz, settling, moving=false, previousMove=0, motionScale=1, slowFrames=0;
   let requestedAt=0, lastInteraction=0;
   const quizButton=home.querySelector('#earth-quiz-start');
   const normalHelp=canvas.getAttribute('aria-description');
   const globe={
     begin() {
-      if (!savedView) savedView={lat,lon,zoom,rotationPreference};
       rotationPreference=false;
       stopTransition();
       lastTap=null;
@@ -31,25 +30,23 @@
       requestFrame();
     },
     end() {
-      rotationPreference=savedView.rotationPreference;
-      aim(savedView.lat,savedView.lon,savedView.zoom);
-      savedView=null;
+      // Keep the player's last view. Space or a click outside resumes rotation.
+      stopTransition();
       canvas.setAttribute('aria-description',normalHelp);
+      requestFrame();
     },
     focus() {canvas.focus({preventScroll:true});},
-    hold() {stopTransition();requestFrame();},
-    reveal(point) {
-      // Keep both ends on the near hemisphere, zooming in for small misses.
-      aim(point.lat,point.lon,Math.min(maxZoom,point.fit,Math.max(zoom,point.fit*.58)));
-    }
+    hold() {stopTransition();requestFrame();}
   };
   quizButton.disabled=true;
   quizButton.addEventListener('click',async()=>{
+    // Stop any in-flight navigation before the lazy module loads.
+    stopTransition();
     quizButton.disabled=true;
     quizButton.setAttribute('aria-busy','true');
     try {
       if (!quiz) {
-        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=c530531b62f9',directory));
+        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=37e54406f292',directory));
         quiz=await createQuiz(home,globe);
       }
       if (home.style.display!=='none') await quiz.open();
@@ -60,6 +57,7 @@
     } finally {
       quizButton.disabled=false;
       quizButton.removeAttribute('aria-busy');
+      if (!quiz?.active) requestFrame();
     }
   });
 
@@ -84,7 +82,7 @@
   function draw(now) {
     frame = 0;
     if (!visible || document.hidden) return;
-    const spinning = !quiz?.active && !pointers.size && (rotationPreference ?? (!reducedMotion.matches && zoom<=1.15));
+    const spinning = !quizButton.disabled && !quiz?.active && !pointers.size && (rotationPreference ?? (!reducedMotion.matches && zoom<=1.15));
     const inMotion = moving || !!transition;
     // Sparse key presses and wheel events should not be treated as dropped frames.
     if (inMotion && previousMove && now-previousMove>28 && requestedAt-previousMove<25) slowFrames++;
@@ -492,7 +490,7 @@
     const tap=pointers.size===0;
     if(!tap){for(const p of pointers.values())p.tap=false;lastTap=null;}
     pointers.set(event.pointerId,{x:event.clientX,y:event.clientY,originX:event.clientX,originY:event.clientY,start:event.timeStamp,tap});
-    if (!quiz?.active || quiz.asking) stopTransition();
+    stopTransition();
   });
   canvas.addEventListener('pointermove',event=>{
     const pointer=pointers.get(event.pointerId);

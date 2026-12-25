@@ -46,7 +46,20 @@ const server=http.createServer((req,res)=>{try{const file=path.join(root,new URL
     await page.waitForTimeout(20);assert.doesNotMatch(await page.locator('.world-feedback').innerText(),/\b(Riktig|Feil|tilhører)\b/);await page.evaluate(()=>endWorldTrainer('Du bommet.',false));await page.waitForTimeout(20);assert.doesNotMatch(await page.locator('.world-end').innerText(),/\b(Du|Tid|Spill|bommet|klarte)\b/);
    }
   }
-  await page.goto(base+'geografi/jeopardy.html');const bank=await page.evaluate(()=>jeopardyCategories.map(cat=>({id:cat.id,questions:makeJeopardyQuestions(cat).map(q=>[QuizLanguage.translate(q.q||q.html.match(/<div>(.*?)<\/div>/)[1]),QuizLanguage.translate(q.a)])})));assert.ok(bank.every(c=>c.questions.length===5));for(const c of bank)for(const [q,a]of c.questions){assert.doesNotMatch(QuizEnglish(q),/\b(Hva|Hvilke[nt]?|Hvor|Forklar|Hvorfor|Hva heter)\b/,c.id);}
+  await page.goto(base+'geografi/jeopardy.html');await page.waitForFunction(()=>window.JBDirectory?.bank);const bank=await page.evaluate(()=>jeopardyCategories.map(cat=>({id:cat.id,questions:makeJeopardyQuestions(cat).map(q=>[QuizLanguage.translate(q.q||q.html.match(/<div>(.*?)<\/div>/)[1]),QuizLanguage.translate(q.a)])})));assert.ok(bank.every(c=>c.questions.length===5));for(const c of bank)for(const [q,a]of c.questions){assert.doesNotMatch(QuizEnglish(q),/\b(Hva|Hvilke[nt]?|Hvor|Forklar|Hvorfor|Hva heter)\b/,c.id);}
+  // Some ordinary English words are also Norwegian geographic names.
+  const islandClues=await page.evaluate(()=>{
+   const original=JBDirectory.bank,random=Math.random;
+   try{
+    const names=['Auckland','Melbourne','Christchurch','Miami','Boston'];
+    JBDirectory.bank={...original,targets:original.targets.filter(t=>t.type==='cities'&&names.includes(t.place))};
+    Math.random=()=>.71;
+    return makeJeopardyQuestions({id:'hovedsteder'}).map(q=>QuizLanguage.translate(q.q)).join(' ');
+   }finally{JBDirectory.bank=original;Math.random=random;}
+  });
+  assert.match(islandClues,/North Island/);
+  assert.match(islandClues,/South Island/);
+  assert.doesNotMatch(islandClues,/Lake Victoria|North Iceland|South Iceland/);
   const addedJeopardy = await page.evaluate(()=>{
    const borders=jeopardyCategories.find(category=>category.id==='grenser');
    const flags=jeopardyCategories.find(category=>category.id==='flaggtrivia');
@@ -85,18 +98,18 @@ const server=http.createServer((req,res)=>{try{const file=path.join(root,new URL
        const q=QuizLanguage.translate(clue.q);
        if(clue.topic && /^(Hva heter hovedstaden i|What is the capital of) /.test(q))details.names=true;
        if(clue.topic && /^(Hvilket land har|Which country has) /.test(q))details.countries=true;
-       if(clue.value===300 && q.includes('Mile High City'))details.cityClue=true;
+       if(JSON.parse(clue.sourceId)[0]==='cities')details.cityClue=true;
       }
       const lakes=makeJeopardyQuestions(category('innsjoer')), history=makeJeopardyQuestions(category('historiske-navn'));
-      if(lakes.find(q=>q.value===400)?.a.includes('Røssvatnet'))details.lakeClue=true;
-      if(history.find(q=>q.value===300)?.a.includes('Jórsalir'))details.historyClue=true;
+      if(lakes.every(q=>JSON.parse(q.sourceId)[0]==='lakes')&&lakes[3].level===1)details.lakeClue=true;
+      if(history.every(q=>JSON.parse(q.sourceId)[0]==='historical')&&history[4].level===2)details.historyClue=true;
      }
      return details;
     });
    }finally{Math.random=originalRandom;}
   });
   for(const board of mixedBoards)assert.deepEqual(board,{unique:true,names:true,countries:true,cityClue:true,lakeClue:true,historyClue:true});
-  const placeCount=await page.evaluate(()=>GEO_QUIZ_DATA.places.length);
+  const placeCount=await page.evaluate(()=>JBDirectory.bank.items.length);
   function QuizEnglish(text){return text;}
   assert.equal(await page.evaluate(()=>GEO_QUIZ_EN.academic.klima.length),15);
   await page.locator('.team-name').first().fill('Norge');for(let i=0;i<3;i++)await page.locator('#jeopardy-category-picker input').nth(i).check();await page.locator('[onclick="startJeopardyGame()"]').click();assert.equal(await page.locator('.score-card strong').first().innerText(),'Norge','Custom team names stay unchanged');assert.equal(await page.locator('.score-card strong').nth(1).innerText(),'Team 2');await page.locator('.jeopardy-value').first().click();await page.getByRole('button',{name:'Show answer',exact:true}).click();assert.match(await page.locator('.jeopardy-value.done').first().evaluate(e=>getComputedStyle(e,'::after').content),/Used/);assert.match(await page.locator('#jeopardy-answer').evaluate(e=>getComputedStyle(e,'::before').content),/Answer/);
@@ -105,7 +118,7 @@ const server=http.createServer((req,res)=>{try{const file=path.join(root,new URL
   assert.equal(await curriculum.locator('input:visible').count(),0);
   assert.equal(await page.locator('#jeopardy-category-picker input:checked').count(),0);
   // All source descriptions have explicit English translations.
-  assert.equal(await page.evaluate(()=>GEO_QUIZ_DATA.places.filter(p=>QuizLanguage.translate(p.explanation)===p.explanation).length),0);
+  assert.equal(await page.evaluate(()=>JBDirectory.bank.items.filter(p=>QuizLanguage.translate(p.explanation)===p.explanation).length),0);
   assert.equal(await page.evaluate(()=>{const pool=[{n:'Ceylon'},{n:'Seylon'},{n:'Paris'},{n:'Oslo'},{n:'London'},{n:'Madrid'}],options=makeOptions(pool[0],pool,x=>x.n,4);return new Set(options.map(o=>QuizLanguage.translate(o.n))).size===options.length;}),true,'No duplicate translated choices');
   await page.goto(base+'geografi/worldle.html');assert.equal(await page.locator('#worldle-answer').getAttribute('placeholder'),'Type a country …');await page.locator('#worldle-answer').fill(await page.evaluate(()=>QuizLanguage.name(worldTrainerState.target.country)));await page.locator('.worldle-guess-btn').click();assert.ok(await page.evaluate(()=>worldTrainerState.locked));await page.waitForTimeout(20);assert.doesNotMatch(await page.locator('#worldle-feedback').innerText(),/\b(Riktig|Du|landet|løst|Feil)\b/);
   for(const [file,mode]of [['globle','globle'],['travle','travle'],['tradle','tradle'],['geogrid','geogrid']]){

@@ -19,7 +19,7 @@ export async function startGame() {
   let session;
   try {session=await post('start',{});}
   catch {
-    const response=await fetch(new URL('targets.json?v=060d6578c585',import.meta.url));
+    const response=await fetch(new URL('targets.json?v=33432e897355',import.meta.url));
     if (!response.ok) throw Error('Stedene kunne ikke lastes');
     const levels=await readLevels('/jb/levels?v=4');
     const data=mapwizCatalog(await response.json(),levels?.values), state={};
