@@ -18,9 +18,9 @@ const server=http.createServer((req,res)=>{try{const file=path.resolve(root,'.'+
   }
   await page.getByRole('button',{name:'English',exact:true}).click();await page.waitForFunction(()=>QuizLanguage.language==='en');assert.match(await page.locator('.places-catalog-link').innerText(),/Which places are included/);await shot('places-menu-english');await page.locator('.places-catalog-link').click();await page.waitForURL(base+'/geografi/mapwiz-steder.html?quiz=steder');
   await page.locator('#byer h2').waitFor();
-  assert.equal(await page.locator('[data-catalog-topic] tbody tr').count(),874);
+  assert.equal(await page.locator('[data-catalog-topic] tbody tr').count(),887);
   assert.equal(await page.locator('#hovedsteder tbody tr').count(),200);
-  assert.equal(await page.locator('#catalog-content tbody td div').count(),953);
+  assert.equal(await page.locator('#catalog-content tbody td div').count(),984);
   assert.equal(await page.locator('#mw-directory').isVisible(),false);
   await page.locator('#catalog-search').fill('Notre-Dame');
   assert.ok(await page.locator('#hovedsteder tr:visible').getByText('Paris',{exact:true}).count());

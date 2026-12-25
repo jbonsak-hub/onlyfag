@@ -15,6 +15,7 @@
       json('/assets/geography/us-capitals.json',7000)
     ]).then(([seed,states])=>{
       directory.bank=JBPlaces.prepare(seed,GEO_QUIZ_DATA,states,GEO_QUIZ_EN.texts);
+      directory.themes=seed.themes;
       directory.values=directory.bank.values;
     }).catch(()=>{loading=null;});
     return loading;
