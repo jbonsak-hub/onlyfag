@@ -6,7 +6,7 @@
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
-<link rel="stylesheet" href="../assets/geography/quiz-assets/jeopardy-ab973a0da767.css">
+<link rel="stylesheet" href="../assets/geography/jeopardy.css?v=259f069d7f43">
 <script src="/assets/site-nav.js?v=20261201-2" defer></script>
 </head><body data-quiz="jeopardy">
 <header class="quiz-page-header"><button class="quiz-page-menu" type="button" onclick="toggleQuizSidebar()">☰ Meny</button><strong class="quiz-page-title">Jeopardy</strong><button class="quiz-page-theme" data-nav-theme type="button" aria-label="Bytt mellom lys og mørk modus" title="Lys/mørk modus"></button><a class="quiz-page-back" href="../geografi.html#verden-quiz">← Oversikt</a></header>
@@ -93,19 +93,20 @@
   <aside class="jeopardy-side">
     <h2>Jeopardy</h2>
     <p class="jeopardy-status" id="jeopardy-game-status"></p>
+    <div class="j-progress"><span id="j-count"></span><progress id="j-progress" value="0" max="25" aria-labelledby="j-count"></progress></div>
     <div class="scoreboard" id="jeopardy-scoreboard"></div>
-    <button class="jeopardy-top-button" type="button" onclick="returnToJeopardySetup()">Avbryt / start på nytt</button>
+    <button class="jeopardy-top-button" type="button" onclick="returnToJeopardySetup()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>Start på nytt</button>
   </aside>
   <div class="jeopardy-board-wrap">
-    <section class="jeopardy-card" id="jeopardy-card" aria-labelledby="jeopardy-question">
+    <dialog class="jeopardy-card" id="jeopardy-card" aria-labelledby="jeopardy-question">
+      <button type="button" class="j-dismiss" aria-label="Til brettet" onclick="closeJeopardyCard()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
       <div class="jeopardy-meta" id="jeopardy-meta"></div>
       <span class="timer-pill" id="timer-pill" style="display:none"></span>
       <h2 class="jeopardy-question" id="jeopardy-question" tabindex="-1"></h2>
       <button class="jeopardy-reveal" type="button" onclick="revealJeopardyAnswer()">Vis fasit</button>
-      <div class="jeopardy-answer" id="jeopardy-answer"></div>
+      <div class="jeopardy-answer" id="jeopardy-answer" aria-live="polite"></div>
       <div class="score-actions" id="score-actions"></div>
-      <button class="jeopardy-close" id="jeopardy-card-close" type="button" onclick="closeJeopardyCard()">Ferdig</button>
-    </section>
+    </dialog>
     <div class="jeopardy-board" id="jeopardy-board"></div>
   </div>
  </div>
@@ -124,7 +125,7 @@
 <script src="../assets/geography/quiz-assets/quiz-data-d35ecaa0ff3b.js"></script>
 <script src="../assets/geography/quiz-assets/core-4c5272881fa7.js"></script>
 <script src="../assets/geography/question-difficulty.js?v=848f0ed3e144"></script>
-<script src="../assets/geography/quiz-assets/trivia-questions-6ef4c3ff64dc.js"></script>
+<script src="../assets/geography/trivia-questions.js?v=e5b41387aa89"></script>
 <script src="../assets/geography/quiz-assets/scoreboards-25a4b8a89f26.js"></script>
 <script src="../assets/geography/quiz-assets/flags-simple-e946dc1c17a3.js"></script>
 <script src="../assets/geography/quiz-assets/flags-detailed-a0f2878a1248.js"></script>
@@ -137,9 +138,11 @@
 <script src="../assets/geography/quiz-assets/geowiz-categories-4650b625ce3d.js"></script>
 <script src="../assets/geography/quiz-assets/quiz-page-048100c1583b.js"></script>
 <script src="../assets/geography/quiz-assets/quiz-layout-42a834aa2a4f.js?v=2"></script><script src="../assets/geography/quiz-assets/quiz-language-200d0d9f046c.js"></script><script src="../assets/geography/quiz-assets/place-pools.js?v=ac9487eadf4a"></script>
-<script src="../assets/geography/jb-place-clues.js?v=7c15d26cc9a3"></script>
-<script src="../assets/geography/jb-city-clues.js?v=624cb7b43073"></script>
-<script src="../assets/geography/jb-places.js?v=32f4cbf29644"></script>
-<script src="../assets/geography/jb-browser.js?v=7b002981ba3a"></script>
-<script src="../assets/geography/jb-jeopardy.js?v=15101f4dd2d9"></script>
+<script src="../assets/geography/jb-place-clues.js?v=812dc1088556"></script>
+<script src="../assets/geography/jb-city-clues.js?v=f1c7f5dac0e5"></script>
+<script src="../assets/geography/jb-descriptions.js?v=216e9300f297"></script>
+<script src="../assets/geography/jb-places.js?v=969691687e5e"></script>
+<script src="../assets/geography/jb-browser.js?v=fd391610b8a3"></script>
+<script src="../assets/geography/jb-jeopardy.js?v=37f469c59fff"></script>
+<script src="../assets/geography/jeopardy-dialog.js?v=b637e6467eb1"></script>
 </body></html>

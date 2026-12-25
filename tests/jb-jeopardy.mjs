@@ -18,6 +18,10 @@ test('Each JB column has five distinct questions. Point levels follow the select
       for(const [id,picks] of round) {
         assert.deepEqual(picks.map(p=>p.value),[100,200,300,400,500]);
         for(const {row,level} of picks) {
+          if(['rekorder','historie','kultur','mysterier'].includes(id)){
+            assert.ok(row.theme&&row.theme!==322);
+            assert.ok(jbBank.items.includes(row)&&row.explanation);
+          }
           assert.equal(values[row.index],String(level));
           assert.equal(jbBank.targets[row.index].key,row.key);
           assert(!used.has(row.place),row.place);
@@ -51,7 +55,7 @@ test('Every three 500s include one Hjerterå. Small boards have the same long-ru
     assert(Math.abs(hard/(600*count)-1/3)<.04);
   }
 });
-test('Scarce historical levels keep the 400 and offer help at lower values without revealing other cells',()=>{
+test('Scarce historical levels keep the 400 without showing answer choices',()=>{
   const ids=['historiske-navn','flagg','hovedsteder'];
   const values=jbBank.values.split('');
   const history=jbBank.targets.filter(t=>t.type==='historical');
@@ -63,11 +67,7 @@ test('Scarce historical levels keep the 400 and offer help at lower values witho
   assert.equal(picks[4].level,2);
   assert.equal(game.get('flagg')[4].level,1);
   assert.equal(game.get('hovedsteder')[4].level,1);
-  const names=new Set(picks.map(t=>t.row.place));
-  for(const [i,p] of picks.slice(0,3).entries()){
-    assert.equal(p.options.length,i+2);
-    assert.deepEqual(p.options.filter(s=>names.has(s)),[p.row.place]);
-  }
+  for(const p of picks)assert.ok(!('options' in p));
 });
 test('All-one-level topic still gets five questions without borrowing from another subject',()=>{
   for(const level of [0,1,2]){

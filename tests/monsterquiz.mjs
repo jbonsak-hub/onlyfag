@@ -279,8 +279,8 @@ if(process.env.MONSTER_PREVIEW!=='1'){
  });
  test('Standalone place choices match their type on pre-JB and current clients',async()=>{
   const {data,create}=await import('../services/geography-scores/rules.mjs');
-  for(const [contentVersion,{items,groups}] of [[undefined,globalThis.OnlyFagPlaces.prepare(data.places)],[4,jbBank]]){
-   assert.equal(items.length,new Set(items.map(t=>t.place)).size);
+  for(const [contentVersion,{items,groups}] of [[undefined,globalThis.OnlyFagPlaces.prepare(data.places)],[5,jbBank]]){
+   assert.equal(items.length,new Set(items.map(t=>t.id)).size);
    for(const group of groups.values()){
     assert.ok(group.length>=6);
     assert.equal(group.length,new Set(group.map(t=>t.explanation)).size);
@@ -310,7 +310,7 @@ if(process.env.MONSTER_PREVIEW!=='1'){
     assert.ok(q.public.options.every(label=>groups.get(match.group).some(t=>t.place===label)));
     return match;
    });
-   assert.equal(new Set(chosen).size,30);
+   assert.equal(new Set(chosen.map(t=>t.place)).size,30);
    for(let j=0;j<=17;j++)assert.equal(chosen.slice(j,j+13).filter(t=>t.topic==='Norge').length,1);
   }
  });
@@ -409,7 +409,7 @@ if(process.env.MONSTER_PREVIEW!=='1'){
   assert.deepEqual(new Set(answers(saved,'hovedsteder').map(s=>s.split(' · ')[1])),new Set(easyCapitals));
   for(const {public:q} of saved.filter(q=>q.mode==='steder')){
    const row=jbBank.items.find(t=>t.explanation===q.title);
-   assert.ok(row.type==='cities'||row.topic==='Norge');
+   assert.ok(easy(row));
   }
   values=values.replaceAll('0','x').replaceAll('1','0').replaceAll('x','1');
   revision++;

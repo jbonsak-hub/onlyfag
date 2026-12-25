@@ -19,7 +19,7 @@ export async function startGame() {
   let session;
   try {session=await post('start',{});}
   catch {
-    const response=await fetch(new URL('targets.json?v=b92ea5ccf4b9',import.meta.url));
+    const response=await fetch(new URL('targets.json?v=82b115f3c19d',import.meta.url));
     if (!response.ok) throw Error('Stedene kunne ikke lastes');
     const targets=await response.json();
     const levels=await currentLevels('/jb/levels',targets);

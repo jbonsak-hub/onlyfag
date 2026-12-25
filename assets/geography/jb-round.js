@@ -1,6 +1,13 @@
 // The online streak adapter captures this builder for local rounds.
 (() => {
  const native=window.buildWorldQuestion;
+ const setup=window.renderPlacesSetup;
+ const catalog='/geografi/mapwiz-steder.html';
+ window.renderPlacesSetup=function(){
+  return setup().replace(catalog,catalog+'?quiz=steder');
+ };
+ const link=document.querySelector('.places-catalog-link');
+ if(link)link.href=catalog+'?quiz=steder';
  let game,deck;
  window.buildWorldQuestion=function(mode,variant){
   if(mode!=='places')return native.apply(this,arguments);
@@ -15,7 +22,7 @@
   const reverse=variant==='place-desc-mc';
   const label=entry=>reverse?entry.explanation:entry.place;
   const prompt=reverse?'<span class="world-place-question-name">'+t.place+'</span>':'<span class="world-place-question-desc">'+t.explanation+'</span>';
-  const q=mcQuestion(prompt,t,bank.groups.get(t.group),label,
+  const q=mcQuestion(prompt,t,bank.groups.get(t.group).filter(o=>o.place!==t.place),label,
    reverse?entry=>'<span class="world-place-desc">'+entry.explanation+'</span>':label,label,6);
   q.heading=reverse?'Hvilken beskrivelse passer til stedet?':'Hvilket sted passer til beskrivelsen?';
   q.promptClass='world-place-question';

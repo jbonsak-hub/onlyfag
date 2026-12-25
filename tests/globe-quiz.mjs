@@ -12,10 +12,15 @@ const flagTarget = targets.find(t => t.flag && t.name === 'Østerrike');
 // and always favour the first eligible target, including the flag/country pair.
 const country = targets.find(t=>t.name===flagTarget.name && t.category==='countries');
 const pool = [flagTarget, country, ...targets.filter(t=>t.name!==flagTarget.name)];
+// Fix the second draw off screen even when JB adds or reorders targets.
+const easy=pool.filter(t=>t.level==='easy');
+const cropped=easy.findIndex(t=>t.category==='countries'&&t.name==='Sør-Afrika');
+assert(cropped>=0);
 const state = {};
 let rollIndex = 0;
 function roll() {
   const index = rollIndex++;
+  if(index===3)return (cropped+.5)/easy.length;
   return index%2 ? 0 : ((index/2)%20+.5)/20;
 }
 const first = drawQuestions(pool,40,state,roll);

@@ -64,11 +64,13 @@ const server=http.createServer((req,res)=>{try{const file=path.join(root,new URL
    const borders=jeopardyCategories.find(category=>category.id==='grenser');
    const flags=jeopardyCategories.find(category=>category.id==='flaggtrivia');
    return {values:makeJeopardyQuestions(borders).map(question=>question.value),
-    first:makeJeopardyQuestions(borders)[0].q, maps:(makeJeopardyQuestions(flags)[3].html.match(/<img /g)||[]).length};
+    first:makeJeopardyQuestions(borders)[0].q, flag:makeJeopardyQuestions(flags)[3]};
   });
   assert.deepEqual(addedJeopardy.values,[100,200,300,400,500]);
   assert.match(addedJeopardy.first,/second largest/);
-  assert.equal(addedJeopardy.maps,4);
+  assert.match(addedJeopardy.flag.q,/white dragon/);
+  assert.equal(addedJeopardy.flag.html,undefined);
+  assert.equal(addedJeopardy.flag.a,'Bhutan.');
   for(const value of ['grenser','like-ord','flaggtrivia'])assert.equal(await page.locator('#jeopardy-category-picker input[value="'+value+'"]').count(),1);
   for(const id of ['hovedstadrekorder','naturrekorder','norden-og-ord']){
    assert.equal(await page.locator('#jeopardy-category-picker input[value="'+id+'"]').count(),0);
@@ -113,6 +115,7 @@ const server=http.createServer((req,res)=>{try{const file=path.join(root,new URL
   function QuizEnglish(text){return text;}
   assert.equal(await page.evaluate(()=>GEO_QUIZ_EN.academic.klima.length),15);
   await page.locator('.team-name').first().fill('Norge');for(let i=0;i<3;i++)await page.locator('#jeopardy-category-picker input').nth(i).check();await page.locator('[onclick="startJeopardyGame()"]').click();assert.equal(await page.locator('.score-card strong').first().innerText(),'Norge','Custom team names stay unchanged');assert.equal(await page.locator('.score-card strong').nth(1).innerText(),'Team 2');await page.locator('.jeopardy-value').first().click();await page.getByRole('button',{name:'Show answer',exact:true}).click();assert.match(await page.locator('.jeopardy-value.done').first().evaluate(e=>getComputedStyle(e,'::after').content),/Used/);assert.match(await page.locator('#jeopardy-answer').evaluate(e=>getComputedStyle(e,'::before').content),/Answer/);
+  await page.keyboard.press('Escape');
   await page.locator('button[onclick="returnToJeopardySetup()"]').click();
   await page.locator('#jeopardy-setup').waitFor();
   assert.equal(await curriculum.locator('input:visible').count(),0);

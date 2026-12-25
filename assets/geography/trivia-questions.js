@@ -3,14 +3,14 @@
   const bank = {
     'hovedsteder': [
       [100, 'Hvilket land har Reykjavík som hovedstad?', 'Island. Reykjavík er den nordligste hovedstaden i en selvstendig stat.', 'Which country has Reykjavík as its capital?', 'Iceland. Reykjavík is the northernmost capital of an independent state.', {topics:['Island']}],
-      [100, 'Hvilken av Istanbul, Moskva, Panama by og Jerusalem ligger på begge sider av grensa mellom Europa og Asia?', 'Istanbul, med bydeler på begge sider av Bosporos.', 'Which of Istanbul, Moscow, Panama City and Jerusalem straddles the boundary between Europe and Asia?', 'Istanbul, with districts on both sides of the Bosporus.', {topics:['Tyrkia']}],
+      [100, "Hvilken storby har bydeler på begge sider av Bosporos?", "Istanbul.", "Which city has districts on both sides of the Bosporus?", "Istanbul."],
       [100, 'Hva heter hovedstaden i Frankrike?', 'Paris.', 'What is the capital of France?', 'Paris.', {topics:['Frankrike']}],
       [200, 'Hvilken hovedstad ligger nærmest ekvator, omtrent en kvart breddegrad sør for den?', 'Quito i Ecuador.', 'Which national capital is closest to the equator, about a quarter of a degree south of it?', 'Quito, Ecuador.', {topics:['Ecuador']}],
-      [200, 'Hvilken av disse hovedstedene ligger høyest? Madrid, Andorra la Vella, Bern eller Wien?', 'Andorra la Vella, omtrent 1 023 meter over havet.', 'Which capital is at the highest elevation: Madrid, Andorra la Vella, Bern or Vienna?', 'Andorra la Vella, about 1,023 metres above sea level.', {topics:['Andorra']}],
+      [200, "Hva heter Europas høyestliggende hovedstad?", "Andorra la Vella.", "What is the highest national capital in Europe?", "Andorra la Vella."],
       [200, 'Hvilket land har Nairobi som hovedstad?', 'Kenya.', 'Which country has Nairobi as its capital?', 'Kenya.', {topics:['Kenya']}],
       [300, 'Hvilken amerikansk delstatshovedstad kalles «Mile High City»?', 'Denver i Colorado. Ett punkt ved delstatsforsamlingen ligger nøyaktig én engelsk mil over havet.', 'Which US state capital is known as the Mile High City?', 'Denver, Colorado. A point at the State Capitol sits exactly one mile above sea level.'],
       [300, 'Hvilken vietnamesisk storby het tidligere Saigon og fikk dagens offisielle navn i 1976?', 'Ho Chi Minh-byen.', 'Which major Vietnamese city was formerly Saigon and received its current official name in 1976?', 'Ho Chi Minh City.', {topics:['Vietnam']}],
-      [300, 'Hvilket av Norge, Canada, Burkina Faso og Vietnam har en hovedstad som ikke begynner på O?', 'Vietnam, med Hanoi. De andre har Oslo, Ottawa og Ouagadougou.', 'Which of Norway, Canada, Burkina Faso and Vietnam has a capital that does not start with O?', 'Vietnam, whose capital is Hanoi. The others have Oslo, Ottawa and Ouagadougou.'],
+      [300, "I hvilket land ligger hovedstaden Hanoi?", "Vietnam.", "Which country has Hanoi as its capital?", "Vietnam."],
       [300, 'Hva heter hovedstaden i Canada?', 'Ottawa.', 'What is the capital of Canada?', 'Ottawa.', {topics:['Canada']}],
       [400, 'Hvilken hovedstad ligger ved Kaspihavet, omtrent 28 meter under havnivå?', 'Baku i Aserbajdsjan.', 'Which capital lies on the Caspian Sea, about 28 metres below sea level?', 'Baku, Azerbaijan.', {topics:['Aserbajdsjan']}],
       [400, 'Hvilken kald hovedstad ligger ved elva Tuul og har årsmiddeltemperatur rundt eller litt under 0 °C?', 'Ulan Bator (Ulaanbaatar) i Mongolia. Årsmiddelet avhenger av målestasjon og måleperiode.', 'Which cold capital is on the Tuul River and has an annual mean temperature close to or slightly below 0°C?', 'Ulaanbaatar, Mongolia. The annual mean depends on the station and period used.', {topics:['Mongolia']}],
@@ -24,7 +24,7 @@
     ],
     'grenser': [
       [100, 'Hvilket land er nest størst i verden etter totalareal?', 'Canada.', 'Which country is the second largest in the world by total area?', 'Canada.'],
-      [200, 'Hvilket av Belgia, Albania, Litauen og Tsjekkia har ingen kyst?', 'Tsjekkia.', 'Which of Belgium, Albania, Lithuania and Czechia has no coast?', 'Czechia.'],
+      [200, "Hvilket land uten kyst grenser til både Polen og Østerrike og har Praha som hovedstad?", "Tsjekkia.", "Which landlocked country borders both Poland and Austria and has Prague as its capital?", "Czechia."],
       [200, 'Hvilke to land deler verdens lengste internasjonale landegrense, omtrent 8 891 km?', 'Canada og USA, med Alaska medregnet.', 'Which two countries share the world’s longest international land border, about 8,891 km?', 'Canada and the United States, including Alaska.'],
       [300, 'Hvilke to selvstendige land i Sør-Amerika mangler havkyst?', 'Bolivia og Paraguay.', 'Which two independent countries in South America have no ocean coast?', 'Bolivia and Paraguay.'],
       [300, 'Hvilket land har størst areal av alle land uten havkyst?', 'Kasakhstan.', 'Which landlocked country has the largest area?', 'Kazakhstan.'],
@@ -44,14 +44,14 @@
       [500, 'Hvilke to land deler Nimbafjellets høyeste topp, og hvilket tredje land strekker fjellmassivet seg inn i?', 'Guinea og Elfenbenskysten deler toppen. Massivet strekker seg inn i Liberia.', 'Which two countries share the highest summit of Mount Nimba, and which third country does the massif extend into?', 'Guinea and Côte d’Ivoire share the summit. The massif extends into Liberia.']
     ],
     'karttrivia': [
-      [100, 'Hvilket av Brasil, Indonesia, Kenya og Sri Lanka krysses ikke av ekvator?', 'Sri Lanka.', 'Which of Brazil, Indonesia, Kenya and Sri Lanka does the equator not cross?', 'Sri Lanka.'],
-      [200, 'Hvilken by ligger rundt 22,9° S og 43,2° V? Rio de Janeiro, Beijing, Sydney eller Trondheim?', 'Rio de Janeiro.', 'Which city is near 22.9° S, 43.2° W: Rio de Janeiro, Beijing, Sydney or Trondheim?', 'Rio de Janeiro.'],
+      [100, "Hva heter breddegraden som deler jorda i en nordlig og en sørlig halvkule?", "Ekvator, 0° bredde.", "Which line of latitude divides Earth into the Northern and Southern Hemispheres?", "The equator, at 0° latitude."],
+      [200, "Du står på kysten av Brasil ved 22,9° sør og 43,2° vest. Hvilken by er du i?", "Rio de Janeiro.", "You are on the Brazilian coast at 22.9° south, 43.2° west. Which city are you in?", "Rio de Janeiro."],
       [300, 'På hvilken breddegrad har breddegradssirkelen omtrent halvparten av ekvators omkrets på en kule?', '60° nord og 60° sør. cos(60°) = ½.', 'Which parallels have half the circumference of the equator on a sphere?', '60° north and 60° south. cos(60°) = ½.'],
-      [400, 'Ranger Milano, Istanbul, Washington D.C. og Tokyo fra nord til sør.', 'Milano (45,5° N), Istanbul (41,0° N), Washington D.C. (38,9° N), Tokyo (35,7° N).', 'Order Milan, Istanbul, Washington DC and Tokyo from north to south.', 'Milan (45.5° N), Istanbul (41.0° N), Washington DC (38.9° N), Tokyo (35.7° N).'],
+      [400, "Du reiser rett sørover fra Greenwich. Hvilken havbukt er du i når du krysser ekvator?", "Guineabukta.", "You travel due south from Greenwich. In which gulf do you cross the equator?", "The Gulf of Guinea."],
       [400, 'Hvorfor kan den korteste flyruta fra Oslo til New York se buet ut på et vanlig verdenskart?', 'Den korteste ruta på en kule følger en storsirkel. En kartprojeksjon kan vise storsirkelen som en bue.', 'Why can the shortest route from Oslo to New York look curved on a conventional world map?', 'On a sphere the shortest route follows a great circle, which a map projection can show as a curve.'],
-      [500, 'Ranger Helsinki, Istanbul, Kirkenes og Kairo fra vest til øst etter sentrum av byene.', 'Helsinki (24,94° Ø), Istanbul (28,98° Ø), Kirkenes (30,05° Ø), Kairo (31,24° Ø).', 'Order Helsinki, Istanbul, Kirkenes and Cairo from west to east, using their city centres.', 'Helsinki (24.94° E), Istanbul (28.98° E), Kirkenes (30.05° E), Cairo (31.24° E).'],
+      [500, "Ved hvilken lengdegrad møtes den østlige og vestlige halvkula på motsatt side av jorda fra Greenwich?", "180° lengde, også kalt antimeridianen.", "Which meridian separates east and west on the opposite side of Earth from Greenwich?", "The 180° meridian, also called the antimeridian."],
       [500, 'Hvor mange selvstendige stater krysser ekvator på land? Hvor mange blir det med territorialfarvann, og hvilke kommer da i tillegg?', '11 på land, 13 med territorialfarvann. Maldivene og Kiribati kommer i tillegg.', 'How many independent states does the equator cross on land? How many if territorial seas are included, and which are added?', '11 on land, 13 including territorial seas. The Maldives and Kiribati are added.'],
-      [500, 'Ranger fastlandets sørpunkter i Afrika, Australia og Sør-Amerika fra nord til sør.', 'Kapp Agulhas (~34,8° S), South Point i Victoria (~39,1° S), Cabo Froward (~53,9° S).', 'Order the southernmost mainland points of Africa, Australia and South America from north to south.', 'Cape Agulhas (~34.8° S), South Point in Victoria (~39.1° S), Cape Froward (~53.9° S).']
+      [500, "Hva heter det sørligste punktet på det afrikanske fastlandet, og i hvilket land ligger det?", "Kapp Agulhas i Sør-Afrika.", "What is the southernmost point of mainland Africa, and in which country is it?", "Cape Agulhas in South Africa."]
     ],
     'like-ord': [
       [100, 'Hvilken by i Tyrkia deler navn med Bruce Waynes superhelt?', 'Batman.', 'Which Turkish city shares its name with Bruce Wayne’s superhero identity?', 'Batman.'],
@@ -61,7 +61,7 @@
       [300, 'Finn navnet på ei elv i Italia som også er et grunnstoffsymbol og navnet på en teletubbie og pandaen i Kung Fu Panda.', 'Po. Po er symbolet for polonium.', 'Name the Italian river that also shares its name with a chemical symbol, a Teletubby and the panda in Kung Fu Panda.', 'Po. Po is the symbol for polonium.'],
       [300, 'Hva heter regionen i Nepal som deler navn med en type frittlevende hest og en Ford-modell?', 'Mustang.', 'Which region in Nepal shares its name with a type of free-roaming horse and a Ford model?', 'Mustang.'],
       [300, 'Hvilket stred mellom Java og Sumatra deler navn med et norsk pålegg?', 'Sundastredet. Sunda er et søtt pålegg.', 'Which strait between Java and Sumatra shares its name with a Norwegian sweet spread?', 'The Sunda Strait. Sunda is the spread.'],
-      [400, 'Hva heter byen i Oman som på norsk deler navn med et ord i «muskatnøtt»?', 'Muskat (Muscat).', 'What is the capital of Oman, spelled the same in Norwegian as a word in “muskatnøtt” (nutmeg)?', 'Muskat (Muscat).'],
+      [400, "Hvilken hovedstad på Den arabiske halvøya deler norsk navn med et krydder som ofte brukes i hvit saus?", "Muskat i Oman.", "Which capital on the Arabian Peninsula shares its Norwegian name with the spice nutmeg?", "Muscat in Oman."],
       [400, 'Hvilken by i Fransk Guyana deler navn med et krydder og en Porsche-modell?', 'Cayenne. Byen er administrasjonssenter i Fransk Guyana.', 'Which city in French Guiana shares its name with a spice and a Porsche model?', 'Cayenne, the administrative centre of French Guiana.'],
       [400, 'Hvilket navn brukes om et folk fra Himalaya og i dagligtale om en guide eller rådgiver? Everest-regionen Khumbu er et kjerneområde.', 'Sherpa. Folkegruppen og yrkesrollen er to forskjellige betydninger.', 'What name refers to a Himalayan people and is also colloquially used for a guide or adviser? Khumbu near Everest is a heartland.', 'Sherpa. The ethnic group and the job are distinct meanings.'],
       [500, 'Nevn ett land der landets norske navn og hovedstaden ender på de samme tre bokstavene.', 'For eksempel Iran og Teheran (ran), eller Nicaragua og Managua (gua).', 'Name a country whose Norwegian name and whose capital end with the same three letters.', 'For example, Iran and Teheran (ran), or Nicaragua and Managua (gua).'],
@@ -74,10 +74,10 @@
     ],
     'flaggtrivia': [
       [100, 'Hvilken figur finnes på flaggene til Australia og New Zealand og peker mot den sørlige himmelpolen?', 'Sydkorset.', 'Which constellation on the Australian and New Zealand flags points toward the south celestial pole?', 'Crux, the Southern Cross.'],
-      [200, 'Hva er forholdet mellom høyde og lengde i det norske rektangulære flagget? 1:3, 1:2, 2:3 eller 8:11?', '8:11 (16:22).', 'What is the height-to-length ratio of the rectangular Norwegian flag: 1:3, 1:2, 2:3 or 8:11?', '8:11 (16:22).'],
-      [300, 'Hvilket av Australia, New Zealand, Papua Ny-Guinea og Fiji mangler Sydkorset på flagget?', 'Fiji. Flagget har Union Jack og et våpenskjold, og mangler Sydkorset.', 'Which of Australia, New Zealand, Papua New Guinea and Fiji has no Southern Cross on its flag?', 'Fiji. Its flag has the Union Jack and a shield, but no Southern Cross.'],
-      [400, 'Hvilken av Wales, Bhutan, Malta og Albania har en hvit drage som hovedmotiv på flagget?', 'Bhutan. Wales har en rød drage, mens Albania har en svart dobbeltørn.', 'Which of Wales, Bhutan, Malta and Albania has a white dragon as the main emblem on its flag?', 'Bhutan. Wales has a red dragon, while Albania has a black double-headed eagle.', {maps:['gb-wls-cd9e84648e0d','bt-a5be43aa874d','mt-7c7f9a96502c','al-9e00bfa393c4']}],
-      [500, 'Hvilket lands flagg kan du ikke finne som et vannrett eller loddrett utsnitt av det norske flagget, hvis du får endre størrelsesforholdene? Polen, Indonesia, Frankrike eller Belgia?', 'Belgia. Det belgiske flagget har svart og gult, som ikke finnes i det norske.', 'Which flag cannot be made by cropping part of Norway’s flag, allowing the proportions to change: Poland, Indonesia, France or Belgium?', 'Belgium. Its black and yellow are absent from the Norwegian flag.']
+      [200, "Hvilket lands flagg har et rødt lønneblad mellom to røde felt?", "Canada.", "Which country’s flag has a red maple leaf between two red bars?", "Canada."],
+      [300, "Hvilken øystat i Stillehavet har et lyseblått flagg med Union Jack og et skjold med blant annet en bananklase?", "Fiji.", "Which Pacific island nation has a light blue flag bearing the Union Jack and a shield with a bunch of bananas?", "Fiji."],
+      [400, "Hvilket land har en hvit drage som holder juveler på et gult og oransje flagg?", "Bhutan.", "Which country has a white dragon holding jewels on a yellow and orange flag?", "Bhutan."],
+      [500, "Hvilket land har et flagg med et kart over landet i kobberfarge og to olivengrener på hvit bunn?", "Kypros. Kobber har vært utvunnet på øya siden oldtiden.", "Which country has a copper-coloured map of itself and two olive branches on a white flag?", "Cyprus. Copper has been mined on the island since antiquity."]
     ],
     'oyer': [
       [100, 'Hva heter verdens største øy, når kontinenter holdes utenfor?', 'Grønland.', 'What is the world’s largest island, excluding continents?', 'Greenland.', {topics:['Grønland']}]
@@ -89,7 +89,7 @@
       [400, 'Hvilket land ligger i kollisjonssonen mellom den arabiske og eurasiske platen og har fjellkjeden Zagros?', 'Iran. Sammenpressing langs plategrensa fører til mange jordskjelv i regionen.', 'Which country lies in the Arabian–Eurasian collision zone and contains the Zagros Mountains?', 'Iran. Compression along the collision zone causes many earthquakes in this region.', {topics:['Zagros']}]
     ],
     'fjell-vulkaner': [
-      [200, 'Hvilken av Aconcagua, Kilimanjaro, Elbrus og K2 er høyest utenfor Asia?', 'Aconcagua. K2 ligger i Karakoram i Asia og er høyere.', 'Which of Aconcagua, Kilimanjaro, Elbrus and K2 is the highest peak outside Asia?', 'Aconcagua. K2 is higher, but it is in the Karakoram, in Asia.', {topics:['Aconcagua']}],
+      [200, "Hva heter verdens høyeste fjell utenfor Asia?", "Aconcagua i Argentina.", "What is the highest peak outside Asia?", "Aconcagua in Argentina."],
       [500, 'Hvilken topp er høyest i både Nepal og Kina, og hvilken fjellkjede ligger den i?', 'Mount Everest i Himalaya.', 'Which peak is the highest in both Nepal and China, and in which range is it?', 'Mount Everest, in the Himalayas.', {topics:['Everest']}],
       [500, 'Hvilket fjell på Ny-Guinea er verdens høyeste øytopp?', 'Puncak Jaya (Carstensz-pyramiden) i Indonesia.', 'Which mountain on New Guinea is the world’s highest island summit?', 'Puncak Jaya (Carstensz Pyramid), Indonesia.', {topics:['Puncak Jaya']}],
       [500, 'Hva heter punktet på jordoverflaten som er lengst fra jordas sentrum, og hvorfor?', 'Toppen av Chimborazo i Ecuador. Jordas utbuling ved ekvator mer enn oppveier høydeforskjellen fra Everest.', 'What point on Earth’s surface is farthest from its centre, and why?', 'The summit of Chimborazo in Ecuador. The equatorial bulge outweighs the difference in elevation from Everest.', {topics:['Chimborazo']}],
@@ -118,10 +118,10 @@
     ],
     'historiske-navn': [
       [300, 'Hva kalte norrøne reisende Jerusalem?', 'Jorsal (Jórsalir).', 'What did Norse travellers call Jerusalem?', 'Jorsal (Jórsalir).', {topics:['Jorsal']}],
-      [400, 'Hvilket av Miklagard, Konstantinopel, Bysants og «Osmanopol» er ikke et historisk navn på Istanbul?', '«Osmanopol».', 'Which of Miklagard, Constantinople, Byzantium and “Osmanopol” is not a historical name for Istanbul?', '“Osmanopol”.', {topics:['Miklagard', 'Konstantinopel', 'Bysants']}]
+      [400, "Hvilket navn fikk byen Bysants da keiser Konstantin gjorde den til hovedstad?", "Konstantinopel.", "What name did Byzantium take when Emperor Constantine made it his capital?", "Constantinople."]
     ],
     'norge-steder': [
-      [100, 'Hvilket av Galdhøpiggen, Glittertinden, Store Skagastølstind og Gaustatoppen er ikke blant de tre høyeste fjellene i Norge?', 'Gaustatoppen.', 'Which of Galdhøpiggen, Glittertinden, Store Skagastølstind and Gaustatoppen is not among Norway’s three highest mountains?', 'Gaustatoppen.', {topics:['Gaustatoppen']}],
+      [100, "Hvilket fjell i Telemark er kjent for en bane som går inne i fjellet fra nær Rjukan?", "Gaustatoppen.", "Which peak in Telemark has a railway inside the mountain near Rjukan?", "Gaustatoppen."],
       [500, 'Hvilke to elveløp er lengst i Norge og langs norske grenser, etter tallene i SSBs landskapsoversikt?', 'Glomma (619 km) og Tana (361 km).', 'Which two river courses in or along Norway are the longest according to Statistics Norway’s landscape summary?', 'Glomma (619 km) and Tana (361 km).', {topics:['Glomma', 'Tanaelva']}]
     ]
   };
@@ -137,18 +137,9 @@
   }
   document.getElementById('jeopardy-category-picker')?.removeAttribute('data-ready');
 
-  function localizedClue([value, nbQuestion, nbAnswer, enQuestion, enAnswer, options = {}]) {
-    const english = window.QuizLanguage?.language === 'en';
-    const q = english ? enQuestion : nbQuestion;
-    const question = {value, q, a:english ? enAnswer : nbAnswer};
-    if (options.maps) {
-      const labels = ['Wales','Bhutan','Malta','Albania'];
-      const outlines = options.maps.map((file, i) =>
-        '<figure style="margin:0;text-align:center"><img width="110" height="76" style="object-fit:contain" alt="" src="/assets/geography/map-symbols/countries/' +
-        file + '.svg"><figcaption>' + labels[i] + '</figcaption></figure>').join('');
-      question.html = '<p>' + q + '</p><div style="display:flex;gap:10px;flex-wrap:wrap">' + outlines + '</div>';
-    }
-    return question;
+  function localizedClue([value, nbQuestion, nbAnswer, enQuestion, enAnswer]) {
+    return window.QuizLanguage?.language === 'en'
+      ? {value,q:enQuestion,a:enAnswer} : {value,q:nbQuestion,a:nbAnswer};
   }
 
   const originalQuestions = makeJeopardyQuestions;

@@ -6,15 +6,15 @@
     hovedsteder:['capitals','cities'],flagg:['flags'],natursteder:['nature'],hav:['seas'],
     stred:['straits'],fjellkjeder:['ranges'],'fjell-vulkaner':['mountains'],innsjoer:['lakes'],
     elver:['rivers'],oyer:['islands'],orkener:['deserts'],regioner:['regions'],byggverk:['landmarks'],
-    'historiske-navn':['historical'],'norge-steder':['place:Norge'],delstater:['states']
+    'historiske-navn':['historical'],'norge-steder':['place:Norge'],delstater:['states'],
+    rekorder:['records'],historie:['events','oldnames'],kultur:['sport','film'],mysterier:['mystery','industry']
   };
   const points=[100,200,300,400,500];
   function pool(bank,id) {
     return bank.targets.filter(t=>{
-      if(id==='norge-steder')return t.topic==='Norge';
+      if(id==='norge-steder')return !t.theme&&t.topic==='Norge';
       if(!columns[id].includes(t.type))return false;
-      if(t.type==='capitals')return t.country && t.country.country!==t.place;
-      return true;
+      return t.type==='flags'?Boolean(t.country?.flagCode):Boolean(t.explanation);
     });
   }
   // Spread the Hjerterå slots across columns. Every complete set of three
@@ -66,74 +66,71 @@
     for(const [id,rows] of [...pools].sort((a,b)=>a[1].length-b[1].length)) {
       result.set(id,pick(rows,values,hard.has(id),used,random));
     }
-    // When a topic has almost no easier entries, provide two, three or
-    // four alternatives for the low values, with no other board answers.
-    for(const [id,picks] of result)for(const pick of picks) {
-      if(!pick.row.explanation || pick.level===0 || pick.value>=400 ||
-         (pick.value===300 && pick.level===1))continue;
-      const options=pools.get(id).filter(t=>!used.has(t.place)).map(t=>t.place);
-      const names=[pick.row.place];
-      while(options.length && names.length<=pick.value/100) {
-        names.push(options.splice(Math.floor(random()*options.length),1)[0]);
-      }
-      if(names.length>1) {
-        const i=Math.floor(random()*names.length);
-        [names[0],names[i]]=[names[i],names[0]];
-        pick.options=names;
-      }
-    }
     return result;
   }
   globalThis.JBJeopardy={board,columns};
   if(typeof document==='undefined')return;
 
   const en=()=>QuizLanguage.language==='en';
-  function question({row,value,level,options},column) {
+  // A Jeopardy clue should stand on its own. Keep complete narrative clues,
+  // and turn short reference-table entries into direct geographic questions.
+  function prompt(text) {
+    const s=text.trim().replace(/\.$/,'');
+    if(en()){
+      const state=s.match(/^US state whose capital is (.+)$/);
+      if(state)return 'Which US state has '+state[1]+' as its capital?';
+      const river=s.match(/^River (flowing|running) (.+)$/);
+      if(river)return 'Which river flows '+river[2]+'?';
+      const city=s.match(/^(City|Port city|Town|Island|Mountain range|Volcano|Desert|Lake) ((?:in|on|at|off|near|between) .+)$/);
+      if(city)return 'Which '+city[1].toLowerCase()+' lies '+city[2]+'?';
+    }else{
+      const state=s.match(/^Delstat i USA med (.+) som hovedstad$/);
+      if(state)return 'Hvilken amerikansk delstat har '+state[1]+' som hovedstad?';
+      const river=s.match(/^(Elva|Sundet|Stredet|Havområdet|Fjellkjeden|Halvøya|Fjellet) som (.+)$/);
+      if(river)return 'Hva heter '+river[1].toLowerCase()+' som '+river[2]+'?';
+      const loc=s.match(/^(By|Havneby|Industriby|Fjellkjede|Øygruppe|Halvøy|Øy|Ørken|Vulkan|Fjord|Innsjø|Nasjonalpark|Fylke|Fjellområde|Fjell|Havområde) ((?:i|ved|mellom|på|nord|sør|øst|vest|utenfor|langs) .+)$/);
+      if(loc){
+        const subject=(/^(Fylke|Fjellområde|Fjell|Havområde)$/.test(loc[1])?'Hvilket ':'Hvilken ')+loc[1].toLowerCase();
+        if(loc[2].includes(', kjent for '))return subject+' '+loc[2].replace(', kjent for ',' er kjent for ')+'?';
+        return subject+' ligger '+loc[2]+'?';
+      }
+      const capital=s.match(/^Hovedstad(?:en)? (i .+)$/);
+      if(capital)return 'Hva heter hovedstaden '+capital[1]+'?';
+    }
+    return /[.!?]$/.test(s)?s:s+'.';
+  }
+  function question({row,value,level},column) {
     const {place,country,type,explanation}=row;
     const q={value,difficulty:value/100,topic:place,sourceId:row.key,level};
-    // These prompts are already in the selected language. Keep the page's
-    // translation pass from turning e.g. "North Island" into "North Iceland".
-    // Answers always retain their original lookup key.
-    function translated(text,answer) {
-      if(en())GEO_QUIZ_EN.texts[text]=text;
-      return {...q,q:text,a:answer};
-    }
     if(type==='flags') {
       const src=MapSymbols.lookup(place,{code:country.flagCode}).src;
       const label=en()?'Which country does this flag belong to?':'Hvilket land har dette flagget?';
-      return {...q,a:place,html:`<div>${label}</div><img alt="" src="${src}" style="margin-top:12px;width:120px;max-height:100px;object-fit:contain">`};
+      return {...q,a:place,html:'<div>'+label+'</div><img alt="" src="'+src+'">'};
     }
-    if(type==='capitals' && column!=='norge-steder') {
-      const name=country.country;
-      // Special capital arrangements and multiple seats are not single-answer
-      // prompts. Ask for the country rather than suggest one exclusive capital.
-      if(country.flagCode==='il')return translated(en()?'Which country has its parliament, the Knesset, in '+QuizLanguage.translate(place)+'?':
-        'Hvilket land har nasjonalforsamlingen Knesset i '+place+'?',name);
-      if(country.flagCode==='ps')return translated(en()?'Which country has its administrative centre in '+QuizLanguage.translate(place)+'?':
-        'Hvilket land har administrasjonssenter i '+place+'?',name);
-      if(country.capital!==place)return translated(en()?'In which country is '+QuizLanguage.translate(place)+'?':
-        'Hvilket land ligger '+place+' i?',name);
+    // Mix in familiar capital questions at lower values, avoiding places
+    // with several seats of government or a disputed designation.
+    if(type==='capitals'&&column==='hovedsteder'&&country?.capital===place&&
+       country.country!==place&&value<=300&&Math.random()<.5) {
       return Math.random()<.5
-        ? {...q,q:'Hva heter hovedstaden i '+name+'?',a:place}
-        : {...q,q:'Hvilket land har '+place+' som hovedstad?',a:name};
+        ? {...q,q:'Hva heter hovedstaden i '+country.country+'?',a:place}
+        : {...q,q:'Hvilket land har '+place+' som hovedstad?',a:country.country};
     }
-    const clue=QuizLanguage.translate(explanation);
-    const name=QuizLanguage.translate(place);
-    if(options) {
-      const list=new Intl.ListFormat(en()?'en':'nb',{type:'disjunction'});
-      const alternatives=list.format(options.map(s=>QuizLanguage.translate(s)));
-      const prompt=/[.!?]$/.test(clue)?clue:clue+'.';
-      return translated(prompt+' '+alternatives+'?',place);
-    }
-    if(Math.random()<.35) {
-      return translated(en()?'Where is '+name+', or what is it known for?':'Hvor ligger '+name+', eller hva er stedet kjent for?',explanation);
-    }
-    return translated((en()?'Which place matches this description? ':'Hvilket sted passer til beskrivelsen? ')+clue,place);
+    const text=prompt(QuizLanguage.translate(explanation));
+    // Already translated. Do not reinterpret "North Island" as "North Iceland".
+    if(en())GEO_QUIZ_EN.texts[text]=text;
+    return {...q,q:text,a:place};
   }
   const picker=document.getElementById('jeopardy-category-picker');
-  GEO_QUIZ_EN.texts['Delstater i USA']='US states';
+  const more=[
+    ['delstater','Delstater i USA','US states'],
+    ['rekorder','Geografiske rekorder','Geographic records'],
+    ['historie','Steder i historien','Places in history'],
+    ['kultur','Film og sport','Film and sport'],
+    ['mysterier','Gåter og landemerker','Mysteries and landmarks']
+  ];
+  for(const [,name,english] of more)GEO_QUIZ_EN.texts[name]=english;
   jeopardyCategories.splice(jeopardyCategories.findIndex(cat=>cat.id==='norge-steder')+1,0,
-    {id:'delstater',name:'Delstater i USA',source:'Kjente steder'});
+    ...more.map(([id,name])=>({id,name,source:'Kjente steder'})));
   delete picker.dataset.ready;
   initJeopardyPicker();
 

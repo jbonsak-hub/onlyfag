@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 208" fill="none" stroke="white" stroke-width="1">
+  <path id="coast" d="M-30 0C46 59 74 11 109 70S181 91 215 87S267 165 295 181S359 193 380 230"/>
+  <g id="set">
+    <use xlink:href="#coast" transform="translate(6 -10)"/>
+    <use xlink:href="#coast" transform="translate(13 -19)"/>
+    <use xlink:href="#coast" transform="translate(21 -27)"/>
+    <use xlink:href="#coast" transform="translate(31 -34)"/>
+  </g>
+  <use xlink:href="#set" transform="translate(42 -35)"/>
+  <use xlink:href="#set" transform="translate(82 -68)"/>
+  <use xlink:href="#set" transform="translate(106 -102)"/>
+  <use xlink:href="#set" transform="translate(134 -136)"/>
+</svg>

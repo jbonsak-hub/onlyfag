@@ -47,7 +47,7 @@ async function handler(request,env){
   if(request.method!=='POST')return json({error:'not_found'},404,cors);
   const input=await body(request);
   if(url.pathname==='/session'){
-   const shared=input?.game==='mapwiz'&&input.difficulties || input?.game==='places'&&input.contentVersion===4;
+   const shared=input?.game==='mapwiz'&&input.difficulties || input?.game==='places'&&input.contentVersion>=4;
    const pools=shared?splitLevels(await readMapWizLevels()):undefined;
    // Network fallback time must not count against the first answer.
    const started=pools?Date.now():now;

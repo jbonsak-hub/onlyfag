@@ -162,9 +162,12 @@ Look up the answer, category label and site in `seed.themes[id]`. The
 initial level comes from `seed.values`, including for record clues. A draw
 prefers a theme roughly one time in five when the selected level permits it.
 Place names and nearby coordinates are checked to avoid repeated solutions.
-Kjente steder and Jeopardy use the v4 prefix, so the new questions cannot
-appear as place names in their answer options. Geokampen omits all targets
-outside its map crop. On the flat map the South Pole spans the bottom edge.
+Kjente steder and Jeopardy use the same v5 IDs. Theme clues use the place
+represented by the pin as their answer. A named site may have several clues,
+but a round selects only one. Kjente steder includes every capital and skips
+flags and map-only instructions. Its study list uses the same filter.
+Geokampen omits all targets outside its map crop. On the flat map the South
+Pole spans the bottom edge.
 
 Publish the settings Worker before the scores Worker so the latest level
 edits are available when v5 games start. The scores Worker preserves active
@@ -174,7 +177,10 @@ MapWiz and Quizlab use the current levels via `mapwiz-live.mjs`. Geokampen
 takes one snapshot when a code is created. Kjente steder uses the same
 `jb-places.js` rules for its local and scored rounds. The extra dictionaries
 supply descriptions, translations and distractor groups. The available names
-come from the shared IDs. Older cached clients can still use their original
+come from the shared IDs. A theme may provide `place`, `clue` and `clueEn`
+in the catalog itself. Otherwise `jb-descriptions.js` supplies bilingual text
+by question number and capital name. A new theme can also use its explanation
+when this is a standalone clue. Older cached clients can still use their original
 IDs and scoreboards. The globus quiz derives its coordinate and description
 snapshot with `node scripts/build-globe-quiz-targets.cjs` and uses the live
 levels at the start of every round.
@@ -183,7 +189,7 @@ Jeopardy uses JB for locations, flags and capitals. For a typical column the
 first two clues use Normal, the middle clue alternates randomly between Normal
 and Vanskelig, and 400 uses Vanskelig. One third of the 500 slots use Hjerterå,
 distributed across the board. The rest use Vanskelig. Sparse categories fall
-back to available levels and give extra choices on low-value clues.
+back to available levels. All Jeopardy clues are open-ended.
 
 New clients send `map: "world"` and use the world map and 90 km/1800 km formula
 for every target. The world map covers the polar answers too. Omitted `map`

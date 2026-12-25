@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {jbBank} from '../services/geography-scores/jb-bank.mjs';
 import {answer,board,config,create,pool} from '../services/geography-scores/rules.mjs';
-import {defaultLevels,splitLevels} from '../services/geography-scores/mapwiz-live.mjs';
+import {data,defaultLevels,splitLevels} from '../services/geography-scores/mapwiz-live.mjs';
 import seed from '../assets/geography/mapwiz-levels.json' with {type:'json'};
 import states from '../assets/geography/us-capitals.json' with {type:'json'};
 
@@ -13,15 +13,15 @@ const byId=new Map(jbBank.items.map(t=>[t.id,t]));
 const changed=[...seed.values].map(v=>(Number(v)+1)%3).join('');
 const source=file=>readFileSync(new URL('../assets/geography/'+file,import.meta.url),'utf8');
 
-test('The 992 geographic targets keep their original order and levels',()=>{
+test('All geographic targets and theme questions keep their original order and levels',()=>{
   const {targets,items,groups}=jbBank;
-  const ids=seed.ids.filter(key=>!seed.themes?.[key]);
-  assert.equal(new Set(ids).size,992);
-  assert.equal(ids.length,992);
+  const ids=seed.ids;
+  assert.equal(new Set(ids).size,ids.length);
+  assert.equal(ids.length,992+Object.keys(seed.themes).length);
   assert.deepEqual(targets.map(t=>t.key),ids);
   targets.forEach((t,i)=>assert.equal(t.index,i));
-  assert.equal(JBPlaces.levels(jbBank),defaultLevels.slice(0,992));
-  assert.equal(JBPlaces.levels(jbBank,splitLevels(changed)),changed.slice(0,992));
+  assert.equal(JBPlaces.levels(jbBank),defaultLevels);
+  assert.equal(JBPlaces.levels(jbBank,splitLevels(changed)),changed);
   const flags=targets.filter(t=>t.type==='flags');
   const capitals=targets.filter(t=>t.type==='capitals');
   assert.equal(flags.length,139);
@@ -29,9 +29,12 @@ test('The 992 geographic targets keep their original order and levels',()=>{
   assert.equal(capitals.length,200);
   for(const t of flags)assert.equal(t.country.country,t.place);
   for(const t of capitals)assert.ok(t.country.capital.includes(t.place),t.place);
-  assert.deepEqual(items,targets.filter(t=>!['flags','capitals'].includes(t.type)||t.place==='Oslo'));
-  assert.equal(byId.size,654);
-  assert.equal(items.filter(t=>t.topic==='Norge').length,134);
+  assert.deepEqual(items,targets.filter(t=>t.type!=='flags'&&t.theme!==322));
+  assert.equal(items.filter(t=>t.type==='capitals').length,200);
+  assert.equal(items.filter(t=>t.theme).length,100);
+  assert.equal(new Set(items.map(t=>t.place)).size,874);
+  assert.equal(byId.size,953);
+  assert.equal(items.filter(t=>t.topic==='Norge').length,143);
   const stateNames=groups.get('delstater').map(t=>t.place.replace(/^Delstaten /,''));
   assert.deepEqual(stateNames.sort(),Object.keys(states).sort());
   assert.equal(stateNames.length,50);
@@ -39,11 +42,32 @@ test('The 992 geographic targets keep their original order and levels',()=>{
     assert.ok(rows.length>=6,group);
     for(const t of rows)assert.equal(t.group,group);
   }
-  for(const t of items)assert.ok(groups.get(t.group).includes(t),t.id);
+  for(const t of items)assert.ok(groups.get(t.group).some(o=>o.place===t.place),t.id);
+});
+
+test('New JB sites with clues enter the game automatically, map instructions stay out',()=>{
+  const next=structuredClone(seed);
+  const append=(site,number,fields)=>{
+    const id=JSON.stringify(['events','Test '+number,0,0]);
+    next.ids.push(id);
+    next.values+='2';
+    next.themes[id]={number,site,categoryLabel:'Historie',...fields};
+    return id;
+  };
+  const key=append('York',600,{clue:'Her lå vikingbyen Jorvik.',clueEn:'The Vikings called this city Jorvik.'});
+  append('Winchester',601,{explanation:'Byen var hovedstad i det angelsaksiske kongeriket Wessex.'});
+  append('Kent',602,{explanation:'Klikk i det sørøstre hjørnet av England.'});
+  const bank=JBPlaces.prepare(next,data,states);
+  assert.equal(bank.items.length,jbBank.items.length+2);
+  assert.equal(bank.items.at(-2).key,key);
+  assert.equal(bank.items.at(-2).place,'York');
+  assert.equal(bank.items.at(-1).place,'Winchester');
+  assert.equal(bank.values[bank.items.at(-1).index],'2');
+  assert.deepEqual(bank.targets.map(t=>t.key),next.ids);
 });
 
 test('Browser and worker agree on every clue and ID, with distinct answers in both languages',async()=>{
-  let settings={revision:3,values:changed.slice(0,992)};
+  let settings={revision:3,values:changed};
   const context={JBPlaces,AbortSignal,document:{body:{dataset:{quiz:'places'}}},startWorldTrainer(){},
     fetch:async url=>({ok:true,json:()=>url.startsWith('/jb/')?settings:url.includes('us-capitals')?states:seed})};
   context.window=context;
@@ -53,7 +77,7 @@ test('Browser and worker agree on every clue and ID, with distinct answers in bo
   runInNewContext(source('jb-browser.js'),context);
   const directory=context.JBDirectory;
   assert.equal(await directory.refresh(),true);
-  assert.equal(directory.values,changed.slice(0,992));
+  assert.equal(directory.values,changed);
   const fields=({country,...row})=>({...row,country:country?.country,flag:country?.flagCode});
   assert.deepEqual(directory.bank.targets.map(fields),jbBank.targets.map(fields));
   const {texts,names}=context.GEO_QUIZ_EN;
@@ -64,7 +88,7 @@ test('Browser and worker agree on every clue and ID, with distinct answers in bo
       const place=(english?texts[t.place]||names[t.place]||t.place:t.place).trim().toLowerCase();
       const clue=(english?texts[t.explanation]:t.explanation)?.trim().toLowerCase();
       assert.ok(place&&clue,t.id);
-      assert.ok(!places.has(place),place);
+      if(!t.theme)assert.ok(!places.has(place),place);
       assert.ok(!clues.has(clue),clue);
       if(place.length>2)assert.ok(!clue.includes(place),t.id);
       places.add(place);
@@ -74,13 +98,14 @@ test('Browser and worker agree on every clue and ID, with distinct answers in bo
   for(const revision of [2,4]){
     settings={revision,values:revision===2?defaultLevels:'012'};
     await directory.refresh();
-    assert.equal(directory.values,changed.slice(0,992));
+    assert.equal(directory.values,changed);
   }
 });
 
 function checkDraw(rows,values){
   assert.equal(new Set(rows.map(t=>t.id)).size,rows.length);
-  assert.equal(rows.filter(t=>t.topic!=='Norge').length,520);
+  assert.equal(new Set(rows.map(t=>t.place)).size,rows.length);
+  assert.equal(rows.filter(t=>t.topic!=='Norge').length,new Set(jbBank.items.filter(t=>t.topic!=='Norge').map(t=>t.place)).size);
   for(let i=0;i+13<=rows.length;i+=13){
     assert.equal(rows.slice(i,i+13).filter(t=>t.topic==='Norge').length,1);
   }
@@ -95,19 +120,19 @@ test('Offline draws use live levels without mutating the default bank',()=>{
     checkDraw(all,values);
     assert.deepEqual(draw(10),all.slice(0,10));
   }
-  assert.equal(jbBank.values,defaultLevels.slice(0,992));
+  assert.equal(jbBank.values,defaultLevels);
 });
 
 for(const variant of ['desc-place-mc','place-desc-mc']){
-  test('Online '+variant+' uses JB v4 with six comparable options and keeps the existing board',()=>{
-    const old={game:'places',variant},input={...old,contentVersion:4};
+  test('Online '+variant+' uses JB v5 with six comparable options and keeps the existing board',()=>{
+    const old={game:'places',variant},input={...old,contentVersion:5};
     assert.throws(()=>config({...input,contentVersion:3}),/invalid_config/);
     assert.equal(board(input),board(old));
     assert.ok(pool(config(old)).length<byId.size);
     assert.deepEqual(pool(config(input)),jbBank.items);
     for(const values of [defaultLevels,changed]){
       const session=create({...input,language:values===changed?'en':'no'},0,splitLevels(values));
-      assert.equal(session.config.contentVersion,4);
+      assert.equal(session.config.contentVersion,5);
       assert.deepEqual(session.plan.map(q=>q.target),session.targets);
       checkDraw(session.targets.map(id=>byId.get(id)),values);
       for(const q of session.plan){
@@ -115,6 +140,7 @@ for(const variant of ['desc-place-mc','place-desc-mc']){
         assert.equal(q.options.length,6);
         assert.equal(new Set(q.options).size,6);
         assert.ok(q.options.includes(q.target));
+        assert.equal(new Set(q.options.map(id=>byId.get(id).place)).size,6);
         for(const id of q.options)assert.equal(byId.get(id).group,byId.get(q.target).group);
         assert.ok(answer(session,{question:q.id,choice:q.target},q.index+1).correct);
       }
@@ -123,3 +149,10 @@ for(const variant of ['desc-place-mc','place-desc-mc']){
     }
   });
 }
+
+test('Existing v4 place clients still get their original 654 IDs',()=>{
+  const legacy=pool(config({game:'places',contentVersion:4}));
+  assert.equal(legacy.length,654);
+  assert.ok(legacy.some(row=>row.id==='Innsjøer|Victoria'));
+  assert.equal(legacy.filter(t=>t.type==='capitals').length,1);
+});
