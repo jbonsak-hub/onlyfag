@@ -31,6 +31,7 @@ const server=http.createServer((req,res)=>{try{const file=path.resolve(root,'.'+
   const search=page.locator('#catalog-search');
   for(const [query,place] of [['Miklagard','Istanbul'],['Jorsal','Jerusalem'],['Anfield','Liverpool'],['Saigon','Ho Chi Minh-byen'],['Frankrike','Frankrike']]){
     await search.fill(query);assert.equal((await names())[0],place,query);
+    if(query==='Miklagard')assert.match(await rows.first().locator('td').last().innerText(),/Miklagard/);
   }
   await search.clear();
   const topic=name=>page.locator('.catalog-topics').getByRole('button',{name,exact:true}).click();

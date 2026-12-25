@@ -79,7 +79,7 @@
       return places.get(key);
     }
     function fact(place,topic,text,index,terms){
-      place.facts.push({topic,text,index,terms:clean([text,...terms].join(' '))});
+      place.facts.push({topic,text,index,description:clean(text),terms:clean(terms.join(' '))});
     }
     for(const t of source){
       const alias=t.type==='historical'&&oldNames.get(t.place);
@@ -139,7 +139,9 @@
       const facts=p.facts.filter(f=>(!active||(active===newest?f.index>=1093:f.topic===active))&&
         (!level.value||JBDirectory.values[f.index]===level.value));
       if(!facts.length)continue;
-      const match=term&&facts.find(f=>f.terms.includes(term))||(p.match.includes(term)?facts[0]:null);
+      // Prefer a visible match to an alternate spelling or a hidden prompt.
+      const match=term ? facts.find(f=>f.description.includes(term))||
+        facts.find(f=>f.terms.includes(term))||(p.match.includes(term)?facts[0]:null) : facts[0];
       if(!match)continue;
       const topic=active||(!quiz&&term?'Søkeresultater':facts[0].topic);
       if(!buckets.has(topic))buckets.set(topic,[]);
