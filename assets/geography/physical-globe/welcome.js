@@ -49,10 +49,10 @@
     quizButton.setAttribute('aria-busy','true');
     try {
       if (!quiz) {
-        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=ae6992f6bff8',directory));
+        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=jb-levels-1',directory));
         quiz=await createQuiz(home,globe);
       }
-      if (home.style.display!=='none') quiz.open();
+      if (home.style.display!=='none') await quiz.open();
       quizButton.title='Start geografiquiz';
     } catch (error) {
       quizButton.title='Kunne ikke laste quizen. Prøv igjen.';

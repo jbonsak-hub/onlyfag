@@ -194,7 +194,7 @@ tr:last-child td{border:0}
 <body>
 <header>
   <div class="wrap bar">
-    <div class="brand"><a href="/" aria-label="OnlyFag, forsiden">Only<b>Fag</b></a><span>Statistikk</span></div>
+    <div class="brand"><a href="/jb" aria-label="Tilbake til JB" title="Tilbake til JB">Only<b>Fag</b></a><span>Statistikk</span></div>
     <div class="tools">
       <span id="updated"></span>
       <button class="tool" id="refresh" title="Oppdater tallene" aria-label="Oppdater tallene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8.3 8.3 0 1 0-1.5 7M20 4v6h-6"/></svg><span>Oppdater</span></button>
@@ -629,10 +629,10 @@ tr:last-child td{border:0}
   $('logout').onclick=async()=>{
     $('logout').disabled=true;
     try{
-      const res=await fetch('/stat/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});
+      const res=await fetch('/jb/logout',{method:'POST',credentials:'same-origin',cache:'no-store'});
       if(!res.ok&&res.status!==401)throw new Error();
       pending?.abort();pending=null;
-      $('content').hidden=true;reset();
+      $('content').hidden=true;location.replace('/jb');
     }catch{
       fail('Kunne ikke logge ut. Prøv igjen.');
       $('logout').disabled=false;

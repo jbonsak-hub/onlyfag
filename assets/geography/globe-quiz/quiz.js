@@ -5,12 +5,13 @@ const categoryNames = {
   flags:'Flagg', countries:'Land', capitals:'Hovedstad', cities:'By', rivers:'Elv',
   mountains:'Fjell', ranges:'Fjellkjede', deserts:'Ørken', lakes:'Innsjø',
   islands:'Øy', regions:'Område', seas:'Havområde', straits:'Sund eller kanal',
-  landmarks:'Landemerke', nature:'Natursted', 'place:Norge':'Sted'
+  landmarks:'Landemerke', nature:'Natursted', 'place:Norge':'Sted',
+  states:'Delstat i USA', historical:'Historisk navn'
 };
 function categoryFor(target) {
   if (target.name==='Glomma') return 'Elv';
   if (['Jylland','Krim'].includes(target.name)) return 'Halvøy';
-  if (['Færøyene','Hawaii','Kanariøyene'].includes(target.name)) return 'Øygruppe';
+  if (['Færøyene','Kanariøyene'].includes(target.name)) return 'Øygruppe';
   return categoryNames[target.category];
 }
 const km = n => n.toLocaleString('nb-NO', {maximumFractionDigits:n < 100 ? 1 : 0});
@@ -93,6 +94,49 @@ function draggable(panel) {
   resize.observe(panel);
 }
 
+// The ID includes the category. Several rivers, countries and US states share a name.
+// Retain the four globe-specific centres documented in build-globe-quiz-targets.cjs.
+const centres = {
+  'seas|Nordishavet': {lat:90, lon:0},
+  'place:Norge|Glomma': {lat:61.055725, lon:11.363465},
+  'place:Norge|Sognefjorden': {lat:61.096, lon:6.344},
+  'place:Norge|Trondheimsfjorden': {lat:63.583, lon:10.611}
+};
+export function normalTargets(seed, values, symbols=globalThis.MapSymbols) {
+  if (typeof values!=='string' || values.length!==seed.ids.length || /[^012]/.test(values)) values=seed.values;
+  const prompts=[], named=[];
+  seed.ids.forEach((id,i)=>{
+    if (values[i]!=='0') return;
+    const [category,name,lat,lon]=JSON.parse(id);
+    const target={category,name,lat,lon,...centres[category+'|'+name]};
+    // Alaska, Florida and Hawaii retain their old MapWiz IDs for existing games.
+    if (category==='states' || (category==='regions' && ['Alaska','Florida'].includes(name)) ||
+        (category==='islands' && name==='Hawaii')) {
+      target.category='states';
+      target.name=name.replace(/^Delstaten /,'');
+    }
+    if (category==='flags') {
+      named.push({category:'countries',name,lat,lon});
+      target.flag=symbols?.lookup(name)?.src;
+      if (!target.flag) return;
+    }
+    prompts.push(target);
+  });
+  return prompts.concat(named);
+}
+
+async function roundTargets(seed) {
+  // A round keeps its own snapshot. The static seed also works without the JB service.
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),2300);
+  let values;
+  try {
+    const response=await fetch(new URL('/jb/levels',import.meta.url),{cache:'no-store',signal:controller.signal});
+    if (response.ok) values=(await response.json()).values;
+  } catch {} finally { clearTimeout(timer); }
+  return normalTargets(seed,values);
+}
+
 // Mix categories and leave at least ten questions between a flag and its country.
 function deck(data, recent) {
   const remaining = data.slice();
@@ -102,7 +146,9 @@ function deck(data, recent) {
     // At the end of a deck, borrow a new question to avoid consecutive repeats.
     const different = options.filter(t => t.category !== recent.at(-1)?.category);
     const pool = different.length ? different : options.length ? options : data.filter(t => !recent.some(r => r.name===t.name));
-    const chosen = pool[Math.floor(Math.random()*pool.length)];
+    // A deliberately small Normal pool can run out of distinct names.
+    const chosen = pool.length ? pool[Math.floor(Math.random()*pool.length)] :
+      data.find(t => t.name!==recent.at(-1)?.name) || data[0];
     const index = remaining.indexOf(chosen);
     if (index>=0) remaining.splice(index,1);
     recent.push(chosen);
@@ -112,9 +158,9 @@ function deck(data, recent) {
 }
 
 export async function createQuiz(home, globe) {
-  const response = await fetch(new URL('targets.json?v=c01f051b6342',import.meta.url));
+  const response = await fetch(new URL('../mapwiz-levels.json',import.meta.url),{cache:'no-cache'});
   if (!response.ok) throw Error('Stedene kunne ikke lastes');
-  const data = await response.json();
+  const seed = await response.json();
   const start = home.querySelector('#earth-quiz-start');
   const panel = document.createElement('aside');
   panel.id = 'earth-quiz';
@@ -184,7 +230,16 @@ export async function createQuiz(home, globe) {
     showHelp(false);
     globe.focus();
   }
-  function open() {
+  let opening=false;
+  async function open() {
+    if (opening) return;
+    const restarting=!panel.hidden;
+    opening=next.disabled=true;
+    let data;
+    try {
+      data=await roundTargets(seed);
+    } finally { opening=next.disabled=false; }
+    if (home.style.display==='none' || (restarting && panel.hidden)) return;
     start.hidden = true;
     panel.hidden = false;
     count = sum = 0;
@@ -194,6 +249,14 @@ export async function createQuiz(home, globe) {
     next.textContent='Neste →';
     finish.hidden = true;
     globe.begin();
+    if (!data.length) {
+      ended=true;
+      category.textContent='MapWiz';
+      body.textContent='Ingen oppgaver på Normal. Prøv igjen senere.';
+      next.textContent='Prøv igjen';
+      next.hidden=false;
+      return;
+    }
     question();
   }
   function guess(point) {

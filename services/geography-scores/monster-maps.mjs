@@ -50,18 +50,20 @@ function mapRound(count, random) {
   });
 }
 const retired = new Set(data.mapwizRetired);
-const pointCategories = ['capitals','cities','landmarks','nature','mountains','straits','islands','lakes','seas','deserts','ranges','rivers','place:Norge'];
-const targets = pointCategories.flatMap(category => data.mapwiz[category]).filter(t =>
+const pointCategories = ['states','capitals','cities','landmarks','nature','mountains','straits','islands','lakes','seas','deserts','ranges','rivers','place:Norge'];
+// These two states have always been in the regions pool. Hawaii is already
+// part of the islands pool. Reuse all three old points and their stable IDs.
+const regionStates=data.mapwiz.regions.filter(t=>['Alaska','Florida'].includes(t.name));
+const targets = pointCategories.flatMap(category => data.mapwiz[category]).concat(regionStates).filter(t =>
   !retired.has(t.id) && t.lat <= 78.5 && t.lat >= -58.8 && t.name !== 'Pampas'
 );
 // Use the same assignments as standalone MapWiz, limited to point targets.
 const byId = new Map(targets.map(t=>[t.id,t]));
-const levels = [['easy','Normal'],['medium','Vanskelig'],['hard','Hjerterå']].map(([key,label])=>({
-  label, pool:data.mapwizDifficulties[key].map(id=>byId.get(id)).filter(Boolean)
-}));
+const labels = [['easy','Normal'],['medium','Vanskelig'],['hard','Hjerterå']];
 const norwegian = targets.filter(t=>t.category==='place:Norge');
 
-function mapwizRound(count,random) {
+function mapwizRound(count,random,difficulties=data.mapwizDifficulties) {
+  const levels=labels.map(([key,label])=>({label,pool:difficulties[key].map(id=>byId.get(id)).filter(Boolean)}));
   if (!Number.isInteger(count) || count < 0 || count > 30) throw Error('invalid_config');
   const domestic = new Set(sample(norwegian,24,random));
   const seen = new Set();
@@ -93,9 +95,9 @@ function sample(pool, count, random) {
   return list.slice(0,count);
 }
 
-export function generate(mode,count,random) {
+export function generate(mode,count,random,difficulties) {
   if (mode === 'kart') return mapRound(count,random);
-  if (mode === 'mapwiz') return mapwizRound(count,random);
+  if (mode === 'mapwiz') return mapwizRound(count,random,difficulties);
   if (mode !== 'worldle') throw Error('invalid_config');
   return sample(worldleTargets,count,random).map(({country,region,index}) => ({
     public:{index,region}, secret:country

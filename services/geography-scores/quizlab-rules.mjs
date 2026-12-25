@@ -1,4 +1,4 @@
-import data from './data.json' with {type:'json'};
+import {data,legacyPools,defaultLevels,splitLevels} from './mapwiz-live.mjs';
 import catalog from '../../assets/quizlab/catalog.json' with {type:'json'};
 import {shuffle,distance} from './rules.mjs';
 
@@ -25,9 +25,19 @@ export function normalizeQuiz(input){
  if(input.mode==='fixed'&&questionCount<categories.length)fail('too_few_questions');
  return {title,mode:input.mode,minutes,questionCount,secondsPerQuestion,categories};
 }
-export function catalogView(){return {version:catalog.version,modules:catalog.modules.map(({targets,...module})=>({...module,poolSize:targets.length})),categories:catalog.modules.map(module=>({id:module.id,title:module.label||module.title,group:module.group,type:module.type,count:module.targets.length})),modes:[...modes],defaults:{minutes:5,questionCount:20,secondsPerQuestion:15}};}
-function targetPool(category){
- if(category.id==='mapwiz')return data.mapwizDifficulties[category.difficulty];
+export function catalogView(levels=defaultLevels){
+ const pools=splitLevels(levels);
+ const modules=catalog.modules.map(({targets,...module})=>{
+  if(module.id!=='mapwiz')return {...module,poolSize:targets.length};
+  const difficulties=module.difficulties.map(d=>({...d,count:pools[d.id].length}));
+  return {...module,difficulties,poolSize:levels.length};
+ });
+ const categories=modules.map(m=>({id:m.id,title:m.label||m.title,group:m.group,type:m.type,count:m.poolSize}));
+ return {version:catalog.version,modules,categories,modes:[...modes],defaults:{minutes:5,questionCount:20,secondsPerQuestion:15}};
+}
+function targetPool(category,levels){
+ // Sessions created before live editing keep the original pool on a refill.
+ if(category.id==='mapwiz')return (levels?splitLevels(levels):legacyPools)[category.difficulty];
  return modules.get(category.id).targets;
 }
 function categoryAt(s,index){
@@ -40,7 +50,7 @@ function categoryAt(s,index){
 }
 function nextTarget(s,category){
  let bucket=s.buckets[category.id];
- if(!bucket?.length){bucket=shuffle(targetPool(category));if(!bucket.length)fail('invalid_config');s.buckets[category.id]=bucket;}
+ if(!bucket?.length){bucket=shuffle(targetPool(category,s.mapwizLevels));if(!bucket.length)fail('invalid_config');s.buckets[category.id]=bucket;}
  return bucket.pop();
 }
 function makeQuestion(s,issuedAt){
@@ -63,8 +73,9 @@ function makeQuestion(s,issuedAt){
  }else{question.targetName=target;question.prompt='Finn '+target+' på kartet.';}
  return {question,answer,answerLabel,location,issuedAt};
 }
-export function createQuizSession(quiz,now){
+export function createQuizSession(quiz,now,levels=defaultLevels){
  const s={quiz,startedAt:now,deadline:quiz.mode==='fixed'?null:now+quiz.minutes*60000,answered:0,correct:0,complete:false,buckets:{},current:null,timeMs:0};
+ if(quiz.categories.some(c=>c.id==='mapwiz'))s.mapwizLevels=levels;
  s.current=makeQuestion(s,now);return s;
 }
 const questionEnd=s=>Math.min(s.current.issuedAt+s.quiz.secondsPerQuestion*1000,s.deadline??Infinity);

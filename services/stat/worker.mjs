@@ -1,5 +1,5 @@
 import catalog from './catalog.json' with {type:'json'};
-import {login, dashboard} from './pages.mjs';
+import {login as loginHtml, dashboard, hub, editor, scriptHashes, defaultLevels, levelsDDL, playableMask} from './pages.mjs';
 
 const HOST = 'https://onlyfag.no';
 const HOUR = 3600000, DAY = 24 * HOUR;
@@ -61,18 +61,24 @@ function reply(body=null,status=200,headers={}) {
     ...headers
   }});
 }
-function page(html,status=200) {
-  const nonce = random();
-  return reply(html.replaceAll('<script>', '<script nonce="'+nonce+'">'),status,{
+function page(name,html,status=200) {
+  return reply(html,status,{
     'Content-Type':'text/html;charset=utf-8',
-    'Content-Security-Policy':"default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'nonce-"+nonce+"'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    'Content-Security-Policy':"default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src "+scriptHashes[name]+"; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
   });
 }
+function target(next) {
+  return next==='stat'?'/stat':next==='mapwiz'?'/jb/mapwiz':'/jb';
+}
+function login(next,message='',status=200) {
+  const safeNext=target(next)==='/jb'?'':next;
+  return page('login',loginHtml.replace('__NEXT__',safeNext).replace('__ERROR__',message),status);
+}
 function sessionCookie(value,seconds) {
-  return '__Secure-ofStat='+value+'; Max-Age='+seconds+'; Path=/stat; Secure; HttpOnly; SameSite=Strict';
+  return '__Host-ofJB='+value+'; Max-Age='+seconds+'; Path=/; Secure; HttpOnly; SameSite=Strict';
 }
 async function authorize(request,db,key,now,password) {
-  const token = /(?:^|;\s*)__Secure-ofStat=([a-f0-9]{64})(?:;|$)/.exec(request.headers.get('Cookie')||'')?.[1];
+  const token = /(?:^|;\s*)__Host-ofJB=([a-f0-9]{64})(?:;|$)/.exec(request.headers.get('Cookie')||'')?.[1];
   if (!token) return null;
   const sid=await tag(key,'login:'+token+':'+password);
   const valid = await db.prepare('SELECT 1 FROM auth WHERE sid=? AND expires>?').bind(sid,now).first();
@@ -85,18 +91,19 @@ async function signIn(request,db,key,now,password,ip) {
     ON CONFLICT(id) DO UPDATE SET n=CASE WHEN expires<=? THEN 1 ELSE n+1 END,
     expires=CASE WHEN expires<=? THEN excluded.expires ELSE expires END RETURNING n`)
     .bind(id,now+900000,now,now).first();
-  if (attempt.n>6) return page(login('For mange forsøk. Vent inntil 15 minutter.'),429);
-  const raw=await request.text();
-  const supplied = new URLSearchParams(raw).get('password') || '';
+  if (attempt.n>6) return login('','For mange forsøk. Vent inntil 15 minutter.',429);
+  const form=new URLSearchParams(await request.text());
+  const supplied=form.get('password')||'';
+  const next=form.get('next');
   const valid = await crypto.subtle.verify('HMAC',key,await mac(key,'password:'+password),encoder.encode('password:'+supplied));
-  if (!valid) return page(login('Feil passord. Prøv igjen.'),401);
+  if (!valid) return login(next,'Feil passord. Prøv igjen.',401);
   const token=random();
   await db.batch([
     db.prepare('DELETE FROM attempts WHERE id=? OR expires<=?').bind(id,now),
     db.prepare('DELETE FROM auth WHERE expires<=?').bind(now),
     db.prepare('INSERT INTO auth(sid,expires) VALUES(?,?)').bind(await tag(key,'login:'+token+':'+password),now+8*HOUR)
   ]);
-  return reply(null,303,{'Location':'/stat','Set-Cookie':sessionCookie(token,8*3600)});
+  return reply(null,303,{'Location':target(next),'Set-Cookie':sessionCookie(token,8*3600)});
 }
 function acceptable(e) {
   if (!e || typeof e!=='object' || Object.keys(e).length!==5) return false;
@@ -184,46 +191,96 @@ async function cleanup(db,now,day) {
     db.prepare('DELETE FROM auth WHERE expires<=?').bind(now)
   ]);
 }
+// Den publiserte fordelingen har revisjon 0 inntil eieren lagrer første endring.
+// Spiltjenesten leser samme fordeling over HTTP uten egen databasetilgang.
+const readLevels='SELECT revision, levels FROM mapwiz_settings WHERE id=1';
+async function currentLevels(db){
+  try {
+    return await db.prepare(readLevels).first();
+  } catch(e) {
+    if(!/no such table: (?:main\.)?mapwiz_settings/i.test(e.message)) throw e;
+    await db.prepare(levelsDDL).run();
+    return db.prepare(readLevels).first();
+  }
+}
+const isLevels=s=>typeof s==='string'&&s.length===defaultLevels.length&&/^[012]+$/.test(s);
+function levelsJSON(row,status=200){
+  if(row&&!isLevels(row.levels))return reply(null,503);
+  return reply(JSON.stringify({revision:row?.revision??0,values:row?.levels??defaultLevels}),status,
+    {'Content-Type':'application/json;charset=utf-8'});
+}
+async function writeLevels(request,db){
+  if(request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()!=='application/json')return reply(null,415);
+  let body;
+  try{body=await request.json()}catch{return reply(null,400)}
+  if(!body||Object.keys(body).length!==2||!Number.isSafeInteger(body.revision)||body.revision<0||!isLevels(body.values))return reply(null,400);
+  const {revision,values}=body;
+  // Spill med begrenset kategorivalg må kunne trekke en hel runde fra hvert nivå.
+  const counts=[0,0,0];
+  for(let i=0;i<values.length;i++)if(playableMask[i]==='1')counts[values[i]]++;
+  if(counts.some(n=>n<14))return reply(null,422);
+  // SQL-betingelsen i selve skrivingen hindrer overskriving fra en eldre fane.
+  const current=await currentLevels(db);
+  if((current?.revision??0)!==revision)return levelsJSON(current,409);
+  const saved=revision===0
+    ? await db.prepare('INSERT INTO mapwiz_settings (id, revision, levels) VALUES (1, 1, ?) ON CONFLICT(id) DO NOTHING RETURNING revision, levels').bind(values).first()
+    : await db.prepare('UPDATE mapwiz_settings SET revision=revision+1, levels=? WHERE id=1 AND revision=? RETURNING revision, levels').bind(values,revision).first();
+  return saved?levelsJSON(saved):levelsJSON(await currentLevels(db),409);
+}
+
 async function serve(request,env,ctx) {
   const url=new URL(request.url);
-  const path=url.pathname;
-  if (url.origin!==HOST) return reply(null,404);
-  if (path!=='/stat' && !path.startsWith('/stat/')) return fetch(request);
-  const isPage=path==='/stat'||path==='/stat/';
-  if (!isPage && !['/stat/event','/stat/data','/stat/login','/stat/logout'].includes(path)) return reply(null,404);
-  const writing=!isPage && path!=='/stat/data';
-  if (request.method!==(writing?'POST':'GET') && !(isPage && request.method==='HEAD')) return reply(null,405);
-  if (writing) {
-    if (request.headers.get('Origin')!==HOST) return reply(null,403);
+  if(url.origin!==HOST)return reply(null,404);
+  const path=url.pathname.replace(/^\/(jb(?:\/mapwiz)?|stat)\/$/,'/$1');
+  if(!/^\/(?:jb|stat)(?:\/|$)/.test(path))return fetch(request);
+  const isPage=['/jb','/stat','/jb/mapwiz'].includes(path);
+  const isLevelsPath=path==='/jb/levels'||path==='/stat/mapwiz-levels';
+  const logout=path==='/jb/logout'||path==='/stat/logout';
+  const signInPath=path==='/jb/login';
+  if(!isPage&&!logout&&!signInPath&&!isLevelsPath&&path!=='/stat/event'&&path!=='/stat/data')return reply(null,404);
+  const writing=logout||signInPath||path==='/stat/event'||(path==='/jb/levels'&&request.method==='POST');
+  if(request.method!==(writing?'POST':'GET')&&!(isPage&&request.method==='HEAD'))return reply(null,405);
+  if(writing){
+    if(request.headers.get('Origin')!==HOST)return reply(null,403);
     const length=Number(request.headers.get('content-length')??-1);
-    if((length<0 && path!=='/stat/logout') || length>1024) return reply(null,413);
+    if(!Number.isInteger(length)||(length<0&&!logout)||length>1024)return reply(null,413);
   }
-  const now=Date.now(), time=oslo(now), db=env.DB;
+  const db=env.DB;
+  if(isLevelsPath&&!writing)return db?levelsJSON(await currentLevels(db)):reply(null,503);
+  const now=Date.now(),time=oslo(now);
   const ip=request.headers.get('CF-Connecting-IP')||'';
-  if (!db || !env.STAT_PASSWORD) return reply('Ikke konfigurert',503);
-  if (path==='/stat/event') {
+  if(!db||!env.STAT_PASSWORD)return reply('Ikke konfigurert',503);
+  if(path==='/stat/event'){
     const result=await record(request,db,now,time,ip);
-    if (result.ok && Math.random()<0.025) ctx.waitUntil(cleanup(db,now,time.day));
+    if(result.ok&&Math.random()<0.025)ctx.waitUntil(cleanup(db,now,time.day));
     return result;
   }
   const {key,since}=await init(db,time.day);
-  if(path==='/stat/login') return signIn(request,db,key,now,env.STAT_PASSWORD,ip);
+  if(signInPath)return signIn(request,db,key,now,env.STAT_PASSWORD,ip);
   const sid=await authorize(request,db,key,now,env.STAT_PASSWORD);
-  if (path==='/stat/logout') {
-    if(sid) await db.prepare('DELETE FROM auth WHERE sid=?').bind(sid).run();
+  if(logout){
+    if(sid)await db.prepare('DELETE FROM auth WHERE sid=?').bind(sid).run();
     return reply(null,204,{'Set-Cookie':sessionCookie('',0)});
   }
-  if(!sid) return isPage ? page(login('')) : reply(null,401);
-  if(isPage) {
+  const next=url.searchParams.get('next');
+  if(!sid){
+    if(path==='/jb')return login(next);
+    if(isPage)return reply(null,303,{Location:'/jb?next='+(path==='/stat'?'stat':'mapwiz')});
+    return reply(null,401);
+  }
+  if(path==='/jb')return target(next)==='/jb'?page('hub',hub):reply(null,303,{Location:target(next)});
+  if(path==='/jb/mapwiz')return page('editor',editor);
+  if(isLevelsPath)return writeLevels(request,db);
+  if(path==='/stat'){
     ctx.waitUntil(cleanup(db,now,time.day));
-    return page(dashboard);
+    return page('dashboard',dashboard);
   }
   return report(db,now,time.day,since,url.searchParams.get('period')||'7');
 }
 export default {
   async fetch(request,env,ctx) {
     try { return await serve(request,env,ctx); }
-    catch { return reply('Statistikken er midlertidig utilgjengelig.',503); }
+    catch { return reply('Tjenesten er midlertidig utilgjengelig.',503); }
   },
   async scheduled(event,env) {
     const day=oslo(event.scheduledTime).day;

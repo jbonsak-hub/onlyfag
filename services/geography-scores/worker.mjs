@@ -1,3 +1,4 @@
+import {readMapWizLevels,splitLevels} from './mapwiz-live.mjs';
 import {data,config,board,create,answer,issue,finish,publicQuestion} from './rules.mjs';
 import {applyScoreCorrections} from './score-corrections.mjs';
 import {handleQuizlab,cleanupQuizlab} from './quizlab.mjs';
@@ -46,8 +47,11 @@ async function handler(request,env){
   if(request.method!=='POST')return json({error:'not_found'},404,cors);
   const input=await body(request);
   if(url.pathname==='/session'){
-   const state=create(input,now),bearer=token(),key=await hash(bearer);
-   await env.DB.prepare('INSERT INTO sessions(token_hash,board,state_json,revision,expires_at) VALUES(?,?,?,0,?)').bind(key,board(state.config),JSON.stringify(state),now+TTL).run();
+   const pools=input?.game==='mapwiz'&&input.difficulties?splitLevels(await readMapWizLevels()):undefined;
+   // Network fallback time must not count against the first answer.
+   const started=pools?Date.now():now;
+   const state=create(input,started,pools),bearer=token(),key=await hash(bearer);
+   await env.DB.prepare('INSERT INTO sessions(token_hash,board,state_json,revision,expires_at) VALUES(?,?,?,0,?)').bind(key,board(state.config),JSON.stringify(state),started+TTL).run();
    return json({token:bearer,...view(state),targets:state.config.game==='mapwiz'?state.targets:undefined,questions:state.plan?.map(({issuedAt,...question})=>question)},201,cors);
   }
   const session=await load(request,env,now),s=session.state;

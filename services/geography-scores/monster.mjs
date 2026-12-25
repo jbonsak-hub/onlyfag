@@ -1,3 +1,4 @@
+import {readMapWizLevels,splitLevels} from './mapwiz-live.mjs';
 import * as streetView from './monster-streetview.mjs';
 import * as grid from './grid.mjs';
 import * as maps from './monster-maps.mjs';
@@ -38,7 +39,7 @@ function clean(text,max) {
   if(!s || s.length>max || /[\p{C}<>@]|https?:|www\./iu.test(s)) fail('invalid_name');
   return s;
 }
-export function buildDeck(counts, random=Math.random) {
+export function buildDeck(counts, random=Math.random, difficulties) {
   if(!counts || Array.isArray(counts) || typeof counts!=='object' || Object.keys(counts).some(k=>!modes.has(k))) fail('invalid_config');
   const deck=[], layout=[];
   // Keep the place round in the middle, even when the host picks a subset.
@@ -56,7 +57,7 @@ export function buildDeck(counts, random=Math.random) {
     const count=counts[mode];
     if(!Number.isInteger(count) || count<0 || count>30) fail('invalid_config');
     if(!count) continue;
-    const batch=handler.generate(mode,count,random);
+    const batch=handler.generate(mode,count,random,difficulties);
     if(batch.length!==count) fail('invalid_config');
     layout.push({mode,count});
     for(const q of batch) deck.push({mode,public:q.public,secret:q.secret});
@@ -70,7 +71,8 @@ async function create(db,input,now,key) {
   if(existing) return small(existing);
   const title=clean(input.title || 'Geokampen',52);
   // Only this path can draw tasks. Store even the option order and map locations.
-  const {deck,layout}=buildDeck(input.counts);
+  const pools=input.counts?.mapwiz>0?splitLevels(await readMapWizLevels()):undefined;
+  const {deck,layout}=buildDeck(input.counts,Math.random,pools);
   const serialized=JSON.stringify(deck);
   if(new TextEncoder().encode(serialized).length>1800000) fail('invalid_config');
   for(let i=0;i<5;i++){

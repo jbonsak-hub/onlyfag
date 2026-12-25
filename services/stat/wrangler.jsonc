@@ -12,6 +12,10 @@
     {
       "pattern": "onlyfag.no/stat*",
       "zone_name": "onlyfag.no"
+    },
+    {
+      "pattern": "onlyfag.no/jb*",
+      "zone_name": "onlyfag.no"
     }
   ],
   "triggers": {

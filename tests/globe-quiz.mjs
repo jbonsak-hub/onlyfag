@@ -1,15 +1,34 @@
 // Serve the repository root on :8000 (or set BASE_URL), then node tests/globe-quiz.mjs.
 import assert from 'node:assert/strict';
+import {runInNewContext} from 'node:vm';
 import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 const require = createRequire(import.meta.url);
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const url = new URL('/geografi.html', process.env.BASE_URL || 'http://127.0.0.1:8000');
 const assets = new URL('../assets/geography/globe-quiz/', import.meta.url);
-const targets = JSON.parse(readFileSync(new URL('targets.json', assets)));
+const seed = JSON.parse(readFileSync(new URL('../mapwiz-levels.json', assets)));
+const previous = JSON.parse(readFileSync(new URL('targets.json', assets)));
+const html=readFileSync(new URL('../geografi.html',import.meta.url),'utf8');
+const symbolsPath=html.match(/src="(assets\/geography\/quiz-assets\/map-symbols-[^"]+\.js)"/)[1];
+const context={window:{}};
+runInNewContext(readFileSync(new URL('../'+symbolsPath,import.meta.url),'utf8'),context);
+const symbols=context.window.MapSymbols;
 const script = readFileSync(new URL('quiz.js', assets));
-const {rankValue, greatCircle} = await import('data:text/javascript;base64,' + script.toString('base64'));
+const {rankValue, greatCircle, normalTargets} = await import('data:text/javascript;base64,' + script.toString('base64'));
 const key = 'onlyfag.globeQuiz.top5.v1';
+const targets = normalTargets(seed,seed.values,symbols);
+const expectedNormal=seed.ids.map(id=>JSON.parse(id)).filter((_,i)=>seed.values[i]==='0');
+assert.equal(targets.length,expectedNormal.length+expectedNormal.filter(t=>t[0]==='flags').length);
+for (const item of previous) {
+  const match=targets.find(t=>t.category===item.category && t.name===item.name);
+  if (match) assert.deepEqual(match,item);
+}
+const all=normalTargets(seed,'0'.repeat(seed.ids.length),symbols);
+assert.equal(all.filter(t=>t.category==='states').length,50);
+assert.equal(all.filter(t=>t.flag).length,119);
+assert.equal(all.filter(t=>t.category==='countries').length,119);
+assert.deepEqual(normalTargets(seed,'garbage',symbols),targets);
 const flagTarget = targets.find(t => t.flag && t.name === targets.at(-1).name);
 assert(flagTarget && targets.at(-1).category === 'countries');
 
@@ -42,6 +61,12 @@ try {
     const errors = [];
     page.on('pageerror',e=>errors.push(e.message));
     await page.route('**/*', route => new URL(route.request().url()).origin === url.origin ? route.continue() : route.abort());
+    let rounds=0;
+    await page.route('**/jb/levels',route=>{
+      rounds++;
+      if (rounds===1) return route.abort();
+      return route.fulfill({json:{revision:2,values:seed.ids.map(id=>JSON.parse(id)[0]==='states'?'0':'2').join('')}});
+    });
     await page.goto(url.href,{waitUntil:'domcontentloaded'});
     const get = selector => page.locator(selector);
     const start = page.getByRole('button',{name:'Start geografiquiz'});
@@ -167,6 +192,8 @@ try {
       assert.deepEqual(await rows.first().locator('td').allTextContents(),['1','50','80 km']);
       assert.equal(await get('tr.eq-current td').nth(1).innerText(),'21');
       await get('.eq-next').click();
+      await page.waitForFunction(()=>document.querySelector('.eq-category')?.textContent==='Delstat i USA');
+      assert.equal(rounds,2);
       assert(!await finish.isVisible());
       await canvas.press('Enter');
       assert.equal(await get('.eq-stats b').first().innerText(),'1');

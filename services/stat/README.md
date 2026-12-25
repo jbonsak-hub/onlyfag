@@ -1,6 +1,6 @@
-# Statistikk på OnlyFag
+# JB, statistikk og MapWiz på OnlyFag
 
-Cloudflare Worker på `onlyfag.no/stat` med separat D1-database i EU. GitHub Pages publiserer måleskriptet. Worker må publiseres separat. Passordet er en kryptert Worker-hemmelighet med navnet `STAT_PASSWORD`. Uten den er tjenesten stengt.
+Cloudflare Worker på `onlyfag.no/jb*` og `onlyfag.no/stat*` med separat D1-database i EU. GitHub Pages publiserer måleskriptet. Worker må publiseres separat. Passordet er en kryptert Worker-hemmelighet med navnet `STAT_PASSWORD`. Uten den er tjenesten stengt.
 
 Kjør fra `services/stat` med Node 24 og Wrangler 4.
 
@@ -10,7 +10,15 @@ node test.mjs
 wrangler deploy
 ```
 
-Ved bytte av passord brukes `wrangler secret put STAT_PASSWORD`. Innloggede økter ugyldiggjøres når passordet endres. Ingen produksjonshemmeligheter skal lagres i Git. De to sidemalene inneholder ingen besøksdata.
+Ved bytte av passord brukes `wrangler secret put STAT_PASSWORD`. Innloggede økter ugyldiggjøres når passordet endres. Ingen produksjonshemmeligheter skal lagres i Git. Sidemalene inneholder ingen besøksdata.
+
+## Innlogging og nivåer
+
+Innlogging på `/jb` gir åtte timers tilgang til arbeidsmenyen, `/stat` og `/jb/mapwiz`. Jobb og lærerinnlogging har egne tilgangskrav. Bygg med hele repoet tilgjengelig. Bygget setter en egen CSP for hvert dokument og leser standardnivåene fra `assets/geography/mapwiz-levels.json`.
+
+Nivåene ligger i den eksisterende D1-databasen `onlyfag-stat` med bindingen `DB`. Tabellen `mapwiz_settings` opprettes ved første lesing hvis den mangler. SQL-filen i `services/stat/migrations` kan også kjøres på forhånd. Spiltjenesten leser den offentlige fordelingen via HTTP uten tilgang til statistikkdatabasen.
+
+Alle kan lese `GET /jb/levels` og `GET /stat/mapwiz-levels`. Sistnevnte godtar bare GET. Svaret inneholder en revisjon og 842 sifre i rekkefølgen i standardfila. `POST /jb/levels` krever samme opphav, gyldig økt og JSON med feltene `revision` og `values`. Utdatert revisjon gir 409 og gjeldende versjon. Hvert nivå må ha minst 14 mål i de aktuelle stedskategoriene, ellers blir svaret 422. Hold ID-rekkefølgen fast. Endres den, må den lagrede fordelingen migreres samtidig.
 
 ## Telling
 

@@ -5,6 +5,8 @@ import {test} from 'node:test';
 import worker from '../services/geography-scores/worker.mjs';
 import {buildDeck} from '../services/geography-scores/monster.mjs';
 
+// These tests exercise the bundled defaults, never the live editor.
+test.beforeEach(t=>{t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:404}));});
 export function fixture(){
  const db=new DatabaseSync(':memory:');
  db.exec(fs.readFileSync(new URL('../services/geography-scores/schema.sql',import.meta.url),'utf8'));

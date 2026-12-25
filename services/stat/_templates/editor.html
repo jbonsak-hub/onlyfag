@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f7f5">
+<title>MapWiz · Nivåfordeling</title>
+<style>
+:root{color-scheme:light;--bg:#f4f7f5;--ink:#182e32;--muted:#53686b;--line:#d9e3e0;--green:#09695f;--nav:69px;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(var(--nav) + 12px);scrollbar-gutter:stable}
+body,h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;min-height:38px;padding:7px 13px;font-size:14px;font-weight:600;transition:background .14s,border-color .14s}
+button:disabled{opacity:.42;cursor:default}
+button:enabled:hover{background:#edf4f1;border-color:#b9cdc6}
+:focus-visible{outline:3px solid #159781;outline-offset:2px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.wrap{width:min(1440px,94%);margin-inline:auto}
+.top{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:10}
+.top .wrap,.brand,.actions,nav,.filters,.boardhead,.overview,.tools,.status,.summary,h2,.option,.count,.hint{display:flex;align-items:center}
+.top .wrap{min-height:68px;gap:clamp(16px,2.6vw,44px)}
+.brand{gap:10px;font-weight:800;font-size:23px;letter-spacing:-1.1px;color:#123d3a}
+nav{gap:3px;background:#eff4f2;border-radius:11px;padding:4px}
+nav button{min-height:31px;border:0;background:transparent;color:#506463;padding:5px 12px;border-radius:8px}
+nav button[aria-pressed=true],nav button[aria-pressed=true]:hover{background:#fff;box-shadow:0 1px 4px #18362d1c;color:var(--green)}
+nav b{font-size:12px;font-weight:600;opacity:.85;font-variant-numeric:tabular-nums}
+.actions{gap:7px;margin-left:auto}
+.square{width:38px;padding:0}
+.status{gap:6px;font-size:12.5px;color:#49726a;margin-right:10px}
+.status.warn{color:#934500}
+.primary{background:var(--green);color:white;border-color:var(--green)}
+.primary:enabled:hover{background:#07564f;color:white;border-color:#07564f}
+.tools{gap:9px;flex-wrap:wrap}
+.overview{justify-content:space-between;gap:18px;margin:28px 0 25px}
+h1{letter-spacing:-1.35px;line-height:1.15;font-size:clamp(26px,2.6vw,36px);font-weight:750}
+.hint{margin-top:7px;gap:5px;color:var(--muted);font-size:14.5px}
+#changes{font-weight:600;color:#44605e}
+#changes[aria-pressed=true]{background:#d9eee6;border-color:#94cbb8;color:#09554d}
+.boardhead{gap:14px;margin-bottom:13px;justify-content:space-between}
+h2{font-size:22px;letter-spacing:-.6px;gap:9px}
+h2 svg{color:var(--green)}
+h2 small{font-weight:550;font-size:14px;color:var(--muted);letter-spacing:0}
+.filters{gap:9px}
+.search{position:relative;display:flex;align-items:center;color:var(--muted)}
+.search svg{position:absolute;left:12px;pointer-events:none}
+input[type=search],select{border:1px solid #cfddda;border-radius:10px;background:#fff;height:39px;padding:0 12px;font-size:14px;min-width:0;color:var(--ink)}
+input[type=search]{padding-left:37px;width:clamp(200px,21vw,320px)}
+select{padding-right:7px;max-width:225px}
+.columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.5vw,23px)}
+.column{--accent:#12644c;--pale:#dbf2e7;--soft:#effaf4;--mount:#57ac8d;--peak:#33816f;--sun:#efac44;--rail:#c8e3d9}
+.c1{--accent:#235987;--pale:#e2eefa;--soft:#f2f8ff;--mount:#76aede;--peak:#407eb3;--sun:#f5bb5a;--rail:#ccddec}
+.c2{--accent:#67428a;--pale:#efe8fa;--soft:#f8f4fd;--mount:#ad8ed1;--peak:#7e59a9;--sun:#f38f76;--rail:#dfd4ed}
+.col{display:flex;flex-direction:column;position:relative;min-width:0;border:1px solid var(--rail);background:white;border-radius:16px;overflow:hidden;box-shadow:0 3px 12px #233b3505}
+.colhead{display:flex;position:relative;align-items:center;gap:10px;background:var(--pale);color:var(--accent);padding:15px 18px;min-height:62px;overflow:hidden;border-bottom:1px solid var(--rail)}
+h3{font-size:19px;letter-spacing:-.45px;font-weight:700}
+.count{display:inline-flex;background:#ffffffcf;padding:3px 9px;border-radius:20px;font-size:13px;font-weight:680;line-height:1.35;font-variant-numeric:tabular-nums}
+.hills{position:absolute;right:5px;bottom:-1px;height:90%;max-width:35%;pointer-events:none}
+.list{height:clamp(335px,calc(100vh - 319px),805px);height:clamp(335px,calc(100svh - 319px),805px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#bfceca transparent;scroll-padding:10px;min-width:0}
+#flags{margin-top:38px;padding-top:25px;border-top:1px solid #d3dfdb}
+#flags .list{height:clamp(350px,calc(100vh - 255px),780px)}
+.item{display:flex;position:relative;align-items:center;gap:11px;min-height:44px;width:100%;text-align:left;background:#fff;border:none;border-bottom:1px solid #e8eeec;border-radius:0;cursor:grab;user-select:none;-webkit-user-select:none;outline-offset:-3px;padding:5px 12px 5px 9px;font-weight:550;font-size:15px;line-height:1.25;justify-content:flex-start;touch-action:pan-y}
+.item:hover,.item:enabled:hover,.item:focus-visible,.item[aria-expanded=true]{background:var(--soft);border-color:var(--rail)}
+.item .handle{display:flex;align-items:center;justify-content:center;align-self:stretch;min-width:23px;color:#9dadaa;touch-action:none}
+.item:hover .handle{color:var(--accent)}
+.item .name{overflow-wrap:anywhere;min-width:0;flex:1}
+.item .cat{color:#647679;font-size:12.5px;font-weight:450;text-align:right;margin-left:auto}
+.item img{object-fit:contain;width:39px;max-height:28px;filter:drop-shadow(0 0 1px #001b2044);pointer-events:none}
+.item .arrows{color:var(--accent);opacity:.4}
+.item:hover .arrows,.item:focus-visible .arrows{opacity:1}
+.item.changed{box-shadow:inset 3px 0 0 var(--accent)}
+.was{font-size:11px;color:var(--accent);font-weight:600;background:var(--pale);padding:2px 6px;border-radius:5px;white-space:nowrap}
+#flags .item{min-height:49px}
+.empty{padding:35px 10px;text-align:center;color:var(--muted);font-size:14px}
+body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!important}
+.dragged{opacity:.28}
+.dropzone .col{outline:2px dashed var(--accent);outline-offset:2px}
+.dropzone .col:after{content:attr(data-msg);display:grid;place-items:center;position:absolute;inset:0;background:var(--pale);opacity:.95;color:var(--accent);font-size:18px;font-weight:700;pointer-events:none;padding:10px;text-align:center}
+.ghost{pointer-events:none;position:fixed;top:0;left:0;z-index:100;background:#fff;box-shadow:0 7px 23px #072d2b30;max-width:min(325px,78vw);padding:11px 17px;border:1px solid #b9d4c8;border-radius:10px;font-weight:650;transform:rotate(-2deg)}
+@keyframes highlight{0%,50%{background:var(--pale)}}
+.added{animation:highlight 1.35s}
+.summary{padding:22px 0 30px;gap:8px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.summary strong{margin-right:auto}
+.menu{position:fixed;z-index:40;width:min(285px,94vw);background:white;border:1px solid #cddbd7;border-radius:14px;padding:7px;box-shadow:0 14px 45px #14352b26,0 2px 7px #14352b0d}
+.menu button{background:white;border:none;width:100%;padding:10px 12px;justify-content:flex-start}
+.menu button:hover{background:#edf6f2}
+.menu .mt{font-weight:680;padding:8px 11px 5px;overflow-wrap:anywhere}
+.menu .sub{font-size:13px;padding:2px 11px 8px;color:var(--muted)}
+.menu .option{color:var(--accent);gap:10px}
+.option i{width:10px;height:10px;border-radius:50%;background:var(--mount)}
+.option small{margin-left:auto}
+.menu .warn{color:#a34232}
+hr{border:0;border-top:1px solid var(--line);margin:5px 2px}
+#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#183736;color:#fff;box-shadow:0 5px 18px #0e332831;padding:10px 16px;border-radius:12px;max-width:94vw;width:max-content;z-index:60;display:flex;gap:12px;align-items:center;font-size:14px;pointer-events:none}
+#notice:empty{display:none}
+#notice button{background:transparent;pointer-events:auto;color:#9ce5cd;padding:3px;min-height:25px;border:0}
+dialog{border:1px solid var(--line);box-shadow:0 16px 50px #0e332831;border-radius:18px;color:inherit;width:min(425px,93%);padding:24px}
+dialog::backdrop{background:#15322f4a}
+dialog p{margin:9px 0 21px;color:var(--muted)}
+dialog form{display:flex;gap:10px;justify-content:flex-end}
+@media(max-width:1000px){
+ .status{display:none}.item{gap:6px;padding-inline:6px 9px}.item .cat{font-size:11.5px}.colhead{padding:12px}.hills{max-width:29%}
+ .item .arrows{display:none}.item .name{font-size:14px}
+}
+@media(max-width:800px){
+ .wrap{width:96%}.brand{font-size:19px;gap:6px}.brand svg{width:32px}.top .wrap{gap:12px}.actions{gap:4px}
+ .colhead{min-height:52px;gap:7px}h3{font-size:17px}.item{flex-wrap:wrap;align-content:center;gap:3px 6px;padding:8px 10px 8px 31px}.item .handle{position:absolute;left:4px;top:0;bottom:0}.item .cat{order:3;flex-basis:100%;text-align:left}
+ .item .name{flex-basis:55%}.item .was{order:4}.hint{font-size:13px}.overview{margin-top:18px}.hills{max-width:25%}
+ .search input{width:190px}select{max-width:175px}
+}
+@media(max-width:670px){
+ :root{--nav:99px}html{scrollbar-gutter:auto}.top .wrap{padding:9px 0;flex-wrap:wrap;gap:6px}.wrap{width:calc(100% - 20px)}
+ .brand{font-size:18px;letter-spacing:-.8px}.brand svg{width:29px;height:30px}.actions{gap:5px}.square{width:31px;min-height:32px}.actions .primary{padding:5px 8px;min-height:32px;font-size:13px;gap:4px}.actions .primary svg{width:14px}
+ nav{order:3;width:100%;padding:3px}nav button{flex:1;min-height:29px;font-size:13px}
+ .overview{display:block;margin:15px 0 20px}.tools{margin-top:9px}.tools button{min-height:30px;padding:4px 8px;font-size:12px}.hint{font-size:13px}.overview h1{font-size:25px;letter-spacing:-.7px}
+ .boardhead{flex-wrap:wrap;gap:8px;margin-bottom:9px}.filters{width:100%;gap:6px}
+ h2{font-size:19px}.filters>*{flex:1;min-width:0}select,.search input{width:100%;min-width:0;height:36px;font-size:14px;padding-right:5px}.search svg{left:7px}.search input{padding-left:29px}
+ .columns{gap:5px}.col{border-radius:10px}.colhead{flex-direction:column;align-items:flex-start;padding:8px;gap:4px}.count{font-size:11px;padding:1px 6px}h3{font-size:clamp(12px,3.65vw,16px);letter-spacing:-.3px}.hills{max-width:43%;height:25px}
+ .item{padding:8px 4px 8px 18px;min-height:60px;row-gap:4px}.item .handle{min-width:15px;left:1px}.handle svg{width:11px}.item .name{flex-basis:100%;font-size:clamp(11px,3.3vw,14px);hyphens:auto}
+ .item .cat,.item .was{font-size:10px;white-space:normal;max-width:100%;overflow-wrap:anywhere}.item img{width:32px;height:21px;object-position:left}
+ .dropzone .col:after,.empty{font-size:12px;padding-inline:3px}.summary{font-size:12px}.list{height:clamp(315px,55svh,620px)}#flags .list{height:64svh}
+ #flags{margin-top:22px;padding-top:17px}
+}
+@media(max-width:360px){.brand svg,.actions .primary svg{display:none}.actions .primary{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.top,.hint,.tools,.filters,.handle,.arrows,.menu,#notice,.status,dialog{display:none!important}.list,#flags .list{overflow:visible;height:auto}.col{overflow:visible;display:block}.item{break-inside:avoid}.wrap{width:100%}body{background:white}.item .name{font-size:11px}.item .cat{font-size:9px}}
+a{color:var(--green);font-weight:600;text-underline-offset:3px}
+.brand{text-decoration:none}.brand:before{content:"‹";font-size:21px;color:#41756a}
+#states[aria-pressed=true]{background:#d9eee6;border-color:#94cbb8;color:#09554d}
+.status:empty{display:none}body[data-pending] .status{color:#904912}
+#publish:disabled{background:#eaf2ee;border-color:#dfebe5;color:#3d6157;opacity:.95}
+@media(max-width:780px){.overview{align-items:start;flex-direction:column;gap:6px}}
+@media(max-width:440px){.brand svg{display:none}.brand{gap:4px}#states{display:flex}.top .wrap{gap:3px}}
+@media(max-width:380px){.actions .primary{font-size:12px;padding-inline:5px}.actions .primary svg{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="wrap">
+<a class="brand" href="/jb" title="Tilbake til JB" aria-label="Tilbake til JB">
+<svg width="39" height="39" viewBox="0 0 42 42" aria-hidden="true">
+<rect x="1" y="1" width="40" height="40" rx="12" fill="#0b655c"/>
+<path d="m7 15 9-4 10 4 9-4v18l-9 4-10-4-9 4z" fill="#91d5b5"/><path d="m16 11 10 4v18l-10-4" fill="#e0f0c2"/>
+<path d="M21 26C18 22 13 18 13 13a8 8 0 1 1 16 0c0 5-5 9-8 13" fill="#ffb768" stroke="#0b655c" stroke-width="1.3"/><circle cx="21" cy="13" r="3" fill="#fff"/>
+</svg>MapWiz</a>
+<nav aria-label="Gå til">
+<button data-jump="places" aria-pressed="true">Steder <b id="totalP"></b></button>
+<button data-jump="flags" aria-pressed="false">Flagg <b id="totalF"></b></button>
+</nav>
+<div class="actions">
+<span class="status" id="status"></span>
+<button id="undo" data-icon="undo" class="square" aria-label="Angre" title="Angre (Ctrl + Z)" disabled></button>
+<button id="redo" data-icon="redo" class="square" aria-label="Gjør om" title="Gjør om (Ctrl + Y)" disabled></button>
+<button id="publish" class="primary" data-icon="upload" disabled>Publiser</button>
+<button id="options" class="square" data-icon="more" aria-label="Flere valg" aria-haspopup="true" aria-expanded="false" title="Importer, eksporter eller tilbakestill"></button>
+</div>
+</div>
+</header>
+<main class="wrap">
+<div class="overview">
+<div><h1>Nivåfordeling</h1><p class="hint">Dra et kort eller trykk for å flytte det. Publiser når du er ferdig.</p></div>
+<div class="tools"><button id="states" aria-pressed="false">USAs delstater</button><button id="changes" data-icon="filter" aria-pressed="false">Vis flyttede <span>0</span></button></div>
+</div>
+<section id="places" aria-labelledby="placesTitle">
+<div class="boardhead"><h2 id="placesTitle" data-icon="pin">Steder <small></small></h2>
+<div class="filters"><label class="search" data-icon="search"><input type="search" id="ps" placeholder="Søk etter sted" aria-label="Søk etter sted" autocomplete="off"></label>
+<select id="kind" aria-label="Stedskategori"><option value="">Alle kategorier</option></select></div>
+</div>
+<div class="columns"></div>
+</section>
+<section id="flags" aria-labelledby="flagsTitle">
+<div class="boardhead"><h2 id="flagsTitle" data-icon="flag">Flagg <small></small></h2>
+<div class="filters"><label class="search" data-icon="search"><input type="search" id="fs" placeholder="Søk etter land" aria-label="Søk etter land" autocomplete="off"></label></div>
+</div>
+<div class="columns"></div>
+</section>
+<footer class="summary"><strong id="totals"></strong><span>Publiserte nivåer gjelder fra neste runde. <a href="/jb">Tilbake til JB</a></span></footer>
+</main>
+<div id="menu" class="menu" hidden></div>
+<div id="notice" role="status" aria-live="polite"></div>
+<dialog id="confirm"><h2></h2><p></p><form method="dialog"><button value="cancel">Avbryt</button><button class="primary" value="ok"></button></form></dialog>
+<input type="file" hidden id="file" accept=".json,application/json">
+<noscript>Åpne HTML-filen i en nettleser med JavaScript aktivert for å se og flytte oppgaver.</noscript>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>'use strict';
+const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
+const {rows,levels,version,retiredTargets,ref}=JSON.parse($('#data').textContent);
+const paths={
+ pin:'M19.5 10c0 6-7.5 12-7.5 12S4.5 16 4.5 10a7.5 7.5 0 1 1 15 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ flag:'M5 22V3m0 1c6-5 9 5 16 0v10c-7 5-10-5-16 0',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
+ undo:'M4 10h11a6 6 0 0 1 0 12h-4M10 4l-6 6 6 6',redo:'M20 10H9a6 6 0 0 0 0 12h4M14 4l6 6-6 6',
+ check:'m5 12 4 4 10-10M22 12a10 10 0 1 1-7-9.55',
+ download:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+ upload:'M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4',
+ reset:'M3 11a9 9 0 1 1 2 7M3 4v7h7',
+ more:'M5 12h.02M12 12h.02M19 12h.02',
+ filter:'M3 5h18M6 12h12m-9 7h6',
+ move:'M3 8h17l-4-4m5 12H4l4 4',
+ grip:'M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01'
+};
+function icon(key,w=18,cls=''){return `<svg aria-hidden="true" class="${cls}" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${['more','grip'].includes(key)?3.6:1.8}" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`}
+$$('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon,el.tagName==='H2'?22:18)));
+const hills=[
+ '<path fill="var(--mount)" d="M3 60Q36 7 79 43L113 60Z"/><path fill="var(--peak)" d="M39 60Q87 11 137 52L141 60Z"/><path fill="#ffffff80" d="M77 60Q118 39 145 51V60"/>',
+ '<path fill="var(--mount)" d="M0 60 40 24 80 60"/><path fill="var(--peak)" d="M33 60 85 13 139 60"/><path fill="#fff" d="M69 27 85 13 102 28 90 26 86 31 79 25Z"/><path fill="var(--mount)" d="M86 60 123 37 150 60"/>',
+ '<path fill="var(--mount)" d="M1 60 39 21 76 60M71 60l40-39 38 39"/><path fill="var(--peak)" d="M28 60 72 5 119 60"/><path fill="white" d="m55 26 17-21 19 22-13-4-6 8-8-9ZM29 31l10-10 9 10-9-3ZM103 29l8-8 10 10-10-4Z"/>'
+];
+const groups={states:'Delstat i USA',capitals:'Hovedstad',cities:'By',rivers:'Elv',mountains:'Fjell / vulkan',ranges:'Fjellkjede',lakes:'Innsjø',deserts:'Ørken',islands:'Øy / halvøy',regions:'Region',seas:'Havområde',straits:'Stred / kanal m.m.',landmarks:'Severdighet',nature:'Natursted','place:Norge':'Norge',historical:'Historisk navn',flags:'Flagg'};
+const baseline=rows.map(r=>r[2]),ids=rows.map((r,i)=>i),key='onlyfag:jb:mapwiz:842';
+const valid=v=>Array.isArray(v)&&v.length===rows.length&&v.every(x=>[0,1,2].includes(x));
+const same=(a,b)=>a.every((v,i)=>v===b[i]);
+let values=baseline.slice(),live=baseline.slice(),revision=null,publishing=false,hasLocal=true;
+const undo=[],redo=[],boards=['places','flags'],counts=[0,0],menu=$('#menu');
+let anchorY=0;let changedOnly=false,owner=null,noticeTimer;
+const fold=s=>s.toLowerCase().replace(/æ/g,'ae').replace(/ø/g,'o').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const names=rows.map(r=>fold(r[1]));
+const which=i=>rows[i][0]==='flags'?1:0;
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const cards=rows.map(([type,name,base,flag],i)=>{
+ counts[which(i)]++;
+ const card=document.createElement('button');
+ card.type='button';card.className='item';card.dataset.row=i;
+ card.innerHTML=`<span class="handle">${icon('grip',19)}</span>${flag?`<img alt="" src="${esc(flag)}" draggable="false">`:''}<span class="name">${esc(name)}</span><span class="was" hidden>Fra ${levels[base].label}</span>${flag?'':`<span class="cat">${groups[type]}</span>`}${icon('move',15,'arrows')}`;
+ card.setAttribute('aria-haspopup','true');
+ return card
+});
+for(const k of Object.keys(groups).filter(k=>k!=='flags').sort((a,b)=>groups[a].localeCompare(groups[b],'nb'))){
+ $('#kind').add(new Option(groups[k]+' ('+rows.filter(r=>r[0]===k).length+')',k))
+}
+const lists=boards.map((name,j)=>{
+ $(j?'#totalF':'#totalP').textContent=counts[j];
+ const node=$('#'+name+' .columns');
+ node.innerHTML=levels.map(({label},v)=>`<div class="column c${v}" data-kind="${j}" data-level="${v}"><div class="col" data-msg="Slipp i ${label}"><div class="colhead"><h3>${label}</h3><span class="count"></span><svg class="hills" viewBox="0 0 145 60" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><circle cx="${[85,45,99][v]}" cy="${[23,16,15][v]}" r="10.5" fill="var(--sun)"/>${hills[v]}</svg></div><div class="list" role="group" aria-label="${j?'Flagg':'Steder'} · ${label}"></div></div></div>`).join('');
+ return [...node.querySelectorAll('.list')]
+});
+function message(s,canUndo=false){
+ const el=$('#notice');clearTimeout(noticeTimer);el.textContent=s;
+ if(canUndo){const b=document.createElement('button');b.textContent='Angre';b.onclick=()=>historyMove(false);el.append(b)}
+ noticeTimer=setTimeout(()=>el.replaceChildren(),canUndo?3800:2500)
+}
+function draw(j,reset=false){
+ if(!j){
+   const states=$('#kind').value==='states';
+   $('#states').setAttribute('aria-pressed',states);
+   $('#flags').hidden=states;
+ }
+ const query=fold($(j?'#fs':'#ps').value.trim()),cat=j?'':$('#kind').value;
+ const matched=[[],[],[]],total=[0,0,0],filter=query||cat||changedOnly;
+ for(const i of ids){
+  if(which(i)!==j)continue;
+  const [type,name]=rows[i],v=values[i],diff=live[i]!==v;
+  total[v]++;
+  if((cat&&type!==cat)||(changedOnly&&!diff)||(query&&!names[i].includes(query)))continue;
+  const el=cards[i];el.classList.toggle('changed',diff);el.querySelector('.was').hidden=!diff;if(diff)el.querySelector('.was').textContent='Fra '+levels[live[i]].label;
+  el.setAttribute('aria-label',name+', '+groups[type]+', '+levels[v].label+'. Velg nytt nivå');
+  matched[v].push(el)
+ }
+ const before=lists[j].map(el=>el.scrollTop);
+ lists[j].forEach((el,v)=>{
+  const n=matched[v].length;
+  el.parentElement.querySelector('.count').textContent=filter?n+' / '+total[v]:n;
+  el.replaceChildren(...matched[v]);
+  if(!n)el.innerHTML='<div class="empty">'+(filter?'Ingen treff':'Slipp kort her')+'</div>'
+ });
+ lists[j].forEach((el,v)=>el.scrollTop=reset?0:before[v]);
+ $('#'+boards[j]+' h2 small').textContent=filter?matched.flat().length+' av '+counts[j]:counts[j];
+}
+function status(){
+ $('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length;
+ $('#changes span').textContent=ids.filter(i=>values[i]!==live[i]).length;
+ $('#changes').setAttribute('aria-pressed',changedOnly);
+ $('#totals').textContent=rows.length+' oppgaver  ·  '+levels.map(({label},v)=>label+' '+values.filter(n=>n===v).length).join('  ·  ');
+ const dirty=!same(values,live);
+ document.body.toggleAttribute('data-pending',dirty);
+ $('#publish').disabled=revision===null||!dirty||publishing;
+ $('#status').textContent=publishing?'Lagrer …':revision===null?'Frakoblet':dirty?(hasLocal?'Utkast':'Ikke lagret'):'Publisert';
+}
+function save(){
+ try{
+   if(same(values,live))localStorage.removeItem(key);
+   else localStorage.setItem(key,JSON.stringify({live,values,revision}));
+   hasLocal=true
+ }catch{hasLocal=false}
+ status()
+}
+function apply(next,i){
+ values=next.slice();save();
+ if(i==null){draw(0);draw(1);return}
+ draw(which(i));
+ const el=cards[i];
+ if(!el.isConnected)return;
+ const list=el.parentElement,box=list.getBoundingClientRect(),area=el.getBoundingClientRect();
+ if(area.top<box.top||area.bottom>box.bottom)list.scrollTop+=area.top-box.top-(box.height-area.height)/2;
+ el.classList.remove('added');void el.offsetWidth;el.classList.add('added')
+}
+function record(next,i,text){
+ if(same(values,next))return;
+ undo.push({before:values.slice(),after:next.slice(),i});if(undo.length>200)undo.shift();redo.length=0;
+ apply(next,i);message(text,true)
+}
+function move(i,to){
+ if(values[i]===to)return;
+ const next=values.slice();next[i]=to;
+ record(next,i,rows[i][1]+' → '+levels[to].label)
+}
+function historyMove(forward){
+ closeMenu();const source=forward?redo:undo,action=source.pop();if(!action)return;
+ (forward?undo:redo).push(action);
+ apply(forward?action.after:action.before,action.i);message(forward?'Flytting gjentatt':'Endring angret')
+}
+$('#undo').onclick=()=>historyMove(false);$('#redo').onclick=()=>historyMove(true);
+$('#states').onclick=()=>{
+ $('#kind').value=$('#kind').value==='states'?'':'states';$('#ps').value='';changedOnly=false;draw(0,true);draw(1,true);status();window.scrollTo(0,0)
+};
+$('#changes').onclick=()=>{changedOnly=!changedOnly;draw(0,true);draw(1,true);status()};
+$('#kind').onchange=$('#ps').oninput=()=>draw(0,true);$('#fs').oninput=()=>draw(1,true);
+function clearFilters(){$('#ps').value=$('#fs').value=$('#kind').value='';changedOnly=false}
+function closeMenu(focus=false){
+ if(!owner)return;owner.setAttribute('aria-expanded','false');menu.hidden=true;
+ if(focus)owner.focus({preventScroll:true});owner=null
+}
+function showMenu(el,html){
+ if(owner===el){closeMenu();return}
+ closeMenu();owner=el;owner.setAttribute('aria-expanded','true');menu.innerHTML=html;menu.hidden=false;
+ const a=el.getBoundingClientRect(),w=menu.offsetWidth,h=menu.offsetHeight;
+ anchorY=a.y;
+ menu.style.left=Math.max(6,Math.min(a.right-w,innerWidth-w-12))+'px';
+ menu.style.top=Math.max(6,Math.min(innerHeight-h-6,a.bottom+h+10<=innerHeight?a.bottom+5:a.top-h-5))+'px';
+ menu.querySelector('button:not(:disabled)')?.focus({preventScroll:true})
+}
+function pick(el){
+ const i=+el.dataset.row;
+ showMenu(el,`<div class="mt">${esc(rows[i][1])}</div><div class="sub">${groups[rows[i][0]]} · Flytt til</div>`+levels.map(({label},v)=>`<button class="option column c${v}" data-to="${v}" ${values[i]===v?'disabled':''}><i></i>${label} ${values[i]===v?'<small>Nåværende</small>':''}</button>`).join(''));
+ menu.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{closeMenu();move(i,+b.dataset.to);el.focus({preventScroll:true})})
+}
+document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!owner?.contains(e.target))closeMenu()},true);
+window.addEventListener('resize',()=>closeMenu());
+document.addEventListener('scroll',e=>{if(owner&&Math.abs(owner.getBoundingClientRect().y-anchorY)>4)closeMenu()},true);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){closeMenu(true);cancelDrag()}
+ if($('#confirm').open||e.target.matches('input,select'))return;
+ if((e.ctrlKey||e.metaKey)&&['y','z'].includes(e.key.toLowerCase())){
+  e.preventDefault();historyMove(e.key.toLowerCase()==='y'||e.shiftKey)
+ }
+});
+
+let drag=null,drop=null,blockClick=0;
+function cancelDrag(){
+ if(!drag)return;
+ drag.el.classList.remove('dragged');drag.ghost?.remove();drop?.classList.remove('dropzone');
+ document.body.classList.remove('dragging');drag=null;drop=null
+}
+function hoverDrop(x,y){
+ let next=document.elementFromPoint(x,y)?.closest('.columns .column');
+ if(!next||+next.dataset.kind!==which(drag.i)||+next.dataset.level===values[drag.i])next=null;
+ if(next!==drop){drop?.classList.remove('dropzone');drop=next;drop?.classList.add('dropzone')}
+}
+document.addEventListener('pointerdown',e=>{
+ const el=e.target.closest('.item');
+ if(!el||!e.isPrimary||e.button!==0)return;
+ cancelDrag();drag={el,i:+el.dataset.row,x:e.clientX,y:e.clientY,id:e.pointerId}
+});
+document.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const x=e.clientX,y=e.clientY;
+ if(!drag.ghost){
+  if(Math.hypot(x-drag.x,y-drag.y)<6)return;
+  closeMenu();drag.el.setPointerCapture(e.pointerId);
+  const ghost=document.createElement('div');ghost.className='ghost';ghost.textContent=rows[drag.i][1];
+  drag.ghost=ghost;document.body.append(ghost);drag.el.classList.add('dragged');document.body.classList.add('dragging')
+ }
+ drag.ghost.style.left=Math.max(3,Math.min(x+12,innerWidth-drag.ghost.offsetWidth-12))+'px';
+ drag.ghost.style.top=Math.max(3,Math.min(y+8,innerHeight-drag.ghost.offsetHeight-12))+'px';
+ hoverDrop(x,y)
+});
+document.addEventListener('pointerup',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ if(!drag.ghost){cancelDrag();return}
+ hoverDrop(e.clientX,e.clientY);const i=drag.i,to=drop?.dataset.level;
+ cancelDrag();blockClick=performance.now()+35;
+ if(to!=null)move(i,+to)
+});
+window.addEventListener('blur',cancelDrag);
+document.addEventListener('pointercancel',cancelDrag);
+document.addEventListener('click',e=>{
+ const el=e.target.closest('.item');if(!el)return;
+ if(e.detail&&performance.now()<blockClick)return;pick(el)
+});
+function download(text,name,mime){
+ const el=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:mime+';charset=utf-8'}));
+ el.href=url;el.download=name;document.body.append(el);el.click();el.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+function exportData(){
+ const assignments={};
+ rows.forEach(([type,name],i)=>{(assignments[type]??={})[name]=levels[values[i]].id});
+ download(JSON.stringify({version,levels,assignments,retiredTargets},null,2),'MapWiz-nivaer.json','application/json')
+}
+function ask(title,txt,label,fn){
+ const d=$('#confirm');d.querySelector('h2').textContent=title;d.querySelector('p').textContent=txt;
+ d.querySelector('.primary').textContent=label;d.returnValue='';
+ d.onclose=()=>{if(d.returnValue==='ok')fn()};d.showModal()
+}
+function replace(next,label){
+ const n=ids.filter(i=>next[i]!==values[i]).length;
+ if(!n){message('Fordelingen er allerede lik.');return}
+ ask(label+'?',n+' oppgaver vil bytte nivå. Du kan angre etterpå.',label,()=>{
+  clearFilters();record(next,null,n+' oppgaver endret')
+ })
+}
+$('#file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value='';
+ try{
+  if(file.size>2000000)throw Error();
+  const a=JSON.parse(await file.text()).assignments;
+  if(Object.values(a).reduce((s,g)=>s+Object.keys(g).length,0)!==rows.length)throw Error();
+  const next=rows.map(([k,n])=>levels.findIndex(v=>v.id===a[k][n]));
+  if(!valid(next))throw Error();
+  replace(next,'Importer fordelingen')
+ }catch{message('Velg en JSON-fil med de samme MapWiz-oppgavene.')}
+};
+$('#options').onclick=e=>{
+ showMenu(e.currentTarget,`<div class="mt">Nivåer og lagring</div><div class="sub">Endringer vises i nye runder etter publisering.</div><button id="export">${icon('download')}Eksporter nivåer som JSON</button><button id="import">${icon('upload')}Importer nivåer fra JSON</button><hr><button id="reset" class="warn">${icon('reset')}Forkast upubliserte endringer</button>`);
+ $('#export').onclick=()=>{closeMenu();exportData()};
+ $('#import').onclick=()=>{closeMenu();$('#file').click()};
+ $('#reset').onclick=()=>{closeMenu();replace(live,'Forkast utkastet')}
+};
+const jumps=$$('[data-jump]');
+function active(){
+ if(!$('#flags'))return;
+ const flags=!$('#flags').hidden&&($('#flags').getBoundingClientRect().top<innerHeight*.45||scrollY+innerHeight>=document.documentElement.scrollHeight-3);
+ jumps.forEach((el,j)=>el.setAttribute('aria-pressed',Boolean(j)===flags))
+}
+for(const b of jumps)b.onclick=()=>{
+ if(b.dataset.jump==='flags'&&$('#flags').hidden){$('#kind').value='';draw(0,true)}
+ const motion=matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth';
+ if(b.dataset.jump==='flags')$('#flags').scrollIntoView({behavior:motion,block:'start'});
+ else window.scrollTo({top:0,behavior:motion})
+};
+window.addEventListener('scroll',active,{passive:true});window.addEventListener('resize',active);
+const endpoint='/jb/levels';
+function accept(data){
+ if(!Number.isSafeInteger(data.revision)||typeof data.values!=='string'||!/^[012]{842}$/.test(data.values))throw Error();
+ live=Array.from(data.values,Number);revision=data.revision
+}
+function redraw(){draw(0);draw(1);status();active()}
+function rebase(old,draft){
+ const conflict=ids.filter(i=>old[i]!==draft[i]&&old[i]!==live[i]&&draft[i]!==live[i]);
+ values=live.map((x,i)=>old[i]===draft[i]?x:draft[i]);
+ if(conflict.length){
+  changedOnly=true;clearFilters();changedOnly=true;
+  message('Flere endret samme kort. Se gjennom utkastet før du publiserer.')
+ }else if(!same(values,live))message('Utkastet ditt er klart. Sjekk endringene før du publiserer.')
+}
+async function start(){
+ clearFilters();document.querySelector('main').inert=true;
+ try{
+  const r=await fetch(endpoint,{cache:'no-store'});if(!r.ok)throw Error();
+  accept(await r.json());values=live.slice();
+  let saved;
+  try{saved=JSON.parse(localStorage.getItem(key))}catch{hasLocal=false}
+  if(valid(saved?.values)&&valid(saved?.live))rebase(saved.live,saved.values);
+  if(new URLSearchParams(location.search).get('filter')==='states')$('#kind').value='states';
+  document.querySelector('main').inert=false;
+  redraw()
+ }catch{
+  document.querySelector('main').inert=false;
+  document.querySelector('main').innerHTML='<p class="overview">Kunne ikke hente nivåene. <a href="/jb/mapwiz">Prøv igjen</a></p>';
+  $('#options').disabled=true;$('#status').textContent='Frakoblet';jumps.forEach(b=>b.disabled=true)
+ }
+}
+async function publish(){
+ if(revision===null||publishing||same(live,values))return;
+ const next=values.slice(),before=live.slice();publishing=true;status();
+ try{
+  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,values:next.join('')})});
+  if(r.status===401){location.replace('/jb?next=mapwiz');return}
+  if(r.status===422){message('Behold minst 14 kartoppgaver til Geokampen på hvert nivå.');return}
+  if(r.status===409){
+    accept(await r.json());rebase(before,values);undo.length=redo.length=0;
+    message('Nivåene er endret i en annen fane. Kontroller utkastet og publiser på nytt.')
+  }else{
+    if(!r.ok)throw Error();
+    accept(await r.json());message('Nivåene er publisert. Nye runder bruker den nye fordelingen.')
+  }
+  save();redraw()
+ }catch{message('Kunne ikke bekrefte publisering. Prøv igjen.')}
+ finally{publishing=false;status()}
+}
+$('#publish').onclick=publish;
+window.addEventListener('beforeunload',e=>{if(!hasLocal&&!same(values,live)){e.preventDefault();e.returnValue=true}});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+start();
+</script>
+</body></html>

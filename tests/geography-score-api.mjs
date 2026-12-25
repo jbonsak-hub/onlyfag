@@ -1,6 +1,9 @@
 import {DatabaseSync} from 'node:sqlite';
 import fs from 'node:fs';import assert from 'node:assert/strict';import test from 'node:test';
+import seed from '../assets/geography/mapwiz-levels.json' with {type:'json'};
 import worker from '../services/geography-scores/worker.mjs';import {create,answer,finish,issue,data,mapScore,config,board} from '../services/geography-scores/rules.mjs';
+// These tests exercise the bundled defaults, never the live editor.
+test.beforeEach(t=>{t.mock.method(globalThis,'fetch',async()=>new Response(null,{status:404}));});
 export function fixture(){
  const db=new DatabaseSync(':memory:');db.exec(fs.readFileSync(new URL('../services/geography-scores/schema.sql',import.meta.url),'utf8'));
  db.exec(fs.readFileSync(new URL('../services/geography-scores/migrations/0002-quizlab.sql',import.meta.url),'utf8'));
@@ -21,10 +24,10 @@ test('server chooses ten balanced MapWiz questions and computes geography/time p
 test('MapWiz levels cover every active target exactly once and include the approved easy moves',()=>{
  const definition=JSON.parse(fs.readFileSync(new URL('../assets/geography/mapwiz-difficulties.json',import.meta.url),'utf8'));
  assert.deepEqual(definition.levels.map(level=>[level.id,level.label]),[['easy','Normal'],['medium','Vanskelig'],['hard','Hjerterå']]);
- assert.deepEqual(Object.fromEntries(Object.entries(data.mapwizDifficulties).map(([level,ids])=>[level,ids.length])),{easy:236,medium:332,hard:227});
+ assert.deepEqual(Object.fromEntries(Object.entries(data.mapwizDifficulties).map(([level,ids])=>[level,ids.length])),{easy:279,medium:324,hard:239});
  const legacy=Object.values(data.mapwiz).flat(),assigned=Object.values(data.mapwizDifficulties).flat();
- assert.equal(legacy.length,804);assert.equal(new Set(assigned).size,795);assert.deepEqual(assigned.slice().sort(),legacy.filter(target=>!data.mapwizRetired.includes(target.id)).map(target=>target.id).sort());
- for(const [category,targets]of Object.entries(data.mapwiz))for(const target of targets){const level=definition.assignments[category][target.name];if(data.mapwizRetired.includes(target.id)){assert.equal(level,undefined);continue;}assert(data.mapwizDifficulties[level].includes(target.id));}
+ assert.equal(legacy.length,851);assert.equal(new Set(assigned).size,842);assert.deepEqual(assigned.slice().sort(),legacy.filter(target=>!data.mapwizRetired.includes(target.id)).map(target=>target.id).sort());
+ for(const [category,targets]of Object.entries(data.mapwiz))for(const target of targets){const i=seed.ids.indexOf(target.id);if(data.mapwizRetired.includes(target.id)){assert.equal(i,-1);continue;}assert(i>=0);const level=definition.levels[Number(seed.values[i])].id;assert(data.mapwizDifficulties[level].includes(target.id));}
  for(const [category,name]of [['capitals','Mexico by'],['cities','Mekka'],['mountains','K2'],['ranges','Atlas'],['seas','Adriaterhavet'],['landmarks','Machu Picchu'],['landmarks','Stonehenge'],['landmarks','Taj Mahal'],['landmarks','Pompeii']])assert.equal(definition.assignments[category][name],'easy',name+' was moved to easy');
  const svalbard=data.mapwiz['place:Norge'].find(target=>target.name==='Svalbard');assert(svalbard.lat>75);assert(data.mapwizDifficulties.easy.includes(svalbard.id),'Arctic Norway remains available in the easy pool');
 });
@@ -71,7 +74,8 @@ test('approved MapWiz moves and ten new tasks work with the same scores and safe
  for(const [name,[south,north,west,east]]of Object.entries(bounds)){const t=added.find(t=>t.name===name);assert(t.lat>south&&t.lat<north&&t.lon>west&&t.lon<east,'Correct real-world location: '+name);}
  const c={game:'mapwiz',difficulties:['easy'],map:'world',contentVersion:2};
  assert.equal(board(c),board({game:'mapwiz',difficulties:['easy']}),'The new reference marker preserves every existing leaderboard');
- for(const bad of [0,1,3,'2',null])assert.throws(()=>config({...c,contentVersion:bad}),/invalid_config/);
+ assert.equal(board({...c,contentVersion:3}),board(c));
+ for(const bad of [0,1,4,'2',null])assert.throws(()=>config({...c,contentVersion:bad}),/invalid_config/);
  assert.throws(()=>config({game:'flags',contentVersion:2}),/invalid_config/);
  for(let i=0;i<100;i++){
   const cached=create({game:'mapwiz',difficulties:['easy'],map:'world'},0);assert(cached.targets.every(id=>!data.mapwizExpansion.includes(id)),'Old world-map tabs never receive targets missing from their snapshot');
@@ -81,14 +85,14 @@ test('approved MapWiz moves and ten new tasks work with the same scores and safe
  for(let i=0;i<10;i++){const t=added[i],r=answer(s,{question:s.current.id,lat:t.lat,lon:t.lon},1100+i*1000);assert.equal(r.base,100,t.name);if(i<9)issue(s,1200+i*1000);}
  assert(s.complete);assert.equal(s.score,1100);
 });
-test('all eighteen approved historical and polar additions remain hard and fit the world map',()=>{
+test('all eighteen approved historical and polar additions retain their coordinates and fit the world map',()=>{
  const referenceText=fs.readFileSync(new URL('../assets/geography/mapwiz-prototype-data.js',import.meta.url),'utf8'),reference=JSON.parse(referenceText.match(/window.MAPWIZ_PROTOTYPE_DATA=(.*);/)[1]);
  const expected=['Assyriske riket','Babylonia','Burma','Bysants','Ceylon','Kartago','Konstantinopel','Osmanske riket','Persia','Preussen','Seylon','Siam','Sparta','Teotihuacan','Zaire','Antarktis','Arktis','Dronning Mauds land'];
  assert.equal(reference.extraTargets.length,18);assert.equal(data.mapwizAdditions.length,18);assert.deepEqual(reference.extraTargets.map(target=>target.name).sort(),expected.slice().sort());
- const additions=Object.values(data.mapwiz).flat().filter(target=>data.mapwizAdditions.includes(target.id));assert.equal(additions.length,18);assert.equal(Object.values(data.mapwiz).flat().length-additions.length-data.mapwizExpansion.length,776,'Every original target remains available');
+ const additions=Object.values(data.mapwiz).flat().filter(target=>data.mapwizAdditions.includes(target.id));assert.equal(additions.length,18);assert.equal(Object.values(data.mapwiz).flat().length-additions.length-data.mapwizExpansion.length-data.mapwiz.states.length,776,'Every original target remains available');
  assert.equal(data.mapwiz.historical.length,15);assert.equal(data.mapwiz.regions.length,34);
  const core=fs.readFileSync(new URL('../assets/geography/core.js',import.meta.url),'utf8'),originals=JSON.parse(core.match(/const GEO_PLACE_TARGETS = (\[[^\n]+\]);/)[1]);
- for(const target of additions){const original=originals.find(item=>item.name===target.name);assert(original);if(target.name==='Arktis'){assert.equal(original.lat,82,'The original source remains unchanged');assert.equal(target.lat,80,'The Arctic region uses a representative point inside the requested northern crop');}else assert.equal(target.lat,original.lat);assert.equal(target.lon,original.lon);assert(target.lat>=-84&&target.lat<=81);assert.equal(data.mapwizDifficulties.hard.includes(target.id),!data.mapwizRetired.includes(target.id),'Every approved addition is hard unless explicitly retired as a duplicate');}
+ for(const target of additions){const original=originals.find(item=>item.name===target.name);assert(original);if(target.name==='Arktis'){assert.equal(original.lat,82,'The original source remains unchanged');assert.equal(target.lat,80,'The Arctic region uses a representative point inside the requested northern crop');}else assert.equal(target.lat,original.lat);assert.equal(target.lon,original.lon);assert(target.lat>=-84&&target.lat<=81);const active=Object.values(data.mapwizDifficulties).filter(group=>group.includes(target.id));assert.equal(active.length,data.mapwizRetired.includes(target.id)?0:1,'Each addition has one level unless retired');}
  for(let run=0;run<100;run++){const previous=create({game:'mapwiz',difficulties:['hard']},0);assert(previous.targets.every(id=>!data.mapwizAdditions.includes(id)),'Cached clients keep their original reference pool');}
  for(const target of additions){const current=create({game:'mapwiz',difficulties:['hard'],map:'world'},1000);current.current.target=target.id;current.targets[0]=target.id;current.plan[0].target=target.id;assert.equal(answer(current,{question:current.current.id,lat:target.lat,lon:target.lon},1100).base,100,'Every added target accepts its original geographic answer');}
 });

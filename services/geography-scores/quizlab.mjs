@@ -1,3 +1,4 @@
+import {currentMapWizLevels,readMapWizLevels} from './mapwiz-live.mjs';
 import {normalizeQuiz,catalogView,createQuizSession,advanceClock,viewSession,answerQuizSession,finishQuizSession} from './quizlab-rules.mjs';
 import schema from './quizlab-schema.json' with {type:'json'};
 
@@ -41,7 +42,7 @@ export async function handleQuizlab(request,env,{now=Date.now(),cors={}}={}){
  const url=new URL(request.url);
  try{
   await ensureQuizlabSchema(env);
-  if(url.pathname==='/quizlab/catalog'&&request.method==='GET')return json(catalogView(),200,cors);
+  if(url.pathname==='/quizlab/catalog'&&request.method==='GET')return json(catalogView(currentMapWizLevels()),200,cors);
   const route=url.pathname.match(/^\/quizlab\/quizzes\/([a-z0-9-]+)(?:\/(sessions|scores))?$/);
   if(request.method==='GET'&&route){
    const {row,quiz}=await getQuiz(env,route[1],route[2]==='scores'?url.searchParams.get('version')||undefined:undefined);
@@ -86,9 +87,12 @@ export async function handleQuizlab(request,env,{now=Date.now(),cors={}}={}){
   }
   if(route?.[2]==='sessions'){
    const {quiz}=await getQuiz(env,route[1]);if(input.version!==undefined&&input.version!==quiz.version)fail('version_changed');
-   const state=createQuizSession(quiz,now),token=randomToken(),key=await hash(token);
-   await env.DB.prepare('INSERT INTO quizlab_sessions(token_hash,slug,version,state_json,revision,expires_at) VALUES(?,?,?,?,0,?)').bind(key,quiz.slug,quiz.version,JSON.stringify(state),now+Math.max(TTL,quiz.mode==='fixed'?quiz.questionCount*quiz.secondsPerQuestion*1000+3600000:TTL)).run();
-   return json({token,...viewSession(state,now)},201,cors);
+   const before=Date.now();
+   const levels=quiz.categories.some(c=>c.id==='mapwiz')?await readMapWizLevels():undefined;
+   const started=levels?now+Math.max(0,Date.now()-before):now;
+   const state=createQuizSession(quiz,started,levels),token=randomToken(),key=await hash(token);
+   await env.DB.prepare('INSERT INTO quizlab_sessions(token_hash,slug,version,state_json,revision,expires_at) VALUES(?,?,?,?,0,?)').bind(key,quiz.slug,quiz.version,JSON.stringify(state),started+Math.max(TTL,quiz.mode==='fixed'?quiz.questionCount*quiz.secondsPerQuestion*1000+3600000:TTL)).run();
+   return json({token,...viewSession(state,started)},201,cors);
   }
   if(!['/quizlab/status','/quizlab/answer','/quizlab/finish','/quizlab/publish'].includes(url.pathname))fail('not_found');
   const session=await getSession(request,env,now),s=session.state;
