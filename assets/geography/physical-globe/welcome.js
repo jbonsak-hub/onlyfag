@@ -10,22 +10,89 @@
   const narrow = matchMedia('(max-width: 860px)');
   const rad = Math.PI / 180;
   const radiusFraction = .3728;
-  const maxZoom = 2.25;
+  const maxZoom = 16;
   const initialLatitude = 47, initialLongitude = 16;
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const pointers = new Map();
   let lat = initialLatitude, lon = initialLongitude, zoom = 1, rotationPreference = null;
   let visible = false, loading = false, frame = 0, timer = 0, previous = 0;
   let renderer, texture, transition, lastTap;
+  let quiz, savedView, settling, moving=false, previousMove=0, motionScale=1, slowFrames=0;
+  let requestedAt=0, lastInteraction=0;
+  const quizButton=home.querySelector('#earth-quiz-start');
+  const normalHelp=canvas.getAttribute('aria-description');
+  const globe={
+    begin() {
+      if (!savedView) savedView={lat,lon,zoom,rotationPreference};
+      rotationPreference=false;
+      stopTransition();
+      lastTap=null;
+      canvas.setAttribute('aria-description','Dra for å rotere, rull eller klyp for å zoome. Klikk for å svare. Med tastatur bruker du piltastene, pluss og minus og velger midtpunktet med Enter.');
+      requestFrame();
+    },
+    end() {
+      rotationPreference=savedView.rotationPreference;
+      aim(savedView.lat,savedView.lon,savedView.zoom);
+      savedView=null;
+      canvas.setAttribute('aria-description',normalHelp);
+    },
+    focus() {canvas.focus({preventScroll:true});},
+    resetZoom() {aim(lat,lon,1);},
+    reveal(point) {
+      // Keep both ends on the near hemisphere, zooming in for small misses.
+      aim(point.lat,point.lon,Math.min(maxZoom,point.fit,Math.max(zoom,point.fit*.58)));
+    }
+  };
+  quizButton.disabled=true;
+  quizButton.addEventListener('click',async()=>{
+    quizButton.disabled=true;
+    quizButton.setAttribute('aria-busy','true');
+    try {
+      if (!quiz) {
+        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=ae6992f6bff8',directory));
+        quiz=await createQuiz(home,globe);
+      }
+      if (home.style.display!=='none') quiz.open();
+      quizButton.title='Start geografiquiz';
+    } catch (error) {
+      quizButton.title='Kunne ikke laste quizen. Prøv igjen.';
+      console.warn(quizButton.title,error);
+    } finally {
+      quizButton.disabled=false;
+      quizButton.removeAttribute('aria-busy');
+    }
+  });
+
+  // Full quality at rest. Only scale down during a gesture if the device is
+  // dropping frames, and restore the original pixel ratio after the gesture.
+  function interact() {
+    if (!moving && performance.now()-lastInteraction>5000) motionScale=1;
+    lastInteraction=performance.now();
+    moving=true;
+    clearTimeout(settling);
+    settling=setTimeout(()=>{moving=false;previousMove=slowFrames=0;requestFrame();},170);
+    requestFrame();
+  }
 
   function requestFrame() {
     clearTimeout(timer);
-    if (!frame && visible && !document.hidden && renderer && texture) frame = requestAnimationFrame(draw);
+    if (!frame && visible && !document.hidden && renderer && texture) {
+      requestedAt=performance.now();
+      frame=requestAnimationFrame(draw);
+    }
   }
   function draw(now) {
     frame = 0;
     if (!visible || document.hidden) return;
-    const spinning = !pointers.size && (rotationPreference ?? !reducedMotion.matches);
+    const spinning = !quiz?.active && !pointers.size && (rotationPreference ?? (!reducedMotion.matches && zoom<=1.15));
+    const inMotion = moving || !!transition;
+    // Sparse key presses and wheel events should not be treated as dropped frames.
+    if (inMotion && previousMove && now-previousMove>28 && requestedAt-previousMove<25) slowFrames++;
+    if (slowFrames>=3) {
+      motionScale=motionScale===1 ? .62 : .4;
+      slowFrames=0;
+    }
+    previousMove=inMotion?now:0;
     if (transition) {
       const t=clamp((now-transition.start)/320,0,1), eased=1-(1-t)**3;
       lat=transition.lat+transition.dLat*eased;
@@ -35,11 +102,15 @@
     } else if (spinning && previous) lon += Math.min(now - previous, 80) * .0012;
     previous = now;
     lon = ((lon + 180) % 360 + 360) % 360 - 180;
-    const pixelRadius = renderer.draw(lat * rad, lon * rad, zoom);
+    const pixelRadius = renderer.draw(lat * rad, lon * rad, zoom, inMotion);
+    if (quiz?.active) quiz.draw(lat*rad,lon*rad,Math.min(canvas.clientWidth,canvas.clientHeight)*radiusFraction*zoom,
+      canvas.clientWidth/2,canvas.clientHeight/2);
     // At the centre of the screen the atlas supplies one texel per 2πR pixels.
-    if (pixelRadius*2*Math.PI > texture.naturalWidth*1.18 && (zoom>1 || !navigator.connection?.saveData)) improve();
+    if (!inMotion && pixelRadius*2*Math.PI > texture.naturalWidth*.84 && (zoom>1 || !navigator.connection?.saveData)) improve();
+    if (!inMotion && !spinning && !pointers.size && zoom>=4 &&
+        (pixelRadius*2*Math.PI>6400 || zoom>=6)) requestDetails();
     surface.classList.add('has-surface');
-    if (transition) requestFrame();
+    if (transition || inMotion && !moving) requestFrame();
     else if (spinning) timer = setTimeout(requestFrame, 30);
   }
   function stopFrame() {
@@ -51,14 +122,28 @@
     transition = null;
     previous = 0;
   }
-  function setZoom(factor) {
+  function setZoom(factor,anchor) {
     stopTransition();
-    zoom = clamp(zoom * factor, .78, maxZoom);
-    requestFrame();
+    for (const pointer of pointers.values()) pointer.tap=false;
+    const next=clamp(zoom * factor, .78, maxZoom);
+    if (anchor && next!==zoom) {
+      // Keep the geographic point under the cursor fixed when zooming.
+      const x=anchor.x*zoom/next, y=anchor.y*zoom/next;
+      if (x*x+y*y<.99) {
+        const z=Math.sqrt(1-x*x-y*y);
+        const angle=Math.asin(clamp(Math.sin(anchor.lat*rad)/Math.sqrt(1-x*x),-1,1));
+        const tilt=clamp(angle-Math.atan2(y,z),-Math.PI/2,Math.PI/2);
+        const bearing=anchor.lon-Math.atan2(x,z*Math.cos(tilt)-y*Math.sin(tilt))/rad;
+        if (Math.abs(bearing-lon)<60) {lat=tilt/rad;lon=bearing;}
+      }
+    }
+    zoom=next;
+    interact();
   }
   function setRotation() {
+    if (quiz?.active) return;
     transition = null;
-    rotationPreference = !(rotationPreference ?? !reducedMotion.matches);
+    rotationPreference = !(rotationPreference ?? (!reducedMotion.matches && zoom<=1.15));
     previous = 0;
     requestFrame();
   }
@@ -75,9 +160,10 @@
     const extensions=gradients?'#extension GL_OES_standard_derivatives : enable\n#extension GL_EXT_shader_texture_lod : enable\n':'';
     const sample=gradients?`vec2 dx=dFdx(uv),dy=dFdy(uv);
         dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);
-        vec3 land=texture2DGradEXT(relief,uv,dx*.82,dy*.82).rgb;`:'vec3 land=texture2D(relief,uv).rgb;';
+        vec3 land=texture2DGradEXT(relief,uv,dx*.78,dy*.78).rgb;`:'vec3 land=texture2D(relief,uv).rgb;';
     const fragment = extensions+`precision highp float;
-      uniform sampler2D relief;
+      uniform sampler2D relief,tiles,pages;
+      uniform float detail;
       uniform vec2 view;
       uniform float radius,longitude;
       uniform vec2 tilt;
@@ -91,9 +177,33 @@
         float lat=asin(clamp(p.y*tilt.y+z*tilt.x,-1.,1.));
         float lon=longitude+atan(p.x,z*tilt.y-p.y*tilt.x);
         vec2 uv=vec2(lon/6.283185307+.5,.5-lat/3.141592654);
-        ${sample}
         float light=dot(n,vec3(-.40,.44,.805));
-        gl_FragColor=vec4(land*(.68+.40*max(0.,light)),coverage);
+        float gain=.68+.40*max(0.,light);
+        if(detail>0.){
+          vec2 q=vec2(fract(uv.x),clamp(uv.y,0.,.999999));
+          vec2 grid=vec2(24.,12.);
+          vec2 tile=q*grid;
+          // Read at cell centres: rounding a page coordinate in the sampler
+          // otherwise occasionally selects the opposite edge of the next tile.
+          vec4 page=texture2D(pages,(floor(tile)+.5)/grid);
+          if(page.a>.5){
+            vec2 cell=floor(page.rg*255.+.5);
+            vec2 local=fract(tile);
+            vec2 pixel=local*900.+2.;
+            vec3 fine=texture2D(tiles,(cell+pixel/904.)/4.).rgb;
+            if(page.b>0.){
+              // Blend into the overview only at edges missing a neighbour.
+              float mask=floor(page.b*255.+.5);
+              vec4 sides=mod(floor(mask/vec4(1.,2.,4.,8.)),2.);
+              float fade=dot(sides,1.-smoothstep(vec4(0.),vec4(.12),vec4(local,1.-local)));
+              if(fade>0.) fine=mix(fine,texture2D(relief,uv,-6.).rgb,min(1.,fade));
+            }
+            gl_FragColor=vec4(fine*gain,coverage);
+            return;
+          }
+        }
+        ${sample}
+        gl_FragColor=vec4(land*gain,coverage);
       }`;
     for (const [type, source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
       const shader = gl.createShader(type);
@@ -111,18 +221,48 @@
     const point = gl.getAttribLocation(program, 'point');
     gl.enableVertexAttribArray(point);
     gl.vertexAttribPointer(point, 2, gl.FLOAT, false, 0, 0);
-    const locations = Object.fromEntries(['view','radius','longitude','tilt'].map(n=>[n,gl.getUniformLocation(program,n)]));
+    const locations = Object.fromEntries(['view','radius','longitude','tilt','detail'].map(n=>[n,gl.getUniformLocation(program,n)]));
     const map = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, map);
-    const anisotropy=gl.getExtension('EXT_texture_filter_anisotropic');
-    if(anisotropy){
-      const max=gl.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT);
-      gl.texParameterf(gl.TEXTURE_2D,anisotropy.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,max));
+    const deviceMax = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+    // A small indirection texture maps visible WGS84 tiles to 16 reusable GPU
+    // slots. Allocate the large backing store only after a close zoom.
+    function textureUnit(name, number, filter) {
+      gl.uniform1i(gl.getUniformLocation(program,name),number);
+      gl.activeTexture(gl.TEXTURE0+number);
+      gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+      gl.activeTexture(gl.TEXTURE0);
     }
+    textureUnit('tiles',1,gl.LINEAR);
+    textureUnit('pages',2,gl.NEAREST);
+    const pages=new Uint8Array(24*12*4);
+    let ready=false;
     return {
+      supportsDetail:deviceMax>=3616,
+      storeTile(index,slot,evicted,bitmap) {
+        gl.activeTexture(gl.TEXTURE1);
+        if (!ready) gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,3616,3616,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+        const x=slot%4, y=Math.floor(slot/4);
+        gl.texSubImage2D(gl.TEXTURE_2D,0,x*904,y*904,gl.RGBA,gl.UNSIGNED_BYTE,bitmap);
+        if (evicted!==undefined) pages[evicted*4+3]=0;
+        pages.set([x,y,0,255],index*4);
+        const missing=i=>!pages[i*4+3];
+        for(let i=0;i<288;i++) if(!missing(i)) {
+          const left=i%24===0?i+23:i-1, right=i%24===23?i-23:i+1;
+          pages[i*4+2]=Number(missing(left))+2*missing(i-24)+4*missing(right)+8*missing(i+24);
+        }
+        gl.activeTexture(gl.TEXTURE2);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,24,12,0,gl.RGBA,gl.UNSIGNED_BYTE,pages);
+        gl.activeTexture(gl.TEXTURE0);
+        ready=true;
+      },
       image(image) {
         // A power-of-two atlas permits seamless longitude wrapping and mipmaps in WebGL 1.
-        const deviceMax = gl.getParameter(gl.MAX_TEXTURE_SIZE);
         const width = Math.min(deviceMax, 2 ** Math.floor(Math.log2(image.naturalWidth)));
         let tile = image;
         if (width !== image.naturalWidth || image.naturalHeight !== width/2) {
@@ -137,8 +277,8 @@
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
         gl.generateMipmap(gl.TEXTURE_2D);
       },
-      draw(latitude, longitude, scale) {
-        const ratio = Math.min(devicePixelRatio || 1, 2, 2400/Math.max(1,canvas.clientWidth,canvas.clientHeight));
+      draw(latitude, longitude, scale, active) {
+        const ratio = Math.min(devicePixelRatio || 1, active ? motionScale : 2, 2600/Math.max(1,canvas.clientWidth,canvas.clientHeight));
         const width = Math.max(1,Math.round(canvas.clientWidth*ratio)), height = Math.max(1,Math.round(canvas.clientHeight*ratio));
         if (width!==canvas.width || height!==canvas.height) {
           canvas.width=width; canvas.height=height; gl.viewport(0,0,width,height);
@@ -148,6 +288,7 @@
         const radius=Math.min(width,height)*radiusFraction*scale;
         gl.uniform1f(locations.radius,radius);
         gl.uniform1f(locations.longitude,longitude);
+        gl.uniform1f(locations.detail,ready && scale>=4 ? 1 : 0);
         gl.uniform2f(locations.tilt,Math.sin(latitude),Math.cos(latitude));
         gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
         return radius;
@@ -161,18 +302,34 @@
     if (!ctx) return null;
     let pixels, mapWidth, mapHeight, cachedLatitude, cachedRadius, cachedWidth, cachedHeight;
     let lookup, rows, lights, output, left, top;
+    const detail=new Array(288);
+    let tileContext;
     return {
+      supportsDetail:typeof createImageBitmap==='function',
+      storeTile(index,slot,evicted,bitmap) {
+        if (!tileContext) {
+          const tile=document.createElement('canvas');
+          tile.width=tile.height=904;
+          tileContext=tile.getContext('2d',{willReadFrequently:true});
+        }
+        if (evicted!==undefined) detail[evicted]=null;
+        tileContext.drawImage(bitmap,0,0);
+        detail[index]=tileContext.getImageData(0,0,904,904).data;
+      },
       image(image) {
         const tile=document.createElement('canvas');
-        mapWidth=tile.width=Math.min(3072,image.naturalWidth);
+        mapWidth=tile.width=image.naturalWidth;
         mapHeight=tile.height=Math.round(mapWidth/2);
         const off=tile.getContext('2d',{willReadFrequently:true});
         off.drawImage(image,0,0,mapWidth,mapHeight);
         pixels=off.getImageData(0,0,mapWidth,mapHeight).data;
         cachedLatitude=NaN;
       },
-      draw(latitude,longitude,scale) {
-        const ratio=Math.min(1,900/Math.max(1,canvas.clientWidth,canvas.clientHeight));
+      draw(latitude,longitude,scale,active) {
+        // Limit work during gestures on devices without WebGL. Rebuild at
+        // display resolution only once the viewport has settled.
+        const max=active?Math.max(448,(scale>1.15 ? 480 : 580)*motionScale):scale>1.15||quiz?.active?1460:960;
+        const ratio=Math.min(devicePixelRatio||1,max/Math.max(1,canvas.clientWidth,canvas.clientHeight));
         const w=Math.max(1,Math.round(canvas.clientWidth*ratio)), h=Math.max(1,Math.round(canvas.clientHeight*ratio));
         const radius=Math.min(w,h)*radiusFraction*scale;
         if (cachedWidth!==w || cachedHeight!==h || cachedLatitude!==latitude || cachedRadius!==radius) {
@@ -180,7 +337,9 @@
           else if(cachedRadius!==radius)ctx.clearRect(0,0,w,h);
           left=Math.max(0,Math.floor(w/2-radius-.5));top=Math.max(0,Math.floor(h/2-radius-.5));
           const rw=Math.min(w-left,Math.ceil(w/2+radius+.5)-left),rh=Math.min(h-top,Math.ceil(h/2+radius+.5)-top);
-          output=ctx.createImageData(rw,rh);lookup=new Float32Array(rw*rh);rows=new Int32Array(rw*rh);lights=new Float32Array(rw*rh);
+          if (output?.width!==rw || output?.height!==rh) {
+            output=ctx.createImageData(rw,rh);lookup=new Float32Array(rw*rh);rows=new Float32Array(rw*rh);lights=new Float32Array(rw*rh);
+          } else output.data.fill(0);
           lookup.fill(-1);
           const sin=Math.sin(latitude),cos=Math.cos(latitude);
           for(let y=0;y<rh;y++){
@@ -190,18 +349,26 @@
               const coverage=clamp((1-Math.sqrt(d))*radius+.5,0,1);
               if(!coverage)continue;
               const z=Math.sqrt(Math.max(0,1-d)),i=y*rw+x;
-              lookup[i]=(Math.atan2(nx,z*cos-ny*sin)/(2*Math.PI)+.5)*mapWidth;
-              rows[i]=clamp(Math.floor((.5-Math.asin(clamp(ny*cos+z*sin,-1,1))/Math.PI)*mapHeight),0,mapHeight-1)*mapWidth;
+              lookup[i]=Math.atan2(nx,z*cos-ny*sin)/(2*Math.PI)+.5;
+              rows[i]=clamp(.5-Math.asin(clamp(ny*cos+z*sin,-1,1))/Math.PI,0,.999999);
               lights[i]=.68+.40*Math.max(0,-.40*nx+.44*ny+.805*z);
               output.data[4*i+3]=255*coverage;
             }
           }
           cachedLatitude=latitude;cachedRadius=radius;cachedWidth=w;cachedHeight=h;
         }
-        const shift=(longitude/(2*Math.PI)+1)*mapWidth;
+        const shift=longitude/(2*Math.PI)+1, fine=scale>=4 && !!tileContext;
         for(let i=0;i<lookup.length;i++)if(lookup[i]>=0){
-          const j=(rows[i]+Math.floor(lookup[i]+shift)%mapWidth)*4, k=4*i,light=lights[i];
-          output.data[k]=pixels[j]*light;output.data[k+1]=pixels[j+1]*light;output.data[k+2]=pixels[j+2]*light;
+          const u=lookup[i]+shift-Math.floor(lookup[i]+shift), v=rows[i], k=4*i,light=lights[i];
+          let source=pixels, j=(Math.floor(v*mapHeight)*mapWidth+Math.floor(u*mapWidth))*4;
+          if (fine) {
+            const x=Math.floor(u*24),y=Math.floor(v*12),tile=detail[y*24+x];
+            if (tile) {
+              source=tile;
+              j=4*((Math.floor(v*10800)-y*900+2)*904+Math.floor(u*21600)-x*900+2);
+            }
+          }
+          output.data[k]=source[j]*light;output.data[k+1]=source[j+1]*light;output.data[k+2]=source[j+2]*light;
         }
         ctx.putImageData(output,left,top);
         return radius;
@@ -210,6 +377,17 @@
   }
 
   const params=new URLSearchParams(location.search);
+  let tiles;
+  function requestDetails() {
+    if (!renderer.supportsDetail) return;
+    tiles ??= import(new URL('detail.js?v=aadfbd4df513',directory))
+      .then(({detailCache}) => detailCache(requestFrame,() => visible && !document.hidden && zoom>=4 &&
+        !moving && !transition && !pointers.size && !!renderer))
+      .catch(()=>null);
+    tiles.then(cache=>{
+      if (renderer && cache) cache.update(renderer,lat*rad,lon*rad,zoom*radiusFraction,canvas.clientWidth,canvas.clientHeight);
+    });
+  }
   let routePending=Boolean(location.hash)||['section','mode','tab','quiz'].some(key=>params.has(key));
   let gl, detailed=false, improving=false, retryAfter=0;
   async function loadTexture(filename) {
@@ -223,9 +401,9 @@
     improving=true;
     try {
       const image=await loadTexture('earth-relief.webp?v=20261201-2');
-      if(!visible || document.hidden)return;
+      if(!visible || document.hidden || moving || transition || !renderer)return;
       texture=image;
-      if(renderer)renderer.image(image);
+      renderer.image(image);
       detailed=true;
       requestFrame();
     } catch {
@@ -253,6 +431,7 @@
         }
       } else {renderer=makeSoftware();renderer?.image(image);}
       if (renderer) {
+        quizButton.disabled=false;
         texture=image;requestFrame();
       }
     } catch(error) {console.warn('Kunne ikke starte den interaktive relieffglobusen.',error);}
@@ -288,7 +467,7 @@
   }
   function aim(nextLat,nextLon,nextZoom) {
     stopTransition();
-    nextLat=clamp(nextLat,-89.5,89.5);
+    nextLat=clamp(nextLat,-90,90);
     if(reducedMotion.matches){lat=nextLat;lon=nextLon;zoom=nextZoom;}
     else {
       const dLon=((nextLon-lon+540)%360)-180;
@@ -296,16 +475,16 @@
     }
     requestFrame();
   }
-  function focusPoint(clientX,clientY) {
+  function pointAt(clientX,clientY) {
     // Invert the same orthographic projection used by both renderers.
     const box=canvas.getBoundingClientRect(),radius=Math.min(box.width,box.height)*radiusFraction*zoom;
     const x=(clientX-box.left-box.width/2)/radius, y=(box.top+box.height/2-clientY)/radius;
     const distance=x*x+y*y;
-    if(distance>1){setRotation();return;}
+    if(distance>1)return null;
     const z=Math.sqrt(1-distance),sin=Math.sin(lat*rad),cos=Math.cos(lat*rad);
     const pointLat=Math.asin(clamp(y*cos+z*sin,-1,1))/rad;
     const pointLon=lon+Math.atan2(x,z*cos-y*sin)/rad;
-    aim(pointLat,pointLon,Math.min(maxZoom,zoom*1.45));
+    return {lat:pointLat,lon:pointLon,x,y};
   }
   canvas.addEventListener('pointerdown',event=>{
     if(event.button!==0 || pointers.size===2)return;
@@ -313,19 +492,20 @@
     const tap=pointers.size===0;
     if(!tap){for(const p of pointers.values())p.tap=false;lastTap=null;}
     pointers.set(event.pointerId,{x:event.clientX,y:event.clientY,originX:event.clientX,originY:event.clientY,start:event.timeStamp,tap});
-    stopTransition();
+    if (!quiz?.active || quiz.asking) stopTransition();
   });
   canvas.addEventListener('pointermove',event=>{
     const pointer=pointers.get(event.pointerId);
     if(!pointer)return;
     const before=gesture();
     if(pointer.tap&&Math.hypot(event.clientX-pointer.originX,event.clientY-pointer.originY)<4)return;
+    stopTransition();
     pointer.tap=false;lastTap=null;pointer.x=event.clientX;pointer.y=event.clientY;
     const after=gesture(),speed=1/(rad*Math.min(canvas.clientWidth,canvas.clientHeight)*radiusFraction*zoom);
     lon-=(after.x-before.x)*speed/Math.max(.42,Math.cos(lat*rad));
-    lat=clamp(lat+(after.y-before.y)*speed,-89.5,89.5);
-    if(before.gap>1&&after.gap>1)zoom=clamp(zoom*after.gap/before.gap,.78,maxZoom);
-    requestFrame();
+    lat=clamp(lat+(after.y-before.y)*speed,-90,90);
+    if(before.gap>1&&after.gap>1)setZoom(after.gap/before.gap,pointAt(after.x,after.y));
+    else interact();
   });
   canvas.addEventListener('pointerup',event=>{
     const pointer=pointers.get(event.pointerId);
@@ -333,30 +513,44 @@
     previous=0;requestFrame();
     if(!pointer?.tap || event.timeStamp-pointer.start>500)return;
     const {clientX:x,clientY:y,timeStamp:time}=event;
+    if (Math.hypot(x-pointer.originX,y-pointer.originY)>6) return;
+    const point=pointAt(x,y);
+    if (quiz?.active) {
+      if (quiz.asking && point) quiz.guess(point);
+      return;
+    }
     if(lastTap&&time-lastTap.time<360&&Math.hypot(x-lastTap.x,y-lastTap.y)<22){
       lastTap=null;aim(initialLatitude,initialLongitude,1);
-    } else {lastTap={x,y,time};focusPoint(x,y);}
+    } else {
+      lastTap={x,y,time};
+      if(point) aim(point.lat,point.lon,Math.min(maxZoom,zoom*1.45));
+      else setRotation();
+    }
   });
   canvas.addEventListener('lostpointercapture',event=>{
     if(pointers.delete(event.pointerId)){previous=0;requestFrame();}
   });
   canvas.addEventListener('wheel',event=>{
-    event.preventDefault();setZoom(Math.exp(clamp(-event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?300:1)*.0018,-.6,.6)));
+    event.preventDefault();
+    const factor=Math.exp(clamp(-event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?300:1)*.0018,-.6,.6));
+    setZoom(factor,pointAt(event.clientX,event.clientY));
   },{passive:false});
   canvas.addEventListener('keydown',event=>{
-    const step=8/zoom;
+    const step=(event.shiftKey?1:8)/zoom;
     switch(event.key) {
       case 'ArrowLeft': stopTransition();lon-=step;break;
       case 'ArrowRight': stopTransition();lon+=step;break;
-      case 'ArrowUp': stopTransition();lat=clamp(lat+step,-89.5,89.5);break;
-      case 'ArrowDown': stopTransition();lat=clamp(lat-step,-89.5,89.5);break;
+      case 'ArrowUp': stopTransition();lat=clamp(lat+step,-90,90);break;
+      case 'ArrowDown': stopTransition();lat=clamp(lat-step,-90,90);break;
+      case 'Enter': if(quiz?.asking && !event.repeat)quiz.guess({lat,lon});break;
       case '+':case '=':setZoom(1.25);break;
       case '-':setZoom(.8);break;
       case ' ':setRotation();break;
       case 'Home':aim(initialLatitude,initialLongitude,1);break;
       default:return;
     }
-    event.preventDefault();requestFrame();
+    event.preventDefault();
+    if(event.key.startsWith('Arrow')) interact(); else requestFrame();
   });
   const themeButton = document.getElementById('dark-mode-toggle');
   new MutationObserver(() => themeButton.setAttribute('aria-label', themeButton.title))

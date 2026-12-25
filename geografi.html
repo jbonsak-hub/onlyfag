@@ -86,11 +86,11 @@ try {
 <script src="assets/geography/earth-layers/model.js?v=36bf7abadd41" defer></script>
 <link rel="stylesheet" href="assets/geography/global-circulation/embed.css?v=4f9d123a08b0">
 <link rel="stylesheet" href="assets/geography/drop-prototype/embed.css?v=6861a6f7e237"><script src="assets/geography/drop-prototype/embed.js?v=b4656d49ca6b" defer></script>
-<link rel="stylesheet" href="assets/geography/physical-globe/welcome.css?v=27ad5daa67e0">
+<link rel="stylesheet" href="assets/geography/physical-globe/welcome.css?v=77a606ac22ce">
 <link rel="stylesheet" href="/assets/site-nav.css?v=20261205-geo-compact">
 <script src="/assets/site-nav.js?v=20261205-geo-compact" defer></script>
 <link rel="preload" as="image" href="assets/geography/physical-globe/poster.webp?v=20261201-2" fetchpriority="high">
-<link rel="preload" as="script" fetchpriority="high" href="assets/geography/physical-globe/welcome.js?v=acc0c2290e16">
+<link rel="preload" as="script" fetchpriority="high" href="assets/geography/physical-globe/welcome.js?v=cf062b8e1e3e">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 <style>
@@ -177,8 +177,14 @@ if (document.documentElement.dataset.theme === 'dark') document.body.classList.a
     <img class="earth-poster" src="assets/geography/physical-globe/poster.webp?v=20261201-2" alt="" fetchpriority="high">
     <canvas id="earth-canvas" tabindex="0" role="group" aria-label="Fysisk jordklode" aria-description="Dra for å rotere, og rull eller klyp for å zoome. Trykk på et sted for å gå nærmere. Dobbelttrykk viser hele jorda. Klikk utenfor kloden for å pause eller fortsette rotasjonen. Bruk piltastene, pluss og minus med tastatur. Mellomrom starter eller pauser rotasjonen."></canvas>
   </div>
+  <button id="earth-quiz-start" type="button" aria-label="Start geografiquiz" title="Start geografiquiz">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 10c0 5.1-5.6 10-7.4 11.4a1 1 0 0 1-1.2 0C9.6 20 4 15.1 4 10a8 8 0 1 1 16 0Z"/>
+      <path d="M9.3 8.1a2.75 2.75 0 1 1 4.4 2.6c-1 .7-1.7 1-1.7 2.1M12 15.6h.01"/>
+    </svg>
+  </button>
 </section>
-<script src="assets/geography/physical-globe/welcome.js?v=acc0c2290e16"></script>
+<script src="assets/geography/physical-globe/welcome.js?v=cf062b8e1e3e"></script>
 <section class="page-section" id="kart-fagstoff"><span class="topic-label">Fagstoff</span><h2>Kart</h2><p class="lead">Kart handler om å gjøre jordas runde overflate om til noe vi kan lese på papir eller skjerm. Det høres uskyldig ut, men her starter mye av geografien: målestokk, retning, høyde, koordinater og hva kartet velger å vise eller skjule.</p><div class="card-grid"><article class="info-card"><strong>Kartprojeksjoner</strong><p>Alle verdenskart forvrenger noe, fordi en kule ikke kan brettes helt flatt uten at noe strekkes eller klemmes. Mercatorprojeksjonen bevarer retninger, men gjør områder nær polene altfor store.</p></article><article class="info-card"><strong>Koordinater</strong><p>Breddegrader sier hvor langt nord eller sør man er fra ekvator. Lengdegrader sier hvor langt øst eller vest man er fra nullmeridianen i Greenwich.</p></article><article class="info-card"><strong>Høydekurver</strong><p>Høydekurver viser punkter med samme høyde over havet. Tette høydekurver betyr bratt terreng, mens stor avstand mellom kurvene betyr slakere terreng.</p></article><article class="info-card"><strong>Temakart</strong><p>Temakart viser ett bestemt tema, for eksempel befolkningstetthet, nedbør, jordbruk, olje, naturfare eller konfliktområder.</p></article></div><div class="notice"><strong>Kjerneidé:</strong> Kart er en forenklet modell av virkeligheten. Derfor må kart leses kritisk: målestokk, projeksjon, symbolbruk og utvalg påvirker hvordan vi tolker verden.</div>
 <div class="ww-method geo-source-note">
 <strong>Kilder:</strong>

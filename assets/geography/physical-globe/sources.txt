@@ -20,6 +20,22 @@ https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_10m_land.
 https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_10m_lakes.geojson
 https://www.naturalearthdata.com/about/terms-of-use/
 
+Ved innzooming brukes Natural Earth 1:10 millioner (public domain).
+Detaljkartet kombinerer fargene fra oversiktskartet med skyggerelieff
+for land og havbunn i 21 600 × 10 800 bildepunkter. Kystlinjer, innsjøer
+og elver er hentet fra vektordata. Elvene er streksymboler og viser
+ikke den faktiske bredden på løpet.
+
+Kilder for detaljkartet, med filnavn brukt av scripts/build-physical-globe-detail.cjs
+terrain.tif
+https://raw.githubusercontent.com/nvkelso/natural-earth-raster/f04832c819e7a203d159dffe93cd9245332d6b33/10m_rasters/GRAY_HR_SR_OB/GRAY_HR_SR_OB.tif
+land.geojson
+https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_land.geojson
+rivers_lake_centerlines.geojson
+https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_rivers_lake_centerlines.geojson
+Innsjøer fra nettstedets eksisterende Natural Earth-datasett
+https://onlyfag.no/assets/geography/sources/mapwiz-world/water-source.json
+
 Teksturene er bearbeidet for denne globusen. De er i ekvirektangulær
 projeksjon med nord øverst. Farge og kontrast er tilpasset for å gjøre
 fjell og havbunn leselige. Bildet viser flere typer kartdata satt sammen.
@@ -53,3 +69,7 @@ NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
 LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Glommas midtpunkt i geografiquizen er beregnet fra NVE ELVIS,
+hovedløp 002-34-1 (NLOD).
+https://gis3.nve.no/map/rest/services/Mapservices/Nevina4/MapServer/3
