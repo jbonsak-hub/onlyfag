@@ -402,7 +402,7 @@ if(process.env.MONSTER_PREVIEW!=='1'){
   const spec={counts:{mapwiz:4,steder:5,flagg:5,hovedsteder:5}};
   const {quiz}=await call('create',spec,'b',201);
   assert.equal(reads.length,5);
-  assert.ok(reads.every(url=>url==='https://onlyfag.no/stat/mapwiz-levels?v=6'));
+  assert.ok(reads.every(url=>url==='https://onlyfag.no/stat/mapwiz-levels?v=7'));
   const saved=deck(quiz.code);
   const answers=(deck,mode)=>deck.filter(q=>q.mode===mode).map(q=>q.secret.feedback);
   assert.deepEqual(new Set(answers(saved,'flagg')),new Set(easyFlags));

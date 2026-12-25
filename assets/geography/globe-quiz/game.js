@@ -1,3 +1,4 @@
+import '../place-store.js';
 const radians = Math.PI / 180;
 
 // A diminishing discount: 0% at 20, 7.2% at 50, never more than 12%.
@@ -104,10 +105,34 @@ export function drawQuestions(data, count, state, random = Math.random) {
 // per round so a teacher's edits only affect the next game.
 const levels=['easy','medium','hard'];
 export function mapwizCatalog(targets,values) {
+  if(PlaceStore.valid(values)){
+    const {edits,values:digits}=values;
+    const list=targets.filter(t=>edits[t.levelIndex]!==null).map(t=>{
+      const change=edits[t.levelIndex],level=levels[digits[t.levelIndex]];
+      if(!change)return {...t,level};
+      const {lat,lon,name,description,geo,prompt,answer}=change;
+      return {...t,level,name:prompt||name,description,lat,lon,geo,...(prompt?{answer,site:name}:{})};
+    });
+    for(let i=PlaceStore.start;i<digits.length;i++){
+      const t=edits[i];
+      if(!t)continue;
+      list.push({id:'jb:'+i,levelIndex:i,level:levels[digits[i]],category:t.type,categoryLabel:PlaceStore.labels[t.type],
+        lat:t.lat,lon:t.lon,geo:t.geo,description:t.description,name:t.prompt||t.name,site:t.name,answer:t.answer});
+    }
+    return list;
+  }
   const size=Math.max(...targets.map(t=>t.levelIndex))+1;
   if (typeof values!=='string' || values.length!==size || /[^012]/.test(values) ||
       !levels.every((_,i)=>values.includes(i))) return targets;
   return targets.map(t=>({...t,level:levels[values[t.levelIndex]]}));
+}
+
+export function globeSnapshot(targets,settings) {
+  if(PlaceStore.valid(settings))return settings;
+  if(settings?.values)return settings.values;
+  const defaults=[];
+  for(const t of targets)defaults[t.levelIndex]=levels.indexOf(t.level);
+  return PlaceStore.defaults(defaults.join(''));
 }
 
 export async function readLevels(url) {
@@ -122,7 +147,8 @@ export async function readLevels(url) {
 // During a staggered rollout JB may still serve the previous assignments.
 // Use each appended target's own default level, keeping all manual changes.
 export async function currentLevels(url,targets) {
-  let result = await readLevels(url + '?v=6');
+  let result = await readLevels(url + '?v=7');
+  if (PlaceStore.valid(result)) return result;
   if (result?.values?.length === 842) {
     const v5 = await readLevels(url + '?v=5');
     if (v5?.values?.length === 1093) result = v5;

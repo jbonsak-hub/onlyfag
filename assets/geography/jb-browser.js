@@ -9,40 +9,27 @@
     return r.json();
   }
   let loading,revision=-1;
-  function load() {
+  function load(){
     if(!loading)loading=Promise.all([
       json('/assets/geography/mapwiz-levels.json?v=6',7000),
       json('/assets/geography/us-capitals.json',7000)
-    ]).then(([seed,states])=>{
-      directory.bank=JBPlaces.prepare(seed,GEO_QUIZ_DATA,states,GEO_QUIZ_EN.texts);
-      directory.themes=seed.themes;
-      directory.values=directory.bank.values;
-    }).catch(()=>{loading=null;});
+    ]).then(([seed,states])=>({seed,base:JBPlaces.prepare(seed,GEO_QUIZ_DATA,states,GEO_QUIZ_EN.texts)}))
+      .catch(()=>{loading=null;return null});
     return loading;
   }
-  directory.ready=load();
   directory.refresh=async()=>{
-    let [,settings]=await Promise.all([load(),json('/jb/levels?v=6',2800).catch(()=>null)]);
-    if(settings?.values?.length===842)settings=await json('/jb/levels?v=5',2800).catch(()=>null);
-    if(!directory.bank)return false;
-    let values=settings?.values;
-    // A refreshed tab can be on the previous static catalog during a rollout.
-    // Read the new catalog when JB announces a new size. Never mix indices.
-    if(typeof values==='string'&&values.length!==directory.bank.targets.length&&
-       settings.revision>=revision&&values.length>=992){
-      const saved=directory.values;
-      loading=null;
-      await load();
-      if(directory.bank.targets.length===saved.length)directory.values=saved;
-      if([992,1093].includes(values.length)&&revision===-1)values+=directory.bank.values.slice(values.length);
-    }
-    if(Number.isSafeInteger(settings?.revision)&&settings.revision>=revision&&
-       typeof values==='string'&&values.length===directory.bank.targets.length&&!/[^012]/.test(values)) {
-      revision=settings.revision;
-      directory.values=values;
-    }
+    const [source,settings]=await Promise.all([load(),json('/jb/levels?v=7',2800).catch(()=>null)]);
+    if(!source)return false;
+    if(directory.bank&&(!PlaceStore.valid(settings)||settings.revision<=revision))return true;
+    const {seed,base}=source;
+    const expanded=PlaceStore.expand(seed,settings);
+    directory.bank=PlaceStore.bank(base,expanded);
+    directory.themes=expanded.themes;
+    directory.values=expanded.values;
+    revision=PlaceStore.valid(settings)?settings.revision:-1;
     return true;
   };
+  directory.ready=directory.refresh();
   // Load a score plan only once, even on double taps. Its clock starts
   // after resolving JB, so a slow connection cannot cost the first point.
   directory.beforeStart=(start,button,needed=()=>true)=>{

@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 const read = relative => fs.readFileSync(path.join(__dirname,relative),'utf8').replace(/\r\n?/g,'\n');
-const {ids,values,added,themes}=JSON.parse(read('../../assets/geography/mapwiz-levels.json'));
+const {ids,values,added,themes,geo}=JSON.parse(read('../../assets/geography/mapwiz-levels.json'));
 const legacySize=842, previousSize=992, v5Size=1093;
 if(createHash('sha256').update(JSON.stringify(ids.slice(0,v5Size))).digest('hex')!=='b155767c9fda3e90aa16ac9cf9f4a5d4406216bdcd37d831fecec622e6eab53c')
   throw new Error('Rekkefølgen i MapWiz versjon 5 er endret');
@@ -16,6 +16,14 @@ if(createHash('sha256').update(JSON.stringify(ids.slice(0,previousSize))).digest
 if(Object.keys(added).length!==previousSize-legacySize||ids.slice(legacySize,previousSize).some(id=>!added[id]))throw new Error('Ugyldig gruppe fra MapWiz versjon 4');
 if(Object.keys(themes).length!==ids.length-previousSize||ids.slice(previousSize).some(id=>!themes[id]?.answer||!themes[id]?.categoryLabel))
   throw new Error('Mangler fasit eller kategori for nye MapWiz-oppgaver');
+require('../../assets/geography/place-store.js');
+const {jbBank}=require('../geography-scores/jb-bank.mjs');
+const details=ids.map((id,i)=>{
+  const [,prompt,lat,lon]=JSON.parse(id), t=jbBank.targets[i],theme=themes[id];
+  return {type:t.type,name:t.place,description:t.explanation||theme?.explanation||('Flagget til '+t.place+'.'),
+    lat,lon,geo:geo[i],...(theme?{prompt,answer:theme.answer}:{})};
+});
+if(!PlaceStore.check(PlaceStore.defaults(values),details))throw Error('Ugyldig stedsregister');
 function editorData(){
   const file=read('../../assets/geography/quiz-assets/mapwiz-prototype-data-e1f055944754.js');
   const data=JSON.parse(file.slice(file.indexOf('window.MAPWIZ_PROTOTYPE_DATA=')+'window.MAPWIZ_PROTOTYPE_DATA='.length).trim().replace(/;$/,''));
@@ -40,11 +48,11 @@ function editorData(){
   });
   const {levels,version,retiredTargets}=data.difficulties;
   if(new Set(rows.map(r=>JSON.stringify(r.slice(0,2)))).size!==rows.length)throw Error('Dobbelt navn i samme kategori');
-  return JSON.stringify({rows,levels,version,retiredTargets,legacySize,previousSize,v5Size,themeLabels}).replaceAll('<','\\u003c')
+  return JSON.stringify({rows,details,levels,version,retiredTargets,legacySize,previousSize,v5Size,themeLabels}).replaceAll('<','\\u003c')
 }
 const hashes = {}, output = [];
 for(const name of ['login','dashboard','hub','editor']){
-  const html=read('_templates/'+name+'.html').replace('@@DATA@@',editorData);
+  const html=read('_templates/'+name+'.html').replace('@@DATA@@',editorData).replace('@@STORE@@',()=>read('../../assets/geography/place-store.js'));
   const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)];
   hashes[name]=scripts.map(([,src])=>"'sha256-"+createHash('sha256').update(src).digest('base64')+"'").join(' ')||"'none'";
   output.push('export const '+name+' = '+JSON.stringify(html)+';');
@@ -52,7 +60,8 @@ for(const name of ['login','dashboard','hub','editor']){
 const playable = new Set(['capitals','cities','landmarks','nature','mountains','straits','islands','lakes','seas','deserts','ranges','rivers','states']);
 const mask=ids.map(id=>playable.has(JSON.parse(id)[0])?'1':'0').join('');
 const ddl=read('migrations/20261225_jb_mapwiz_v6.sql');
-output.push('export const scriptHashes = '+JSON.stringify(hashes)+';',
+output.push('export const placeKeys = '+JSON.stringify(details.map(({name,type,prompt})=>({name,type,prompt})))+';',
+  'export const scriptHashes = '+JSON.stringify(hashes)+';',
   'export const legacySize = '+legacySize+';',
   'export const previousSize = '+previousSize+';',
   'export const v5Size = '+v5Size+';',

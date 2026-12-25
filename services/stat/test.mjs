@@ -168,6 +168,27 @@ assert.equal((await save(updated)).status,200);
 assert.deepEqual(await (await levels()).json(),{...updated,revision:102});
 assert.equal(migrated.prepare('SELECT levels FROM mapwiz_settings_v4 WHERE id=1').get().levels,v4);
 assert.equal(migrated.prepare('SELECT levels FROM mapwiz_settings WHERE id=1').get().levels,old);
+const path7='/jb/levels?v=7';
+const first7=await (await send(path7)).json();
+assert.equal(first7.values,updated.values+'10101');
+assert.equal(first7.revision,102);
+assert.equal(first7.edits[1128].name,'Kazungula');
+assert.equal((await send(path7,first7,{headers:{Cookie:''}})).status,401);
+const custom={name:'Testbyen',type:'cities',lat:-23.5,lon:0,description:'Ved elva',geo:'AF'};
+const body7={...first7,values:first7.values+'2',edits:{...first7.edits,0:null,1129:custom}};
+for(const invalid of [{lat:91},{lon:-181},{type:'bad'},{description:'<img>'},{name:''},{lat:'12'}]){
+  assert.equal((await send(path7,{...body7,edits:{...body7.edits,1129:{...custom,...invalid}}})).status,400);
+}
+assert.equal((await send(path7,{...first7,values:body7.values})).status,400);
+const both=await Promise.all([send(path7,body7),send(path7,body7)]);
+assert.deepEqual(both.map(r=>r.status).sort(),[200,409]);
+const persisted=await (await send('/stat/mapwiz-levels?v=7')).json();
+assert.deepEqual(persisted,{...body7,revision:103});
+assert.equal((await save({...updated,revision:103})).status,426);
+assert.deepEqual(await (await levels()).json(),{revision:103,values:updated.values});
+persisted.edits[1129]={...custom,lat:38.9,name:'Testby 2'};
+assert.equal((await send(path7,persisted)).status,200);
+assert.deepEqual((await (await send(path7)).json()).edits[1129],persisted.edits[1129]);
 migrated.close();env.DB=DB;cookie=originalCookie;
 assert.deepEqual((await get()).total.visitors,0);
 assert.equal((await event({foo:'illegal'})).status,400);

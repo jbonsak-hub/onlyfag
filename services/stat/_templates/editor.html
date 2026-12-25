@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4f7f5">
-<title>MapWiz · Nivåfordeling</title>
+<title>Steder · JB</title>
 <style>
 :root{color-scheme:light;--bg:#f4f7f5;--ink:#182e32;--muted:#53686b;--line:#d9e3e0;--green:#09695f;--nav:69px;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
 *{box-sizing:border-box}
@@ -133,9 +133,23 @@ a{color:var(--green);font-weight:600;text-underline-offset:3px}
 .status:empty{display:none}body[data-pending] .status{color:#904912}
 #publish:disabled{background:#eaf2ee;border-color:#dfebe5;color:#3d6157;opacity:.95}
 @media(max-width:780px){.overview{align-items:start;flex-direction:column;gap:6px}}
-@media(max-width:440px){.brand svg{display:none}.brand{gap:4px}#states{display:flex}.top .wrap{gap:3px}}
+@media(max-width:440px){.brand svg{display:none}.brand{gap:4px}.top .wrap{gap:3px}}
 @media(max-width:380px){.actions .primary{font-size:12px;padding-inline:5px}.actions .primary svg{display:none}}
 @media(max-width:390px){.tools{gap:4px}.tools button{padding-inline:6px;gap:4px}#changes svg{display:none}}
+#places{margin-top:22px}
+.boardhead{flex-wrap:wrap}.tools{margin-right:auto}
+#edit{width:min(540px,96%);max-height:94dvh;padding:clamp(14px,3vw,24px)}
+#placeForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#edit label{font-size:13px;font-weight:600;display:grid;gap:4px;min-width:0}
+#edit .wide{grid-column:1/-1}
+#edit input,#edit textarea,#edit select{line-height:1.35;font-family:inherit;font-weight:400;font-size:15px;color:var(--ink);width:100%;min-width:0;min-height:38px;border:1px solid #c8d8d5;border-radius:9px;padding:7px 9px;background:#fff}
+#edit textarea{resize:vertical;line-height:1.38}
+#edit select:disabled{background:#f3f6f4;opacity:1;color:var(--muted)}
+#edit .buttons{display:flex;gap:8px;justify-content:flex-end}
+#remove{color:#a83332;margin-right:auto}
+#edit [hidden]{display:none}#error{color:#aa3838}#error:empty{display:none}
+#edit .buttons button{padding-inline:10px}
+@media(max-width:780px){#places{margin-top:14px}.tools{order:3;margin:0}.filters{order:2}#placeForm{gap:10px}#edit .buttons button{font-size:13px;padding-inline:8px}}
 </style>
 </head>
 <body>
@@ -146,7 +160,7 @@ a{color:var(--green);font-weight:600;text-underline-offset:3px}
 <rect x="1" y="1" width="40" height="40" rx="12" fill="#0b655c"/>
 <path d="m7 15 9-4 10 4 9-4v18l-9 4-10-4-9 4z" fill="#91d5b5"/><path d="m16 11 10 4v18l-10-4" fill="#e0f0c2"/>
 <path d="M21 26C18 22 13 18 13 13a8 8 0 1 1 16 0c0 5-5 9-8 13" fill="#ffb768" stroke="#0b655c" stroke-width="1.3"/><circle cx="21" cy="13" r="3" fill="#fff"/>
-</svg>MapWiz</a>
+</svg>JB</a>
 <nav aria-label="Gå til">
 <button data-jump="places" aria-pressed="true">Steder <b id="totalP"></b></button>
 <button data-jump="flags" aria-pressed="false">Flagg <b id="totalF"></b></button>
@@ -161,13 +175,10 @@ a{color:var(--green);font-weight:600;text-underline-offset:3px}
 </div>
 </header>
 <main class="wrap">
-<div class="overview">
-<div><h1>Nivåfordeling</h1><p class="hint">Dra et kort eller trykk for å flytte det. Publiser når du er ferdig.</p></div>
-<div class="tools"><button id="new" aria-pressed="false" title="Vis de nye temaoppgavene">Nye</button><button id="states" aria-pressed="false">USAs delstater</button><button id="changes" data-icon="filter" aria-pressed="false">Vis flyttede <span>0</span></button></div>
-</div>
 <section id="places" aria-labelledby="placesTitle">
 <div class="boardhead"><h2 id="placesTitle" data-icon="pin">Steder <small></small></h2>
-<div class="filters"><label class="search" data-icon="search"><input type="search" id="ps" placeholder="Søk i sted og svar" aria-label="Søk i sted og svar" autocomplete="off"></label>
+<div class="tools"><button id="add" class="primary">+ Legg til sted</button><button id="new" aria-pressed="false">Nye</button><button id="changes" data-icon="filter" aria-pressed="false">Endringer <span>0</span></button></div>
+<div class="filters"><label class="search" data-icon="search"><input type="search" id="ps" placeholder="Søk i navn og beskrivelser" aria-label="Søk i navn og beskrivelser" autocomplete="off"></label>
 <select id="kind" aria-label="Stedskategori"><option value="">Alle kategorier</option></select></div>
 </div>
 <div class="columns"></div>
@@ -178,18 +189,35 @@ a{color:var(--green);font-weight:600;text-underline-offset:3px}
 </div>
 <div class="columns"></div>
 </section>
-<footer class="summary"><strong id="totals"></strong><span>Publiserte nivåer gjelder fra neste runde. <a href="/jb">Tilbake til JB</a></span></footer>
+<footer class="summary"><strong id="totals"></strong><span>Publiserte endringer gjelder fra neste runde. <a href="/jb">Tilbake til JB</a></span></footer>
 </main>
 <div id="menu" class="menu" hidden></div>
 <div id="notice" role="status" aria-live="polite"></div>
+<dialog id="edit" aria-labelledby="editTitle">
+<form id="placeForm">
+<h2 id="editTitle" class="wide">Rediger sted</h2>
+<label class="wide">Navn<input id="placeName" maxlength="120" autocomplete="off" required></label>
+<label>Kategori<select id="placeType"></select></label>
+<label>Nivå<select id="level"></select></label>
+<label class="wide" hidden>Kartspørsmål<input id="prompt" maxlength="160"></label>
+<label class="wide" hidden>Fasit<input id="answer" maxlength="120"></label>
+<label class="wide">Beskrivelse<textarea id="description" rows="3" maxlength="600" required></textarea></label>
+<label>Breddegrad<input id="lat" placeholder="−90 til 90" required></label>
+<label>Lengdegrad<input id="lon" placeholder="−180 til 180" required></label>
+<label class="wide">Verdensdel<select id="area"><option value="XX">Annet / åpent hav</option><option value="AF">Afrika</option><option value="AN">Antarktis</option><option value="AS">Asia</option><option value="EU">Europa</option><option value="NA">Nord-Amerika</option><option value="OC">Oseania</option><option value="SA">Sør-Amerika</option></select></label>
+<div class="wide" role="alert" id="error"></div>
+<div class="wide buttons"><button type="button" id="remove">Slett sted</button><button type="button" id="cancel">Avbryt</button><button type="submit" class="primary">Lagre</button></div>
+</form>
+</dialog>
 <dialog id="confirm"><h2></h2><p></p><form method="dialog"><button value="cancel">Avbryt</button><button class="primary" value="ok"></button></form></dialog>
 <input type="file" hidden id="file" accept=".json,application/json">
 <noscript>Åpne HTML-filen i en nettleser med JavaScript aktivert for å se og flytte oppgaver.</noscript>
 <script id="data" type="application/json">@@DATA@@</script>
 <script>'use strict';
 const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
-const {rows,levels,version,retiredTargets,legacySize,previousSize,v5Size,themeLabels}=JSON.parse($('#data').textContent);
-$('#new').textContent='Nye ('+(rows.length-v5Size)+')';
+@@STORE@@
+const {rows:baseRows,details,levels,version,retiredTargets,legacySize,previousSize,v5Size,themeLabels}=JSON.parse($('#data').textContent);
+
 const paths={
  pin:'M19.5 10c0 6-7.5 12-7.5 12S4.5 16 4.5 10a7.5 7.5 0 1 1 15 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  flag:'M5 22V3m0 1c6-5 9 5 16 0v10c-7 5-10-5-16 0',
@@ -211,33 +239,53 @@ const hills=[
  '<path fill="var(--mount)" d="M0 60 40 24 80 60"/><path fill="var(--peak)" d="M33 60 85 13 139 60"/><path fill="#fff" d="M69 27 85 13 102 28 90 26 86 31 79 25Z"/><path fill="var(--mount)" d="M86 60 123 37 150 60"/>',
  '<path fill="var(--mount)" d="M1 60 39 21 76 60M71 60l40-39 38 39"/><path fill="var(--peak)" d="M28 60 72 5 119 60"/><path fill="white" d="m55 26 17-21 19 22-13-4-6 8-8-9ZM29 31l10-10 9 10-9-3ZM103 29l8-8 10 10-10-4Z"/>'
 ];
-const groups={states:'Delstat i USA',capitals:'Hovedstad',cities:'By',rivers:'Elv',mountains:'Fjell / vulkan',ranges:'Fjellkjede',lakes:'Innsjø',deserts:'Ørken',islands:'Øy / halvøy',regions:'Region',seas:'Havområde',straits:'Stred / kanal m.m.',landmarks:'Severdighet',nature:'Natursted','place:Norge':'Norge',historical:'Historisk navn',flags:'Flagg',...themeLabels};
+const groups={borders:'Trippelgrenser',states:'Delstat i USA',capitals:'Hovedstad',cities:'By',rivers:'Elv',mountains:'Fjell / vulkan',ranges:'Fjellkjede',lakes:'Innsjø',deserts:'Ørken',islands:'Øy / halvøy',regions:'Region',seas:'Havområde',straits:'Stred / kanal m.m.',landmarks:'Severdighet',nature:'Natursted','place:Norge':'Norge',historical:'Historisk navn',flags:'Flagg',...themeLabels};
 const collator=new Intl.Collator('nb',{sensitivity:'base'});
-const baseline=rows.map(r=>r[2]),ids=rows.map((r,i)=>i).sort((a,b)=>collator.compare(rows[a][1],rows[b][1]));
-const draftKey=size=>'onlyfag:jb:mapwiz:'+size,key=draftKey(rows.length);
-const valid=(v,size=rows.length)=>Array.isArray(v)&&v.length===size&&v.every(x=>[0,1,2].includes(x));
-const same=(a,b)=>a.every((v,i)=>v===b[i]);
-let values=baseline.slice(),live=baseline.slice(),revision=null,publishing=false,hasLocal=true;
+let rows=[],ids=[],names=[],cards=[],edits={},liveEdits={};
+const draftKey=size=>'onlyfag:jb:mapwiz:'+size,key=draftKey('places-v7');
+const valid=(v,size=values.length)=>Array.isArray(v)&&v.length===size&&v.every(x=>[0,1,2].includes(x));
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const dirty=()=>!same(values,live)||!same(edits,liveEdits);
+const different=i=>live[i]!==values[i]||!same(edits[i],liveEdits[i]);
+const detail=i=>edits[i]||details[i];
+let values=[],live=[],revision=null,publishing=false,hasLocal=true;
 const undo=[],redo=[],boards=['places','flags'],counts=[0,0],menu=$('#menu');
 let anchorY=0;let changedOnly=false,newOnly=false,owner=null,noticeTimer;
 const fold=s=>s.toLowerCase().replace(/æ/g,'ae').replace(/ø/g,'o').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const names=rows.map(r=>fold(r[1]+' '+(r[4]||'')));
+
 const which=i=>rows[i][0]==='flags'?1:0;
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const cards=rows.map(([type,name,base,flag,answer],i)=>{
+
+function rebuild(){
+ counts.fill(0);
+ rows=values.map((v,i)=>{
+   if(edits[i]===null)return null;
+   if(!edits[i])return baseRows[i];
+   const t=detail(i);
+   return [t.type,t.prompt||t.name,live[i]??v,baseRows[i]?.[3],t.answer];
+ });
+ ids=values.map((_,i)=>i).filter(i=>rows[i]).sort((a,b)=>collator.compare(rows[a][1],rows[b][1]));
+ names=rows.map((r,i)=>r?fold([r[1],r[4],detail(i).name,detail(i).description].join(' ')):'');
+ $('#new').textContent='Nye ('+ids.filter(i=>i>=baseRows.length).length+')';
+ cards=rows.map((r,i)=>{
+ if(!r)return null;
+ const [type,name,base,flag,answer]=r;
  counts[which(i)]++;
  const card=document.createElement('button');
  card.type='button';card.className='item';card.dataset.row=i;
  card.innerHTML=`<span class="handle">${icon('grip',19)}</span>${flag?`<img alt="" src="${esc(flag)}" draggable="false">`:''}<span class="name">${esc(name)}${answer?'<span class="answer">→ '+esc(answer)+'</span>':''}</span><span class="was" hidden>Fra ${levels[base].label}</span>${flag?'':`<span class="cat">${esc(groups[type])}</span>`}${icon('move',15,'arrows')}`;
- card.setAttribute('aria-haspopup','true');
+ card.setAttribute('aria-haspopup','dialog');
  return card
 });
+
+ updateKinds()
+}
 function updateKinds(){
  const select=$('#kind'),selected=select.value;
- const source=newOnly?rows.slice(v5Size):rows;
+ const source=rows.filter((r,i)=>r&&(!newOnly||i>=baseRows.length));
  select.replaceChildren(new Option('Alle kategorier',''));
  if(!newOnly){
-   select.add(new Option('Forrige temaoppgaver ('+(v5Size-previousSize)+')','themes'));
+   select.add(new Option('Tidligere temaoppgaver','themes'));
    select.add(new Option('Steder og flagg ('+(previousSize-legacySize)+')','previous'));
  }
  for(const k of Object.keys(groups).filter(k=>k!=='flags').sort((a,b)=>collator.compare(groups[a],groups[b]))){
@@ -258,8 +306,8 @@ function message(s,canUndo=false){
  noticeTimer=setTimeout(()=>el.replaceChildren(),canUndo?3800:2500)
 }
 function inScope(i,kind){
- if(newOnly&&i<v5Size)return false;
- if(kind==='themes')return i>=previousSize&&i<v5Size;
+ if(newOnly&&i<baseRows.length)return false;
+ if(kind==='themes')return i>=previousSize&&i<baseRows.length;
  if(kind==='previous')return i>=legacySize&&i<previousSize;
  return !kind||rows[i][0]===kind
 }
@@ -269,19 +317,17 @@ function draw(j,reset=false){
    if($('#kind').dataset.scope!==String(newOnly)){
      updateKinds();$('#kind').dataset.scope=String(newOnly)
    }
-   const states=$('#kind').value==='states';
-   $('#states').setAttribute('aria-pressed',states);
    $('#flags').hidden=newOnly||Boolean($('#kind').value&&$('#kind').value!=='previous');
  }
  const query=fold($(j?'#fs':'#ps').value.trim()),cat=$('#kind').value;
  const matched=[[],[],[]],total=[0,0,0],filter=query||cat||changedOnly||newOnly;
  for(const i of ids){
   if(which(i)!==j)continue;
-  const [type,name]=rows[i],v=values[i],diff=live[i]!==v;
+  const [type,name]=rows[i],v=values[i],diff=different(i);
   total[v]++;
   if(!inScope(i,cat)||(changedOnly&&!diff)||(query&&!names[i].includes(query)))continue;
-  const el=cards[i];el.classList.toggle('changed',diff);el.querySelector('.was').hidden=!diff;if(diff)el.querySelector('.was').textContent='Fra '+levels[live[i]].label;
-  el.setAttribute('aria-label',name+(rows[i][4]?', '+rows[i][4]:'')+', '+groups[type]+', '+levels[v].label+'. Velg nytt nivå');
+  const el=cards[i];el.classList.toggle('changed',diff);el.querySelector('.was').hidden=!diff;if(diff)el.querySelector('.was').textContent=live[i]==null?'Ny':v===live[i]?'Endret':'Fra '+levels[live[i]].label;
+  el.setAttribute('aria-label',name+(rows[i][4]?', '+rows[i][4]:'')+', '+groups[type]+', '+levels[v].label+'. Rediger');
   matched[v].push(el)
  }
  const before=lists[j].map(el=>el.scrollTop);
@@ -296,26 +342,25 @@ function draw(j,reset=false){
  $(j?'#totalF':'#totalP').textContent=filter?matched.flat().length:counts[j];
 }
 function status(){
- $('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length;
- const kind=$('#kind').value;
- $('#changes span').textContent=ids.filter(i=>inScope(i,kind)&&values[i]!==live[i]).length;
+ $('#undo').disabled=publishing||!undo.length;$('#redo').disabled=publishing||!redo.length;
+ $('#changes span').textContent=values.filter((_,i)=>different(i)).length;
  $('#changes').setAttribute('aria-pressed',changedOnly);
- $('#totals').textContent=rows.length+' oppgaver  ·  '+levels.map(({label},v)=>label+' '+values.filter(n=>n===v).length).join('  ·  ');
- const dirty=!same(values,live);
+ $('#totals').textContent=ids.length+' oppgaver  ·  '+levels.map(({label},v)=>label+' '+ids.filter(i=>values[i]===v).length).join('  ·  ');
+ const dirty=!same(values,live)||!same(edits,liveEdits);
  document.body.toggleAttribute('data-pending',dirty);
  $('#publish').disabled=revision===null||!dirty||publishing;
  $('#status').textContent=publishing?'Lagrer …':revision===null?'Frakoblet':dirty?(hasLocal?'Utkast':'Ikke lagret'):'Publisert';
 }
 function save(){
  try{
-   if(same(values,live))localStorage.removeItem(key);
-   else localStorage.setItem(key,JSON.stringify({live,values,revision}));
+   if(!dirty())localStorage.removeItem(key);
+   else localStorage.setItem(key,JSON.stringify({live,values,revision,edits,liveEdits}));
    hasLocal=true
  }catch{hasLocal=false}
  status()
 }
-function apply(next,i){
- values=next.slice();save();
+function apply(next,i,changes=edits){
+ values=next.slice();if(changes!==edits){edits=changes;rebuild();i=null}save();
  if(i==null){draw(0);draw(1);return}
  draw(which(i));
  const el=cards[i];
@@ -324,10 +369,10 @@ function apply(next,i){
  if(area.top<box.top||area.bottom>box.bottom)list.scrollTop+=area.top-box.top-(box.height-area.height)/2;
  el.classList.remove('added');void el.offsetWidth;el.classList.add('added')
 }
-function record(next,i,text){
- if(same(values,next))return;
- undo.push({before:values.slice(),after:next.slice(),i});if(undo.length>200)undo.shift();redo.length=0;
- apply(next,i);message(text,true)
+function record(next,i,text,changes=edits){
+ if(same(values,next)&&same(changes,edits))return;
+ undo.push({before:values.slice(),after:next.slice(),changes,previous:edits,i});if(undo.length>200)undo.shift();redo.length=0;
+ apply(next,i,changes);message(text,true)
 }
 function move(i,to){
  if(values[i]===to)return;
@@ -335,9 +380,9 @@ function move(i,to){
  record(next,i,rows[i][1]+' → '+levels[to].label)
 }
 function historyMove(forward){
- closeMenu();const source=forward?redo:undo,action=source.pop();if(!action)return;
+ if(publishing)return;closeMenu();const source=forward?redo:undo,action=source.pop();if(!action)return;
  (forward?undo:redo).push(action);
- apply(forward?action.after:action.before,action.i);message(forward?'Flytting gjentatt':'Endring angret')
+ apply(forward?action.after:action.before,action.i,forward?action.changes:action.previous);message(forward?'Endring gjentatt':'Endring angret')
 }
 $('#undo').onclick=()=>historyMove(false);$('#redo').onclick=()=>historyMove(true);
 function filter(mode){
@@ -348,7 +393,6 @@ function filter(mode){
  draw(0,true);draw(1,true);status();window.scrollTo(0,0);active()
 }
 $('#new').onclick=()=>filter(newOnly?'':'new');
-$('#states').onclick=()=>filter($('#kind').value==='states'?'':'states');
 $('#changes').onclick=()=>{changedOnly=!changedOnly;draw(0,true);draw(1,true);status()};
 $('#kind').onchange=()=>{draw(0,true);draw(1,true);status();active()};
 $('#ps').oninput=()=>draw(0,true);$('#fs').oninput=()=>draw(1,true);
@@ -367,16 +411,67 @@ function showMenu(el,html){
  menu.querySelector('button:not(:disabled)')?.focus({preventScroll:true})
 }
 function pick(el){
- const i=+el.dataset.row;
- showMenu(el,`<div class="mt">${esc(rows[i][1])}</div><div class="sub">${esc(groups[rows[i][0]])} · Flytt til</div>`+levels.map(({label},v)=>`<button class="option column c${v}" data-to="${v}" ${values[i]===v?'disabled':''}><i></i>${label} ${values[i]===v?'<small>Nåværende</small>':''}</button>`).join(''));
- menu.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{closeMenu();move(i,+b.dataset.to);el.focus({preventScroll:true})})
+ const i=el?+el.dataset.row:values.length, t=detail(i);
+ const d=$('#edit'),type=$('#placeType'),area=$('#area'),isNew=!t;
+ const proposed=$('#kind').value;
+ $('#editTitle').textContent=isNew?'Legg til sted':'Rediger sted';
+ $('#error').textContent='';
+ $('#remove').hidden=isNew;
+ type.replaceChildren();
+ for(const k of (isNew?Object.keys(PlaceStore.labels).sort((a,b)=>collator.compare(groups[a],groups[b])):[t.type]))type.add(new Option(groups[k],k));
+ type.value=t?.type||(Object.hasOwn(PlaceStore.labels,proposed)?proposed:'cities');
+ type.disabled=!isNew;
+ $('#level').replaceChildren(...levels.map((v,j)=>new Option(v.label,j)));
+ $('#level').value=values[i]??0;
+ area.value=t?.geo.split(':')[0]||'XX';
+ for(const k of ['prompt','answer','description','lat','lon'])$('#'+k).value=t?.[k]??'';
+ $('#placeName').value=t?.name||'';
+ let lastName=t?.name||'';
+ $('#placeName').oninput=()=>{
+   if($('#answer').required&&$('#answer').value===lastName)$('#answer').value=$('#placeName').value;
+   lastName=$('#placeName').value;
+ };
+ type.onchange=()=>{
+   for(const k of ['prompt','answer']){
+     const field=$('#'+k);
+     field.required=Boolean(t?.prompt||type.value==='borders');
+     field.parentElement.hidden=!field.required;
+   }
+   if(type.value==='place:Norge')area.value='EU';
+   if(isNew&&type.value==='borders'&&!$('#answer').value)$('#answer').value=lastName;
+ };
+ type.onchange();
+ $('#cancel').onclick=()=>d.close();
+ $('#remove').onclick=()=>ask('Slett «'+t.name+'»?','Stedet fjernes fra nye runder når du publiserer.','Slett',()=>{
+   d.close();record(values,null,t.name+' er fjernet',{...edits,[i]:null})
+ });
+ $('#placeForm').onsubmit=e=>{
+   e.preventDefault();
+   const read=id=>$('#'+id).value.trim();
+   const coord=id=>{const v=read(id).replace(',','.').replace('−','-');return /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(v)?Number(v):NaN};
+   const lat=coord('lat'),lon=coord('lon'),name=read('placeName');
+   const error=s=>$('#error').textContent=s;
+   if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180))return error('Bruk breddegrad fra −90 til 90 og lengdegrad fra −180 til 180.');
+   const geo=type.value==='place:Norge'?'EU:NO':t?.geo.split(':')[0]===area.value?t.geo:area.value;
+   const entry={type:type.value,name,description:read('description'),lat,lon,geo};
+   if($('#prompt').required)Object.assign(entry,{prompt:read('prompt'),answer:read('answer')});
+   const changes={...edits},next=values.slice();next[i]=+$('#level').value;
+   if(!t||Object.keys(entry).some(k=>t[k]!==entry[k]))changes[i]=entry;
+   if(!PlaceStore.check({values:next.join(''),edits:changes,revision},details))
+     return error('Sjekk at alle feltene er fylt ut, og at navnet eller kartspørsmålet er unikt i kategorien. Unngå tegnene < > og |.');
+   d.close();
+   if(isNew){clearFilters();newOnly=true}
+   record(next,null,name+' er lagret i utkastet',changes);
+ };
+ d.showModal();$('#placeName').focus()
 }
+$('#add').onclick=()=>pick(null);
 document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!owner?.contains(e.target))closeMenu()},true);
 window.addEventListener('resize',()=>closeMenu());
 document.addEventListener('scroll',e=>{if(owner&&Math.abs(owner.getBoundingClientRect().y-anchorY)>4)closeMenu()},true);
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){closeMenu(true);cancelDrag()}
- if($('#confirm').open||e.target.matches('input,select'))return;
+ if($('#edit').open||$('#confirm').open||e.target.matches('input,select'))return;
  if((e.ctrlKey||e.metaKey)&&['y','z'].includes(e.key.toLowerCase())){
   e.preventDefault();historyMove(e.key.toLowerCase()==='y'||e.shiftKey)
  }
@@ -431,7 +526,7 @@ function download(text,name,mime){
 }
 function exportData(){
  const assignments={};
- rows.forEach(([type,name],i)=>{(assignments[type]??={})[name]=levels[values[i]].id});
+ ids.forEach(i=>{const [type,name]=rows[i];(assignments[type]??={})[name]=levels[values[i]].id});
  download(JSON.stringify({version,levels,assignments,retiredTargets},null,2),'MapWiz-nivaer.json','application/json')
 }
 function ask(title,txt,label,fn){
@@ -452,8 +547,8 @@ $('#file').onchange=async e=>{
   if(file.size>2000000)throw Error();
   const a=JSON.parse(await file.text()).assignments;
   const size=Object.values(a).reduce((s,g)=>s+Object.keys(g).length,0);
-  if(![rows.length,v5Size,previousSize,legacySize].includes(size))throw Error();
-  const next=rows.map(([k,n],i)=>i>=size?values[i]:levels.findIndex(v=>v.id===a[k][n]));
+  if(![ids.length,baseRows.length,v5Size,previousSize,legacySize].includes(size))throw Error();
+  const next=rows.map((r,i)=>!r||i>=size&&size!==ids.length?values[i]:levels.findIndex(v=>v.id===a[r[0]]?.[r[1]]));
   if(!valid(next))throw Error();
   replace(next,'Importer fordelingen')
  }catch{message('Velg en JSON-fil med de samme MapWiz-oppgavene.')}
@@ -462,7 +557,7 @@ $('#options').onclick=e=>{
  showMenu(e.currentTarget,`<div class="mt">Nivåer og lagring</div><div class="sub">Endringer vises i nye runder etter publisering.</div><button id="export">${icon('download')}Eksporter nivåer som JSON</button><button id="import">${icon('upload')}Importer nivåer fra JSON</button><hr><button id="reset" class="warn">${icon('reset')}Forkast upubliserte endringer</button>`);
  $('#export').onclick=()=>{closeMenu();exportData()};
  $('#import').onclick=()=>{closeMenu();$('#file').click()};
- $('#reset').onclick=()=>{closeMenu();replace(live,'Forkast utkastet')}
+ $('#reset').onclick=()=>{closeMenu();ask('Forkast utkastet?','Alle upubliserte endringer blir fjernet.','Forkast',()=>{clearFilters();record(live,null,'Utkast forkastet',liveEdits)})}
 };
 const jumps=$$('[data-jump]');
 function active(){
@@ -477,75 +572,86 @@ for(const b of jumps)b.onclick=()=>{
  else window.scrollTo({top:0,behavior:motion})
 };
 window.addEventListener('scroll',active,{passive:true});window.addEventListener('resize',active);
-const endpoint='/jb/levels?v=6';
+const endpoint='/jb/levels?v=7';
 function accept(data){
- if(!Number.isSafeInteger(data.revision)||typeof data.values!=='string'||data.values.length!==rows.length||/[^012]/.test(data.values))throw Error();
- live=Array.from(data.values,Number);revision=data.revision
+ if(!PlaceStore.check(data,details))throw Error();
+ live=Array.from(data.values,Number);revision=data.revision;liveEdits=data.edits;
+ values=live.slice();edits=liveEdits;
 }
 function redraw(){draw(0);draw(1);status();active()}
-function rebase(old,draft){
- const conflict=ids.filter(i=>old[i]!==draft[i]&&old[i]!==live[i]&&draft[i]!==live[i]);
- values=live.map((x,i)=>old[i]===draft[i]?x:draft[i]);
- if(conflict.length){
-  clearFilters();changedOnly=true;
-  message('Flere endret samme kort. Se gjennom utkastet før du publiserer.')
- }else if(!same(values,live))message('Utkastet ditt er klart. Sjekk endringene før du publiserer.')
+function rebase(old,draft,prior,local){
+ // Another editor can add at the same time. Allocate fresh slots for our new rows.
+ const next=live.slice(),changes={...liveEdits};
+ let conflict=false;
+ for(let i=0;i<draft.length;i++){
+   const added=i>=old.length;
+   const to=added?next.length:i;
+   if(added||draft[i]!==old[i]){
+     if(!added&&old[i]!==live[i]&&draft[i]!==live[i])conflict=true;
+     next[to]=draft[i];
+   }
+   if(added||!same(local[i],prior[i])){
+     if(!added&&!same(prior[i],liveEdits[i])&&!same(local[i],liveEdits[i]))conflict=true;
+     if(local[i]===undefined)delete changes[to];else changes[to]=local[i];
+   }
+ }
+ values=next;edits=changes;
+ if(conflict){clearFilters();changedOnly=true;message('Flere endret samme sted. Se gjennom utkastet før du publiserer.')}
 }
 async function start(){
  clearFilters();document.querySelector('main').inert=true;
  try{
   const r=await fetch(endpoint,{cache:'no-store'});if(!r.ok)throw Error();
-  accept(await r.json());values=live.slice();
+  accept(await r.json());
   const initial=new URLSearchParams(location.search).get('filter');
-  newOnly=initial==='new';updateKinds();$('#kind').dataset.scope=String(newOnly);
-  if(['states','previous','themes'].includes(initial))$('#kind').value=initial;
+  newOnly=initial==='new';
   try{
-    for(const size of [rows.length,v5Size,previousSize,legacySize]){
-      const source=draftKey(size);
-      let saved;
-      try{saved=JSON.parse(localStorage.getItem(source))}catch{continue}
-      if(!valid(saved?.values,size)||!valid(saved?.live,size))continue;
-      const rest=live.slice(size);
-      rebase(saved.live.concat(rest),saved.values.concat(rest));
-      if(source!==key){
-        save();
-        if(hasLocal)localStorage.removeItem(source)
-      }
-      break
-    }
+   const saved=JSON.parse(localStorage.getItem(key));
+   if(saved&&valid(saved.live,saved.live.length)&&valid(saved.values,saved.values.length)&&saved.live.length<=live.length&&
+     PlaceStore.check({revision:saved.revision,values:saved.values.join(''),edits:saved.edits},details)){
+     if(!same(saved.values,live)||!same(saved.edits,liveEdits))rebase(saved.live,saved.values,saved.liveEdits,saved.edits);
+     save()
+   }else for(const size of [baseRows.length,v5Size,previousSize,legacySize]){
+    const source=draftKey(size),old=JSON.parse(localStorage.getItem(source));
+    if(!valid(old?.values,size)||!valid(old?.live,size))continue;
+    rebase(old.live,old.values,{},{});save();if(hasLocal)localStorage.removeItem(source);break
+   }
   }catch{hasLocal=false}
+  rebuild();
+  if(['states','previous','themes','borders'].includes(initial))$('#kind').value=initial;
   document.querySelector('main').inert=false;
   redraw()
  }catch{
   document.querySelector('main').inert=false;
-  document.querySelector('main').innerHTML='<p class="overview">Kunne ikke hente nivåene. <a href="/jb/mapwiz">Prøv igjen</a></p>';
+  document.querySelector('main').innerHTML='<p class="overview">Kunne ikke hente stedene. <a href="/jb/mapwiz">Prøv igjen</a></p>';
   $('#options').disabled=true;$('#status').textContent='Frakoblet';jumps.forEach(b=>b.disabled=true)
  }
 }
 async function publish(){
- if(revision===null||publishing||same(live,values))return;
- const next=values.slice(),before=live.slice();publishing=true;status();
+ if(revision===null||publishing||!dirty())return;
+ const next=values.slice(),before=live.slice(),prior=liveEdits,local=edits;publishing=true;document.querySelector("main").inert=true;$("#options").disabled=true;status();
  try{
-  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,values:next.join('')})});
+  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,values:next.join(''),edits:local})});
   if(r.status===401){
     const kind=$('#kind').value;
     location.replace('/jb?next=mapwiz'+(newOnly?'-new':['states','previous','themes'].includes(kind)?'-'+kind:''));
     return
   }
+  if(r.status===400){message('Sjekk navn, duplikater og koordinater i utkastet.');return}
   if(r.status===422){message('Behold minst 14 kartoppgaver til Geokampen på hvert nivå.');return}
   if(r.status===409){
-    accept(await r.json());rebase(before,values);undo.length=redo.length=0;
-    message('Nivåene er endret i en annen fane. Kontroller utkastet og publiser på nytt.')
+    accept(await r.json());rebase(before,next,prior,local);undo.length=redo.length=0;
+    message('Steder er endret i en annen fane. Kontroller utkastet og publiser på nytt.')
   }else{
     if(!r.ok)throw Error();
-    accept(await r.json());message('Nivåene er publisert. Nye runder bruker den nye fordelingen.')
+    accept(await r.json());message('Publisert. Endringene gjelder fra neste runde.')
   }
-  save();redraw()
+  undo.length=redo.length=0;rebuild();save();redraw()
  }catch{message('Kunne ikke bekrefte publisering. Prøv igjen.')}
- finally{publishing=false;status()}
+ finally{publishing=false;document.querySelector("main").inert=false;$("#options").disabled=false;status()}
 }
 $('#publish').onclick=publish;
-window.addEventListener('beforeunload',e=>{if(!hasLocal&&!same(values,live)){e.preventDefault();e.returnValue=true}});
+window.addEventListener('beforeunload',e=>{if(!hasLocal&&dirty()){e.preventDefault();e.returnValue=true}});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 start();
 </script>

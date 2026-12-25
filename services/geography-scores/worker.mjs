@@ -1,4 +1,4 @@
-import {readMapWizLevels,splitLevels} from './mapwiz-live.mjs';
+import {readCatalog,readMapWizLevels,splitLevels} from './mapwiz-live.mjs';
 import {data,config,board,create,answer,issue,finish,publicQuestion} from './rules.mjs';
 import {applyScoreCorrections} from './score-corrections.mjs';
 import {handleQuizlab,cleanupQuizlab} from './quizlab.mjs';
@@ -47,8 +47,8 @@ async function handler(request,env){
   if(request.method!=='POST')return json({error:'not_found'},404,cors);
   const input=await body(request);
   if(url.pathname==='/session'){
-   const shared=input?.game==='mapwiz'&&input.difficulties || input?.game==='places'&&input.contentVersion>=4;
-   const pools=shared?splitLevels(await readMapWizLevels()):undefined;
+   const shared=input?.game==='mapwiz'&&(input.difficulties||input.contentVersion===7) || input?.game==='places'&&input.contentVersion>=4;
+   const pools=shared?splitLevels(input.contentVersion===7?await readCatalog():await readMapWizLevels()):undefined;
    // Network fallback time must not count against the first answer.
    const started=pools?Date.now():now;
    const state=create(input,started,pools),bearer=token(),key=await hash(bearer);

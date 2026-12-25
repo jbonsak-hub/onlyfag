@@ -149,12 +149,13 @@ remain supported. Deploy the Worker before publishing the new frontend.
 
 ## JB place catalog and difficulty levels
 
-The ordered IDs in `assets/geography/mapwiz-levels.json` define the available
-locations. The public GET routes `/jb/levels?v=6` and `/stat/mapwiz-levels?v=6`
-return the same revision and one level per ID. The three codes 0, 1 and 2
-mean Normal, Vanskelig and Hjerterå. The seed contains the offline defaults.
-Moving an entry in JB takes effect in the next game. No rebuild is required.
-Never reorder existing IDs when adding places.
+The 1124 ordered IDs in `assets/geography/mapwiz-levels.json` form the fixed
+baseline. Do not reorder them. The public GET routes `/jb/levels?v=7` and
+`/stat/mapwiz-levels?v=7` return the same revision, one digit per slot
+(0 Normal, 1 Vanskelig, 2 Hjerterå) and a sparse set of edited and new places.
+A null edit retires a slot. `place-store.js` removes retired places and builds
+the same catalog in the browser and Workers. Only new rounds use new revisions.
+No rebuild is needed when editing a place in JB.
 
 The first 842 IDs are shared with v3, the first 992 with v4 and the first
 1093 with v5. Keep these prefixes intact. MapWiz v6 appends 31 records
@@ -163,7 +164,7 @@ Look up the answer, category label and site in `seed.themes[id]`. The
 initial level comes from `seed.values`, including for record clues. A draw
 prefers a theme roughly one time in five when the selected level permits it.
 Place names and nearby coordinates are checked to avoid repeated solutions.
-Kjente steder and Jeopardy use the same v6 IDs. Theme clues use the place
+Kjente steder and Jeopardy use the same live IDs. Theme clues use the place
 represented by the pin as their answer. A named site may have several clues,
 but a round selects only one. Kjente steder includes every capital and skips
 flags and map-only instructions. Its study list uses the same filter.
@@ -171,7 +172,7 @@ Geokampen omits all targets outside its map crop. On the flat map the South
 Pole spans the bottom edge.
 
 Publish the settings Worker before the scores Worker so the latest level
-edits are available when v6 games start. The scores Worker preserves active
+edits are available when new games start. The scores Worker preserves active
 sessions and accepts earlier client versions with their original target IDs.
 
 MapWiz and Quizlab use the current levels via `mapwiz-live.mjs`. Geokampen

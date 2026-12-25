@@ -1,4 +1,4 @@
-import {data,legacyPools,defaultLevels,splitLevels,drawMapWiz,answerPoint} from './mapwiz-live.mjs';
+import {data,expandCatalog,legacyPools,defaultLevels,splitLevels,drawMapWiz,answerPoint} from './mapwiz-live.mjs';
 import catalog from '../../assets/quizlab/catalog.json' with {type:'json'};
 import {shuffle,distance} from './rules.mjs';
 
@@ -30,7 +30,7 @@ export function catalogView(levels=defaultLevels){
  const modules=catalog.modules.map(({targets,...module})=>{
   if(module.id!=='mapwiz')return {...module,poolSize:targets.length};
   const difficulties=module.difficulties.map(d=>({...d,count:pools[d.id].length}));
-  return {...module,difficulties,poolSize:levels.length};
+  return {...module,difficulties,poolSize:pools.catalog?.ids.length??levels.length};
  });
  const categories=modules.map(m=>({id:m.id,title:m.label||m.title,group:m.group,type:m.type,count:m.poolSize}));
  return {version:catalog.version,modules,categories,modes:[...modes],defaults:{minutes:5,questionCount:20,secondsPerQuestion:15}};
@@ -56,7 +56,7 @@ function nextTarget(s,category){
    if(category.id==='mapwiz'&&s.mapwizHistory){
      // Build only the next ten. Exhausting an entire deck in order would
      // cluster Norwegian questions at the end of a long quiz.
-     const batch=drawMapWiz(Array(10).fill(pool),Math.random,s.mapwizHistory);
+     const batch=drawMapWiz(Array(10).fill(pool),Math.random,s.mapwizHistory,typeof s.mapwizLevels==='object'?expandCatalog(s.mapwizLevels):undefined);
      s.mapwizHistory=s.mapwizHistory.concat(batch).slice(-12);
      bucket=batch.reverse();
    }else bucket=shuffle(pool);
@@ -78,12 +78,12 @@ function makeQuestion(s,issuedAt){
   else if(module.id==='capitals'){question.prompt='Hva er hovedstaden i '+country.country+'?';question.flag=country.hasFlag?country.flagCode:undefined;}
   else{question.prompt='Hvilket land viser omrisset?';question.silhouette=catalog.silhouettes[target];if(!question.silhouette)fail('invalid_config');}
  }else if(module.id==='mapwiz'){
-  location=locations.get(target);if(!location)fail('invalid_config');
+  location=(typeof s.mapwizLevels==='object'?expandCatalog(s.mapwizLevels).byId:locations).get(target);if(!location)fail('invalid_config');
   question.targetName=location.name;question.prompt='Finn '+location.name+' på kartet.';question.mapKey='world';answerLabel=location.name;
   if(location.answer){
    question.prompt=location.name;question.categoryLabel=location.categoryLabel;answerLabel=location.answer;
   }
-  if(location.category==='flags'){question.flag=countries.get(location.name)?.flagCode;question.prompt='Finn '+location.name+' på kartet.';}
+  if(location.category==='flags'){question.flag=countries.get(location.flagName||location.name)?.flagCode;question.prompt='Finn '+location.name+' på kartet.';}
  }else{question.targetName=target;question.prompt='Finn '+target+' på kartet.';}
  return {question,answer,answerLabel,location,issuedAt};
 }

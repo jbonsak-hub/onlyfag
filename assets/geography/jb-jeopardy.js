@@ -5,7 +5,7 @@
   const columns={
     hovedsteder:['capitals','cities'],flagg:['flags'],natursteder:['nature'],hav:['seas'],
     stred:['straits'],fjellkjeder:['ranges'],'fjell-vulkaner':['mountains'],innsjoer:['lakes'],
-    elver:['rivers'],oyer:['islands'],orkener:['deserts'],regioner:['regions'],byggverk:['landmarks'],
+    elver:['rivers'],oyer:['islands'],orkener:['deserts'],regioner:['regions','borders'],byggverk:['landmarks'],
     'historiske-navn':['historical'],'norge-steder':['place:Norge'],delstater:['states'],
     rekorder:['records'],historie:['events','oldnames'],kultur:['sport','film'],mysterier:['mystery','industry']
   };

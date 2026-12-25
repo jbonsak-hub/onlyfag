@@ -1,5 +1,5 @@
 import data from './data.json' with {type:'json'};
-import {jbBank} from './jb-bank.mjs';
+import {liveBank} from './jb-bank.mjs';
 
 function shuffled(values, random) {
   const copy = values.slice();
@@ -21,20 +21,16 @@ function choice(question, choices, feedback, random) {
 // Don't pit nearly identical flags against each other at phone resolution.
 const similar = [['ro','td'],['id','mc'],['lu','nl'],['ie','ci']];
 // Omit disputed, changing and deliberately self-identifying prompts from this pool.
-const capitals = jbBank.targets.filter(t => t.type==='capitals' && t.country &&
-  t.country.country !== t.place && !['gq','id','il','ps','nr'].includes(t.country.flagCode));
-const flags = jbBank.targets.filter(t => t.type==='flags' && t.country?.hasFlag);
-const flagCodes = new Set(flags.map(t=>t.country.flagCode));
+
 const regions = Object.entries(data.regions).filter(([name]) => name !== 'world')
   .map(([, countries]) => new Set(countries));
 const multipleSeats = t => t.country.capital.replace(/\s*\([^()]*\)/g,'').includes(' / ');
 
-function countryQuestion(mode, item, reverse, random) {
+function countryQuestion(mode, item, reverse, random, pool, flagCodes) {
   const flag = mode === 'flagg';
   const {country,flagCode} = item.country;
   const multiple = !flag && multipleSeats(item);
   if (multiple) reverse = true;
-  const pool = flag ? flags : capitals;
   const region = random()<.72 && regions.find(group => group.has(country));
   const candidates = shuffled(pool,random);
   // Prefer neighbours, but JB currently has only three flags from Oceania.
@@ -65,7 +61,7 @@ function countryQuestion(mode, item, reverse, random) {
     country + ' · ' + item.place,random);
 }
 
-function placeQuestion(item,random) {
+function placeQuestion(item,random,jbBank) {
   const pool = jbBank.groups.get(item.group).filter(t => t.place !== item.place);
   const choices = [item,...shuffled(pool,random).slice(0,5)];
   return choice({
@@ -78,11 +74,16 @@ function placeQuestion(item,random) {
 
 export function generate(mode,count,random,difficulties) {
   if (!['flagg','hovedsteder','steder'].includes(mode)) throw Error('invalid_config');
+  const jbBank=liveBank(difficulties);
+  const capitals = jbBank.targets.filter(t => t.type==='capitals' && t.country &&
+    t.country.country !== t.place && !['gq','id','il','ps','nr'].includes(t.country.flagCode));
+  const flags = jbBank.targets.filter(t => t.type==='flags' && t.country?.hasFlag);
+  const flagCodes = new Set(flags.map(t=>t.country.flagCode));
   const values = globalThis.JBPlaces.levels(jbBank,difficulties);
   const shuffle = items => shuffled(items,random);
   if (mode === 'steder') {
     return globalThis.JBPlaces.draw(jbBank.items,values,shuffle,count)
-      .map(item=>placeQuestion(item,random));
+      .map(item=>placeQuestion(item,random,jbBank));
   }
   // Multiple seats in a single country may have different JB levels. Keep
   // the first one drawn and reserve enough candidates for a full round.
@@ -93,7 +94,7 @@ export function generate(mode,count,random,difficulties) {
   const targets = globalThis.JBPlaces.draw(entries,values,shuffle,count+extra)
     .filter(t=>!seen.has(t.topic) && seen.add(t.topic)).slice(0,count);
   const first = random() < .5 ? 0 : 1;
-  return targets.map((item,i) => countryQuestion(mode,item,i % 2 === first,random));
+  return targets.map((item,i) => countryQuestion(mode,item,i % 2 === first,random,pool,flagCodes));
 }
 
 export function skip(mode,q) {

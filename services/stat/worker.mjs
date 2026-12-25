@@ -1,5 +1,6 @@
 import catalog from './catalog.json' with {type:'json'};
-import {login as loginHtml, dashboard, hub, editor, scriptHashes, defaultLevels, legacySize, previousSize, v5Size, levelsDDL, playableMask} from './pages.mjs';
+import '../../assets/geography/place-store.js';
+import {placeKeys,login as loginHtml, dashboard, hub, editor, scriptHashes, defaultLevels, legacySize, previousSize, v5Size, levelsDDL, playableMask} from './pages.mjs';
 
 const HOST = 'https://onlyfag.no';
 const HOUR = 3600000, DAY = 24 * HOUR;
@@ -200,14 +201,16 @@ async function cleanup(db,now,day) {
 const isLevels=(s,size=defaultLevels.length)=>typeof s==='string'&&s.length===size&&!/[^012]/.test(s);
 async function storedLevels(db,table){
   try {
-    return await db.prepare('SELECT revision, levels FROM '+table+' WHERE id=1').first();
+    return await db.prepare('SELECT revision, levels'+(table==='mapwiz_settings_v7'?', edits':'')+' FROM '+table+' WHERE id=1').first();
   } catch(e) {
     // Missing optional tables are expected before a first publication.
-    if(!/no such table: (?:main\.)?mapwiz_settings(?:_v[456])?\b/i.test(e.message))throw e;
+    if(!/no such table: (?:main\.)?mapwiz_settings(?:_v[4567])?\b/i.test(e.message))throw e;
     return null;
   }
 }
 async function currentLevels(db){
+  const active=await storedLevels(db,'mapwiz_settings_v7');
+  if(active)return active;
   // Read the most recent distribution without writing to any earlier table.
   for(const [table,size] of [['mapwiz_settings_v6',defaultLevels.length],['mapwiz_settings_v5',v5Size],['mapwiz_settings_v4',previousSize],['mapwiz_settings',legacySize]]){
     const row=await storedLevels(db,table);
@@ -222,6 +225,29 @@ function levelsJSON(row,status=200,size=defaultLevels.length){
   return reply(JSON.stringify({revision:row.revision,values:row.levels.slice(0,size)}),status,
     {'Content-Type':'application/json;charset=utf-8'});
 }
+function placesJSON(row,status=200){
+  const snapshot=row.edits?{revision:row.revision,values:row.levels,edits:JSON.parse(row.edits)}:
+    PlaceStore.defaults(row.levels,row.revision);
+  return reply(JSON.stringify(snapshot),status,{'Content-Type':'application/json;charset=utf-8'});
+}
+async function writePlaces(request,db){
+  if(request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()!=='application/json')return reply(null,415);
+  const body=await request.json().catch(()=>null);
+  if(!PlaceStore.check(body,placeKeys))return reply(null,400);
+  const {values,edits,revision}=body;
+  const current=await currentLevels(db);
+  if(current.revision!==revision)return placesJSON(current,409);
+  if(values.length<current.levels.length)return reply(null,400);
+  const counts=[0,0,0];
+  for(let i=0;i<values.length;i++)if(playableMask[i]==='1'&&edits[i]!==null)counts[values[i]]++;
+  if(counts.some(n=>n<14))return reply(null,422);
+  if(!current.edits)await db.prepare('CREATE TABLE IF NOT EXISTS mapwiz_settings_v7 (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL, levels TEXT NOT NULL, edits TEXT NOT NULL)').run();
+  const payload=JSON.stringify(edits);
+  const saved=current.edits
+    ?await db.prepare('UPDATE mapwiz_settings_v7 SET revision=revision+1,levels=?,edits=? WHERE id=1 AND revision=? RETURNING revision,levels,edits').bind(values,payload,revision).first()
+    :await db.prepare('INSERT INTO mapwiz_settings_v7 (id,revision,levels,edits) VALUES (1,?,?,?) ON CONFLICT(id) DO NOTHING RETURNING revision,levels,edits').bind(revision+1,values,payload).first();
+  return saved?placesJSON(saved):placesJSON(await currentLevels(db),409);
+}
 async function writeLevels(request,db){
   if(request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()!=='application/json')return reply(null,415);
   let body;
@@ -234,6 +260,7 @@ async function writeLevels(request,db){
   if(counts.some(n=>n<14))return reply(null,422);
   // SQL-betingelsen i selve skrivingen hindrer overskriving fra en eldre fane.
   const current=await currentLevels(db);
+  if(current.edits)return reply('Last inn Steder på nytt.',426);
   if(current.revision!==revision)return levelsJSON(current,409);
   if(current.initial)await db.prepare(levelsDDL).run();
   const saved=current.initial
@@ -257,11 +284,12 @@ async function serve(request,env,ctx) {
   if(writing){
     if(request.headers.get('Origin')!==HOST)return reply(null,403);
     const length=Number(request.headers.get('content-length')??-1);
-    if(!Number.isInteger(length)||(length<0&&!logout)||length>(isLevelsPath?defaultLevels.length+128:1024))return reply(null,413);
+    if(!Number.isInteger(length)||(length<0&&!logout)||length>(isLevelsPath?(url.searchParams.get('v')==='7'?750000:defaultLevels.length+128):1024))return reply(null,413);
   }
   const db=env.DB;
   const version=url.searchParams.get('v');
   const size=version==='6'?defaultLevels.length:version==='5'?v5Size:version==='4'?previousSize:legacySize;
+  if(isLevelsPath&&!writing&&version==='7')return db?placesJSON(await currentLevels(db)):reply(null,503);
   if(isLevelsPath&&!writing)return db?levelsJSON(await currentLevels(db),200,size):reply(null,503);
   const now=Date.now(),time=oslo(now);
   const ip=request.headers.get('CF-Connecting-IP')||'';
@@ -288,7 +316,7 @@ async function serve(request,env,ctx) {
   }
   if(path==='/jb')return target(next)==='/jb'?page('hub',hub):reply(null,303,{Location:target(next)});
   if(path==='/jb/mapwiz')return page('editor',editor);
-  if(isLevelsPath)return version==='6'?writeLevels(request,db):reply('Last inn redigeringssiden på nytt.',426);
+  if(isLevelsPath)return version==='7'?writePlaces(request,db):version==='6'?writeLevels(request,db):reply('Last inn redigeringssiden på nytt.',426);
   if(path==='/stat'){
     ctx.waitUntil(cleanup(db,now,time.day));
     return page('dashboard',dashboard);

@@ -1,4 +1,4 @@
-import {readMapWizLevels,splitLevels} from './mapwiz-live.mjs';
+import {readCatalog,splitLevels} from './mapwiz-live.mjs';
 import * as streetView from './monster-streetview.mjs';
 import * as grid from './grid.mjs';
 import * as maps from './monster-maps.mjs';
@@ -72,7 +72,7 @@ async function create(db,input,now,key) {
   const title=clean(input.title || 'Geokampen',52);
   // Only this path can draw tasks. Store even the option order and map locations.
   const useJB=['mapwiz','steder','flagg','hovedsteder'].some(mode=>input.counts?.[mode]>0);
-  const pools=useJB?splitLevels(await readMapWizLevels()):undefined;
+  const pools=useJB?splitLevels(await readCatalog()):undefined;
   const {deck,layout}=buildDeck(input.counts,Math.random,pools);
   const serialized=JSON.stringify(deck);
   if(new TextEncoder().encode(serialized).length>1800000) fail('invalid_config');

@@ -75,7 +75,7 @@ test('approved MapWiz moves and ten new tasks work with the same scores and safe
  const c={game:'mapwiz',difficulties:['easy'],map:'world',contentVersion:2};
  assert.equal(board(c),board({game:'mapwiz',difficulties:['easy']}),'The new reference marker preserves every existing leaderboard');
  assert.equal(board({...c,contentVersion:3}),board(c));
- for(const bad of [0,1,7,'2',null])assert.throws(()=>config({...c,contentVersion:bad}),/invalid_config/);
+ for(const bad of [0,1,8,'2',null])assert.throws(()=>config({...c,contentVersion:bad}),/invalid_config/);
  assert.throws(()=>config({game:'flags',contentVersion:2}),/invalid_config/);
  for(let i=0;i<100;i++){
   const cached=create({game:'mapwiz',difficulties:['easy'],map:'world'},0);assert(cached.targets.every(id=>!data.mapwizExpansion.includes(id)),'Old world-map tabs never receive targets missing from their snapshot');

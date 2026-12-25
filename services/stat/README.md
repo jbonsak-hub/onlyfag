@@ -12,15 +12,17 @@ wrangler deploy
 
 Ved bytte av passord brukes `wrangler secret put STAT_PASSWORD`. Innloggede økter ugyldiggjøres når passordet endres. Ingen produksjonshemmeligheter skal lagres i Git. Sidemalene inneholder ingen besøksdata.
 
-## Innlogging og nivåer
+## Innlogging og Steder
 
 Innlogging på `/jb` gir åtte timers tilgang til arbeidsmenyen, `/stat` og `/jb/mapwiz`. Jobb og lærerinnlogging har egne tilgangskrav. Bygg med hele repoet tilgjengelig. Bygget setter en egen CSP for hvert dokument og leser standardnivåene fra `assets/geography/mapwiz-levels.json`.
 
-Nivåene ligger i den eksisterende D1-databasen `onlyfag-stat` med bindingen `DB`. Før første publisering av versjon 6 brukes de 1093 lagrede nivåene fra `mapwiz_settings_v5`, eventuelt de 992 lagrede nivåene fra `mapwiz_settings_v4`, eventuelt de 842 fra `mapwiz_settings`. Nye oppgaver får standardnivåene fra fila. Kun publisering oppretter tabellen `mapwiz_settings_v6` og lagrer hele fordelingen med økt revisjon. De eldre tabellene står urørt. Spiltjenesten leser den offentlige fordelingen via HTTP uten tilgang til statistikkdatabasen.
+Steder i `/jb/mapwiz` bruker D1-bindingen `DB`. De første 1124 plassene i registeret følger rekkefølgen i `mapwiz-levels.json`. Behold denne rekkefølgen. Før første publisering brukes de nyeste lagrede nivåene i v6 eller en tidligere versjon, supplert med fem trippelgrenser fra `place-store.js`. Publisering oppretter `mapwiz_settings_v7` ved behov. Eldre tabeller beholdes.
 
-Alle kan lese `GET /jb/levels?v=6` og `GET /stat/mapwiz-levels?v=6`. Sistnevnte godtar bare GET. Svaret inneholder en revisjon og ett siffer per ID i rekkefølgen i standardfila. Med `v=5` får eldre klienter de første 1093 sifrene, med `v=4` de første 992 sifrene, uten versjon får de 842. Kun `POST /jb/levels?v=6` kan lagre. Det krever samme opphav, gyldig økt og JSON med feltene `revision` og `values`. Utdatert revisjon gir 409 og gjeldende versjon. Hvert nivå må ha minst 14 mål i de aktuelle stedskategoriene, ellers blir svaret 422. Hold ID-rekkefølgen fast. Endres den, må den lagrede fordelingen migreres samtidig.
+`GET /jb/levels?v=7` og `GET /stat/mapwiz-levels?v=7` gir samme offentlige data. `values` inneholder ett nivåsiffer per plass, og `edits` inneholder endrede og nye oppføringer med stabile plassnumre. En slettet oppføring markeres med `null`. Spillene hopper over slettede plasser når de bygger en ny runde. Eldre klienter kan fremdeles lese nivåene for sin versjon.
 
-Filteret `/jb/mapwiz?filter=new` viser de 31 nye rekordene og kuriositetene med søkbar fasit. `?filter=themes` viser de 101 forrige temaoppgavene. `?filter=previous` viser forrige tillegg med 130 steder og 20 flagg. `?filter=states` viser USAs delstater. Filtrene bevares ved innlogging. Redigering gjenoppretter også lokale utkast fra versjon 3, 4 og 5. En tidligere eksport med 842, 992 eller 1093 oppgaver kan importeres uten å endre nivåene til de nye oppgavene.
+`POST /jb/levels?v=7` krever samme opphav, gyldig økt og JSON med `revision`, `values` og `edits`. Publisering kontrollerer koordinater, tekst, duplikater og nivåfordeling. Utdatert revisjon gir 409 og gjeldende register. Behold minst 14 kartmål per nivå til Geokampen.
+
+`?filter=new` viser trippelgrensene og nye steder. `?filter=themes` viser de tidligere temaoppgavene, `?filter=previous` det tidligere tillegget med steder og flagg og `?filter=states` USAs delstater. Utkast lagres lokalt fram til publisering.
 
 ## Telling
 

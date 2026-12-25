@@ -99,7 +99,7 @@ test('New games read public MapWiz levels, batches retain their own revision', a
   const assignments=seed.ids.map((id,i)=>JSON.parse(id)[0]==='states'?'0':1+i%2).join('');
   let reads=0;
   t.mock.method(globalThis,'fetch',async(url,options)=>{
-    assert.equal(url,'https://onlyfag.no/stat/mapwiz-levels?v=6');
+    assert.equal(url,'https://onlyfag.no/stat/mapwiz-levels?v=7');
     assert.equal(options.method,'GET');
     return Response.json({revision:++reads,values:reads===1?assignments:seed.values});
   });

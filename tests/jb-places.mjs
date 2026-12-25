@@ -67,21 +67,23 @@ test('New JB sites with clues enter the game automatically, map instructions sta
 });
 
 test('Browser and worker agree on every clue and ID, with distinct answers in both languages',async()=>{
-  let settings={revision:3,values:changed};
+  let settings=PlaceStore.defaults(changed,3);
   const context={JBPlaces,AbortSignal,document:{body:{dataset:{quiz:'places'}}},startWorldTrainer(){},
     fetch:async url=>({ok:true,json:()=>url.startsWith('/jb/')?settings:url.includes('us-capitals')?states:seed})};
   context.window=context;
   runInNewContext(source('quiz-data.js'),context);
   // Use the generated dictionary without running the DOM translation hooks.
   runInNewContext(source('quiz-language.js').split('\n').find(line=>line.startsWith('window.GEO_QUIZ_EN=')),context);
+  context.PlaceStore=PlaceStore;
   runInNewContext(source('jb-browser.js'),context);
   const directory=context.JBDirectory;
   assert.equal(await directory.refresh(),true);
-  assert.equal(directory.values,changed);
-  const fields=({country,...row})=>({...row,country:country?.country,flag:country?.flagCode});
-  assert.deepEqual(directory.bank.targets.map(fields),jbBank.targets.map(fields));
+  assert.equal(directory.values,changed+'10101');
+  const fields=({country,slot,...row})=>({...row,country:country?.country,flag:country?.flagCode});
+  assert.deepEqual(directory.bank.targets.slice(0,1124).map(fields),jbBank.targets.map(fields));
   const {texts,names}=context.GEO_QUIZ_EN;
-  const rows=directory.bank.items;
+  assert.equal(directory.bank.items.filter(t=>t.type==='borders').length,5);
+  const rows=directory.bank.items.filter(t=>t.slot<1124);
   for(const english of [false,true]){
     const places=new Set(),clues=new Set();
     for(const t of rows){
@@ -98,7 +100,7 @@ test('Browser and worker agree on every clue and ID, with distinct answers in bo
   for(const revision of [2,4]){
     settings={revision,values:revision===2?defaultLevels:'012'};
     await directory.refresh();
-    assert.equal(directory.values,changed);
+    assert.equal(directory.values,changed+'10101');
   }
 });
 
@@ -155,4 +157,51 @@ test('Existing v4 place clients still get their original 654 IDs',()=>{
   assert.equal(legacy.length,654);
   assert.ok(legacy.some(row=>row.id==='Innsjøer|Victoria'));
   assert.equal(legacy.filter(t=>t.type==='capitals').length,1);
+});
+
+import {liveBank} from '../services/geography-scores/jb-bank.mjs';
+import {buildDeck} from '../services/geography-scores/monster.mjs';
+import {createQuizSession} from '../services/geography-scores/quizlab-rules.mjs';
+import {mapwizCatalog} from '../assets/geography/globe-quiz/game.js';
+import globe from '../assets/geography/globe-quiz/targets.json' with {type:'json'};
+
+test('Published places share IDs, points and clues, even after an earlier place is deleted',()=>{
+  const snapshot=PlaceStore.defaults(defaultLevels,10);
+  const borders=splitLevels(structuredClone(snapshot)).catalog;
+  assert.equal(borders.ids.length,1129);
+  assert.equal(borders.values.slice(-5),'10101');
+  assert.ok(borders.ids.slice(-5).every(id=>borders.byId.get(id).categoryLabel==='Trippelgrenser'));
+  // Restrict the easy pool to the two Norwegian tripoints and one new city.
+  const edit={type:'cities',name:'Testbyen',description:'Et teststed ved elva.',lat:-20,lon:30,geo:'AF'};
+  snapshot.edits[0]=null;
+  snapshot.edits[1]={...edit,type:'capitals',name:'Testhovedstad'};
+  snapshot.edits[1129]=edit;
+  snapshot.values='1'.repeat(1124)+snapshot.values.slice(-5)+'0';
+  const pools=splitLevels(snapshot), bank=liveBank(pools);
+  const t=bank.targets.find(t=>t.place===edit.name);
+  assert.equal(t.index,1128);
+  assert.equal(t.explanation,edit.description);
+  assert.equal(bank.targets[0].place,'Testhovedstad');
+  assert.ok(!bank.targets.some(t=>t.slot===0));
+  assert.equal(pools.catalog.byId.get(t.key).lon,30);
+  const world=mapwizCatalog(globe,snapshot);
+  assert.equal(world.find(t=>t.levelIndex===1129).name,edit.name);
+  assert.ok(!world.some(t=>t.levelIndex===0));
+  const deck=buildDeck({mapwiz:3,steder:5},Math.random,pools).deck;
+  assert.ok(deck.some(q=>q.mode==='mapwiz'&&q.public.name===edit.name&&q.secret.lat===-20));
+  assert.ok(deck.some(q=>q.mode==='steder'&&q.public.title===edit.description));
+  const plan=create({game:'places',contentVersion:7},0,pools);
+  assert.ok(plan.targets.includes(t.id));
+  assert.ok(plan.plan.every(q=>q.options.length===6&&q.options.includes(q.target)));
+  // Normal gameplay uses a minimum of fourteen targets at each level.
+  const playable=structuredClone(snapshot);
+  playable.values=playable.values.slice(0,2)+'0'.repeat(16)+playable.values.slice(18);
+  const quiz=createQuizSession({mode:'fixed',categories:[{id:'mapwiz',difficulty:'easy'}],questionCount:10},0,playable);
+  assert.ok(splitLevels(playable).easy.includes(quiz.current.location.id));
+  const active=JSON.parse(JSON.stringify(create({game:'mapwiz',map:'world',difficulties:['easy'],contentVersion:7},0,splitLevels(playable))));
+  const point=active.points[0];
+  const next=structuredClone(snapshot);
+  next.edits[1129]=null;
+  assert.ok(!splitLevels(next).catalog.byId.has(t.key));
+  assert.equal(answer(active,{question:active.current.id,lat:point.lat,lon:point.lon},1).km,0);
 });

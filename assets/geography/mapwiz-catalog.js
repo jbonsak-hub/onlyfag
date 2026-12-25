@@ -9,7 +9,7 @@
   const newest='Nye',historyTopic='Historiske riker og gamle navn';
   const themes={events:'Historiske hendelser',film:'Film og TV',sport:'Sport',oldnames:historyTopic,
     industry:'Næring og industri',mystery:'Gåter',records:'Rekorder',curiosities:'Kuriositeter'};
-  const titleEN={'Alle':'All','Nye':'New','Søkeresultater':'Search results','Hovedsteder':'Capitals','Land og flagg':'Countries and flags',
+  const titleEN={'Trippelgrenser':'Tripoints','Alle':'All','Nye':'New','Søkeresultater':'Search results','Hovedsteder':'Capitals','Land og flagg':'Countries and flags',
     'Delstater i USA':'US states','Flere temasteder':'More places by theme','Historiske hendelser':'Historical events',
     'Film og TV':'Film and TV','Næring og industri':'Industry','Gåter':'Mysteries','Rekorder':'Records','Kuriositeter':'Curiosities'};
   const oldNames=new Map([['Burma','Myanmar'],['Konstantinopel','Istanbul'],['Persia','Iran'],
@@ -101,6 +101,8 @@
         if(!quiz&&t.theme===322)text=en?'The world’s longest international land border, including the Alaska section.':'Verdens lengste landegrense er 8 891 km lang når grensa mot Alaska regnes med.';
         else if(!quiz&&!en&&descriptions[t.theme])text=descriptions[t.theme];
       }
+      if(t.type==='borders')topic='Trippelgrenser';
+      if(t.edited)text=tr(t.explanation);
       if(!topic||!text)continue;
       fact(place,topic,text,t.index,[t.place,prompt,t.explanation,meta?.answer,meta?.categoryLabel,t.country?.country]);
     }
@@ -112,6 +114,8 @@
         const keys=place==='Eufrat & Tigris'?['Eufrat','Tigris']:
           [place==='Jordan'?'Jordanelva':place==='Victoria'?'Victoriasjøen':aliases.get(place)||place];
         for(const key of keys){
+          // Only these eight glossary terms don't have a JB record.
+          if(!places.has(key)&&!['Korab','Margheritatoppen','Nimbafjellet','Puncak Jaya','Khumbu','Cabo Froward','Skogsfjordvatnet','Condom'].includes(key))continue;
           const row=entry(key,tr(key));
           const existing=row.facts.find(f=>f.topic===category);
           if(existing){
@@ -136,7 +140,7 @@
     const term=clean(search.value),buckets=new Map();
     let shown=0;
     for(const p of entries){
-      const facts=p.facts.filter(f=>(!active||(active===newest?f.index>=1093:f.topic===active))&&
+      const facts=p.facts.filter(f=>(!active||(active===newest?JBDirectory.bank.targets[f.index]?.slot>=PlaceStore.start:f.topic===active))&&
         (!level.value||JBDirectory.values[f.index]===level.value));
       if(!facts.length)continue;
       // Prefer a visible match to an alternate spelling or a hidden prompt.
@@ -186,8 +190,8 @@
   }
   function applyLanguage(){
     en=QuizLanguage.language==='en';
-    const labels=en?{title:'Famous places',intro:quiz?'Places and clues from the quiz.':'A reference list with short descriptions.',search:'Find a place',empty:'No places match your search.'}:
-      {title:'Kjente steder',intro:quiz?'Steder og ledetråder fra quizen.':'Oppslagsliste med korte forklaringer.',search:'Finn et sted',empty:'Ingen steder passer søket.'};
+    const labels=en?{title:quiz?'Famous places':'Places',intro:quiz?'Places and clues from the quiz.':'A reference list with short descriptions.',search:'Find a place',empty:'No places match your search.'}:
+      {title:quiz?'Kjente steder':'Steder',intro:quiz?'Steder og ledetråder fra quizen.':'Oppslagsliste med korte forklaringer.',search:'Finn et sted',empty:'Ingen steder passer søket.'};
     for(const el of document.querySelectorAll('[data-catalog-label]'))el.textContent=labels[el.dataset.catalogLabel];
     document.title=labels.title+(quiz?' – Onlyfag':' – MapWiz – Onlyfag');
     if(quiz)for(const a of document.querySelectorAll('.catalog-back')){
@@ -231,7 +235,7 @@
   addEventListener('quiz-language-change',()=>queueMicrotask(applyLanguage));
   applyLanguage();
   (async()=>{
-    if(quiz)await JBDirectory.ready;else await JBDirectory.refresh();
+    await JBDirectory.ready;
     if(!JBDirectory.bank)throw Error('JB catalog missing');
     ready=true;applyLanguage();search.disabled=false;
     if(location.hash)$(location.hash.slice(1))?.scrollIntoView();

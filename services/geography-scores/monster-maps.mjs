@@ -63,10 +63,17 @@ const byId = new Map(targets.map(t=>[t.id,t]));
 const labels = [['easy','Normal'],['medium','Vanskelig'],['hard','Hjerterå']];
 
 function mapwizRound(count,random,difficulties=data.mapwizDifficulties) {
-  const levels=labels.map(([key,label])=>({label,pool:difficulties[key].map(id=>byId.get(id)).filter(Boolean)}));
+  const catalog=difficulties.catalog;
+  const point=id=>{
+    if(!catalog)return byId.get(id);
+    const t=catalog.byId.get(id);
+    if(t&&t.lat<=78.5&&t.lat>=-58.8&&t.name!=='Pampas'&&
+      (pointCategories.includes(t.category)||t.answer||t.custom||['Alaska','Florida'].includes(t.name)))return t;
+  };
+  const levels=labels.map(([key,label])=>({label,pool:difficulties[key].map(point).filter(Boolean)}));
   if (!Number.isInteger(count) || count < 0 || count > 30) throw Error('invalid_config');
   const slots=Array.from({length:count},(_,i)=>levels[i<5 ? 0 : (i-5)%levels.length]);
-  const targets=drawMapWiz(slots.map(slot=>slot.pool),random);
+  const targets=drawMapWiz(slots.map(slot=>slot.pool),random,[],catalog);
   return targets.map(({name,category,lat,lon,categoryLabel,answer},i)=>({
     public:{name,category,level:slots[i].label,...(categoryLabel?{categoryLabel}:{})},
     secret:{lat,lon,...(answer?{name:answer}:{})}
