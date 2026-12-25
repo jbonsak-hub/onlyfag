@@ -70,6 +70,6 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-Glommas midtpunkt i geografiquizen er beregnet fra NVE ELVIS,
-hovedløp 002-34-1 (NLOD).
+Midtpunktene for ti norske elver er beregnet fra NVE ELVIS (NLOD).
+Utvalgte hovedløp og strekninger er oppgitt i scripts/build-globe-quiz-targets.cjs.
 https://gis3.nve.no/map/rest/services/Mapservices/Nevina4/MapServer/3

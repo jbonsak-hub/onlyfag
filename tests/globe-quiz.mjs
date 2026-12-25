@@ -1,36 +1,32 @@
 // Serve the repository root on :8000 (or set BASE_URL), then node tests/globe-quiz.mjs.
 import assert from 'node:assert/strict';
-import {runInNewContext} from 'node:vm';
 import {createRequire} from 'node:module';
-import {readFileSync} from 'node:fs';
+import {rankValue, greatCircle, drawQuestions} from '../assets/geography/globe-quiz/game.js';
+import targets from '../assets/geography/globe-quiz/targets.json' with {type:'json'};
 const require = createRequire(import.meta.url);
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const url = new URL('/geografi.html', process.env.BASE_URL || 'http://127.0.0.1:8000');
-const assets = new URL('../assets/geography/globe-quiz/', import.meta.url);
-const seed = JSON.parse(readFileSync(new URL('../mapwiz-levels.json', assets)));
-const previous = JSON.parse(readFileSync(new URL('targets.json', assets)));
-const html=readFileSync(new URL('../geografi.html',import.meta.url),'utf8');
-const symbolsPath=html.match(/src="(assets\/geography\/quiz-assets\/map-symbols-[^"]+\.js)"/)[1];
-const context={window:{}};
-runInNewContext(readFileSync(new URL('../'+symbolsPath,import.meta.url),'utf8'),context);
-const symbols=context.window.MapSymbols;
-const script = readFileSync(new URL('quiz.js', assets));
-const {rankValue, greatCircle, normalTargets} = await import('data:text/javascript;base64,' + script.toString('base64'));
-const key = 'onlyfag.globeQuiz.top5.v1';
-const targets = normalTargets(seed,seed.values,symbols);
-const expectedNormal=seed.ids.map(id=>JSON.parse(id)).filter((_,i)=>seed.values[i]==='0');
-assert.equal(targets.length,expectedNormal.length+expectedNormal.filter(t=>t[0]==='flags').length);
-for (const item of previous) {
-  const match=targets.find(t=>t.category===item.category && t.name===item.name);
-  if (match) assert.deepEqual(match,item);
+const api = 'https://onlyfag-globe-quiz.jack-bonsak.workers.dev';
+const flagTarget = targets.find(t => t.flag && t.name === 'Østerrike');
+// The worker chooses a level before sampling that pool. Force 20 evenly spaced rolls
+// and always favour the first eligible target, including the flag/country pair.
+const country = targets.find(t=>t.name===flagTarget.name && t.category==='countries');
+const pool = [flagTarget, country, ...targets.filter(t=>t.name!==flagTarget.name)];
+const state = {};
+let rollIndex = 0;
+function roll() {
+  const index = rollIndex++;
+  return index%2 ? 0 : ((index/2)%20+.5)/20;
 }
-const all=normalTargets(seed,'0'.repeat(seed.ids.length),symbols);
-assert.equal(all.filter(t=>t.category==='states').length,50);
-assert.equal(all.filter(t=>t.flag).length,119);
-assert.equal(all.filter(t=>t.category==='countries').length,119);
-assert.deepEqual(normalTargets(seed,'garbage',symbols),targets);
-const flagTarget = targets.find(t => t.flag && t.name === targets.at(-1).name);
-assert(flagTarget && targets.at(-1).category === 'countries');
+const first = drawQuestions(pool,40,state,roll);
+const questions = first.concat(drawQuestions(pool,24,state,roll));
+assert.equal(questions.length,64);
+assert.equal(questions[0],flagTarget);
+assert.deepEqual(['easy','medium','hard'].map(level=>first.filter(t=>t.level===level).length),[30,8,2]);
+for (const [i,t] of questions.entries()) {
+  assert(t.description?.trim());
+  assert(!questions.slice(Math.max(i-10,0),i).some(r=>r.name===t.name),'Repeated place: '+t.name);
+}
 
 assert(rankValue({count:50,mean:80}) < rankValue({count:20,mean:75}));
 assert(rankValue({count:5000,mean:90}) > rankValue({count:21,mean:75}));
@@ -45,28 +41,62 @@ for (const [from, to, angle] of [
   assert(Number.isFinite(arc.fit + arc.lat + arc.lon));
 }
 
-// Independent check on the displayed kilometres and mean. Home centres 47°N, 16°E.
-function fromHome({lat,lon}) {
+// Independent check on displayed kilometres and the mean. Home centres 47°N, 16°E.
+const home = {lat:47,lon:16};
+function distanceFrom({lat,lon}, guess) {
   const d = Math.PI/180;
-  const h = Math.sin((lat-47)*d/2)**2 + Math.cos(47*d)*Math.cos(lat*d)*Math.sin((lon-16)*d/2)**2;
+  const h = Math.sin((lat-guess.lat)*d/2)**2 + Math.cos(guess.lat*d)*Math.cos(lat*d)*Math.sin((lon-guess.lon)*d/2)**2;
   return 2 * 6371.0088 * Math.asin(Math.sqrt(h));
 }
 const parseKm = text => Number(text.split('km')[0].replace(/\s/g,'').replace(',','.'));
+// Never send a test score to a live service. Exercise the actual cross-origin fetch client.
+async function mockScores(page, qualifies) {
+  const calls = [];
+  const token = 'a'.repeat(64);
+  const rows = [
+    {name:'Ida',count:50,mean:80}, {name:'Kai',count:21,mean:75},
+    {name:'Sol',count:100,mean:350}, {name:'Eli',count:25,mean:800}, {name:'Kim',count:24,mean:950}
+  ];
+  const headers = {
+    'access-control-allow-origin':url.origin,
+    'access-control-allow-methods':'POST, GET, OPTIONS',
+    'access-control-allow-headers':'Content-Type, Authorization'
+  };
+  let count = 0, sum = 0;
+  await page.route('**/*', async route => {
+    const req = route.request(), {origin,pathname} = new URL(req.url());
+    if (origin !== api) return origin === url.origin ? route.continue() : route.abort();
+    if (req.method()==='OPTIONS') return route.fulfill({status:204,headers});
+    const body = req.postDataJSON();
+    calls.push({pathname,method:req.method(),body});
+    const reply = (json,status=200) => route.fulfill({json,status,headers});
+    if (pathname==='/start') {
+      count = sum = 0;
+      return reply({token,questions:first},201);
+    }
+    if (pathname==='/scores') return reply({rows});
+    if (req.headers().authorization!=='Bearer '+token) return route.fulfill({status:401,headers});
+    if (pathname==='/name') return reply({name:body.name});
+    if (pathname==='/batch' || pathname==='/finish') {
+      for (const guess of body.guesses) sum += distanceFrom(questions[count++],guess);
+      if (pathname==='/batch') return reply({count,questions:questions.slice(40,64)});
+      const mine = {name:'',mean:sum/count,count,mine:true};
+      return reply({rows:qualifies ? [...rows.slice(0,4),mine] : rows});
+    }
+    return route.fulfill({status:404,headers});
+  });
+  return path => calls.filter(c=>c.pathname===path);
+}
+
 const browser = await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE,
   args:process.env.WEBGL ? ['--enable-unsafe-swiftshader','--use-angle=swiftshader'] : ['--disable-webgl']});
 try {
   for (const viewport of [{width:1366,height:768},{width:360,height:740}]) {
     const mobile = viewport.width < 500;
-    const page = await browser.newPage({viewport, reducedMotion:'reduce',hasTouch:mobile,isMobile:mobile});
+    const page = await browser.newPage({viewport, reducedMotion:'reduce',hasTouch:mobile,isMobile:mobile,serviceWorkers:'block'});
+    const calls = await mockScores(page,!mobile);
     const errors = [];
     page.on('pageerror',e=>errors.push(e.message));
-    await page.route('**/*', route => new URL(route.request().url()).origin === url.origin ? route.continue() : route.abort());
-    let rounds=0;
-    await page.route('**/jb/levels',route=>{
-      rounds++;
-      if (rounds===1) return route.abort();
-      return route.fulfill({json:{revision:2,values:seed.ids.map(id=>JSON.parse(id)[0]==='states'?'0':'2').join('')}});
-    });
     await page.goto(url.href,{waitUntil:'domcontentloaded'});
     const get = selector => page.locator(selector);
     const start = page.getByRole('button',{name:'Start geografiquiz'});
@@ -87,23 +117,32 @@ try {
     const x = box.x+box.width/2, y = box.y+box.height/2;
     const icon = await start.boundingBox();
     assert(icon.width <= 48 && icon.x >= box.x+box.width-70 && icon.y <= box.y+24);
-    // Force a flag, then prefer the last remaining item (the same country by name).
-    const first = (targets.indexOf(flagTarget) + .5) / targets.length;
-    await page.evaluate(r => { Math.random=()=>r; },first);
+    assert.equal(calls('/start').length,0);
     await start.click();
     await panel.waitFor();
-    await page.evaluate(() => { Math.random=()=>.99999; });
+    const flag = get('.eq-body img'), help = get('#eq-help');
+    await flag.evaluate(el=>el.decode());
+    assert.equal(calls('/start')[0].method,'POST');
     await fits();
     assert(!await start.isVisible());
-    const flag = get('.eq-body img');
-    await flag.evaluate(el=>el.decode());
     assert.equal(await flag.getAttribute('src'), flagTarget.flag);
     assert(!(await panel.innerText()).includes(flagTarget.name));
-    await get('.eq-info').click();
-    assert.match(await get('#eq-help').innerText(),/elv/i);
-    await fits();
-    await page.keyboard.press('Escape');
-    assert(!await get('#eq-help').isVisible() && await panel.isVisible());
+    async function tooltip(trigger, expected) {
+      const before = await panel.boundingBox();
+      if (mobile) await trigger.tap();
+      else await trigger.hover();
+      await help.waitFor();
+      if (typeof expected==='string') assert((await help.innerText()).includes(expected));
+      else assert.match(await help.innerText(),expected);
+      assert.deepEqual(await panel.boundingBox(),before);
+      const tip = await help.boundingBox();
+      assert(tip.x >= box.x && tip.y >= box.y && tip.x+tip.width <= box.x+box.width && tip.y+tip.height <= box.y+box.height);
+      if (mobile) await page.keyboard.press('Escape');
+      else await page.mouse.move(x,y);
+      await help.waitFor({state:'hidden'});
+      assert(await panel.isVisible());
+    }
+    await tooltip(get('.eq-info'),/elv/i);
 
     const handle = await get('.eq-handle').boundingBox();
     await page.mouse.move(handle.x+4,handle.y+4);
@@ -142,6 +181,22 @@ try {
       await get('.eq-stats').waitFor();
       assert(parseKm(await get('.eq-body strong').innerText()) < 9);
       await fits();
+      await tooltip(get('.eq-place'),flagTarget.description);
+      // The mobile run ends at 21 and misses the list. No name input is offered.
+      await page.evaluate(() => {
+        const el = document.getElementById('earth-canvas');
+        for (let i=0; i<20; i++) {
+          document.querySelector('.eq-next').click();
+          el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+        }
+      });
+      await finish.tap();
+      await get('#earth-quiz tbody tr').first().waitFor();
+      await fits();
+      assert.equal(await get('#earth-quiz tbody tr').count(),5);
+      assert.equal(await get('#earth-quiz input').count(),0);
+      assert.equal(calls('/finish')[0].body.guesses.length,21);
+      assert.equal(calls('/name').length,0);
       await get('.eq-close').tap();
       assert(await start.isVisible());
       await page.getByRole('button',{name:'Fagmeny'}).tap();
@@ -150,29 +205,37 @@ try {
       await get('#kart-begreper').waitFor();
       assert(!await start.isVisible());
     } else {
-      const recent = [];
+      const guesses = [];
       let sum = 0;
-      for (let count=1; count<=21; count++) {
+      for (let count=1; count<=41; count++) {
+        let guess = home;
         if (count===1) await page.mouse.click(x,y);
         else {
           await get('.eq-next').click();
           assert(!await route.isVisible());
-          await canvas.press('Home');
+          if (count===2) {
+            // Two identical steps, one on each side of Next, must use the same zoom and view.
+            await canvas.press('ArrowRight');
+            guess = {lat:47, lon:16+16/1.25**4};
+          } else await canvas.press('Home');
           await canvas.press('Enter');
         }
-        const name = await get('.eq-place').innerText();
+        const target = questions[count-1], place = get('.eq-place');
+        assert.equal(await place.innerText(),target.name);
         if (count===1) {
-          assert.equal(name, flagTarget.name);
+          await tooltip(place,target.description);
           await line.waitFor();
           const path = await line.getAttribute('d');
           assert.match(path,/^M.*L/);
           await canvas.press('ArrowRight');
           await page.waitForFunction(d=>document.querySelector('.earth-route path').getAttribute('d')!==d,path);
           await page.mouse.click(x,y); // cannot count twice
+          await canvas.press('Home');
+          for (let i=0;i<4;i++) await canvas.press('=');
+          await canvas.press('ArrowRight');
         }
-        assert(!recent.slice(-10).includes(name), 'Repeated place: '+name);
-        recent.push(name);
-        const distance = fromHome(targets.find(t=>t.name===name));
+        guesses.push(guess);
+        const distance = distanceFrom(target,guess);
         sum += distance;
         const [n,mean] = await get('.eq-stats b').allTextContents();
         assert.equal(Number(n),count);
@@ -181,30 +244,58 @@ try {
         assert.equal(await finish.isVisible(),count>20);
       }
       await fits();
-      const prior = [{count:21,mean:75},{count:50,mean:80},{count:100,mean:350},
-        {count:25,mean:18000},{count:24,mean:19000}];
-      await page.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[key,prior]);
       await finish.click();
+      const entry = get('.eq-current input');
+      await entry.waitFor();
       await fits();
       assert(!await route.isVisible());
       const rows = get('#earth-quiz tbody tr');
       assert.equal(await rows.count(),5);
-      assert.deepEqual(await rows.first().locator('td').allTextContents(),['1','50','80 km']);
-      assert.equal(await get('tr.eq-current td').nth(1).innerText(),'21');
+      assert.match(await rows.first().innerText(),/Ida.*50.*80 km/);
+      assert.equal(await entry.inputValue(),'');
+      assert(await entry.evaluate(el=>el===document.activeElement));
+      for (const [path,offset,end] of [['/batch',0,24],['/finish',24,41]]) {
+        assert.equal(calls(path).length,1);
+        const [{method,body}] = calls(path);
+        assert.equal(method,'POST');
+        assert.deepEqual(Object.keys(body).sort(),['guesses','offset']);
+        assert.equal(body.offset,offset);
+        assert.equal(body.guesses.length,end-offset);
+        body.guesses.forEach((g,i)=>{
+          assert.deepEqual(Object.keys(g).sort(),['lat','lon']);
+          close(g.lat,guesses[offset+i].lat);
+          close(g.lon,guesses[offset+i].lon);
+        });
+      }
+      const saved = page.waitForResponse(api+'/name');
+      await entry.fill('Ada');
+      await entry.press('Enter');
+      await saved;
+      assert.deepEqual(calls('/name').map(c=>c.body),[{name:'Ada'}]);
       await get('.eq-next').click();
-      await page.waitForFunction(()=>document.querySelector('.eq-category')?.textContent==='Delstat i USA');
-      assert.equal(rounds,2);
+      await flag.waitFor();
       assert(!await finish.isVisible());
-      await canvas.press('Enter');
-      assert.equal(await get('.eq-stats b').first().innerText(),'1');
+      // Cross the date line between frames. The API only accepts ±180°.
+      await page.evaluate(()=>{
+        const el=document.getElementById('earth-canvas');
+        const press=key=>el.dispatchEvent(new KeyboardEvent('keydown',{key}));
+        press('Home');
+        for(let i=0;i<21;i++) press('ArrowRight');
+        press('Enter');
+        for(let i=0;i<20;i++) {
+          document.querySelector('.eq-next').click();
+          press('Enter');
+        }
+      });
+      await finish.click();
+      await entry.waitFor();
+      assert.equal(calls('/finish')[1].body.guesses[0].lon,-176);
+      assert.equal(await entry.inputValue(),'');
       await get('.eq-close').click();
-      await page.reload();
-      const saved = await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
-      assert.deepEqual(saved.map(r=>r.count),[50,21,100,21,25]);
-      close(saved[3].mean,sum/21);
+      assert.equal(calls('/name').length,1); // blank is already stored
     }
     assert.deepEqual(errors,[]);
     await page.close();
   }
-  console.log('Globe quiz: distance, ranking, interactions, 21 guesses, local top five and mobile navigation passed.');
+  console.log('Globe quiz: distance, ranking, interactions, batch, online top five and mobile navigation passed.');
 } finally { await browser.close(); }

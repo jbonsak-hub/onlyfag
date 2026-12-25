@@ -1,71 +1,19 @@
 // The globe owns projection and camera input. The quiz only receives taps on land or sea.
-const radians = Math.PI / 180;
-const storageKey = 'onlyfag.globeQuiz.top5.v1';
+import {greatCircle} from './game.js?v=0ac3f138db17';
+import {startGame} from './online.js?v=be17521c19cd';
 const categoryNames = {
-  flags:'Flagg', countries:'Land', capitals:'Hovedstad', cities:'By', rivers:'Elv',
+  historical:'Historisk navn', states:'Delstat i USA', flags:'Flagg', countries:'Land', capitals:'Hovedstad', cities:'By', rivers:'Elv',
   mountains:'Fjell', ranges:'Fjellkjede', deserts:'Ørken', lakes:'Innsjø',
   islands:'Øy', regions:'Område', seas:'Havområde', straits:'Sund eller kanal',
-  landmarks:'Landemerke', nature:'Natursted', 'place:Norge':'Sted',
-  states:'Delstat i USA', historical:'Historisk navn'
+  landmarks:'Landemerke', nature:'Natursted', 'place:Norge':'Sted'
 };
 function categoryFor(target) {
   if (target.name==='Glomma') return 'Elv';
   if (['Jylland','Krim'].includes(target.name)) return 'Halvøy';
   if (['Færøyene','Kanariøyene'].includes(target.name)) return 'Øygruppe';
-  return categoryNames[target.category];
+  return categoryNames[target.category] || 'Sted';
 }
 const km = n => n.toLocaleString('nb-NO', {maximumFractionDigits:n < 100 ? 1 : 0});
-
-// A diminishing discount: 0% at 20, 7.2% at 50, never more than 12%.
-// Always display the actual mean, including rounds outside the top five.
-export function rankValue({mean, count}) {
-  return mean * (1 - .12 * (1 - 20 / count));
-}
-function topFive(result) {
-  let rows = [], saved = false;
-  try {
-    const stored = JSON.parse(localStorage.getItem(storageKey));
-    if (Array.isArray(stored)) rows = stored.filter(r => Number.isSafeInteger(r?.count) && r.count > 20 &&
-      Number.isFinite(r.mean) && r.mean >= 0 && r.mean <= 20016);
-  } catch {}
-  rows.push(result);
-  rows.sort((a,b) => rankValue(a) - rankValue(b) || b.count - a.count);
-  rows = rows.slice(0,5);
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(rows));
-    saved = true;
-  } catch {}
-  return {rows, saved};
-}
-
-function vector({lat,lon}) {
-  const a = lat*radians, b = lon*radians;
-  return [Math.cos(a)*Math.cos(b), Math.cos(a)*Math.sin(b), Math.sin(a)];
-}
-
-// Points on a great circle, also well-defined across the date line and near the poles.
-export function greatCircle(guess, target) {
-  const a = vector(guess), b = vector(target);
-  const dot = a.reduce((s,x,i) => s + x*b[i],0);
-  let tangent = b.map((x,i) => x - dot*a[i]);
-  const length = Math.hypot(...tangent);
-  const angle = Math.atan2(length, dot);
-  if (length < 1e-12) tangent = [-Math.sin(guess.lon*radians), Math.cos(guess.lon*radians), 0];
-  else tangent = tangent.map(x => x / length);
-  const at = t => a.map((x,i) => x*Math.cos(t) + tangent[i]*Math.sin(t));
-  // Look slightly across the plane of the route. Looking straight at the
-  // midpoint would flatten every projected arc to a straight line.
-  const normal = [a[1]*tangent[2]-a[2]*tangent[1], a[2]*tangent[0]-a[0]*tangent[2], a[0]*tangent[1]-a[1]*tangent[0]];
-  const offset = .32*Math.sin(angle/2)*(normal[2]<0?-1:1);
-  const [x,y,z] = at(angle/2).map((value,i) => value+offset*normal[i]);
-  const steps = Math.max(2,Math.ceil(angle*64));
-  return {
-    distance:angle * 6371.0088,
-    lat:Math.atan2(z,Math.hypot(x,y)) / radians, lon:Math.atan2(y,x) / radians,
-    fit:.89 / Math.max(.01,Math.sin(angle/2)),
-    points:Array.from({length:steps+1},(_,i) => at(i*angle/steps))
-  };
-}
 
 function draggable(panel) {
   const head = panel.querySelector('header');
@@ -94,73 +42,91 @@ function draggable(panel) {
   resize.observe(panel);
 }
 
-// The ID includes the category. Several rivers, countries and US states share a name.
-// Retain the four globe-specific centres documented in build-globe-quiz-targets.cjs.
-const centres = {
-  'seas|Nordishavet': {lat:90, lon:0},
-  'place:Norge|Glomma': {lat:61.055725, lon:11.363465},
-  'place:Norge|Sognefjorden': {lat:61.096, lon:6.344},
-  'place:Norge|Trondheimsfjorden': {lat:63.583, lon:10.611}
-};
-export function normalTargets(seed, values, symbols=globalThis.MapSymbols) {
-  if (typeof values!=='string' || values.length!==seed.ids.length || /[^012]/.test(values)) values=seed.values;
-  const prompts=[], named=[];
-  seed.ids.forEach((id,i)=>{
-    if (values[i]!=='0') return;
-    const [category,name,lat,lon]=JSON.parse(id);
-    const target={category,name,lat,lon,...centres[category+'|'+name]};
-    // Alaska, Florida and Hawaii retain their old MapWiz IDs for existing games.
-    if (category==='states' || (category==='regions' && ['Alaska','Florida'].includes(name)) ||
-        (category==='islands' && name==='Hawaii')) {
-      target.category='states';
-      target.name=name.replace(/^Delstaten /,'');
+// The tooltip is a sibling, so hovering never shifts the panel or its buttons.
+function tooltip(home,panel) {
+  const tip=document.createElement('div');
+  tip.id='eq-help';
+  tip.setAttribute('role','tooltip');
+  tip.hidden=true;
+  home.append(tip);
+  let trigger;
+  function hide() {
+    trigger?.removeAttribute('aria-describedby');
+    trigger=null;
+    tip.hidden=true;
+  }
+  function bind(el,content) {
+    function show() {
+      hide();
+      trigger=el;
+      el.setAttribute('aria-describedby',tip.id);
+      tip.textContent=content();
+      tip.hidden=false;
+      const x=panel.offsetLeft, y=panel.offsetTop, w=tip.offsetWidth, h=tip.offsetHeight;
+      const below=y+panel.offsetHeight+6;
+      const top=below+h<=home.clientHeight-5 ? below : y-h-6;
+      tip.style.left=Math.max(5,Math.min(home.clientWidth-w-5,x+panel.offsetWidth-w))+'px';
+      tip.style.top=Math.max(5,Math.min(home.clientHeight-h-5,top))+'px';
     }
-    if (category==='flags') {
-      named.push({category:'countries',name,lat,lon});
-      target.flag=symbols?.lookup(name)?.src;
-      if (!target.flag) return;
+    el.addEventListener('pointerenter',e=>{if (e.pointerType!=='touch') show();});
+    el.addEventListener('pointerleave',e=>{if (e.pointerType!=='touch' && trigger===el) hide();});
+    el.addEventListener('focus',()=>{if (el.matches(':focus-visible')) show();});
+    el.addEventListener('blur',()=>{if (trigger===el) hide();});
+    el.addEventListener('click',e=>{
+      if (e.pointerType==='touch') trigger===el ? hide() : show();
+      else if (!e.detail) show();
+    });
+  }
+  home.addEventListener('pointerdown',e=>{if (!trigger?.contains(e.target)) hide();},true);
+  window.addEventListener('resize',hide);
+  return {bind,hide,get visible(){return !tip.hidden;}};
+}
+
+// The score already exists with an empty name. Write edits in order, including
+// clearing a name. No other player receives the capability to change this row.
+function editName(cell,game,initial) {
+  const input=document.createElement('input');
+  input.maxLength=20;
+  input.autocomplete='off';
+  input.spellcheck=false;
+  input.value=initial;
+  input.setAttribute('aria-label','Navn på poenglisten (valgfritt)');
+  const status=document.createElement('small');
+  status.setAttribute('role','status');
+  cell.append(input);
+  cell.closest('table').after(status);
+  let saved=initial, timer, saving=false;
+  async function save() {
+    clearTimeout(timer);
+    const text=input.value.trim();
+    if (saving || text===saved) return;
+    saving=true;
+    try {
+      const {name}=await game.saveName(text);
+      saved=name;
+      if (input.value.trim()===text && document.activeElement!==input) input.value=name;
+      status.textContent='';
+    } catch (error) {
+      status.textContent=error.status===400?'Velg et annet navn.':'Navnet ble ikke lagret. Trykk Enter for å prøve igjen.';
+    } finally {
+      saving=false;
+      if (input.value.trim()!==text) save();
     }
-    prompts.push(target);
+  }
+  input.addEventListener('input',()=>{
+    clearTimeout(timer);
+    status.textContent='';
+    timer=setTimeout(save,700);
   });
-  return prompts.concat(named);
+  input.addEventListener('keydown',e=>{
+    if (e.key==='Enter' && !e.isComposing) {e.preventDefault();input.blur();}
+  });
+  input.addEventListener('blur',save);
+  input.focus({preventScroll:true});
+  return save;
 }
 
-async function roundTargets(seed) {
-  // A round keeps its own snapshot. The static seed also works without the JB service.
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),2300);
-  let values;
-  try {
-    const response=await fetch(new URL('/jb/levels',import.meta.url),{cache:'no-store',signal:controller.signal});
-    if (response.ok) values=(await response.json()).values;
-  } catch {} finally { clearTimeout(timer); }
-  return normalTargets(seed,values);
-}
-
-// Mix categories and leave at least ten questions between a flag and its country.
-function deck(data, recent) {
-  const remaining = data.slice();
-  return () => {
-    if (!remaining.length) remaining.push(...data);
-    const options = remaining.filter(t => !recent.some(r => r.name===t.name));
-    // At the end of a deck, borrow a new question to avoid consecutive repeats.
-    const different = options.filter(t => t.category !== recent.at(-1)?.category);
-    const pool = different.length ? different : options.length ? options : data.filter(t => !recent.some(r => r.name===t.name));
-    // A deliberately small Normal pool can run out of distinct names.
-    const chosen = pool.length ? pool[Math.floor(Math.random()*pool.length)] :
-      data.find(t => t.name!==recent.at(-1)?.name) || data[0];
-    const index = remaining.indexOf(chosen);
-    if (index>=0) remaining.splice(index,1);
-    recent.push(chosen);
-    if (recent.length>10) recent.shift();
-    return chosen;
-  };
-}
-
-export async function createQuiz(home, globe) {
-  const response = await fetch(new URL('../mapwiz-levels.json',import.meta.url),{cache:'no-cache'});
-  if (!response.ok) throw Error('Stedene kunne ikke lastes');
-  const seed = await response.json();
+export function createQuiz(home, globe) {
   const start = home.querySelector('#earth-quiz-start');
   const panel = document.createElement('aside');
   panel.id = 'earth-quiz';
@@ -174,7 +140,7 @@ export async function createQuiz(home, globe) {
         <circle cx="2" cy="12" r="1.25"/><circle cx="7" cy="12" r="1.25"/>
       </svg>
       <span class="eq-category"></span>
-      <button class="eq-info" type="button" title="Slik spiller du" aria-label="Slik spiller du" aria-expanded="false" aria-controls="eq-help">
+      <button class="eq-info" type="button" aria-label="Slik spiller du">
         <svg width="16" height="16" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
           <circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-8v.1"/>
         </svg>
@@ -184,7 +150,6 @@ export async function createQuiz(home, globe) {
       </button>
     </header>
     <div aria-live="polite" aria-atomic="true" class="eq-body"></div>
-    <div id="eq-help" hidden></div>
     <button class="eq-next" type="button" hidden>Neste <span aria-hidden="true">→</span></button>
     <button class="eq-finish" type="button" hidden>Avslutt og high-score</button>`;
   const route = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -197,22 +162,41 @@ export async function createQuiz(home, globe) {
   draggable(panel);
   const find = s => panel.querySelector(s);
   const category = find('.eq-category'), body = find('.eq-body'), info = find('.eq-info');
-  const help = find('#eq-help'), next = find('.eq-next'), finish = find('.eq-finish');
-  const recent = [];
-  let count, sum, target, result, pick, ended;
-  function showHelp(open) {
-    help.hidden = !open;
-    info.setAttribute('aria-expanded',String(open));
-    if (!open) return;
-    help.textContent = ended
-      ? 'Lavt snitt teller mest. Lange runder får en fordel på 7,2 % ved 50 svar og opptil 12 %. Tabellen viser faktisk snitt.'
-      : 'Sikt mot midten av området. For elver velger du punktet halvveis langs løpet. For flagg velger du midten av landet.';
+  const next=find('.eq-next'), finish=find('.eq-finish'), tip=tooltip(home,panel);
+  let count, sum, target, result, game, ended, retry, save, round=0;
+  tip.bind(info,()=>ended
+    ? 'Lavt snitt teller mest. Lange runder får en fordel på 7,2 % ved 50 svar og opptil 12 %. Tabellen viser faktisk snitt.'
+    : 'Sikt mot midten av området. For elver velger du punktet halvveis langs løpet. For flagg velger du midten av landet.');
+  function wait(message) {
+    tip.hide();
+    next.hidden=true;
+    retry=null;
+    body.innerHTML='<small></small>';
+    body.firstElementChild.textContent=message;
+  }
+  function failed(again) {
+    wait('Ingen kontakt. Prøv igjen.');
+    retry=again;
+    next.hidden=false;
+    next.textContent='Prøv igjen';
   }
   function question() {
-    if (result) globe.resetZoom();
-    result = null;
+    if (result) globe.hold();
+    result=null;
     route.style.display='none';
-    target = pick();
+    tip.hide();
+    target=game.pick();
+    if (!target) {
+      wait('Henter steder …');
+      const current=game;
+      game.refill().then(()=>{
+        if (game===current && !ended) question();
+      }).catch(()=>{
+        if (game===current && !ended) failed(question);
+      });
+      return;
+    }
+    next.textContent='Neste →';
     category.textContent = categoryFor(target);
     if (target.flag) {
       const img = new Image();
@@ -227,80 +211,122 @@ export async function createQuiz(home, globe) {
     } else body.textContent=target.name;
     next.hidden=true;
     home.classList.add('eq-guessing');
-    showHelp(false);
+    if (game.offline) body.insertAdjacentHTML('beforeend','<small>Frakoblet · uten poengliste</small>');
     globe.focus();
   }
-  let opening=false;
   async function open() {
-    if (opening) return;
-    const restarting=!panel.hidden;
-    opening=next.disabled=true;
-    let data;
-    try {
-      data=await roundTargets(seed);
-    } finally { opening=next.disabled=false; }
-    if (home.style.display==='none' || (restarting && panel.hidden)) return;
-    start.hidden = true;
-    panel.hidden = false;
-    count = sum = 0;
-    result = null;
-    ended = false;
-    pick = deck(data, recent);
-    next.textContent='Neste →';
-    finish.hidden = true;
+    save?.();
+    save=null;
+    const id=++round;
+    start.hidden=true;
+    panel.hidden=false;
+    count=sum=0;
+    target=result=game=null;
+    ended=false;
+    finish.hidden=true;
+    category.textContent='Geografiquiz';
+    wait('Henter steder …');
     globe.begin();
-    if (!data.length) {
-      ended=true;
-      category.textContent='MapWiz';
-      body.textContent='Ingen oppgaver på Normal. Prøv igjen senere.';
-      next.textContent='Prøv igjen';
-      next.hidden=false;
-      return;
+    try {
+      const session=await startGame();
+      if (round!==id) return;
+      game=session;
+      question();
+    } catch {
+      if (round===id) failed(open);
     }
-    question();
   }
   function guess(point) {
-    if (panel.hidden || ended || result) return;
+    if (panel.hidden || !target || ended || result) return;
     result = greatCircle(point,target);
     sum += result.distance;
     count++;
     home.classList.remove('eq-guessing');
-    showHelp(false);
+    tip.hide();
+    game.record(point);
     route.style.display='block';
     category.textContent='Resultat';
-    body.innerHTML=`<div class="eq-place"></div>
+    body.innerHTML=`<button type="button" class="eq-place"></button>
       <strong>${km(result.distance)} km unna</strong>
       <div class="eq-stats"><span>Antall <b>${count}</b></span><span>Snitt <b>${km(sum/count)} km</b></span></div>`;
-    find('.eq-place').textContent=target.name;
+    const place=find('.eq-place');
+    place.textContent=target.name;
+    tip.bind(place,()=>target.description || categoryFor(target));
     next.hidden=false;
     finish.hidden=count<=20;
     globe.reveal(result);
     next.focus({preventScroll:true});
   }
+  function showBoard(rows) {
+    body.innerHTML='<table><thead><tr><th>#</th><th>Navn</th><th>Antall</th><th>Snitt</th></tr></thead><tbody></tbody></table>';
+    const table=find('tbody');
+    let mine;
+    rows.forEach((score,i)=>{
+      const row=table.insertRow();
+      row.insertCell().textContent=i+1;
+      const cell=row.insertCell();
+      cell.textContent=score.name;
+      row.insertCell().textContent=score.count;
+      row.insertCell().textContent=km(score.mean)+' km';
+      if (score.mine) {
+        row.className='eq-current';
+        mine=cell;
+      }
+    });
+    if (mine) {
+      const name=mine.textContent;
+      mine.textContent='';
+      save=editName(mine,game,name);
+    } else {
+      body.insertAdjacentHTML('beforeend',`<small>Din runde · ${count} svar · ${km(sum/count)} km</small>`);
+      next.focus({preventScroll:true});
+    }
+  }
+  async function publish() {
+    wait('Henter topp 5 …');
+    const current=game;
+    try {
+      const rows=await game.finish();
+      if (current!==game) return;
+      next.hidden=false;
+      next.textContent='Ny runde';
+      showBoard(rows);
+    } catch (error) {
+      if (current!==game) return;
+      if (error.status===401) {
+        wait('Runden er utløpt.');
+        next.hidden=false;
+        next.textContent='Ny runde';
+      } else failed(publish);
+    }
+  }
   function end() {
     if (count<=20 || ended) return;
     ended=true;
-    result=null;
+    result=target=null;
     route.style.display='none';
     home.classList.remove('eq-guessing');
-    showHelp(false);
-    const score={mean:sum/count,count};
-    const {rows,saved} = topFive(score);
-    category.textContent='Topp 5';
-    body.innerHTML=`<table><thead><tr><th>#</th><th>Antall</th><th>Snitt</th></tr></thead>
-      <tbody>${rows.map((r,i) => `<tr${r===score?' class="eq-current"':''}><td>${i+1}</td><td>${r.count}</td><td>${km(r.mean)} km</td></tr>`).join('')}</tbody></table>
-      ${rows.includes(score)?'':`<small>Din runde · ${count} svar · ${km(score.mean)} km</small>`}
-      <small>${saved?'Lagret i denne nettleseren':'Kunne ikke lagre i nettleseren'}</small>`;
+    tip.hide();
+    globe.hold();
     finish.hidden=true;
-    next.hidden=false;
-    next.textContent='Ny runde';
-    next.focus({preventScroll:true});
-    globe.resetZoom();
+    if (game.offline) {
+      category.textContent='Din runde';
+      body.innerHTML=`${km(sum/count)} km i snitt<small>${count} svar · Frakoblet</small>`;
+      next.textContent='Ny runde';
+      next.hidden=false;
+      return;
+    }
+    category.textContent='Topp 5';
+    publish();
   }
   function close() {
     if (panel.hidden) return;
     if (count>20 && !ended) {end();return;}
-    result=null;
+    save?.();
+    save=null;
+    round++;
+    game=target=result=null;
+    tip.hide();
     panel.hidden=true;
     route.style.display='none';
     home.classList.remove('eq-guessing');
@@ -308,20 +334,20 @@ export async function createQuiz(home, globe) {
     globe.end();
     start.focus({preventScroll:true});
   }
-  next.onclick=() => ended ? open() : question();
-  info.onclick=() => showHelp(help.hidden);
+  window.addEventListener('pagehide',()=>save?.());
+  next.onclick=()=>retry ? retry() : ended ? open() : question();
   finish.onclick=end;
   find('.eq-close').onclick=close;
-  home.addEventListener('keydown',e => {
+  home.addEventListener('keydown',e=>{
     if (e.key==='Escape' && !panel.hidden) {
-      if (!help.hidden) showHelp(false); else close();
+      if (tip.visible) tip.hide(); else close();
       e.preventDefault();
     }
   });
   return {
     open, guess,
     get active() {return !panel.hidden;},
-    get asking() {return !panel.hidden && !result && !ended;},
+    get asking() {return !!target && !result && !ended;},
     // Reproject as the player turns the globe. Never draw through its back.
     draw(lat,lon,radius,cx,cy) {
       if (!result) return;

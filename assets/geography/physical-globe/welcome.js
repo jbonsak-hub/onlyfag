@@ -37,7 +37,7 @@
       canvas.setAttribute('aria-description',normalHelp);
     },
     focus() {canvas.focus({preventScroll:true});},
-    resetZoom() {aim(lat,lon,1);},
+    hold() {stopTransition();requestFrame();},
     reveal(point) {
       // Keep both ends on the near hemisphere, zooming in for small misses.
       aim(point.lat,point.lon,Math.min(maxZoom,point.fit,Math.max(zoom,point.fit*.58)));
@@ -49,7 +49,7 @@
     quizButton.setAttribute('aria-busy','true');
     try {
       if (!quiz) {
-        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=jb-levels-1',directory));
+        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=e44cd6eadf89',directory));
         quiz=await createQuiz(home,globe);
       }
       if (home.style.display!=='none') await quiz.open();

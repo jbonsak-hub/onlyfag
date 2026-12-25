@@ -1,0 +1,83 @@
+const radians = Math.PI / 180;
+
+// A diminishing discount: 0% at 20, 7.2% at 50, never more than 12%.
+// Always display the actual mean, including rounds outside the top five.
+export function rankValue({mean, count}) {
+  return mean * (1 - .12 * (1 - 20 / count));
+}
+
+function vector({lat,lon}) {
+  const a = lat*radians, b = lon*radians;
+  return [Math.cos(a)*Math.cos(b), Math.cos(a)*Math.sin(b), Math.sin(a)];
+}
+
+// Points on a great circle, also well-defined across the date line and near the poles.
+export function greatCircle(guess, target) {
+  const a = vector(guess), b = vector(target);
+  const dot = a.reduce((s,x,i) => s + x*b[i],0);
+  let tangent = b.map((x,i) => x - dot*a[i]);
+  const length = Math.hypot(...tangent);
+  const angle = Math.atan2(length, dot);
+  if (length < 1e-12) tangent = [-Math.sin(guess.lon*radians), Math.cos(guess.lon*radians), 0];
+  else tangent = tangent.map(x => x / length);
+  const at = t => a.map((x,i) => x*Math.cos(t) + tangent[i]*Math.sin(t));
+  // Look slightly across the plane of the route. Looking straight at the
+  // midpoint would flatten every projected arc to a straight line.
+  const normal = [a[1]*tangent[2]-a[2]*tangent[1], a[2]*tangent[0]-a[0]*tangent[2], a[0]*tangent[1]-a[1]*tangent[0]];
+  const offset = .32*Math.sin(angle/2)*(normal[2]<0?-1:1);
+  const [x,y,z] = at(angle/2).map((value,i) => value+offset*normal[i]);
+  const steps = Math.max(2,Math.ceil(angle*64));
+  return {
+    distance:angle * 6371.0088,
+    lat:Math.atan2(z,Math.hypot(x,y)) / radians, lon:Math.atan2(y,x) / radians,
+    fit:.89 / Math.max(.01,Math.sin(angle/2)),
+    points:Array.from({length:steps+1},(_,i) => at(i*angle/steps))
+  };
+}
+
+// Select the level before considering the number of places in each pool.
+// Keep the last ten names out across batches, including paired flags and countries.
+export function drawQuestions(data, count, state, random = Math.random) {
+  const pools = {easy:[], medium:[], hard:[]};
+  for (const t of data) pools[t.level].push(t);
+  const recent = state.recent ??= [];
+  const used = new Set(state.used);
+  const result = [];
+  for(let i=0;i<count;i++) {
+    const n = random();
+    const pool = pools[n<.75 ? 'easy' : n<.95 ? 'medium' : 'hard'];
+    const available = pool.filter(t=>!recent.includes(t.name));
+    const fresh = available.filter(t=>!used.has(t.id));
+    if (!fresh.length) for(const t of pool) used.delete(t.id);
+    const options = fresh.length ? fresh : available.length ? available : pool;
+    const different = options.filter(t=>t.category!==state.previous);
+    const choices = different.length ? different : options;
+    const t = choices[Math.floor(random()*choices.length)];
+    used.add(t.id);
+    recent.push(t.name);
+    if (recent.length>10) recent.shift();
+    state.previous = t.category;
+    result.push(t);
+  }
+  state.used = [...used];
+  return result;
+}
+
+// MapWiz stores one digit per source ID, in the order of mapwiz-levels.json.
+// Both the named country and its flag use the same index. Take one snapshot
+// per round so a teacher's edits only affect the next game.
+const levels=['easy','medium','hard'];
+export function mapwizCatalog(targets,values) {
+  const size=Math.max(...targets.map(t=>t.levelIndex))+1;
+  if (typeof values!=='string' || values.length!==size || /[^012]/.test(values) ||
+      !levels.every((_,i)=>values.includes(i))) return targets;
+  return targets.map(t=>({...t,level:levels[values[t.levelIndex]]}));
+}
+
+export async function readLevels(url) {
+  try {
+    const res=await fetch(url,{method:'GET',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(2700)});
+    if (res.ok) return await res.json();
+  } catch {}
+  return null;
+}
