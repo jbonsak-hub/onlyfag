@@ -67,7 +67,7 @@
   const layers=home.querySelector('.earth-layers'), credits=home.querySelector('.earth-credits');
   // The experimental renderer and elevation data are exclusive to /prototyper/.
   const lab=experimental ?
-    (await import(new URL('lab.js?v=g35-5cf3cef6',directory))).createLab(home,requestFrame) : null;
+    (await import(new URL('lab.js?v=g36-6c5fac7e',directory))).createLab(home,requestFrame) : null;
   const satelliteButton=layers.querySelector('#earth-satellite');
   const terrainButton=layers.querySelector('#earth-terrain');
   const layerStatus=layers.querySelector('[role=status]');
@@ -149,8 +149,8 @@
   function updatePhoto(){
     if(!photoIdle())return;
     if(!photoCache) {
-      photoImport??=import(new URL('satellite.js?v=g34-6533affc',directory)).then(({satelliteCache})=>{
-        photoCache=satelliteCache(requestFrame,photoIdle,reportPhoto);
+      photoImport??=import(new URL(lab?.photoSource || 'satellite.js?v=g34-6533affc',directory)).then(({satelliteCache})=>{
+        photoCache=satelliteCache(requestFrame,photoIdle,reportPhoto,lab);
         updatePhoto();
       }).catch(()=>reportPhoto('fallback'));
       return;
@@ -498,7 +498,7 @@
           }
           cachedLatitude=latitude;cachedRadius=radius;cachedWidth=w;cachedHeight=h;
         }
-        const blend=lab?.software(photo,output.data,scale>=4 ? detail : null);
+        const blend=lab?.software(photo,output.data,scale>=4 ? detail : null,radius);
         const shift=longitude/(2*Math.PI)+1, fine=scale>=4 && !!tileContext;
         for(let i=0;i<lookup.length;i++)if(lookup[i]>=0){
           const u=lookup[i]+shift-Math.floor(lookup[i]+shift), v=rows[i], k=4*i,light=lights[i];

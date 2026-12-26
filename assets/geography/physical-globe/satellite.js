@@ -56,7 +56,7 @@ export function footprint(lat,lon,radius,width,height,dpr=1,maxSide=12) {
   return null;
 }
 
-export function satelliteCache(redraw,idle,state) {
+export function satelliteCache(redraw,idle,state,lab) {
   const cache=new Map(), jobs=new Map(), failed=new Map();
   let current, wanted, bounds, published='', backoff=0, retry=0, loading=false;
   function pause(){
@@ -86,6 +86,9 @@ export function satelliteCache(redraw,idle,state) {
     const now=performance.now();
     const missing=wanted.tiles.filter(t=>!cache.has(t.key));
     if(!missing.length && backoff<=now){
+      // Only the prototype has a companion elevation texture. Give a
+      // nearly finished one a frame to catch up before replacing the view.
+      if(lab?.waitForMask(wanted,pump))return;
       try {render();return;}
       catch {backoff=now+60000;}
     }
@@ -155,6 +158,7 @@ export function satelliteCache(redraw,idle,state) {
       }
       wanted=plan;
       loading=published!==plan.key;
+      if(loading)lab?.prepare(plan);
       state(loading?'loading':'ready');
       pump();
     }

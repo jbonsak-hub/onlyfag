@@ -35,16 +35,25 @@ body.geo-home>main.content{height:100%}
 #legend{color:var(--of-muted);font-weight:500}
 #blend label{display:flex;align-items:center;gap:7px}
 input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:20px}
-#combined{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px 0}
-#combined label{display:grid;justify-items:center;padding-inline:10px;gap:1px;font-size:11px;white-space:nowrap}
-#combined label+label{border-left:1px solid var(--of-line)}
-#combined input{width:100%;min-width:0}
+#combined{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 0;padding:6px 0}
+#combined label{display:grid;grid-template-columns:1fr auto;align-items:center;padding-inline:13px;font-size:12px;white-space:nowrap}
+#combined label:not(:nth-child(3n+1)){border-left:1px solid var(--of-line)}
+#combined span{color:var(--of-accent);font-weight:700;font-variant-numeric:tabular-nums}
+#combined input{width:100%;min-width:0;grid-column:1/-1}
+@media(min-width:1024px){
+  .tools:has(#combined:not([hidden])){width:min(940px,100% - 334px)}
+  #combined{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #combined label{padding-inline:clamp(5px,2.5vw - 21px,11px);font-size:clamp(10px,1vw,11px)}
+  #combined label:nth-child(4){border-left:1px solid var(--of-line)}
+}
 .earth-credits div{width:min(330px,92vw);max-height:65dvh;overflow:auto;font-weight:450;line-height:1.5;font-size:12px}
 .earth-credits summary{font-size:10px}
 .earth-credits div p:last-child{margin-bottom:0}
-@media(max-width:965px){
+@media(max-width:1023px){
   .tools{width:min(590px,100% - 16px);bottom:7px}
-  #combined{padding:2px 0}
+  #combined{padding:4px 0}
+  #combined label{font-size:11px;padding-inline:10px}
+  #welcome:has(#combined:not([hidden])) .earth-credits{bottom:154px}
   .styles button{flex-direction:column;gap:2px;height:40px;font-size:11px}
   .earth-layers .zoom{left:8px;bottom:8px}
   .earth-credits{bottom:116px;right:8px}
@@ -52,6 +61,7 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
 }
 @media(max-width:700px){
   .earth-layers .zoom{flex-direction:row;bottom:116px}
+  #welcome:has(#combined:not([hidden])) .zoom{bottom:154px}
   #welcome:has(#combined[hidden]):has(#blend[hidden]) .zoom{bottom:68px}
   #welcome:has(#earth-quiz:not([hidden])) .bar{display:none}
   #blend{gap:6px;font-size:11px;padding:5px 9px}
@@ -63,10 +73,12 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
   .styles button{font-size:11px;flex-direction:row;height:36px;gap:4px;padding:0 2px}
   .styles svg{width:16px;height:16px}
   #combined{grid-template-columns:1fr 1fr;row-gap:5px}
-  #combined label:nth-child(3){border:0}
+  #combined label:nth-child(odd){border:0}
+  #combined label:nth-child(even){border-left:1px solid var(--of-line)}
   #blend label{flex-direction:column;gap:0}
-  #combined{padding:5px 0}
-  .earth-layers .zoom,.earth-credits{bottom:188px}
+  #combined{padding:4px 0;row-gap:2px}
+  #combined input{height:18px}
+  #welcome:has(#combined:not([hidden])) :is(.zoom,.earth-credits){bottom:234px}
   #welcome:has(#combined[hidden]) :is(.zoom,.earth-credits){bottom:148px}
   #welcome:has(#combined[hidden]):has(#blend[hidden]) :is(.zoom,.earth-credits){bottom:94px}
   .earth-credits div{max-height:48dvh}
@@ -81,14 +93,36 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
   #welcome:has(#earth-quiz:not([hidden])) .bar{display:none}
   .styles svg{display:none}
   .styles button{height:32px}
-  #combined,#blend{position:absolute;left:calc(50% - 50vw + 8px);bottom:calc(100dvh - 268px);width:clamp(119px,20vw,151px);padding:4px 0}
-  #combined{grid-template-columns:1fr}
-  #combined label+label{border:0}
+  #blend{position:absolute;left:calc(50% - 50vw + 8px);width:clamp(119px,20vw,151px);padding:4px 0}
   #blend{bottom:calc(100dvh - 149px);justify-content:center}
   #blend label{flex-direction:column;gap:1px}
   #legend{display:none}
   .tools{bottom:5px}
-  .tools [role=status]:not(:empty){bottom:calc(100% + 4px)}
+}
+@media(min-width:656px) and (max-width:1023px){
+  .tools:has(#combined:not([hidden])){width:min(806px,100% - 16px)}
+  #combined{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #combined label{padding-inline:clamp(4px,4vw - 22px,11px);font-size:clamp(10px,1.42vw,11px)}
+  #combined label:nth-child(4){border-left:1px solid var(--of-line)}
+  #welcome:has(#combined:not([hidden])) .earth-credits{bottom:116px}
+  #welcome:has(#combined:not([hidden])) .zoom{bottom:116px;flex-direction:row}
+}
+@media(max-height:510px) and (min-width:541px){
+  .tools:has(#combined:not([hidden])){width:min(780px,100% - 16px)}
+  #combined{position:absolute;padding:2px 0;left:calc(50% - 50vw + 8px);bottom:calc(100dvh - 272px);width:146px;grid-template-columns:1fr;gap:0}
+  #combined label:nth-child(n){padding:0 7px;border:0;font-size:10px;line-height:1.2}
+  #combined input{height:15px}
+  #welcome:has(#combined:not([hidden])) .zoom{flex-direction:row}
+  .tools [role=status]:not(:empty){bottom:calc(100% + 2px);max-width:44vw}
+}
+@media(max-height:510px) and (max-width:540px){
+  .styles button{height:27px}
+  #combined{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:1px}
+  #combined label:nth-child(n){border:0;padding-inline:5px;font-size:10px}
+  #combined label{grid-template-columns:1fr;justify-items:center}
+  #combined span{line-height:1}
+  #combined label:not(:nth-child(3n+1)){border-left:1px solid var(--of-line)}
+  #combined input{height:16px}
 }
 </style>
 </head>
@@ -110,6 +144,9 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
       <option value="32,-36,6.5">Atlanterhavsryggen</option>
       <option value="-19,-69,16">Andesfjellene</option>
       <option value="36.1,-112.1,200">Grand Canyon</option>
+      <option value="47.75,-87.5,22">Lake Superior</option>
+      <option value="-18,-60,2.4">Sør-Amerika</option>
+      <option value="8,19,1.15">Afrika</option>
     </select>
   </div>
   <div class="earth-layers">
@@ -129,10 +166,12 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
         <label>Styrke <input id="power" type="range" min="0" max="150" value="100"></label>
       </div>
       <div class="control" id="combined" role="group" aria-label="Juster kartlag" hidden>
-        <label>Fjellskygge<input type="range" min="0" max="150" value="85"></label>
-        <label>Høydefarger<input type="range" min="0" max="150" value="65"></label>
-        <label>Dybdefarger<input type="range" min="0" max="150" value="60"></label>
-        <label>Havbunn<input type="range" min="0" max="150" value="110"></label>
+        <label>Fjellskygge<span aria-hidden="true">85 %</span><input type="range" min="0" max="150" value="85"></label>
+        <label>Høydefarger<span aria-hidden="true">65 %</span><input type="range" min="0" max="150" value="65"></label>
+        <label>Dybdefarger<span aria-hidden="true">60 %</span><input type="range" min="0" max="150" value="60"></label>
+        <label>Havbunn<span aria-hidden="true">110 %</span><input type="range" min="0" max="150" value="110"></label>
+        <label>Fargemetning<span aria-hidden="true">100 %</span><input type="range" min="0" max="200" value="100"></label>
+        <label>Fjellstruktur<span aria-hidden="true">55 %</span><input type="range" min="0" max="150" value="55"></label>
       </div>
       <div role="group" aria-label="Kartstil" class="styles">
         <button data-style="0" title="Uten terrengskygger" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 3-1 4-4 3 4 3 3 1 2 7 3-6-3-4-4-2 4-3 5 1"/></svg>Satellitt</button>
@@ -140,7 +179,7 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
         <button data-style="2" title="Fra grønt lavland via oker til hvitt høyfjell" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Høydefarger</button>
         <button data-style="3" title="Lyseblått viser grunt hav, mørkeblått viser dyphav" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12q3-3 6 0t6 0 8 0M2 17q3-3 6 0t6 0 8 0M4 8l5-6 5 6"/></svg>Land og hav</button>
         <button data-style="4" title="Fremhev rygger, bruddsoner og dyphavsgroper" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 5q2-2 5 0t5 0 5 0 5 0M2 10l4 1 2 8 5-6 3 4 6-8M3 16l2 5m7-2 4 2 5-5"/></svg>Havbunn</button>
-        <button data-style="5" title="Juster lys, høyde, dybde og havbunn hver for seg" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5h4m4 0h10M3 12h10m4 0h4M3 19h5m4 0h9M7 3v4h4V3zm6 7v4h4v-4zm-5 7v4h4v-4z"/></svg>Kombinert</button>
+        <button data-style="5" title="Juster skygger, farger, havbunn og fjellstruktur" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5h4m4 0h10M3 12h10m4 0h4M3 19h5m4 0h9M7 3v4h4V3zm6 7v4h4v-4zm-5 7v4h4v-4z"/></svg>Kombinert</button>
       </div>
     </div>
   </div>
@@ -153,6 +192,7 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
       <br>Farger og projeksjon er tilpasset globusen. Skygger og høydefarger er beregnet fra terrengdata.
       <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>
       <p>Havbunn viser relieffet fra det fysiske kartet på geografiforsiden. Dybdefargene i Kombinert viser grunt hav i lyseblått og dyphav i mørkeblått.</p>
+      <p>Fargemetning justerer landfargene. 100 % beholder de vanlige fargene. Fjellstruktur fremhever små rygger og daler fra terrengkartet. Innstillingene er visuelle og angir ingen målt størrelse.</p>
       <p>Høyder og dybder fra <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">Mapzen Terrain Tiles</a>. Skyggene er forsterket. Ved polene og der data mangler vises satellittbildet uten detaljert relieff.</p>
       <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Kilder og rettigheter</a>
       <p lang="en">ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736. Australia © Commonwealth of Australia (Geoscience Australia) 2017. Austria © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich. Canada contains information licensed under the Open Government Licence – Canada. Europe produced using Copernicus data and information funded by the European Union – EU-DEM layers. Global ETOPO1, U.S. National Oceanic and Atmospheric Administration. Mexico, INEGI, Continental relief, 2016. New Zealand Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved). Norway © Kartverket. United Kingdom © Environment Agency copyright and/or database right 2015. All rights reserved. United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.</p>
@@ -166,6 +206,6 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
   </button>
 </section>
 </main>
-<script src="/assets/geography/physical-globe/welcome.js?v=g35-bd9bcee1"></script>
+<script src="/assets/geography/physical-globe/welcome.js?v=g36-a6dc9735"></script>
 </body>
 </html>
