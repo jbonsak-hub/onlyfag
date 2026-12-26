@@ -67,7 +67,7 @@
   const layers=home.querySelector('.earth-layers'), credits=home.querySelector('.earth-credits');
   // The experimental renderer and elevation data are exclusive to /prototyper/.
   const lab=experimental ?
-    (await import(new URL('lab.js?v=g34-ae6d199b',directory))).createLab(home,requestFrame) : null;
+    (await import(new URL('lab.js?v=g35-5cf3cef6',directory))).createLab(home,requestFrame) : null;
   const satelliteButton=layers.querySelector('#earth-satellite');
   const terrainButton=layers.querySelector('#earth-terrain');
   const layerStatus=layers.querySelector('[role=status]');
@@ -205,7 +205,7 @@
     // At the centre of the screen the atlas supplies one texel per 2πR pixels.
     if (lab && !inMotion && !navigator.connection?.saveData)improve();
     if (!lab && !inMotion && pixelRadius*2*Math.PI > texture.naturalWidth*.84 && (zoom>1 || !navigator.connection?.saveData)) improve();
-    if (!lab && !inMotion && !spinning && !pointers.size && zoom>=4 &&
+    if ((!lab || lab.seafloor) && !inMotion && !spinning && !pointers.size && zoom>=4 &&
         (pixelRadius*2*Math.PI>6400 || zoom>=6)) requestDetails();
     if(!inMotion && !spinning && !pointers.size && layerVisible)updatePhoto();
     surface.classList.add('has-surface');
@@ -272,6 +272,31 @@
       uniform vec2 view;
       uniform float radius,longitude;
       uniform vec2 tilt;
+      // The experimental seafloor and the ordinary terrain layer share
+      // the same georeferenced tile atlas, including its edge blending.
+      bool terrainDetail(vec2 uv,sampler2D atlas,out vec3 fine){
+          vec2 q=vec2(fract(uv.x),clamp(uv.y,0.,.999999));
+          vec2 grid=vec2(24.,12.);
+          vec2 tile=q*grid;
+          // Read at cell centres: rounding a page coordinate in the sampler
+          // otherwise occasionally selects the opposite edge of the next tile.
+          vec4 page=texture2D(pages,(floor(tile)+.5)/grid);
+          if(page.a>.5){
+            vec2 cell=floor(page.rg*255.+.5);
+            vec2 local=fract(tile);
+            vec2 pixel=local*900.+2.;
+            fine=texture2D(tiles,(cell+pixel/904.)/4.).rgb;
+            if(page.b>0.){
+              // Blend into the overview only at edges missing a neighbour.
+              float mask=floor(page.b*255.+.5);
+              vec4 sides=mod(floor(mask/vec4(1.,2.,4.,8.)),2.);
+              float fade=dot(sides,1.-smoothstep(vec4(0.),vec4(.12),vec4(local,1.-local)));
+              if(fade>0.) fine=mix(fine,texture2D(atlas,uv,-6.).rgb,min(1.,fade));
+            }
+            return true;
+          }
+          return false;
+      }
       void main(){
         vec2 p=(gl_FragCoord.xy-view*.5)/radius;
         float d=length(p);
@@ -294,28 +319,10 @@
           gl_FragColor=vec4(c*(1.73-.73*c)*gain,coverage);
           return;
         }
-        if(detail>0.){
-          vec2 q=vec2(fract(uv.x),clamp(uv.y,0.,.999999));
-          vec2 grid=vec2(24.,12.);
-          vec2 tile=q*grid;
-          // Read at cell centres: rounding a page coordinate in the sampler
-          // otherwise occasionally selects the opposite edge of the next tile.
-          vec4 page=texture2D(pages,(floor(tile)+.5)/grid);
-          if(page.a>.5){
-            vec2 cell=floor(page.rg*255.+.5);
-            vec2 local=fract(tile);
-            vec2 pixel=local*900.+2.;
-            vec3 fine=texture2D(tiles,(cell+pixel/904.)/4.).rgb;
-            if(page.b>0.){
-              // Blend into the overview only at edges missing a neighbour.
-              float mask=floor(page.b*255.+.5);
-              vec4 sides=mod(floor(mask/vec4(1.,2.,4.,8.)),2.);
-              float fade=dot(sides,1.-smoothstep(vec4(0.),vec4(.12),vec4(local,1.-local)));
-              if(fade>0.) fine=mix(fine,texture2D(relief,uv,-6.).rgb,min(1.,fade));
-            }
-            gl_FragColor=vec4(fine*gain,coverage);
-            return;
-          }
+        vec3 tileColor;
+        if(detail>0.&&terrainDetail(uv,relief,tileColor)){
+          gl_FragColor=vec4(tileColor*gain,coverage);
+          return;
         }
         ${sample}
         gl_FragColor=vec4(land*gain,coverage);` }
@@ -491,7 +498,7 @@
           }
           cachedLatitude=latitude;cachedRadius=radius;cachedWidth=w;cachedHeight=h;
         }
-        const blend=lab?.software(photo,output.data);
+        const blend=lab?.software(photo,output.data,scale>=4 ? detail : null);
         const shift=longitude/(2*Math.PI)+1, fine=scale>=4 && !!tileContext;
         for(let i=0;i<lookup.length;i++)if(lookup[i]>=0){
           const u=lookup[i]+shift-Math.floor(lookup[i]+shift), v=rows[i], k=4*i,light=lights[i];
@@ -520,7 +527,7 @@
             }
           }
           let source=pixels, j=(Math.floor(v*mapHeight)*mapWidth+Math.floor(u*mapWidth))*4;
-          if (fine) {
+          if (fine && !lab) {
             const x=Math.floor(u*24),y=Math.floor(v*12),tile=detail[y*24+x];
             if (tile) {
               source=tile;
@@ -545,7 +552,7 @@
   function requestDetails() {
     if (!renderer.supportsDetail) return;
     tiles ??= import(new URL('detail.js?v=aadfbd4df513',directory))
-      .then(({detailCache}) => detailCache(requestFrame,() => visible && !document.hidden && zoom>=4 &&
+      .then(({detailCache}) => detailCache(requestFrame,() => (!lab || lab.seafloor) && visible && !document.hidden && zoom>=4 &&
         !moving && !transition && !pointers.size && !!renderer))
       .catch(()=>null);
     tiles.then(cache=>{

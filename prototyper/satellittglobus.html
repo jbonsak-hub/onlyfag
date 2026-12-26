@@ -26,47 +26,69 @@ body.geo-home>main.content{height:100%}
 .earth-layers{position:static}
 .earth-layers .zoom{position:absolute;left:14px;bottom:14px;flex-direction:column}
 .zoom button,.zoom #earth-overview{font-size:21px;line-height:1;width:34px;height:34px;display:grid;place-items:center;padding:0}
-.tools{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:grid;justify-items:center;gap:6px}
-.styles button{display:flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 14px;font-size:13px;white-space:nowrap}
-.tools [role=status]:not(:empty){bottom:calc(100% + 6px)}
-#blend{padding:7px 13px;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+.tools{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:grid;justify-items:center;gap:5px;width:min(688px,100% - 26px)}
+.styles{width:100%}
+.styles button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;height:36px;padding:0 5px;font-size:12px;white-space:nowrap}
+.styles svg{flex:none}
+.tools [role=status]:not(:empty){bottom:calc(100% + 6px);pointer-events:none}
+#blend{padding:5px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
 #legend{color:var(--of-muted);font-weight:500}
 #blend label{display:flex;align-items:center;gap:7px}
-input{accent-color:var(--of-accent);cursor:pointer;width:106px}
+input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:20px}
+#combined{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:5px 0}
+#combined label{display:grid;justify-items:center;padding-inline:10px;gap:1px;font-size:11px;white-space:nowrap}
+#combined label+label{border-left:1px solid var(--of-line)}
+#combined input{width:100%;min-width:0}
 .earth-credits div{width:min(330px,92vw);max-height:65dvh;overflow:auto;font-weight:450;line-height:1.5;font-size:12px}
 .earth-credits summary{font-size:10px}
 .earth-credits div p:last-child{margin-bottom:0}
-@media(max-width:930px){
-  .styles button{padding:0 10px;font-size:12px}
-  .earth-credits{bottom:70px}
+@media(max-width:965px){
+  .tools{width:min(590px,100% - 16px);bottom:7px}
+  #combined{padding:2px 0}
+  .styles button{flex-direction:column;gap:2px;height:40px;font-size:11px}
+  .earth-layers .zoom{left:8px;bottom:8px}
+  .earth-credits{bottom:116px;right:8px}
+  #welcome:has(#combined[hidden]):has(#blend[hidden]) .earth-credits{bottom:68px}
 }
-@media(max-width:810px){
-  .earth-credits{bottom:128px}
-  .earth-layers .zoom{bottom:128px;left:8px}
-  .tools{bottom:8px;width:min(510px,100% - 12px)}
-  .styles{width:100%}
-  .styles button{flex:1;flex-direction:column;font-size:clamp(10px,3vw,12px);padding:0 2px;height:50px;gap:3px}
-  #blend{gap:5px;font-size:11px;padding:5px 9px}
-  #blend label{flex-direction:column;gap:0}
-  #legend{text-wrap:balance}
-  .earth-credits{right:8px}
-  #welcome:has(#blend[hidden]) :is(.earth-credits,.zoom){bottom:74px}
+@media(max-width:700px){
+  .earth-layers .zoom{flex-direction:row;bottom:116px}
+  #welcome:has(#combined[hidden]):has(#blend[hidden]) .zoom{bottom:68px}
   #welcome:has(#earth-quiz:not([hidden])) .bar{display:none}
+  #blend{gap:6px;font-size:11px;padding:5px 9px}
+  #legend{text-wrap:balance}
 }
-@media(max-height:510px) and (min-width:570px){
-  .earth-layers .zoom{flex-direction:row;bottom:75px}
-  .earth-credits{bottom:75px}
-  #blend{position:absolute;left:calc(50% - 50vw + 14px);bottom:calc(100dvh - 104px)}
+@media(max-width:540px){
+  .tools{width:calc(100% - 12px);bottom:6px}
+  .earth-layers .styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .styles button{font-size:11px;flex-direction:row;height:36px;gap:4px;padding:0 2px}
+  .styles svg{width:16px;height:16px}
+  #combined{grid-template-columns:1fr 1fr;row-gap:5px}
+  #combined label:nth-child(3){border:0}
+  #blend label{flex-direction:column;gap:0}
+  #combined{padding:5px 0}
+  .earth-layers .zoom,.earth-credits{bottom:188px}
+  #welcome:has(#combined[hidden]) :is(.zoom,.earth-credits){bottom:148px}
+  #welcome:has(#combined[hidden]):has(#blend[hidden]) :is(.zoom,.earth-credits){bottom:94px}
+  .earth-credits div{max-height:48dvh}
+  #welcome:not(:has(#earth-quiz:not([hidden]))) :is(.zoom,.earth-credits){bottom:auto;top:60px}
+  #welcome:not(:has(#earth-quiz:not([hidden]))) .earth-credits div{bottom:auto;top:calc(100% + 6px)}
+}
+@media(max-height:510px) and (min-width:541px){
+  .earth-credits,.earth-layers .zoom{bottom:auto!important;top:56px}
+  .earth-layers .zoom{flex-direction:row}
+  .earth-credits div{top:calc(100% + 6px);bottom:auto;max-height:55dvh}
+  #welcome:has(#earth-quiz:not([hidden])) .earth-credits{right:auto;left:8px;top:8px}
+  #welcome:has(#earth-quiz:not([hidden])) .bar{display:none}
+  .styles svg{display:none}
+  .styles button{height:32px}
+  #combined,#blend{position:absolute;left:calc(50% - 50vw + 8px);bottom:calc(100dvh - 268px);width:clamp(119px,20vw,151px);padding:4px 0}
+  #combined{grid-template-columns:1fr}
+  #combined label+label{border:0}
+  #blend{bottom:calc(100dvh - 149px);justify-content:center}
+  #blend label{flex-direction:column;gap:1px}
   #legend{display:none}
-  .tools{pointer-events:none}
-  .tools>*{pointer-events:auto}
-  #blend label{flex-direction:row}
-  #blend{width:auto}
-  .tools [role=status]:not(:empty){bottom:calc(100% + 12px);left:50%;transform:translateX(-50%)}
-  .styles button{height:42px}
-  .earth-credits div{max-height:55dvh}
-  .tools{bottom:8px}
-  #welcome:has(#blend[hidden]) :is(.zoom,.earth-credits){bottom:62px}
+  .tools{bottom:5px}
+  .tools [role=status]:not(:empty){bottom:calc(100% + 4px)}
 }
 </style>
 </head>
@@ -84,6 +106,7 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px}
       <option value="27.4,104,7.4">Kina og Himalaya</option>
       <option value="61.3,6.2,64">Vestlandet</option>
       <option value="45.9,10,34">Alpene</option>
+      <option value="39,-8,2.9">Europa og Nord-Atlanteren</option>
       <option value="32,-36,6.5">Atlanterhavsryggen</option>
       <option value="-19,-69,16">Andesfjellene</option>
       <option value="36.1,-112.1,200">Grand Canyon</option>
@@ -105,11 +128,19 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px}
         <span id="legend"></span>
         <label>Styrke <input id="power" type="range" min="0" max="150" value="100"></label>
       </div>
+      <div class="control" id="combined" role="group" aria-label="Juster kartlag" hidden>
+        <label>Fjellskygge<input type="range" min="0" max="150" value="85"></label>
+        <label>Høydefarger<input type="range" min="0" max="150" value="65"></label>
+        <label>Dybdefarger<input type="range" min="0" max="150" value="60"></label>
+        <label>Havbunn<input type="range" min="0" max="150" value="110"></label>
+      </div>
       <div role="group" aria-label="Kartstil" class="styles">
         <button data-style="0" title="Uten terrengskygger" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 3-1 4-4 3 4 3 3 1 2 7 3-6-3-4-4-2 4-3 5 1"/></svg>Satellitt</button>
         <button data-style="1" title="Lys fra nordvest fremhever rygger og daler" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m2 19 9-15 5 9 3-5 4 11zM11 4 8 19h9l-1-6M10 10l2 1 1-2"/></svg>Fjellskygge</button>
         <button data-style="2" title="Fra grønt lavland via oker til hvitt høyfjell" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Høydefarger</button>
         <button data-style="3" title="Lyseblått viser grunt hav, mørkeblått viser dyphav" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12q3-3 6 0t6 0 8 0M2 17q3-3 6 0t6 0 8 0M4 8l5-6 5 6"/></svg>Land og hav</button>
+        <button data-style="4" title="Fremhev rygger, bruddsoner og dyphavsgroper" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 5q2-2 5 0t5 0 5 0 5 0M2 10l4 1 2 8 5-6 3 4 6-8M3 16l2 5m7-2 4 2 5-5"/></svg>Havbunn</button>
+        <button data-style="5" title="Juster lys, høyde, dybde og havbunn hver for seg" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5h4m4 0h10M3 12h10m4 0h4M3 19h5m4 0h9M7 3v4h4V3zm6 7v4h4v-4zm-5 7v4h4v-4z"/></svg>Kombinert</button>
       </div>
     </div>
   </div>
@@ -121,6 +152,7 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px}
       (Contains modified Copernicus Sentinel data 2024).
       <br>Farger og projeksjon er tilpasset globusen. Skygger og høydefarger er beregnet fra terrengdata.
       <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>
+      <p>Havbunn viser relieffet fra det fysiske kartet på geografiforsiden. Dybdefargene i Kombinert viser grunt hav i lyseblått og dyphav i mørkeblått.</p>
       <p>Høyder og dybder fra <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">Mapzen Terrain Tiles</a>. Skyggene er forsterket. Ved polene og der data mangler vises satellittbildet uten detaljert relieff.</p>
       <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Kilder og rettigheter</a>
       <p lang="en">ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736. Australia © Commonwealth of Australia (Geoscience Australia) 2017. Austria © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich. Canada contains information licensed under the Open Government Licence – Canada. Europe produced using Copernicus data and information funded by the European Union – EU-DEM layers. Global ETOPO1, U.S. National Oceanic and Atmospheric Administration. Mexico, INEGI, Continental relief, 2016. New Zealand Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved). Norway © Kartverket. United Kingdom © Environment Agency copyright and/or database right 2015. All rights reserved. United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.</p>
@@ -134,6 +166,6 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px}
   </button>
 </section>
 </main>
-<script src="/assets/geography/physical-globe/welcome.js?v=g34-efdbb56a"></script>
+<script src="/assets/geography/physical-globe/welcome.js?v=g35-bd9bcee1"></script>
 </body>
 </html>
