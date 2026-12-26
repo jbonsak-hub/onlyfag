@@ -2,7 +2,7 @@
 // Fetch only the current view. The GPU and the software globe sample the
 // same georeferenced mosaic, independently of transient camera movements.
 const TAU=2*Math.PI, size=256;
-const source='https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024/default/WGS84/';
+export const source='https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024/default/WGS84/';
 
 function extent(lat,lon,radius,width,height) {
   const a=width/(2*radius), b=height/(2*radius);

@@ -100,6 +100,18 @@ try {
     const mobile = viewport.width < 500;
     const page = await browser.newPage({viewport, reducedMotion:'reduce',hasTouch:mobile,isMobile:mobile,serviceWorkers:'block'});
     const calls = await mockScores(page,!mobile);
+    // Serve a local image for every satellite tile. No live imagery service is contacted.
+    let satelliteRequests = 0;
+    const tile = Buffer.from(await page.evaluate(() => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 256;
+      c.getContext('2d').fillRect(0,0,256,256);
+      return c.toDataURL().split(',')[1];
+    }), 'base64');
+    await page.route('https://tiles.maps.eox.at/**', route => {
+      satelliteRequests++;
+      return route.fulfill({contentType:'image/png',body:tile,headers:{'access-control-allow-origin':'*'}});
+    });
     const errors = [];
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(url.href,{waitUntil:'domcontentloaded'});
@@ -190,6 +202,14 @@ try {
       await canvas.press('Home');
       // Project the actual flag target into the front hemisphere, beyond the old 2.25× limit.
       for (let i=0; i<10; i++) await canvas.press('=');
+      const layers = get('.earth-layers'), satellite = get('#earth-satellite');
+      const terrainOnly = async () => {
+        await layers.waitFor();
+        assert.equal(await get('#earth-terrain').getAttribute('aria-pressed'),'true');
+        assert.equal(await satellite.getAttribute('aria-pressed'),'false');
+        assert(!await get('.earth-credits').isVisible());
+      };
+      await terrainOnly();
       const d = Math.PI/180, lat = flagTarget.lat*d, dl = (flagTarget.lon-16)*d;
       const dx = radius * 1.25**10 * Math.cos(lat)*Math.sin(dl);
       const dy = radius * 1.25**10 * (Math.sin(lat)*Math.cos(47*d)-Math.cos(lat)*Math.sin(47*d)*Math.cos(dl));
@@ -202,8 +222,27 @@ try {
       assert(parseKm(await get('.eq-body strong').innerText()) < 9);
       await fits();
       await tooltip(get('.eq-place'),flagTarget.description);
+      assert.equal(satelliteRequests,0,'Zooming and answering must never opt in to imagery');
+      await satellite.tap();
+      await get('.earth-credits').waitFor();
+      assert.equal(await satellite.getAttribute('aria-pressed'),'true');
+      assert(satelliteRequests > 0);
+      const requested = satelliteRequests;
       await get('#earth-overview').tap();
       await get('.earth-layers').waitFor({state:'hidden'});
+      // The cached image must not reappear when zooming back to the same view.
+      for (let i=0; i<10; i++) await canvas.press('=');
+      await terrainOnly();
+      await satellite.tap();
+      await get('.earth-credits').waitFor();
+      assert.equal(satelliteRequests,requested);
+      // Ordinary zooming from 9.31x to 7.45x also clears the selection.
+      await canvas.press('-');
+      await layers.waitFor({state:'hidden'});
+      await canvas.press('=');
+      await terrainOnly();
+      await canvas.press('Home');
+      await layers.waitFor({state:'hidden'});
       assert.equal(await get('.eq-stats b').first().innerText(),'1');
       // The mobile run ends at 21 and misses the list. No name input is offered.
       await page.evaluate(() => {

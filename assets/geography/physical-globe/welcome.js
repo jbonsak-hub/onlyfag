@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   'use strict';
   const home = document.getElementById('welcome');
   const surface = home.querySelector('.earth-view');
@@ -9,7 +9,8 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia('(max-width: 860px)');
   const rad = Math.PI / 180;
-  const radiusFraction = .3728;
+  const experimental=home.hasAttribute('data-satellite-lab');
+  const radiusFraction=experimental ? .341 : .3728;
   const maxZoom = 512;
   const initialLatitude = 47, initialLongitude = 16;
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -64,13 +65,17 @@
   // The camera is independent of tile loading. Never hold up a gesture, a
   // question or the result markers while a higher resolution view is loading.
   const layers=home.querySelector('.earth-layers'), credits=home.querySelector('.earth-credits');
+  // The experimental renderer and elevation data are exclusive to /prototyper/.
+  const lab=experimental ?
+    (await import(new URL('lab.js?v=g34-ae6d199b',directory))).createLab(home,requestFrame) : null;
   const satelliteButton=layers.querySelector('#earth-satellite');
   const terrainButton=layers.querySelector('#earth-terrain');
   const layerStatus=layers.querySelector('[role=status]');
   const satelliteZoom=8;
-  let preferPhoto=!navigator.connection?.saveData, layerVisible=false;
+  let preferPhoto=!!lab, layerVisible=false;
   let photoImport, photoCache, photoRenderer, offMap=false, photoState='', statusTimer;
   function reportPhoto(state) {
+    if(lab){lab.detailStatus(state);return;}
     if (state===photoState && (state!=='ready'||photoRenderer===renderer))return;
     photoState=state;
     clearTimeout(statusTimer);
@@ -99,18 +104,33 @@
     aim(initialLatitude,initialLongitude,1);
     globe.focus();
   };
-  terrainButton.onclick=()=>chooseLayer(false);
-  satelliteButton.onclick=()=>chooseLayer(true);
-  chooseLayer(preferPhoto);
+  if(lab){
+    lab.controls((y,x,z)=>{rotationPreference=false;aim(y,x,z);},factor=>setZoom(factor));
+  }else{
+    terrainButton.onclick=()=>chooseLayer(false);
+    satelliteButton.onclick=()=>chooseLayer(true);
+    chooseLayer(false);
+  }
+  // Leaving close zoom ends the user's opt-in, including during an animated
+  // zoom or two zoom events delivered before the next animation frame.
+  function resetLayer(){
+    if(!lab && zoom<satelliteZoom && preferPhoto)chooseLayer(false);
+  }
   home.addEventListener('pointerdown',e=>{if(credits.open&&!credits.contains(e.target))credits.open=false;});
   credits.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&credits.open){event.stopPropagation();credits.open=false;}
   });
   function photosEnabled(){
-    return zoom>=satelliteZoom && typeof createImageBitmap==='function';
+    return zoom>=(lab?2.1:satelliteZoom) && typeof createImageBitmap==='function';
   }
   function showPhotos(){
+    resetLayer();
     const show=photosEnabled();
+    if(lab){
+      if(layerVisible&&!show){photoCache?.pause();lab.detailStatus('');}
+      layerVisible=show;
+      return show && lab.hasSheet(renderer,zoom*radiusFraction,canvas.clientWidth,canvas.clientHeight);
+    }
     if(layerVisible!==show){
       layers.hidden=!show;
       layerVisible=show;
@@ -129,7 +149,7 @@
   function updatePhoto(){
     if(!photoIdle())return;
     if(!photoCache) {
-      photoImport??=import(new URL('satellite.js?v=08e593c7d032',directory)).then(({satelliteCache})=>{
+      photoImport??=import(new URL('satellite.js?v=g34-6533affc',directory)).then(({satelliteCache})=>{
         photoCache=satelliteCache(requestFrame,photoIdle,reportPhoto);
         updatePhoto();
       }).catch(()=>reportPhoto('fallback'));
@@ -163,10 +183,10 @@
     const spinning = !quizButton.disabled && !quiz?.active && !pointers.size && (rotationPreference ?? (!reducedMotion.matches && zoom<=1.15));
     const inMotion = moving || !!transition;
     // Sparse key presses and wheel events should not be treated as dropped frames.
-    const closeUp=zoom>=satelliteZoom;
+    const closeUp=lab || zoom>=satelliteZoom;
     if (inMotion && previousMove && now-previousMove>(closeUp?22:28) && requestedAt-previousMove<(closeUp?45:25)) slowFrames++;
     if (slowFrames>=3) {
-      motionScale=motionScale===1 ? .62 : .4;
+      motionScale=lab ? (motionScale===1 ? .58 : .32) : (motionScale===1 ? .62 : .4);
       slowFrames=0;
     }
     previousMove=inMotion?now:0;
@@ -183,8 +203,9 @@
     if (quiz?.active) quiz.draw(lat*rad,lon*rad,Math.min(canvas.clientWidth,canvas.clientHeight)*radiusFraction*zoom,
       canvas.clientWidth/2,canvas.clientHeight/2);
     // At the centre of the screen the atlas supplies one texel per 2πR pixels.
-    if (!inMotion && pixelRadius*2*Math.PI > texture.naturalWidth*.84 && (zoom>1 || !navigator.connection?.saveData)) improve();
-    if (!inMotion && !spinning && !pointers.size && zoom>=4 &&
+    if (lab && !inMotion && !navigator.connection?.saveData)improve();
+    if (!lab && !inMotion && pixelRadius*2*Math.PI > texture.naturalWidth*.84 && (zoom>1 || !navigator.connection?.saveData)) improve();
+    if (!lab && !inMotion && !spinning && !pointers.size && zoom>=4 &&
         (pixelRadius*2*Math.PI>6400 || zoom>=6)) requestDetails();
     if(!inMotion && !spinning && !pointers.size && layerVisible)updatePhoto();
     surface.classList.add('has-surface');
@@ -218,6 +239,7 @@
       }
     }
     zoom=next;
+    resetLayer();
     interact();
   }
   function setRotation() {
@@ -246,6 +268,7 @@
       uniform vec4 bounds;
       uniform float showSatellite;
       uniform float detail;
+      ${lab?.uniforms||''}
       uniform vec2 view;
       uniform float radius,longitude;
       uniform vec2 tilt;
@@ -262,7 +285,7 @@
         vec2 uv=vec2(lon/6.283185307+.5,.5-lat/3.141592654);
         float light=dot(n,vec3(-.40,.44,.805));
         float gain=.68+.40*max(0.,light);
-        if(showSatellite>0.){
+        ${lab ? lab.shader(sample) : `if(showSatellite>0.){
           vec2 delta=uv-bounds.xy;
           delta.x-=floor(delta.x+.5);
           vec2 st=delta*bounds.zw+.5;
@@ -295,7 +318,7 @@
           }
         }
         ${sample}
-        gl_FragColor=vec4(land*gain,coverage);
+        gl_FragColor=vec4(land*gain,coverage);` }
       }`;
     for (const [type, source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
       const shader = gl.createShader(type);
@@ -333,12 +356,14 @@
     textureUnit('tiles',1,gl.LINEAR);
     textureUnit('pages',2,gl.NEAREST);
     textureUnit('satellite',3,gl.LINEAR);
+    const bindRelief=lab?.gpu(gl,program,textureUnit);
     const pages=new Uint8Array(24*12*4);
     let ready=false;
     return {
       maxMosaic:Math.min(12,Math.floor(deviceMax/256)),
       supportsDetail:deviceMax>=3616,
       satellite(sheet,bounds){
+        lab?.sheet(this,sheet,bounds);
         gl.activeTexture(gl.TEXTURE3);
         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheet);
         gl.uniform4fv(locations.bounds,bounds);
@@ -363,9 +388,9 @@
       },
       image(image) {
         // A power-of-two atlas permits seamless longitude wrapping and mipmaps in WebGL 1.
-        const width = Math.min(deviceMax, 2 ** Math.floor(Math.log2(image.naturalWidth)));
+        const width = Math.min(deviceMax, 2 ** Math.floor(Math.log2(image.naturalWidth||image.width)));
         let tile = image;
-        if (width !== image.naturalWidth || image.naturalHeight !== width/2) {
+        if (width !== (image.naturalWidth||image.width) || (image.naturalHeight||image.height) !== width/2) {
           tile = document.createElement('canvas');
           tile.width = width; tile.height = width/2;
           tile.getContext('2d').drawImage(image,0,0,tile.width,tile.height);
@@ -383,6 +408,7 @@
         if (width!==canvas.width || height!==canvas.height) {
           canvas.width=width; canvas.height=height; gl.viewport(0,0,width,height);
         }
+        bindRelief?.(photo);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.uniform1f(locations.showSatellite,photo ? 1 : 0);
         gl.uniform2f(locations.view,width,height);
@@ -408,6 +434,7 @@
     const tone=Float32Array.from({length:256},(_,c)=>c*(1.73-.73*c/255));
     return {
       satellite(sheet,[cx,cy,spanX,spanY]){
+        lab?.sheet(this,sheet,[cx,cy,spanX,spanY]);
         const {width,height}=sheet;
         mosaic={cx,cy,dx:spanX*width,dy:spanY*height,width,height,
           pixels:sheet.getContext('2d').getImageData(0,0,width,height).data};
@@ -425,7 +452,7 @@
       },
       image(image) {
         const tile=document.createElement('canvas');
-        mapWidth=tile.width=image.naturalWidth;
+        mapWidth=tile.width=image.naturalWidth||image.width;
         mapHeight=tile.height=Math.round(mapWidth/2);
         const off=tile.getContext('2d',{willReadFrequently:true});
         off.drawImage(image,0,0,mapWidth,mapHeight);
@@ -435,7 +462,7 @@
       draw(latitude,longitude,scale,active,photo) {
         // Limit work during gestures on devices without WebGL. Rebuild at
         // display resolution only once the viewport has settled.
-        const max=active?Math.max(448,(scale>1.15 ? 480 : 580)*motionScale):scale>1.15||quiz?.active?1460:960;
+        const max=active?Math.max(lab?346:448,(scale>1.15 ? 480 : 580)*motionScale):scale>1.15||quiz?.active?1460:960;
         const ratio=Math.min(devicePixelRatio||1,max/Math.max(1,canvas.clientWidth,canvas.clientHeight));
         const w=Math.max(1,Math.round(canvas.clientWidth*ratio)), h=Math.max(1,Math.round(canvas.clientHeight*ratio));
         const radius=Math.min(w,h)*radiusFraction*scale;
@@ -464,6 +491,7 @@
           }
           cachedLatitude=latitude;cachedRadius=radius;cachedWidth=w;cachedHeight=h;
         }
+        const blend=lab?.software(photo,output.data);
         const shift=longitude/(2*Math.PI)+1, fine=scale>=4 && !!tileContext;
         for(let i=0;i<lookup.length;i++)if(lookup[i]>=0){
           const u=lookup[i]+shift-Math.floor(lookup[i]+shift), v=rows[i], k=4*i,light=lights[i];
@@ -487,6 +515,7 @@
                   output.data[k+c]=(top*(1-fy)+bottom*fy)*light;
                 }
               }
+              if(blend)blend(k,u,v,x/mosaic.width,y/mosaic.height);
               continue;
             }
           }
@@ -497,6 +526,11 @@
               source=tile;
               j=4*((Math.floor(v*10800)-y*900+2)*904+Math.floor(u*21600)-x*900+2);
             }
+          }
+          if(lab){
+            output.data[k]=tone[source[j]]*light;output.data[k+1]=tone[source[j+1]]*light;output.data[k+2]=tone[source[j+2]]*light;
+            if(blend)blend(k,u,v);
+            continue;
           }
           output.data[k]=source[j]*light;output.data[k+1]=source[j+1]*light;output.data[k+2]=source[j+2]*light;
         }
@@ -530,8 +564,8 @@
     if (detailed || improving || !visible || document.hidden || !renderer || performance.now()<retryAfter) return;
     improving=true;
     try {
-      const image=await loadTexture('earth-relief.webp?v=20261201-2');
-      if(!visible || document.hidden || moving || transition || !renderer)return;
+      const image=lab ? await lab.improve() : await loadTexture('earth-relief.webp?v=20261201-2');
+      if(!visible || document.hidden || !renderer || (!lab&&(moving||transition)))return;
       texture=image;
       renderer.image(image);
       detailed=true;
@@ -546,7 +580,8 @@
     loading=true;
     try {
       let image;
-      try {image=await loadTexture('earth-relief-standard.webp');}
+      if(lab)image=await lab.world();
+      else try {image=await loadTexture('earth-relief-standard.webp');}
       catch {image=await loadTexture('earth-relief.webp?v=20261201-2');detailed=true;}
       // Give the poster a paint opportunity before the GPU driver compiles the program.
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -682,6 +717,7 @@
     event.preventDefault();
     if(event.key.startsWith('Arrow')) interact(); else requestFrame();
   });
+  if(lab)return;
   const themeButton = document.getElementById('dark-mode-toggle');
   new MutationObserver(() => themeButton.setAttribute('aria-label', themeButton.title))
     .observe(themeButton, {attributes:true,attributeFilter:['title']});

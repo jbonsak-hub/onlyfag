@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Satellittglobus · OnlyFag</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/geography/physical-globe/welcome.css?v=a9a7078e7000">
+<style>
+:root{
+  --of-paper:#fff;--of-ink:#17352d;--of-accent:#145b4b;--of-tint:#e3f1ea;--of-line:#c8d9d0;
+  --of-muted:#49635c;--of-ui:system-ui,sans-serif;font-family:var(--of-ui);color:var(--of-ink);
+}
+*{box-sizing:border-box}
+body{margin:0}
+body.geo-home>main.content{height:100%}
+[hidden]{display:none!important}
+#loading{z-index:1;position:absolute;inset:45% 0 auto;text-align:center;font-size:14px}
+.earth-home{background:radial-gradient(ellipse at 48% 44%,#fafcf7,#e4ece6)}
+.bar{display:flex;position:absolute;left:14px;top:14px;gap:7px}
+.control{border-radius:10px;border:1px solid var(--of-line);background:var(--of-paper);box-shadow:0 2px 12px #102d2226;color:inherit}
+.bar>*{height:36px;display:grid;place-items:center;font:600 13px var(--of-ui);cursor:pointer}
+.bar a{width:36px}
+.bar select{padding:0 9px;max-width:165px}
+.bar a:hover,select:hover{background:var(--of-tint)}
+.earth-layers{position:static}
+.earth-layers .zoom{position:absolute;left:14px;bottom:14px;flex-direction:column}
+.zoom button,.zoom #earth-overview{font-size:21px;line-height:1;width:34px;height:34px;display:grid;place-items:center;padding:0}
+.tools{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:grid;justify-items:center;gap:6px}
+.styles button{display:flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 14px;font-size:13px;white-space:nowrap}
+.tools [role=status]:not(:empty){bottom:calc(100% + 6px)}
+#blend{padding:7px 13px;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+#legend{color:var(--of-muted);font-weight:500}
+#blend label{display:flex;align-items:center;gap:7px}
+input{accent-color:var(--of-accent);cursor:pointer;width:106px}
+.earth-credits div{width:min(330px,92vw);max-height:65dvh;overflow:auto;font-weight:450;line-height:1.5;font-size:12px}
+.earth-credits summary{font-size:10px}
+.earth-credits div p:last-child{margin-bottom:0}
+@media(max-width:930px){
+  .styles button{padding:0 10px;font-size:12px}
+  .earth-credits{bottom:70px}
+}
+@media(max-width:810px){
+  .earth-credits{bottom:128px}
+  .earth-layers .zoom{bottom:128px;left:8px}
+  .tools{bottom:8px;width:min(510px,100% - 12px)}
+  .styles{width:100%}
+  .styles button{flex:1;flex-direction:column;font-size:clamp(10px,3vw,12px);padding:0 2px;height:50px;gap:3px}
+  #blend{gap:5px;font-size:11px;padding:5px 9px}
+  #blend label{flex-direction:column;gap:0}
+  #legend{text-wrap:balance}
+  .earth-credits{right:8px}
+  #welcome:has(#blend[hidden]) :is(.earth-credits,.zoom){bottom:74px}
+  #welcome:has(#earth-quiz:not([hidden])) .bar{display:none}
+}
+@media(max-height:510px) and (min-width:570px){
+  .earth-layers .zoom{flex-direction:row;bottom:75px}
+  .earth-credits{bottom:75px}
+  #blend{position:absolute;left:calc(50% - 50vw + 14px);bottom:calc(100dvh - 104px)}
+  #legend{display:none}
+  .tools{pointer-events:none}
+  .tools>*{pointer-events:auto}
+  #blend label{flex-direction:row}
+  #blend{width:auto}
+  .tools [role=status]:not(:empty){bottom:calc(100% + 12px);left:50%;transform:translateX(-50%)}
+  .styles button{height:42px}
+  .earth-credits div{max-height:55dvh}
+  .tools{bottom:8px}
+  #welcome:has(#blend[hidden]) :is(.zoom,.earth-credits){bottom:62px}
+}
+</style>
+</head>
+<body class="geo-home">
+<main class="content">
+<section data-satellite-lab id="welcome" class="earth-home" aria-label="Interaktiv jordklode">
+  <div class="earth-view">
+    <div id="loading" role="status">Henter satellittbilder …</div>
+    <canvas id="earth-canvas" tabindex="0" role="group" aria-label="Satellittglobus" aria-description="Dra for å rotere, og rull eller klyp for å zoome. Trykk på et sted for å gå nærmere. Dobbelttrykk viser hele jorda. Klikk utenfor kloden for å pause eller fortsette rotasjonen. Bruk piltastene, pluss og minus med tastatur. Mellomrom starter eller pauser rotasjonen."></canvas>
+  </div>
+  <div class="bar">
+    <a class="control" href="/prototyper/" title="Prototyper" aria-label="Tilbake til prototyper"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m11 5-7 7 7 7M4 12h16"/></svg></a>
+    <select class="control" id="places" aria-label="Gå til et utsnitt">
+      <option value="">Gå til …</option>
+      <option value="27.4,104,7.4">Kina og Himalaya</option>
+      <option value="61.3,6.2,64">Vestlandet</option>
+      <option value="45.9,10,34">Alpene</option>
+      <option value="32,-36,6.5">Atlanterhavsryggen</option>
+      <option value="-19,-69,16">Andesfjellene</option>
+      <option value="36.1,-112.1,200">Grand Canyon</option>
+    </select>
+  </div>
+  <div class="earth-layers">
+    <div role="group" aria-label="Navigasjon" class="zoom">
+      <button type="button" id="earth-overview" title="Vis hele jorda" aria-label="Vis hele jorda">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M2.5 12h19"/>
+        </svg>
+      </button>
+      <button type="button" id="closer" aria-label="Zoom inn">+</button>
+      <button type="button" id="further" aria-label="Zoom ut">−</button>
+    </div>
+    <div class="tools">
+      <span role="status"></span>
+      <div class="control" id="blend" hidden>
+        <span id="legend"></span>
+        <label>Styrke <input id="power" type="range" min="0" max="150" value="100"></label>
+      </div>
+      <div role="group" aria-label="Kartstil" class="styles">
+        <button data-style="0" title="Uten terrengskygger" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 3-1 4-4 3 4 3 3 1 2 7 3-6-3-4-4-2 4-3 5 1"/></svg>Satellitt</button>
+        <button data-style="1" title="Lys fra nordvest fremhever rygger og daler" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m2 19 9-15 5 9 3-5 4 11zM11 4 8 19h9l-1-6M10 10l2 1 1-2"/></svg>Fjellskygge</button>
+        <button data-style="2" title="Fra grønt lavland via oker til hvitt høyfjell" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Høydefarger</button>
+        <button data-style="3" title="Lyseblått viser grunt hav, mørkeblått viser dyphav" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12q3-3 6 0t6 0 8 0M2 17q3-3 6 0t6 0 8 0M4 8l5-6 5 6"/></svg>Land og hav</button>
+      </div>
+    </div>
+  </div>
+  <details class="earth-credits">
+    <summary>Sentinel-2 · EOX · Høydedata</summary>
+    <div>
+      <a href="https://s2maps.eu/" target="_blank" rel="noopener noreferrer">Sentinel-2 cloudless</a> by
+      <a href="https://maps.eox.at/" target="_blank" rel="noopener noreferrer">EOX IT Services GmbH</a>
+      (Contains modified Copernicus Sentinel data 2024).
+      <br>Farger og projeksjon er tilpasset globusen. Skygger og høydefarger er beregnet fra terrengdata.
+      <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>
+      <p>Høyder og dybder fra <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">Mapzen Terrain Tiles</a>. Skyggene er forsterket. Ved polene og der data mangler vises satellittbildet uten detaljert relieff.</p>
+      <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Kilder og rettigheter</a>
+      <p lang="en">ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736. Australia © Commonwealth of Australia (Geoscience Australia) 2017. Austria © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich. Canada contains information licensed under the Open Government Licence – Canada. Europe produced using Copernicus data and information funded by the European Union – EU-DEM layers. Global ETOPO1, U.S. National Oceanic and Atmospheric Administration. Mexico, INEGI, Continental relief, 2016. New Zealand Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved). Norway © Kartverket. United Kingdom © Environment Agency copyright and/or database right 2015. All rights reserved. United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.</p>
+    </div>
+  </details>
+  <button id="earth-quiz-start" type="button" aria-label="Start geografiquiz" title="Start geografiquiz">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 10c0 5.1-5.6 10-7.4 11.4a1 1 0 0 1-1.2 0C9.6 20 4 15.1 4 10a8 8 0 1 1 16 0Z"/>
+      <path d="M9.3 8.1a2.75 2.75 0 1 1 4.4 2.6c-1 .7-1.7 1-1.7 2.1M12 15.6h.01"/>
+    </svg>
+  </button>
+</section>
+</main>
+<script src="/assets/geography/physical-globe/welcome.js?v=g34-efdbb56a"></script>
+</body>
+</html>
