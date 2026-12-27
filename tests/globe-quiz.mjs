@@ -152,6 +152,14 @@ try {
     assert(!await borders.isVisible());
     const sourceLink=page.getByRole('link',{name:'Vis alle kartkilder'});
     assert(await sourceLink.isVisible());
+    assert.equal(await sourceLink.innerText(),'EOX · Sentinel-2 · Mapzen');
+    assert(!await get('#globe-byline').isVisible());
+    if(!mobile){
+      await sourceLink.hover();
+      await get('#globe-byline').waitFor();
+      await page.keyboard.press('Escape');
+      assert(!await get('#globe-byline').isVisible());
+    }
     await sourceLink.click();
     assert(await get('#globe-sources').isVisible());
     await page.keyboard.press('Escape');

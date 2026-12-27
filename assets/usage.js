@@ -80,6 +80,24 @@
     return null;
   }
 
+  // The front-page globe can start multiple games in one document. Read
+  // the page-local count on attachment too, in case this script loaded late.
+  function watchGlobe() {
+    if (!/^\/geografi(?:\.html)?\/?$/.test(location.pathname)) return;
+    const globe=document.querySelector('#welcome[data-globe-public]');
+    if (!globe) return;
+    let sent=0;
+    function update() {
+      const starts=Number(globe.dataset.globeStarts);
+      if (!Number.isSafeInteger(starts) || starts<=sent) return;
+      const pending=starts-sent;
+      sent=starts;
+      for (let i=0;i<Math.min(pending,120);i++) send('play',['geografi','verden','globusquiz']);
+    }
+    new MutationObserver(update).observe(globe,{attributeFilter:['data-globe-starts']});
+    update();
+  }
+
   // Optional. Run once after DOMContentLoaded. Fires once per quiz per page, not once per round.
   // Detect actual play using state changes only. Never read guesses, scores, names or game codes.
   function watchGeoPlay(onPlay) {
@@ -185,6 +203,7 @@
     addEventListener('pageshow', queue);
     document.addEventListener('visibilitychange', queue);
     update();
+    watchGlobe();
     watchGeoPlay(route => {
       if (document.visibilityState !== 'visible') return;
       update();

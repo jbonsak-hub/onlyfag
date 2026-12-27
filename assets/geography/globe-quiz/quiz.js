@@ -218,6 +218,14 @@ export function createQuiz(home, globe) {
     next.hidden=false;
     next.textContent='Prøv igjen';
   }
+  // A game starts at its first playable question. Filters can replace the
+  // session mid-round, and a visible-only game may have to wait for a view.
+  let started=false;
+  function firstQuestion() {
+    if(started)return;
+    started=true;
+    globe.started?.();
+  }
   function question() {
     if (result) globe.hold();
     result=null;
@@ -235,7 +243,7 @@ export function createQuiz(home, globe) {
         renderTarget();
         placePanel();
         const actual=globe.view();
-        if(game.isVisible(target,actual))return;
+        if(game.isVisible(target,actual))return firstQuestion();
         // Exclude every failed card footprint. This also bounds retries for
         // very small views, where there may only be one candidate.
         view.blocked.push(...actual.blocked);
@@ -261,6 +269,7 @@ export function createQuiz(home, globe) {
       return;
     }
     renderTarget();
+    firstQuestion();
   }
   function renderTarget() {
     next.textContent='Neste →';
@@ -305,6 +314,7 @@ export function createQuiz(home, globe) {
     start.hidden=true;
     panel.hidden=false;
     count=sum=0;
+    started=false;
     target=result=game=null;
     ended=false;
     const local=globe.practice;

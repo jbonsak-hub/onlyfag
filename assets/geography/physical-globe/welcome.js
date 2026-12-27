@@ -23,9 +23,12 @@
   let requestedAt=0, lastInteraction=0;
   const quizButton=home.querySelector('#earth-quiz-start');
   const normalHelp=canvas.getAttribute('aria-description');
-  let startingWithBorders=false;
+  let startingWithBorders=false,globeStarts=0;
   const mapOptions=publicGlobe?setupMapOptions():null;
   const globe={
+    started() {
+      if(publicGlobe)home.dataset.globeStarts=String(++globeStarts);
+    },
     get borders(){return startingWithBorders||!!mapOptions?.borders;},
     get practice(){return mapOptions?.practice;},
     get canStart(){return mapOptions?.canStart??true;},
@@ -68,7 +71,7 @@
     mapOptions?.sync();
     try {
       if (!quiz) {
-        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=g42-f07927a6',directory));
+        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=g44-7d7bb6b6',directory));
         quiz=await createQuiz(home,globe);
       }
       if (home.style.display!=='none'&&globe.canStart) await quiz.open();
@@ -121,6 +124,20 @@
       document.removeEventListener('click',mount,true);
     }
     document.addEventListener('click',mount,true);
+    const credit=home.querySelector('.globe-attribution');
+    const dismiss=()=>credit.classList.add('credit-dismissed');
+    const reveal=()=>credit.classList.remove('credit-dismissed');
+    credit.addEventListener('pointerenter',reveal);
+    credit.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))reveal();});
+    credit.addEventListener('click',dismiss);
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape' && credit.matches(':hover,:focus-within') &&
+          !credit.classList.contains('credit-dismissed') && !sources.open){
+        dismiss();
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },true);
     for(const link of home.querySelectorAll('a[href="#globe-sources"]')){
       link.addEventListener('click',event=>{
         event.preventDefault();

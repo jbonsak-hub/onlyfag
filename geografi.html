@@ -61,7 +61,7 @@ try {
 <link rel="stylesheet" href="assets/geography/quiz-assets/geography-da987888501f.css">
 <script src="assets/geography/quiz-assets/routes-82958073e925.js"></script>
 <script src="assets/geography/quiz-assets/navigation-55f0b19128dc.js" defer></script>
-<script src="assets/analytics.js" defer></script>
+<script src="assets/analytics.js?v=g44-ac9bc048" defer></script>
 <link rel="stylesheet" href="assets/geography/quiz-assets/quiz-overview-9fb3a4584b89.css">
 <link rel="stylesheet" href="assets/geography/plate-boundaries/embed.css?v=a364f52682dc">
 <script src="assets/geography/plate-boundaries/embed.js" defer></script>
@@ -86,11 +86,11 @@ try {
 <script src="assets/geography/earth-layers/model.js?v=36bf7abadd41" defer></script>
 <link rel="stylesheet" href="assets/geography/global-circulation/embed.css?v=4f9d123a08b0">
 <link rel="stylesheet" href="assets/geography/drop-prototype/embed.css?v=6861a6f7e237"><script src="assets/geography/drop-prototype/embed.js?v=b4656d49ca6b" defer></script>
-<link rel="stylesheet" href="assets/geography/physical-globe/welcome.css?v=g43-595fbc9e">
+<link rel="stylesheet" href="assets/geography/physical-globe/welcome.css?v=g44-6b00d10">
 <link rel="stylesheet" href="/assets/site-nav.css?v=20261205-geo-compact">
 <script src="/assets/site-nav.js?v=20261205-geo-compact" defer></script>
 <link rel="preload" as="image" href="assets/geography/physical-globe/poster.webp?v=20261201-2" fetchpriority="high">
-<link rel="preload" as="script" fetchpriority="high" href="assets/geography/physical-globe/welcome.js?v=g42-85c994b5">
+<link rel="preload" as="script" fetchpriority="high" href="assets/geography/physical-globe/welcome.js?v=g44-d69cd65d">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 <style>
@@ -178,7 +178,8 @@ if (document.documentElement.dataset.theme === 'dark') document.body.classList.a
     <canvas id="earth-canvas" tabindex="0" role="group" aria-label="Fysisk jordklode" aria-description="Dra for å rotere, og rull eller klyp for å zoome. Trykk på et sted for å gå nærmere. Dobbelttrykk viser hele jorda. Klikk utenfor kloden for å pause eller fortsette rotasjonen. Bruk piltastene, pluss og minus med tastatur. Mellomrom starter eller pauser rotasjonen."></canvas>
   </div>
   <div class="globe-attribution">
-    <span class="globe-byline" lang="en">EOxCloudless <a href="https://cloudless.eox.at/" target="_blank" rel="noopener noreferrer">https://cloudless.eox.at</a> by <a href="https://eox.at/" target="_blank" rel="noopener noreferrer">EOX IT Services GmbH</a><br>(Contains modified Copernicus Sentinel data 2024) · </span><a href="#globe-sources" aria-haspopup="dialog" aria-controls="globe-sources" aria-label="Vis alle kartkilder" title="Vis alle kartkilder"><span class="globe-shortline">EOX · Sentinel-2 2024 · </span>Mapzen</a>
+    <a class="globe-credit" href="#globe-sources" aria-haspopup="dialog" aria-controls="globe-sources" aria-label="Vis alle kartkilder" aria-describedby="globe-byline">EOX · Sentinel-2 · Mapzen</a>
+    <span id="globe-byline" lang="en">EOxCloudless <a href="https://cloudless.eox.at/" target="_blank" rel="noopener noreferrer">https://cloudless.eox.at</a> by <a href="https://eox.at/" target="_blank" rel="noopener noreferrer">EOX IT Services GmbH</a><br>(Contains modified Copernicus Sentinel data 2024) · Mapzen Terrain Tiles</span>
   </div>
   <div id="globe-options" hidden>
     <div id="globe-layers">
@@ -234,7 +235,7 @@ if (document.documentElement.dataset.theme === 'dark') document.body.classList.a
     </svg>
   </button>
 </section>
-<script src="assets/geography/physical-globe/welcome.js?v=g42-85c994b5"></script>
+<script src="assets/geography/physical-globe/welcome.js?v=g44-d69cd65d"></script>
 <section class="page-section" id="kart-fagstoff"><span class="topic-label">Fagstoff</span><h2>Kart</h2><p class="lead">Kart handler om å gjøre jordas runde overflate om til noe vi kan lese på papir eller skjerm. Det høres uskyldig ut, men her starter mye av geografien: målestokk, retning, høyde, koordinater og hva kartet velger å vise eller skjule.</p><div class="card-grid"><article class="info-card"><strong>Kartprojeksjoner</strong><p>Alle verdenskart forvrenger noe, fordi en kule ikke kan brettes helt flatt uten at noe strekkes eller klemmes. Mercatorprojeksjonen bevarer retninger, men gjør områder nær polene altfor store.</p></article><article class="info-card"><strong>Koordinater</strong><p>Breddegrader sier hvor langt nord eller sør man er fra ekvator. Lengdegrader sier hvor langt øst eller vest man er fra nullmeridianen i Greenwich.</p></article><article class="info-card"><strong>Høydekurver</strong><p>Høydekurver viser punkter med samme høyde over havet. Tette høydekurver betyr bratt terreng, mens stor avstand mellom kurvene betyr slakere terreng.</p></article><article class="info-card"><strong>Temakart</strong><p>Temakart viser ett bestemt tema, for eksempel befolkningstetthet, nedbør, jordbruk, olje, naturfare eller konfliktområder.</p></article></div><div class="notice"><strong>Kjerneidé:</strong> Kart er en forenklet modell av virkeligheten. Derfor må kart leses kritisk: målestokk, projeksjon, symbolbruk og utvalg påvirker hvordan vi tolker verden.</div>
 <div class="ww-method geo-source-note">
 <strong>Kilder:</strong>

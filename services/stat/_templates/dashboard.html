@@ -97,7 +97,8 @@ th,.subject-title,.rowhead{color:var(--muted);font-size:12px;font-weight:550}
 .tabs{gap:4px;flex-wrap:wrap;margin-top:12px}
 .tabs button{border-radius:7px;font-size:13px;padding:7px 11px}
 .tabs button[aria-pressed=true]{background:var(--soft);color:#056654}
-#quiz-card .sub{margin:12px 0 2px;line-height:1.5;min-height:33px}
+#globe-summary{margin-top:12px;padding:8px 10px;flex-wrap:wrap;gap:4px 12px;background:var(--soft);border-radius:8px;font-size:14px}
+#globe-starts{color:var(--green)}
 #play-total{font-size:13px;color:var(--green);font-weight:620}
 table{width:100%;border-collapse:collapse;font-size:14px;margin-top:7px}
 th,td{padding:10px 4px;border-bottom:1px solid #e7eeeb;text-align:right;line-height:1.36}
@@ -147,7 +148,6 @@ tr:last-child td{border:0}
   .subject .visits{display:none}
   .subject{grid-template-columns:minmax(0,1fr) auto 14px}
   .periods button{padding:8px 11px}
-  #quiz-card .sub{min-height:0}
 }
 @media(max-width:720px){
   .heading{align-items:flex-start;flex-direction:column;gap:14px;margin:19px 0 14px}
@@ -249,7 +249,7 @@ tr:last-child td{border:0}
       </section>
       <section id="quiz-card" class="panel">
         <div class="sectionhead"><h2>Geografiquizer</h2><span id="play-total"></span></div>
-        <p class="sub">«Spilt» telles én gang per åpnet quiz når noen starter, gjetter eller bruker et hint. En strek betyr at spilling ikke måles.</p>
+        <p class="sectionhead" id="globe-summary"><span>Globusquiz på forsiden</span><strong id="globe-starts"></strong></p>
         <div id="quizzes"></div>
       </section>
     </div>
@@ -260,7 +260,8 @@ tr:last-child td{border:0}
         <p>Oversikten dekker forsiden og de fire fagene. Lærerverktøy er utelatt. Tallene gjelder norsk tid. Én person kan bruke flere fag i samme besøk, og et besøk kan strekke seg over flere timer eller dager.</p>
         <p><b>Unike besøkende</b> er et anslag basert på IP-adresse og nettleser. Flere med samme nettverk og nettleser kan telles som én. Bytte av nettverk eller nettleser kan gi flere treff for samme person. Målingen lagrer verken IP-adresser i klartekst eller informasjonskapsler for besøkende.</p>
         <p><b>Besøk</b> er økter med aktivitet i perioden. Etter 30 minutter uten aktivitet begynner et nytt besøk. Unike besøkende og besøk beregnes for hele perioden og kan derfor være lavere enn summen av punktene i grafen.</p>
-        <p><b>Sidevisninger</b> teller sideinnlastinger. En <b>åpning</b> telles når noen går inn i en hovedkategori eller åpner en quiz. Direkte lenker teller også. «Spilt» viser hvor mange quizåpninger som førte til registrert aktivitet. Flere runder kan inngå i samme åpning.</p>
+        <p><b>Sidevisninger</b> teller sideinnlastinger. En <b>åpning</b> telles når noen går inn i en hovedkategori eller åpner en quiz. Direkte lenker teller også.</p>
+        <p><b>Globusquizen</b> teller hver ny runde på geografiforsiden, også øving. Hver start inngår i «Spilt» én gang. For de andre quizene telles første spillaktivitet per åpning. En strek betyr at spilling ikke måles.</p>
         <p>Stedsanslag kan være unøyaktige for skolenett, mobilnett og VPN. Bare besøk der måleskriptet kjører kan registreres.</p>
         <p>Statistikken viser de siste 90 dagene. Trafikk før målingen startet kan du sjekke i <a style="color:#087765" href="https://dash.cloudflare.com/288c455a88972467b90df3399eae62dd/onlyfag.no/analytics/requests" target="_blank" rel="noreferrer">Cloudflare Analytics</a>. Der telles også trafikk utenfor fagmodulene.</p>
       </details>
@@ -481,7 +482,7 @@ tr:last-child td{border:0}
   function table(id){
     const root=$(id),quiz=id==='quizzes',order=sort[id];
     const cols=quiz?['name','visits','opens','plays']:['name','visitors','visits','opens'];
-    const items=[...(quiz?quizzes:categories[selected])];
+    const items=quiz?quizzes.filter(r=>r.key!=='globusquiz'):[...categories[selected]];
     const value=(r,k)=>k==='plays'&&unavailable(r.key)?null:r[k];
     items.sort((a,b)=>{
       const x=value(a,order.by),y=value(b,order.by);
@@ -547,6 +548,8 @@ tr:last-child td{border:0}
     if(!note.hidden)note.textContent=data.since>data.to?'Målingen startet etter denne perioden.':'Tallene dekker perioden fra '+full.format(date(data.since))+'.';
     metrics.forEach(btn=>btn.querySelector('strong').textContent=number(data.total[btn.dataset.metric]));
     $('play-total').textContent=number(data.total.plays)+' spilt';
+    const starts=quizzes.find(r=>r.key==='globusquiz')?.plays??0;
+    $('globe-starts').textContent=number(starts)+(starts===1?' start':' starter');
     $('content').hidden=false;
     fillTimeline();
     showSubjects();
@@ -571,7 +574,10 @@ tr:last-child td{border:0}
       add('Fag',s.name,s.name,s);
       for(const r of categories[s.key])add('Kategori',s.name,r.name,r);
     }
-    for(const r of quizzes)add('Quiz','Geografi',r.name,unavailable(r.key)?{...r,plays:null}:r);
+    for(const r of quizzes){
+      if(r.key==='globusquiz')add('Quiz','Geografi',r.name+' · rundestarter',{...r,views:null,opens:null});
+      else add('Quiz','Geografi',r.name,unavailable(r.key)?{...r,plays:null}:r);
+    }
     for(const [id,title] of Object.entries(lists)){
       for(const r of data[id])add(title,'',id==='countries'?country(r.key):r.key,r);
     }

@@ -87,6 +87,7 @@ for(const path of ['/stat','/jb','/jb/mapwiz','/jb/globus','/jb/globus/']){
   assert.match(res.headers.get('cache-control'),/no-store/);
   const html=await res.text();
   assert.doesNotMatch(html,/type="password"/);
+  if(path==='/stat')assert(html.includes('id="globe-starts"'));
   if(path==='/jb')assert(html.includes('href="/jb/globus"'));
   const csp=res.headers.get('content-security-policy');
   if(path.startsWith('/jb/globus')){
@@ -277,6 +278,25 @@ assert.equal(r.timeline[0].key,'09');
 assert.equal(r.subjects.length,3);assert.equal(r.categories.length,3);assert.equal(r.quizzes[0].visits,1);
 assert.equal(r.sources.length,3);assert.equal(r.countries.length,2);assert.equal(r.regions.length,1);
 assert.equal((await get('yesterday')).total.views,0);
+// Repeated starts in the same document and visit are distinct games, not page opens.
+const globePlay={quiz:'globusquiz',kind:'play',source:'internal'};
+for(let i=0;i<3;i++){
+  now+=1000;
+  assert.equal((await event(globePlay)).status,204);
+}
+const afterStarts=await get('today');
+assert.equal(afterStarts.catalog.quizzes.globusquiz,'Globusquiz på forsiden');
+const globeRow=afterStarts.quizzes.find(q=>q.key==='globusquiz');
+assert.equal(globeRow.plays,3);
+assert.equal(globeRow.visits,1);
+assert.equal(globeRow.opens,0);
+assert.equal(globeRow.views,0);
+assert.equal(afterStarts.total.plays,r.total.plays+3);
+assert.equal(afterStarts.total.opens,r.total.opens);
+assert.equal(afterStarts.total.views,r.total.views);
+assert.equal(afterStarts.total.visits,r.total.visits);
+assert.equal((await get('7')).quizzes.find(q=>q.key==='globusquiz').plays,3);
+assert.equal((await get('yesterday')).quizzes.some(q=>q.key==='globusquiz'),false);
 assert.equal((await send('/stat/data?period=999')).status,400);
 assert.doesNotMatch(JSON.stringify(sql.prepare('select * from activity').all()),/192\.0\.2|Mozilla|iPhone|local-test-only/);
 const s=cookie;
