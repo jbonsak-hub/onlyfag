@@ -13,6 +13,10 @@
 }
 *{box-sizing:border-box}
 body{margin:0}
+body.dark-mode{
+  color-scheme:dark;--of-paper:#1b2823;--of-ink:#edf5f0;--of-accent:#a1d9c2;
+  --of-tint:#2a4037;--of-line:#3e534a;--of-muted:#b9ccc3;color:var(--of-ink);
+}
 body.geo-home>main.content{height:100%}
 [hidden]{display:none!important}
 #loading{z-index:1;position:absolute;inset:45% 0 auto;text-align:center;font-size:14px}
@@ -20,13 +24,16 @@ body.geo-home>main.content{height:100%}
 .bar{display:flex;position:absolute;left:14px;top:14px;gap:7px}
 .control{border-radius:10px;border:1px solid var(--of-line);background:var(--of-paper);box-shadow:0 2px 12px #102d2226;color:inherit}
 .bar>*{height:36px;display:grid;place-items:center;font:600 13px var(--of-ui);cursor:pointer}
-.bar a{width:36px}
-.bar select{padding:0 9px;max-width:165px}
-.bar a:hover,select:hover{background:var(--of-tint)}
+.bar a,#theme-toggle{width:36px}
+#theme-toggle{padding:0}
+#theme-toggle[aria-pressed=false] .sun,#theme-toggle[aria-pressed=true] .moon{display:none}
+.bar :focus-visible{outline:2px solid var(--of-accent);outline-offset:2px}
+.bar select{padding:0 9px;max-width:min(165px,100vw - 166px)}
+.bar a:hover,select:hover,#theme-toggle:hover{background:var(--of-tint)}
 .earth-layers{position:static}
 .earth-layers .zoom{position:absolute;left:14px;bottom:14px;flex-direction:column}
 .zoom button,.zoom #earth-overview{font-size:21px;line-height:1;width:34px;height:34px;display:grid;place-items:center;padding:0}
-.tools{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:grid;justify-items:center;gap:5px;width:min(688px,100% - 26px)}
+.tools{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:grid;justify-items:center;gap:5px;width:min(790px,100% - 334px)}
 .styles{width:100%}
 .styles button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:5px;height:36px;padding:0 5px;font-size:12px;white-space:nowrap}
 .styles svg{flex:none}
@@ -50,6 +57,10 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
 .earth-credits div{width:min(330px,92vw);max-height:65dvh;overflow:auto;font-weight:450;line-height:1.5;font-size:12px}
 .earth-credits summary{font-size:10px}
 .earth-credits div p:last-child{margin-bottom:0}
+@media(min-width:1024px) and (max-width:1100px){
+  .styles button{font-size:11px;gap:3px;padding-inline:3px}
+  .styles svg{width:17px;height:17px}
+}
 @media(max-width:1023px){
   .tools{width:min(590px,100% - 16px);bottom:7px}
   #combined{padding:4px 0}
@@ -68,11 +79,13 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
   #blend{gap:6px;font-size:11px;padding:5px 9px}
   #legend{text-wrap:balance}
 }
+@media(min-width:541px) and (max-width:620px){
+  .styles button{font-size:10px;padding-inline:2px}
+}
 @media(max-width:540px){
   .tools{width:calc(100% - 12px);bottom:6px}
-  .earth-layers .styles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
-  .styles button{grid-column:span 3;font-size:11px;flex-direction:column;height:38px;gap:1px;padding:0 1px}
-  .styles button:nth-child(n+5){grid-column:span 4}
+  .earth-layers .styles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .styles button{font-size:11px;flex-direction:column;height:38px;gap:1px;padding:0 1px}
   .styles svg{width:16px;height:16px}
   #combined{grid-template-columns:1fr 1fr;row-gap:5px}
   #combined label:nth-child(odd){border:0}
@@ -156,6 +169,10 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
       <option value="47.75,-87.5,22">Lake Superior</option>
       <option value="8,19,1.15">Afrika på globusen</option>
     </select>
+    <button class="control" id="theme-toggle" type="button" aria-label="Mørk modus" aria-pressed="false" title="Bytt til mørk modus">
+      <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M20.8 14.4A9 9 0 0 1 9.6 3.2a9 9 0 1 0 11.2 11.2Z"/></svg>
+      <svg class="sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+    </button>
   </div>
   <div class="earth-layers">
     <div role="group" aria-label="Navigasjon" class="zoom">
@@ -184,6 +201,7 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
       <div role="group" aria-label="Kartstil" class="styles">
         <button data-style="0" title="Uten terrengskygger" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 3-1 4-4 3 4 3 3 1 2 7 3-6-3-4-4-2 4-3 5 1"/></svg>Satellitt</button>
         <button data-style="6" title="Favoritt · 109 % fjellskygge, 35 % høydefarger, 60 % dybdefarger, 78 % havbunn, 128 % fargemetning og 55 % fjellstruktur" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2.6 2.96 6.02 6.64.97-4.8 4.68 1.13 6.61L12 17.76l-5.94 3.12 1.14-6.61-4.8-4.68 6.64-.97Z"/></svg>Favoritt</button>
+        <button data-style="7" title="Det opprinnelige terrengkartet fra geografiforsiden" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 5.5 8.5 3l7 2.5L22 3v15.5L15.5 21l-7-2.5L2 21ZM8.5 3v15.5m7-13V21"/><path d="m4.5 13 2-2 4 1.5 3-3 3.5 2 2.5-2"/></svg>Terreng</button>
         <button data-style="1" title="Lys fra nordvest fremhever rygger og daler" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m2 19 9-15 5 9 3-5 4 11zM11 4 8 19h9l-1-6M10 10l2 1 1-2"/></svg>Fjellskygge</button>
         <button data-style="2" title="Fra grønt lavland via oker til hvitt høyfjell" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Høydefarger</button>
         <button data-style="3" title="Lyseblått viser grunt hav, mørkeblått viser dyphav" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12q3-3 6 0t6 0 8 0M2 17q3-3 6 0t6 0 8 0M4 8l5-6 5 6"/></svg>Land og hav</button>
@@ -200,7 +218,7 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
       (Contains modified Copernicus Sentinel data 2024).
       <br>Farger og projeksjon er tilpasset globusen. Skygger og høydefarger er beregnet fra terrengdata.
       <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>
-      <p>Havbunn viser relieffet fra det fysiske kartet på geografiforsiden. Dybdefargene i Kombinert viser grunt hav i lyseblått og dyphav i mørkeblått.</p>
+      <p>Terreng viser originalkartet fra geografiforsiden. Havbunn henter dyphavsrelieffet fra det samme kartet. Dybdefargene i Kombinert viser grunt hav i lyseblått og dyphav i mørkeblått.</p>
       <p>I Favoritt og Kombinert vises terrengkartet sammen med satellittbilder. Fargemetning forsterker særlig grønn vegetasjon. Fjellstruktur fremhever rygger og daler. Prosentene styrer utseendet.</p>
       <p>Konturene av utvalgte innsjøer er fra <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>. Zoom inn for å se strandlinjen i satellittbildet.</p>
       <p>Høyder og dybder fra <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">Mapzen Terrain Tiles</a>. Skyggene er forsterket. Ved polene og der data mangler vises satellittbildet uten detaljert relieff.</p>
@@ -216,6 +234,26 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
   </button>
 </section>
 </main>
-<script src="/assets/geography/physical-globe/welcome.js?v=g37-712555a"></script>
+<script>
+(() => {
+  const key='onlyfag.satellittglobus.dark';
+  const button=document.getElementById('theme-toggle');
+  function apply(dark){
+    document.body.classList.toggle('dark-mode',dark);
+    document.documentElement.dataset.theme=dark?'dark':'light';
+    button.setAttribute('aria-pressed',String(dark));
+    button.title=dark?'Bytt til lys modus':'Bytt til mørk modus';
+  }
+  // Start with the geography preference, but keep comparisons local to this prototype.
+  try{apply((localStorage.getItem(key)??localStorage.getItem('geoDarkMode'))==='1');}
+  catch{apply(false);}
+  button.onclick=()=>{
+    const dark=!document.body.classList.contains('dark-mode');
+    apply(dark);
+    try{localStorage.setItem(key,dark?'1':'0');}catch{}
+  };
+})();
+</script>
+<script src="/assets/geography/physical-globe/welcome.js?v=g38-ce8bf37"></script>
 </body>
 </html>

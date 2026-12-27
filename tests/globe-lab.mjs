@@ -69,21 +69,31 @@ test('Combined starts heights alongside photos and only pairs matching views', a
   assert.equal(shown.length,4);
 });
 
-test('Favourite is independent of Combined and starts in Satellite', t=>{
+test('Terrain and Favourite preserve Combined settings and start in Satellite', async t=>{
   const previous=globalThis.Image;
-  globalThis.Image=class{decode(){return new Promise(()=>{});}};
+  let finishTerrain;
+  globalThis.Image=class{
+    width=4096;
+    decode(){return new Promise(resolve=>{if(this.src.includes('earth-relief.webp'))finishTerrain=resolve;});}
+  };
   t.after(()=>{if(previous===undefined)delete globalThis.Image;else globalThis.Image=previous;});
-  const buttons=[0,5,6].map(style=>({dataset:{style},setAttribute(){}}));
+  const buttons=[0,5,6,7].map(style=>({dataset:{style},setAttribute(){}}));
   const sliders=[85,65,60,110,127,55].map(value=>({value,previousElementSibling:{},setAttribute(){}}));
   const elements={};
   const lab=createLab({
     querySelectorAll:()=>buttons,
     querySelector:s=>elements[s]??={querySelectorAll:()=>sliders}
   },()=>{});
-  lab.controls(()=>{},()=>{});
+  let pauses=0;
+  lab.controls(()=>{},()=>{},()=>pauses++);
   const uniforms={};
   function capture(k,v){uniforms[k]=Array.from(v,x=>Math.round(x*100));}
-  const bind=lab.gpu({getUniformLocation:(_,name)=>name,uniform1f(){},uniform4fv:capture,uniform2fv:capture},{},()=>{});
+  const scalar=(k,v)=>{uniforms[k]=v;};
+  let uploads=0;
+  const bind=lab.gpu({
+    getUniformLocation:(_,name)=>name,uniform1f:scalar,uniform1i:scalar,uniform4fv:capture,uniform2fv:capture,
+    activeTexture(){},getParameter:()=>4096,texParameteri(){},generateMipmap(){},texImage2D(){uploads++;}
+  },{},()=>{});
   function values(){bind(false,2);return [...uniforms.effects,...uniforms.landStyle];}
   assert.deepEqual(values(),[0,0,0,0,100,0]);
   buttons[1].onclick();
@@ -92,6 +102,26 @@ test('Favourite is independent of Combined and starts in Satellite', t=>{
   assert.deepEqual(values(),[109,35,60,78,128,55]);
   assert.equal(elements['#combined'].hidden,true);
   assert.equal(elements['#blend'].hidden,true);
+  buttons[3].onclick();
+  assert.equal(pauses,3);
+  assert.equal(lab.seafloor,true);
+  assert.equal(elements['#combined'].hidden,true);
+  assert.equal(elements['#blend'].hidden,true);
+  // Until the local map is decoded the satellite remains visible.
+  assert.deepEqual(values(),[0,0,0,0,100,0]);
+  assert.equal(uniforms.terrainOnly,0);
+  assert.equal(uniforms.relief,0);
+  finishTerrain();
+  await new Promise(resolve=>setImmediate(resolve));
+  values();
+  assert.equal(lab.terrain,true);
+  assert.equal(uniforms.terrainOnly,1);
+  assert.equal(uniforms.relief,6);
+  buttons[2].onclick();
+  assert.deepEqual(values(),[109,35,60,78,128,55]);
+  assert.equal(uniforms.terrainOnly,0);
+  assert.equal(uniforms.relief,0);
+  assert.equal(uploads,1,'switching reuses the terrain texture');
   buttons[1].onclick();
   assert.deepEqual(values(),custom);
   buttons[0].onclick();

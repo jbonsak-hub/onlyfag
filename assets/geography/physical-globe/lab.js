@@ -30,7 +30,7 @@ async function atlas(z){
 const uniforms=`uniform sampler2D worldMask,localMask,ocean,inland;
   uniform vec4 effects;
   uniform vec2 landStyle;
-  uniform float hasWorld,hasLocal,hasOcean,zoomLevel;`;
+  uniform float hasWorld,hasLocal,hasOcean,zoomLevel,terrainOnly;`;
 function shader(sample){
   return `${sample}
     vec2 delta=uv-bounds.xy;
@@ -228,7 +228,8 @@ export function createLab(home,redraw){
   let ocean, oceanPixels, oceanLoading=false, oceanError=false;
   let lakes,lakePixels,lakesStarted=false;
   const needsHeight=()=>effects[0]>0 || effects[1]>0 || effects[2]>0 || effects[5]>0;
-  const needsRelief=()=>effects[3]>0 || effects[5]>0;
+  const terrainOnly=()=>style===7;
+  const needsRelief=()=>terrainOnly() || effects[3]>0 || effects[5]>0;
   // Keep the displayed frame and its heights paired during panning.
   // Reuse the previous mask on a quick zoom in/out, at most 12 MiB.
   function prepare({key,width,height,bounds}){
@@ -258,7 +259,7 @@ export function createLab(home,redraw){
   }
   function requestOcean(){
     if(!needsRelief()&&!needsHeight())return;
-    if(!lakesStarted){
+    if(!terrainOnly()&&!lakesStarted){
       lakesStarted=true;
       const mask=new Image();
       mask.src=new URL('lake-coverage.png?v=g37-1',import.meta.url).href;
@@ -273,7 +274,9 @@ export function createLab(home,redraw){
   }
   function update(){
     const a=+strength.value/100;
-    if(style===6){
+    if(terrainOnly()){
+      effects.set([0,0,0,0,1,0]);
+    }else if(style===6){
       effects.set(favourite);
     }else if(style===5){
       knobs.forEach((input,i)=>{
@@ -336,6 +339,11 @@ export function createLab(home,redraw){
     uniforms,shader,prepare,waitForMask,
     photoSource:'satellite.js?v=g36-36cc7968',
     get seafloor(){return needsRelief();},
+    get terrain(){return terrainOnly()&&!!ocean;},
+    get terrainPixels(){
+      if(!this.terrain)return null;
+      return oceanPixels??=readPixels(ocean);
+    },
     async world(){
       const cover=find('#loading');
       try{
@@ -352,7 +360,7 @@ export function createLab(home,redraw){
       }
     },
     improve:()=>atlas(2),
-    controls(jump,zoom){
+    controls(jump,zoom,pauseRotation){
       const selector=find('#places');
       selector.onchange=()=>{
         if(selector.value)jump(...selector.value.split(',').map(Number));
@@ -361,6 +369,8 @@ export function createLab(home,redraw){
       find('#closer').onclick=()=>zoom(1.6);
       find('#further').onclick=()=>zoom(1/1.6);
       for(const button of buttons)button.onclick=()=>{
+        // Freeze automatic spin so toggling styles compares the exact same view.
+        pauseRotation?.();
         style=+button.dataset.style;
         for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
         info.hidden=!style||style>=5;
@@ -405,7 +415,7 @@ export function createLab(home,redraw){
       textureUnit('inland',7,gl.LINEAR);
       const loc=name=>gl.getUniformLocation(program,name);
       const mix=loc('effects'),accent=loc('landStyle'),bed=loc('hasOcean'),global=loc('hasWorld'),detail=loc('hasLocal');
-      const zoom=loc('zoomLevel');
+      const zoom=loc('zoomLevel'),terrain=loc('terrainOnly'),baseSampler=loc('relief');
       let hasOcean=false,lakesSent=false;
       function fit(image){
         const max=gl.getParameter(gl.MAX_TEXTURE_SIZE);
@@ -444,6 +454,11 @@ export function createLab(home,redraw){
           gl.activeTexture(gl.TEXTURE0);
           hasOcean=true;
         }
+        // Slot 6 contains the original, unmodified terrain atlas. Reuse it
+        // with the home page shader without re-uploading either background.
+        const original=terrainOnly()&&hasOcean;
+        gl.uniform1i(baseSampler,original?6:0);
+        gl.uniform1f(terrain,original?1:0);
         gl.uniform1f(bed,hasOcean&&(needsRelief()||needsHeight())?1:0);
         gl.uniform4fv(mix,layers);
         gl.uniform2fv(accent,landStyle);

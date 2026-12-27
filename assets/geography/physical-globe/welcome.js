@@ -67,7 +67,7 @@
   const layers=home.querySelector('.earth-layers'), credits=home.querySelector('.earth-credits');
   // The experimental renderer and elevation data are exclusive to /prototyper/.
   const lab=experimental ?
-    (await import(new URL('lab.js?v=g37-26902405',directory))).createLab(home,requestFrame) : null;
+    (await import(new URL('lab.js?v=g38-b8aedce2',directory))).createLab(home,requestFrame) : null;
   const satelliteButton=layers.querySelector('#earth-satellite');
   const terrainButton=layers.querySelector('#earth-terrain');
   const layerStatus=layers.querySelector('[role=status]');
@@ -105,7 +105,8 @@
     globe.focus();
   };
   if(lab){
-    lab.controls((y,x,z)=>{rotationPreference=false;aim(y,x,z);},factor=>setZoom(factor));
+    lab.controls((y,x,z)=>{rotationPreference=false;aim(y,x,z);},factor=>setZoom(factor),
+      ()=>{rotationPreference=false;});
   }else{
     terrainButton.onclick=()=>chooseLayer(false);
     satelliteButton.onclick=()=>chooseLayer(true);
@@ -121,7 +122,7 @@
     if(event.key==='Escape'&&credits.open){event.stopPropagation();credits.open=false;}
   });
   function photosEnabled(){
-    return zoom>=(lab?2.1:satelliteZoom) && typeof createImageBitmap==='function';
+    return !lab?.terrain && zoom>=(lab?2.1:satelliteZoom) && typeof createImageBitmap==='function';
   }
   function showPhotos(){
     resetLayer();
@@ -312,7 +313,7 @@
         vec2 uv=vec2(lon/6.283185307+.5,.5-lat/3.141592654);
         float light=dot(n,vec3(-.40,.44,.805));
         float gain=.68+.40*max(0.,light);
-        ${lab ? lab.shader(sample) : `if(showSatellite>0.){
+        ${lab ? `if(terrainOnly<.5){${lab.shader(sample)}return;}` : `if(showSatellite>0.){
           vec2 delta=uv-bounds.xy;
           delta.x-=floor(delta.x+.5);
           vec2 st=delta*bounds.zw+.5;
@@ -320,14 +321,14 @@
           vec3 c=texture2D(satellite,st).rgb;
           gl_FragColor=vec4(c*(1.73-.73*c)*gain,coverage);
           return;
-        }
+        }`}
         vec3 tileColor;
         if(detail>0.&&terrainDetail(uv,relief,tileColor)){
           gl_FragColor=vec4(tileColor*gain,coverage);
           return;
         }
         ${sample}
-        gl_FragColor=vec4(land*gain,coverage);` }
+        gl_FragColor=vec4(land*gain,coverage);
       }`;
     for (const [type, source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
       const shader = gl.createShader(type);
@@ -503,7 +504,11 @@
           }
           cachedLatitude=latitude;cachedRadius=radius;cachedWidth=w;cachedHeight=h;
         }
-        const blend=lab?.software(photo,output.data,scale>=4 ? detail : null,scale);
+        // Terrain uses the same lookup, tile cache and light as the geography home page.
+        const terrain=lab?.terrainPixels;
+        const composite=lab&&!terrain;
+        const base=terrain?.data??pixels, width=terrain?.width??mapWidth, height=terrain?.height??mapHeight;
+        const blend=composite&&lab.software(photo,output.data,scale>=4 ? detail : null,scale);
         const shift=longitude/(2*Math.PI)+1, fine=scale>=4 && !!tileContext;
         for(let i=0;i<lookup.length;i++)if(lookup[i]>=0){
           const u=lookup[i]+shift-Math.floor(lookup[i]+shift), v=rows[i], k=4*i,light=lights[i];
@@ -531,15 +536,15 @@
               continue;
             }
           }
-          let source=pixels, j=(Math.floor(v*mapHeight)*mapWidth+Math.floor(u*mapWidth))*4;
-          if (fine && !lab) {
+          let source=base, j=(Math.floor(v*height)*width+Math.floor(u*width))*4;
+          if (fine && !composite) {
             const x=Math.floor(u*24),y=Math.floor(v*12),tile=detail[y*24+x];
             if (tile) {
               source=tile;
               j=4*((Math.floor(v*10800)-y*900+2)*904+Math.floor(u*21600)-x*900+2);
             }
           }
-          if(lab){
+          if(composite){
             output.data[k]=tone[source[j]]*light;output.data[k+1]=tone[source[j+1]]*light;output.data[k+2]=tone[source[j+2]]*light;
             if(blend)blend(k,u,v);
             continue;
