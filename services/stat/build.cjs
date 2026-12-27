@@ -54,7 +54,7 @@ function editorData(){
   return JSON.stringify({rows,details,worldMap,levels,version,retiredTargets,legacySize,previousSize,v5Size,themeLabels}).replaceAll('<','\\u003c')
 }
 const hashes = {}, output = [];
-for(const name of ['login','dashboard','hub','editor']){
+for(const name of ['login','dashboard','hub','editor','globus']){
   const html=read('_templates/'+name+'.html').replace('@@DATA@@',editorData).replace('@@STORE@@',()=>read('../../assets/geography/place-store.js'))
     .replace('@@MAP@@',()=>read('_templates/places-map.js'));
   const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)];

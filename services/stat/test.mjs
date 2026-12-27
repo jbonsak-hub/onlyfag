@@ -27,7 +27,7 @@ const send=async(path,body,opts={})=>{
 };
 const event=(row,opts)=>send('/stat/event',{subject:'geografi',category:'verden',quiz:'geokampen',kind:'page',source:'search',...row},opts);
 const get=async(period='7')=>(await send('/stat/data?period='+period)).json();
-for(const [path,next] of [['/stat','stat'],['/stat/','stat'],['/jb/mapwiz','mapwiz'],['/jb/mapwiz/','mapwiz'],['/jb/mapwiz?filter=previous','mapwiz-previous'],['/jb/mapwiz?filter=new','mapwiz-new'],['/jb/mapwiz?filter=states','mapwiz-states']]){
+for(const [path,next] of [['/jb/globus','globus'],['/jb/globus/','globus'],['/stat','stat'],['/stat/','stat'],['/jb/mapwiz','mapwiz'],['/jb/mapwiz/','mapwiz'],['/jb/mapwiz?filter=previous','mapwiz-previous'],['/jb/mapwiz?filter=new','mapwiz-new'],['/jb/mapwiz?filter=states','mapwiz-states']]){
   const res=await send(path);
   assert.equal(res.status,303);
   assert.equal(res.headers.get('location'),'/jb?next='+next);
@@ -39,6 +39,16 @@ assert.match(await (await send('/jb')).text(),/type="password"/);
 assert.equal((await send('/jb/not-a-page')).status,404);
 assert.equal((await send('/jb/login')).status,405);
 assert.equal((await send('/stat/login','password=x')).status,404);
+const globePath='/jb/globus-data';
+const initialGlobe={revision:0,values:[109,35,60,78,128,55]};
+const globeRead=await send(globePath);
+assert.equal(globeRead.status,200);
+assert.match(globeRead.headers.get('cache-control'),/no-store/);
+assert.equal(globeRead.headers.get('cdn-cache-control'),'no-store');
+assert.deepEqual(await globeRead.json(),initialGlobe);
+assert.equal((await send(globePath,initialGlobe)).status,401);
+assert.equal((await send('/jb/globus',initialGlobe)).status,405);
+assert.equal((await worker.fetch(new Request(origin+globePath,{method:'DELETE'}),env,{})).status,405);
 const seed={revision:0,values:defaultLevels};
 const levels=()=>send('/jb/levels?v=6');
 const publicPath='/stat/mapwiz-levels?v=6';
@@ -71,12 +81,25 @@ assert.equal(login.headers.get('location'),'/jb');
 assert.match(login.headers.get('Set-Cookie'),/^__Host-ofJB=.*Path=\/; Secure;/);
 assert.match(login.headers.get('Set-Cookie'),/HttpOnly; SameSite=Strict/);
 cookie=login.headers.get('Set-Cookie').split(';')[0];
-for(const path of ['/stat','/jb','/jb/mapwiz']){
+for(const path of ['/stat','/jb','/jb/mapwiz','/jb/globus','/jb/globus/']){
   const res=await send(path);
   assert.equal(res.status,200);
   assert.match(res.headers.get('cache-control'),/no-store/);
   const html=await res.text();
   assert.doesNotMatch(html,/type="password"/);
+  if(path==='/jb')assert(html.includes('href="/jb/globus"'));
+  const csp=res.headers.get('content-security-policy');
+  if(path.startsWith('/jb/globus')){
+    assert(csp.includes("script-src 'self'"));
+    assert(csp.includes("worker-src 'self'"));
+    assert(csp.includes("img-src 'self' data: blob:"));
+    assert(csp.includes('https://tiles.maps.eox.at'));
+    assert(csp.includes('https://elevation-tiles-prod.s3.amazonaws.com'));
+    assert(html.includes('physical-globe/welcome.js'));
+  }else{
+    assert(!csp.includes("script-src 'self'"));
+    assert(!csp.includes('tiles.maps.eox.at'));
+  }
   if(path==='/jb/mapwiz'){
     const {rows,previousSize,themeLabels}=JSON.parse(html.match(/<script id="data" type="application\/json">([\s\S]+?)<\/script>/)[1]);
     assert.equal(previousSize,992);
@@ -91,6 +114,31 @@ for(const path of ['/stat','/jb','/jb/mapwiz']){
     assert(res.headers.get('content-security-policy').includes("'sha256-"+hash+"'"));
   }
 }
+assert.equal((await send('/jb?next=globus')).headers.get('location'),'/jb/globus');
+const globeSave=(data,headers)=>send(globePath,data,{headers});
+assert.equal((await globeSave(initialGlobe,{Origin:'https://example.invalid'})).status,403);
+assert.equal((await globeSave(initialGlobe,{'Content-Length':'1025'})).status,413);
+assert.equal((await globeSave(initialGlobe,{'Content-Type':'text/plain'})).status,415);
+assert.equal((await globeSave('{',{'Content-Type':'application/json'})).status,400);
+assert.equal((await globeSave({...initialGlobe,extra:true})).status,400);
+for(const revision of [null,-1,'0',1.1,Number.MAX_SAFE_INTEGER,Number.MAX_SAFE_INTEGER+1])
+  assert.equal((await globeSave({...initialGlobe,revision})).status,400);
+for(const values of [null,'',[],[1,1,1,1,1],[1,1,1,1,1,1,1],[-1,1,1,1,1,1],[1,'1',1,1,1,1],[1,1,1.1,1,1,1],
+  [1,1,1,151,1,1],[1,1,1,1,201,1],[1,1,1,1,1,151]])assert.equal((await globeSave({revision:0,values})).status,400);
+assert.equal((await globeSave({...initialGlobe,revision:1})).status,409);
+assert.equal(sql.prepare("SELECT count(*) c FROM sqlite_master WHERE name='globe_settings'").get().c,0);
+let latestGlobe=initialGlobe;
+for(const values of [[0,150,150,150,200,150],[150,0,0,0,0,0]]){
+  const change={revision:latestGlobe.revision,values};
+  const results=await Promise.all([globeSave(change),globeSave(change)]);
+  assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+  latestGlobe={revision:change.revision+1,values};
+  for(const res of results)assert.deepEqual(await res.json(),latestGlobe);
+  assert.deepEqual(await (await send(globePath)).json(),latestGlobe);
+}
+const staleGlobe=await globeSave(initialGlobe);
+assert.equal(staleGlobe.status,409);
+assert.deepEqual(await staleGlobe.json(),latestGlobe);
 assert.equal((await send('/jb?next=stat')).headers.get('location'),'/stat');
 assert.equal((await send('/jb?next=mapwiz')).headers.get('location'),'/jb/mapwiz');
 assert.equal((await send('/jb?next=mapwiz-new')).headers.get('location'),'/jb/mapwiz?filter=new');
@@ -234,6 +282,9 @@ assert.doesNotMatch(JSON.stringify(sql.prepare('select * from activity').all()),
 const s=cookie;
 assert.equal((await send('/jb/logout','',{headers:{Origin:'https://example.invalid'}})).status,403);
 assert.equal((await send('/jb/logout','')).status,204);
+assert.equal((await globeSave(latestGlobe)).status,401);
+assert.deepEqual(await (await send(globePath)).json(),latestGlobe);
+assert.equal((await send('/jb/globus')).status,303);
 assert.equal((await save(seed)).status,401);
 assert.equal((await send('/jb/mapwiz')).status,303);
 assert.equal((await send('/stat/logout','')).status,204);

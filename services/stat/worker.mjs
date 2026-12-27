@@ -1,6 +1,6 @@
 import catalog from './catalog.json' with {type:'json'};
 import '../../assets/geography/place-store.js';
-import {placeKeys,login as loginHtml, dashboard, hub, editor, scriptHashes, defaultLevels, legacySize, previousSize, v5Size, levelsDDL, playableMask} from './pages.mjs';
+import {placeKeys,login as loginHtml, dashboard, hub, editor, globus, scriptHashes, defaultLevels, legacySize, previousSize, v5Size, levelsDDL, playableMask} from './pages.mjs';
 
 const HOST = 'https://onlyfag.no';
 const HOUR = 3600000, DAY = 24 * HOUR;
@@ -63,12 +63,16 @@ function reply(body=null,status=200,headers={}) {
   }});
 }
 function page(name,html,status=200) {
+  const globe=name==='globus';
+  const self=globe?"'self' ":'';
+  const imagery=globe?" https://tiles.maps.eox.at https://elevation-tiles-prod.s3.amazonaws.com; worker-src 'self'":'';
   return reply(html,status,{
     'Content-Type':'text/html;charset=utf-8',
-    'Content-Security-Policy':"default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src "+scriptHashes[name]+"; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    'Content-Security-Policy':"default-src 'none'; img-src 'self' data:"+(globe?" blob:":"")+"; style-src "+self+"'unsafe-inline'; script-src "+self+scriptHashes[name]+"; connect-src 'self'"+imagery+"; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
   });
 }
 function target(next) {
+  if(next==='globus')return '/jb/globus';
   if(next==='mapwiz-map')return '/jb/mapwiz?view=map';
   if(next==='mapwiz-new')return '/jb/mapwiz?filter=new';
   if(next==='mapwiz-themes')return '/jb/mapwiz?filter=themes';
@@ -275,17 +279,55 @@ async function writeLevels(request,db){
   return saved?levelsJSON(saved):levelsJSON(await currentLevels(db),409);
 }
 
+// The public globe only needs six percentages and their revision. The
+// settings live separately from both visitor data and the MapWiz register.
+const globeDefault={revision:0,values:[109,35,60,78,128,55]};
+function globeJSON(row,status=200){
+  const model=row?{revision:row.revision,values:JSON.parse(row.settings)}:globeDefault;
+  return reply(JSON.stringify(model),status,{'Content-Type':'application/json;charset=utf-8'});
+}
+async function currentGlobe(db){
+  try{
+    return await db.prepare('SELECT revision,settings FROM globe_settings WHERE id=1').first();
+  }catch(error){
+    // A public read must not create tables before the first authenticated save.
+    if(!/no such table: (?:main\.)?globe_settings\b/i.test(error.message))throw error;
+    return null;
+  }
+}
+async function writeGlobe(request,db){
+  if(request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()!=='application/json')return reply(null,415);
+  const body=await request.json().catch(()=>null);
+  const {revision,values}=body??{};
+  if(!Number.isSafeInteger(revision)||revision<0||revision>=Number.MAX_SAFE_INTEGER||
+    !Array.isArray(values)||values.length!==6||Object.keys(body).length!==2||
+    !values.every((v,i)=>Number.isInteger(v)&&v>=0&&v<=(i===4?200:150)))return reply(null,400);
+  const settings=JSON.stringify(values);
+  // Compare-and-swap in SQL, including the race between two first saves.
+  const current=await currentGlobe(db);
+  if((current?.revision??0)!==revision)return globeJSON(current,409);
+  let saved;
+  if(!current){
+    await db.prepare('CREATE TABLE IF NOT EXISTS globe_settings (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL, settings TEXT NOT NULL)').run();
+    saved=await db.prepare('INSERT INTO globe_settings (id,revision,settings) VALUES (1,1,?) ON CONFLICT(id) DO NOTHING RETURNING revision,settings').bind(settings).first();
+  }else{
+    saved=await db.prepare('UPDATE globe_settings SET revision=revision+1, settings=? WHERE id=1 AND revision=? RETURNING revision,settings').bind(settings,revision).first();
+  }
+  return saved?globeJSON(saved):globeJSON(await currentGlobe(db),409);
+}
+
 async function serve(request,env,ctx) {
   const url=new URL(request.url);
   if(url.origin!==HOST)return reply(null,404);
-  const path=url.pathname.replace(/^\/(jb(?:\/mapwiz)?|stat)\/$/,'/$1');
+  const path=url.pathname.replace(/^\/(jb(?:\/(?:mapwiz|globus))?|stat)\/$/,'/$1');
   if(!/^\/(?:jb|stat)(?:\/|$)/.test(path))return fetch(request);
-  const isPage=['/jb','/stat','/jb/mapwiz'].includes(path);
+  const isPage=['/jb','/stat','/jb/mapwiz','/jb/globus'].includes(path);
+  const globeData=path==='/jb/globus-data';
   const isLevelsPath=path==='/jb/levels'||path==='/stat/mapwiz-levels';
   const logout=path==='/jb/logout'||path==='/stat/logout';
   const signInPath=path==='/jb/login';
-  if(!isPage&&!logout&&!signInPath&&!isLevelsPath&&path!=='/stat/event'&&path!=='/stat/data')return reply(null,404);
-  const writing=logout||signInPath||path==='/stat/event'||(path==='/jb/levels'&&request.method==='POST');
+  if(!isPage&&!logout&&!signInPath&&!isLevelsPath&&!globeData&&path!=='/stat/event'&&path!=='/stat/data')return reply(null,404);
+  const writing=logout||signInPath||path==='/stat/event'||((path==='/jb/levels'||globeData)&&request.method==='POST');
   if(request.method!==(writing?'POST':'GET')&&!(isPage&&request.method==='HEAD'))return reply(null,405);
   if(writing){
     if(request.headers.get('Origin')!==HOST)return reply(null,403);
@@ -293,6 +335,7 @@ async function serve(request,env,ctx) {
     if(!Number.isInteger(length)||(length<0&&!logout)||length>(isLevelsPath?(url.searchParams.get('v')==='7'?750000:defaultLevels.length+128):1024))return reply(null,413);
   }
   const db=env.DB;
+  if(globeData&&!writing)return db?globeJSON(await currentGlobe(db)):reply(null,503);
   const version=url.searchParams.get('v');
   const size=version==='6'?defaultLevels.length:version==='5'?v5Size:version==='4'?previousSize:legacySize;
   if(isLevelsPath&&!writing&&version==='7')return db?placesJSON(await currentLevels(db)):reply(null,503);
@@ -315,6 +358,7 @@ async function serve(request,env,ctx) {
   const next=url.searchParams.get('next');
   if(!sid){
     if(path==='/jb')return login(next);
+    if(path==='/jb/globus')return reply(null,303,{Location:'/jb?next=globus'});
     const filter=url.searchParams.get('filter');
     const mapwizNext=url.searchParams.get('view')==='map'?'mapwiz-map':['new','states','previous','themes'].includes(filter)?'mapwiz-'+filter:'mapwiz';
     if(isPage)return reply(null,303,{Location:'/jb?next='+(path==='/stat'?'stat':mapwizNext)});
@@ -322,6 +366,8 @@ async function serve(request,env,ctx) {
   }
   if(path==='/jb')return target(next)==='/jb'?page('hub',hub):reply(null,303,{Location:target(next)});
   if(path==='/jb/mapwiz')return page('editor',editor);
+  if(path==='/jb/globus')return page('globus',globus);
+  if(globeData)return writeGlobe(request,db);
   if(isLevelsPath)return version==='7'?writePlaces(request,db):version==='6'?writeLevels(request,db):reply('Last inn redigeringssiden på nytt.',426);
   if(path==='/stat'){
     ctx.waitUntil(cleanup(db,now,time.day));

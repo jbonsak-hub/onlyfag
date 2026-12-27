@@ -14,7 +14,7 @@ Ved bytte av passord brukes `wrangler secret put STAT_PASSWORD`. Innloggede økt
 
 ## Innlogging og Steder
 
-Innlogging på `/jb` gir åtte timers tilgang til arbeidsmenyen, `/stat` og `/jb/mapwiz`. Jobb og lærerinnlogging har egne tilgangskrav. Bygg med hele repoet tilgjengelig. Bygget setter en egen CSP for hvert dokument og leser standardnivåene fra `assets/geography/mapwiz-levels.json`.
+Innlogging på `/jb` gir åtte timers tilgang til arbeidsmenyen, `/stat`, `/jb/mapwiz` og `/jb/globus`. Jobb og lærerinnlogging har egne tilgangskrav. Bygg med hele repoet tilgjengelig. Bygget setter en egen CSP for hvert dokument og leser standardnivåene fra `assets/geography/mapwiz-levels.json`.
 
 Steder i `/jb/mapwiz` bruker D1-bindingen `DB`. De første 1124 plassene i registeret følger rekkefølgen i `mapwiz-levels.json`. Behold denne rekkefølgen. Før første publisering brukes de nyeste lagrede nivåene i v6 eller en tidligere versjon, supplert med fem trippelgrenser fra `place-store.js`. Publisering oppretter `mapwiz_settings_v7` ved behov. Eldre tabeller beholdes.
 
@@ -23,6 +23,12 @@ Steder i `/jb/mapwiz` bruker D1-bindingen `DB`. De første 1124 plassene i regis
 `POST /jb/levels?v=7` krever samme opphav, gyldig økt og JSON med `revision`, `values` og `edits`. Publisering kontrollerer koordinater, tekst, duplikater og nivåfordeling. Utdatert revisjon gir 409 og gjeldende register. Behold minst 14 kartmål per nivå til Geokampen.
 
 `?filter=new` viser trippelgrensene og nye steder. `?filter=themes` viser de tidligere temaoppgavene, `?filter=previous` det tidligere tillegget med steder og flagg og `?filter=states` USAs delstater. Utkast lagres lokalt fram til publisering.
+
+## Globus
+
+Åpne `/jb/globus` for å justere kartet på geografiforsiden. Det offentlige endepunktet `GET /jb/globus-data` gir `revision` og seks prosentverdier i `values`. Rekkefølgen er fjellskygge, høydefarger, dybdefarger, havbunn, fargemetning og fjellstruktur.
+
+`POST /jb/globus-data` krever samme opphav, en gyldig JB-økt og JSON med gjeldende revisjon og seks heltall fra 0 til 150. Fargemetning kan gå opp til 200. Første lagring oppretter den separate tabellen `globe_settings` i samme D1-database. En eldre revisjon gir HTTP 409 med de nyeste verdiene.
 
 ## Telling
 

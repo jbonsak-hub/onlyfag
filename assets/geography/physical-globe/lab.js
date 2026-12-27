@@ -1,4 +1,5 @@
-// Experimental satellite view. The quiz and navigation stay in welcome.js.
+// Shared renderer for the public geography globe and the authenticated JB editor.
+import {favourite,followSettings,editSettings} from './settings.js?v=g39-5450ce57';
 // Keep one complete equirectangular image behind the close-up mosaic.
 import {source} from './satellite.js?v=g36-36cc7968';
 
@@ -16,9 +17,17 @@ async function atlas(z){
       const res=await fetch(source+z+'/'+y+'/'+x+'.jpg',{mode:'cors',signal:controller.signal,
         credentials:'omit',referrerPolicy:'no-referrer'});
       if(!res.ok)throw Error('Satellittbildet er utilgjengelig');
-      const bitmap=await createImageBitmap(await res.blob());
-      ctx.drawImage(bitmap,x*256,y*256);
-      bitmap.close();
+      const blob=await res.blob();
+      if(typeof createImageBitmap==='function'){
+        const bitmap=await createImageBitmap(blob);
+        ctx.drawImage(bitmap,x*256,y*256);
+        bitmap.close();
+      }else{
+        const tile=new Image();
+        tile.src=URL.createObjectURL(blob);
+        try{await tile.decode();ctx.drawImage(tile,x*256,y*256);}
+        finally{URL.revokeObjectURL(tile.src);}
+      }
     }
   }
   try {await Promise.all(Array.from({length:4},load));return image;}
@@ -139,7 +148,7 @@ function colorize(rgba,[shadow,tint,sea,relief,saturation,structure],world,local
   const overview=1-smooth(4,20,scale),showLakes=1-smooth(5,14,scale);
   const mixStrength=unit(structure*1.8+tint);
   const lightingPower=(shadow+(1-overview)*.35*structure)*(.42-.17*overview);
-  return (k,u,v,x,y)=>{
+  return (k,u,v,gain,x,y)=>{
     const fine=x!==undefined&&local, data=fine||world;
     let r=rgba[k]/255,g=rgba[k+1]/255,b=rgba[k+2]/255;
     const mapped=lakes&&showLakes ? lakes.data[Math.floor(v*lakes.height)*lakes.width+Math.floor(u*lakes.width)]*showLakes/255:0;
@@ -208,9 +217,10 @@ function colorize(rgba,[shadow,tint,sea,relief,saturation,structure],world,local
       g+=(bg+contrast-g)*weight;
       b+=(bb+.94*contrast-b)*weight;
     }
-    rgba[k]=255*(r+(.085-r)*mapped*.95);
-    rgba[k+1]=255*(g+(.238-g)*mapped*.95);
-    rgba[k+2]=255*(b+(.34-b)*mapped*.95);
+    // Apply planetary light last, exactly as in the WebGL path.
+    rgba[k]=255*gain*(r+(.085-r)*mapped*.95);
+    rgba[k+1]=255*gain*(g+(.238-g)*mapped*.95);
+    rgba[k+2]=255*gain*(b+(.34-b)*mapped*.95);
   };
 }
 
@@ -219,10 +229,14 @@ export function createLab(home,redraw){
   const buttons=home.querySelectorAll('[data-style]');
   const strength=find('#power'), info=find('#blend'), status=find('.tools [role=status]');
   const world={id:0,world:true,bounds:[.5,.5,1,1],width:2048,height:1024};
-  const combined=find('#combined'), knobs=[...combined.querySelectorAll('input')];
+  const combined=find('#combined'), knobs=combined?[...combined.querySelectorAll('input')]:[];
+  const isPublic=home.hasAttribute?.('data-globe-public');
+  const editor=home.hasAttribute?.('data-globe-editor');
+  let notify,watch;
   const effects=new Float32Array([0,0,0,0,1,0]);
   const layers=effects.subarray(0,4), landStyle=effects.subarray(4);
-  const favourite=[109,35,60,78,128,55].map(n=>n/100);
+  let published=favourite;
+  function applyPercentages(values){values.forEach((value,i)=>{effects[i]=value/100;});}
   const levels=[0,100,100,100,110];
   let local, upcoming, previous, owner, seq=0, worker, style=0;
   let ocean, oceanPixels, oceanLoading=false, oceanError=false;
@@ -273,11 +287,12 @@ export function createLab(home,redraw){
       .finally(()=>{oceanLoading=false;report();redraw();});
   }
   function update(){
-    const a=+strength.value/100;
-    if(terrainOnly()){
+    if(isPublic){
+      applyPercentages(published);
+    }else if(terrainOnly()){
       effects.set([0,0,0,0,1,0]);
     }else if(style===6){
-      effects.set(favourite);
+      applyPercentages(favourite);
     }else if(style===5){
       knobs.forEach((input,i)=>{
         effects[i]=+input.value/100;
@@ -285,6 +300,7 @@ export function createLab(home,redraw){
         input.setAttribute('aria-valuetext',input.value+' prosent');
       });
     }else{
+      const a=+strength.value/100;
       levels[style]=+strength.value;
       effects.set([style>=1&&style<=3 ? a:0, style===2 ? a:0, style===3 ? a:0, style===4 ? a:0,1,0]);
     }
@@ -297,7 +313,7 @@ export function createLab(home,redraw){
   let detail='',close=false,wait,ready=false,unavailable=false;
   function report(){
     clearTimeout(wait);
-    if(!ready)return;
+    if(!ready||!status)return;
     const current=close&&local?local:world;
     const failure=needsHeight()&&(unavailable||current.error);
     status.textContent='';
@@ -344,6 +360,17 @@ export function createLab(home,redraw){
       if(!this.terrain)return null;
       return oceanPixels??=readPixels(ocean);
     },
+    observe(active){
+      if(!isPublic||(!active&&!watch))return;
+      if(!watch){
+        style=5;
+        update();
+        watch=followSettings(values=>{
+          if(values.some((n,i)=>n!==published[i])){published=values;update();}
+        });
+      }
+      watch(active);
+    },
     async world(){
       const cover=find('#loading');
       try{
@@ -378,8 +405,16 @@ export function createLab(home,redraw){
         strength.value=levels[style]??100;
         update();
         find('#legend').textContent=button.title;
+        notify?.();
       };
       strength.oninput=combined.oninput=update;
+      if(editor){
+        style=5;
+        info.hidden=true;
+        combined.hidden=false;
+        update();
+        notify=editSettings(home,knobs,update);
+      }
     },
     hasSheet(renderer,ratio,w,h){
       if(owner!==renderer)return false;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Satellittglobus · OnlyFag</title>
+<title>Globus · JB · OnlyFag</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/geography/physical-globe/welcome.css?v=a9a7078e7000">
 <style>
@@ -140,17 +140,40 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
   #combined label:not(:nth-child(3n+1)){border-left:1px solid var(--of-line)}
   #combined input{height:16px}
 }
+#publication{
+  position:absolute;left:272px;top:14px;min-height:36px;max-width:calc(100% - 340px);
+  display:flex;align-items:center;gap:8px;padding:4px 10px;font-size:12px;font-weight:550;
+}
+#publication-state{display:flex;gap:7px;align-items:center}
+#publication-state::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--of-accent);flex:none}
+#publication[data-state=busy] #publication-state::before{background:#d99629}
+#publication[data-state=error] #publication-state::before{background:#e96345}
+#publication[data-state=preview] #publication-state::before{background:var(--of-muted)}
+#publication-action{font:inherit;font-weight:650;color:var(--of-accent);border:0;background:none;cursor:pointer;
+  padding:4px 0 4px 9px;border-left:1px solid var(--of-line);white-space:nowrap}
+#publication-action:hover{text-decoration:underline}
+#combined input:disabled{cursor:wait}
+@media(max-width:670px){
+  #publication{top:60px;left:14px;max-width:calc(100% - 28px)}
+}
+@media(max-width:540px){
+  #publication{top:109px;left:8px;max-width:calc(100% - 16px);font-size:11px;min-height:32px}
+}
+@media(max-height:510px) and (min-width:541px) and (max-width:670px){
+  #publication{top:12px;left:272px;max-width:calc(100% - 334px);font-size:10px;line-height:1.25}
+}
+#welcome:has(#earth-quiz:not([hidden])) #publication{display:none}
 </style>
 </head>
 <body class="geo-home">
 <main class="content">
-<section data-satellite-lab id="welcome" class="earth-home" aria-label="Interaktiv jordklode">
+<section data-satellite-lab data-globe-editor id="welcome" class="earth-home" aria-label="Interaktiv jordklode">
   <div class="earth-view">
     <div id="loading" role="status">Henter satellittbilder …</div>
     <canvas id="earth-canvas" tabindex="0" role="group" aria-label="Satellittglobus" aria-description="Dra for å rotere, og rull eller klyp for å zoome. Trykk på et sted for å gå nærmere. Dobbelttrykk viser hele jorda. Klikk utenfor kloden for å pause eller fortsette rotasjonen. Bruk piltastene, pluss og minus med tastatur. Mellomrom starter eller pauser rotasjonen."></canvas>
   </div>
   <div class="bar">
-    <a class="control" href="/prototyper/" title="Prototyper" aria-label="Tilbake til prototyper"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m11 5-7 7 7 7M4 12h16"/></svg></a>
+    <a class="control" href="/jb" title="JB" aria-label="Tilbake til JB"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m11 5-7 7 7 7M4 12h16"/></svg></a>
     <select class="control" id="places" aria-label="Gå til et utsnitt">
       <option value="">Gå til …</option>
       <option value="48,14,3.5">Europa</option>
@@ -174,6 +197,10 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
       <svg class="sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
     </button>
   </div>
+  <div class="control" id="publication" data-state="busy">
+    <span id="publication-state" role="status">Henter innstillinger …</span>
+    <button type="button" id="publication-action" hidden></button>
+  </div>
   <div class="earth-layers">
     <div role="group" aria-label="Navigasjon" class="zoom">
       <button type="button" id="earth-overview" title="Vis hele jorda" aria-label="Vis hele jorda">
@@ -190,23 +217,23 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
         <span id="legend"></span>
         <label>Styrke <input id="power" type="range" min="0" max="150" value="100"></label>
       </div>
-      <div class="control" id="combined" role="group" aria-label="Juster kartlag" hidden>
-        <label>Fjellskygge<span aria-hidden="true">85 %</span><input type="range" min="0" max="150" value="85"></label>
-        <label>Høydefarger<span aria-hidden="true">65 %</span><input type="range" min="0" max="150" value="65"></label>
-        <label>Dybdefarger<span aria-hidden="true">60 %</span><input type="range" min="0" max="150" value="60"></label>
-        <label>Havbunn<span aria-hidden="true">110 %</span><input type="range" min="0" max="150" value="110"></label>
-        <label>Fargemetning<span aria-hidden="true">100 %</span><input type="range" min="0" max="200" value="100"></label>
-        <label>Fjellstruktur<span aria-hidden="true">55 %</span><input type="range" min="0" max="150" value="55"></label>
+      <div class="control" id="combined" role="group" aria-label="Juster kartlag på geografiforsiden" hidden>
+        <label>Fjellskygge<span aria-hidden="true">109 %</span><input type="range" min="0" max="150" value="109" disabled></label>
+        <label>Høydefarger<span aria-hidden="true">35 %</span><input type="range" min="0" max="150" value="35" disabled></label>
+        <label>Dybdefarger<span aria-hidden="true">60 %</span><input type="range" min="0" max="150" value="60" disabled></label>
+        <label>Havbunn<span aria-hidden="true">78 %</span><input type="range" min="0" max="150" value="78" disabled></label>
+        <label>Fargemetning<span aria-hidden="true">128 %</span><input type="range" min="0" max="200" value="128" disabled></label>
+        <label>Fjellstruktur<span aria-hidden="true">55 %</span><input type="range" min="0" max="150" value="55" disabled></label>
       </div>
       <div role="group" aria-label="Kartstil" class="styles">
-        <button data-style="0" title="Uten terrengskygger" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 3-1 4-4 3 4 3 3 1 2 7 3-6-3-4-4-2 4-3 5 1"/></svg>Satellitt</button>
+        <button data-style="0" title="Uten terrengskygger" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 3-1 4-4 3 4 3 3 1 2 7 3-6-3-4-4-2 4-3 5 1"/></svg>Satellitt</button>
         <button data-style="6" title="Favoritt · 109 % fjellskygge, 35 % høydefarger, 60 % dybdefarger, 78 % havbunn, 128 % fargemetning og 55 % fjellstruktur" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2.6 2.96 6.02 6.64.97-4.8 4.68 1.13 6.61L12 17.76l-5.94 3.12 1.14-6.61-4.8-4.68 6.64-.97Z"/></svg>Favoritt</button>
         <button data-style="7" title="Det opprinnelige terrengkartet fra geografiforsiden" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 5.5 8.5 3l7 2.5L22 3v15.5L15.5 21l-7-2.5L2 21ZM8.5 3v15.5m7-13V21"/><path d="m4.5 13 2-2 4 1.5 3-3 3.5 2 2.5-2"/></svg>Terreng</button>
         <button data-style="1" title="Lys fra nordvest fremhever rygger og daler" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m2 19 9-15 5 9 3-5 4 11zM11 4 8 19h9l-1-6M10 10l2 1 1-2"/></svg>Fjellskygge</button>
         <button data-style="2" title="Fra grønt lavland via oker til hvitt høyfjell" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Høydefarger</button>
         <button data-style="3" title="Lyseblått viser grunt hav, mørkeblått viser dyphav" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12q3-3 6 0t6 0 8 0M2 17q3-3 6 0t6 0 8 0M4 8l5-6 5 6"/></svg>Land og hav</button>
         <button data-style="4" title="Fremhev rygger, bruddsoner og dyphavsgroper" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 5q2-2 5 0t5 0 5 0 5 0M2 10l4 1 2 8 5-6 3 4 6-8M3 16l2 5m7-2 4 2 5-5"/></svg>Havbunn</button>
-        <button data-style="5" title="Juster skygger, farger, havbunn og fjellstruktur" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5h4m4 0h10M3 12h10m4 0h4M3 19h5m4 0h9M7 3v4h4V3zm6 7v4h4v-4zm-5 7v4h4v-4z"/></svg>Kombinert</button>
+        <button data-style="5" title="Endringer her publiseres på geografiforsiden" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5h4m4 0h10M3 12h10m4 0h4M3 19h5m4 0h9M7 3v4h4V3zm6 7v4h4v-4zm-5 7v4h4v-4z"/></svg>Kombinert</button>
       </div>
     </div>
   </div>
@@ -236,6 +263,7 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
 </main>
 <script>
 (() => {
+  addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
   const key='onlyfag.satellittglobus.dark';
   const button=document.getElementById('theme-toggle');
   function apply(dark){
@@ -244,7 +272,7 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
     button.setAttribute('aria-pressed',String(dark));
     button.title=dark?'Bytt til lys modus':'Bytt til mørk modus';
   }
-  // Start with the geography preference, but keep comparisons local to this prototype.
+  // The editor theme is independent of the published globe.
   try{apply((localStorage.getItem(key)??localStorage.getItem('geoDarkMode'))==='1');}
   catch{apply(false);}
   button.onclick=()=>{
@@ -254,6 +282,6 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
   };
 })();
 </script>
-<script src="/assets/geography/physical-globe/welcome.js?v=g38-ce8bf37"></script>
+<script src="/assets/geography/physical-globe/welcome.js?v=g39-ff7421bb"></script>
 </body>
 </html>

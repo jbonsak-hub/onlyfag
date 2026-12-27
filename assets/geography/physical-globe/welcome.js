@@ -10,6 +10,7 @@
   const narrow = matchMedia('(max-width: 860px)');
   const rad = Math.PI / 180;
   const experimental=home.hasAttribute('data-satellite-lab');
+  const publicGlobe=home.hasAttribute('data-globe-public');
   const radiusFraction=experimental ? .341 : .3728;
   const maxZoom = 512;
   const initialLatitude = 47, initialLongitude = 16;
@@ -65,17 +66,25 @@
   // The camera is independent of tile loading. Never hold up a gesture, a
   // question or the result markers while a higher resolution view is loading.
   const layers=home.querySelector('.earth-layers'), credits=home.querySelector('.earth-credits');
-  // The experimental renderer and elevation data are exclusive to /prototyper/.
-  const lab=experimental ?
-    (await import(new URL('lab.js?v=g38-b8aedce2',directory))).createLab(home,requestFrame) : null;
-  const satelliteButton=layers.querySelector('#earth-satellite');
-  const terrainButton=layers.querySelector('#earth-terrain');
-  const layerStatus=layers.querySelector('[role=status]');
+  let lab=null;
+  if(experimental||publicGlobe){
+    try{
+      const {createLab}=await import(new URL('lab.js?v=g39-164d38ea',directory));
+      lab=createLab(home,requestFrame);
+    }catch(error){
+      if(!publicGlobe)throw error;
+      console.warn('Kunne ikke laste satellittmodulen.',error);
+    }
+  }
+  const satelliteButton=layers?.querySelector('#earth-satellite');
+  const terrainButton=layers?.querySelector('#earth-terrain');
+  const layerStatus=layers?.querySelector('[role=status]');
   const satelliteZoom=8;
   let preferPhoto=!!lab, layerVisible=false;
   let photoImport, photoCache, photoRenderer, offMap=false, photoState='', statusTimer;
   function reportPhoto(state) {
     if(lab){lab.detailStatus(state);return;}
+    if(!layerStatus)return;
     if (state===photoState && (state!=='ready'||photoRenderer===renderer))return;
     photoState=state;
     clearTimeout(statusTimer);
@@ -100,14 +109,14 @@
     if(!photo || offMap){photoCache?.pause();credits.open=false;}
     requestFrame();
   }
-  layers.querySelector('#earth-overview').onclick=()=>{
+  if(layers)layers.querySelector('#earth-overview').onclick=()=>{
     aim(initialLatitude,initialLongitude,1);
     globe.focus();
   };
-  if(lab){
+  if(experimental){
     lab.controls((y,x,z)=>{rotationPreference=false;aim(y,x,z);},factor=>setZoom(factor),
       ()=>{rotationPreference=false;});
-  }else{
+  }else if(!publicGlobe){
     terrainButton.onclick=()=>chooseLayer(false);
     satelliteButton.onclick=()=>chooseLayer(true);
     chooseLayer(false);
@@ -122,7 +131,7 @@
     if(event.key==='Escape'&&credits.open){event.stopPropagation();credits.open=false;}
   });
   function photosEnabled(){
-    return !lab?.terrain && zoom>=(lab?2.1:satelliteZoom) && typeof createImageBitmap==='function';
+    return (!publicGlobe||!!lab) && !lab?.terrain && zoom>=(lab?2.1:satelliteZoom) && typeof createImageBitmap==='function';
   }
   function showPhotos(){
     resetLayer();
@@ -132,6 +141,7 @@
       layerVisible=show;
       return show && lab.hasSheet(renderer,zoom*radiusFraction,canvas.clientWidth,canvas.clientHeight);
     }
+    if(publicGlobe)return false;
     if(layerVisible!==show){
       layers.hidden=!show;
       layerVisible=show;
@@ -511,7 +521,7 @@
         const blend=composite&&lab.software(photo,output.data,scale>=4 ? detail : null,scale);
         const shift=longitude/(2*Math.PI)+1, fine=scale>=4 && !!tileContext;
         for(let i=0;i<lookup.length;i++)if(lookup[i]>=0){
-          const u=lookup[i]+shift-Math.floor(lookup[i]+shift), v=rows[i], k=4*i,light=lights[i];
+          const u=lookup[i]+shift-Math.floor(lookup[i]+shift), v=rows[i], k=4*i,light=blend?1:lights[i];
           if(photo && mosaic){
             const du=u-mosaic.cx;
             const x=(du-Math.floor(du+.5))*mosaic.dx+mosaic.width*.5;
@@ -532,7 +542,7 @@
                   output.data[k+c]=(top*(1-fy)+bottom*fy)*light;
                 }
               }
-              if(blend)blend(k,u,v,x/mosaic.width,y/mosaic.height);
+              if(blend)blend(k,u,v,lights[i],x/mosaic.width,y/mosaic.height);
               continue;
             }
           }
@@ -546,7 +556,7 @@
           }
           if(composite){
             output.data[k]=tone[source[j]]*light;output.data[k+1]=tone[source[j+1]]*light;output.data[k+2]=tone[source[j+2]]*light;
-            if(blend)blend(k,u,v);
+            if(blend)blend(k,u,v,lights[i]);
             continue;
           }
           output.data[k]=source[j]*light;output.data[k+1]=source[j+1]*light;output.data[k+2]=source[j+2]*light;
@@ -597,14 +607,22 @@
     loading=true;
     try {
       let image;
-      if(lab)image=await lab.world();
-      else try {image=await loadTexture('earth-relief-standard.webp');}
+      if(lab)try{image=await lab.world();}
+      catch(error){
+        if(!publicGlobe)throw error;
+        lab.observe(false);
+        lab=null;
+        preferPhoto=false;
+        credits.hidden=true;
+      }
+      if(!image)try {image=await loadTexture('earth-relief-standard.webp');}
       catch {image=await loadTexture('earth-relief.webp?v=20261201-2');detailed=true;}
       // Give the poster a paint opportunity before the GPU driver compiles the program.
       await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
       if(document.hidden || home.style.display==='none')return;
       gl=canvas.getContext('webgl',{alpha:true,depth:false,antialias:false,premultipliedAlpha:false,powerPreference:'low-power'});
       if(gl) {
+        if("drawingBufferColorSpace" in gl)gl.drawingBufferColorSpace="srgb";
         try {renderer=makeGpu(gl);renderer.image(image);}
         catch {
           const layer=document.createElement('canvas');
@@ -621,15 +639,19 @@
   }
   const observer=new IntersectionObserver(entries=>{
     visible=entries[0].isIntersecting;
+    if(publicGlobe)lab?.observe(visible&&!document.hidden);
     if(visible){start();requestFrame();}else stopFrame();
   });
   observer.observe(home);
   // Start the atlas while the articles and quiz scripts below the globe are still parsing.
-  if(routePending) {
+  if(routePending && document.readyState==='loading') {
     document.addEventListener('DOMContentLoaded',()=>{routePending=false;if(visible)start();},{once:true});
-  } else start();
+  } else {routePending=false;start();}
   new ResizeObserver(requestFrame).observe(surface);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopFrame();else if(visible){start();requestFrame();}});
+  document.addEventListener('visibilitychange',()=>{
+    if(publicGlobe)lab?.observe(visible&&!document.hidden);
+    if(document.hidden)stopFrame();else if(visible){start();requestFrame();}
+  });
   canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();stopFrame();renderer=null;surface.classList.remove('has-surface');});
   canvas.addEventListener('webglcontextrestored',()=>{if(texture){renderer=makeGpu(gl);renderer.image(texture);requestFrame();}});
   reducedMotion.addEventListener('change',()=>{
@@ -734,7 +756,7 @@
     event.preventDefault();
     if(event.key.startsWith('Arrow')) interact(); else requestFrame();
   });
-  if(lab)return;
+  if(experimental)return;
   const themeButton = document.getElementById('dark-mode-toggle');
   new MutationObserver(() => themeButton.setAttribute('aria-label', themeButton.title))
     .observe(themeButton, {attributes:true,attributeFilter:['title']});
