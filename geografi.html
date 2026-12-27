@@ -86,11 +86,11 @@ try {
 <script src="assets/geography/earth-layers/model.js?v=36bf7abadd41" defer></script>
 <link rel="stylesheet" href="assets/geography/global-circulation/embed.css?v=4f9d123a08b0">
 <link rel="stylesheet" href="assets/geography/drop-prototype/embed.css?v=6861a6f7e237"><script src="assets/geography/drop-prototype/embed.js?v=b4656d49ca6b" defer></script>
-<link rel="stylesheet" href="assets/geography/physical-globe/welcome.css?v=a9a7078e7000">
+<link rel="stylesheet" href="assets/geography/physical-globe/welcome.css?v=g40-310073b5">
 <link rel="stylesheet" href="/assets/site-nav.css?v=20261205-geo-compact">
 <script src="/assets/site-nav.js?v=20261205-geo-compact" defer></script>
 <link rel="preload" as="image" href="assets/geography/physical-globe/poster.webp?v=20261201-2" fetchpriority="high">
-<link rel="preload" as="script" fetchpriority="high" href="assets/geography/physical-globe/welcome.js?v=g39-ff7421bb">
+<link rel="preload" as="script" fetchpriority="high" href="assets/geography/physical-globe/welcome.js?v=g40-6f6324c3">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
 <style>
@@ -99,10 +99,6 @@ body.weather-lab-wide #klima-romlab .geo-space-lab-frame {
   min-height: 0 !important;
 }
 #klima-romlab .geo-space-lab-frame[hidden] { display: none; }
-</style>
-<style>
-#welcome .earth-credits summary{font-size:10px}
-#welcome .earth-credits div{width:min(330px,90vw);max-height:min(50vh,360px);overflow:auto;overscroll-behavior:contain}
 </style>
 </head>
 <body data-geography-page data-subject="geografi" class="geo-home">
@@ -181,20 +177,48 @@ if (document.documentElement.dataset.theme === 'dark') document.body.classList.a
     <img class="earth-poster" src="assets/geography/physical-globe/poster.webp?v=20261201-2" alt="" fetchpriority="high">
     <canvas id="earth-canvas" tabindex="0" role="group" aria-label="Fysisk jordklode" aria-description="Dra for å rotere, og rull eller klyp for å zoome. Trykk på et sted for å gå nærmere. Dobbelttrykk viser hele jorda. Klikk utenfor kloden for å pause eller fortsette rotasjonen. Bruk piltastene, pluss og minus med tastatur. Mellomrom starter eller pauser rotasjonen."></canvas>
   </div>
-  <details class="earth-credits">
-    <summary>Sentinel-2 · EOX · Høydedata</summary>
-    <div>
-      <a href="https://s2maps.eu/" target="_blank" rel="noopener noreferrer">Sentinel-2 cloudless</a> by
-      <a href="https://maps.eox.at/" target="_blank" rel="noopener noreferrer">EOX IT Services GmbH</a>
-      (Contains modified Copernicus Sentinel data 2024).
-      <br>Farger og projeksjon er tilpasset globusen. Skygger og høydefarger er beregnet fra terrengdata.
-      <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>
-      <p>Konturene av utvalgte innsjøer er fra <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>. Zoom inn for å se strandlinjen i satellittbildet.</p>
-      <p>Høyder og dybder fra <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">Mapzen Terrain Tiles</a>. Skyggene er forsterket. Ved polene og der data mangler vises satellittbildet uten detaljert relieff.</p>
-      <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Kilder og rettigheter</a>
-      <p lang="en">ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736. Australia © Commonwealth of Australia (Geoscience Australia) 2017. Austria © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich. Canada contains information licensed under the Open Government Licence – Canada. Europe produced using Copernicus data and information funded by the European Union – EU-DEM layers. Global ETOPO1, U.S. National Oceanic and Atmospheric Administration. Mexico, INEGI, Continental relief, 2016. New Zealand Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved). Norway © Kartverket. United Kingdom © Environment Agency copyright and/or database right 2015. All rights reserved. United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.</p>
+  <div id="globe-options" hidden>
+    <a href="#globe-sources" aria-haspopup="dialog" aria-controls="globe-sources" title="Kilder og rettigheter for globuskartet">Globuskart</a>
+    <div role="group" aria-label="Kartlag">
+      <label>Landegrenser<input type="checkbox" role="switch" id="globe-borders" autocomplete="off"></label>
+      <label>Navn på land<input type="checkbox" role="switch" id="globe-names" autocomplete="off" disabled></label>
+      <label>Plategrenser<input type="checkbox" role="switch" id="globe-plates" autocomplete="off"></label>
     </div>
-  </details>
+    <div class="globe-note" role="status"></div>
+  </div>
+  <dialog id="globe-sources" class="of-about" aria-labelledby="globe-source-title">
+    <div class="of-about-head">
+      <h2 id="globe-source-title">Globuskart</h2>
+      <button type="button" aria-label="Lukk kartkilder">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13"/></svg>
+      </button>
+    </div>
+    <p><strong>Satellittbilder</strong><br>
+      <a href="https://s2maps.eu/" target="_blank" rel="noopener noreferrer">Sentinel-2 cloudless</a> fra
+      <a href="https://maps.eox.at/" target="_blank" rel="noopener noreferrer">EOX IT Services GmbH</a>.
+      <span lang="en">Contains modified Copernicus Sentinel data 2024.</span> Farger og projeksjon er tilpasset globusen.
+      <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a></p>
+    <p><strong>Terreng og havbunn</strong><br>
+      Høyder og dybder fra <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">Mapzen Terrain Tiles</a>.
+      Skyggene er forsterket. Ved polene og der data mangler vises satellittbildet uten detaljert relieff.</p>
+    <p><strong>Land og innsjøer</strong><br>
+      Landegrenser og utvalgte innsjøer fra <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>.
+      Grensene er veiledende. Zoom inn for å se flere landsnavn.</p>
+    <p><strong>Plategrenser</strong><br>
+      Forenklet modell etter Peter Bird, PB2002. Bearbeidet av <a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener noreferrer">Hugo Ahlenius (Nordpil)</a>.
+      <a href="https://opendatacommons.org/licenses/by/1-0/" target="_blank" rel="noopener noreferrer">ODC-By 1.0</a>.</p>
+    <details>
+      <summary>Flere kilder og rettigheter</summary>
+      <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Høydedata</a>
+      <p lang="en">ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736. Australia © Commonwealth of Australia (Geoscience Australia) 2017. Austria © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich. Canada contains information licensed under the Open Government Licence – Canada. Europe produced using Copernicus data and information funded by the European Union – EU-DEM layers. Global ETOPO1, U.S. National Oceanic and Atmospheric Administration. Mexico, INEGI, Continental relief, 2016. New Zealand Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved). Norway © Kartverket. United Kingdom © Environment Agency copyright and/or database right 2015. All rights reserved. United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.</p>
+    </details>
+  </dialog>
+  <div class="plate-key" role="group" aria-label="Platebevegelser" hidden>
+    <span><i style="--plate:#53e9ff" aria-hidden="true">← →</i>Fra hverandre</span>
+    <span><i style="--plate:#ff7055" aria-hidden="true">→ ←</i>Mot hverandre</span>
+    <span><i style="--plate:#ffd557" aria-hidden="true">⇆</i>Langs hverandre</span>
+  </div>
+  <span class="globe-status" role="status"></span>
   <button id="earth-quiz-start" type="button" aria-label="Start geografiquiz" title="Start geografiquiz">
     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M20 10c0 5.1-5.6 10-7.4 11.4a1 1 0 0 1-1.2 0C9.6 20 4 15.1 4 10a8 8 0 1 1 16 0Z"/>
@@ -202,7 +226,7 @@ if (document.documentElement.dataset.theme === 'dark') document.body.classList.a
     </svg>
   </button>
 </section>
-<script src="assets/geography/physical-globe/welcome.js?v=g39-ff7421bb"></script>
+<script src="assets/geography/physical-globe/welcome.js?v=g40-6f6324c3"></script>
 <section class="page-section" id="kart-fagstoff"><span class="topic-label">Fagstoff</span><h2>Kart</h2><p class="lead">Kart handler om å gjøre jordas runde overflate om til noe vi kan lese på papir eller skjerm. Det høres uskyldig ut, men her starter mye av geografien: målestokk, retning, høyde, koordinater og hva kartet velger å vise eller skjule.</p><div class="card-grid"><article class="info-card"><strong>Kartprojeksjoner</strong><p>Alle verdenskart forvrenger noe, fordi en kule ikke kan brettes helt flatt uten at noe strekkes eller klemmes. Mercatorprojeksjonen bevarer retninger, men gjør områder nær polene altfor store.</p></article><article class="info-card"><strong>Koordinater</strong><p>Breddegrader sier hvor langt nord eller sør man er fra ekvator. Lengdegrader sier hvor langt øst eller vest man er fra nullmeridianen i Greenwich.</p></article><article class="info-card"><strong>Høydekurver</strong><p>Høydekurver viser punkter med samme høyde over havet. Tette høydekurver betyr bratt terreng, mens stor avstand mellom kurvene betyr slakere terreng.</p></article><article class="info-card"><strong>Temakart</strong><p>Temakart viser ett bestemt tema, for eksempel befolkningstetthet, nedbør, jordbruk, olje, naturfare eller konfliktområder.</p></article></div><div class="notice"><strong>Kjerneidé:</strong> Kart er en forenklet modell av virkeligheten. Derfor må kart leses kritisk: målestokk, projeksjon, symbolbruk og utvalg påvirker hvordan vi tolker verden.</div>
 <div class="ww-method geo-source-note">
 <strong>Kilder:</strong>

@@ -146,3 +146,55 @@ body.geo-home.dark-mode .earth-home{
   #earth-quiz-start:not([hidden]){width:40px;height:40px}
   #earth-quiz .eq-next,#earth-quiz .eq-finish{padding-block:9px}
 }
+
+/* Globe tools are part of the existing geography info panel, never the map toolbar. */
+body:not(.geo-home) #globe-options,body.geo-home #onlyfag-sideinfo:has(#globe-options) #of-info-copy,
+#globe-options[hidden],.plate-key[hidden],.globe-status:empty,.globe-note:empty{display:none}
+#globe-options{margin:6px 0 11px}
+#globe-options a,#globe-sources a{color:var(--of-accent);text-decoration:underline;text-underline-offset:3px}
+#globe-options a{display:inline-block;font-weight:600;padding:2px 0;margin-bottom:6px}
+#globe-options label{
+  box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;min-height:36px;margin:0;color:var(--of-ink);font:500 14px/1.35 var(--of-ui);cursor:pointer
+}
+#globe-options label:has(:disabled){color:var(--of-muted);opacity:.68;cursor:default}
+#globe-options input[role=switch]{
+  appearance:none;box-sizing:border-box;flex:none;width:33px;height:19px;padding:2px;
+  margin:0;cursor:inherit;border-radius:20px;background:var(--of-muted);border:0;
+}
+#globe-options input[role=switch]::before{
+  content:"";display:block;width:15px;height:15px;border-radius:50%;background:var(--of-paper);
+}
+#globe-options input:disabled{opacity:.62}
+#globe-options input:checked{background:var(--of-accent)}
+#globe-options input:checked::before{transform:translateX(14px)}
+#globe-options :focus-visible,#globe-sources :focus-visible{outline:2px solid var(--of-accent);outline-offset:3px}
+.globe-note{color:var(--of-muted);font:500 12px/1.4 var(--of-ui);padding:5px 0 1px}
+#globe-sources.of-about{
+  inset:0;margin:auto;width:min(430px,100vw - 24px);max-height:calc(100dvh - 32px);
+  overscroll-behavior:contain;padding:16px 20px 20px
+}
+#globe-sources .of-about-head{position:sticky;top:-16px;background:var(--of-paper);padding:8px 0;margin-top:-8px}
+#globe-sources p{font-size:13px;line-height:1.45}
+#globe-sources details{border-top:1px solid var(--of-line);padding-top:10px;color:var(--of-muted);font-size:12px}
+#globe-sources summary{cursor:pointer;font-size:13px;color:var(--of-accent)}
+#globe-sources details[open] summary{margin-bottom:8px}
+#globe-sources details p{font-size:12px;color:inherit}
+.plate-key,.globe-status{
+  position:absolute;z-index:1;bottom:12px;left:12px;margin:0;
+  padding:7px 10px;pointer-events:none;border-radius:8px;
+  color:#fff;background:#122921ed;box-shadow:0 1px 6px #0e211e24;font:500 12px/1.4 var(--of-ui)
+}
+.plate-key{display:flex;align-items:center;gap:15px}
+.plate-key span{display:flex;align-items:center;gap:6px}
+.plate-key i{color:var(--plate);font:700 14px/1 "Segoe UI Symbol",var(--of-ui);letter-spacing:-1px;min-width:22px;text-align:center}
+.globe-status{left:50%;bottom:62px;transform:translateX(-50%);max-width:90%;width:max-content;text-align:center}
+@media(max-width:680px){
+  .plate-key{gap:11px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);font-size:11px;padding:6px 9px}
+  .plate-key span{flex-direction:column;gap:2px;text-align:center}
+  .globe-status{bottom:78px}
+}
+@media(pointer:coarse){#globe-options label{min-height:41px}}
+@media(forced-colors:active){#globe-options input[role=switch]{appearance:auto}}
+#earth-quiz-start:disabled:not([aria-busy]){opacity:.5;cursor:not-allowed}
+#earth-quiz .eq-borders{white-space:nowrap;color:var(--of-accent);font-size:11px}

@@ -23,8 +23,13 @@
   let requestedAt=0, lastInteraction=0;
   const quizButton=home.querySelector('#earth-quiz-start');
   const normalHelp=canvas.getAttribute('aria-description');
+  let startingWithBorders=false;
+  const mapOptions=publicGlobe?setupMapOptions():null;
   const globe={
+    get borders(){return startingWithBorders||!!mapOptions?.borders;},
     begin() {
+      startingWithBorders=false;
+      mapOptions?.sync();
       rotationPreference=false;
       stopTransition();
       lastTap=null;
@@ -32,6 +37,7 @@
       requestFrame();
     },
     end() {
+      mapOptions?.sync();
       // Keep the player's last view. Space or a click outside resumes rotation.
       stopTransition();
       canvas.setAttribute('aria-description',normalHelp);
@@ -42,26 +48,133 @@
   };
   quizButton.disabled=true;
   quizButton.addEventListener('click',async()=>{
+    if(quizButton.disabled||mapOptions?.names)return;
+    startingWithBorders=!!mapOptions?.borders;
     // Stop any in-flight navigation before the lazy module loads.
     stopTransition();
     quizButton.disabled=true;
     quizButton.setAttribute('aria-busy','true');
+    mapOptions?.sync();
     try {
       if (!quiz) {
-        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=69e418986c2c',directory));
+        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=98953dc11eae',directory));
         quiz=await createQuiz(home,globe);
       }
-      if (home.style.display!=='none') await quiz.open();
+      if (home.style.display!=='none'&&!mapOptions?.names) await quiz.open();
       quizButton.title='Start geografiquiz';
     } catch (error) {
       quizButton.title='Kunne ikke laste quizen. Prøv igjen.';
       console.warn(quizButton.title,error);
     } finally {
       quizButton.disabled=false;
+      startingWithBorders=false;
       quizButton.removeAttribute('aria-busy');
+      mapOptions?.sync();
       if (!quiz?.active) requestFrame();
     }
   });
+
+  function setupMapOptions(){
+    const options=home.querySelector('#globe-options');
+    const sources=home.querySelector('#globe-sources');
+    const borders=options.querySelector('#globe-borders');
+    const names=options.querySelector('#globe-names');
+    const plates=options.querySelector('#globe-plates');
+    const note=options.querySelector('.globe-note');
+    const legend=home.querySelector('.plate-key'),status=home.querySelector('.globe-status');
+    const values={borders:false,names:false,plates:false};
+    let overlay,loading,delay;
+
+    // site-nav builds its shared dialog at DOMContentLoaded. Insert the tools
+    // before either opener measures the dialog, without changing other subjects.
+    function mount(event){
+      if(!event.target.closest('[data-info-trigger]'))return;
+      const info=document.getElementById('onlyfag-sideinfo');
+      if(!info)return;
+      info.querySelector('footer').before(options);
+      options.hidden=false;
+      document.removeEventListener('click',mount,true);
+    }
+    document.addEventListener('click',mount,true);
+    options.querySelector('a').addEventListener('click',event=>{
+      event.preventDefault();
+      sources.querySelector('details').open=false;
+      sources.showModal();
+      sources.scrollTop=0;
+    });
+    sources.querySelector('button').onclick=()=>sources.close();
+    sources.addEventListener('keydown',event=>event.stopPropagation());
+    sources.addEventListener('click',event=>{
+      if(event.target!==sources)return;
+      const {top,left,bottom,right}=sources.getBoundingClientRect();
+      if(event.clientY<top||event.clientY>bottom||event.clientX<left||event.clientX>right)sources.close();
+    });
+
+    function report({pending=false,failed=[]}={}){
+      clearTimeout(delay);
+      status.textContent='';
+      if(failed.some(key=>values[key])){
+        status.textContent='Kartlaget kunne ikke lastes. Slå det av og på for å prøve igjen.';
+      }else if(pending){
+        delay=setTimeout(()=>{status.textContent='Henter kartlag …';},700);
+      }
+    }
+    async function render(){
+      if(!overlay && !values.borders && !values.plates){report();return;}
+      if(loading)return;
+      try{
+        if(!overlay){
+          loading=true;
+          report({pending:true});
+          const {createOverlays}=await import(new URL('overlays.js?v=1aa2e0a6c41e',directory));
+          overlay=createOverlays(surface,requestFrame,report);
+          report();
+        }
+        overlay.set({...values});
+        requestFrame();
+      }catch{report({failed:['borders','names','plates']});}
+      finally{loading=false;}
+    }
+    function sync(){
+      const opening=quizButton.hasAttribute('aria-busy');
+      borders.checked=values.borders;
+      plates.checked=values.plates;
+      names.checked=values.names;
+      names.disabled=!values.borders||!!quiz?.active||opening;
+      legend.hidden=!values.plates;
+      quizButton.disabled=!texture||opening||values.names;
+      const reason='Slå av landsnavn for å starte quizen.';
+      quizButton.title=values.names?reason:'Start geografiquiz';
+      quizButton.setAttribute('aria-label',quizButton.title);
+      note.textContent=values.names ? reason :
+        quiz?.playing && quiz.withBorders ? 'Runden teller i «Topp 5 med grenser».' :
+        quiz?.playing ? 'Landegrenser flytter runden til «Topp 5 med grenser».' :
+        values.borders && !quiz?.active ? 'Egen topp 5 med landegrenser.' : '';
+    }
+    options.addEventListener('change',()=>{
+      const hadBorders=values.borders;
+      values.borders=borders.checked;
+      values.plates=plates.checked;
+      values.names=values.borders && names.checked && !quiz?.active && !quizButton.hasAttribute('aria-busy');
+      if(!hadBorders&&values.borders){
+        if(quizButton.hasAttribute('aria-busy')&&!quiz?.active)startingWithBorders=true;
+        quiz?.useBorders();
+      }
+      sync();
+      render();
+    });
+    sync();
+    return {
+      sync,
+      get borders(){return values.borders;},
+      get names(){return values.names;},
+      draw(){
+        if(!overlay)return;
+        const width=canvas.clientWidth,height=canvas.clientHeight;
+        overlay.draw({lat,lon,radius:Math.min(width,height)*radiusFraction*zoom,width,height});
+      }
+    };
+  }
 
   // The camera is independent of tile loading. Never hold up a gesture, a
   // question or the result markers while a higher resolution view is loading.
@@ -126,8 +239,8 @@
   function resetLayer(){
     if(!lab && zoom<satelliteZoom && preferPhoto)chooseLayer(false);
   }
-  home.addEventListener('pointerdown',e=>{if(credits.open&&!credits.contains(e.target))credits.open=false;});
-  credits.addEventListener('keydown',event=>{
+  if(credits)home.addEventListener('pointerdown',e=>{if(credits.open&&!credits.contains(e.target))credits.open=false;});
+  credits?.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&credits.open){event.stopPropagation();credits.open=false;}
   });
   function photosEnabled(){
@@ -191,7 +304,7 @@
   function draw(now) {
     frame = 0;
     if (!visible || document.hidden) return;
-    const spinning = !quizButton.disabled && !quiz?.active && !pointers.size && (rotationPreference ?? (!reducedMotion.matches && zoom<=1.15));
+    const spinning = !quizButton.hasAttribute('aria-busy') && !quiz?.active && !pointers.size && (rotationPreference ?? (!reducedMotion.matches && zoom<=1.15));
     const inMotion = moving || !!transition;
     // Sparse key presses and wheel events should not be treated as dropped frames.
     const closeUp=lab || zoom>=satelliteZoom;
@@ -213,6 +326,7 @@
     previous = now;
     lon = ((lon + 180) % 360 + 360) % 360 - 180;
     const pixelRadius = renderer.draw(lat * rad, lon * rad, zoom, inMotion, showPhotos());
+    mapOptions?.draw();
     if (quiz?.active) quiz.draw(lat*rad,lon*rad,Math.min(canvas.clientWidth,canvas.clientHeight)*radiusFraction*zoom,
       canvas.clientWidth/2,canvas.clientHeight/2);
     // At the centre of the screen the atlas supplies one texel per 2πR pixels.
@@ -613,7 +727,7 @@
         lab.observe(false);
         lab=null;
         preferPhoto=false;
-        credits.hidden=true;
+        if(credits)credits.hidden=true;
       }
       if(!image)try {image=await loadTexture('earth-relief-standard.webp');}
       catch {image=await loadTexture('earth-relief.webp?v=20261201-2');detailed=true;}
@@ -632,7 +746,9 @@
       } else {renderer=makeSoftware();renderer?.image(image);}
       if (renderer) {
         quizButton.disabled=false;
-        texture=image;requestFrame();
+        texture=image;
+        mapOptions?.sync();
+        requestFrame();
       }
     } catch(error) {console.warn('Kunne ikke starte den interaktive relieffglobusen.',error);}
     finally {loading=false;}

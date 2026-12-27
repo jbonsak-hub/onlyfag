@@ -2,13 +2,20 @@ import {drawQuestions,greatCircle,rankValue} from '../../assets/geography/globe-
 import {catalog} from './catalog.mjs';
 
 const ttl = 2*60*60*1000;
-const ranking = 'SELECT * FROM globe_games WHERE finished IS NOT NULL ORDER BY merit, count DESC, finished, rowid LIMIT 5';
+// Existing games have no marker and remain on the original board. A marker
+// can only be added; turning borders off cannot reclassify the same round.
+const marked = 'EXISTS (SELECT 1 FROM globe_border_games b WHERE b.id=globe_games.id)';
+const mark = (db,id) => db.prepare('INSERT OR IGNORE INTO globe_border_games(id) VALUES(?)').bind(id);
+const ranking = borders => `SELECT id, count, distance, name FROM globe_games
+  WHERE finished IS NOT NULL AND ${borders?'':'NOT '}${marked}
+  ORDER BY merit, count DESC, finished, rowid LIMIT 5`;
 const schema = [
   `CREATE TABLE IF NOT EXISTS globe_games (
     id TEXT PRIMARY KEY, expires INTEGER NOT NULL, state TEXT,
     count INTEGER NOT NULL DEFAULT 0, distance REAL NOT NULL DEFAULT 0,
     finished INTEGER, merit REAL, name TEXT NOT NULL DEFAULT ''
   )`,
+  'CREATE TABLE IF NOT EXISTS globe_border_games (id TEXT PRIMARY KEY REFERENCES globe_games(id) ON DELETE CASCADE)',
   'CREATE INDEX IF NOT EXISTS globe_top ON globe_games(merit,count DESC,finished) WHERE finished IS NOT NULL',
   'CREATE INDEX IF NOT EXISTS globe_expiry ON globe_games(expires)'
 ];
@@ -25,14 +32,21 @@ const hex = bytes => Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join(''
 const hash = async value => hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))));
 const validPoint = p => Number.isFinite(p?.lat) && Math.abs(p.lat)<=90 && Number.isFinite(p.lon) && Math.abs(p.lon)<=180;
 
-async function list(db, me) {
-  const {results}=await db.prepare(ranking).all();
+async function list(db, borders, me) {
+  const {results}=await db.prepare(ranking(borders)).all();
   return results.map(({id,count,distance,name})=>({count,mean:distance/count,name,mine:id===me}));
+}
+
+async function finishedBoard(db,id) {
+  // A /borders call could have raced a batch or a final submission.
+  const borders=!!await db.prepare('SELECT 1 FROM globe_border_games WHERE id=?').bind(id).first();
+  return {borders,rows:await list(db,borders,id)};
 }
 
 async function handler(request,env) {
   const now=Date.now(), db=env.DB;
-  const path=new URL(request.url).pathname.replace(/^\/api\/globe-quiz\//,'/');
+  const url=new URL(request.url);
+  const path=url.pathname.replace(/^\/api\/globe-quiz\//,'/');
   const origin=request.headers.get('Origin');
   const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',Vary:'Origin'};
   const json=(body,status=200)=>Response.json(body,{status,headers});
@@ -49,8 +63,11 @@ async function handler(request,env) {
   }});
   if (env.LIMIT && !(await env.LIMIT.limit({key:request.headers.get('CF-Connecting-IP')||'shared'})).success) return error('rate',429);
   await ensure(db);
-  if (path==='/scores' && request.method==='GET') return json({rows:await list(db)});
-  if (!origin || request.method!=='POST' || !['/start','/batch','/finish','/name'].includes(path)) return error('request',404);
+  if (path==='/scores' && request.method==='GET') {
+    const borders=['1','true'].includes(url.searchParams.get('borders'));
+    return json({borders,rows:await list(db,borders)});
+  }
+  if (!origin || request.method!=='POST' || !['/start','/batch','/finish','/name','/borders'].includes(path)) return error('request',404);
   if (!request.headers.get('Content-Type')?.startsWith('application/json') || Number(request.headers.get('Content-Length'))>8192) return error('body');
   let input;
   try {
@@ -60,20 +77,25 @@ async function handler(request,env) {
     if (!input || typeof input!=='object') return error('body');
   } catch {return error('body');}
 
+  if ((input.borders!==undefined && typeof input.borders!=='boolean') ||
+      (path==='/borders' && input.borders!==true)) return error('borders');
   if (path==='/start') {
     const token=hex(crypto.getRandomValues(new Uint8Array(32)));
     const {data,source,values}=await catalog(env);
     const state={values};
     state.questions=drawQuestions(data,40,state);
-    await db.prepare('INSERT INTO globe_games(id,expires,state) VALUES(?,?,?)')
-      .bind(await hash(token),now+ttl,JSON.stringify(state)).run();
-    return json({token,questions:state.questions,source},201);
+    const id=await hash(token), borders=input.borders===true;
+    const create=db.prepare('INSERT INTO globe_games(id,expires,state) VALUES(?,?,?)')
+      .bind(id,now+ttl,JSON.stringify(state));
+    if(borders) await db.batch([create,mark(db,id)]);
+    else await create.run();
+    return json({token,questions:state.questions,source,borders},201);
   }
 
   const bearer=request.headers.get('Authorization')?.match(/^Bearer ([a-f\d]{64})$/)?.[1];
   if(!bearer) return error('unauthorized',401);
   const id=await hash(bearer);
-  const game=await db.prepare('SELECT * FROM globe_games WHERE id=?').bind(id).first();
+  const game=await db.prepare(`SELECT *, ${marked} AS borders FROM globe_games WHERE id=?`).bind(id).first();
   if(!game || game.expires<=now) return error('expired',401);
   if (path==='/name') {
     if(!game.finished || typeof input.name!=='string') return error('name');
@@ -83,10 +105,13 @@ async function handler(request,env) {
     return json({name});
   }
 
-  if (game.finished) {
-    if (path!=='/finish') return error('finished',409);
-    return json({rows:await list(db,id)});
-  }
+  if(game.finished && path!=='/finish' && path!=='/borders') return error('finished',409);
+  // Repeating the flag on batch and finish covers a dropped notification.
+  // Keep this independent of game.state, which batch updates can overwrite.
+  if(input.borders && !game.borders) await mark(db,id).run();
+  if(game.finished) return json(await finishedBoard(db,id));
+  if(path==='/borders') return json({borders:true});
+  const borders=!!game.borders || input.borders===true;
   const state=JSON.parse(game.state);
   const {offset,guesses}=input;
   const finish=path==='/finish';
@@ -94,7 +119,7 @@ async function handler(request,env) {
       guesses.length>state.questions.length || !guesses.every(validPoint)) return error('guesses');
   // Replay a lost batch response without adding any answers twice.
   if (!finish && guesses.length===24 && offset+24===game.count) {
-    return json({count:game.count,questions:state.questions.slice(-24)});
+    return json({count:game.count,questions:state.questions.slice(-24),borders});
   }
   if(offset!==game.count) return error('out_of_order',409);
   const count=offset+guesses.length;
@@ -109,7 +134,7 @@ async function handler(request,env) {
     WHERE id=? AND count=? AND finished IS NULL`)
     .bind(count,distance,finish ? null : JSON.stringify(state),now+ttl,finish ? now : null,merit,id,offset).run();
   if (result.meta.changes!==1) return error('out_of_order',409);
-  return json(finish ? {rows:await list(db,id)} : {questions,count});
+  return json(finish ? await finishedBoard(db,id) : {questions,count,borders});
 }
 
 export default {
@@ -119,8 +144,11 @@ export default {
   },
   async scheduled(_event,env) {
     await ensure(env.DB);
-    // Retain only the five ranked results beyond the two-hour retry window.
-    await env.DB.prepare(`DELETE FROM globe_games WHERE expires<? AND id NOT IN (SELECT id FROM (${ranking}))`)
+    // Keep five per board after the retry window. Foreign keys remove the
+    // marker with its game, so unfinished and unranked sessions expire too.
+    await env.DB.prepare(`DELETE FROM globe_games WHERE expires<? AND id NOT IN (
+      SELECT id FROM (${ranking(false)}) UNION ALL SELECT id FROM (${ranking(true)})
+    )`)
       .bind(Date.now()).run();
   }
 };

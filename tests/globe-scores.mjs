@@ -222,6 +222,81 @@ test('Global top five favours precision, rewards long play, and isolates names a
   assert.equal(db.prepare('SELECT id FROM sessions').get().id,'another-game');
 });
 
+test('Border mode sticks from start, midway, delayed activation or a retried finish', async t=>{
+  const {call,start}=fixture(t);
+  const read=async borders=>(await call('/scores'+(borders?'?borders=1':''))).rows;
+  await call('/start',{borders:'no'},null,400);
+  await call('/borders',{borders:true},null,401);
+  const game=await call('/start',{borders:true},null,201);
+  assert.equal(game.borders,true);
+  const finish=async({token,questions},km,borders)=>call('/finish',{
+    offset:0,guesses:guesses(questions.slice(0,21),km),borders
+  },token);
+  const first=await finish(game,10,false);
+  assert.equal(first.borders,true);
+  assert.deepEqual(await read(false),[]);
+  assert.equal((await read(true)).length,1);
+
+  const mid=await start();
+  assert.equal(mid.borders,false);
+  await call('/borders',{borders:false},mid.token,400);
+  const mark=token=>call('/api/globe-quiz/borders',{borders:true},token);
+  assert.deepEqual(await mark(mid.token),{borders:true});
+  assert.deepEqual(await mark(mid.token),{borders:true});
+  const batch={offset:0,guesses:guesses(mid.questions.slice(0,24),20),borders:false};
+  assert((await call('/batch',batch,mid.token)).borders);
+  const midway=await call('/finish',{offset:24,guesses:[]},mid.token);
+  assert(midway.borders && midway.rows.some(r=>r.mine && r.count===24));
+
+  // If the immediate notification fails, either subsequent call is enough.
+  const missed=await start();
+  assert((await call('/batch',{...batch,borders:true},missed.token)).borders);
+  assert((await call('/finish',{offset:24,guesses:[]},missed.token)).borders);
+  assert((await finish(await start(),30,true)).borders);
+  assert.deepEqual(await read(false),[]);
+
+  const late=await start();
+  assert.equal((await finish(late,40)).borders,false);
+  await call('/name',{name:'Tora'},late.token);
+  assert.equal((await read(false))[0].name,'Tora');
+  const moved=await mark(late.token);
+  assert(moved.borders && moved.rows.some(r=>r.mine && r.name==='Tora'));
+  assert.deepEqual(await finish(late,40,false),moved);
+  assert.deepEqual(await read(false),[]);
+  const publicRows=await read(true);
+  assert.equal(publicRows.length,5);
+  assert(publicRows.every(r=>!r.mine));
+});
+
+test('Old results need no migration, and cleanup keeps five on each board', async t=>{
+  const {db,env,call}=fixture(t);
+  db.exec(`CREATE TABLE globe_games (
+    id TEXT PRIMARY KEY, expires INTEGER NOT NULL, state TEXT,
+    count INTEGER NOT NULL DEFAULT 0, distance REAL NOT NULL DEFAULT 0,
+    finished INTEGER, merit REAL, name TEXT NOT NULL DEFAULT ''
+  );
+  INSERT INTO globe_games VALUES ('existing',0,NULL,21,21,1,1,'Ada');`);
+  for (const borders of [false,true]) {
+    for(let i=1;i<=6;i++){
+      const {token,questions}=await call('/start',{borders},null,201);
+      const km=borders?i+10:i+20;
+      await call('/finish',{offset:0,guesses:guesses(questions.slice(0,21),km)},token);
+      await call('/name',{name:String(km)},token);
+    }
+  }
+  const unfinished=await call('/start',{borders:true},null,201);
+  db.exec('UPDATE globe_games SET expires=0');
+  await call('/borders',{borders:true},unfinished.token,401);
+  await worker.scheduled({},env);
+  const normal=await call('/api/globe-quiz/scores');
+  const assisted=await call('/api/globe-quiz/scores?borders=1');
+  assert.equal(normal.borders,false);
+  assert.equal(assisted.borders,true);
+  assert.deepEqual(normal.rows.map(r=>r.name),['Ada','21','22','23','24']);
+  assert.deepEqual(assisted.rows.map(r=>r.name),['11','12','13','14','15']);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM globe_games').get().n,10);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM globe_border_games').get().n,5);
+});
 
 test('Geography is varied across globe refills and offline single draws', () => {
   let n=583;

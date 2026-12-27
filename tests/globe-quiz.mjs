@@ -77,16 +77,17 @@ async function mockScores(page, qualifies) {
     const reply = (json,status=200) => route.fulfill({json,status,headers});
     if (pathname==='/start') {
       count = sum = 0;
-      return reply({token,questions:first},201);
+      return reply({token,questions:first,borders:body.borders},201);
     }
     if (pathname==='/scores') return reply({rows});
     if (req.headers().authorization!=='Bearer '+token) return route.fulfill({status:401,headers});
+    if (pathname==='/borders') return reply({borders:true});
     if (pathname==='/name') return reply({name:body.name});
     if (pathname==='/batch' || pathname==='/finish') {
       for (const guess of body.guesses) sum += distanceFrom(questions[count++],guess);
       if (pathname==='/batch') return reply({count,questions:questions.slice(40,64)});
       const mine = {name:'',mean:sum/count,count,mine:true};
-      return reply({rows:qualifies ? [...rows.slice(0,4),mine] : rows});
+      return reply({borders:body.borders,rows:qualifies ? [...rows.slice(0,4),mine] : rows});
     }
     return route.fulfill({status:404,headers});
   });
@@ -143,6 +144,27 @@ try {
       });
       assert(Math.hypot(x-point.x,y-point.y)<1,'The quiz moved the camera');
     }
+    // Globe options must stay inside the about dialog and cannot leak answers.
+    const info = page.getByRole('button',{name:'Om denne siden'});
+    const closeInfo = page.getByRole('button',{name:'Lukk sideinformasjon'});
+    const borders = get('#globe-borders'), names = get('#globe-names');
+    assert.equal(await get('.earth-credits,.earth-layers').count(),0);
+    assert(!await borders.isVisible());
+    await info.click();
+    assert(await names.isDisabled());
+    await get('#globe-options a').click();
+    assert(await get('#globe-sources').isVisible());
+    await page.keyboard.press('Escape');
+    assert(await borders.isVisible());
+    await borders.check();
+    await names.check();
+    assert(await get('#earth-quiz-start').isDisabled());
+    await borders.uncheck();
+    assert(!await names.isChecked() && await names.isDisabled());
+    await get('#globe-plates').check();
+    assert(await get('.plate-key').isVisible());
+    await get('#globe-plates').uncheck();
+    await closeInfo.click();
     const icon = await start.boundingBox();
     assert(icon.width <= 48 && icon.x >= box.x+box.width-70 && icon.y <= box.y+24);
     assert.equal(calls('/start').length,0);
@@ -172,6 +194,14 @@ try {
       assert(await panel.isVisible());
     }
     await tooltip(get('.eq-info'),/elv/i);
+    if (mobile) {
+      await info.click();
+      await borders.check();
+      assert(await names.isDisabled());
+      await borders.uncheck();
+      await closeInfo.click();
+      assert(await get('.eq-borders').isVisible());
+    }
 
     const handle = await get('.eq-handle').boundingBox();
     await page.mouse.move(handle.x+4,handle.y+4);
@@ -202,47 +232,21 @@ try {
       await canvas.press('Home');
       // Project the actual flag target into the front hemisphere, beyond the old 2.25× limit.
       for (let i=0; i<10; i++) await canvas.press('=');
-      const layers = get('.earth-layers'), satellite = get('#earth-satellite');
-      const terrainOnly = async () => {
-        await layers.waitFor();
-        assert.equal(await get('#earth-terrain').getAttribute('aria-pressed'),'true');
-        assert.equal(await satellite.getAttribute('aria-pressed'),'false');
-        assert(!await get('.earth-credits').isVisible());
-      };
-      await terrainOnly();
+      assert.equal(await get('#earth-satellite,#earth-terrain').count(),0);
       const d = Math.PI/180, lat = flagTarget.lat*d, dl = (flagTarget.lon-16)*d;
       const dx = radius * 1.25**10 * Math.cos(lat)*Math.sin(dl);
       const dy = radius * 1.25**10 * (Math.sin(lat)*Math.cos(47*d)-Math.cos(lat)*Math.sin(47*d)*Math.cos(dl));
       await page.touchscreen.tap(x+dx,y-dy);
       await get('.eq-stats').waitFor();
-      assert(await get('#earth-overview').isVisible());
+      assert.equal(await get('#earth-overview').count(),0);
       assert.match(await get('.eq-intro').innerText(),/Sikt mot midten av området/);
       await markerAt(correct,x+dx,y-dy);
       assert(!await arrow.isVisible());
       assert(parseKm(await get('.eq-body strong').innerText()) < 9);
       await fits();
       await tooltip(get('.eq-place'),flagTarget.description);
-      assert.equal(satelliteRequests,0,'Zooming and answering must never opt in to imagery');
-      await satellite.tap();
-      await get('.earth-credits').waitFor();
-      assert.equal(await satellite.getAttribute('aria-pressed'),'true');
-      assert(satelliteRequests > 0);
-      const requested = satelliteRequests;
-      await get('#earth-overview').tap();
-      await get('.earth-layers').waitFor({state:'hidden'});
-      // The cached image must not reappear when zooming back to the same view.
-      for (let i=0; i<10; i++) await canvas.press('=');
-      await terrainOnly();
-      await satellite.tap();
-      await get('.earth-credits').waitFor();
-      assert.equal(satelliteRequests,requested);
-      // Ordinary zooming from 9.31x to 7.45x also clears the selection.
-      await canvas.press('-');
-      await layers.waitFor({state:'hidden'});
-      await canvas.press('=');
-      await terrainOnly();
+      assert(satelliteRequests>0);
       await canvas.press('Home');
-      await layers.waitFor({state:'hidden'});
       assert.equal(await get('.eq-stats b').first().innerText(),'1');
       // The mobile run ends at 21 and misses the list. No name input is offered.
       await page.evaluate(() => {
@@ -259,6 +263,8 @@ try {
       assert(!await get('.eq-info').isVisible());
       assert.equal(await get('#earth-quiz input').count(),0);
       assert.equal(calls('/finish')[0].body.guesses.length,21);
+      assert.equal(calls('/finish')[0].body.borders,true);
+      assert.equal(await get('.eq-category').innerText(),'Topp 5 med grenser');
       assert.equal(calls('/name').length,0);
       await get('.eq-close').tap();
       assert(await start.isVisible());
@@ -337,7 +343,8 @@ try {
         assert.equal(calls(path).length,1);
         const [{method,body}] = calls(path);
         assert.equal(method,'POST');
-        assert.deepEqual(Object.keys(body).sort(),['guesses','offset']);
+        assert.deepEqual(Object.keys(body).sort(),['borders','guesses','offset']);
+        assert.equal(body.borders,false);
         assert.equal(body.offset,offset);
         assert.equal(body.guesses.length,end-offset);
         body.guesses.forEach((g,i)=>{
