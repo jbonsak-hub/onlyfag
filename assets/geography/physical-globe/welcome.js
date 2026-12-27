@@ -45,6 +45,15 @@
       canvas.setAttribute('aria-description',normalHelp);
       requestFrame();
     },
+    view() {
+      const {left,top,width,height}=canvas.getBoundingClientRect();
+      const blocked=[];
+      for(const item of home.querySelectorAll('#earth-quiz,.globe-attribution,.plate-key:not([hidden])')){
+        const box=item.getBoundingClientRect();
+        if(box.width && box.height)blocked.push({left:box.left-left,top:box.top-top,right:box.right-left,bottom:box.bottom-top});
+      }
+      return {lat:lat*rad,lon:lon*rad,width,height,radius:Math.min(width,height)*radiusFraction*zoom,blocked};
+    },
     focus() {canvas.focus({preventScroll:true});},
     hold() {stopTransition();requestFrame();}
   };
@@ -59,7 +68,7 @@
     mapOptions?.sync();
     try {
       if (!quiz) {
-        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=g41-17c872b',directory));
+        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=g42-f07927a6',directory));
         quiz=await createQuiz(home,globe);
       }
       if (home.style.display!=='none'&&globe.canStart) await quiz.open();
@@ -101,7 +110,7 @@
         filterButton.disabled=true;
         try {
           if(!filters){
-            const {setupFilters}=await import(new URL('../globe-quiz/filters.js?v=g41-52a09844',directory));
+            const {setupFilters}=await import(new URL('../globe-quiz/filters.js?v=g42-7404bd8d',directory));
             filters=setupFilters(info,options,quizButton,()=>quiz,sync);
           }
           if(info.open)filters.show();
@@ -112,12 +121,14 @@
       document.removeEventListener('click',mount,true);
     }
     document.addEventListener('click',mount,true);
-    options.querySelector('a').addEventListener('click',event=>{
-      event.preventDefault();
-      sources.querySelector('details').open=false;
-      sources.showModal();
-      sources.scrollTop=0;
-    });
+    for(const link of home.querySelectorAll('a[href="#globe-sources"]')){
+      link.addEventListener('click',event=>{
+        event.preventDefault();
+        sources.querySelector('details').open=false;
+        sources.showModal();
+        sources.scrollTop=0;
+      });
+    }
     sources.querySelector('button').onclick=()=>sources.close();
     sources.addEventListener('keydown',event=>event.stopPropagation());
     sources.addEventListener('click',event=>{
@@ -345,7 +356,7 @@
     const pixelRadius = renderer.draw(lat * rad, lon * rad, zoom, inMotion, showPhotos());
     mapOptions?.draw();
     if (quiz?.active) quiz.draw(lat*rad,lon*rad,Math.min(canvas.clientWidth,canvas.clientHeight)*radiusFraction*zoom,
-      canvas.clientWidth/2,canvas.clientHeight/2);
+      canvas.clientWidth/2,canvas.clientHeight/2,!inMotion && !pointers.size);
     // At the centre of the screen the atlas supplies one texel per 2πR pixels.
     if (lab && !inMotion && !navigator.connection?.saveData)improve();
     if (!lab && !inMotion && pixelRadius*2*Math.PI > texture.naturalWidth*.84 && (zoom>1 || !navigator.connection?.saveData)) improve();

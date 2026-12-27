@@ -19,15 +19,16 @@ function categoryFor(target) {
 }
 const km = n => n.toLocaleString('nb-NO', {maximumFractionDigits:n < 100 ? 1 : 0});
 
-function draggable(panel) {
+function draggable(panel, onMove) {
   const head = panel.querySelector('header');
+  const credit = panel.parentElement.querySelector('.globe-attribution');
   let drag, position;
   function place() {
     if (!position || panel.hidden) return;
     const parent = panel.parentElement;
     const clamp = (value,size) => Math.max(6,Math.min(size-6,value));
     panel.style.left = clamp(position.x, parent.clientWidth-panel.offsetWidth)+'px';
-    panel.style.top = clamp(position.y, parent.clientHeight-panel.offsetHeight)+'px';
+    panel.style.top = clamp(position.y, parent.clientHeight-panel.offsetHeight-(credit?.offsetHeight||0))+'px';
   }
   head.addEventListener('pointerdown',e => {
     if (e.button !== 0 || e.target.closest('button') || drag) return;
@@ -40,10 +41,11 @@ function draggable(panel) {
     position = {x:e.clientX-drag.x, y:e.clientY-drag.y};
     place();
   });
-  head.addEventListener('lostpointercapture',() => {drag=null;});
+  head.addEventListener('lostpointercapture',() => {drag=null;onMove();});
   const resize = new ResizeObserver(place);
   resize.observe(panel.parentElement);
   resize.observe(panel);
+  return place;
 }
 
 // The tooltip is a sibling, so hovering never shifts the panel or its buttons.
@@ -175,7 +177,8 @@ export function createQuiz(home, globe) {
     <g stroke="white" stroke-width="2"><circle r="8" fill="#097751"/><circle r="2.5" fill="white" stroke="none"/></g>
     <polygon points="-7,-6 8,0 -7,6 -4,0" fill="#097751" stroke="white" stroke-width="1.8"/>`;
   home.append(route,panel);
-  draggable(panel);
+  let waitingForView=null;
+  const placePanel=draggable(panel,()=>{if(waitingForView)globe.hold();});
   const find = s => panel.querySelector(s);
   const category = find('.eq-category'), body = find('.eq-body'), info = find('.eq-info');
   const next=find('.eq-next'), finish=find('.eq-finish'), tip=tooltip(home,panel);
@@ -202,6 +205,7 @@ export function createQuiz(home, globe) {
     body.append(note);
   }
   function wait(message) {
+    waitingForView=null;
     tip.hide();
     next.hidden=true;
     retry=null;
@@ -219,6 +223,32 @@ export function createQuiz(home, globe) {
     result=null;
     route.style.display='none';
     tip.hide();
+    if(game.visibleOnly){
+      // The previous result panel is taller than the next question. Start
+      // from a compact card and check again once the real prompt is laid out.
+      wait('');
+      category.textContent='Quiz';
+      placePanel();
+      const view=globe.view();
+      target=game.pick(view);
+      while(target){
+        renderTarget();
+        placePanel();
+        const actual=globe.view();
+        if(game.isVisible(target,actual))return;
+        // Exclude every failed card footprint. This also bounds retries for
+        // very small views, where there may only be one candidate.
+        view.blocked.push(...actual.blocked);
+        target=game.pick(view);
+      }
+      home.classList.remove('eq-guessing');
+      category.textContent='Quiz';
+      wait('Flytt kartet eller zoom ut.');
+      placePanel();
+      waitingForView=JSON.stringify(globe.view());
+      globe.focus();
+      return;
+    }
     target=game.pick();
     if (!target) {
       wait('Henter steder …');
@@ -230,6 +260,9 @@ export function createQuiz(home, globe) {
       });
       return;
     }
+    renderTarget();
+  }
+  function renderTarget() {
     next.textContent='Neste →';
     category.textContent = categoryFor(target);
     if (target.flag) {
@@ -385,6 +418,7 @@ export function createQuiz(home, globe) {
     save=null;
     round++;
     game=target=result=null;
+    waitingForView=null;
     tip.hide();
     panel.hidden=true;
     route.style.display='none';
@@ -411,7 +445,10 @@ export function createQuiz(home, globe) {
     get withBorders() {return !panel.hidden && withBorders;},
     get asking() {return !!target && !result && !ended;},
     // Reproject as the player turns the globe. Never draw through its back.
-    draw(lat,lon,radius,cx,cy) {
+    draw(lat,lon,radius,cx,cy,settled=true) {
+      // Keep a question stable while exploring. Only resume an empty view
+      // after the camera has actually moved, never because a map tile arrived.
+      if(waitingForView && settled && waitingForView!==JSON.stringify(globe.view()))question();
       if (!result) return;
       const sl=Math.sin(lon), cl=Math.cos(lon), st=Math.sin(lat), ct=Math.cos(lat);
       const [outline,line,marker,correct,arrow]=route.children;

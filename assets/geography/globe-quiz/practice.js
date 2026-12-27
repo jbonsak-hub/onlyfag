@@ -75,7 +75,66 @@ function deal(groups,size,last,random) {
   return deck;
 }
 
-export function createPractice(data,{areas,topics},random=Math.random) {
+// Same orthographic camera as quiz.draw. Project individual answers, since
+// a landmark and the city sharing its turn can have different coordinates.
+function visiblePractice(groups,random) {
+  const points=new Map(),rad=Math.PI/180;
+  for(const group of groups)for(const site of group)for(const t of site.variants){
+    const lat=t.lat*rad,lon=t.lon*rad;
+    points.set(t,[Math.cos(lat)*Math.cos(lon),Math.cos(lat)*Math.sin(lon),Math.sin(lat)]);
+  }
+  function project(view){
+    const {lat,lon,radius,width,height,blocked=[]}=view??{};
+    if(![lat,lon,radius,width,height].every(Number.isFinite)||Math.min(radius,width,height)<=0)return ()=>false;
+    const sl=Math.sin(lon),cl=Math.cos(lon),st=Math.sin(lat),ct=Math.cos(lat);
+    const pad=12;
+    return t=>{
+      const point=points.get(t);
+      if(!point)return false;
+      const [a,b,c]=point,forward=a*cl+b*sl;
+      // Exclude the back and the highly compressed strip at the horizon.
+      if(!(forward*ct+c*st>.2))return false;
+      const x=width/2+radius*(b*cl-a*sl),y=height/2+radius*(forward*st-c*ct);
+      if(x<pad||x>width-pad||y<pad||y>height-pad)return false;
+      return !blocked.some(rect=>x>=rect.left-pad&&x<=rect.right+pad&&y>=rect.top-pad&&y<=rect.bottom+pad);
+    };
+  }
+
+  const used=new Set();
+  let pending=[],last;
+  return {
+    practice:true,visibleOnly:true,
+    isVisible(t,view){return project(view)(t);},
+    pick(view){
+      const inside=project(view);
+      const visible=site=>site.variants.some(inside);
+      // Recheck the pending questions on every draw. Only reshuffle when
+      // necessary, keeping the history even when the player leaves a region.
+      let i=pending.findIndex(visible);
+      if(i<0){
+        let pool=groups.map(g=>g.filter(visible)).filter(g=>g.length);
+        if(!pool.length)return null;
+        const fresh=pool.map(g=>g.filter(site=>!used.has(site))).filter(g=>g.length);
+        if(fresh.length)pool=fresh;
+        else for(const g of pool)for(const site of g)used.delete(site);
+        pool.sort((a,b)=>b.length-a.length);
+        pending=deal(pool,pool.reduce((n,g)=>n+g.length,0),last,random);
+        i=0;
+      }
+      [last]=pending.splice(i,1);
+      used.add(last);
+      for(let j=0;j<last.variants.length;j++){
+        const target=last.variants[last.index++ % last.variants.length];
+        if(inside(target))return target;
+      }
+      return null;
+    },
+    record(){},
+    useBorders(){}
+  };
+}
+
+export function createPractice(data,{areas,topics,visibleOnly=false},random=Math.random) {
   const sites=new Map(),countries=new Map();
   for(const t of data){
     if(!areas.includes(areaFor(t))||!topics.includes(topicFor(t)))continue;
@@ -94,6 +153,7 @@ export function createPractice(data,{areas,topics},random=Math.random) {
   if(!sites.size)return null;
   for(const site of sites.values())shuffle(site.variants,random);
   const groups=[...countries.values()].sort((a,b)=>b.length-a.length);
+  if(visibleOnly)return visiblePractice(groups,random);
   let deck=[],position=0,last;
   return {
     practice:true,

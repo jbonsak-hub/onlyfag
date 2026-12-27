@@ -1,10 +1,10 @@
-import {createPractice} from './practice.js?v=g41-4986a959';
+import {createPractice} from './practice.js?v=7ea1250f7a71';
 import {localCatalog} from './online.js?v=g41-446f283c';
 
 const groups=[
   ['areas','Verdensdeler',[
     ['EU','Europa'],['AS','Asia'],['AF','Afrika'],['OC','Oseania'],
-    ['NA','Nord-Amerika'],['SA','Sør-Amerika'],['AN','Antarktis'],['XX','Hav og Arktis']
+    ['NA','Nord-Amerika'],['SA','Sør-Amerika']
   ]],
   ['topics','Temaer',[
     ['countries','Land'],['cities','Byer'],['nature','Naturgeografi'],
@@ -26,18 +26,18 @@ export function setupFilters(info,options,start,getQuiz,refresh) {
   back.hidden=true;
   heading.before(back);
 
-  menu.innerHTML=groups.map(([key,title,entries])=>`
-    <div role="group" aria-labelledby="globe-${key}" class="filter-group">
-      <div class="filter-heading">
-        <strong id="globe-${key}">${title}</strong>
-        <label><input type="checkbox" data-all="${key}" aria-label="Alle ${title.toLowerCase()}" autocomplete="off" checked>Alle</label>
-      </div>
+  menu.innerHTML='<div class="filter-columns">'+groups.map(([key,title,entries])=>`
+    <div role="group" aria-label="${title}" class="filter-group">
+      <label class="filter-all"><input type="checkbox" data-all="${key}" aria-label="Alle ${title.toLowerCase()}" autocomplete="off" checked>Alle</label>
       ${entries.map(([value,label])=>`<label><input type="checkbox" name="${key}" value="${value}" autocomplete="off" checked>${label}</label>`).join('')}
     </div>`).join('')+`
+    </div>
+    <label class="filter-view"><input type="checkbox" id="globe-visible-only" autocomplete="off">Kun synlig kartutsnitt</label>
     <div class="filter-actions">
       <span role="status"></span>
       <button type="button" id="globe-filter-play">Start quiz</button>
     </div>`;
+  const visible=menu.querySelector('#globe-visible-only');
   const play=menu.querySelector('#globe-filter-play');
   const note=menu.querySelector('[role=status]');
   const boxes=groups.map(([key])=>({
@@ -53,7 +53,7 @@ export function setupFilters(info,options,start,getQuiz,refresh) {
     const blocked=!active && !filtered && options.querySelector('#globe-names').checked;
     play.textContent=active?'Fortsett':'Start quiz';
     play.disabled=!!problem||(!active && start.disabled);
-    note.textContent=problem || (blocked?'Slå av landsnavn' : trying?'Lagres ikke':'');
+    note.textContent=problem || (blocked?'Slå av landsnavn':'');
   }
   function apply(){
     const quiz=getQuiz();
@@ -86,13 +86,15 @@ export function setupFilters(info,options,start,getQuiz,refresh) {
     refresh();
   }
   menu.addEventListener('change',event=>{
-    selected={};
-    filtered=false;
+    selected={visibleOnly:visible.checked};
+    filtered=visible.checked;
     for(const {key,all,items} of boxes){
       if(event.target===all)for(const item of items)item.checked=all.checked;
       const values=items.filter(item=>item.checked).map(item=>item.value);
       all.checked=values.length===items.length;
       all.indeterminate=!all.checked && values.length>0;
+      // The world selection still includes the open seas and polar regions.
+      if(key==='areas' && all.checked)values.push('AN','XX');
       selected[key]=values;
       if(!all.checked)filtered=true;
     }
