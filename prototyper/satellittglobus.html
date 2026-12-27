@@ -28,13 +28,14 @@ body.geo-home>main.content{height:100%}
 .zoom button,.zoom #earth-overview{font-size:21px;line-height:1;width:34px;height:34px;display:grid;place-items:center;padding:0}
 .tools{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:grid;justify-items:center;gap:5px;width:min(688px,100% - 26px)}
 .styles{width:100%}
-.styles button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;height:36px;padding:0 5px;font-size:12px;white-space:nowrap}
+.styles button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:5px;height:36px;padding:0 5px;font-size:12px;white-space:nowrap}
 .styles svg{flex:none}
 .tools [role=status]:not(:empty){bottom:calc(100% + 6px);pointer-events:none}
 #blend{padding:5px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
 #legend{color:var(--of-muted);font-weight:500}
 #blend label{display:flex;align-items:center;gap:7px}
 input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:20px}
+.styles button[data-style="6"][aria-pressed=true] svg{fill:currentColor}
 #combined{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 0;padding:6px 0}
 #combined label{display:grid;grid-template-columns:1fr auto;align-items:center;padding-inline:13px;font-size:12px;white-space:nowrap}
 #combined label:not(:nth-child(3n+1)){border-left:1px solid var(--of-line)}
@@ -69,8 +70,9 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
 }
 @media(max-width:540px){
   .tools{width:calc(100% - 12px);bottom:6px}
-  .earth-layers .styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .styles button{font-size:11px;flex-direction:row;height:36px;gap:4px;padding:0 2px}
+  .earth-layers .styles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+  .styles button{grid-column:span 3;font-size:11px;flex-direction:column;height:38px;gap:1px;padding:0 1px}
+  .styles button:nth-child(n+5){grid-column:span 4}
   .styles svg{width:16px;height:16px}
   #combined{grid-template-columns:1fr 1fr;row-gap:5px}
   #combined label:nth-child(odd){border:0}
@@ -82,7 +84,7 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
   #welcome:has(#combined[hidden]) :is(.zoom,.earth-credits){bottom:148px}
   #welcome:has(#combined[hidden]):has(#blend[hidden]) :is(.zoom,.earth-credits){bottom:94px}
   .earth-credits div{max-height:48dvh}
-  #welcome:not(:has(#earth-quiz:not([hidden]))) :is(.zoom,.earth-credits){bottom:auto;top:60px}
+  #welcome:not(:has(#earth-quiz:not([hidden]))) :is(.zoom,.earth-credits){bottom:auto!important;top:60px}
   #welcome:not(:has(#earth-quiz:not([hidden]))) .earth-credits div{bottom:auto;top:calc(100% + 6px)}
 }
 @media(max-height:510px) and (min-width:541px){
@@ -117,6 +119,7 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
 }
 @media(max-height:510px) and (max-width:540px){
   .styles button{height:27px}
+  .styles svg{display:none}
   #combined{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:1px}
   #combined label:nth-child(n){border:0;padding-inline:5px;font-size:10px}
   #combined label{grid-template-columns:1fr;justify-items:center}
@@ -137,6 +140,12 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
     <a class="control" href="/prototyper/" title="Prototyper" aria-label="Tilbake til prototyper"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m11 5-7 7 7 7M4 12h16"/></svg></a>
     <select class="control" id="places" aria-label="Gå til et utsnitt">
       <option value="">Gå til …</option>
+      <option value="48,14,3.5">Europa</option>
+      <option value="40,-100,3.05">Nord-Amerika</option>
+      <option value="-18,-60,2.4">Sør-Amerika</option>
+      <option value="8,19,2.1">Afrika</option>
+      <option value="31,91,2.65">Asia</option>
+      <option value="-15.9,-69.35,9.5">Titicacasjøen</option>
       <option value="27.4,104,7.4">Kina og Himalaya</option>
       <option value="61.3,6.2,64">Vestlandet</option>
       <option value="45.9,10,34">Alpene</option>
@@ -145,8 +154,7 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
       <option value="-19,-69,16">Andesfjellene</option>
       <option value="36.1,-112.1,200">Grand Canyon</option>
       <option value="47.75,-87.5,22">Lake Superior</option>
-      <option value="-18,-60,2.4">Sør-Amerika</option>
-      <option value="8,19,1.15">Afrika</option>
+      <option value="8,19,1.15">Afrika på globusen</option>
     </select>
   </div>
   <div class="earth-layers">
@@ -175,6 +183,7 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
       </div>
       <div role="group" aria-label="Kartstil" class="styles">
         <button data-style="0" title="Uten terrengskygger" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 3-1 4-4 3 4 3 3 1 2 7 3-6-3-4-4-2 4-3 5 1"/></svg>Satellitt</button>
+        <button data-style="6" title="Favoritt · 109 % fjellskygge, 35 % høydefarger, 60 % dybdefarger, 78 % havbunn, 128 % fargemetning og 55 % fjellstruktur" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2.6 2.96 6.02 6.64.97-4.8 4.68 1.13 6.61L12 17.76l-5.94 3.12 1.14-6.61-4.8-4.68 6.64-.97Z"/></svg>Favoritt</button>
         <button data-style="1" title="Lys fra nordvest fremhever rygger og daler" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m2 19 9-15 5 9 3-5 4 11zM11 4 8 19h9l-1-6M10 10l2 1 1-2"/></svg>Fjellskygge</button>
         <button data-style="2" title="Fra grønt lavland via oker til hvitt høyfjell" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Høydefarger</button>
         <button data-style="3" title="Lyseblått viser grunt hav, mørkeblått viser dyphav" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12q3-3 6 0t6 0 8 0M2 17q3-3 6 0t6 0 8 0M4 8l5-6 5 6"/></svg>Land og hav</button>
@@ -192,7 +201,8 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
       <br>Farger og projeksjon er tilpasset globusen. Skygger og høydefarger er beregnet fra terrengdata.
       <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a>
       <p>Havbunn viser relieffet fra det fysiske kartet på geografiforsiden. Dybdefargene i Kombinert viser grunt hav i lyseblått og dyphav i mørkeblått.</p>
-      <p>Fargemetning justerer landfargene. 100 % beholder de vanlige fargene. Fjellstruktur fremhever små rygger og daler fra terrengkartet. Innstillingene er visuelle og angir ingen målt størrelse.</p>
+      <p>I Favoritt og Kombinert vises terrengkartet sammen med satellittbilder. Fargemetning forsterker særlig grønn vegetasjon. Fjellstruktur fremhever rygger og daler. Prosentene styrer utseendet.</p>
+      <p>Konturene av utvalgte innsjøer er fra <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>. Zoom inn for å se strandlinjen i satellittbildet.</p>
       <p>Høyder og dybder fra <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">Mapzen Terrain Tiles</a>. Skyggene er forsterket. Ved polene og der data mangler vises satellittbildet uten detaljert relieff.</p>
       <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Kilder og rettigheter</a>
       <p lang="en">ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736. Australia © Commonwealth of Australia (Geoscience Australia) 2017. Austria © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich. Canada contains information licensed under the Open Government Licence – Canada. Europe produced using Copernicus data and information funded by the European Union – EU-DEM layers. Global ETOPO1, U.S. National Oceanic and Atmospheric Administration. Mexico, INEGI, Continental relief, 2016. New Zealand Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved). Norway © Kartverket. United Kingdom © Environment Agency copyright and/or database right 2015. All rights reserved. United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.</p>
@@ -206,6 +216,6 @@ input{accent-color:var(--of-accent);cursor:pointer;width:106px;margin:0;height:2
   </button>
 </section>
 </main>
-<script src="/assets/geography/physical-globe/welcome.js?v=g36-a6dc9735"></script>
+<script src="/assets/geography/physical-globe/welcome.js?v=g37-712555a"></script>
 </body>
 </html>

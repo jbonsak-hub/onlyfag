@@ -68,3 +68,32 @@ test('Combined starts heights alongside photos and only pairs matching views', a
   finish(jobs[3]);
   assert.equal(shown.length,4);
 });
+
+test('Favourite is independent of Combined and starts in Satellite', t=>{
+  const previous=globalThis.Image;
+  globalThis.Image=class{decode(){return new Promise(()=>{});}};
+  t.after(()=>{if(previous===undefined)delete globalThis.Image;else globalThis.Image=previous;});
+  const buttons=[0,5,6].map(style=>({dataset:{style},setAttribute(){}}));
+  const sliders=[85,65,60,110,127,55].map(value=>({value,previousElementSibling:{},setAttribute(){}}));
+  const elements={};
+  const lab=createLab({
+    querySelectorAll:()=>buttons,
+    querySelector:s=>elements[s]??={querySelectorAll:()=>sliders}
+  },()=>{});
+  lab.controls(()=>{},()=>{});
+  const uniforms={};
+  function capture(k,v){uniforms[k]=Array.from(v,x=>Math.round(x*100));}
+  const bind=lab.gpu({getUniformLocation:(_,name)=>name,uniform1f(){},uniform4fv:capture,uniform2fv:capture},{},()=>{});
+  function values(){bind(false,2);return [...uniforms.effects,...uniforms.landStyle];}
+  assert.deepEqual(values(),[0,0,0,0,100,0]);
+  buttons[1].onclick();
+  const custom=values();
+  buttons[2].onclick();
+  assert.deepEqual(values(),[109,35,60,78,128,55]);
+  assert.equal(elements['#combined'].hidden,true);
+  assert.equal(elements['#blend'].hidden,true);
+  buttons[1].onclick();
+  assert.deepEqual(values(),custom);
+  buttons[0].onclick();
+  assert.deepEqual(values(),[0,0,0,0,100,0]);
+});

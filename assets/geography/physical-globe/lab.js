@@ -25,175 +25,192 @@ async function atlas(z){
   finally{controller.abort();clearTimeout(timeout);}
 }
 
-// The first four controls mix shading, elevation, depth and seabed.
-// The last two affect only land. At 100% saturation the palette is unchanged.
-const uniforms=`uniform sampler2D worldMask,localMask,ocean;
+// Use the physical atlas's existing fine relief once. A second high-pass
+// filter here used to turn small variations into black lines during motion.
+const uniforms=`uniform sampler2D worldMask,localMask,ocean,inland;
   uniform vec4 effects;
   uniform vec2 landStyle;
-  uniform float hasWorld,hasLocal,hasOcean;
-
-  float structure(sampler2D map,vec2 uv,vec3 centre,vec2 stepUV){
-    // Subtract the neighbourhood average, keeping the actual slope detail
-    // without replacing the satellite colours. Tiles have a two-pixel apron.
-    vec3 neighbours=texture2D(map,uv+stepUV).rgb+texture2D(map,uv-stepUV).rgb
-      +texture2D(map,uv+vec2(stepUV.x,-stepUV.y)).rgb
-      +texture2D(map,uv+vec2(-stepUV.x,stepUV.y)).rgb;
-    return dot(centre-.25*neighbours,vec3(.28,.60,.12));
-  }
-  float rock(vec2 uv,vec3 bed,bool tiled){
-    if(!tiled)return structure(ocean,uv,bed,vec2(1.75/4096.,1.75/2048.));
-    vec2 grid=vec2(24.,12.);
-    vec2 tile=vec2(fract(uv.x),clamp(uv.y,0.,.999999))*grid;
-    vec2 cell=floor(texture2D(pages,(floor(tile)+.5)/grid).rg*255.+.5);
-    vec2 pos=(cell+(fract(tile)*900.+2.)/904.)/4.;
-    return structure(tiles,pos,bed,vec2(1.75/3616.));
-  }`;
+  uniform float hasWorld,hasLocal,hasOcean,zoomLevel;`;
 function shader(sample){
   return `${sample}
     vec2 delta=uv-bounds.xy;
     delta.x-=floor(delta.x+.5);
     vec2 st=delta*bounds.zw+.5;
     float edge=max(abs(st.x-.5),abs(st.y-.5));
-    float fine=showSatellite*(1.-smoothstep(.483,.501,edge));
+    float fine=showSatellite*(1.-smoothstep(.46,.501,edge));
     if(fine>0.)land=mix(land,texture2D(satellite,st).rgb,fine);
     vec3 c=land*(1.73-.73*land);
+    if(!any(greaterThan(effects,vec4(0.))) && landStyle.y==0. && landStyle.x==1.){
+      gl_FragColor=vec4(c*gain,coverage);
+      return;
+    }
+    float overview=1.-smoothstep(4.,20.,zoomLevel);
+    float mapped=0.;
+    if(zoomLevel<14.)mapped=texture2D(inland,uv).r*(1.-smoothstep(5.,14.,zoomLevel));
     vec3 bed=vec3(0.);
-    bool tiled=false;
-    float water=0.,lake=0.;
+    float water=0.,lake=0.,blue=0.;
     if(hasOcean>0.){
-      if(detail>.5)tiled=terrainDetail(uv,ocean,bed);
-      if(!tiled)bed=texture2D(ocean,uv,-.65).rgb;
-      // A dark inland lake can have a positive surface elevation AND
-      // negative bottom heights on adjoining DEM patches. Neither is land.
-      float blue=clamp((bed.b-bed.r-.07)*9.,0.,1.)*clamp((bed.b-bed.g+.006)*16.,0.,1.);
+      if(detail<.5 || !terrainDetail(uv,ocean,bed))bed=texture2D(ocean,uv,-.32).rgb;
+      blue=clamp((bed.b-bed.r-.07)*9.,0.,1.)*clamp((bed.b-bed.g+.006)*16.,0.,1.);
       float dark=1.-smoothstep(.085,.17,max(max(land.r,land.g),land.b));
       water=blue*max(dark,clamp((land.b-land.r)*15.,0.,1.));
       lake=water*dark;
     }
-    vec4 m=vec4(.50196,0.,0.,.50196);
-    if(any(greaterThan(effects.xyz,vec3(0.)))){
+    // Preserve high-altitude lakes even if a mixed shoreline pixel is
+    // brown in the satellite image or the DEM says it is above sea level.
+    water=max(water,mapped);
+    lake=max(lake,mapped);
+    vec4 m=vec4(128./255.,0.,0.,128./255.);
+    if(any(greaterThan(effects.xyz,vec3(0.))) || landStyle.y>0.){
       if(hasWorld>0. && (fine<1. || hasLocal<.5))m=texture2D(worldMask,vec2(fract(uv.x),uv.y));
       if(fine>0.&&hasLocal>0.)m=mix(m,texture2D(localMask,st),fine);
-      float polar=smoothstep(.028,.083,min(uv.y,1.-uv.y));
-      float h=m.g, depth=m.b;
-      float shade=effects.x*(m.r*255.-128.)/128.*(1.-water);
+    }
+    float h=m.g,depth=m.b;
+    if(water<1.){
+      float sand=smoothstep(.015,.18,c.r-c.b)*(1.-smoothstep(-.045,.045,c.g-c.r));
+      float terrain=hasOcean*overview*(1.-blue)*min(.92,landStyle.y*(.89+.33*sand)+.14*effects.y);
+      vec3 earth=mix(c,bed,terrain);
+      // A modest height tint leaves lowland soil and vegetation visible.
       if(effects.y>0.){
-        vec3 tint=mix(vec3(.38,.65,.34),vec3(.95,.76,.39),min(1.,h*4.));
-        tint=mix(tint,vec3(.86,.45,.26),clamp((h-.25)*2.5,0.,1.));
-        tint=mix(tint,vec3(.96,.91,.85),clamp((h-.65)/.35,0.,1.));
-        c=mix(c,tint,.56*effects.y*min(1.,h*90.)*(1.-water));
+        vec3 tint=mix(vec3(.42,.62,.38),vec3(.82,.70,.52),smoothstep(.02,.34,h));
+        tint=mix(tint,vec3(.85,.79,.72),smoothstep(.34,.96,h));
+        earth=mix(earth,tint,min(1.,h*90.)*effects.y*(.34-.13*terrain));
       }
-      if(effects.z>0.){
-        vec3 sea=mix(vec3(.23,.76,.81),vec3(.045,.35,.59),min(1.,depth*3.));
-        sea=mix(sea,vec3(.014,.085,.23),clamp(1.5*depth-.5,0.,1.));
-        c=mix(c,sea,min(1.,.82*effects.z)*polar*min(1.,depth*55.)*(1.-lake));
-        shade+=effects.z*(m.a*255.-128.)/128.*(1.-lake);
-      }
+      float shade=(effects.x+(1.-overview)*.35*landStyle.y)*(m.r*255.-128.)/128.;
+      float slope=1.-.54*terrain;
+      float lighting=shade*slope*(.42-.17*overview);
+      earth+=lighting*(lighting<0. ? earth : 1.-earth);
+      float green=smoothstep(-.02,.085,c.g-c.r)*smoothstep(.01,.11,c.g-c.b);
+      float mixStrength=min(1.,landStyle.y*1.8+effects.y);
+      float sat=landStyle.x-1.;
+      // Extra saturation mainly goes to plants. Avoid amplifying the
+      // yellow/orange cast of bare terrain and the reds of rock shadows.
+      sat=min(0.,sat)+max(0.,sat)*(.15+.84*green);
+      sat-=mixStrength*overview*sand*.19*min(1.,landStyle.x);
+      float luma=dot(earth,vec3(.2126,.7152,.0722));
+      earth+=(earth-luma)*sat;
+      earth+=(1.-smoothstep(.09,.43,luma))*vec3(.045,.067,.055)*mixStrength*overview;
+      // White summit detail must be present in the relief or the photo.
+      // Elevation alone would turn dry plateaus into snowfields.
+      float white=max(min(c.r,min(c.g,c.b)),min(bed.r,min(bed.g,bed.b))*overview);
+      float snow=smoothstep(.69,.94,white)*mixStrength;
+      earth=mix(earth,max(earth,vec3(white)),snow);
+      c=mix(c,earth,1.-water);
+    }
+    if(effects.z>0.){
+      float polar=smoothstep(.028,.083,min(uv.y,1.-uv.y));
+      vec3 sea=mix(vec3(.23,.76,.81),vec3(.045,.35,.59),min(1.,depth*3.));
+      sea=mix(sea,vec3(.014,.085,.23),clamp(1.5*depth-.5,0.,1.));
+      c=mix(c,sea,min(1.,.82*effects.z)*polar*min(1.,depth*55.)*(1.-lake));
+      float shade=effects.z*(m.a*255.-128.)/128.*(1.-lake);
       c+=shade*(shade<0. ? .54*c : .43*(1.-c));
     }
-    if(landStyle.x!=1. || landStyle.y>0.){
-      // Boost the distinction between forest, grassland and dry soil from
-      // the photograph itself. Preserve brightness and the ocean palette.
-      float dry=(1.-water)*(1.-clamp((land.b-land.r)*14.,0.,1.));
-      float luma=dot(c,vec3(.2126,.7152,.0722));
-      float sat=landStyle.x-1.;
-      vec3 extra=max(0.,sat)*.44*(land-vec3(dot(land,vec3(.2126,.7152,.0722))));
-      c+=dry*((c-luma)*sat+extra);
-      if(landStyle.y>0. && dry>0. && hasOcean>0.){
-        float contrast=rock(uv,bed,tiled);
-        float amount=landStyle.y*dry*clamp((bed.r-bed.b+.045)*18.,0.,1.);
-        // Near the ground these atlas pixels span many screen pixels.
-        // Ease off so the high-resolution imagery can show through.
-        amount*=1.-.65*smoothstep(2100.,9500.,radius);
-        float change=clamp(1.42*contrast,-.245,.245)*amount;
-        c+=change*min(vec3(1.),(change<0. ? c : 1.-c)*3.);
-      }
-    }
     if(effects.w>0. && water>0.){
-      // Retain the shaded structures even when the user turns up depth tint.
       float contrast=(bed.g-.39)*(.15+1.15*max(0.,effects.w-1.));
       bed+=vec3(.8,1.,.94)*contrast;
       float weight=min(1.,effects.w)*(1.-.26*min(1.,effects.z));
-      c=mix(c,bed,water*weight);
+      c=mix(c,bed,water*weight*hasOcean);
     }
+    c=mix(c,vec3(.085,.238,.34),mapped*.95);
     gl_FragColor=vec4(c*gain,coverage);`;
 }
 
 const unit=x=>Math.min(1,Math.max(0,x));
-// Canvas fallback uses the same palette and the same georeferenced detail tiles.
-function luminance(rgb,i){
-  return .28*rgb[i]+.60*rgb[i+1]+.12*rgb[i+2];
+function smooth(a,b,x){
+  const t=unit((x-a)/(b-a));
+  return t*t*(3-2*t);
 }
-function colorize(rgba,[shadow,tint,sea,relief,saturation,structure],world,local,ocean,tiles,radius){
-  const near=unit((radius-2100)/7400);
-  structure*=1-.65*near*near*(3-2*near);
-  const sat=saturation-1,boost=Math.max(0,sat)*.28;
-  if(!shadow&&!tint&&!sea&&!relief&&!sat&&!structure)return null;
+function readPixels(image,mono=false){
+  const canvas=document.createElement('canvas');
+  const width=canvas.width=image.width,height=canvas.height=image.height;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(image,0,0);
+  const pixels=ctx.getImageData(0,0,width,height);
+  canvas.width=canvas.height=1;
+  if(!mono)return pixels;
+  const data=new Uint8Array(width*height);
+  for(let i=0;i<data.length;i++)data[i]=pixels.data[4*i];
+  return {width,height,data};
+}
+// Canvas receives the brightened photo, so its water thresholds are
+// expressed in display colours. The remaining palette follows the shader.
+function colorize(rgba,[shadow,tint,sea,relief,saturation,structure],world,local,ocean,tiles,scale,lakes){
+  if(!shadow&&!tint&&!sea&&!relief&&saturation===1&&!structure)return null;
+  const overview=1-smooth(4,20,scale),showLakes=1-smooth(5,14,scale);
+  const mixStrength=unit(structure*1.8+tint);
+  const lightingPower=(shadow+(1-overview)*.35*structure)*(.42-.17*overview);
   return (k,u,v,x,y)=>{
     const fine=x!==undefined&&local, data=fine||world;
-    const red=rgba[k],green=rgba[k+1],blue=rgba[k+2];
-    let wet=0,lake=0,rgb,j,stride;
+    let r=rgba[k]/255,g=rgba[k+1]/255,b=rgba[k+2]/255;
+    const mapped=lakes&&showLakes ? lakes.data[Math.floor(v*lakes.height)*lakes.width+Math.floor(u*lakes.width)]*showLakes/255:0;
+    let water=mapped,lake=mapped,blue=0,br=0,bg=0,bb=0;
     if(ocean){
       const tx=Math.floor(u*24),ty=Math.floor(v*12),tile=tiles?.[ty*24+tx];
-      rgb=tile||ocean.data;
-      stride=4*(tile?904:ocean.width);
-      j=tile ? 4*((Math.floor(v*10800)-ty*900+2)*904+Math.floor(u*21600)-tx*900+2)
+      const rgb=tile||ocean.data;
+      const j=tile ? 4*((Math.floor(v*10800)-ty*900+2)*904+Math.floor(u*21600)-tx*900+2)
              : 4*(Math.floor(v*ocean.height)*ocean.width+Math.floor(u*ocean.width));
-      const water=unit((rgb[j+2]-rgb[j]-17.85)*9/255)*unit((rgb[j+2]-rgb[j+1]+1.53)*16/255);
-      const t=unit((70-Math.max(red,green,blue))/34),dark=t*t*(3-2*t);
-      wet=water*Math.max(dark,unit((blue-red)/24));
-      lake=wet*dark;
+      br=rgb[j]/255;bg=rgb[j+1]/255;bb=rgb[j+2]/255;
+      blue=unit((bb-br-.07)*9)*unit((bb-bg+.006)*16);
+      const dark=1-smooth(.14,.27,Math.max(r,g,b));
+      water=Math.max(water,blue*Math.max(dark,unit((b-r)*10.6)));
+      lake=Math.max(lake,water*dark);
     }
-    if(data&&(shadow||tint||sea)){
+    let h=0,depth=0,shade=0,bedShade=0;
+    if(data){
       const {width,height,mask}=data;
-      const j=4*(Math.floor((fine?y:v)*height)*width+Math.floor((fine?x:u)*width));
-      let shade=shadow*(mask[j]-128)/128*(1-wet);
-      const h=mask[j+1]/255,depth=mask[j+2]/255;
-      let r=0,g=0,b=0,a=0;
+      const i=4*(Math.floor((fine?y:v)*height)*width+Math.floor((fine?x:u)*width));
+      h=mask[i+1]/255;depth=mask[i+2]/255;
+      shade=(mask[i]-128)/128;bedShade=(mask[i+3]-128)/128;
+    }
+    if(water<1){
+      const sand=smooth(.015,.18,r-b)*(1-smooth(-.045,.045,g-r));
+      const terrain=ocean ? overview*(1-blue)*Math.min(.92,structure*(.89+.33*sand)+.14*tint):0;
+      let er=r+(br-r)*terrain,eg=g+(bg-g)*terrain,eb=b+(bb-b)*terrain;
       if(tint&&h){
-        const t=Math.min(1,h*4),s=unit((h-.25)*2.5),q=Math.max(0,(h-.65)/.35);
-        r=((.38+.57*t)*(1-s)+.86*s)*(1-q)+.96*q;
-        g=((.65+.11*t)*(1-s)+.45*s)*(1-q)+.91*q;
-        b=((.34+.05*t)*(1-s)+.26*s)*(1-q)+.85*q;
-        a=.56*tint*Math.min(1,h*90)*(1-wet);
-      }else if(sea&&depth){
-        const t=Math.min(1,depth*3),s=Math.max(0,1.5*depth-.5);
-        r=(.23-.185*t)*(1-s)+.014*s;
-        g=(.76-.41*t)*(1-s)+.085*s;
-        b=(.81-.22*t)*(1-s)+.23*s;
-        const pole=unit((Math.min(v,1-v)-.028)/.055);
-        a=Math.min(1,.82*sea)*Math.min(1,depth*55)*pole*pole*(3-2*pole)*(1-lake);
-        shade+=sea*(mask[j+3]-128)/128*(1-lake);
+        const t=smooth(.02,.34,h),s=smooth(.34,.96,h);
+        const weight=Math.min(1,h*90)*tint*(.34-.13*terrain);
+        er+=((.42+.4*t)*(1-s)+.85*s-er)*weight;
+        eg+=((.62+.08*t)*(1-s)+.79*s-eg)*weight;
+        eb+=((.38+.14*t)*(1-s)+.72*s-eb)*weight;
       }
-      const f=1+shade*(shade<0 ? .54 : -.43),l=Math.max(0,shade)*109.65;
-      rgba[k]=(rgba[k]*(1-a)+255*a*r)*f+l;
-      rgba[k+1]=(rgba[k+1]*(1-a)+255*a*g)*f+l;
-      rgba[k+2]=(rgba[k+2]*(1-a)+255*a*b)*f+l;
+      const light=lightingPower*shade*(1-.54*terrain);
+      er+=light*(light<0?er:1-er);
+      eg+=light*(light<0?eg:1-eg);
+      eb+=light*(light<0?eb:1-eb);
+      const green=smooth(-.02,.085,g-r)*smooth(.01,.11,g-b);
+      const sat=(saturation-1)*(saturation>1 ? .15+.84*green:1)-mixStrength*overview*sand*.19*unit(saturation);
+      const luma=.2126*er+.7152*eg+.0722*eb;
+      const lift=(1-smooth(.09,.43,luma))*mixStrength*overview;
+      er+=(er-luma)*sat+lift*.045;
+      eg+=(eg-luma)*sat+lift*.067;
+      eb+=(eb-luma)*sat+lift*.055;
+      const white=Math.max(Math.min(r,g,b),Math.min(br,bg,bb)*overview);
+      const snow=smooth(.69,.94,white)*mixStrength;
+      r+=(er+Math.max(0,white-er)*snow-r)*(1-water);
+      g+=(eg+Math.max(0,white-eg)*snow-g)*(1-water);
+      b+=(eb+Math.max(0,white-eb)*snow-b)*(1-water);
     }
-    if(sat||structure){
-      const dry=(1-wet)*(1-unit((blue-red)/26));
-      if(dry>0){
-        const luma=.2126*rgba[k]+.7152*rgba[k+1]+.0722*rgba[k+2];
-        const source=.2126*red+.7152*green+.0722*blue;
-        let light=0;
-        // Stay within the atlas (or the two extra pixels on every tile).
-        if(structure&&rgb&&j>=2*stride+8&&j<rgb.length-2*stride-8&&j%stride>=8&&j%stride<stride-8){
-          const a=j-2*stride,b=j+2*stride;
-          const blur=.25*(luminance(rgb,a-8)+luminance(rgb,a+8)+luminance(rgb,b-8)+luminance(rgb,b+8));
-          const d=Math.min(62,Math.max(-62,1.42*(luminance(rgb,j)-blur)));
-          light=d*structure*unit((rgb[j]-rgb[j+2]+11.475)*18/255)*unit((d<0?luma:255-luma)/85);
-        }
-        rgba[k]+=dry*(sat*(rgba[k]-luma)+boost*(red-source)+light);
-        rgba[k+1]+=dry*(sat*(rgba[k+1]-luma)+boost*(green-source)+light);
-        rgba[k+2]+=dry*(sat*(rgba[k+2]-luma)+boost*(blue-source)+light);
-      }
+    if(sea&&lake<1){
+      const t=unit(depth*3),s=unit(1.5*depth-.5);
+      const weight=unit(.82*sea)*smooth(.028,.083,Math.min(v,1-v))*unit(depth*55)*(1-lake);
+      r+=((.23-.185*t)*(1-s)+.014*s-r)*weight;
+      g+=((.76-.41*t)*(1-s)+.085*s-g)*weight;
+      b+=((.81-.22*t)*(1-s)+.23*s-b)*weight;
+      const light=sea*bedShade*(1-lake);
+      r+=light*(light<0 ? .54*r:.43*(1-r));
+      g+=light*(light<0 ? .54*g:.43*(1-g));
+      b+=light*(light<0 ? .54*b:.43*(1-b));
     }
-    if(!relief||!wet)return;
-    const a=wet*Math.min(1,relief)*(1-.26*Math.min(1,sea));
-    const extra=(rgb[j+1]-99.45)*(.15+1.15*Math.max(0,relief-1));
-    rgba[k]+=(rgb[j]+.8*extra-rgba[k])*a;
-    rgba[k+1]+=(rgb[j+1]+extra-rgba[k+1])*a;
-    rgba[k+2]+=(rgb[j+2]+.94*extra-rgba[k+2])*a;
+    if(relief&&water&&ocean){
+      const contrast=(bg-.39)*(.15+1.15*Math.max(0,relief-1));
+      const weight=water*unit(relief)*(1-.26*unit(sea));
+      r+=(br+.8*contrast-r)*weight;
+      g+=(bg+contrast-g)*weight;
+      b+=(bb+.94*contrast-b)*weight;
+    }
+    rgba[k]=255*(r+(.085-r)*mapped*.95);
+    rgba[k+1]=255*(g+(.238-g)*mapped*.95);
+    rgba[k+2]=255*(b+(.34-b)*mapped*.95);
   };
 }
 
@@ -205,10 +222,12 @@ export function createLab(home,redraw){
   const combined=find('#combined'), knobs=[...combined.querySelectorAll('input')];
   const effects=new Float32Array([0,0,0,0,1,0]);
   const layers=effects.subarray(0,4), landStyle=effects.subarray(4);
+  const favourite=[109,35,60,78,128,55].map(n=>n/100);
   const levels=[0,100,100,100,110];
   let local, upcoming, previous, owner, seq=0, worker, style=0;
   let ocean, oceanPixels, oceanLoading=false, oceanError=false;
-  const needsHeight=()=>effects[0]>0 || effects[1]>0 || effects[2]>0;
+  let lakes,lakePixels,lakesStarted=false;
+  const needsHeight=()=>effects[0]>0 || effects[1]>0 || effects[2]>0 || effects[5]>0;
   const needsRelief=()=>effects[3]>0 || effects[5]>0;
   // Keep the displayed frame and its heights paired during panning.
   // Reuse the previous mask on a quick zoom in/out, at most 12 MiB.
@@ -238,7 +257,14 @@ export function createLab(home,redraw){
     return true;
   }
   function requestOcean(){
-    if(ocean||oceanLoading||(!needsRelief()&&!needsHeight()))return;
+    if(!needsRelief()&&!needsHeight())return;
+    if(!lakesStarted){
+      lakesStarted=true;
+      const mask=new Image();
+      mask.src=new URL('lake-coverage.png?v=g37-1',import.meta.url).href;
+      mask.decode().then(()=>{lakes=mask;redraw();},()=>{lakesStarted=false;});
+    }
+    if(ocean||oceanLoading)return;
     oceanLoading=true;oceanError=false;
     const image=new Image();
     image.src=new URL('earth-relief.webp?v=20261201-2',import.meta.url).href;
@@ -247,7 +273,9 @@ export function createLab(home,redraw){
   }
   function update(){
     const a=+strength.value/100;
-    if(style===5){
+    if(style===6){
+      effects.set(favourite);
+    }else if(style===5){
       knobs.forEach((input,i)=>{
         effects[i]=+input.value/100;
         input.previousElementSibling.textContent=input.value+' %';
@@ -335,7 +363,7 @@ export function createLab(home,redraw){
       for(const button of buttons)button.onclick=()=>{
         style=+button.dataset.style;
         for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
-        info.hidden=!style||style===5;
+        info.hidden=!style||style>=5;
         combined.hidden=style!==5;
         strength.value=levels[style]??100;
         update();
@@ -374,9 +402,19 @@ export function createLab(home,redraw){
       textureUnit('worldMask',4,gl.LINEAR);
       textureUnit('localMask',5,gl.LINEAR);
       textureUnit('ocean',6,gl.LINEAR);
+      textureUnit('inland',7,gl.LINEAR);
       const loc=name=>gl.getUniformLocation(program,name);
       const mix=loc('effects'),accent=loc('landStyle'),bed=loc('hasOcean'),global=loc('hasWorld'),detail=loc('hasLocal');
-      let hasOcean=false;
+      const zoom=loc('zoomLevel');
+      let hasOcean=false,lakesSent=false;
+      function fit(image){
+        const max=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+        if(image.width<=max)return image;
+        const src=document.createElement('canvas');
+        src.width=max;src.height=max/2;
+        src.getContext('2d').drawImage(image,0,0,max,max/2);
+        return src;
+      }
       let base=-1,last=-1;
       function upload(slot,{width,height,mask,id}){
         gl.activeTexture(gl.TEXTURE0+slot);
@@ -384,20 +422,21 @@ export function createLab(home,redraw){
         gl.activeTexture(gl.TEXTURE0);
         return id;
       }
-      return photo=>{
+      return (photo,scale)=>{
+        gl.uniform1f(zoom,scale);
+        if(!lakesSent&&lakes){
+          gl.activeTexture(gl.TEXTURE7);
+          gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,gl.LUMINANCE,gl.UNSIGNED_BYTE,fit(lakes));
+          gl.activeTexture(gl.TEXTURE0);
+          lakesSent=true;
+        }
         if(world.mask&&base!==world.id)base=upload(4,world);
         if(photo&&local.mask&&last!==local.id)last=upload(5,local);
         gl.uniform1f(global,base>=0?1:0);
         gl.uniform1f(detail,photo&&last===local.id?1:0);
         if(!hasOcean && ocean && (needsHeight()||needsRelief())){
           gl.activeTexture(gl.TEXTURE6);
-          const max=gl.getParameter(gl.MAX_TEXTURE_SIZE);
-          let src=ocean;
-          if(ocean.width>max){
-            src=document.createElement('canvas');
-            src.width=max;src.height=max/2;
-            src.getContext('2d').drawImage(ocean,0,0,max,max/2);
-          }
+          const src=fit(ocean);
           gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
           gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
           gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
@@ -410,17 +449,11 @@ export function createLab(home,redraw){
         gl.uniform2fv(accent,landStyle);
       };
     },
-    software(photo,data,tiles,radius){
+    software(photo,data,tiles,scale){
       if(!style)return null;
-      if((needsHeight()||needsRelief())&&ocean&&!oceanPixels){
-        const c=document.createElement('canvas');
-        c.width=ocean.width;c.height=ocean.height;
-        const ctx=c.getContext('2d',{willReadFrequently:true});
-        ctx.drawImage(ocean,0,0);
-        oceanPixels=ctx.getImageData(0,0,c.width,c.height);
-        c.width=c.height=1;
-      }
-      return colorize(data,effects,world.mask&&world,photo&&local.mask&&local,oceanPixels,tiles,radius);
+      if(ocean&&!oceanPixels)oceanPixels=readPixels(ocean);
+      if(lakes&&!lakePixels)lakePixels=readPixels(lakes,true);
+      return colorize(data,effects,world.mask&&world,photo&&local.mask&&local,oceanPixels,tiles,scale,lakePixels);
     }
   };
 }

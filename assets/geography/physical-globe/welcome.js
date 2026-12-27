@@ -67,7 +67,7 @@
   const layers=home.querySelector('.earth-layers'), credits=home.querySelector('.earth-credits');
   // The experimental renderer and elevation data are exclusive to /prototyper/.
   const lab=experimental ?
-    (await import(new URL('lab.js?v=g36-6c5fac7e',directory))).createLab(home,requestFrame) : null;
+    (await import(new URL('lab.js?v=g37-26902405',directory))).createLab(home,requestFrame) : null;
   const satelliteButton=layers.querySelector('#earth-satellite');
   const terrainButton=layers.querySelector('#earth-terrain');
   const layerStatus=layers.querySelector('[role=status]');
@@ -186,7 +186,9 @@
     const closeUp=lab || zoom>=satelliteZoom;
     if (inMotion && previousMove && now-previousMove>(closeUp?22:28) && requestedAt-previousMove<(closeUp?45:25)) slowFrames++;
     if (slowFrames>=3) {
-      motionScale=lab ? (motionScale===1 ? .58 : .32) : (motionScale===1 ? .62 : .4);
+      // In the lab, shed supersampling first. Heavy gestures still retain
+      // almost one pixel per CSS pixel, even on long drags.
+      motionScale=lab ? (motionScale===1 ? .96 : .88) : (motionScale===1 ? .62 : .4);
       slowFrames=0;
     }
     previousMove=inMotion?now:0;
@@ -410,12 +412,13 @@
         gl.generateMipmap(gl.TEXTURE_2D);
       },
       draw(latitude, longitude, scale, active, photo) {
-        const ratio = Math.min(devicePixelRatio || 1, active ? motionScale : 2, 2600/Math.max(1,canvas.clientWidth,canvas.clientHeight));
+        const limit=lab && motionScale===1 ? 1.4 : motionScale;
+        const ratio = Math.min(devicePixelRatio || 1, active ? limit : 2, 2600/Math.max(1,canvas.clientWidth,canvas.clientHeight));
         const width = Math.max(1,Math.round(canvas.clientWidth*ratio)), height = Math.max(1,Math.round(canvas.clientHeight*ratio));
         if (width!==canvas.width || height!==canvas.height) {
           canvas.width=width; canvas.height=height; gl.viewport(0,0,width,height);
         }
-        bindRelief?.(photo);
+        bindRelief?.(photo,scale);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.uniform1f(locations.showSatellite,photo ? 1 : 0);
         gl.uniform2f(locations.view,width,height);
@@ -469,7 +472,9 @@
       draw(latitude,longitude,scale,active,photo) {
         // Limit work during gestures on devices without WebGL. Rebuild at
         // display resolution only once the viewport has settled.
-        const max=active?Math.max(lab?346:448,(scale>1.15 ? 480 : 580)*motionScale):scale>1.15||quiz?.active?1460:960;
+        const rest=scale>1.15||quiz?.active?1460:960;
+        const max=!active ? rest : lab ? Math.min(rest,Math.round(1060*motionScale)) :
+          Math.max(448,(scale>1.15 ? 480 : 580)*motionScale);
         const ratio=Math.min(devicePixelRatio||1,max/Math.max(1,canvas.clientWidth,canvas.clientHeight));
         const w=Math.max(1,Math.round(canvas.clientWidth*ratio)), h=Math.max(1,Math.round(canvas.clientHeight*ratio));
         const radius=Math.min(w,h)*radiusFraction*scale;
@@ -498,7 +503,7 @@
           }
           cachedLatitude=latitude;cachedRadius=radius;cachedWidth=w;cachedHeight=h;
         }
-        const blend=lab?.software(photo,output.data,scale>=4 ? detail : null,radius);
+        const blend=lab?.software(photo,output.data,scale>=4 ? detail : null,scale);
         const shift=longitude/(2*Math.PI)+1, fine=scale>=4 && !!tileContext;
         for(let i=0;i<lookup.length;i++)if(lookup[i]>=0){
           const u=lookup[i]+shift-Math.floor(lookup[i]+shift), v=rows[i], k=4*i,light=lights[i];
