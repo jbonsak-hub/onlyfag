@@ -234,27 +234,32 @@ body:not(.geo-home) #globe-options,body.geo-home #onlyfag-sideinfo:has(#globe-op
   #globe-filters .filter-actions{margin-top:5px;padding-top:7px}
 }
 
-/* Small, readable attribution on imagery and on the plain background. */
+/* Full credit on the map, short link to the same information on small screens. */
 [data-globe-public]{container-type:inline-size}
-[data-globe-public] #earth-quiz{max-height:calc(100% - 40px)}
+[data-globe-public] #earth-quiz{max-height:calc(100% - 44px)}
 .globe-attribution{
-  position:absolute;right:0;bottom:0;z-index:1;padding:1px 6px;border-radius:4px 0 0;
-  font:400 11px/1.4 var(--of-ui);text-align:right;color:var(--of-ink);
-  background:color-mix(in srgb,var(--of-paper) 82%,transparent)
+  position:absolute;right:0;bottom:0;z-index:1;padding:1px 4px;border-radius:3px 0 0;
+  font:400 9.5px/1.06 "Arial Narrow","Roboto Condensed",Arial,sans-serif;text-align:right;
+  color:color-mix(in srgb,var(--of-ink) 78%,var(--of-paper));
+  background:color-mix(in srgb,var(--of-paper) 72%,transparent)
 }
-.globe-attribution a{color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--of-muted)}
-.globe-attribution a:hover{color:var(--of-accent);text-decoration-color:currentColor}
+.globe-attribution a{color:inherit;text-decoration:none}
+.globe-attribution:is(:hover,:focus-within){background:var(--of-paper);color:var(--of-ink)}
+.globe-attribution a:is(:hover,:focus-visible){text-decoration:underline}
 .globe-shortline{display:none}
-@container (max-width:1050px){
-  .plate-key{bottom:27px}
+@container (width > 720px){
+  .globe-attribution{transform-origin:bottom right;transform:scaleX(.85);padding-block:0}
 }
-@container (max-width:660px){
+@container (max-width:720px){
+  .plate-key{bottom:27px}
   .globe-byline{display:none}
   .globe-shortline{display:inline}
-  .globe-attribution{padding:0}
-  .globe-attribution a{display:inline-block;padding:3px 6px}
+  .globe-attribution{padding:0;font-size:10px}
+  .globe-attribution a{position:relative;display:inline-block;padding:3px 5px}
+  .globe-attribution a::before{content:"";position:absolute;inset:-7px 0 0}
 }
 @media print{
+  .globe-attribution{color:black;background:white;transform:none}
   .globe-attribution .globe-byline{display:inline}
   .globe-attribution .globe-shortline{display:none}
 }
