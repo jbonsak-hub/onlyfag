@@ -149,7 +149,7 @@ body.geo-home.dark-mode .earth-home{
 
 /* Globe tools are part of the existing geography info panel, never the map toolbar. */
 body:not(.geo-home) #globe-options,body.geo-home #onlyfag-sideinfo:has(#globe-options) #of-info-copy,
-#globe-options[hidden],.plate-key[hidden],.globe-status:empty,.globe-note:empty{display:none}
+#globe-options[hidden],.plate-key[hidden],.globe-status:empty{display:none}
 #globe-options{margin:6px 0 11px}
 #globe-options a,#globe-sources a{color:var(--of-accent);text-decoration:underline;text-underline-offset:3px}
 #globe-options a{display:inline-block;font-weight:600;padding:2px 0;margin-bottom:6px}
@@ -166,10 +166,9 @@ body:not(.geo-home) #globe-options,body.geo-home #onlyfag-sideinfo:has(#globe-op
   content:"";display:block;width:15px;height:15px;border-radius:50%;background:var(--of-paper);
 }
 #globe-options input:disabled{opacity:.62}
-#globe-options input:checked{background:var(--of-accent)}
-#globe-options input:checked::before{transform:translateX(14px)}
+#globe-options input[role=switch]:checked{background:var(--of-accent)}
+#globe-options input[role=switch]:checked::before{transform:translateX(14px)}
 #globe-options :focus-visible,#globe-sources :focus-visible{outline:2px solid var(--of-accent);outline-offset:3px}
-.globe-note{color:var(--of-muted);font:500 12px/1.4 var(--of-ui);padding:5px 0 1px}
 #globe-sources.of-about{
   inset:0;margin:auto;width:min(430px,100vw - 24px);max-height:calc(100dvh - 32px);
   overscroll-behavior:contain;padding:16px 20px 20px
@@ -197,4 +196,47 @@ body:not(.geo-home) #globe-options,body.geo-home #onlyfag-sideinfo:has(#globe-op
 @media(pointer:coarse){#globe-options label{min-height:41px}}
 @media(forced-colors:active){#globe-options input[role=switch]{appearance:auto}}
 #earth-quiz-start:disabled:not([aria-busy]){opacity:.5;cursor:not-allowed}
-#earth-quiz .eq-borders{white-space:nowrap;color:var(--of-accent);font-size:11px}
+
+/* Keep quiz filters on a second, compact page of the info dialog. */
+#globe-options [hidden],#globe-filter-back[hidden],
+#onlyfag-sideinfo:has(#globe-filters:not([hidden])) footer{display:none}
+#globe-filter-toggle{
+  width:100%;height:37px;margin:6px 0 -3px;padding:0 7px 0 10px;justify-content:space-between;
+  font:600 14px/1 var(--of-ui);color:var(--of-accent);background:var(--of-tint);border-color:transparent
+}
+#globe-filter-toggle:hover{border-color:var(--of-accent)}
+#globe-filter-back svg{transform:rotate(180deg)}
+#globe-filter-back:not([hidden])+h2{margin-right:auto}
+#globe-options:has(#globe-filters:not([hidden])){margin:10px 0 1px}
+#globe-filters .filter-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 6px}
+#globe-filters .filter-group+.filter-group{border-top:1px solid var(--of-line);margin-top:9px;padding-top:7px}
+#globe-filters .filter-heading{
+  grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
+  font-size:13px;color:var(--of-muted);margin-bottom:2px
+}
+#globe-filters label{
+  justify-content:flex-start;gap:7px;min-height:31px;font-size:13px;line-height:1.2;
+  border-radius:6px;overflow-wrap:anywhere
+}
+#globe-filters .filter-heading label{color:var(--of-accent);font-size:12px;min-width:50px}
+#globe-filters label:hover{color:var(--of-accent);background:var(--of-tint)}
+#globe-filters input[type=checkbox]{
+  appearance:auto;accent-color:var(--of-accent);flex:none;width:15px;height:15px;margin:0;padding:0;cursor:pointer
+}
+#globe-filters .filter-actions{
+  display:flex;align-items:center;gap:5px;border-top:1px solid var(--of-line);padding-top:12px;margin-top:10px;
+  font:500 12px/1.25 var(--of-ui);color:var(--of-muted)
+}
+#globe-filter-play{
+  background:var(--of-accent);color:var(--of-paper);height:35px;flex:0 0 auto;
+  width:auto;min-width:106px;padding:0 14px;border:none;margin-left:auto
+}
+#globe-filter-play:disabled{opacity:.55;cursor:default}
+#globe-filter-play:not(:disabled):hover{filter:brightness(1.12)}
+@media(pointer:coarse) and (min-height:580px){#globe-filters label{min-height:37px}}
+@media(max-height:535px){
+  #onlyfag-sideinfo:has(#globe-filters:not([hidden])){top:10px!important;padding-block:10px}
+  #globe-filters label{min-height:26px}
+  #globe-filters .filter-group+.filter-group{margin-top:5px;padding-top:4px}
+  #globe-filters .filter-actions{margin-top:5px;padding-top:7px}
+}

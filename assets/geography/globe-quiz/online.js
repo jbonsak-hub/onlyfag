@@ -13,17 +13,23 @@ async function post(path,body,token) {
   return response.json();
 }
 
+// Practice reads the same published locations as offline play, but never
+// creates a score session or sends answers to the ranking service.
+export async function localCatalog() {
+  const response=await fetch(new URL('targets.json?v=c57eed6033be',import.meta.url));
+  if (!response.ok) throw Error('Stedene kunne ikke lastes');
+  const targets=await response.json();
+  const levels=await currentLevels('/jb/levels',targets);
+  return mapwizCatalog(targets,globeSnapshot(targets,levels));
+}
+
 // Keep 16 questions in reserve while the server replenishes the deck. On a lost
 // response we retry with the same offset before finishing or requesting more.
 export async function startGame(borders=false) {
   let session;
   try {session=await post('start',{borders});}
   catch {
-    const response=await fetch(new URL('targets.json?v=c57eed6033be',import.meta.url));
-    if (!response.ok) throw Error('Stedene kunne ikke lastes');
-    const targets=await response.json();
-    const levels=await currentLevels('/jb/levels',targets);
-    const data=mapwizCatalog(targets,globeSnapshot(targets,levels)), state={};
+    const data=await localCatalog(), state={};
     return {
       offline:true,
       pick:()=>drawQuestions(data,1,state)[0],

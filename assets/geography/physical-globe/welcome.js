@@ -27,6 +27,8 @@
   const mapOptions=publicGlobe?setupMapOptions():null;
   const globe={
     get borders(){return startingWithBorders||!!mapOptions?.borders;},
+    get practice(){return mapOptions?.practice;},
+    get canStart(){return mapOptions?.canStart??true;},
     begin() {
       startingWithBorders=false;
       mapOptions?.sync();
@@ -48,7 +50,7 @@
   };
   quizButton.disabled=true;
   quizButton.addEventListener('click',async()=>{
-    if(quizButton.disabled||mapOptions?.names)return;
+    if(quizButton.disabled||!globe.canStart)return;
     startingWithBorders=!!mapOptions?.borders;
     // Stop any in-flight navigation before the lazy module loads.
     stopTransition();
@@ -57,10 +59,10 @@
     mapOptions?.sync();
     try {
       if (!quiz) {
-        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=98953dc11eae',directory));
+        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=g41-17c872b',directory));
         quiz=await createQuiz(home,globe);
       }
-      if (home.style.display!=='none'&&!mapOptions?.names) await quiz.open();
+      if (home.style.display!=='none'&&globe.canStart) await quiz.open();
       quizButton.title='Start geografiquiz';
     } catch (error) {
       quizButton.title='Kunne ikke laste quizen. Prøv igjen.';
@@ -80,7 +82,9 @@
     const borders=options.querySelector('#globe-borders');
     const names=options.querySelector('#globe-names');
     const plates=options.querySelector('#globe-plates');
-    const note=options.querySelector('.globe-note');
+    const layers=options.querySelector('#globe-layers');
+    const filterButton=options.querySelector('#globe-filter-toggle');
+    let filters;
     const legend=home.querySelector('.plate-key'),status=home.querySelector('.globe-status');
     const values={borders:false,names:false,plates:false};
     let overlay,loading,delay;
@@ -93,6 +97,18 @@
       if(!info)return;
       info.querySelector('footer').before(options);
       options.hidden=false;
+      filterButton.onclick=async()=>{
+        filterButton.disabled=true;
+        try {
+          if(!filters){
+            const {setupFilters}=await import(new URL('../globe-quiz/filters.js?v=g41-52a09844',directory));
+            filters=setupFilters(info,options,quizButton,()=>quiz,sync);
+          }
+          if(info.open)filters.show();
+        }catch{
+          status.textContent='Kunne ikke åpne quizvalgene. Prøv igjen.';
+        }finally{filterButton.disabled=false;}
+      };
       document.removeEventListener('click',mount,true);
     }
     document.addEventListener('click',mount,true);
@@ -135,27 +151,27 @@
       }catch{report({failed:['borders','names','plates']});}
       finally{loading=false;}
     }
+    function canStart(){
+      return filters?.filtered ? filters.ready : !values.names;
+    }
     function sync(){
       const opening=quizButton.hasAttribute('aria-busy');
       borders.checked=values.borders;
       plates.checked=values.plates;
       names.checked=values.names;
-      names.disabled=!values.borders||!!quiz?.active||opening;
+      names.disabled=!values.borders||((!!quiz?.active||opening) && !quiz?.practice);
       legend.hidden=!values.plates;
-      quizButton.disabled=!texture||opening||values.names;
-      const reason='Slå av landsnavn for å starte quizen.';
-      quizButton.title=values.names?reason:'Start geografiquiz';
+      quizButton.disabled=!texture||opening||!canStart();
+      const reason=filters?.filtered?'Endre utvalget i Quiz.':'Slå av landsnavn for å starte quizen.';
+      quizButton.title=canStart()?'Start geografiquiz':reason;
       quizButton.setAttribute('aria-label',quizButton.title);
-      note.textContent=values.names ? reason :
-        quiz?.playing && quiz.withBorders ? 'Runden teller i «Topp 5 med grenser».' :
-        quiz?.playing ? 'Landegrenser flytter runden til «Topp 5 med grenser».' :
-        values.borders && !quiz?.active ? 'Egen topp 5 med landegrenser.' : '';
+      filters?.sync();
     }
-    options.addEventListener('change',()=>{
+    layers.addEventListener('change',()=>{
       const hadBorders=values.borders;
       values.borders=borders.checked;
       values.plates=plates.checked;
-      values.names=values.borders && names.checked && !quiz?.active && !quizButton.hasAttribute('aria-busy');
+      values.names=values.borders && names.checked && !names.disabled;
       if(!hadBorders&&values.borders){
         if(quizButton.hasAttribute('aria-busy')&&!quiz?.active)startingWithBorders=true;
         quiz?.useBorders();
@@ -167,7 +183,8 @@
     return {
       sync,
       get borders(){return values.borders;},
-      get names(){return values.names;},
+      get canStart(){return canStart();},
+      get practice(){return filters?.session;},
       draw(){
         if(!overlay)return;
         const width=canvas.clientWidth,height=canvas.clientHeight;

@@ -1,6 +1,6 @@
 // The globe owns projection and camera input. The quiz only receives taps on land or sea.
 import {greatCircle} from './game.js?v=c0abf9128cfd';
-import {startGame} from './online.js?v=79c5535feb51';
+import {startGame} from './online.js?v=g41-446f283c';
 const categoryNames = {
   historical:'Historisk navn', states:'Delstat i USA', flags:'Flagg', countries:'Land', capitals:'Hovedstad', cities:'By', rivers:'Elv',
   mountains:'Fjell', ranges:'Fjellkjede', deserts:'Ørken', lakes:'Innsjø',
@@ -155,7 +155,6 @@ export function createQuiz(home, globe) {
         <circle cx="2" cy="12" r="1.25"/><circle cx="7" cy="12" r="1.25"/>
       </svg>
       <span class="eq-category"></span>
-      <span class="eq-borders" hidden title="Runden teller på Topp 5 med grenser selv om du skjuler grensene.">Med grenser</span>
       <button class="eq-info" type="button" aria-label="Slik spiller du">
         <svg width="16" height="16" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
           <circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-8v.1"/>
@@ -180,12 +179,10 @@ export function createQuiz(home, globe) {
   const find = s => panel.querySelector(s);
   const category = find('.eq-category'), body = find('.eq-body'), info = find('.eq-info');
   const next=find('.eq-next'), finish=find('.eq-finish'), tip=tooltip(home,panel);
-  const badge=find('.eq-borders');
-  let count, sum, target, result, game, ended, retry, save, round=0, withBorders=false;
+  let count, sum, target, result, game, ended, retry, save, round=0, withBorders=false, practice=false;
   function useBorders() {
-    if (panel.hidden || ended || withBorders) return;
+    if (panel.hidden || ended || practice || withBorders) return;
     withBorders=true;
-    badge.hidden=false;
     game?.useBorders();
   }
   tip.bind(info,()=>'Sikt mot midten av området. For elver velger du punktet halvveis langs løpet. For flagg velger du midten av landet.');
@@ -252,7 +249,23 @@ export function createQuiz(home, globe) {
     if (game.offline) body.insertAdjacentHTML('beforeend','<small>Frakoblet · uten poengliste</small>');
     globe.focus();
   }
+  // A changed filter retires the ranked session immediately, even when a
+  // start or refill is in flight. Restoring every option cannot revive it.
+  function changePractice(session, message) {
+    if (panel.hidden || ended) return;
+    round++;
+    practice=true;
+    game=session;
+    target=result=null;
+    finish.hidden=true;
+    route.style.display='none';
+    home.classList.remove('eq-guessing');
+    category.textContent='Geografiquiz';
+    wait(message);
+    if (game) question();
+  }
   async function open() {
+    if (globe.canStart===false) return;
     save?.();
     save=null;
     const id=++round;
@@ -261,15 +274,16 @@ export function createQuiz(home, globe) {
     count=sum=0;
     target=result=game=null;
     ended=false;
-    withBorders=!!globe.borders;
-    badge.hidden=!withBorders;
+    const local=globe.practice;
+    practice=!!local;
+    withBorders=!practice && !!globe.borders;
     info.hidden=false;
     finish.hidden=true;
     category.textContent='Geografiquiz';
     wait('Henter steder …');
     globe.begin();
     try {
-      const session=await startGame(withBorders);
+      const session=local || await startGame(withBorders);
       if (round!==id) return;
       game=session;
       // Also catch a brief toggle while the first questions were in flight.
@@ -297,7 +311,7 @@ export function createQuiz(home, globe) {
     tip.bind(place,()=>target.description || categoryFor(target));
     if (count===1) guideOnce('resultat','Sikt mot midten av området – landet, elva eller fjellkjeden.');
     next.hidden=false;
-    finish.hidden=count<=20;
+    finish.hidden=practice || count<=20;
     globe.hold();
     next.focus({preventScroll:true});
   }
@@ -345,9 +359,8 @@ export function createQuiz(home, globe) {
     }
   }
   function end() {
-    if (count<=20 || ended) return;
+    if (practice || count<=20 || ended) return;
     ended=true;
-    badge.hidden=true;
     result=target=null;
     route.style.display='none';
     home.classList.remove('eq-guessing');
@@ -362,12 +375,12 @@ export function createQuiz(home, globe) {
       return;
     }
     info.hidden=true;
-    category.textContent=withBorders?'Topp 5 med grenser':'Topp 5';
+    category.textContent='Topp 5';
     publish();
   }
   function close() {
     if (panel.hidden) return;
-    if (count>20 && !ended) {end();return;}
+    if (!practice && count>20 && !ended) {end();return;}
     save?.();
     save=null;
     round++;
@@ -391,7 +404,8 @@ export function createQuiz(home, globe) {
     }
   });
   return {
-    open, guess, useBorders,
+    open, guess, useBorders, changePractice,
+    get practice() {return !panel.hidden && practice;},
     get active() {return !panel.hidden;},
     get playing() {return !panel.hidden && !ended;},
     get withBorders() {return !panel.hidden && withBorders;},

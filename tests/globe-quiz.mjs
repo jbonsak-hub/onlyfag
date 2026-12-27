@@ -200,7 +200,7 @@ try {
       assert(await names.isDisabled());
       await borders.uncheck();
       await closeInfo.click();
-      assert(await get('.eq-borders').isVisible());
+      assert.equal(await get('.eq-borders').count(),0);
     }
 
     const handle = await get('.eq-handle').boundingBox();
@@ -264,7 +264,7 @@ try {
       assert.equal(await get('#earth-quiz input').count(),0);
       assert.equal(calls('/finish')[0].body.guesses.length,21);
       assert.equal(calls('/finish')[0].body.borders,true);
-      assert.equal(await get('.eq-category').innerText(),'Topp 5 med grenser');
+      assert.equal(await get('.eq-category').innerText(),'Topp 5');
       assert.equal(calls('/name').length,0);
       await get('.eq-close').tap();
       assert(await start.isVisible());
@@ -390,6 +390,62 @@ try {
       const expected = distanceFrom(flagTarget,{lat:47, lon:-176+8/1.25});
       assert(Math.abs(parseKm(await get('.eq-body strong').innerText())-expected)<=.5);
       await get('.eq-close').click();
+    }
+    if(!mobile) {
+      // A practice run has no rank session, even after enough answers to rank.
+      const totals=()=>['/start','/borders','/batch','/finish','/name'].map(path=>calls(path).length);
+      const initial=totals();
+      const toggle=get('#globe-filter-toggle'),play=get('#globe-filter-play');
+      await info.click();
+      await borders.check();
+      await names.check();
+      await toggle.click();
+      assert.equal(await get('#globe-filters input:checked').count(),16);
+      const check=name=>page.getByRole('checkbox',{name,exact:true}).click();
+      await check('Alle verdensdeler');
+      await check('Antarktis');
+      await check('Alle temaer');
+      await check('Land');
+      await page.getByText('Ingen treff',{exact:true}).waitFor();
+      assert(await play.isDisabled());
+      await check('Antarktis');
+      await check('Afrika');
+      await check('Land');
+      await check('Byer');
+      await play.click();
+      await get('.eq-guessing').waitFor();
+      const africanCities=new Set(targets.filter(t=>['cities','capitals'].includes(t.category)&&t.geo.startsWith('AF')).map(t=>t.name));
+      for(let i=0;i<25;i++) {
+        if(i)await get('.eq-next').click();
+        assert(africanCities.has(await get('.eq-body').innerText()));
+        await canvas.press('Enter');
+        assert(!await finish.isVisible());
+      }
+      await get('.eq-close').click();
+      assert.deepEqual(totals(),initial);
+      await info.click();
+      await toggle.click();
+      await check('Alle temaer');
+      await check('Alle verdensdeler');
+      assert(await play.isDisabled());
+      await get('#globe-filter-back').click();
+      await borders.uncheck();
+      await closeInfo.click();
+      await start.click();
+      await flag.waitFor();
+      const ranked=totals();
+      assert.equal(ranked[0],initial[0]+1);
+      await info.click();
+      await toggle.click();
+      await check('Områder');
+      await check('Områder');
+      await get('#globe-filter-back').click();
+      await borders.check();
+      await names.check();
+      await closeInfo.click();
+      await canvas.press('Enter');
+      await get('.eq-close').click();
+      assert.deepEqual(totals(),ranked);
     }
     assert.deepEqual(errors,[]);
     await page.close();
