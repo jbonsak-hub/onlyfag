@@ -1,7 +1,7 @@
 name: Oppdater norsk strømmekatalog
 on:
   schedule:
-    - cron: '27 4 * * *'
+    - cron: '27 4,10,16,22 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -18,9 +18,21 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          sparse-checkout: scripts/stream
-      - name: Hent tilbud og sammenlign Netflix Norge på to språk
-        run: python3 scripts/stream/refresh.py "$RUNNER_TEMP/index"
+          sparse-checkout: |
+            scripts/stream
+            stream/data
+      - name: Hent forrige komplette katalog
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/previous"
+          if git ls-remote --exit-code --heads origin refs/heads/stream-data >/dev/null; then
+            git fetch --no-tags --depth=1 origin refs/heads/stream-data
+            git archive FETCH_HEAD -- '*.json' | tar -x -C "$RUNNER_TEMP/previous"
+          else
+            cp stream/data/*.json "$RUNNER_TEMP/previous/"
+          fi
+      - name: Oppdater den eldste fjerdedelen av utvalget
+        run: python3 scripts/stream/refresh.py "$RUNNER_TEMP/previous" "$RUNNER_TEMP/index"
       - name: Publiser fullstendig indeks separat fra nettsiden
         shell: bash
         run: |

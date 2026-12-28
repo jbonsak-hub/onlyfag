@@ -243,7 +243,9 @@ function render(keep=0){
   $('#random').disabled=!matches.length;
   const notes=[];
   if(loadProblem)notes.push(loadProblem);
-  if(edition&&Date.now()-Date.parse(edition.stamp)>48*3600000)notes.push('Sist oppdatert '+readable(edition.stamp)+'. Tilgjengeligheten kan ha endret seg.');
+  const oldest=edition?.checked?.slice().sort()[0]||edition?.stamp;
+  if(oldest&&Date.now()-Date.parse(oldest)>48*3600000)notes.push('Deler av utvalget er fra '+readable(oldest)+'. Tilgjengeligheten kan ha endret seg.');
+  if((f.nf||f.topic||extras)&&edition?.listsChecked&&Date.now()-Date.parse(edition.listsChecked)>48*3600000)notes.push('Netflix-listene ble sist sammenlignet '+readable(edition.listsChecked)+'.');
   if(f.nf||f.topic)notes.push('Netflix Norge viser ulike utvalg på norsk og engelsk. Listene er kuraterte. Et treff bare på engelsk betyr at tittelen kan være skjult på norsk profil. '+ext(nfHelp,'Slik bytter du språk'));
   if(extras)notes.push('Ekstra tips kommer fra Netflix-lister uten bekreftet strømmetilbud i hovedkatalogen. Sjekk tilgangen hos Netflix.');
   if(f.audio||f.sub)notes.push('Bare tjenester med opplysninger om valgte lydspor og undertekster vises. Mange tjenester, blant annet Netflix, mangler slike data.');
@@ -328,7 +330,7 @@ function about(){
   drawer.innerHTML=head('Om Stream')+`<div class="body">
     <h3>Norsk utvalg · ${edition?readable(edition.stamp):'henter data'}</h3>
     <p>Her finner du filmer og serier på 20 tjenester i Norge. Vi tar med abonnement, gratisvisning og bibliotektilgang. Kjøp, leie og separate tilleggskanaler er utelatt. Enkelte tilbud krever en bestemt abonnementspakke, og en serie kan mangle sesonger.</p>
-    <p>Utvalget er et øyeblikksbilde. Det kan mangle titler, og tilbud kan endres mellom oppdateringer. Sjekk hos tjenesten før du tegner abonnement.</p>
+    <p>Katalogen oppdateres i fire puljer gjennom døgnet. Titler kan mangle, og tilbud kan endres mellom oppdateringer. Sjekk hos tjenesten før du tegner abonnement.</p>
     <h3>Netflix og profilspråk</h3>
     <p>På en norsk Netflix-profil kan titler uten norsk lyd eller tekst være skjult. Velg engelsk som visningsspråk på profilen for å se mer av utvalget i Norge. En engelsk lenke alene endrer ikke profilen. ${ext(nfHelp,'Veiledning hos Netflix')}</p>
     <p>Under Språk kan du sammenligne norske og engelske Netflix-lister for Bollywood, hindi, tamil, malayalam, sørindisk film og koreanske filmer og serier. Listene er utvalg og viser ikke sikkert hva hver profil får opp. Tips som bare finnes hos Netflix er merket særskilt.</p>

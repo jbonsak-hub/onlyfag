@@ -1,7 +1,6 @@
 """Collect a current index of Norwegian subscription and free offers. No credentials."""
 import json
 import time
-from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -36,16 +35,16 @@ def fetch(where, cursor):
                   {'Content-Type':'application/json','User-Agent':'OnlyFag/1.0 (+https://onlyfag.no/stream/)'})
     for attempt in range(5):
         try:
-            time.sleep(.45)
+            time.sleep(1.35)
             with urlopen(req,timeout=50) as resp:
                 result = json.load(resp)
             if result.get('errors'):
                 raise ValueError(str(result['errors'])[:250])
             return result['data']['popularTitles']
         except (URLError, TimeoutError, ValueError, ConnectionError) as err:
-            if attempt == 4 or isinstance(err,HTTPError) and err.code in (401,403):
+            if attempt == 4 or isinstance(err,HTTPError) and err.code in (401,403,429):
                 raise
-            time.sleep(30 if isinstance(err,HTTPError) and err.code == 429 else 2**(attempt+1))
+            time.sleep(2**(attempt+1))
 
 def section(lo,hi,cache,kind=''):
     key = f'{lo}-{hi}{kind}'
@@ -79,13 +78,15 @@ def section(lo,hi,cache,kind=''):
     path.write_text(json.dumps(items,ensure_ascii=False))
     return items
 
-def collect(cache):
-    cache.mkdir(exist_ok=True,parents=True)
-    slices = [(0,0),(1870,1979),(1980,1994),(1995,2003),(2004,2008),(2009,2011),
+def slices(batch=None):
+    ranges = [(1870,1979),(1980,1994),(1995,2003),(2004,2008),(2009,2011),
               (2012,2013),(2014,2015)] + [(y,y) for y in range(2016,date.today().year+1)]
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        groups = pool.map(lambda years: section(*years,cache),slices)
-        return {row['id']:row for group in groups for row in group}
+    chosen = ranges if batch is None else ranges[batch::4]
+    return ([(0,0)] if batch in (None,3) else [])+chosen
+
+def collect(cache,batch=None):
+    cache.mkdir(exist_ok=True,parents=True)
+    return {row['id']:row for years in slices(batch) for row in section(*years,cache)}
 
 if __name__=='__main__':
     import sys

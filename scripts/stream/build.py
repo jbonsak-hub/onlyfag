@@ -77,7 +77,7 @@ def offers(row):
                 info[key]=sorted(tracks.union(info.get(key,[])))
     return result
 
-def convert(row,langs,nf,matched):
+def convert(row,langs):
     key = row['id']
     c = row['content']
     ids = c['externalIds'] or {}
@@ -87,14 +87,6 @@ def convert(row,langs,nf,matched):
     providers = offers(row)
     if not providers or not c['title']:
         return
-    match = re.search(r'/title/(\d+)',providers.get('nfx',{}).get('u',''))
-    nf_id = match[1] if match else ''
-    netflix = None
-    if nf_id in nf:
-        en,nb,topics = nf[nf_id][:3]
-        matched.add(nf_id)
-        alt.extend([en,nb])
-        netflix = ['both' if en and nb else 'en' if en else 'nb',topics]
     alt = list(dict.fromkeys(i for i in alt if i and i.casefold()!=c['title'].casefold()))
     poster = re.search(r'/poster/(\d+)',c['posterUrl'] or '')
     return compact(dict(id=key,t=c['title'],alt=alt,y=c['originalReleaseYear'],
@@ -104,19 +96,35 @@ def convert(row,langs,nf,matched):
         tm=round(score.get('tmdbScore') or 0,1),w=AWARDS.get(imdb),
         p=int(poster[1]) if poster else None,j=c['fullPath'],
         actors=[a['name'] for a in c['actors']],dir=[d['name'] for d in c['directors']],
-        o=providers,nf=netflix))
+        o=providers))
 
-def generate(rows,nf,langs,output,partial=False):
+def generate(rows,nf,langs,output,*,preserved=None,ranks=None,checked=None,lists_checked=None):
     result,matched = [],set()
     for row in rows.values():
-        entry=convert(row,langs,nf,matched)
+        entry=convert(row,langs)
         if entry:
             result.append(entry)
+    if preserved:
+        result.extend(preserved)
+    if ranks is not None:
+        result.sort(key=lambda item:ranks.get(item['id'],1000000))
+    for item in result:
+        item.pop('rank',None)
+        item.pop('nf',None)
+        match = re.search(r'/title/([0-9]+)',item['o'].get('nfx',{}).get('u',''))
+        nf_id = match[1] if match else ''
+        if nf_id in nf:
+            en,nb,topics = nf[nf_id][:3]
+            matched.add(nf_id)
+            item['nf']=['both' if en and nb else 'en' if en else 'nb',topics]
+            for alt in (en,nb):
+                if alt and alt.casefold()!=item['t'].casefold() and alt not in item.get('alt',[]):
+                    item.setdefault('alt',[]).append(alt)
     counts = Counter(p for item in result for p in item['o'])
     print('Norwegian titles:',len(result),'offers:',counts)
     print('Language data:',sum('l' in i for i in result),'Netflix list matches:',len(matched))
     print('With Oscar nominations:',sum(bool(i.get('w') and i['w'][1]) for i in result))
-    if not partial and (len(result)<18000 or min(counts[p] for p in catalog.PROVIDERS[:9])<100
+    if (len(result)<18000 or min(counts[p] for p in catalog.PROVIDERS[:9])<100
                         or len(matched)<150 or counts['nfx']<3000):
         raise ValueError('Incomplete update, keep last published edition')
     # Suggestions in a public Netflix list alone do not establish current playback.
@@ -142,7 +150,8 @@ def generate(rows,nf,langs,output,partial=False):
         content = ',\n'.join(json.dumps(i,ensure_ascii=False,separators=(',',':')) for i in part)
         (output/f'part-{num}.json').write_text('{"stamp":"'+stamp+'","items":[\n'+content+'\n]}\n')
     start = dict(stamp=stamp,version=1,count=len(result),extras=len(nf)-len(matched),
-                 parts=PARTS,items=result[:36],providers=counts)
+                 parts=PARTS,items=result[:36],providers=counts,
+                 checked=checked or [stamp]*4,listsChecked=lists_checked or stamp)
     (output/'start.json').write_text(json.dumps(start,ensure_ascii=False,separators=(',',':'))+'\n')
 
 def main():
