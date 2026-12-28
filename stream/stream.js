@@ -586,15 +586,18 @@ async function getJson(url,timeout=18000){
 // Keep the live snapshot separate from the release so an interrupted update
 // cannot replace the last complete catalogue. Never mix different editions.
 const latest='https://raw.githubusercontent.com/jbonsak-hub/onlyfag/stream-data/';
-async function loadEdition(base,start){
+function preview(start){
   if(start.version!==1||!start.count||start.parts<1||start.parts>64)throw Error('Ukjent format');
   edition=start;
   $('#stamp').textContent='Oppdatert '+readable(start.stamp);
   rows=start.items.map(prepare);
   byId=new Map(rows.map(x=>[x.id,x]));
   render();
+}
+async function loadEdition(base,start){
+  if(edition?.stamp!==start.stamp)preview(start);
   const parts=await Promise.all(Array.from({length:start.parts},async(_,i)=>{
-    const part=await getJson(base+'part-'+i+'.json?v='+encodeURIComponent(start.stamp));
+    const part=await getJson(base+'part-'+i+'.json?v='+encodeURIComponent(start.stamp),35000);
     if(part.stamp!==start.stamp)throw Error('Delt oppdatering');
     return part.items;
   }));
@@ -606,9 +609,10 @@ async function boot(){
   controls();
   try{
     const local=await getJson('data/start.json');
+    preview(local);
     if(Date.now()-Date.parse(local.stamp)>6*3600000){
       try{
-        const fresh=await getJson(latest+'start.json',4500);
+        const fresh=await getJson(latest+'start.json',18000);
         if(Date.parse(fresh.stamp)>Date.parse(local.stamp)){
           await loadEdition(latest,fresh);
           return;
