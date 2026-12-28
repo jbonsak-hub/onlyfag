@@ -42,10 +42,10 @@
       requestFrame();
     },
     end() {
-      mapOptions?.sync();
       // Keep the player's last view. Space or a click outside resumes rotation.
       stopTransition();
       canvas.setAttribute('aria-description',normalHelp);
+      mapOptions?.sync();
       requestFrame();
     },
     view() {
@@ -94,11 +94,13 @@
     const borders=options.querySelector('#globe-borders');
     const names=options.querySelector('#globe-names');
     const plates=options.querySelector('#globe-plates');
+    const points=options.querySelector('#globe-points');
+    let explore=false;
     const layers=options.querySelector('#globe-layers');
     const filterButton=options.querySelector('#globe-filter-toggle');
     let filters;
     const legend=home.querySelector('.plate-key'),status=home.querySelector('.globe-status');
-    const values={borders:false,names:false,plates:false};
+    const values={borders:false,names:false,plates:false,points:false};
     let overlay,loading,delay;
 
     // site-nav builds its shared dialog at DOMContentLoaded. Insert the tools
@@ -164,19 +166,23 @@
       }
     }
     async function render(){
-      if(!overlay && !values.borders && !values.plates){report();return;}
+      if(!overlay && !values.borders && !values.plates && !values.points){report();return;}
       if(loading)return;
       try{
         if(!overlay){
           loading=true;
           report({pending:true});
-          const {createOverlays}=await import(new URL('overlays.js?v=1aa2e0a6c41e',directory));
-          overlay=createOverlays(surface,requestFrame,report);
+          const {createOverlays}=await import(new URL('overlays.js?v=g48-points',directory));
+          overlay=createOverlays(surface,requestFrame,report,place=>{
+            const size=Math.min(canvas.clientHeight,canvas.clientWidth)*radiusFraction;
+            aim(place.lat,place.lon,Math.min(maxZoom,Math.max(1500/size,zoom*2.5)));
+            canvas.focus({preventScroll:true});
+          });
           report();
         }
         overlay.set({...values});
         requestFrame();
-      }catch{report({failed:['borders','names','plates']});}
+      }catch{report({failed:Object.keys(values)});}
       finally{loading=false;}
     }
     function canStart(){
@@ -188,6 +194,17 @@
       plates.checked=values.plates;
       names.checked=values.names;
       names.disabled=!values.borders||((!!quiz?.active||opening) && !quiz?.practice);
+      // Keep exploration separate from answer clicks, including during quiz startup.
+      points.disabled=!!quiz?.active||opening;
+      points.checked=explore&&!points.disabled;
+      if(values.points!==points.checked){
+        values.points=points.checked;
+        canvas.classList.remove('over-quiz-point');
+        if(!quiz?.active)canvas.setAttribute('aria-description',values.points
+          ? 'Dra for å rotere, og rull eller klyp for å zoome. Velg et punkt for å lese mer. Bruk piltaster og Enter for å velge nærmeste synlige punkt.'
+          : normalHelp);
+        render();
+      }
       legend.hidden=!values.plates;
       quizButton.disabled=!texture||opening||!canStart();
       const reason=filters?.filtered?'Endre utvalget i Quiz.':'Slå av landsnavn for å starte quizen.';
@@ -195,7 +212,13 @@
       quizButton.setAttribute('aria-label',quizButton.title);
       filters?.sync();
     }
-    layers.addEventListener('change',()=>{
+    layers.addEventListener('change',event=>{
+      if(event.target===points){
+        explore=points.checked;
+        if(explore){rotationPreference=false;stopTransition();lastTap=null;}
+        sync();
+        return;
+      }
       const hadBorders=values.borders;
       values.borders=borders.checked;
       values.plates=plates.checked;
@@ -210,6 +233,7 @@
     sync();
     return {
       sync,
+      get points(){return values.points ? overlay?.points : null;},
       get borders(){return values.borders;},
       get canStart(){return canStart();},
       get practice(){return filters?.session;},
@@ -861,7 +885,11 @@
   });
   canvas.addEventListener('pointermove',event=>{
     const pointer=pointers.get(event.pointerId);
-    if(!pointer)return;
+    if(!pointer){
+      const points=mapOptions?.points;
+      if(points && event.pointerType==='mouse')canvas.classList.toggle('over-quiz-point',points.hit(event.offsetX,event.offsetY));
+      return;
+    }
     const before=gesture();
     if(pointer.tap&&Math.hypot(event.clientX-pointer.originX,event.clientY-pointer.originY)<4)return;
     stopTransition();
@@ -882,6 +910,11 @@
     const point=pointAt(x,y);
     if (quiz?.active) {
       if (quiz.asking && point) quiz.guess(point);
+      return;
+    }
+    if(mapOptions?.points?.pick(event.offsetX,event.offsetY,event.pointerType)){
+      rotationPreference=false;
+      lastTap=null;
       return;
     }
     if(lastTap&&time-lastTap.time<360&&Math.hypot(x-lastTap.x,y-lastTap.y)<22){
@@ -907,7 +940,11 @@
       case 'ArrowRight': stopTransition();lon+=step;break;
       case 'ArrowUp': stopTransition();lat=clamp(lat+step,-90,90);break;
       case 'ArrowDown': stopTransition();lat=clamp(lat-step,-90,90);break;
-      case 'Enter': if(quiz?.asking && !event.repeat)quiz.guess({lat,lon});break;
+      case 'Enter':
+        if(quiz?.asking && !event.repeat)quiz.guess({lat,lon});
+        else if(!event.repeat && mapOptions?.points?.pick(canvas.clientWidth/2,canvas.clientHeight/2,'keyboard'))rotationPreference=false;
+        break;
+      case 'Escape': if(!mapOptions?.points?.close())return;break;
       case '+':case '=':setZoom(1.25);break;
       case '-':setZoom(.8);break;
       case ' ':setRotation();break;

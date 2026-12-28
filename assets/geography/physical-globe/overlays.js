@@ -93,7 +93,7 @@ function stroke(ctx,chunks,color,weight,view){
   ctx.stroke();
 }
 
-function labels(ctx,countries,{sin,cos,sl,cl,cx,cy,radius:r}){
+function labels(ctx,countries,{sin,cos,sl,cl,cx,cy,radius:r},offset){
   const taken=[];
   ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillStyle='#fffef8';ctx.strokeStyle='rgba(11,28,31,.85)';ctx.lineWidth=3;
@@ -103,7 +103,7 @@ function labels(ctx,countries,{sin,cos,sl,cl,cx,cy,radius:r}){
     if(r<min)continue;
     const along=sl*x+cl*z;
     if(sin*y+cos*along<.16)continue;
-    const dx=(cl*x-sl*z)*r,dy=(sin*along-cos*y)*r;
+    const dx=(cl*x-sl*z)*r,dy=(sin*along-cos*y)*r-offset;
     if(Math.abs(dx)>cx||Math.abs(dy)>cy)continue;
     const size=Math.min(16,12+Math.floor(Math.log2(r/min)));
     ctx.font='600 '+size+'px system-ui, sans-serif';
@@ -135,7 +135,7 @@ async function read(name){
   }finally{clearTimeout(timeout);}
 }
 
-export function createOverlays(surface,redraw,onStatus=()=>{}){
+export function createOverlays(surface,redraw,onStatus=()=>{},zoomTo){
   const canvas=document.createElement('canvas');
   canvas.className='earth-overlays';
   canvas.setAttribute('aria-hidden','true');
@@ -146,14 +146,20 @@ export function createOverlays(surface,redraw,onStatus=()=>{}){
   const data={},loading=new Set(),errors=new Set();
   let active={},previous;
   function report(){
-    const enabled=['borders','plates'].filter(k=>active[k]);
+    const enabled=['borders','plates','points'].filter(k=>active[k]);
     onStatus({pending:enabled.some(k=>loading.has(k)),failed:enabled.filter(k=>errors.has(k))});
   }
   function ensure(name){
     if(!active[name]||data[name]||loading.has(name))return;
     if(!ctx){errors.add(name);return;}
     loading.add(name);errors.delete(name);
-    read(name).then(value=>{data[name]=value;},()=>{errors.add(name);}).finally(()=>{
+    const request=name==='points'
+      ? import('./quiz-points.js?v=g48-points').then(m=>m.loadPoints(surface,vector,zoomTo))
+      : read(name);
+    request.then(value=>{
+      if(name==='points'&&!active.points)value.remove();
+      else data[name]=value;
+    },()=>{errors.add(name);}).finally(()=>{
       loading.delete(name);
       previous=null;
       report();
@@ -161,16 +167,24 @@ export function createOverlays(surface,redraw,onStatus=()=>{}){
     });
   }
   return {
-    set({borders,names,plates}){
-      active={borders,names:borders&&names,plates};
+    get points(){return data.points;},
+    set({borders,names,plates,points}){
+      active={borders,names:borders&&names,plates,points};
       previous=null;
-      if(!borders&&!plates)canvas.style.display='none';
-      ensure('borders');ensure('plates');
+      if(!points&&data.points){
+        data.points.remove();
+        delete data.points;
+        // Clear the answer dots synchronously, even if other layers stay on.
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+      }
+      if(!borders&&!plates&&!points)canvas.style.display='none';
+      ensure('borders');ensure('plates');ensure('points');
       report();redraw();
     },
     draw({lat,lon,radius,width,height}){
       const land=active.borders&&data.borders,plates=active.plates&&data.plates;
-      if(!ctx||(!land&&!plates)||!(width>0&&height>0&&radius>0)){
+      const points=active.points&&data.points;
+      if(!ctx||(!land&&!plates&&!points)||!(width>0&&height>0&&radius>0)){
         canvas.style.display='none';
         previous=null;
         return;
@@ -191,7 +205,8 @@ export function createOverlays(surface,redraw,onStatus=()=>{}){
       ctx.beginPath();ctx.arc(view.cx,view.cy,radius,0,2*Math.PI);ctx.clip();
       if(land)stroke(ctx,land.borders,'rgba(255,251,229,.95)',radius<500 ? .9 : 1.2,view);
       if(plates)plates.forEach((paths,i)=>stroke(ctx,paths,plateColors[i],radius<500?1.7:2.2,view));
-      if(land&&active.names)labels(ctx,land.countries,view);
+      if(points)points.draw(ctx,view);
+      if(land&&active.names)labels(ctx,land.countries,view,points?12:0);
       ctx.restore();
     }
   };

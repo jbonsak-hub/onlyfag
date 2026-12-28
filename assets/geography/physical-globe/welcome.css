@@ -264,3 +264,35 @@ body:not(.geo-home) #globe-options,body.geo-home #onlyfag-sideinfo:has(#globe-op
   .globe-credit{display:none}
   #globe-byline{display:block;position:static;color:black;background:white;box-shadow:none}
 }
+/* Only the chosen place gets a label. Its pin cannot intercept a pan or tap. */
+.earth-view #earth-canvas.over-quiz-point:not(:active){cursor:pointer}
+.globe-point-pin,.globe-point-card{position:absolute;box-sizing:border-box}
+.globe-point-pin{
+  width:15px;height:15px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;
+  background:#087351;border:3px solid #fff;box-shadow:0 0 0 2px #113b39,0 2px 7px #08191673
+}
+.globe-point-card{
+  z-index:2;width:min(284px,100% - 12px);max-height:calc(100% - 38px);overflow:auto;overscroll-behavior:contain;
+  padding:8px 12px 5px;margin:0;border-radius:12px;border:1px solid var(--of-line);
+  background:var(--of-paper);color:var(--of-ink);box-shadow:0 3px 18px #05191b38;
+  text-align:left;font:400 14px/1.42 var(--of-ui);overflow-wrap:anywhere;
+}
+.globe-point-card[hidden],.globe-point-pin[hidden],.globe-point-card [hidden]{display:none}
+.globe-point-card :is(header,footer,header div,footer div,button){display:flex;align-items:center}
+.globe-point-card header{justify-content:space-between;gap:5px;margin-right:-7px}
+.globe-point-card header div{gap:9px;min-width:0}
+.globe-point-card strong{font-size:17px;line-height:1.18;letter-spacing:-.25px}
+.globe-point-card img{width:29px;height:20px;object-fit:contain;flex:none}
+.globe-point-card p{margin:4px 0 8px;line-height:1.4;font:inherit;color:inherit}
+.globe-point-card p:first-child{color:var(--of-accent);font-weight:600;font-size:13px}
+.globe-point-card footer{border-top:1px solid var(--of-line);padding-top:3px;color:var(--of-muted);font-size:12px;font-variant-numeric:tabular-nums}
+.globe-point-card footer div{margin:0 -7px 0 auto;white-space:nowrap;font-weight:600}
+.globe-point-card button{
+  background:none;color:var(--of-accent);border:0;padding:0;justify-content:center;
+  width:32px;height:32px;flex:none;border-radius:7px;cursor:pointer
+}
+.globe-point-card footer>button{margin:0 1px 0 -7px}
+.globe-point-card button:hover{background:var(--of-tint)}
+.globe-point-card button:focus-visible{outline:2px solid var(--of-accent)}
+.globe-point-card svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(pointer:coarse){.globe-point-card button{width:37px;height:37px}}
