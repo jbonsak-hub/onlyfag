@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101216">
+  <title>Stream · Film og serier i Norge | OnlyFag</title>
+  <meta name="description" content="Finn filmer og serier på norske strømmetjenester. Filtrer etter IMDb, sjanger, år, priser, språk og spilletid. Lag din egen se-liste.">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="preload" href="./manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://images.justwatch.com">
+  <link rel="stylesheet" href="./stream.css">
+  <script defer src="./stream.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a href="./" class="brand" aria-label="Stream, startsiden"><img src="mark.svg" width="36" height="36" alt="">Stream</a>
+    <span class="region"><svg viewBox="0 0 22 16" width="18" aria-hidden="true"><path fill="#ef3046" d="M0 0h22v16H0z"/><path stroke="white" stroke-width="4" d="M8 0v16M0 8h22"/><path stroke="#10285d" stroke-width="2" d="M8 0v16M0 8h22"/></svg>Norge</span>
+    <nav aria-label="Samlinger" id="tabs">
+      <button data-tab="all" aria-pressed="true"><i data-icon="compass"></i>Utforsk</button>
+      <button data-tab="list"><i data-icon="save"></i>Min liste<span id="savedCount"></span></button>
+      <button data-tab="seen"><i data-icon="checkCircle"></i>Sett</button>
+    </nav>
+    <label class="search"><i data-icon="search"></i><input type="search" id="search" placeholder="Søk etter tittel eller person" aria-label="Søk etter tittel, skuespiller eller regissør" autocomplete="off"><kbd>/</kbd></label>
+    <button class="icon" id="about" aria-label="Om utvalget, kilder og oppdatering" title="Om utvalget"><i data-icon="info"></i></button>
+  </div>
+</header>
+<main class="wrap">
+  <h1 class="sr">Filmer og serier i Norge</h1>
+  <div class="strip" id="services" role="group" aria-label="Strømmetjenester"></div>
+  <div class="bar">
+    <div class="segment" id="types" role="group" aria-label="Type">
+      <button data-type="all" aria-pressed="true">Alle</button>
+      <button data-type="film">Filmer</button>
+      <button data-type="serie">Serier</button>
+    </div>
+    <div id="filters"></div>
+  </div>
+  <div id="chips"></div>
+  <div id="notice" role="status" hidden></div>
+  <div class="results">
+    <h2 id="total" aria-live="polite">Henter utvalget …</h2>
+    <button id="random" class="surprise" title="Trekk en tilfeldig tittel blant treffene" aria-label="Overrask meg"><i data-icon="shuffle"></i><span>Overrask meg</span></button>
+    <div class="order">
+      <label class="sort"><i data-icon="sort"></i><span id="sortTitle">Populært nå</span><i data-icon="down"></i>
+        <select id="sort" aria-label="Sorter etter"></select>
+      </label>
+      <div class="views" role="group" aria-label="Visning">
+        <button data-view="grid" aria-label="Plakater" title="Plakater"><i data-icon="grid"></i></button>
+        <button data-view="rows" aria-label="Liste" title="Liste"><i data-icon="rows"></i></button>
+      </div>
+    </div>
+  </div>
+  <div id="items" class="grid" aria-label="Treff"></div>
+  <div id="empty" hidden></div>
+  <div class="end"><button id="more" class="pill" hidden>Vis flere</button></div>
+  <noscript>Slå på JavaScript for å bla i utvalget.</noscript>
+</main>
+<footer class="wrap"><a href="/">OnlyFag</a><span id="stamp"></span><span>Strømmetilbud fra <a class="jw" target="_blank" rel="noopener noreferrer" href="https://www.justwatch.com/no">JustWatch</a></span><button id="sources">Om dataene</button></footer>
+<dialog id="drawer" aria-labelledby="drawerTitle"></dialog>
+<dialog id="detail" aria-labelledby="detailTitle"></dialog>
+<button id="up" class="icon" aria-label="Til toppen" hidden><i data-icon="up"></i></button>
+<div id="toast" role="status" hidden></div>
+</body></html>

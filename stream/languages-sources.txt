@@ -1,0 +1,30 @@
+Originalspråk
+
+Vi viser hovedspråket som er oppgitt for originalversjonen. En film eller
+serie kan ha dialog på flere språk. Opplysningen sier ikke hvilke lydspor
+eller undertekster som finnes hos den enkelte strømmetjenesten.
+
+Hovedkilde
+TMDB Movies Dataset og Full TMDB TV Shows Dataset av Asaniczka på Kaggle.
+Databaseopplysninger brukt etter Open Data Commons Attribution License 1.0.
+https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies
+https://www.kaggle.com/datasets/asaniczka/full-tmdb-tv-shows-dataset-2023-150k-shows
+https://opendatacommons.org/licenses/by/1-0/
+
+Vi kobler språkfeltet original_language til tittel etter medietype og
+TMDB-ID. Seriedataene er fra april 2024. Bokmål og nynorsk er samlet
+under norsk. Språkkoden cn er gjengitt som kantonesisk.
+This product uses data from TMDB but is not endorsed or certified by TMDB.
+https://www.themoviedb.org/
+
+Tilleggskilde
+Wikidata (CC0) via QLever, for titler som mangler i hovedkilden og har
+ett registrert originalspråk med entydig språkkode. Kobling via IMDb-ID.
+https://www.wikidata.org/wiki/Property:P364
+https://qlever.dev/wikidata
+
+Alternative titler i søket
+Wikidata (CC0) via QLever. Vi tar med tittel på bokmål når en entydig
+oppføring via IMDb-ID gir et annet navn enn titlene som allerede er med.
+Disse navnene kan avvike fra navnet i den enkelte strømmetjenesten.
+https://www.wikidata.org/

@@ -1,0 +1,41 @@
+name: Oppdater norsk strømmekatalog
+on:
+  schedule:
+    - cron: '27 4 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/stream.yml']
+permissions:
+  contents: write
+concurrency:
+  group: onlyfag-stream-refresh
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/stream
+      - name: Hent tilbud og sammenlign Netflix Norge på to språk
+        run: python3 scripts/stream/refresh.py "$RUNNER_TEMP/index"
+      - name: Publiser fullstendig indeks separat fra nettsiden
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          parents=()
+          if git ls-remote --exit-code --heads origin refs/heads/stream-data >/dev/null; then
+            git fetch --no-tags --depth=1 origin refs/heads/stream-data
+            parents=(-p "$(git rev-parse FETCH_HEAD)")
+          fi
+          tree=$(
+            for file in "$RUNNER_TEMP"/index/*.json; do
+              printf '100644 blob %s\t%s\n' "$(git hash-object -w "$file")" "$(basename "$file")"
+            done | git mktree
+          )
+          next=$(git commit-tree "$tree" "${parents[@]}" -m "Norsk strømmekatalog $(date -u +%F)")
+          git push origin "$next:refs/heads/stream-data"
