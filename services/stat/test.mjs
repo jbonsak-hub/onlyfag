@@ -96,6 +96,7 @@ for(const path of ['/stat','/jb','/jb/mapwiz','/jb/globus','/jb/globus/']){
     assert(csp.includes("img-src 'self' data: blob:"));
     assert(csp.includes('https://tiles.maps.eox.at'));
     assert(csp.includes('https://elevation-tiles-prod.s3.amazonaws.com'));
+    assert(csp.includes('https://storage.googleapis.com/global-surface-water/;'));
     assert(html.includes('physical-globe/welcome.js'));
   }else{
     assert(!csp.includes("script-src 'self'"));

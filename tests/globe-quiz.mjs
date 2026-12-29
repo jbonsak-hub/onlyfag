@@ -5,9 +5,7 @@ import {rankValue, greatCircle, drawQuestions} from '../assets/geography/globe-q
 import targets from '../assets/geography/globe-quiz/targets.json' with {type:'json'};
 const require = createRequire(import.meta.url);
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-// PAGE=/prototyper/globus/ tests the new globe. The default is the front page.
-const path = process.env.PAGE || '/geografi.html', next = path.startsWith('/prototyper/');
-const url = new URL(path, process.env.BASE_URL || 'http://127.0.0.1:8000');
+const url = new URL('/geografi.html', process.env.BASE_URL || 'http://127.0.0.1:8000');
 const api = 'https://onlyfag-globe-quiz.jack-bonsak.workers.dev';
 const flagTarget = targets.find(t => t.flag && t.name === 'Østerrike');
 // The worker chooses a level before sampling that pool. Force 20 evenly spaced rolls
@@ -97,8 +95,7 @@ async function mockScores(page, qualifies) {
 }
 
 // The WebGL 2 renderer streams tiles/. The fallbacks read the older detail/ atlas.
-const streams = next && !!process.env.WEBGL;
-const surface = streams ? 'tiles/2-' : 'detail/';
+const surface = process.env.WEBGL ? 'tiles/2-' : 'detail/';
 const browser = await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE,
   args:process.env.WEBGL ? ['--enable-unsafe-swiftshader','--use-angle=swiftshader'] : ['--disable-webgl']});
 try {
@@ -135,7 +132,7 @@ try {
       }, null, {timeout:2000});
     };
     await get('.earth-view.has-surface').waitFor();
-    if (process.env.WEBGL) assert(await canvas.evaluate((el,type)=>!!el.getContext(type) && !el.previousElementSibling.matches('canvas'),next?'webgl2':'webgl'));
+    if (process.env.WEBGL) assert(await canvas.evaluate(el=>!!el.getContext('webgl2') && !el.previousElementSibling.matches('canvas')));
     assert.equal(await panel.count(),0);
     const box = await canvas.boundingBox();
     const x = box.x+box.width/2, y = box.y+box.height/2;
@@ -157,7 +154,7 @@ try {
     assert(!await borders.isVisible());
     const sourceLink=page.getByRole('link',{name:'Vis alle kartkilder'});
     assert(await sourceLink.isVisible());
-    assert.equal(await sourceLink.innerText(),'EOX · Sentinel-2 · Mapzen'+(next?' · EC JRC/Google':''));
+    assert.equal(await sourceLink.innerText(),'EOX · Sentinel-2 · Mapzen · EC JRC/Google');
     assert(!await get('#globe-byline').isVisible());
     if(!mobile){
       await sourceLink.hover();
@@ -229,9 +226,6 @@ try {
       await help.waitFor({state:'hidden'});
       assert(await panel.isVisible());
     }
-    // The new panel shows the description. The front page has it as a tooltip.
-    const fact = async (trigger,text) => next
-      ? assert.equal(await get('.eq-fact').innerText(),text) : tooltip(trigger,text);
     await tooltip(get('.eq-info'),/elv/i);
     if (mobile) {
       await info.click();
@@ -267,7 +261,7 @@ try {
       await pinch('touchEnd',0);
       await page.waitForFunction(folder => performance.getEntriesByType('resource').some(e=>e.name.includes('physical-globe/'+folder)),surface);
       assert(await flag.isVisible() && !await route.isVisible());
-      if(!streams)assert(await page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('physical-globe/detail/')).length<=16));
+      if(!process.env.WEBGL)assert(await page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('physical-globe/detail/')).length<=16));
       await canvas.press('Home');
       // Project the actual flag target into the front hemisphere, beyond the old 2.25× limit.
       for (let i=0; i<10; i++) await canvas.press('=');
@@ -283,9 +277,9 @@ try {
       assert(!await arrow.isVisible());
       assert(parseKm(await get('.eq-body strong').innerText()) < 9);
       await fits();
-      await fact(get('.eq-place'),flagTarget.description);
+      assert.equal(await get('.eq-fact').innerText(),flagTarget.description);
       // tiles/ covers this zoom in the new renderer, without a live service.
-      if(!streams)assert(satelliteRequests>0);
+      if(!process.env.WEBGL)assert(satelliteRequests>0);
       await canvas.press('Home');
       assert.equal(await get('.eq-stats b').first().innerText(),'1');
       // The mobile run ends at 21 and misses the list. No name input is offered.
@@ -314,13 +308,11 @@ try {
       await points.uncheck();
       await closeInfo.click();
       assert.equal(await card.count(),0);
-      if (!next) { // The prototype has no subject menu.
-        await page.getByRole('button',{name:'Fagmeny'}).tap();
-        await get('[data-nav-icon="map"]').tap();
-        await get('[onclick*="kart-begreper"]').tap();
-        await get('#kart-begreper').waitFor();
-        assert(!await start.isVisible());
-      }
+      await page.getByRole('button',{name:'Fagmeny'}).tap();
+      await get('[data-nav-icon="map"]').tap();
+      await get('[onclick*="kart-begreper"]').tap();
+      await get('#kart-begreper').waitFor();
+      assert(!await start.isVisible());
     } else {
       const guesses = [];
       let sum = 0, checkedHorizon = false;
@@ -345,7 +337,7 @@ try {
         if (count===1) {
           await markerAt(route.locator(':scope > circle'),x,y);
           assert(await correct.isVisible() && !await arrow.isVisible());
-          await fact(place,target.description);
+          assert.equal(await get('.eq-fact').innerText(),target.description);
           await line.waitFor();
           const path = await line.getAttribute('d');
           assert.match(path,/^M.*L/);

@@ -1,23 +1,17 @@
-# Ny globus
+# Globusen på geografiforsiden
 
-Den nye globusen ligger som prototype på `/prototyper/globus/`, for sammenlikning med
-globusen på geografiforsiden. Forsiden og JB-panelet bruker fortsatt filene i
-`assets/geography/physical-globe/` og `assets/geography/globe-quiz/`. Ikke legg de nye
-utgavene av `welcome.js`, `welcome.css`, `lab.js`, `quiz.js` eller `poster.webp` dit før
-den nye globusen skal ut på forsiden. Uendrede filer og kartdata er felles.
+Globusen i `geografi.html` og kartpanelet på `/jb/globus` bruker de samme filene.
 
-| Fil i `prototyper/globus/` | Oppgave |
+| Fil i `assets/geography/physical-globe/` | Oppgave |
 |---|---|
 | `welcome.js` | Side, kamera, inndata, valg i sideinformasjonen og grensesnittet mot quizen |
-| `lab.js` | Stilene og de seks prosentene fra JB. Fargeformelen (`composition`) er felles |
-| `quiz.js` | Quizen, med rolig kamera og fakta om stedet |
-
-| Ny fil i `assets/geography/physical-globe/` | Oppgave |
-|---|---|
 | `tiles.js` | Tegner globusen med WebGL 2 og henter kartfliser fortløpende |
 | `tile-heights.js` | Worker som gjør høydefliser om til skygge og høyde |
 | `camera.js` | Mykt flygende kamera, vinkler og solas posisjon |
+| `lab.js` | Stilene og de seks prosentene fra JB. Fargeformelen (`composition`) er felles |
 | `tiles/` | Lokale kartfliser for oversikt og mellomnivå, polene og bylys |
+
+Quizen ligger i `assets/geography/globe-quiz/quiz.js`.
 
 Nivå 1–5 ligger lokalt. Nærmere enn det kommer satellittbilder fra EOX, høyder og
 havdybder fra Mapzen og vannkart fra EC JRC/Google, i samme rutenett. En grovere flis
@@ -26,7 +20,8 @@ vises til den skarpe er klar.
 Vannkartet avgjør hva som er vann i nærbilder. Fargen på fotoet kan ikke brukes til det:
 mørk skog, skygge og lava ser ut som vann. Vannfargen settes av dybden, og bare slam,
 alger og rev beholder fargen fra fotoet. Vannkartet mangler nord for 78° og sør for 59° S;
-der brukes havnivå. Et vannkart for et nærbilde er 12–24 filer på til sammen 50–220 kB,
+der brukes havnivå. Er tjenesten blokkert, brukes det lokale vannkartet på nivå 5, og det som
+ligger under havnivå og er nesten svart i fotoet. Et vannkart for et nærbilde er 12–24 filer på til sammen 50–220 kB,
 3–12 % av det nærbildet ellers henter.
 
 Lerretet har forhåndsmultiplisert alfa (`premultipliedAlpha`, standardvalget). Noen
@@ -35,8 +30,7 @@ nettlesere følger ikke det andre valget, og da blir atmosfæren en heldekkende 
 Uten WebGL 2 brukes den eldre motoren (WebGL 1, deretter 2D-lerret) i `welcome.js`,
 med `earth-relief.webp`, `detail/` og `satellite.js`. Behold disse filene.
 
-Prosentene som publiseres fra JB, gjelder både forsiden og prototypen. Panelet selv viser
-globusen fra forsiden.
+Prosentene fra JB gjelder begge motorene.
 
 ## Quiz
 
@@ -76,12 +70,8 @@ BASE_URL=http://127.0.0.1:8000 node scripts/build-globe-poster.mjs poster.png
 Øk `version` i `tiles.js` når flisene endres, og `?v=` i `index.html` og `welcome.js`
 når koden endres. Kilder og lisenser står i `sources.txt`.
 
-Kontroller: `tests/globe-*.mjs`. `globe-quiz.mjs` prøver forsiden. Med
-`PAGE=/prototyper/globus/` prøver den prototypen, og med `WEBGL=1` maskinvaretegning
-i stedet for reserveløsningen.
+JB-siden har en egen CSP i `services/stat/worker.mjs`. Nye karttjenester må legges til der, og
+arbeideren må publiseres på nytt. Se `services/stat/README.md`.
 
-## Når den skal ut på forsiden
-
-Flytt de fem filene tilbake til `assets/geography/`, rett stiene, ta med globusseksjonen
-fra `index.html` i `geografi.html`, og fjern prototypen og lenken i `prototyper/index.html`.
-Commit `b049a23` viser den ferdige koblingen.
+Kontroller: `tests/globe-*.mjs`. `globe-quiz.mjs` prøver reserveløsningen. Med `WEBGL=1`
+prøver den motoren i `tiles.js`.

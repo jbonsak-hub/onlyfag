@@ -1,7 +1,7 @@
 // The still image shown until the globe is ready, drawn by the globe itself.
 // Serve the repository root on :8000 (or set BASE_URL), then
 //   node scripts/build-globe-poster.mjs poster.png
-// and save it as prototyper/globus/poster.webp (quality 84).
+// and save it as assets/geography/physical-globe/poster.webp (quality 84).
 import {writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 const {chromium} = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -14,7 +14,7 @@ try {
   const png = await page.evaluate(async () => {
     const folder = '/assets/geography/physical-globe/';
     const {createTiles} = await import(folder+'tiles.js');
-    const {composition} = await import('/prototyper/globus/lab.js');
+    const {composition} = await import(folder+'lab.js');
     const canvas = document.querySelector('canvas');
     const gl = canvas.getContext('webgl2',{preserveDrawingBuffer:true});
     // The published JB percentages: 109, 35, 60, 78, 128 and 55.

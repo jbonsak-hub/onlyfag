@@ -65,7 +65,7 @@ function reply(body=null,status=200,headers={}) {
 function page(name,html,status=200) {
   const globe=name==='globus';
   const self=globe?"'self' ":'';
-  const imagery=globe?" https://tiles.maps.eox.at https://elevation-tiles-prod.s3.amazonaws.com; worker-src 'self'":'';
+  const imagery=globe?" https://tiles.maps.eox.at https://elevation-tiles-prod.s3.amazonaws.com https://storage.googleapis.com/global-surface-water/; worker-src 'self'":'';
   return reply(html,status,{
     'Content-Type':'text/html;charset=utf-8',
     'Content-Security-Policy':"default-src 'none'; img-src 'self' data:"+(globe?" blob:":"")+"; style-src "+self+"'unsafe-inline'; script-src "+self+scriptHashes[name]+"; connect-src 'self'"+imagery+"; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"

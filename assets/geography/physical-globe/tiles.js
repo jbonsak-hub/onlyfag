@@ -24,7 +24,7 @@ uniform sampler2DArray photoMap,bedMap,heightMap,waterMap;
 uniform usampler2D photoIndex,bedIndex,heightIndex,waterIndex;
 uniform sampler2D caps,lights;
 uniform vec2 view;
-uniform float radius,zoomLevel,terrainOnly,night,halo,dusky;
+uniform float radius,zoomLevel,terrainOnly,night,halo,dusky,drought;
 uniform vec4 pole;            // sin and cos of the centre latitude and longitude
 uniform vec3 sun;
 uniform ivec3 photoCell,bedCell,heightCell,waterCell;   // centre cell and level
@@ -132,6 +132,8 @@ void main(){
       // Among skerries the map is too coarse, but the photo has one blue for the sea.
       fill=clamp((land.b-land.r-.10)*14.,0.,1.)*clamp((land.b-land.g-.05)*20.,0.,1.);
       wet=max(wet,fill*(1.-smoothstep(.36,.46,land.b))*(1.-smoothstep(.06,.12,level)));
+      // Without the water map: below sea level and almost black in the photo.
+      wet=max(wet,drought*smoothstep(-.002,-.02,level)*(1.-smoothstep(.09,.17,bright)));
       if(north>.9783||north<-.856)wet=smoothstep(-.004,-.016,level)*(1.-smoothstep(.3,.5,bright));
     }
     float drowned=mix(atlas,wet,near);
@@ -475,7 +477,7 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
 
   // One queue for all sources, ordered by what is missing most on screen.
   const jobs=new Map(),arrived=[];
-  let frame=0,active=0,worker,workerFailed=false,started=performance.now(),ready=false,paused=false,wake;
+  let frame=0,active=0,worker,workerFailed=false,started=performance.now(),ready=false,paused=false,wake,drought=false;
   const options={premultiplyAlpha:'none',colorSpaceConversion:'none'};
   async function image(url,signal,remote){
     const response=await fetch(url,remote?{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',signal}:{signal});
@@ -511,6 +513,7 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
       job.state='arrived';job.data=data;arrived.push(job);redraw();
     },()=>{
       if(jobs.get(job.id)!==job)return;
+      if(kind==='water')drought=true;
       // Try again a little later, but only if the tile is still on screen.
       job.state='failed';job.tries=(job.tries||0)+1;
       job.retry=performance.now()+Math.min(60000,1500*4**(job.tries-1));
@@ -580,7 +583,7 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
       const {kind,n,x,y,data}=job;
       if(kind==='base'||kind==='bed')unpack(job,data,kind==='bed');
       else if(kind==='photo')store(photo,keyOf(n,x,y),data);
-      else if(kind==='water')flood(keyOf(n,x,y),data);
+      else if(kind==='water'){drought=false;flood(keyOf(n,x,y),data);}
       else store(height,keyOf(n,x,y),data,gl.RG);
       data.close?.();
       if(performance.now()>end)break;
@@ -663,6 +666,7 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
       gl.uniform4f(at.pole,st,ct,Math.sin(lon),Math.cos(lon));
       gl.uniform1f(at.night,dayNight);
       gl.uniform1f(at.dusky,dark?1:0);
+      gl.uniform1f(at.drought,drought?1:0);
       gl.uniform1f(at.halo,effects.terrainOnly?0:1);
       gl.uniform1f(at.terrainOnly,effects.terrainOnly?1:0);
       gl.uniform4fv(at.effects,effects.layers);
