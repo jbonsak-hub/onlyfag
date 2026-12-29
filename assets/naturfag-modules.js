@@ -6,9 +6,10 @@
  const waveEntries=[
   ['bolger','Bølger og svingninger'],['fenomener','Bølgefenomener'],['em','Det elektromagnetiske spekteret'],
   ['atomer','Stråling fra atomet'],['universet','Stjerner og universet'],['kommunikasjon','Trådløs kommunikasjon'],
-  ['radioaktivitet','Radioaktivitet'],['stralevern','Ioniserende stråling']
+  ['radioaktivitet','Radioaktivitet'],['radioaktivitet2','Radioaktivitet2'],['stralevern','Ioniserende stråling']
  ];
  const waveViews=[['fagstoff','Fagstoff'],['oppgaver','Oppgavebank'],['begreper','Begreper']];
+ const waveTopicViews={radioaktivitet2:['fagstoff']};
  const validWaveTopics=new Set(waveEntries.map(([key])=>key)),validWaveViews=new Set(waveViews.map(([key])=>key));
  const $=selector=>document.querySelector(selector);
  const sidebar=$('[data-subject-nav]'),panel=$('#sidebar'),main=$('main.main'),content=main?.querySelector(':scope > .content');
@@ -30,7 +31,7 @@
  const nutritionGroup=$('#nf-nutrition-group');
  const wavesGroup=$('#nf-waves-group');
  nutritionGroup.querySelector('.nf-module-submenu').innerHTML=topicEntries.map(([topic,label])=>'<button class="nf-nutrition-topic" type="button" data-nutrition-topic="'+topic+'" aria-pressed="false"><span>'+label+'</span>'+(topic==='flashcards'?'':'<span class="nf-topic-score" data-topic-score="'+topic+'" aria-label="Ingen besvarte oppgaver ennå">—</span>')+'</button>').join('')+'<div class="nf-module-secondary"><button class="nf-nutrition-action" type="button" data-nutrition-view="bank">Oppgavebank</button><button class="nf-nutrition-action" type="button" data-nutrition-view="concepts">Begreper</button></div>';
- wavesGroup.querySelector('.nf-module-submenu').innerHTML=waveEntries.map(([topic,label])=>'<div class="nf-waves-topic-group"><button class="nf-waves-topic" type="button" data-waves-toggle="'+topic+'" aria-expanded="false" aria-controls="nf-waves-views-'+topic+'">'+label+'</button><div class="nf-waves-views" id="nf-waves-views-'+topic+'" hidden>'+waveViews.map(([view,title])=>'<button class="nf-waves-view" type="button" data-waves-topic="'+topic+'" data-waves-view="'+view+'" aria-pressed="false">'+title+'</button>').join('')+'</div></div>').join('');
+ wavesGroup.querySelector('.nf-module-submenu').innerHTML=waveEntries.map(([topic,label])=>'<div class="nf-waves-topic-group"><button class="nf-waves-topic" type="button" data-waves-toggle="'+topic+'" aria-expanded="false" aria-controls="nf-waves-views-'+topic+'">'+label+'</button><div class="nf-waves-views" id="nf-waves-views-'+topic+'" hidden>'+waveViews.filter(([view])=>!waveTopicViews[topic]||waveTopicViews[topic].includes(view)).map(([view,title])=>'<button class="nf-waves-view" type="button" data-waves-topic="'+topic+'" data-waves-view="'+view+'" aria-pressed="false">'+title+'</button>').join('')+'</div></div>').join('');
  const subjectsHome=$('#nfSubjectsHome');
  for(const summary of [chemistryGroup.querySelector('summary'),nutritionGroup.querySelector('summary'),wavesGroup.querySelector('summary')]){summary.title=summary.textContent;summary.setAttribute('aria-label',summary.textContent);}
  nutritionGroup.querySelectorAll('.nf-nutrition-topic,.nf-nutrition-action').forEach(button=>{const label=button.querySelector('span')?.textContent||button.textContent;button.title=label;button.setAttribute('aria-label',label);});
@@ -61,7 +62,8 @@
   fenomener:['interferens','to-spalter'],
   kommunikasjon:['digital-koding','signalrekkevidde'],
   radioaktivitet:['bygg-en-isotop','nuklidekart','ladning','halveringstid'],
-  stralevern:['bakgrunnsstraling','straledoser','kjerneenergi']
+  radioaktivitet2:['kjernen','isotoper','stabil','nuklidekart','henfall','veien','ladning','halveringstid','karbonklokka'],
+  stralevern:['bakgrunnsstraling','straledoser','kjerneenergi','kjerneenergi2']
  };
  function waveAnchor(topic,view,section){return view==='fagstoff'&&waveAnchors[topic]?.includes(section)?section:undefined;}
  function sendWavesDesired(){if(wavesReady){wavesAwaitingState=true;wavesFrame.contentWindow.postMessage({type:'onlyfag:waves:topic',...wavesDesired},location.origin);}}
@@ -69,7 +71,7 @@
  function ensureWavesFrame(){
   if(wavesStarted){sendWavesDesired();sendWavesVisibility();return;}
   wavesStarted=true;
-  wavesFrame.src='naturfag/bolger-straling.html?embedded=1&topic='+encodeURIComponent(wavesDesired.topic)+'&view='+encodeURIComponent(wavesDesired.view)+(wavesDesired.section?'&section='+encodeURIComponent(wavesDesired.section):'')+'&v=20261215-oksygen18';
+  wavesFrame.src='naturfag/bolger-straling.html?embedded=1&topic='+encodeURIComponent(wavesDesired.topic)+'&view='+encodeURIComponent(wavesDesired.view)+(wavesDesired.section?'&section='+encodeURIComponent(wavesDesired.section):'')+'&v=20261229-ra2';
  }
  wavesFrame.addEventListener('load',()=>{
   if(!wavesStarted)return;
@@ -131,7 +133,7 @@
  function showWaves(topic='bolger',view='fagstoff',{route=true,replace=false,section}={}){
   quizMount.replaceChildren();
   const anchor=waveAnchor(topic,view,section);
-  wavesDesired={topic:validWaveTopics.has(topic)?topic:'bolger',view:validWaveViews.has(view)?view:'fagstoff',...(anchor&&{section:anchor})};
+  wavesDesired={topic:validWaveTopics.has(topic)?topic:'bolger',view:validWaveViews.has(view)&&waveTopicViews[topic]?.includes(view)!==false?view:'fagstoff',...(anchor&&{section:anchor})};
   const active=$('.page.active');if(active?.id==='page-elementnames')originalOpenPage('home');
   document.body.classList.remove('nf-nutrition-active','nf-subjects-active');document.body.classList.add('nf-waves-active');
   document.querySelectorAll('.page').forEach(item=>item.classList.toggle('active',item===wavesPage));document.querySelectorAll('.nav-btn,.nf-nutrition-topic,.nf-nutrition-action').forEach(button=>{button.classList.remove('active');if(button.hasAttribute('aria-pressed'))button.setAttribute('aria-pressed','false');});

@@ -3,7 +3,7 @@ import {createAnimationClock} from './animation-clock.js?v=20261116-naturfag1';
 
 export function startCourse(topicList,{prototype=false,embedded=false}={}){
 let hostVisible=true;
-const order=['bolger','fenomener','em','atomer','universet','kommunikasjon','radioaktivitet','stralevern','atmosfaeren'];
+const order=['bolger','fenomener','em','atomer','universet','kommunikasjon','radioaktivitet','radioaktivitet2','stralevern','atmosfaeren'];
 const questionTypes={mcq:'Flervalg',number:'Regn ut',sort:'Sorter',matrix:'Tabelloppgave',reaction:'Fyll inn',diagram:'Diagramoppgave',open:'Forklar og drøft'};
 const topics=[...topicList].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
 const allQuestions=topics.flatMap(topic=>topic.questions.map((q,index)=>({...q,topic,index})));
@@ -16,6 +16,7 @@ const icons={
   universet:'M16 2 19 11 29 12 22 19 24 29 16 24 8 29 10 19 3 12 13 11Z',
   kommunikasjon:'M16 16v13M11 11a7 7 0 0 0 0 10m10-10a7 7 0 0 1 0 10M6 6a14 14 0 0 0 0 20M26 6a14 14 0 0 1 0 20',
   radioaktivitet:'M13 16a3 3 0 1 0 6 0 3 3 0 1 0-6 0M11 12 6 3A15 15 0 0 1 26 3l-5 9M22 17h10a15 15 0 0 1-10 14l-5-9M10 17H0a15 15 0 0 0 10 14l5-9',
+  radioaktivitet2:'M12 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0M6 19a4 4 0 1 0 8 0 4 4 0 1 0-8 0M18 20a4 4 0 1 0 8 0 4 4 0 1 0-8 0M2 6l4 3M30 6l-4 3M16 31v-4',
   stralevern:'M16 2 28 7v10c0 7-12 13-12 13S4 24 4 17V7ZM10 16l4 4 8-9',
   atmosfaeren:'M4 20a7 7 0 0 1 3-13 9 9 0 0 1 17 1 6 6 0 0 1 3 12H4ZM8 24v5m8-5v5m8-5v5'
 };
@@ -86,6 +87,12 @@ const api={
  repaint,
  now:target=>animationClock.now(animationScope(target)),
  isPaused:target=>!hostVisible||animationClock.isPaused(animationScope(target)),
+ // Lessons that move between sections in place keep the address up to date.
+ setSection(anchor){
+  route.section=anchor;
+  history.replaceState(history.state,'','#'+route.id+'/'+route.view+'/'+anchor);
+  postState();
+ },
  play(target){
   const scope=animationScope(target);
   animationClock.setPaused(scope,false);
@@ -125,8 +132,9 @@ document.addEventListener('toggle',startFrames,true);
 document.addEventListener('click',()=>queueMicrotask(startFrames));
 
 function closeNav(){document.body.classList.remove('sidebar-open');$('#nav-scrim').hidden=true;$('#menu-button').setAttribute('aria-expanded','false');}
+const topicViews=topic=>[['fagstoff','Fagstoff'],['oppgaver','Oppgavebank'],['begreper','Begreper']].filter(([view])=>!topic.views||topic.views.includes(view));
 function buildNav(){
-  $('#topic-nav').innerHTML=topics.map(t=>`<div class="topic-item ${route.id===t.id?'expanded':''}" data-topic="${t.id}"><button class="topic-button" data-topic-button="${t.id}" aria-controls="nav-${t.id}" aria-expanded="${route.id===t.id}">${icon(t.id)}<span>${escapeHtml(t.title)}</span><span class="topic-chevron" aria-hidden="true">⌄</span></button><div id="nav-${t.id}" class="topic-sub">${[['fagstoff','Fagstoff'],['oppgaver','Oppgavebank'],['begreper','Begreper']].map(([view,label])=>`<button data-route="${t.id}/${view}" class="${route.id===t.id&&route.view===view?'active':''}" ${route.id===t.id&&route.view===view?'aria-current="page"':''}>${label}</button>`).join('')}</div></div>`).join('');
+  $('#topic-nav').innerHTML=topics.map(t=>`<div class="topic-item ${route.id===t.id?'expanded':''}" data-topic="${t.id}"><button class="topic-button" data-topic-button="${t.id}" aria-controls="nav-${t.id}" aria-expanded="${route.id===t.id}">${icon(t.id)}<span>${escapeHtml(t.title)}</span><span class="topic-chevron" aria-hidden="true">⌄</span></button><div id="nav-${t.id}" class="topic-sub">${topicViews(t).map(([view,label])=>`<button data-route="${t.id}/${view}" class="${route.id===t.id&&route.view===view?'active':''}" ${route.id===t.id&&route.view===view?'aria-current="page"':''}>${label}</button>`).join('')}</div></div>`).join('');
   $('#total-questions').textContent=allQuestions.length;
 }
 function applyTheme(){
@@ -140,7 +148,7 @@ function navigate(value){if(location.hash.slice(1)===value){render();return;}loc
 function parseRoute(){
  let [id,view='fagstoff',requestedSection]=decodeURIComponent(location.hash.slice(1)).split('/');
  if(!id||(!byId.has(id)&&!(prototype&&id==='alle')))id=prototype?'oversikt':topics[0].id;
- if(!['fagstoff','oppgaver','begreper'].includes(view))view='fagstoff';
+ if(!['fagstoff','oppgaver','begreper'].includes(view)||byId.get(id)?.views?.includes(view)===false)view='fagstoff';
  if(id==='alle')view='oppgaver';
  const section=view==='fagstoff'?byId.get(id)?.sections.find(item=>item.anchor===requestedSection)?.anchor:undefined;
  return {id,view,section};
@@ -189,7 +197,7 @@ function renderTopic(){
  const t=byId.get(route.id),all=route.id==='alle';
  content.innerHTML=`<div class="page-head"><h1>${all?'Alle oppgaver':escapeHtml(t.title)}</h1></div><div id="topic-content"></div>`;
  if(route.view==='fagstoff'){
-   $('#topic-content').innerHTML=`${t.intro??''}${t.sections.map((s,i)=>`<section class="content-section" id="section-${t.id}-${i}"><h2${s.anchor&&!s.anchorInBody?' id="wave-anchor-'+escapeHtml(s.anchor)+'" tabindex="-1"':''}><span class="section-index" aria-hidden="true">${i+1}</span>${escapeHtml(s.title)}</h2>${s.body}</section>`).join('')}${resourceHtml(t)}`;
+   $('#topic-content').innerHTML=t.page??`${t.intro??''}${t.sections.map((s,i)=>`<section class="content-section" id="section-${t.id}-${i}"><h2${s.anchor&&!s.anchorInBody?' id="wave-anchor-'+escapeHtml(s.anchor)+'" tabindex="-1"':''}><span class="section-index" aria-hidden="true">${i+1}</span>${escapeHtml(s.title)}</h2>${s.body}</section>`).join('')}${resourceHtml(t)}`;
    if(t.mount)cleanup=t.mount($('#topic-content'),api,{section:route.section});
    arrangeModels($('#topic-content'));
    if(t.animationControls!==false)installAnimationControls();

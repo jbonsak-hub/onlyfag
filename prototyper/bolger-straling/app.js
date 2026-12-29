@@ -1,11 +1,12 @@
-import {startCourse} from '../../naturfag/bolger-straling/app.js?v=20261212-isotopoppsett';
+import {startCourse} from '../../naturfag/bolger-straling/app.js?v=20261229-ra2';
 import {topics as atmosphereTopics} from './cosmos-environment.js?v=20261129-universet';
-const publishedTopics = ['bolger', 'fenomener', 'em', 'atomer', 'universet', 'kommunikasjon', 'radioaktivitet', 'stralevern'];
+const publishedTopics = ['bolger', 'fenomener', 'em', 'atomer', 'universet', 'kommunikasjon', 'radioaktivitet', 'radioaktivitet2', 'stralevern'];
 const anchors = {
   fenomener:['interferens', 'to-spalter'],
   kommunikasjon:['digital-koding', 'signalrekkevidde'],
   radioaktivitet:['bygg-en-isotop', 'nuklidekart', 'ladning', 'halveringstid'],
-  stralevern:['bakgrunnsstraling', 'straledoser', 'kjerneenergi']
+  radioaktivitet2:['kjernen', 'isotoper', 'stabil', 'nuklidekart', 'henfall', 'veien', 'ladning', 'halveringstid', 'karbonklokka'],
+  stralevern:['bakgrunnsstraling', 'straledoser', 'kjerneenergi', 'kjerneenergi2']
 };
 
 function redirectMovedContent() {

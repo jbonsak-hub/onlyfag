@@ -137,3 +137,15 @@ Bølgefenomenene er delt i selvstendige implementasjoner med samme oppgavebank. 
 Regresjonene i bolger-straling.cjs, bolger-straling-revision.cjs og bolger-straling-clock.cjs kontrollerer oppgaveidentiteter, omregnede regnesvar, pauser, Mach1-grensen og lydens faktiske frekvensparameter, effektbevaring og like medier, dobbeltspalte, sammenhengende arm/bonus, atomnivåer og draghendelser samt NIST-referanselinjer. Lokal Edge-start er blokkert i dette miljøet; faktisk nettleserkontroll må derfor gjennomføres separat på publisert side, og lyd er foreløpig kontrollert med en AudioContext-modell fremfor lytting.
 
 Separat nettleserkontroll etter publisering bekreftet at de nye bølgefigurene lastes og tegnes, og at hydrogenets nivåmenyer, eksitasjon/emisjon, overgang, fotonstrøm med ulike linjer, grunnstoffvinduets 118 ruter og lukking fungerer. Kontrollene brukte omtrent 982×963 og 1200×1050, ikke den ønskede 1366×768. Alle dra-/gliderendepunkter og fysisk lydavspilling ble ikke bekreftet i denne nettleserkontrollen; disse støttes av de automatiserte kontrolltestene, og lyd er ikke lyttet gjennom. Etter kontrollen er spektrenes aksetekst forstørret med mer vertikal plass, energiens ulike nullpunkter forklart og manglende NIST-tabell skilt fra tomt synlig linjeutvalg. Tegnefilmbonusen er av som standard og aktiveres eksplisitt, så stuntet ikke skjer før eleven ser modellen.
+
+## Radioaktivitet2 og nye strålingsmodeller, 29. desember 2026
+
+- `radioaktivitet2/` er en trinnvis innføring med ni kapitler under Radioaktivitet i menyen. Den dekker samme fagstoff som Radioaktivitet, uten nye fagbegreper: atomkjernen, isotoper, stabilitet, nuklidekartet, henfall, veien mot stabil kjerne, ladning, halveringstid og karbon-14-datering. Temaet har bare Fagstoff. Oppgaver og begreper ligger fortsatt under Radioaktivitet.
+- Hvert kapittel innfører én idé. Nuklidekartet bygges opp av kjernene eleven allerede har laget, og hele kartet vises først når rutene er forklart.
+- `nucleon-engine.js` tegner kjerner, partikler og spor for alle de nye modellene. Redusert bevegelse gir stillbilder og en avspillingsknapp.
+- `nuclide-map-data.js` lages av `scripts/build-isotope-data.cjs` fra samme datasett som det store nuklidekartet. Kjør skriptet med `--check` for kontroll.
+- `shielding.js` (pkt. 2) viser alfa, beta og gamma samtidig. Bly halverer antallet gammafotoner per centimeter i modellen. `dose-model.js` (pkt. 4) sammenligner energien i vevet når kilden er inne i eller utenfor kroppen.
+- `nuclear-lab*.js` er pkt. 7, en interaktiv utgave av innholdet i pkt. 6. Begge er publisert så de kan sammenlignes. Når én er valgt, fjernes den andre med seksjon, anker, moduler og tester.
+- Kraftverksmodellen styrer mot én ny spalting per spalting i gjennomsnitt. Effekten avhenger av hvor langt kontrollstavene er trukket opp.
+
+`tests/radioaktivitet2.cjs` kontrollerer kapitlene, adressene, tastaturbruk og pkt. 7. `WAVES_SHARD=1/4 node tests/bolger-straling.cjs` kjører en fjerdedel av nettleserkontrollene, slik at fire deler kan kjøres samtidig.

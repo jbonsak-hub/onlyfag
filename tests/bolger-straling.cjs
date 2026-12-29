@@ -3,7 +3,7 @@ let pw;if(!process.argv.includes('--data-only')){for(const candidate of [process
 const root=path.resolve(__dirname,'..'),shots=path.resolve(root,'../research/bolger-straling-qa');
 const ids=['bolger','fenomener','em','atomer','universet','kommunikasjon','radioaktivitet','stralevern','atmosfaeren'];
 const moduleNames=['wave-basics','waves','em-spectrum','atom-topic','universe-topic','communication','radioactivity','cosmos-environment'];
-const {publishedIds,radiationIds,radiationModules,modulePath,moduleUrl,browserModuleUrl,rendererPath}=require('./bolger-straling-paths.cjs');
+const {publishedIds,menuIds,radiationIds,radiationModules,modulePath,moduleUrl,browserModuleUrl,rendererPath}=require('./bolger-straling-paths.cjs');
 const prototypeIds=ids.filter(id=>!publishedIds.includes(id));
 const questionTypes=['mcq','number','open','sort','matrix','diagram','reaction'];
 const temperatureSliderPosition=kelvin=>String(Math.round(1000*Math.log(kelvin/250)/Math.log(100)));
@@ -108,7 +108,10 @@ const server=http.createServer((req,res)=>{
   res.end(fs.readFileSync(file));
  }catch{res.writeHead(404);res.end('missing');}
 });
-async function attempt(label,fn){try{await fn();coverage.push(label);}catch(e){failures.push(label+': '+e.message);console.error('FAIL '+label+': '+e.message);}}
+// WAVES_SHARD=2/4 runs the second quarter of the browser checks, so the parts can run side by side.
+const [shard,shards]=(process.env.WAVES_SHARD||'1/1').split('/').map(Number);
+let attempts=0;
+async function attempt(label,fn){if(attempts++%shards!==shard-1)return;try{await fn();coverage.push(label);}catch(e){failures.push(label+': '+e.message);console.error('FAIL '+label+': '+e.message);}}
 function assertNumericQuestion(q){
  if(q.fields)assert.ok(q.fields.length>1&&q.fields.every(field=>field.label&&typeof field.unit==='string'),q.id);
  for(const field of q.fields??[q])assert.ok(Number.isFinite(field.value)&&(field.tolerance===undefined||field.tolerance>=0),q.id);
@@ -162,7 +165,7 @@ function assertMatrixQuestion(q,correct){
  for(const [questionId,topicId] of [['wv-b8','em'],['wv-f3','em'],['wv-f13','universet']])assert.equal(source.find(t=>t.questions.some(q=>q.id===questionId))?.id,topicId,'Moved question belongs to its current teaching topic: '+questionId);
  const standingTask=publicTopics[0].questions.find(q=>q.id==='wv-b11');assert.ok(standingTask&&!/knut|\bbuk/i.test(standingTask.prompt+' '+standingTask.answer),'Standing-wave reasoning does not require the excluded glossary terms.');
  const publicEntry=fs.readFileSync(path.join(root,'naturfag/bolger-straling/entry.js'),'utf8');
- assert.deepEqual([...publicEntry.matchAll(/import \{(?:topics as \w+|emTopic|atomTopic|universeTopic)\} from ['"]([^'"]+)['"]/g)].map(m=>m[1].split('?')[0]).sort(),['./atom-topic.js','./communication.js','./em-spectrum.js','./radioactivity.js','./universe-topic.js','./wave-basics.js','./waves.js'],'The published entry imports all released topic modules.');
+ assert.deepEqual([...publicEntry.matchAll(/import \{(?:topics as \w+|emTopic|atomTopic|universeTopic)\} from ['"]([^'"]+)['"]/g)].map(m=>m[1].split('?')[0]).sort(),['./atom-topic.js','./communication.js','./em-spectrum.js','./radioactivity.js','./radioaktivitet2/topic.js','./universe-topic.js','./wave-basics.js','./waves.js'],'The published entry imports all released topic modules.');
  const {atomTopic}=sourceModules['atom-topic'];
  assert.equal(atomTopic.id,'atomer');
  assert.equal(atomTopic.sections[0].title,'Spekteret til hydrogen');
@@ -1084,10 +1087,13 @@ function assertMatrixQuestion(q,correct){
   await route('stralevern','fagstoff','straledoser');
   const doseSection=content.locator('.content-section').filter({has:content.locator('#wave-anchor-straledoser')});
   const tissue=doseSection.locator('#ri-internal');
-  await tissue.locator('#ri-dose-type').selectOption('alpha');
-  await tissue.locator('#ri-dose-run').click();
-  assert.match(await tissue.locator('#ri-dose-status').innerText(),/kort strekning/);
-  assert.equal(await tissue.locator('#ri-dose-result-alpha').innerText(),'12 av 12');
+  // Reduced motion shows a finished still picture for each position of the source.
+  const doseStatus=tissue.locator('#dm-status');
+  assert.match(await doseStatus.innerText(),/Alfa avsetter alt i noen få celler/);
+  await tissue.getByRole('button',{name:'utenfor kroppen'}).press('Enter');
+  assert.equal(await tissue.locator('[data-place="outside"]').getAttribute('aria-pressed'),'true');
+  assert.match(await doseStatus.innerText(),/Alfa stanses i det ytterste, døde hudlaget/);
+  assert.match(await tissue.locator('canvas').getAttribute('aria-label'),/utenfor kroppen/);
   await route('stralevern','fagstoff','kjerneenergi');
   await content.locator('.ne-energy canvas').waitFor();
  });
@@ -1191,45 +1197,40 @@ function assertMatrixQuestion(q,correct){
  await attempt('Ionising radiation diagrams use a fixed field and continuous shielding flux',async()=>{
   await page.setViewportSize({width:390,height:844});
   const content=await route('stralevern');
-  const shielding=content.locator('#ri-shielding');
-  const diagram=shielding.locator('#sv-ray-diagram');
-  assert.equal(await shielding.locator('#ri-shield-run,.animation-toggle').count(),0);
-  assert.equal(await diagram.isVisible(),true,'Reduced motion keeps a readable shielding diagram.');
-  const material=shielding.locator('#sv-material');
-  const radiation=shielding.locator('#sv-radiation');
-  const passed=()=>diagram.evaluate(el=>{
-   const screen=document.getElementById('sv-shield');
-   const edge=Number(screen.getAttribute('x'))+Number(screen.getAttribute('width'));
-   return [...el.querySelectorAll('circle')].filter(particle=>Number(particle.getAttribute('cx'))>edge).length;
-  });
-  await material.selectOption('paper');
-  await radiation.selectOption('alpha');
-  assert.match(await shielding.locator('#sv-shield-caption').innerText(),/Alfa.*stanses/);
-  assert.equal(await shielding.locator('#sv-thickness').isVisible(),false);
-  assert.equal(await passed(),0);
-  await radiation.selectOption('beta');
-  assert.ok(await passed()>0,'Beta minus can cross paper.');
-  await material.selectOption('lead');
-  await radiation.selectOption('gamma');
-  const thickness=shielding.locator('#sv-thickness');
+  const shielding=content.locator('#ri-shielding'),status=shielding.locator('#sh-status');
+  const plate=name=>shielding.locator(`[data-shield="${name}"]`);
+  const reached=goal=>shielding.locator(`[data-goal="${goal}"]`).evaluate(el=>el.hasAttribute('data-done'));
+  const picture=()=>shielding.locator('canvas').evaluate(async canvas=>{await new Promise(done=>setTimeout(done,60));return canvas.toDataURL();});
+  const thickness=shielding.locator('#sh-thickness');
+  assert.equal(await shielding.locator('.animation-toggle').count(),0);
+  assert.match(await status.innerText(),/Alfa stanses helt ytterst i huden/);
+  assert.deepEqual([await reached('paper'),await reached('beta'),await reached('gamma')],[false,false,false]);
+  const open=await picture();
+  await plate('paper').press('Enter');
+  assert.match(await status.innerText(),/Papiret stanser alfa/);
+  assert.equal(await reached('paper'),true);
+  assert.notEqual(await picture(),open,'Reduced motion redraws the still picture with the new shield.');
+  await plate('aluminium').click();
+  assert.equal(await reached('beta'),true);
+  assert.equal(await thickness.isVisible(),false);
+  await plate('lead').click();
   assert.equal(await thickness.isVisible(),true);
-  const thin=await passed();
+  assert.equal(await reached('gamma'),false,'One centimetre of lead lets too much gamma through.');
+  const share=async()=>Number((await status.innerText()).match(/(\d+)\s*%/)[1]);
+  const thin=await share();
   await thickness.fill('6');
-  assert.ok(await passed()<thin,'Fewer gamma photons cross the thicker lead shield in the still diagram.');
+  assert.ok(await share()<thin/10,'Thicker lead stops more of the gamma radiation.');
+  assert.equal(await reached('gamma'),true);
 
   await page.emulateMedia({reducedMotion:'no-preference'});
   try{
    await page.reload();
-   const moving=shielding.locator('#sv-rays');
-   await moving.locator('circle').first().waitFor();
-   const started=await page.evaluate(()=>performance.now());
-   await page.waitForFunction(start=>performance.now()-start>1900,started);
-   const late=await moving.locator('circle').first().getAttribute('cx');
-   await page.waitForFunction(x=>{
-    const position=document.getElementById('waves-module-frame')?.contentDocument.querySelector('#sv-rays circle')?.getAttribute('cx');
-    return position!=null&&position!==x;
-   },late);
-   assert.equal(await moving.isVisible(),true);
+   await shielding.locator('canvas').scrollIntoViewIfNeeded();
+   const moving=await picture();
+   assert.notEqual(await picture(),moving,'The radiation moves without a start button.');
+   await shielding.getByRole('button',{name:'Pause'}).click();
+   const stopped=await picture();
+   assert.equal(await picture(),stopped,'The pause button stops the picture.');
 
    await route('radioaktivitet','fagstoff','ladning');
    const field=content.locator('.content-section').filter({has:content.locator('#wave-anchor-ladning')});
@@ -1267,7 +1268,7 @@ function assertMatrixQuestion(q,correct){
   await page.setViewportSize({width:1366,height:900});
   const content=await route('atomer'),universe=data.find(topic=>topic.id==='universet');
   const topics=page.locator('[data-waves-toggle]');
-  assert.deepEqual(await topics.evaluateAll(buttons=>buttons.map(button=>button.dataset.wavesToggle)),publishedIds);
+  assert.deepEqual(await topics.evaluateAll(buttons=>buttons.map(button=>button.dataset.wavesToggle)),menuIds);
   const nav=page.locator('[data-waves-toggle="universet"]');
   assert.equal(await nav.innerText(),'Stjerner og universet');
   await nav.click();
