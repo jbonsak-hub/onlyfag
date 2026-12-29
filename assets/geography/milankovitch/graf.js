@@ -1,5 +1,5 @@
 /* Sommersola og isen på samme tidsakse. */
-import { fmt, css, farge, istidsCo2 } from './fysikk.js?v=1';
+import { fmt, css, farge, istidsCo2 } from './fysikk.js?v=2';
 export class Graf {
   constructor(svg, H, vedTid) {
     this.svg = svg; this.H = H; this.t = -130; this.periode = 140;

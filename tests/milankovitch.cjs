@@ -1,5 +1,5 @@
 /* Milankovitch-sykluser: fysikk, spaker, oppdrag, klimahistorie og oppsett.
-   node tests/milankovitch-sykluser.cjs [fysikk|oppdrag|visning]   (uten argument: alt) */
+   node tests/milankovitch.cjs [fysikk|oppdrag|visning|geografi]   (uten argument: alt) */
 const assert = require('assert'), http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const rot = path.resolve(__dirname, '..'), del = process.argv[2];
@@ -14,8 +14,8 @@ const tjener = http.createServer((q, s) => {
   const feil = [], ute = [];
   const aapne = async (valg = {}) => {
     const k = await nettleser.newContext({ viewport: { width: 1280, height: 720 }, ...valg }), s = await k.newPage();
-    s.on('pageerror', e => feil.push(e.message)); s.on('request', r => { if (!r.url().startsWith(base) && !/^(data|blob):/.test(r.url())) ute.push(r.url()); }); s.on('response', r => { if (r.status() > 399) feil.push(`${r.status()} ${r.url()}`); });
-    await s.goto(`${base}/prototyper/milankovitch-sykluser/`); await s.waitForFunction(() => window.milankovitch?.scene?.klar && milankovitch.H, null, { timeout: 30000 }); return s;
+    s.on('pageerror', e => feil.push(e.message)); s.on('request', r => { if (!r.url().startsWith(base) && !/^(data|blob):/.test(r.url()) && !/\/\/(static\.cloudflareinsights|[^/]*onlyfag)\./.test(r.url())) ute.push(r.url()); }); s.on('response', r => { if (r.status() > 399) feil.push(`${r.status()} ${r.url()}`); });
+    await s.goto(`${base}/geografi/milankovitch.html`); await s.waitForFunction(() => window.milankovitch?.scene?.klar && milankovitch.H, null, { timeout: 30000 }); return s;
   };
   const dra = (s, id, v) => s.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, [id, v]);
   const tall = (s, id) => s.$eval('#' + id, e => +e.textContent), synlig = (s, id) => s.locator('#' + id).isVisible();
@@ -71,7 +71,21 @@ const tjener = http.createServer((q, s) => {
         }
         await s.context().close();
       }
-      const s = await nettleser.newPage(); await s.goto(`${base}/prototyper/`); assert.equal(await s.locator('a[href="milankovitch-sykluser/"]').count(), 1, 'lenke fra prototypesiden');
+    },
+    // Innfelt i geografisiden: riktig høyde, felles tema, og kloden blir stående på mobil
+    async geografi() {
+      for (const [w, h] of [[1366, 768], [1024, 768], [390, 664]]) {
+        const k = await nettleser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', hasTouch: w < 700, isMobile: w < 700 }), s = await k.newPage(); s.on('pageerror', e => feil.push(e.message));
+        await s.goto(`${base}/geografi.html#milankovitch`, { waitUntil: 'domcontentloaded' }); const f = await (await s.waitForSelector('#geo-space-lab-frame')).contentFrame(); await f.waitForFunction(() => window.milankovitch?.scene?.klar && milankovitch.H, null, { timeout: 30000 });
+        assert.equal(await f.title(), 'Milankovitch-sykluser | OnlyFag'); assert(!await f.locator('.trail').isVisible() && !await f.locator('#tema').isVisible(), 'geografisiden har menyen og temavalget');
+        for (const m of ['proev', 'oppdrag', 'historie']) {
+          await f.locator(`.modus [data-modus=${m}]`).click(); await f.waitForFunction(() => Math.abs(document.body.offsetHeight - innerHeight) < 2 && document.documentElement.scrollWidth <= innerWidth);
+          const r = await f.evaluate(() => ({ over: document.querySelector('main').scrollHeight - innerHeight })); if (w > 700) assert(r.over <= 1, `${w} ${m} skal få plass: ${r.over}`);
+        }
+        assert(await s.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight + 1), 'geografisiden skal ikke rulle i tillegg');
+        if (w < 700) { await f.locator('.modus [data-modus=proev]').click(); const topp = await f.evaluate(() => { const m = document.querySelector('main'); m.scrollTo(0, 1e4); return [m.scrollTop, document.getElementById('scene').getBoundingClientRect().top]; }); assert(topp[0] > 50 && Math.abs(topp[1]) < 1.5, 'kloden blir stående ' + topp); }
+        await s.evaluate(() => toggleDarkMode()); await f.waitForFunction(() => document.documentElement.dataset.theme === 'dark'); await k.close();
+      }
     }
   };
   try { for (const n of del ? [del] : Object.keys(deler)) { await deler[n](); console.log('ok', n); } assert.deepEqual(feil, []); assert.deepEqual(ute, [], 'ingen eksterne kall'); } finally { await nettleser.close(); tjener.close(); }

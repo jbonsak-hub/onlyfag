@@ -120,7 +120,7 @@
     derivert: ['Den deriverte', 'Undersøk sammenhengen mellom en graf, tangentens stigningstall og den deriverte.'],
     'jord-mane-sol': ['Jord, måne og sol', 'Undersøk hvordan plasseringen av jorda, månen og sola påvirker det vi ser på himmelen.'],
     'arstider-solbane': ['Årstider og solbane', 'Se hvordan solbanen endrer seg med årstid og breddegrad.'],
-    milankovitch: ['Milanković-sykluser', 'Utforsk hvordan endringer i jordas bane og akse påvirker solinnstrålingen.'],
+    milankovitch: ['Milankovitch-sykluser', 'Endre jordas bane og akse, og se hvordan sommersola i nord får isen til å vokse eller smelte.'],
     'michelson-morley': ['Michelson–Morley', 'Følg lyset gjennom interferometeret i forsøket til Michelson og Morley.'],
     'relativistisk-akselerasjon': ['Relativistisk mekanikk', 'Sammenlign klassiske og relativistiske beregninger når farten nærmer seg lysfarten.'],
     relativitetslab: ['Relativitetslab', 'Utforsk hendelser og referansesystemer i et romtidsdiagram.'],

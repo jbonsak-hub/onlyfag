@@ -1,7 +1,7 @@
-import * as F from './fysikk.js?v=1';
-import { Scene } from './scene.js?v=1';
-import { Graf } from './graf.js?v=1';
-import { OPPDRAG } from './oppdrag.js?v=1';
+import * as F from './fysikk.js?v=2';
+import { Scene } from './scene.js?v=2';
+import { Graf } from './graf.js?v=2';
+import { OPPDRAG } from './oppdrag.js?v=2';
 
 const $ = id => document.getElementById(id), alle = s => [...document.querySelectorAll(s)], { fmt, klem, NAA } = F;
 const rolig = matchMedia('(prefers-reduced-motion: reduce)'), sceneEl = $('scene');

@@ -4,7 +4,7 @@
   const modules = {
     system: ['jord-mane-sol.html', 'Jord · måne · sol'],
     seasons: ['arstider-solbane.html', 'Årstider og solbane'],
-    milankovitch: ['milankovitch.html?v=20261202-samlet', 'Milankovitch-sykluser']
+    milankovitch: ['milankovitch.html?v=20261229-istid', 'Milankovitch-sykluser']
   };
   const frames = new Map();
   let selected;

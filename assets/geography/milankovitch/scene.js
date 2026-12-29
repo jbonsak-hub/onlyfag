@@ -1,7 +1,7 @@
 /* To utsnitt i samme lerret: banen rundt sola til venstre, kloden sett fra nord til høyre. */
 import * as THREE from '/assets/geography/romlab-vendor/three-0.165.0.module.min.js';
-import { lagKlode, hentTeksturer, STOEY } from './klode.js?v=1';
-import { RAD, klem, fmt, avstand, sommersol, soltimer, naer, fjern, farge, grense, havfall } from './fysikk.js?v=1';
+import { lagKlode, hentTeksturer, STOEY } from './klode.js?v=2';
+import { RAD, klem, fmt, avstand, sommersol, soltimer, naer, fjern, farge, grense, havfall } from './fysikk.js?v=2';
 
 THREE.ColorManagement.enabled = false;
 const JR = .155, SR = .165;                       // jorda og sola er tegnet mye større enn banen skulle tilsi

@@ -12,7 +12,10 @@ input[type=range]:focus-visible{outline-offset:-3px}
 button.hoved{background:var(--green);color:#fff}
 [data-theme=dark] button.hoved{color:#0d1f19}
 svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;width:19px;height:19px;flex:none}
-main{display:grid;grid-template-rows:auto minmax(0,1fr);width:min(100% - 28px,1500px);height:100svh;min-height:640px;max-height:1040px;margin:0 auto;padding:8px 0 12px;gap:8px}
+/* Geografisiden setter --lab-viewport til høyden modulen har til rådighet. */
+:root:fullscreen{--lab-viewport:100svh!important}
+.innfelt :is(.trail,#tema,[data-info-trigger]){display:none}
+main{display:grid;grid-template-rows:auto minmax(0,1fr);width:min(100% - 28px,1500px);height:var(--lab-viewport,100svh);min-height:640px;max-height:1040px;margin:0 auto;padding:8px 0 12px;gap:8px}
 header{display:flex;align-items:center;gap:16px;min-height:40px}
 .trail{white-space:nowrap;display:flex;gap:9px;align-items:center;font-size:13px;font-weight:600;color:var(--muted)}
 .trail a:not([data-site-back]){text-decoration:none}.trail [aria-hidden]{opacity:.5}
@@ -98,7 +101,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .valg button.feil{text-decoration:line-through;opacity:.6}
 
 .historie{padding:4px 20px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
-#graf{width:100%;height:clamp(156px,24.5svh,240px);touch-action:pan-y;cursor:ew-resize;display:block}
+#graf{width:100%;height:clamp(156px,calc(var(--lab-viewport,100svh)*.245),240px);touch-action:pan-y;cursor:ew-resize;display:block}
 #graf text{fill:var(--muted);stroke:none;font-size:12.5px}#graf .navn{fill:var(--ink);font-size:14px;font-weight:660}
 #graf .rute{stroke:var(--line);stroke-width:1}#graf .sol{stroke:url(#solfarge);stroke-width:2.2}
 #graf .isflate{fill:var(--is);opacity:.26;stroke:none}#graf .islinje{stroke:var(--is);stroke-width:2}
@@ -113,20 +116,23 @@ dialog::backdrop{background:#07131299}
 dialog form{float:right}dialog h2{font-size:21px;margin-bottom:10px}dialog p{font-size:15px;margin-bottom:10px}dialog li{font-size:14.5px;margin:4px 0}
 
 @media(min-width:901px) and (max-width:1180px){.spak small{display:block;margin:0}.spak{align-items:start}}
+@media(min-width:701px){.innfelt main{width:100%;padding:0}.innfelt .nede{left:22px}}
 @media(max-width:900px){
-  main{width:100%;height:auto;min-height:0;max-height:none;padding:6px 0 14px;gap:6px}
+  main{width:calc(100% - 20px)}
   header{flex-wrap:wrap;gap:4px 8px;padding:0 12px}h1{font-size:18px;margin-right:auto}.tools{gap:0}.tools button{padding:6px 5px}
   .trail a:last-child,.trail>[aria-hidden]{display:none}
   .modus{order:5;width:100%;margin:0}.modus button{flex:1;padding:6px 4px}
-  .kort{display:block;border-radius:0;border-width:1px 0;overflow:visible}
-  .scene{height:min(54svh,540px);min-height:340px;position:sticky;top:0;z-index:2}
   .styring{padding:6px 10px 10px}.spaker{grid-template-columns:minmax(0,1fr);gap:5px}
   .spak{padding:4px 11px 3px;grid-template-columns:3.1em minmax(0,1fr) auto 3.1em;column-gap:6px}.spak label{grid-column:1/3;grid-row:1;font-size:15px}.spak output{grid-column:3/-1;grid-row:1;justify-self:end;font-size:13px}.spak small{display:inline;font-size:12px;margin-left:6px}.spak{align-items:baseline}
   .spak input{height:30px;grid-column:2/4;grid-row:2}.ender{display:contents}.ender span{grid-row:2;align-self:center;font-size:12px}.ender span:first-child{grid-column:1}.ender span:last-child{grid-column:4;text-align:right}.ender span:nth-child(2):not(:last-child){display:none}
 }
 @media(max-width:700px){
   .trail [data-site-back]{width:32px;padding:0;justify-content:center}.trail [data-site-back] span{display:none}
-  .scene{height:min(51svh,440px)}#full{display:none}
+  main{display:block;width:100%;height:auto;min-height:0;max-height:none;padding:6px 0 14px}header{margin-bottom:6px}
+  .kort{display:block;border-radius:0;border-width:1px 0;overflow:visible}
+  .scene{height:min(calc(var(--lab-viewport,100svh)*.51),440px);min-height:340px;position:sticky;top:0;z-index:2}#full{display:none}
+  /* Innfelt ruller siden inni rammen, så kloden blir stående mens spakene rulles fram. */
+  .innfelt body{height:var(--lab-viewport,100svh);overflow:hidden}.innfelt main{height:100%;overflow-y:auto;overscroll-behavior:contain;padding-top:0}.innfelt header{padding-top:6px}
   .maaler{top:var(--midt-y);left:0;margin:0;width:100%;height:30px;padding:0 14px;flex-direction:row;gap:12px}
   .mt{width:auto;margin:0;font-size:12.5px;white-space:nowrap}.enhet{margin:0}
   .stav{width:auto;height:12px;background:var(--skala-h)}

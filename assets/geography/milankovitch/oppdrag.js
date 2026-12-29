@@ -1,5 +1,5 @@
 /* Korte oppdrag. `mål` leser tilstanden, `svar` er flervalg. */
-import { NAA } from './fysikk.js?v=1';
+import { NAA } from './fysikk.js?v=2';
 export const OPPDRAG = [
   {
     spm: 'Lag en istid. Få isen helt ned til Berlin.',

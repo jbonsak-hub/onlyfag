@@ -1,4 +1,4 @@
-"""Lager teksturene til kloden i prototyper/milankovitch-sykluser/.
+"""Lager teksturene til kloden i assets/geography/milankovitch/.
 
     python klode.py <mappe med rådata> <utmappe> [land|sno|is]
 
