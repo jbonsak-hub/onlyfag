@@ -1,5 +1,5 @@
 // Kartoppgaver til ytre krefter: nye deloppgaver til oppgavene som finnes, og nye oppgaver.
-import { p } from './utsnitt.js?v=k1';
+import { p } from './utsnitt.js?v=k2';
 
 const linje = (kart, ...punkter) => punkter.map(([lo, la]) => p(kart, lo, la));
 

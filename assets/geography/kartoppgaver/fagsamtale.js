@@ -1,7 +1,7 @@
 // «Fagsamtale»: ett sted om gangen – beskriv det du ser, forklar hvordan det ble til, og gå videre.
-import { renderPracticeQuestion } from '../landform-exercises/practice.js?v=20261229-1';
-import { el } from './kart.js?v=k1';
-import { steder } from './steder.js?v=k1';
+import { renderPracticeQuestion } from '../landform-exercises/practice.js?v=20261229-2';
+import { el } from './kart.js?v=k2';
+import { steder } from './steder.js?v=k2';
 
 const PAUSE = 10;
 

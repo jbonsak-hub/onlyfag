@@ -1,5 +1,5 @@
 // Kartoppgaver til indre krefter: nye deloppgaver til oppgavene som finnes, og nye oppgaver.
-import { p } from './utsnitt.js?v=k1';
+import { p } from './utsnitt.js?v=k2';
 
 const linje = (kart, ...punkter) => punkter.map(([lo, la]) => p(kart, lo, la));
 
@@ -15,7 +15,8 @@ const andes = {
 const andesSnitt = {
   id: 'andes', alt: 'Relieffkart med en linje fra Stillehavet over Andes, og et snitt med jordskjelv langs linja.',
   jord: [-68, -21.5, 1500000, 45, 90],
-  profil: { fra: p('andes', -73.5, -21.5), til: p('andes', -62, -21.5), fast: true, dyp: 700, ender: ['V', 'Ø'] },
+  profil: { fra: p('andes', -73.5, -21.5), til: p('andes', -62, -21.5), fast: true, dyp: 700, ender: ['V', 'Ø'], steder: [[135, 'Hav'], [660, 'Andes']],
+    plate: { punkter: [[0, 20], [170, 22], [240, 34], [330, 56], [420, 100], [500, 134], [600, 188], [700, 248], [800, 298], [880, 360], [960, 480], [1040, 562], [1120, 625]], navn: 'Havbunnsplata', ved: [520, 330] } },
 };
 const japan = {
   id: 'japan', alt: 'Relieffkart over Japan og havet rundt. Punkt 1 ligger i havet øst for Japan, punkt 2 på land.',
@@ -25,7 +26,8 @@ const japan = {
 const japanSnitt = {
   id: 'japan', alt: 'Relieffkart med en linje fra Stillehavet over Japan, og et snitt med jordskjelv langs linja.',
   jord: [140, 39.5, 1500000, 45, 280],
-  profil: { fra: p('japan', 131, 41.6), til: p('japan', 146.2, 38.6), fast: true, dyp: 700, ender: ['V', 'Ø'] },
+  profil: { fra: p('japan', 131, 41.6), til: p('japan', 146.2, 38.6), fast: true, dyp: 700, ender: ['V', 'Ø'], steder: [[830, 'Japan'], [1150, 'Hav']],
+    plate: { punkter: [[0, 570], [120, 505], [190, 468], [330, 408], [400, 385], [500, 325], [600, 260], [720, 192], [800, 135], [900, 82], [1000, 58], [1100, 36], [1160, 24], [1320, 20]], navn: 'Stillehavsplata', ved: [760, 330] } },
 };
 const island = {
   id: 'island', alt: 'Relieffkart over havbunnen rundt Island. Tre punkter ligger på rekke fra sørvest mot nord.',
@@ -67,6 +69,11 @@ const fjellkjeder = {
 const newZealand = {
   id: 'newzealand', alt: 'Relieffkart over New Zealand og havbunnen rundt.', jord: [171.5, -42, 2200000, 30, 20],
 };
+const newZealandOversikt = {
+  id: 'newzealand-oversikt', alt: 'Relieffkart over New Zealand, østkysten av Australia og havbunnen rundt.', jord: [172, -39, 4800000],
+  lag: [{ tekst: 'Den australske plata', pos: [26, 46], svak: true }, { tekst: 'Stillehavsplata', pos: [85, 52], svak: true }],
+};
+const plategrensaNZ = [[56, -5, 105, 105], [0, 50, 56.5, 105]].map(boks => ({ grense: ['convergent', 'transform'], plater: 'Pacific:Australian', boks }));
 const ostafrika = {
   id: 'ostafrika', alt: 'Relieffkart over Øst-Afrika fra Kongobekkenet til Indiahavet.', jord: [32, -3, 2600000, 25, 0],
 };
@@ -100,18 +107,26 @@ export const deler = {
       fasitlag: [{ skjelv: 'andes' }],
       answer: 'De dypeste skjelvene ligger lengst øst, langt inne på kontinentet. Hver prikk er et skjelv med magnitude 5 eller mer. Fargene går fra grunne skjelv ved kysten til skjelv på over 500 kilometers dyp i øst. Mønsteret følger plata som synker på skrå nedover.',
     }, {
-      label: 'Snitt gjennom Andes',
-      prompt: 'Snittet viser terrenget og jordskjelvene langs linja, ned til 700 kilometer. Beskriv hvordan plata ligger under kontinentet. Hvorfor kan det være skjelv helt nede på 550 kilometers dyp, når bergartene i mantelen rundt er så varme at de siger?',
+      label: 'Et snitt gjennom Andes',
+      prompt: 'Tenk deg at vi skjærer ned i jorda langs linja og ser snittet fra siden. Hver prikk er et jordskjelv, og dybden står til venstre. Hvorfor ligger prikkene på en skrå rekke?',
       kart: andesSnitt,
-      sjekk: ['Skjelvene danner et skrått belte som viser den synkende plata.', 'Plata heller mot øst, inn under kontinentet.', 'Den synkende plata er kaldere og stivere enn mantelen rundt. Derfor kan den fortsatt sprekke.', 'Vulkanene ligger omtrent over stedet der plata har nådd rundt 100 kilometers dyp.'],
+      choices: ['Skjelvene skjer i havbunnsplata, og den synker på skrå ned under Sør-Amerika.', 'Skjelvene skjer i magma som stiger på skrå opp mot vulkanene i Andes.', 'Skjelvene starter ved kysten og sprer seg nedover og innover i landet.'], correct: 0,
+      fasitlag: [{ plate: true }],
+      answer: 'Prikkene viser hvor plata er. Den synker ned ved gropa i vest og ligger dypere jo lenger øst vi kommer. Vulkanene i Andes ligger omtrent der plata er 100 kilometer nede. Vann fra plata får berget over til å smelte.',
+    }, {
+      label: 'Skjelv dypt nede',
+      prompt: 'De dypeste skjelvene i snittet er over 500 kilometer nede. Der er det så varmt at berg vanligvis bøyer seg i stedet for å sprekke. Hvorfor kan plata som synker, likevel sprekke og gi jordskjelv?',
+      kart: { ...andesSnitt, lag: [{ plate: true }] },
+      choices: ['Plata kommer fra den kalde havbunnen og er fortsatt kaldere og hardere enn berget rundt.', 'Plata har smeltet på vei ned, og magmaen presser seg ut gjennom sprekker.', 'Plata har blitt like varm som berget rundt, og varmt berg sprekker lettest.'], correct: 0,
+      answer: 'Det tar mange millioner år å varme opp en tykk plate. Derfor er den fortsatt kald og hard inni. Tenk på en sjokoladeplate: Er den kald, knekker den. Er den varm, bøyer den seg.',
     }],
   },
   'japan-relief': {
     kart: japan, label: 'Les terrenget',
     sist: [{
       label: 'Test hypotesen',
-      prompt: 'Her er de virkelige jordskjelvene langs linja, fra fastlandet i vest til Stillehavet i øst. Støtter de hypotesen din fra a? Hvor mange kilometer fra gropa må du før skjelvene er omtrent 400 kilometer dype?',
-      kart: japanSnitt,
+      prompt: 'Tenk deg at vi skjærer ned i jorda langs linja og ser snittet fra siden. Hver prikk er et jordskjelv. Hva skjer med dybden når du går vestover fra gropa? Passer det med det du svarte i a?',
+      kart: japanSnitt, fasitlag: [{ plate: true }],
       answer: 'Ja. Skjelvene er grunne ved gropa og blir dypere mot vest. Omtrent 700 kilometer vest for gropa ligger de på rundt 400 kilometers dyp. Det passer med at Stillehavsplata synker på skrå mot vest under Japan.',
     }],
   },
@@ -176,7 +191,7 @@ export const deler = {
       answer: 'Vulkanen Kamaʻehuakanaloa (tidligere kalt Lōʻihi) vokser på havbunnen rett sørøst for den største øya. Toppen ligger fortsatt nesten 1 000 meter under havflaten. Den kan bli en øy om noen titusener av år eller mer.',
     }, {
       label: 'Knekken i rekka',
-      prompt: 'Rekka fortsetter helt til Aleutene. Sør for knekken er fjellene yngre enn 47 millioner år, nord for den er de eldre. Hva kan knekken fortelle?',
+      prompt: 'Rekka fortsetter helt til Aleutene. Sør for knekken er fjellene yngre enn 47 millioner år, nord for den er de eldre. Hva kan ha skjedd med bevegelsen til plata for 47 millioner år siden?',
       kart: { id: 'stillehavet', alt: 'Relieffkart over Stillehavet. En rekke undersjøiske fjell går fra Hawaii mot nordvest og bøyer så nordover.', jord: [-175, 35, 6000000], punkter: [{ pos: p('stillehavet', 172.3, 32.4), navn: '47 mill. år' }, { pos: p('stillehavet', -177.4, 28.2), navn: '28 mill. år' }] },
       fasitlag: [{ linje: linje('stillehavet', [-155.3, 19.4], [-164, 23.6], [-177.4, 28.2], [172.3, 32.4]), farge: '#ffd84d' }, { linje: linje('stillehavet', [172.3, 32.4], [170.3, 38], [168, 45], [165, 51.5]), farge: '#ff9b4d' }],
       answer: 'Bevegelsen mellom plata og varmepunktet endret retning for omtrent 47 millioner år siden. Før det flyttet plata seg mer nordover i forhold til varmepunktet, etterpå mot nordvest. Undersøkelser tyder på at også selve varmepunktet flyttet seg den gangen. Slik er rekka et arkiv over platebevegelsen.',
@@ -266,7 +281,7 @@ export const oppgaver = [
       answer: 'Rødehavet er omtrent 200–350 kilometer bredt. 300 km er 30 000 000 cm. 30 000 000 cm : 25 000 000 år = 1,2 cm per år. Målinger i dag viser fra under 1 til rundt 2 centimeter per år, raskest i sør.',
     }, {
       label: 'Hva skjer videre?',
-      prompt: 'Sammenlign Rødehavet med riftdalene i Øst-Afrika og med Atlanterhavet. Hvordan kan de tre stedene vise ulike stadier i samme utvikling?',
+      prompt: 'På alle de tre kartene trekkes jordskorpa fra hverandre. Hvor har det kommet kortest, og hvor har det kommet lengst? Hva ser du i kartene som viser det?',
       kart: { kol: 3, alt: 'Relieffkart over Øst-Afrika, Rødehavet og Sør-Atlanteren.', ruter: [{ id: 'ostafrika', navn: 'Øst-Afrika' }, { id: 'rodehavet', navn: 'Rødehavet' }, { id: 'soratlanteren', navn: 'Sør-Atlanteren' }] },
       sjekk: ['Øst-Afrika: Kontinentet strekkes, og bakken synker i riftdaler.', 'Rødehavet: Kontinentet har revnet, og et smalt hav med ny havbunn har åpnet seg.', 'Atlanterhavet: Havet har åpnet seg i over 100 millioner år og er blitt flere tusen kilometer bredt.', 'Ikke alle rifter blir til hav. Noen stopper opp, slik Oslofeltet gjorde.'],
     }],
@@ -275,14 +290,14 @@ export const oppgaver = [
     id: 'new-zealand', title: 'Plategrensa som snur ved New Zealand',
     parts: [{
       label: 'Tre strekninger',
-      prompt: 'Plategrensa går gjennom New Zealand. Bruk havbunnen og fjellene, og dra riktig bevegelse til hvert punkt.',
-      kart: newZealand,
+      prompt: 'Grensa mellom de to platene går gjennom New Zealand. Se etter dype groper i havbunnen og fjell på land, og dra riktig bevegelse til hvert punkt.',
+      kart: newZealandOversikt,
       plasser: {
-        brikker: ['Stillehavsplata synker mot vest', 'Platene glir sidelengs', 'Den australske plata synker mot øst'],
-        mal: [{ pos: [80, 24], navn: 'A' }, { pos: [44.5, 60.5], navn: 'B' }, { pos: [27, 84], navn: 'C' }],
+        brikker: ['Stillehavsplata synker', 'Platene glir sidelengs', 'Den australske plata synker'],
+        mal: [{ pos: [69.6, 36.2], navn: 'A', venstre: true }, { pos: p('newzealand-oversikt', 170.2, -43.4), navn: 'B' }, { pos: p('newzealand-oversikt', 164.8, -47.6), navn: 'C' }],
       },
-      fasitlag: [{ grense: ['convergent', 'transform'] }],
-      answer: 'Ved A og C ligger det dype groper. Ved A synker Stillehavsplata ned under Nordøya. Ved C er det omvendt: Der synker den australske plata. Imellom, ved B, går plategrensa på land. Der glir platene sidelengs langs Alpeforkastningen, som du ser som en rett strek langs fjellene på Sørøya.',
+      fasitlag: plategrensaNZ,
+      answer: 'Ved A og C ligger det dype groper, og de ligger på hver sin side av grensa. Ved A synker Stillehavsplata mot vest, inn under den australske plata. Ved C er det omvendt: Der synker den australske plata mot øst. Imellom, ved B, går grensa på land. Der glir platene sidelengs forbi hverandre langs Alpeforkastningen, en rett linje langs fjellene på Sørøya.',
     }, {
       label: 'Hvor er vulkanene?',
       prompt: 'Klikk der du venter å finne de aktive vulkanene på New Zealand.',
@@ -290,11 +305,11 @@ export const oppgaver = [
       pek: { mal: { flate: linje('newzealand', [174.9, -39.6], [175.4, -38.4], [176.8, -37.2], [177.6, -37.5], [176.4, -39], [175.9, -39.7]) }, innen: 60, navn: 'vulkansonen', tips: [
         { flate: [[30, 77], [33, 65], [55, 42], [60, 48], [50, 78]], tekst: 'På Sørøya glir platene hovedsakelig sidelengs. Det gir store skjelv, men ingen vulkanrekke.' },
       ], bom: 'Vulkanrekka ligger på plata over den som synker, et stykke fra gropa.' },
-      fasitlag: [{ grense: ['convergent', 'transform'] }, { flate: linje('newzealand', [174.9, -39.6], [175.4, -38.4], [176.8, -37.2], [177.6, -37.5], [176.4, -39], [175.9, -39.7]) }, { tekst: 'Taupo-sonen', pos: [52, 33] }],
+      fasitlag: [{ grense: ['convergent', 'transform'], plater: 'Pacific:Australian' }, { flate: linje('newzealand', [174.9, -39.6], [175.4, -38.4], [176.8, -37.2], [177.6, -37.5], [176.4, -39], [175.9, -39.7]) }, { tekst: 'Taupo-sonen', pos: [52, 33] }],
       answer: 'Vulkanene ligger midt på Nordøya, i Taupo-sonen. Her synker Stillehavsplata ned under øya, og vann fra plata får mantelen over til å smelte. Taupo hadde et av de største utbruddene de siste 100 000 årene.',
     }, {
       label: 'Hvorfor er Sørøya så fjellrik?',
-      prompt: 'Alpeforkastningen er en glidegrense, men langs den ligger New Zealands høyeste fjell, over 3 700 meter. Hvordan kan det forklares?',
+      prompt: 'På Sørøya glir platene forbi hverandre langs den stiplede linja. Likevel ligger New Zealands høyeste fjell her, over 3 700 meter. Hva mer må platene gjøre for at det skal bli fjell?',
       kart: { ...newZealand, lag: [{ grense: ['transform'] }] },
       answer: 'Platene glir ikke helt parallelt med hverandre. Samtidig som de glir sidelengs, presses de litt mot hverandre. Da skyves jordskorpa på østsiden opp. Fjellene løftes flere millimeter i året, men regn, elver og breer sliter dem ned nesten like raskt.',
     }],

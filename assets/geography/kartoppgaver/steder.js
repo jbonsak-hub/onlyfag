@@ -1,5 +1,5 @@
 // Stedene i «Fagsamtale». Overskriften sier bare hvor i verden vi er, så eleven må lese landformen ut av kartet.
-import { p } from './utsnitt.js?v=k1';
+import { p } from './utsnitt.js?v=k2';
 
 const sted = (id, title, kart, beskriv, forklar, videre) => ({
   id, title, kart: { id, jordSkjult: true, alt: 'Relieffkart uten navn.', ...kart },
@@ -132,15 +132,15 @@ export const steder = {
       begreper: ['basalt', 'havbunnsskorpe', 'midthavsrygg'],
       sjekk: ['I renna er bunnen av basalt.', 'Den er yngst i midten, der den dannes nå.', 'Den blir eldre på begge sider ut fra midten.', 'Atlanterhavet viser det samme mønsteret, men er mye eldre og bredere.'],
     }),
-    sted('newzealand', 'New Zealand', { jord: [171.5, -42, 2200000, 30, 20] }, {
+    sted('newzealand', 'New Zealand', { id: 'newzealand-oversikt', jord: [172, -39, 4800000] }, {
       prompt: 'Beskriv forskjellene mellom Nordøya og Sørøya, både på land og på havbunnen utenfor.',
       sjekk: ['Øst for Nordøya ligger en dyp grop.', 'Langs Sørøya går en høy fjellkjede.', 'Vestsiden av fjellkjeden følger en nesten rett linje.'],
-      fasitlag: [{ tekst: 'Nordøya', pos: [66, 26] }, { tekst: 'Sørøya', pos: [36, 58] }],
+      fasitlag: [{ tekst: 'Nordøya', pos: [70, 53] }, { tekst: 'Sørøya', pos: [58, 72] }],
     }, {
       prompt: 'Plategrensa går gjennom landet. Hva slags bevegelse er det ved Nordøya og på Sørøya?',
       begreper: ['subduksjon', 'glidegrense', 'forkastning'],
       sjekk: ['Ved Nordøya synker Stillehavsplata ned under den australske plata.', 'På Sørøya glir platene sidelengs langs Alpeforkastningen.', 'De presses også litt mot hverandre. Det løfter fjellene.'],
-      fasitlag: [{ grense: ['convergent', 'transform'] }],
+      fasitlag: [[56, -5, 105, 105], [0, 50, 56.5, 105]].map(boks => ({ grense: ['convergent', 'transform'], plater: 'Pacific:Australian', boks })),
     }, {
       prompt: 'Hvorfor er det aktive vulkaner på Nordøya, men ikke på Sørøya? Hvor er det fare for jordskjelv?',
       begreper: ['magma', 'mantel', 'spenning'],

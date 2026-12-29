@@ -138,6 +138,7 @@
 .en-rad .kart-strip { height: clamp(9.2rem, calc(100dvh - 32rem), 19rem); }
 .kart-profil { display: block; width: 100%; height: 100%; font: .74rem/1 inherit; }
 .kart-profil text { fill: var(--land-muted); font-size: 11.5px; }
+.kart-profil .plate { fill: none; stroke: #4f8fb8; stroke-opacity: .5; stroke-linejoin: round; }
 .kart-profil .navn { fill: var(--land-ink); font-size: 12.5px; font-weight: 650; paint-order: stroke; stroke: var(--land-bg); stroke-width: 3px; }
 .kart-profil .rute { stroke: var(--land-line); stroke-opacity: .55; }
 .kart-profil .null { stroke: #3f8ec4; }
@@ -240,4 +241,5 @@
 @media (prefers-reduced-motion: reduce) {
   .kart-rute .drape { animation: none; stroke-dasharray: none; }
 }
+.dark-mode .kart-profil .skjelv { stroke: rgba(255, 255, 255, .6); }
 .dark-mode .kart-strip .kant { filter: brightness(1.8); }

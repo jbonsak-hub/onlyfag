@@ -9,6 +9,7 @@ K = {
  'himalaya': dict(p=(84.5, 28), km=3400, over=18, topp=6200, grenser=True, ne=True),
  'tonga': dict(p=(181.5, -26), km=3900, over=14, topp=2000, grenser=True),
  'newzealand': dict(p=(171.5, -41.6), km=2500, over=11, topp=2600, grenser=True, ne=True),
+ 'newzealand-oversikt': dict(p=(171.5, -37.5), km=4700, w=2000, over=17, topp=2600, grenser=True, ne=True),
  'stillehavet': dict(p=(183.5, 36.5), km=6700, over=24, topp=4000),
  'hawaii': dict(p=(-159.7, 21.3), km=1350, over=6, topp=4200),
  'andes': dict(p=(-69.5, -20.5), km=2500, over=16, topp=5600, grenser=True, ne=True),

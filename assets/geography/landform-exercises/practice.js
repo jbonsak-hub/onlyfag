@@ -1,5 +1,5 @@
-import { Terrengkart } from '../kartoppgaver/kart.js?v=k1';
-import { renderResponse, tynn } from '../kartoppgaver/svar.js?v=k1';
+import { Terrengkart } from '../kartoppgaver/kart.js?v=k2';
+import { renderResponse, tynn } from '../kartoppgaver/svar.js?v=k2';
 
 function element(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);

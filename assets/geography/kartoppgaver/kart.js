@@ -1,6 +1,6 @@
 // Terrengkart til oppgavene: zoom, punkter, linjer, profil, linjal og fasit tegnet rett i kartet.
 // Posisjoner er prosent av kartet: [0, 0] er øverst til venstre, [100, 100] nederst til høyre.
-const V = 'k1';
+const V = 'k2';
 const mappe = new URL('./kart/', import.meta.url);
 const url = navn => new URL(navn + '?v=' + V, mappe).href;
 const NS = 'http://www.w3.org/2000/svg';
@@ -200,7 +200,7 @@ export class Profil {
   tegn() {
     const W = this.rot.clientWidth, H = this.rot.clientHeight;
     if (!W || !H || !this.serier) return;
-    const { dyp } = this.valg, v = 46, o = 12, n = 24, hoyre = 14, b = W - v - hoyre, h = H - o - n;
+    const { dyp } = this.valg, v = dyp ? 56 : 46, o = 12, n = 24, hoyre = 14, b = W - v - hoyre, h = H - o - n;
     this.svg.setAttribute('viewBox', `0 0 ${W} ${H}`); this.svg.replaceChildren();
     if (!this.serier.length) return;
     const L = Math.max(...this.serier.map(s => s.punkter.at(-1)[0]));
@@ -213,7 +213,7 @@ export class Profil {
     this.X = X; this.Y = Y; this.L = L; this.felt = { v, b, o, h };
     for (let m = Math.ceil(lav / steg) * steg || 0; m <= hoy; m += steg) {
       this.svg.append(sv('line', { x1: v, x2: W - hoyre, y1: Y(m), y2: Y(m), class: m === 0 ? 'null' : 'rute' }),
-        tekst(v - 6, Y(m) + 4, dyp ? tall(Math.abs(m) / 1000) : tall(m), 'end'));
+        tekst(v - 6, Y(m) + 4, dyp ? tall(Math.abs(m) / 1000) + (m ? ' km' : '') : tall(m), 'end'));
     }
     const kmsteg = [.02, .05, .1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find(s => L / s <= Math.max(3, W / 90)) ?? 2000;
     for (let s = 0; s <= L + 1e-6; s += kmsteg) this.svg.append(tekst(X(s), H - 7, lengdetekst(s === 0 ? 0 : s).replace(/^0 m$/, '0'), s === 0 ? 'start' : 'middle'));
@@ -223,6 +223,10 @@ export class Profil {
       if (dyp) {
         const topplinje = p.map(([s, m]) => `${X(s).toFixed(1)},${(Y(0) - m / 1000 * 1.6).toFixed(1)}`);
         this.svg.append(sv('polygon', { points: `${X(0)},${Y(0) + 14} ${topplinje.join(' ')} ${X(L)},${Y(0) + 14}`, class: 'terreng' }));
+        if (this.plate) {
+          const { punkter, navn, ved } = this.plate;
+          this.svg.append(sv('polyline', { points: punkter.map(([s, d]) => `${X(s).toFixed(1)},${Y(-d * 1000).toFixed(1)}`).join(' '), class: 'plate', style: `stroke-width:${(Y(-75000) - Y(0)).toFixed(1)}` }), tekst(X(ved[0]), Y(-ved[1] * 1000), navn, 'middle', 'navn'));
+        }
         for (const [s, d] of serie.skjelv ?? []) this.svg.append(sv('circle', { cx: X(s), cy: Y(-d * 1000), r: 2.6, fill: skjelvfarge(d), class: 'skjelv' }));
         continue;
       }
@@ -233,6 +237,7 @@ export class Profil {
       if (serie.navn) this.svg.append(tekst(X(serie.navnVed ?? p.at(-1)[0] * .5), Y(p[Math.floor(p.length * .5)][1]) - (serie.loft ?? 10), serie.navn, 'middle', 'navn'));
     }
     if (this.ender) this.svg.append(tekst(v + 4, o + 12, this.ender[0], 'start', 'navn'), tekst(W - hoyre - 4, o + 12, this.ender[1], 'end', 'navn'));
+    for (const [s, navn] of this.steder ?? []) this.svg.append(tekst(X(s), o + 12, navn, 'middle', 'navn'));
     for (const m of this.merker ?? []) this.svg.append(sv('line', { x1: X(m.s), x2: X(m.s), y1: o, y2: o + h, class: 'merke' }), tekst(X(m.s) + (m.hoyre ? -5 : 5), o + (m.ned ?? 12), m.tekst, m.hoyre ? 'end' : 'start', 'navn'));
     this.peker = sv('g', { class: 'peker', visibility: 'hidden' }, sv('line', { y1: o, y2: o + h }), sv('circle', { r: 4.5 }), tekst(0, 0, '', 'start', 'navn'));
     this.svg.append(this.peker);
@@ -305,7 +310,7 @@ export class Terrengkart {
     const { jord, kilde } = this.spec, linje = el('figcaption', { class: 'kart-kilde' });
     if (jord) {
       const [lo, la, meter, tilt = 0, retning = 0] = jord;
-      this.jord = el('a', { href: `https://earth.google.com/web/@${la},${lo},0a,${meter}d,35y,${retning}h,${tilt}t,0r`, target: '_blank', rel: 'noopener' }, 'Åpne i Google Earth ↗');
+      this.jord = el('a', { href: `https://earth.google.com/web/@${la},${lo},0a,${meter}d,35y,${retning}h,${tilt}t,0r`, target: '_blank', rel: 'noopener' }, 'Åpne i Google Earth ↗\uFE0E');
       this.jord.hidden = Boolean(this.spec.jordSkjult);
       linje.append(this.jord);
     }
@@ -333,8 +338,8 @@ export class Terrengkart {
       const data = await rute.info.catch(() => null);
       if (!data || !g.isConnected) return;
       const [a, b, c, d] = lag.boks ?? [-5, -5, 105, 105];
-      for (const [type, , pts] of data.grenser) {
-        if (!lag.grense.includes(type) || !pts.some(([u, v]) => u >= a && v >= b && u <= c && v <= d)) continue;
+      for (const [type, plater, pts] of data.grenser) {
+        if (!lag.grense.includes(type) || lag.plater && plater !== lag.plater || !pts.some(([u, v]) => u >= a && v >= b && u <= c && v <= d)) continue;
         strek(bane(pts), lag.farge ?? grenser[type]?.farge ?? grenser.other.farge, { stiplet: type === 'transform' });
       }
     }
@@ -357,6 +362,10 @@ export class Terrengkart {
         strek(bane(d.vannskille), '#ffe14d', { bredde: 3.5 });
         for (const vei of Object.values(d.drape)) { strek(bane(vei), 'var(--kart-vann)', { bredde: 3.5, klasse: 'drape' }); animer(); }
       }
+    }
+    if (lag.plate) {
+      this.profil.plate = this.spec.profil.plate; if (this.profil.serier) this.profil.tegn();
+      this.fasitnoder?.push({ remove: () => { this.profil.plate = null; this.profil.tegn(); } });
     }
     if (lag.drape) strek(bane(lag.drape), lag.farge ?? 'var(--kart-vann)', { bredde: 3.5, klasse: 'drape' }), animer();
     if (lag.skjelv) {
@@ -413,7 +422,7 @@ export class Terrengkart {
     rute.lag.append(prikk); if (this.spec.linjal) rute.lag.append(etikett);
     if (s.strip !== false && !this.spec.linjal || this.spec.linjal?.strip) {
       this.profil = new Profil({ dyp: s.dyp, topp: s.topp, bunn: s.bunn }); this.flate.after(this.profil.rot); this.surface.classList.add(s.dyp ? 'med-dyp' : 'med-strip');
-      if (s.fast) this.profil.ender = s.ender;
+      if (s.fast) { this.profil.ender = s.ender; this.profil.steder = s.steder; }
       this.profil.vedPek = t => { prikk.hidden = t === null; if (t !== null) plasser(prikk, [this.linje.a[0] + (this.linje.b[0] - this.linje.a[0]) * t, this.linje.a[1] + (this.linje.b[1] - this.linje.a[1]) * t]); };
       this.strid = 0;
     }
