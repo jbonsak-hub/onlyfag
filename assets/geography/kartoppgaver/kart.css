@@ -60,13 +60,17 @@
 .kart-rute path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
 .kart-rute .halo { stroke: #fff; stroke-opacity: .82; }
 .kart-rute .flate { fill: var(--kart-fasit); fill-opacity: .2; stroke: var(--kart-fasit); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
-.kart-rute .blikk { fill: #ffd84d; fill-opacity: .42; stroke: #14231d; stroke-width: 1.8; }
-.kart-rute .blikk.riktig { fill: #35d07f; fill-opacity: .55; }
+.kart-rute .blikk { stroke: none; }
+.blikk-farge stop { stop-color: #ffe93b; }
+.blikk-farge.riktig stop { stop-color: #2fe07f; }
+.kart-topp { width: .95rem; height: .85rem; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: #fff; filter: none; }
+.kart-topp::after { content: ''; position: absolute; inset: .2rem .2rem .1rem; clip-path: inherit; background: #14231d; }
 .kart-rute .pil { fill: #fff; stroke: #13262e; stroke-width: 1.6; }
 .kart-rute .drape { stroke-dasharray: 1; animation: kart-drape 2.6s ease-in-out both; }
 @keyframes kart-drape { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
-.kart-lag > :is(.kart-punkt, .kart-merke, .kart-kors, .kart-tekst, .kart-lengde, .kart-prikk, .kart-handtak, .kart-valg, .svar-mal) {
+.kart-overlegg > img { position: absolute; display: block; }
+.kart-lag > :is(.kart-punkt, .kart-topp, .kart-merke, .kart-kors, .kart-tekst, .kart-lengde, .kart-prikk, .kart-handtak, .kart-valg, .svar-mal) {
   transform: translate(-50%, -50%) scale(calc(1 / var(--k)));
 }
 .kart-punkt, .geo-landforms .kart-valg:not(.paa-rute) {
@@ -148,7 +152,7 @@ span.kart-valg { pointer-events: none; }
 .kart-forklaring i { display: inline-block; width: .65rem; height: .65rem; margin-right: .4rem; border-radius: 50%; box-shadow: 0 0 0 1px rgb(20 20 30 / 55%); }
 .kart-feil { position: absolute; inset: auto 1rem 1rem; margin: 0; padding: .5rem .7rem; border-radius: .4rem; background: var(--land-bg); color: var(--land-ink); }
 
-.kart-kilde { display: flex; justify-content: space-between; gap: .3rem 1rem; padding: .3rem .1rem 0; font-size: .84rem; line-height: 1.3; }
+.kart-kilde { display: flex; flex-wrap: wrap; gap: .3rem 1rem; padding: .3rem .1rem 0; font-size: .84rem; line-height: 1.3; }
 .kart-kilde a { color: var(--land-accent); font-weight: 600; text-underline-offset: 2px; }
 .kart-kilde .kart-credit { margin-inline-start: auto; color: var(--land-muted); font-weight: 400; font-size: .78rem; text-align: end; }
 
@@ -180,9 +184,34 @@ span.kart-valg { pointer-events: none; }
 .kart-flate.med-snitt { max-width: max(30rem, calc((100dvh - var(--topp)) * 1.18)); }
 .med-snitt .kart-ruter { max-width: none; }
 
-.kart-utsikt { display: block; width: 100%; border-radius: .6rem; margin-bottom: .4rem; }
-.kart-flate:not(.med-strip, .med-dyp, .med-snitt).med-utsikt { max-width: calc((100dvh - var(--topp) - 2.6rem) * 1.08); }
-.med-utsikt .kart-ruter { width: min(100%, calc((100dvh - var(--topp) - 2.6rem) * .54)); }
+/* Bilder: utsikten ved siden av kartet, galleriet med fotografier og det store vinduet */
+.kart-utsikt { position: relative; min-width: 0; margin-bottom: .4rem; cursor: zoom-in; }
+.kart-utsikt img { display: block; width: 100%; border-radius: .6rem; }
+.kart-flate.med-utsikt:is(.med-utsikt, .x-ingen, .y-ingen) { max-width: none; }
+.kart-rute.er-foto { cursor: zoom-in; }
+.er-foto .kart-innhold > img { object-fit: cover; }
+.er-foto.over { box-shadow: 0 0 0 4px var(--land-accent); }
+.geo-landforms .kart-stort { position: absolute; right: .4rem; bottom: .4rem; display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: .45rem; background: rgb(255 255 255 / 88%); color: #12231d; cursor: zoom-in; }
+.kart-stort svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.geo-landforms .kart-stort:focus-visible { outline: 3px solid var(--land-focus); }
+.stor-dialog { box-sizing: border-box; margin: auto; width: min(96vw, calc((100dvh - 5rem) * 1.5)); max-width: none; max-height: 98dvh; padding: .5rem; overflow: hidden; border: 1px solid var(--land-line); border-radius: .8rem; background: var(--land-bg); color: var(--land-ink); }
+.stor-dialog.viser-kart { width: min(96vw, calc((100dvh - 6.4rem) * 1.2)); }
+.stor-dialog::backdrop { background: rgb(6 16 18 / 72%); }
+.stor-topp { display: flex; align-items: center; gap: .4rem .9rem; margin-bottom: .45rem; padding-inline-start: .3rem; }
+.stor-faner { display: flex; }
+.geo-landforms .stor-faner button { min-height: 36px; padding: .3rem .8rem; border: 1px solid var(--land-line); background: var(--land-bg); color: var(--land-ink); font-weight: 600; cursor: pointer; }
+.geo-landforms .stor-faner button:first-child { border-radius: .5rem 0 0 .5rem; }
+.geo-landforms .stor-faner button:last-child { border-radius: 0 .5rem .5rem 0; border-inline-start: 0; }
+.geo-landforms .stor-faner button[aria-pressed="true"] { background: var(--land-accent); border-color: var(--land-accent); color: var(--land-bg); }
+.stor-kreditt { color: var(--land-muted); font-size: .8rem; }
+.geo-landforms .stor-lukk { width: 2.4rem; height: 2.4rem; margin-inline-start: auto; padding: 0; border: 0; border-radius: .5rem; background: none; color: inherit; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.geo-landforms .stor-lukk:hover { background: var(--land-soft); }
+.stor-flate > img { display: block; width: 100%; max-height: calc(98dvh - 4.5rem); object-fit: contain; border-radius: .5rem; }
+.stor-tekst { margin: .5rem .3rem .1rem; line-height: 1.45; }
+.kart-bildetekst { inset: auto 0 0; padding: 1.4rem .6rem .5rem; padding-inline-end: 2.7rem; background: linear-gradient(transparent, rgb(6 16 18 / 72%) 28%, rgb(6 16 18 / 84%)); color: #fff; font-size: .84rem; line-height: 1.32; }
+.kart-bildetekst strong { display: block; font-size: .9rem; }
+.stor-flate .kart-flate { --topp: 4.6rem; max-width: none; }
+.geo-landforms .kart-verden { padding: 0; border: 0; background: none; color: var(--land-accent); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 
 /* Brikker */
 .svar-brikker { display: flex; flex-wrap: wrap; gap: .45rem; }
@@ -245,16 +274,50 @@ span.kart-valg { pointer-events: none; }
 
 @container (min-width: 43rem) {
   .land-practice-layout.has-media:has(.tre-kol):not(:has(textarea)) { grid-template-columns: minmax(14rem, 23%) minmax(0, 1fr); }
+  /* Bilde og kart ved siden av hverandre: spørsmål, bilde og svar til venstre, kart og fasit til høyre */
+  .land-practice-layout.has-media:has(.med-utsikt) { grid-template: 'prompt prompt kart' auto 'bilde bilde kart' auto 'valg handling fasit' auto / auto minmax(0, 1fr) minmax(0, 50%); gap: .5rem .9rem; }
+  .land-practice-layout.has-media:has(.med-utsikt):has(textarea) { grid-template: 'prompt prompt kart' auto 'bilde bilde kart' auto 'valg valg fasit' auto 'handling handling fasit' auto / auto minmax(0, 1fr) minmax(0, 50%); }
+  :is(.land-practice-media, .kart-flate):has(.kart-utsikt), :has(> .land-practice-media .med-utsikt) > .land-practice-work { display: contents; }
+  .kart-utsikt { grid-area: bilde; margin: 0; }
+  .kart-del { grid-area: kart; min-width: 0; }
+  :has(> .land-practice-media .med-utsikt) > .land-practice-work { 
+    > .land-practice-choices, > .land-practice-writing { grid-area: valg; }
+    > .land-practice-actions { grid-area: handling; align-self: start; margin: 0; }
+    > .land-practice-answer { grid-area: fasit; margin: 0; }
+    legend { position: absolute; clip-path: inset(50%); }
+  }
+  .land-practice-layout.has-media:has(.tegning) { grid-template: 'prompt visual' auto 'valg visual' auto 'handling fasit' auto / minmax(14rem, 29%) minmax(0, 1fr); gap: .8rem .9rem; }
+  :has(> .land-practice-media .tegning) > .land-practice-work {
+    display: contents;
+    > .land-practice-choices { grid-area: valg; }
+    > .land-practice-actions { grid-area: handling; align-self: start; margin: 0; }
+    > .land-practice-answer { grid-area: fasit; margin: 0; }
+  }
+  /* Bildegalleri: spørsmål og brikker øverst, store bilder i full bredde under */
+  .land-practice-layout.has-media:has(.er-foto):not(:has(textarea)) { grid-template: 'prompt answer' auto 'visual visual' auto / minmax(0, 2fr) minmax(0, 3fr); gap: .6rem 1.4rem; }
+  .land-practice-layout.has-media:has(.er-foto):not(:has(textarea)) > .land-practice-heading {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem;
+    h3 { margin: 0; padding: 0; border: 0; font-size: 1.2rem; }
+    .land-practice-parts { flex-wrap: nowrap; margin: 0; }
+    .land-practice-parts > span { display: none; }
+    .land-practice-part-title { position: absolute; clip-path: inset(50%); }
+    .land-practice-prompt { flex: 1 0 100%; }
+  }
+  .land-practice-layout:not(:has(textarea)) .kart-flate:has(.er-foto) { --topp: 16.4rem; margin-inline: auto; }
+  .kart-flate.med-utsikt { --topp: 11.4rem; }
+  .land-practice-layout .kart-utsikt { max-width: max(20rem, calc((100dvh - 21rem) * 1.6)); }
+  .kart-del .kart-ruter { margin-inline: 0; }
 }
 @container (max-width: 43rem) {
   .kart-flate:is(.kart-flate, .med-strip, .med-dyp):not(.x-ingen, .y-ingen, .z-ingen), .kart-ruter { max-width: none; }
   .kart-ruter { --kol-smal: min(var(--kol), 2); grid-template-columns: repeat(var(--kol-smal), minmax(0, 1fr)); }
-  .med-utsikt .kart-ruter { width: 100%; }
   .kart-snittboks { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 10.4rem; }
   .kart-snittboks .kart-strip { grid-column: 1; }
   .med-strip .kart-strip { height: 8.4rem; }
   .med-dyp .kart-strip { height: 12rem; }
   .kart-tekst { font-size: .76rem; }
+  .kart-bildetekst { padding: 1rem 2.6rem .4rem .5rem; font-size: .74rem; line-height: 1.25; }
+  .kart-bildetekst strong { font-size: .8rem; }
   .geo-landforms .svar-mal { font-size: .82rem; }
   .geo-landforms .svar-mal.paa-profil { width: auto; min-height: 2.3rem; margin: .4rem .4rem 0; }
   .kart-glider { flex-wrap: wrap; }
@@ -267,3 +330,35 @@ span.kart-valg { pointer-events: none; }
 }
 .dark-mode .kart-profil .skjelv { stroke: rgba(255, 255, 255, .6); }
 .dark-mode .kart-strip .kant { filter: brightness(1.8); }
+
+.land-practice-parts:has(> :nth-child(7)) > span { display: none; }
+
+/* Tegninger av det som skjer i bakken */
+.land-practice-figure.tegning { padding: .8rem; background: #f7faf8; color: #14231d; }
+.tegning svg { display: block; width: 100%; max-height: calc(100dvh - 10rem); }
+.tegning text { fill: #14231d; font-size: 24px; font-weight: 650; text-anchor: middle; }
+.tegning .himmel { fill: #e8f3f8; }
+.tegning-serie { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .8rem; }
+.tegning-serie figure { margin: 0; }
+.tegning-serie svg { border-radius: .5rem; }
+.tegning-serie text { font-size: 46px; }
+.tegning-serie figcaption, .land-practice-figure .tegning-serie figcaption { padding: .4rem .1rem 0; font-size: .95rem; line-height: 1.4; text-align: start; }
+.tegning .fasit { visibility: hidden; }
+.tegning.viser-fasit .fasit { visibility: visible; }
+.tegning.viser-fasit .spor { visibility: hidden; }
+.tegning .vatt { fill: #2f86c4; fill-opacity: .34; }
+.tegning .drape circle { fill: #2f86c4; }
+.tegning .grop { fill: #f7faf8; }
+.tegning .bekk { fill: none; stroke: #3d9ad6; stroke-width: 12; stroke-linecap: round; }
+.tegning.viser-fasit .vatt { animation: tegning-synk 1.8s ease-out both; }
+.tegning.viser-fasit .drape circle { animation: tegning-drape 2.2s linear infinite both; }
+.tegning.viser-fasit .bekk { stroke-dasharray: 1; animation: kart-drape 1.5s ease-out both; }
+.tegning.viser-fasit .grop { animation: tegning-inn 1s 1s both; }
+@keyframes tegning-synk { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes tegning-drape { from { transform: none; opacity: 1; } 80% { opacity: 1; } to { transform: translateY(235px); opacity: 0; } }
+@keyframes tegning-inn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tegning.viser-fasit .fasit * { animation: none; stroke-dasharray: none; } }
+@container (max-width: 43rem) {
+  .tegning-serie { grid-template-columns: minmax(0, 1fr); }
+  .tegning-serie figure { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); align-items: center; gap: .8rem; }
+}

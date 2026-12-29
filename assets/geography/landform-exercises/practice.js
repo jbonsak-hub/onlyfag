@@ -1,5 +1,6 @@
-import { Terrengkart } from '../kartoppgaver/kart.js?v=k4';
-import { renderResponse, tynn } from '../kartoppgaver/svar.js?v=k4';
+import { Terrengkart } from '../kartoppgaver/kart.js?v=k5';
+import { Tegning } from '../kartoppgaver/tegning.js?v=k5';
+import { renderResponse, tynn } from '../kartoppgaver/svar.js?v=k5';
 
 function element(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
@@ -85,7 +86,7 @@ export function renderPracticeQuestion(question, parts, states, sectionId, choos
     if (source !== currentMedia) {
       map?.dispose();
       currentMedia = source;
-      map = partMedia.kart ? new Terrengkart(source) : partMedia.map ? mapFrame(partMedia.map) : null;
+      map = partMedia.kart ? source.tegning ? new Tegning(source) : new Terrengkart(source) : partMedia.map ? mapFrame(partMedia.map) : null;
       const visual = map?.surface ?? (partMedia.reconstruction ? reconstructionFigure(source) : source && renderFigure(source));
       media.replaceChildren(...(visual ? [visual] : []));
       media.hidden = !source;

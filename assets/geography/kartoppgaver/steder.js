@@ -1,5 +1,5 @@
 // Stedene i «Fagsamtale». Overskriften sier bare hvor i verden vi er, så eleven må lese landformen ut av kartet.
-import { p } from './utsnitt.js?v=k4';
+import { p } from './utsnitt.js?v=k5';
 
 const sted = (id, title, kart, beskriv, forklar, videre) => ({
   id, title, kart: { id, jordSkjult: true, alt: 'Relieffkart uten navn.', ...kart },
@@ -228,7 +228,7 @@ export const steder = {
       begreper: ['delta', 'elvevifte', 'sortering'],
       sjekk: ['Begge blir til når vann i bevegelse mister fart og legger fra seg materiale.', 'Viften ligger på land, ved foten av en bratt skråning.', 'Deltaet bygges ut i stille vann, i en innsjø eller et hav.', 'Viften er brattere og har ofte grovere materiale.'],
     }),
-    sted('l-canyon', 'Arizona, USA', { jord: [-112.1, 36.1, 22000, 60, 0] }, {
+    sted('canyon', 'Arizona, USA', { jord: [-112.1, 36.1, 22000, 60, 0] }, {
       prompt: 'Beskriv landskapet på hver side av elva og formen på dalsidene.',
       sjekk: ['Elva ligger dypt nede i en trang dal.', 'Dalsidene går ned i trinn.', 'Mange sidekløfter har skåret seg inn.', 'På toppen er landet flatt, som et platå.'],
       fasitlag: [{ tekst: 'Grand Canyon', pos: [44, 58] }],
@@ -280,7 +280,7 @@ export const steder = {
       begreper: ['marin grense', 'grunnvann', 'løsmasser'],
       sjekk: ['Toppen viser omtrent hvor høyt havet sto da deltaet ble dannet.', 'Sand og grus brukes i betong og veier.', 'Sanda renser og lagrer vann, så her kan det finnes godt grunnvann.', 'Den flate og tørre bakken er lett å bygge på.'],
     }),
-    sted('geirangerkart', 'Vestlandet', { jord: [7.08, 62.1, 30000, 55, 0] }, {
+    sted('geiranger', 'Vestlandet', { jord: [7.08, 62.1, 30000, 55, 0] }, {
       prompt: 'Beskriv fjorden og landskapet rundt.',
       sjekk: ['Fjorden er smal og svinger mellom høye fjell.', 'Fjellsidene er svært bratte og går rett ned i vannet.', 'Sidedaler munner ut både ved fjorden og høyere oppe.', 'I fjellene ligger det breer og små innsjøer.'],
       fasitlag: [{ tekst: 'Geirangerfjorden', pos: [52, 60] }, { tekst: 'Storfjorden', pos: [23, 33] }],
@@ -292,7 +292,7 @@ export const steder = {
       prompt: 'Ett av fjellpartiene ved fjorden overvåkes døgnet rundt. Hva kan skje her, og hvem er i fare?',
       begreper: ['fjellskred', 'frostforvitring', 'flodbølge'],
       sjekk: ['En stor del av fjellsiden kan rase ut i fjorden.', 'Raset kan lage en flodbølge som treffer flere bygder, også langt unna.', 'Målinger av bevegelsen gjør det mulig å varsle og evakuere.', 'I Tafjord i 1934 døde 40 mennesker etter et slikt fjellskred.'],
-      fasitlag: [{ sirkel: [...p('geirangerkart', 6.99, 62.18), 1.6] }, { tekst: 'Åkneset', pos: [p('geirangerkart', 6.99, 62.18)[0] - 10, p('geirangerkart', 6.99, 62.18)[1] - 6] }],
+      fasitlag: [{ sirkel: [...p('geiranger', 6.99, 62.18), 1.6] }, { tekst: 'Åkneset', pos: [p('geiranger', 6.99, 62.18)[0] - 10, p('geiranger', 6.99, 62.18)[1] - 6] }],
     }),
     sted('mississippi', 'Sør i USA', { jord: [-91.15, 33.25, 46000] }, {
       prompt: 'Beskriv elva og sletta rundt den.',
@@ -307,7 +307,7 @@ export const steder = {
       begreper: ['elveslette', 'flom', 'sedimenter'],
       sjekk: ['Vollene beskytter byer og jordbruk mot vanlige flommer.', 'Elva får mindre plass, så vannet kan stige høyere andre steder.', 'Sletta får ikke lenger nytt næringsrikt slam.', 'Hvis en voll ryker, kan skadene bli svært store.'],
     }),
-    sted('gardermoen', 'Romerike', { jord: [11.1, 60.17, 26000, 30, 0], maksZoom: 6 }, {
+    sted('gardermoen', 'Romerike', { jord: [11.1, 60.17, 26000, 30, 0] }, {
       prompt: 'Sammenlign den lyse sletta midt i kartet med det grønne området i sørvest.',
       sjekk: ['Sletta er jevn og ligger høyest av de to.', 'Området i sørvest er fullt av smale, forgreinede kløfter.', 'Nordøst på sletta ligger det små innsjøer i groper.'],
       fasitlag: [{ tekst: 'Gardermoen', pos: [45, 36] }, { tekst: 'Raviner', pos: [40, 62] }],
@@ -320,10 +320,10 @@ export const steder = {
       begreper: ['kvikkleire', 'saltvann', 'grunnvann', 'marin grense'],
       sjekk: ['Leira ble avsatt i saltvann, og saltet holder kornene sammen.', 'Etter landhevingen har ferskvann vasket ut mye av saltet.', 'Da kan leira kollapse og bli flytende hvis den forstyrres.', 'Bekker som graver, tung fylling eller gravearbeid kan utløse skredet.'],
     }),
-    sted('hurrungane', 'Jotunheimen', { jord: [7.88, 61.45, 17000, 62, 20], maksZoom: 6 }, {
+    sted('hurrungane', 'Jotunheimen', { jord: [7.88, 61.45, 17000, 62, 20] }, {
       prompt: 'Finn eksempler på spisse topper, smale rygger og skålformede groper. Hva heter landformene?',
       sjekk: ['Spisse topper kalles tinder.', 'Smale rygger mellom to breer kalles egger.', 'Skålformede groper kalles botner. Noen har en liten sjø i bunnen.'],
-      fasitlag: [{ tekst: 'Tind', pos: [44.3, 36] }, { tekst: 'Botn', pos: [28, 36] }, { tekst: 'Egg', pos: [64, 37] }],
+      fasitlag: [{ tekst: 'Tind', pos: [44, 33.5] }, { tekst: 'Botn', pos: [30, 29] }, { tekst: 'Egg', pos: [62, 32.5] }],
     }, {
       prompt: 'Forklar hvordan små breer kan lage både botner, egger og tinder.',
       begreper: ['botn', 'plukking', 'frostforvitring', 'botnbre'],
@@ -333,13 +333,13 @@ export const steder = {
       begreper: ['innlandsis', 'nunatak', 'botnbre', 'berggrunn'],
       sjekk: ['Østlandet var dekket av tykk innlandsis som gled over toppene.', 'De høyeste toppene her kan ha stukket opp av isen i perioder.', 'Botnbreer har arbeidet her lenge, også når innlandsisen var borte.', 'Berggrunnen i Jotunheimen er hard og tåler bratte former.'],
     }),
-    { ...sted('s-zermatt', 'Grensa mellom Sveits og Italia', {
-      bilde: 'matterhorn', bildeAlt: 'Utsikt mot en spiss, pyramideformet topp med breer foran.', alt: 'Satellittkart over området rundt toppen.', jord: [7.66, 45.976, 9000, 68, 262],
-      lag: [{ blikk: [...p('s-zermatt', 7.785, 45.984), 262, 72] }],
+    { ...sted('zermatt', 'Grensa mellom Sveits og Italia', {
+      bilde: 'matterhorn', bildeAlt: 'Utsikt mot en spiss, pyramideformet topp med breer foran.', alt: 'Relieffkart over området rundt toppen.', jord: [7.66, 45.976, 9000, 68, 262],
+      lag: [{ blikk: [...p('zermatt', 7.785, 45.984), 262, 46] }],
     }, {
-      prompt: 'Den gule viften viser hvor bildet er tatt fra, og hvilken vei du ser. Finn toppen i kartet, og beskriv formen.',
+      prompt: 'Det gule feltet i kartet viser hvor bildet er tatt fra, og hva du ser. Finn toppen i kartet, og beskriv formen.',
       sjekk: ['Toppen har form som en pyramide med flere bratte sider.', 'Smale egger går ut fra toppen.', 'Det ligger breer rundt den.'],
-      fasitlag: [{ sirkel: [...p('s-zermatt', 7.6585, 45.9764), 2.4] }, { tekst: 'Matterhorn', pos: [p('s-zermatt', 7.6585, 45.9764)[0], p('s-zermatt', 7.6585, 45.9764)[1] - 9] }],
+      fasitlag: [{ sirkel: [...p('zermatt', 7.6585, 45.9764), 2.4] }, { tekst: 'Matterhorn', pos: [p('zermatt', 7.6585, 45.9764)[0], p('zermatt', 7.6585, 45.9764)[1] - 9] }],
     }, {
       prompt: 'Hva har formet toppen? Både indre og ytre krefter har vært med.',
       begreper: ['tind', 'botn', 'frostforvitring', 'fjellkjedefolding'],

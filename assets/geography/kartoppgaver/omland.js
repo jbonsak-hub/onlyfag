@@ -1,5 +1,5 @@
 // Omlandet: når eleven zoomer ut forbi kanten av et kart, legges større kart rundt det.
-import { omland, utsnitt } from './utsnitt.js?v=k4';
+import { omland, utsnitt } from './utsnitt.js?v=k5';
 
 // Navn, lengde- og breddegrad. Lista står etter prioritet, så de første vinner når det blir trangt.
 const steder = [
@@ -10,11 +10,13 @@ const steder = [
     ['Sverige', 15.5, 62.5], ['Danmark', 9.2, 56], ['Finland', 26, 63], ['Storbritannia', -1.8, 53], ['Tyskland', 10.3, 51], ['Frankrike', 2.5, 47], ['Spania', -3.8, 40.2], ['Østerrike', 14.4, 47.5], ['Polen', 19.3, 52.1], ['Tyrkia', 34, 39.1],
     ['Mexico', -102.5, 24], ['Canada', -100, 53], ['Filippinene', 122.5, 12], ['Papua Ny-Guinea', 143.5, -6.3], ['Vietnam', 107.8, 14], ['Mongolia', 104, 46.6], ['Sør-Korea', 128, 36.2], ['Fiji', 178, -17.8], ['Tonga', -175, -21.2],
     ['Egypt', 30, 26.5], ['Sudan', 30, 15.5], ['Etiopia', 39.5, 8.6], ['Kenya', 38, .4], ['Tanzania', 34.8, -6.4], ['DR Kongo', 23.5, -2.5], ['Sør-Afrika', 23.5, -30.5], ['Angola', 17.6, -12.3], ['Nigeria', 8, 9.6], ['Algerie', 2.5, 28], ['Botswana', 23.8, -22.2],
-    ['Saudi-Arabia', 45, 24], ['Iran', 54, 32.5], ['Jemen', 47.5, 15.7], ['Madagaskar', 46.6, -19.5], ['Kasakhstan', 67, 48]],
+    ['Saudi-Arabia', 45, 24], ['Iran', 54, 32.5], ['Jemen', 47.5, 15.7], ['Madagaskar', 46.6, -19.5], ['Kasakhstan', 67, 48], ['Russland', 100, 62], ['Thailand', 101.3, 15.8], ['Myanmar', 96, 21.5], ['Malaysia', 102, 4]],
   [45, 1700, ['Oslo', 10.75, 59.91], ['Bergen', 5.33, 60.39], ['Trondheim', 10.4, 63.43], ['Ålesund', 6.15, 62.47], ['Lillehammer', 10.47, 61.12], ['Hamar', 11.07, 60.8], ['Hønefoss', 10.26, 60.17], ['Drammen', 10.2, 59.74], ['Fredrikstad', 10.95, 59.21], ['Stavanger', 5.73, 58.97], ['Kristiansand', 8, 58.15], ['Göteborg', 11.97, 57.7],
     ['Bern', 7.45, 46.95], ['Zürich', 8.54, 47.37], ['Genève', 6.14, 46.2], ['Milano', 9.19, 45.46], ['Torino', 7.68, 45.07], ['Verona', 10.99, 45.44], ['Venezia', 12.33, 45.44], ['München', 11.58, 48.14], ['Lyon', 4.84, 45.76],
     ['Reykjavík', -21.9, 64.14], ['Akureyri', -18.1, 65.68], ['Las Vegas', -115.14, 36.17], ['Los Angeles', -118.24, 34.05], ['Phoenix', -112.07, 33.45], ['Memphis', -90.05, 35.15], ['New Orleans', -90.07, 29.95], ['Jackson', -90.18, 32.3], ['Little Rock', -92.29, 34.75],
-    ['Tokyo', 139.7, 35.68], ['Osaka', 135.5, 34.69], ['Sendai', 140.87, 38.27], ['Denpasar (Bali)', 115.2, -8.65], ['Makassar', 119.42, -5.14], ['Surabaya', 112.75, -7.26], ['Guilin', 110.29, 25.27], ['Guangzhou', 113.26, 23.13], ['Hanoi', 105.85, 21.03], ['Windhoek', 17.08, -22.56], ['Walvis Bay', 14.5, -22.96], ['Eirunepé', -69.87, -6.66], ['Tefé', -64.71, -3.35]],
+    ['Tokyo', 139.7, 35.68], ['Osaka', 135.5, 34.69], ['Sendai', 140.87, 38.27], ['Denpasar (Bali)', 115.2, -8.65], ['Makassar', 119.42, -5.14], ['Surabaya', 112.75, -7.26], ['Guilin', 110.29, 25.27], ['Guangzhou', 113.26, 23.13], ['Hanoi', 105.85, 21.03], ['Windhoek', 17.08, -22.56], ['Walvis Bay', 14.5, -22.96], ['Eirunepé', -69.87, -6.66], ['Tefé', -64.71, -3.35],
+    ['Molde', 7.16, 62.74], ['Tromsø', 18.96, 69.65], ['Narvik', 17.43, 68.44], ['Bodø', 14.4, 67.28], ['Stockholm', 18.07, 59.33], ['København', 12.57, 55.68], ['Helsinki', 24.94, 60.17], ['Sion', 7.36, 46.23], ['Bangkok', 100.5, 13.75], ['Phuket', 98.39, 7.89],
+    ['San Francisco', -122.42, 37.77], ['Seattle', -122.33, 47.6], ['Portland', -122.68, 45.52], ['Boise', -116.2, 43.62], ['Buenos Aires', -58.38, -34.6], ['Bahía Blanca', -62.27, -38.72], ['Neuquén', -68.06, -38.95], ['Tiksi', 128.87, 71.64], ['Jakutsk', 129.7, 62.03]],
 ];
 const hav = /havet$|hav$/;
 

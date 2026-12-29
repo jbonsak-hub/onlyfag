@@ -1,5 +1,5 @@
 // Kartoppgaver til ytre krefter: nye deloppgaver til oppgavene som finnes, og nye oppgaver.
-import { p } from './utsnitt.js?v=k4';
+import { p } from './utsnitt.js?v=k5';
 
 const linje = (kart, ...punkter) => punkter.map(([lo, la]) => p(kart, lo, la));
 
@@ -19,7 +19,7 @@ const fjordnavn = [
 ];
 const draper = [[38.21, 18.45], [45.01, 22.3], [39.23, 47.03], [46.21, 44.53]];
 const gardermoen = {
-  id: 'gardermoen', alt: 'Relieffkart over Romerike med en stor, flat slette ved Gardermoen og mange kløfter i vest.', jord: [11.1, 60.17, 26000, 30, 0], maksZoom: 6,
+  id: 'gardermoen', alt: 'Relieffkart over Romerike med en stor, flat slette ved Gardermoen og mange kløfter i vest.', jord: [11.1, 60.17, 26000, 30, 0],
 };
 // Bredt kart, så både Oslofjorden, Romerike og Mjøsa er med.
 const romerike = {
@@ -28,12 +28,12 @@ const romerike = {
 const flyplass = kart => ({ pos: p(kart, 11.085, 60.195), navn: '', klasse: 'prikk', tittel: 'Oslo lufthavn' });
 const morenebue = [[29, 52], [34, 61], [39, 68], [45, 74.5], [51, 74], [56, 69], [60, 63], [62, 57]];
 
-// Bildet er regnet ut fra ett av punktene. Viftene i kartet viser hvilken vei man ser fra hvert av dem.
+// Bildet er regnet ut fra ett av punktene. De gule feltene i kartet viser hva man ser fra hvert av dem.
 const utsikt = (kart, bilde, bildeAlt, jord, steder, riktig, forklaring, prompt, lag = []) => {
-  const pins = steder.map(([lengde, bredde]) => p(kart, lengde, bredde)), blikk = i => [...pins[i], steder[i][2], 25];
+  const pins = steder.map(([lengde, bredde]) => p(kart, lengde, bredde)), blikk = i => [...pins[i], steder[i][2], 27];
   return {
     prompt,
-    kart: { id: kart, bilde, bildeAlt, jord, jordSkjult: true, alt: 'Satellittkart med tre mulige utsiktspunkter. En vifte viser synsretningen fra hvert av dem.', lag: [...steder.map((_, i) => ({ blikk: blikk(i) })), ...lag] },
+    kart: { id: kart, bilde, bildeAlt, jord, jordSkjult: true, alt: 'Kart med tre mulige utsiktspunkter. Et gult felt viser hva man ser fra hvert av dem.', lag: [...steder.map((_, i) => ({ blikk: blikk(i) })), ...lag] },
     choices: ['A', 'B', 'C'], correct: riktig, kartvalg: pins.map((pos, i) => ({ pos, navn: 'ABC'[i] })),
     fasitlag: [{ blikk: blikk(riktig), riktig: true }],
     answer: forklaring,
@@ -55,8 +55,8 @@ export const deler = {
     label: 'Kroksjøen ved Leira',
     sist: [{
       label: 'Gamle løp langs Mississippi',
-      prompt: 'Klikk på en kroksjø.',
-      kart: mississippi,
+      prompt: 'Zoom inn på den røde firkanten ved Mississippi i USA. Klikk på en kroksjø.',
+      kart: { ...mississippi, ute: 3500 },
       pek: {
         mal: [
           { linje: [[41, 19], [38, 11], [31, 10.5], [24, 18], [21.5, 28], [23, 36], [30, 41], [38, 41], [44, 39]] },
@@ -68,8 +68,8 @@ export const deler = {
       answer: 'De buede innsjøene er gamle elvesvinger som er kuttet av. Du ser også mange tørre, buede spor på sletta. De viser hvor elva har gått før. Hele sletta er bygd opp av sand og leire fra elva.',
     }, {
       label: 'Hvor kommer snarveien?',
-      prompt: 'Elva Juruá i Amazonas flytter seg raskt. Klikk der du tror elva snart bryter gjennom og lager en ny kroksjø.',
-      kart: jurua,
+      prompt: 'Elva Juruá i Amazonas flytter seg raskt. Zoom inn på den røde firkanten, og klikk der du tror elva snart bryter gjennom og lager en ny kroksjø.',
+      kart: { ...jurua, ute: 4500 },
       pek: {
         mal: [{ flate: [[48, 45], [52, 44], [58, 49], [63.5, 53], [64, 58], [60, 58], [54, 53.5], [47, 50.5]] }, { flate: [[65, 27], [68, 26.5], [70.5, 31], [70.5, 43], [63, 46.5], [65.5, 38]] }],
         innen: .12, tips: [{ flate: [[39, 46], [45.5, 45], [45, 52], [39, 59]], tekst: 'Her er svingen allerede nesten kuttet av.' }],
@@ -115,10 +115,10 @@ export const deler = {
     sist: [{
       label: 'Hurrungane sett ovenfra',
       prompt: 'Kartet viser Hurrungane i Jotunheimen. Dra landformene til riktig punkt.',
-      kart: { id: 'hurrungane', alt: 'Relieffkart over Hurrungane med breer, topper og dype daler.', jord: [7.88, 61.45, 17000, 62, 20], maksZoom: 6 },
+      kart: { id: 'hurrungane', alt: 'Relieffkart over Hurrungane med breer, topper og dype daler.', jord: [7.88, 61.45, 17000, 62, 20] },
       plasser: {
         brikker: ['Tind', 'Botn', 'Egg', 'Hengende dal'],
-        mal: [{ pos: [44.3, 41.5], navn: '1' }, { pos: [35, 38], navn: '2', venstre: true }, { pos: [58, 41.3], navn: '3' }, { pos: [63, 84], navn: '4' }],
+        mal: [{ pos: p('hurrungane', 7.8712, 61.4631), navn: '1' }, { pos: p('hurrungane', 7.8407, 61.4677), navn: '2', venstre: true }, { pos: p('hurrungane', 7.9163, 61.4634), navn: '3' }, { pos: p('hurrungane', 7.9328, 61.4074), navn: '4' }],
       },
       answer: '1 er Store Skagastølstind (2 405 moh.). 2 er en botn med en liten sjø i bunnen. 3 er den smale eggen mellom to breer. 4 er munningen av en hengende dal. Hovedbreen i Utladalen gravde dypere enn sidebreen, så sidedalen ender høyt oppe i dalsiden. Der er det ofte fosser.',
     }],
@@ -127,8 +127,8 @@ export const deler = {
     label: 'Isen i Nord-Europa',
     sist: [{
       label: 'Breen som rant ut på sletta',
-      prompt: 'Under siste istid rant en stor bre ut av dalen øverst i kartet og ut på Posletta i Italia. Klikk der du mener brefronten lå da breen var på sitt største.',
-      kart: { id: 'ivrea', alt: 'Relieffkart over Alpene og Posletta ved Ivrea, med lange rygger ut fra en dalmunning.', jord: [7.9, 45.42, 60000, 45, 330] },
+      prompt: 'I siste istid rant en stor bre fra Alpene ut på sletta i Nord-Italia. Zoom inn på den røde firkanten. Klikk der du mener kanten av breen lå da breen var størst.',
+      kart: { id: 'ivrea', alt: 'Relieffkart over Alpene og Posletta ved Ivrea, med lange rygger ut fra en dalmunning.', jord: [7.9, 45.42, 60000, 45, 330], ute: 430 },
       pek: {
         mal: { linje: morenebue }, innen: 2.2, navn: 'den ytterste morenebuen', tips: [
           { flate: [[42, 22], [47, 24], [57, 34], [68, 43], [66, 48], [56, 42], [43, 28]], tekst: 'Dette er en sidemorene som ble lagt igjen langs siden av breen.' },
@@ -140,10 +140,26 @@ export const deler = {
   },
 };
 
-const formgalleri = (ruter, forklaring, brikker, jord) => ({
-  kart: { kol: 3, alt: 'Seks relieffkart med ulike landformer.', ruter: ruter.map((id, i) => ({ id, navn: String(i + 1) })) },
-  plasser: { brikker, mal: ruter.map((_, r) => ({ r, tekst: 'Kart ' + (r + 1) })) },
-  fasitlag: jord.map((tekst, r) => ({ r, tekst, pos: [50, 91] })),
+// Bildene i «Hvem har formet landskapet?». id er kartet over det samme stedet.
+const bilder = {
+  dyner: { id: 'b-dyner', sted: 'Namib, Namibia', tekst: 'Vinden har bygd opp lange sanddyner.', alt: 'Lange, parallelle bølger av rød sand sett ovenfra.', kreditt: 'Foto: NASA', jord: [15.55, -23.9, 60000, 40, 90] },
+  karst: { id: 'b-karst', sted: 'Krabi, Thailand', tekst: 'Regnvann har løst opp kalksteinen rundt. Det kalles karst.', alt: 'To høye klipper med loddrette sider og skog på toppen stikker opp av grunt, turkis hav.', kreditt: 'Foto: Shawn / Unsplash', jord: [98.837, 8.008, 4500, 60, 340] },
+  udal: { id: 'b-udal', sted: 'Romsdalen', tekst: 'En bre har gravd ut en U-dal.', alt: 'En dal med bred, flat bunn og loddrette fjellvegger.', jord: [7.79, 62.48, 11000, 66, 335] },
+  elv: { id: 'b-elv', sted: 'Rio Negro, Argentina', tekst: 'Elva svinger. De buede sporene viser hvor den har gått før.', alt: 'En slyngete elv på en flat slette med mange buede spor rundt.', kreditt: 'Foto: NASA', jord: [-65.33, -39.77, 30000] },
+  vifte: { id: 'dodsdalen', sted: 'Death Valley, USA', tekst: 'Flomvann mister fart og legger fra seg stein og grus.', alt: 'Stein og grus brer seg ut som en vifte fra en trang kløft i et tørt fjell.', jord: [-116.93, 36.19, 14000, 62, 270] },
+  morene: { id: 'b-morene', sted: 'Kvíárjökull, Island', tekst: 'Ryggen rundt breen er en morene av stein og grus.', alt: 'En bretunge med en høy, buet rygg rundt.', jord: [-16.46, 63.94, 9000, 60, 320] },
+  fjord: { id: 'geiranger', sted: 'Geirangerfjorden', tekst: 'En U-dal som havet har fylt.', alt: 'Hav mellom høye og svært bratte fjellsider.', jord: [7.15, 62.11, 14000, 65, 284] },
+  kaldera: { id: 'b-kaldera', sted: 'Crater Lake, USA', tekst: 'Toppen av en vulkan har rast sammen etter et stort utbrudd.', alt: 'En stor, rund innsjø på toppen av et fjell, omgitt av en bratt kant.', jord: [-122.1, 42.94, 20000, 55, 0] },
+  canyon: { id: 'canyon', sted: 'Grand Canyon, USA', tekst: 'Elva har gravd seg ned gjennom harde og myke berglag.', alt: 'En dyp kløft med trinn av røde og lyse berglag i sidene.', jord: [-112.1, 36.1, 16000, 66, 20] },
+  delta: { id: 'b-delta', sted: 'Lena, Russland', tekst: 'Elva deler seg og legger fra seg sand og leire i havet.', alt: 'En elv deler seg i mange små løp og brer seg ut i havet.', kreditt: 'Satellittbilde: NASA/USGS. Fargene er kunstige.', jord: [126.8, 72.8, 260000] },
+  botn: { id: 'b-botn', sted: 'Lyngsalpene', tekst: 'Små breer har gravd fra flere sider. Spisse tinder står igjen.', alt: 'Spisse topper med snøfylte skåler inn i fjellsidene.', jord: [20.0, 69.67, 12000, 65, 20] },
+  vdal: { id: 'b-vdal', sted: 'Salmon River, USA', tekst: 'Elva graver nedover. Sidene raser og blir skrå.', alt: 'En trang dal med skrå sider helt ned til elva i bunnen.', jord: [-115.46, 45.43, 10000, 65, 60] },
+};
+const galleri = (navn, etiketter) => ({ kol: 3, forhold: 1.5, alt: 'Seks bilder av ulike landskap. Trykk på et bilde for å se det stort.', ruter: navn.map((n, i) => ({ ...bilder[n], foto: n, navn: etiketter?.[i] ?? String(i + 1) })) });
+const formgalleri = (navn, forklaring, brikker) => ({
+  kart: galleri(navn),
+  plasser: { brikker, mal: navn.map((_, r) => ({ r, tekst: 'Bilde ' + (r + 1) })) },
+  fasitlag: navn.map((n, r) => ({ r, bildetekst: [bilder[n].sted, bilder[n].tekst] })),
   answer: forklaring,
 });
 
@@ -152,48 +168,46 @@ export const oppgaver = [
     id: 'hvem-har-formet', title: 'Hvem har formet landskapet?',
     parts: [{
       label: 'Seks landskap',
-      prompt: 'Dra det som har formet landskapet, til riktig kart.',
-      ...formgalleri(['l-dyner', 'l-karst', 'l-udal', 'l-meander', 'l-vifte', 'l-morene'],
-        '1 er sanddyner som vinden har bygd opp. 2 er karst i Sør-Kina: Regnvann har løst opp kalksteinen, og bare tårnene står igjen. 3 er Lauterbrunnen, en U-dal. 4 er Mississippi med svinger og kroksjøer. 5 er vifter i Dødsdalen, der flomvann mister farten ved fjellfoten. 6 er morenebuene rundt sørenden av Gardasjøen.',
-        ['Vind', 'Vann som løser opp kalkstein', 'Isbre som har gravd', 'Stor elv på flatt land', 'Flom ut fra trange kløfter', 'Bre som la igjen løsmasser'],
-        ['Namib', 'Guilin, Kina', 'Lauterbrunnen, Sveits', 'Mississippi, USA', 'Death Valley, USA', 'Gardasjøen, Italia']),
+      prompt: 'Dra det som har formet landskapet, til riktig bilde. Trykk på et bilde for å se det stort.',
+      ...formgalleri(['dyner', 'karst', 'udal', 'elv', 'vifte', 'morene'],
+        'Erosjon har formet 2 og 3. Avsetning har formet 1, 5 og 6. Elva i 4 gjør begge deler: Den graver i yttersvingene og legger fra seg sand i innersvingene.',
+        ['Vind', 'Vann som løser opp kalkstein', 'Bre som graver', 'Elv på flatt land', 'Flom ut fra en trang kløft', 'Bre som legger igjen stein og grus']),
     }, {
       label: 'Seks til',
-      prompt: 'Dra landformen til riktig kart. Én av dem er laget av indre krefter.',
-      ...formgalleri(['l-ravine', 'l-fjord', 'l-kaldera', 'l-canyon', 'l-delta', 'l-botn'],
-        '1 er raviner på Romerike, gravd av bekker i leire fra havet. 2 er Storfjorden og Geirangerfjorden. 3 er Crater Lake, en kaldera etter en vulkan som raste sammen, altså laget av indre krefter. 4 er Grand Canyon. 5 er Eggemoen ved Hønefoss, et delta som smeltevannet bygde da havet sto høyere. 6 er Lyngsalpene, der små breer har gravd botner i fjellsidene.',
-        ['Raviner i leire', 'Fjord', 'Kaldera', 'Canyon', 'Isfrontdelta', 'Botner og tinder'],
-        ['Romerike', 'Geiranger', 'Crater Lake, USA', 'Grand Canyon, USA', 'Eggemoen, Ringerike', 'Lyngsalpene']),
+      prompt: 'Dra landformen til riktig bilde. Én av dem er laget av indre krefter.',
+      ...formgalleri(['fjord', 'kaldera', 'canyon', 'delta', 'botn', 'vdal'],
+        'Kalderaen er laget av indre krefter. Breer har formet fjorden og botnene. Rennende vann har formet canyonen, deltaet og V-dalen.',
+        ['Fjord', 'Kaldera', 'Canyon', 'Delta', 'Botner og tinder', 'V-dal']),
     }, {
       label: 'Forklar to av dem',
-      prompt: 'Velg ett landskap som er formet av erosjon, og ett som er formet av avsetning. Forklar hvordan hvert av dem har blitt til, og pek på det i kartet som viser det.',
-      kart: { kol: 3, alt: 'Seks relieffkart med ulike landformer.', ruter: [['l-dyner', 'Sanddyner'], ['l-karst', 'Karst'], ['l-udal', 'U-dal'], ['l-canyon', 'Canyon'], ['l-vifte', 'Vifter'], ['l-morene', 'Morener']].map(([id, navn]) => ({ id, navn })) },
-      sjekk: ['Erosjon: U-dal, canyon eller karst. Avsetning: dyner, vifter eller morener.', 'Du sa hva som fraktet materialet: vann, is eller vind.', 'Du forklarte hvorfor materialet ble tatt med eller lagt igjen, for eksempel at farten endret seg.', 'Du brukte et trekk i kartet: bratte sider, flat bunn, vifteform eller buede rygger.'],
+      prompt: 'Velg ett landskap som er formet av erosjon, og ett som er formet av avsetning. Forklar hvordan hvert av dem har blitt til, og pek på det i bildet som viser det.',
+      kart: galleri(['dyner', 'karst', 'udal', 'canyon', 'vifte', 'morene'], ['Sanddyner', 'Karst', 'U-dal', 'Canyon', 'Vifte', 'Morene']),
+      sjekk: ['Erosjon: U-dal, canyon eller karst. Avsetning: sanddyner, vifte eller morene.', 'Du sa hva som fraktet materialet: vann, is eller vind.', 'Du forklarte hvorfor materialet ble tatt med eller lagt igjen, for eksempel at farten endret seg.', 'Du brukte noe du ser i bildet: bratte sider, flat bunn, vifteform eller en buet rygg.'],
     }],
   } },
   { etter: 'tre-dalprofiler', oppgave: {
     id: 'hvor-star-du', title: 'Hvor står du?',
-    parts: [{ label: 'En spiss topp', ...utsikt('s-zermatt', 'matterhorn', 'Utsikt mot en spiss, pyramideformet fjelltopp. Foran ligger brune lier, med en bre til venstre og grønne skråninger til høyre.', [7.66, 45.976, 9000, 68, 262],
+    parts: [{ label: 'En spiss topp', ...utsikt('zermatt', 'matterhorn', 'Utsikt mot en spiss, pyramideformet fjelltopp. Foran ligger brune lier, med en bre til venstre og grønne skråninger til høyre.', [7.66, 45.976, 9000, 68, 262],
       [[7.75, 46.032, 228], [7.785, 45.984, 262], [7.638, 45.932, 17]], 1,
       'B. Bare derfra har du breen til venstre og de grønne skråningene til høyre. Toppen er Matterhorn. Breer har gravd fra flere sider av fjellet, og en spiss tind har blitt stående igjen.',
-      'De gule viftene i kartet viser hvilken vei du ser fra hvert punkt. Alle ser mot den spisse toppen. Hvor står du når den ser ut som på bildet?',
-      [{ tekst: '▲ Toppen', pos: p('s-zermatt', 7.6585, 45.9764) }]) },
-    { label: 'En smal arm av havet', ...utsikt('s-geiranger', 'geiranger', 'Utsikt ned mot en smal fjord som svinger mellom høye, bratte fjell.', [7.15, 62.11, 14000, 65, 284],
+      'De gule feltene i kartet viser hva du ser fra hvert punkt. Alle ser mot den spisse toppen ▲. Hvor står du når den ser ut som på bildet?',
+      [{ topp: p('zermatt', 7.6585, 45.9764) }]) },
+    { label: 'En smal arm av havet', ...utsikt('geiranger', 'geiranger', 'Utsikt ned mot en smal fjord som svinger mellom høye, bratte fjell.', [7.15, 62.11, 14000, 65, 284],
       [[6.915, 62.1, 42], [7.015, 62.04, 95], [7.262, 62.103, 284]], 2,
       'C. Vi ser vestover langs Geirangerfjorden. Fra A ville du sett den brede hovedfjorden. Fjorden er en U-dal som isen gravde dypt under havnivå. Da isen smeltet, strømmet havet inn.',
-      'Du ser en smal fjord som svinger bort mellom fjellene. Hvor står du? De gule viftene viser hvilken vei du ser fra hvert punkt.') },
-    { label: 'Vifter ved fjellfoten', ...utsikt('s-dodsdalen', 'dodsdalen', 'Utsikt over en flat, lys dalbunn mot en tørr fjellkjede der vifteformede avsetninger brer seg ut fra kløftene.', [-116.95, 36.2, 24000, 66, 275],
+      'Du ser en smal fjord som svinger bort mellom fjellene. Hvor står du?') },
+    { label: 'Vifter ved fjellfoten', ...utsikt('dodsdalen', 'dodsdalen', 'Utsikt over en flat, lys dalbunn mot en tørr fjellkjede der vifteformede avsetninger brer seg ut fra kløftene.', [-116.95, 36.2, 24000, 66, 275],
       [[-117.0, 36.265, 112], [-116.86, 36.29, 176], [-116.70, 36.18, 275]], 2,
       'C. Vi ser mot vest over Dødsdalen i California. Viftene ligger på vestsiden av dalen. Sjeldne, kraftige regnskyll sender vann og stein ut gjennom kløftene. Når flommen når den flate dalbunnen, sprer vannet seg, mister fart og legger fra seg grus og sand.',
       'Du ser over en flat, hvit dalbunn. På andre siden brer grus og sand seg ut fra fjellene i vifter. Hvor står du?') },
-    { label: 'Trinn i dalsiden', ...utsikt('s-canyon', 'grandcanyon', 'Utsikt ned i en stor kløft med røde og lyse berglag som danner trinn. En lang, rett sidekløft går bort fra deg.', [-112.1, 36.1, 16000, 66, 35],
+    { label: 'Trinn i dalsiden', ...utsikt('canyon', 'grandcanyon', 'Utsikt ned i en stor kløft med røde og lyse berglag som danner trinn. En lang, rett sidekløft går bort fra deg.', [-112.1, 36.1, 16000, 66, 35],
       [[-112.13, 36.055, 35], [-112.03, 36.045, 300], [-112.205, 36.155, 175]], 0,
       'A. Vi ser mot nordøst, rett inn i en sidekløft i Grand Canyon. Coloradoelva har skåret seg ned mens landet ble hevet. Harde berglag danner stup, mens mykere lag gir slakere skråninger. Derfor blir dalsidene til trinn.',
       'Midt på bildet går det en lang, rett kløft bort fra deg. Hvor står du?') },
-    { label: 'Flat bunn og stupbratte sider', ...utsikt('s-udal', 'lauterbrunnen', 'Utsikt innover en dal med flat, grønn bunn og svært bratte fjellsider.', [7.905, 46.58, 11000, 66, 187],
-      [[7.876, 46.567, 285], [7.913, 46.612, 187], [7.94, 46.585, 120]], 1,
-      'B. Vi ser mot sør, inn i Lauterbrunnen i Sveits. Under istidene fylte en bre hele dalen og gravde både nedover og til sidene. Derfor ble det en U-dal. Løsmasser har senere fylt bunnen og gjort den flat.',
-      'Du ser innover en dal med flat, grønn bunn. Hvor står du?') }],
+    { label: 'Smal rygg mellom to vann', ...utsikt('besseggen', 'besseggen', 'Utsikt langs en smal fjellrygg med en lang innsjø dypt nede til venstre og et mindre vann høyere oppe til høyre.', [8.735, 61.503, 7000, 66, 262],
+      [[8.80, 61.523, 250], [8.765, 61.480, 335], [8.745, 61.5035, 262]], 2,
+      'C. Du ser vestover langs Besseggen i Jotunheimen. Til venstre ligger Gjende, til høyre Bessvatnet, nesten 400 meter høyere. Breer gravde på begge sider, og ryggen mellom dem ble stående igjen som en smal egg.',
+      'Du går på en smal fjellrygg. Den lange innsjøen til venstre ligger mye lavere enn vannet til høyre. Hvor står du?') }],
   } },
   { etter: 'marine-limit', oppgave: {
     id: 'gardermoen', title: 'Da havet nådde Gardermoen',
@@ -206,20 +220,41 @@ export const oppgaver = [
     }, {
       label: 'Hvor havnet leira?',
       prompt: 'Sand og grus ble lagt igjen ved iskanten. Hvor havnet de fineste partiklene? Klikk i kartet.',
-      kart: { ...gardermoen, hav: { min: 0, maks: 240, start: 205, steg: 1 } },
+      kart: { ...gardermoen, punkter: [flyplass('gardermoen')], hav: { min: 0, maks: 240, start: 205, steg: 1 } },
       pek: { mal: { hoyde: [0, 178] }, innen: 0, tips: [], bom: 'Leire synker bare til bunns på dypt, stille vann.' },
       answer: 'De fine partiklene svevde lenge i vannet og sank til bunns lenger ute, der fjorden var dyp og rolig. Der ligger det tykke lag av leire i dag.',
     }, {
-      label: 'Kløftene i vest',
-      prompt: 'Zoom inn på de grønne områdene sørvest for flyplassen. De er fulle av små, forgreinede kløfter, mens sletta er nesten uten. Hvorfor?',
-      kart: gardermoen,
-      sjekk: ['Kløftene kalles raviner. De er gravd av små bekker etter at landet hevet seg.', 'Leira er tett, så regnvann renner av på overflaten og graver.', 'På sletta synker regnvannet ned i sand og grus. Derfor er det få bekker der.', 'Raviner i leire kan gi skred, særlig der det finnes kvikkleire.'],
+      label: 'Vann på sand og på leire',
+      prompt: 'Du tømmer en bøtte vann på sand og en på leire. Sandkorn er store, med luft mellom. Leire er bittesmå korn som ligger tett i tett. Hvor renner mest av vannet bortover bakken?',
+      kart: { tegning: 'sand-leire' },
+      choices: ['På sanda', 'På leira', 'Like mye begge steder'], correct: 1,
+      answer: 'Vannet kommer nesten ikke ned i den tette leira. Det renner bortover, samler seg i bekker og graver. I sanda siver vannet rett ned mellom kornene.',
     }, {
-      label: 'Is som ble begravd',
-      prompt: 'Da isen trakk seg tilbake, løsnet store klumper fra iskanten. Smeltevannet dekket dem med sand og grus. Hva skjedde i det gule området da klumpene smeltet under sanda?',
-      kart: { ...gardermoen, lag: [{ flate: [[53, 13], [66, 12], [68, 30], [70, 60], [56, 64], [54, 32]], farge: '#ffd84d' }] },
-      choices: ['Sanda sank ned, og det ble groper som senere fikk små innsjøer.', 'Sanda ble presset opp i høye rygger.', 'Sanda ble liggende helt flat.'], correct: 0,
-      answer: 'Da isen under sanda smeltet, ble det tomrom, og bakken sank ned. Slik kan is forme landskapet lenge etter at breen er borte. Zoom inn, så ser du innsjøene i gropene.',
+      label: 'Finn leira i terrenget',
+      prompt: 'Rundt Gardermoen er det sand på den store, flate sletta og leire på det lavere, grønne landet. Klikk på et sted der du tror bekker har gravd i leira.',
+      kart: gardermoen,
+      pek: {
+        mal: [{ flate: [[19, 15], [31, 19], [41, 21], [41, 38], [46, 46], [51, 51], [54, 61], [62, 63], [65, 72], [67, 84], [62, 100], [25, 100], [27, 80], [31, 63], [23, 47], [18, 32]] }, { flate: [[84, 51], [90, 44], [97, 50], [97, 80], [91, 97], [80, 98], [79, 74], [86, 68]] }],
+        innen: 0, tips: [{ flate: [[42, 20], [56, 16], [62, 36], [86, 38], [84, 63], [70, 65], [62, 60], [52, 50], [46, 43]], tekst: 'Dette er sandsletta. Her siver regnet ned i bakken.' }, { flate: [[0, 0], [20, 0], [19, 22], [10, 28], [20, 38], [26, 55], [29, 64], [24, 85], [18, 100], [0, 100]], tekst: 'Dette er fast fjell.' }],
+        bom: 'Se etter mange små daler tett i tett på det grønne landet.' },
+      fasitlag: [{ tekst: 'Raviner i leire', pos: [39, 60] }, { tekst: 'Sandslette', pos: [66, 50] }],
+      answer: 'Slike små, bratte daler i leire heter raviner. De er gravd av bekker etter at landet hevet seg opp av havet. På sandsletta er det nesten ingen, for der siver regnet ned. Raviner kan gi skred, særlig der leira er kvikk.',
+    }, {
+      label: 'En isklump under sanda',
+      prompt: 'Tenk deg at du graver ned en stor isklump i en sandkasse. Det samme skjedde på Gardermoen, bare med isblokker som kunne være større enn en fotballbane. Hva skjer med bakken når isen smelter?',
+      kart: { tegning: 'dodis' },
+      choices: ['Bakken synker ned og blir til en grop.', 'Bakken løftes opp til en haug.', 'Bakken blir liggende helt flat.'], correct: 0,
+      answer: 'Isen tok plass. Når den smelter, mister sanda det den hvilte på, og bakken synker ned. En slik grop heter dødisgrop. Er den dyp nok, fylles den med vann.',
+    }, {
+      label: 'Finn en dødisgrop',
+      prompt: 'Flere av gropene er små innsjøer i dag. Zoom inn på sandsletta, og klikk på en av dem.',
+      kart: { ...gardermoen, punkter: [flyplass('gardermoen')] },
+      pek: {
+        mal: [[63, 21, 3], [58, 26.5, 1.7], [55, 16, 1.6], [57.3, 33, 1.5], [59.2, 35, 1.2], [63.5, 37.5, 1], [64.5, 41, 1], [67.3, 47.5, 1.3], [66.5, 49.8, 1], [65, 57.6, 2.3], [63, 57.3, 1], [59, 62.2, 1], [59.3, 56.2, 1], [70.4, 23.4, 1], [50.5, 8, 1], [51.4, 11, 1]].map(sirkel => ({ sirkel })),
+        innen: 0, tips: [{ flate: [[0, 0], [20, 0], [22, 20], [10, 28], [20, 38], [26, 55], [30, 64], [24, 85], [18, 100], [0, 100]], tekst: 'Dette vannet ligger i fast fjell, ikke i sand.' }],
+        bom: 'Se etter små, blå flekker øst for flyplassen.' },
+      fasitlag: [{ tekst: 'Hersjøen', pos: [70, 19] }, { tekst: 'Nordbytjernet', pos: [73, 58] }, { tekst: 'Mange små groper', pos: [50, 33] }],
+      answer: 'Hersjøen og Nordbytjernet er to av dem. Rundt vannene ser du også tørre groper. De viser hvor isblokkene lå da breen trakk seg tilbake.',
     }],
   } },
 ];

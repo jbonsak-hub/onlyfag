@@ -46,3 +46,16 @@ def tegn(H, meter, over=1.0, lav=0, topp=2000, hav=True, vann=None, bre=None, fa
     B = C * np.clip(I, .05, 1.7)[..., None]
     if vann is not None: B = B * (1 - vann[..., None]) + ramme(np.zeros(H.shape), [(0, vannfarge), (1, vannfarge)]) * vann[..., None] * (.9 + .1 * np.clip(I, 0, 1.2))[..., None]
     return (np.clip(B, 0, 1) ** (1 / 2.2) * 255).astype('u1')
+FJELL = [(0, '#86ad7d'), (.16, '#a9bd90'), (.34, '#cdcaa4'), (.52, '#cdbd9f'), (.7, '#bfb0a2'), (.86, '#b8b1ac'), (1, '#cfccc9')]
+def flat(H, f): return ramme(np.zeros(H.shape), [(0, f), (1, f)])
+def fjell(H, m, over=1.15, lav=0, topp=2000, vann=None, bre=None, farger=FJELL, bakke=None, berg=.55):
+    """Relieff for små utsnitt med fine høydedata: skygger og bratte vegger bærer formen, fargene er dempet.
+    bakke = farger fra et satellittbilde (lineære) i stedet for høydefarger."""
+    P = (H * over / m).astype('f4'); fin = lys(P, 315, 40); grov = lys(gaussian_filter(P, max(6, 140 / m)), 315, 40); S = skygge(P, 315, 40, int(1600 / m)); hi = himmel(P, 16, int(max(60, 500 / m)))
+    I = .26 * hi ** 1.5 + .62 * (.72 * fin + .28 * grov) ** 1.35 * (.22 + .78 * S)
+    C = ramme(np.clip((H - lav) / (topp - lav), 0, 1), farger) if bakke is None else bakke
+    if berg: gy, gx = np.gradient(H / m); br = np.clip((np.hypot(gx, gy) - .75) / .8, 0, 1)[..., None] * berg; C = C * (1 - br) + flat(H, '#9d958d') * br
+    if bre is not None: C = C * (1 - bre[..., None]) + flat(H, '#e4f0fa') * bre[..., None]
+    I = np.clip(I, .03, 1.5)[..., None]; t = np.clip(I, 0, 1); B = C * I * (np.array([.86, .95, 1.16]) * (1 - t) + np.array([1.05, 1.01, .93]) * t)
+    if vann is not None: v = vann[..., None]; B = B * (1 - v) + flat(H, '#5fa6cf') * v * (.85 + .15 * np.clip(hi, 0, 1))[..., None]
+    return (np.clip(B, 0, 1) ** (1 / 2.2) * 255).astype('u1')
