@@ -105,6 +105,7 @@
     vassdrag: ['Vassdrag og nedbørfelt', 'Følg vannets vei gjennom landskapet.'],
     'geologiske-kart': ['Geologiske kart', 'Undersøk berggrunn og løsmasser i Norge.'],
     'marin-grense': ['Marin grense', 'Se hvor høyt havet sto etter siste istid.'],
+    'lokal-sirkulasjon': ['Lokal sirkulasjon', 'Se hvordan varm luft stiger, hvordan solgangsbris oppstår, og hvorfor vinden følger isobarene.'],
     'global-sirkulasjon': ['Global sirkulasjon', 'Bygg opp en modell av de store vindsystemene på jorda.'],
     maplab: ['Kartlaboratoriet', 'Utforsk verden med ulike kartlag.'],
     'bolger-straling': ['Bølger og stråling', 'Undersøk bølgefenomener, lys og stråling med modeller og oppgaver.'],
@@ -135,6 +136,7 @@
     if (descriptions[topic]) return descriptions[topic];
     if (id === 'page-nutrition') return descriptions.ernaering;
     if (id === 'page-waves') return descriptions['bolger-straling'];
+    if (id === 'klima-lokal-sirkulasjon') return descriptions['lokal-sirkulasjon'];
     if (id === 'klima-sirkulasjon') return descriptions['global-sirkulasjon'];
     if (id === 'kart-laboratorium') return descriptions.maplab;
     const heading = section.querySelector('h2')?.textContent.trim();

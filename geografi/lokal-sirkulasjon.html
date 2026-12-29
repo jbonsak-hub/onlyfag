@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Se hvordan varm luft stiger, hvordan sirkulasjon og solgangsbris oppstår, og hvorfor vinden blåser langs isobarene.">
+  <title>Lokal sirkulasjon | OnlyFag</title>
+  <script>
+    try {
+      const saved = localStorage.getItem('geoDarkMode');
+      if (saved === '1' || (saved === null && (localStorage.getItem('darkMode') === 'true' || localStorage.getItem('theme') === 'dark'))) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch {}
+    document.documentElement.classList.toggle('embedded', parent !== window);
+    document.documentElement.classList.toggle('flow', innerWidth <= 730 || (parent === window && innerHeight <= 480));
+  </script>
+  <link rel="stylesheet" href="../assets/geography/local-circulation/model.css?v=3fdff0d2dd42">
+  <script src="../assets/analytics.js" defer></script>
+  <script src="../assets/geography/local-circulation/lib.js?v=8dfd931edf67" defer></script>
+  <script src="../assets/geography/local-circulation/balloon.js?v=b9b52a889ed5" defer></script>
+  <script src="../assets/geography/local-circulation/cell.js?v=a81e201ee5d9" defer></script>
+  <script src="../assets/geography/local-circulation/breeze.js?v=9ca4f6720330" defer></script>
+  <script src="../assets/geography/local-circulation/coriolis.js?v=b531f8db39c3" defer></script>
+  <script src="../assets/geography/local-circulation/isobars.js?v=4af8ea6a7123" defer></script>
+  <script src="../assets/geography/local-circulation/weathermap.js?v=a1c87f87e167" defer></script>
+  <script src="../assets/geography/local-circulation/systems.js?v=2a037768908c" defer></script>
+  <script src="../assets/geography/local-circulation/practice.js?v=58cb34ca81c5" defer></script>
+  <script src="../assets/geography/local-circulation/app.js?v=6cb8c8bbb529" defer></script>
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+  <script src="/assets/site-nav.js?v=20261229-lokal" defer></script>
+</head>
+<body>
+  <main class="lab">
+    <header class="lab-head">
+      <div><a id="back" href="../geografi.html#klima-fagstoff">← Vær og klima</a><h1>Lokal sirkulasjon</h1></div>
+      <div class="tools"><button id="fullscreen" type="button" data-nav-tool="fullscreen" data-icon-only aria-label="Åpne fullskjerm" title="Fullskjerm"></button></div>
+    </header>
+    <nav id="tabs" class="tabs" role="tablist" aria-label="Trinn"></nav>
+    <div id="panel" class="workspace" role="tabpanel">
+      <div id="figure" class="figure"><canvas id="stage" role="img"></canvas><div id="overlay"></div><button id="play" type="button" hidden>Spill av</button></div>
+      <aside>
+        <h2 id="title"></h2>
+        <div id="panel-body"></div>
+        <div class="nav"><button id="previous" type="button">← Forrige</button><button id="next" type="button">Neste →</button></div>
+      </aside>
+    </div>
+    <footer><span class="scale-note">Skjematiske modeller. Tetthetsforskjeller og høyder er overdrevet.</span><span class="photo-credit">Syklonbilder: NASA MODIS, <a href="https://science.nasa.gov/earth/earth-observatory/hurricane-hernan-10145/" target="_blank" rel="noopener">2002</a> og <a href="https://science.nasa.gov/earth/earth-observatory/tropical-cyclone-larry-16268/" target="_blank" rel="noopener">2006</a></span><span>Kart: Natural Earth · Jordkloder: NASA</span><a href="https://earth.nullschool.net/#current/wind/surface/level/orthographic=5,60,1400" target="_blank" rel="noopener">Vinden akkurat nå: earth.nullschool.net ↗</a></footer>
+  </main>
+  <div id="assets" hidden>
+    <img data-name="map-north" alt="" src="../assets/geography/local-circulation/map-north.webp?v=0a13f5fc8319">
+    <img data-name="map-south" alt="" src="../assets/geography/local-circulation/map-south.webp?v=da887c641d10">
+    <img data-name="pole-north" alt="" src="../assets/geography/local-circulation/pole-north.webp?v=b4094d07ddd6">
+    <img data-name="pole-south" alt="" src="../assets/geography/local-circulation/pole-south.webp?v=a34da04f4c88">
+    <img data-name="cyclone-north" alt="" src="../assets/geography/local-circulation/cyclone-north.webp?v=1f665caae827">
+    <img data-name="cyclone-south" alt="" src="../assets/geography/local-circulation/cyclone-south.webp?v=21d0597be600">
+  </div>
+  <noscript>Slå på JavaScript for å bruke modellen.</noscript>
+</body>
+</html>

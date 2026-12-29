@@ -1,0 +1,6 @@
+/* The model fills the content area; its own page has the heading and steps. */
+#klima-lokal-sirkulasjon{padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;max-width:none!important;overflow:visible!important;scroll-margin-top:60px}
+body:has(#klima-lokal-sirkulasjon.active) main.content{padding:8px 12px!important;max-width:none!important}
+.local-circulation-frame{display:block;width:100%;height:calc(100dvh - 16px);min-height:0;border:0;background:#e9ede6}
+.dark-mode .local-circulation-frame{background:#162921}
+@media(max-width:1100px){body:has(#klima-lokal-sirkulasjon.active) main.content{padding:0!important}}
