@@ -18,7 +18,8 @@
   const pointers = new Map();
   let lat = initialLatitude, lon = initialLongitude, zoom = 1, rotationPreference = null;
   let visible = false, loading = false, frame = 0, timer = 0, previous = 0;
-  let renderer, texture, transition, lastTap;
+  let renderer, texture, transition, glide, fling, slide, slowSpins=0, lastTap;
+  let camera, returnView, trail=[];
   let quiz, settling, moving=false, previousMove=0, motionScale=1, slowFrames=0;
   let requestedAt=0, lastInteraction=0;
   const quizButton=home.querySelector('#earth-quiz-start');
@@ -44,21 +45,40 @@
     end() {
       // Keep the player's last view. Space or a click outside resumes rotation.
       stopTransition();
+      returnView=null;
       canvas.setAttribute('aria-description',normalHelp);
       mapOptions?.sync();
       requestFrame();
     },
     view() {
       const {left,top,width,height}=canvas.getBoundingClientRect();
+      // On the way back to the question, plan for the view we are returning to.
+      const {lat:y,lon:x,zoom:scale}=transition?.settle?transition.to:{lat,lon,zoom};
       const blocked=[];
       for(const item of home.querySelectorAll('#earth-quiz,.globe-attribution,.plate-key:not([hidden])')){
         const box=item.getBoundingClientRect();
         if(box.width && box.height)blocked.push({left:box.left-left,top:box.top-top,right:box.right-left,bottom:box.bottom-top});
       }
-      return {lat:lat*rad,lon:lon*rad,width,height,radius:Math.min(width,height)*radiusFraction*zoom,blocked};
+      return {lat:y*rad,lon:x*rad,width,height,radius:Math.min(width,height)*radiusFraction*scale,blocked};
     },
     focus() {canvas.focus({preventScroll:true});},
-    hold() {stopTransition();requestFrame();}
+    hold() {stopTransition();requestFrame();},
+    redraw:requestFrame,
+    get calm(){return reducedMotion.matches;},
+    // The player's own view always comes back. Only a movement made here is
+    // undone, so exploring by hand after an answer is left alone.
+    visit(place) {
+      returnView??={lat,lon,zoom};
+      aim(place.lat,place.lon,clamp(place.zoom,.78,maxZoom),{pace:470,least:900,most:2300});
+    },
+    restore() {
+      if(!returnView)return;
+      const {lat:y,lon:x,zoom:scale}=returnView;
+      returnView=null;
+      aim(y,x,scale,{pace:330,least:650,most:1250,settle:true});
+    },
+    get away(){return !!returnView;},
+    get zoom(){return zoom;}
   };
   quizButton.disabled=true;
   quizButton.addEventListener('click',async()=>{
@@ -71,7 +91,7 @@
     mapOptions?.sync();
     try {
       if (!quiz) {
-        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=g44-7d7bb6b6',directory));
+        const {createQuiz}=await import(new URL('../globe-quiz/quiz.js?v=g50',directory));
         quiz=await createQuiz(home,globe);
       }
       if (home.style.display!=='none'&&globe.canStart) await quiz.open();
@@ -95,12 +115,13 @@
     const names=options.querySelector('#globe-names');
     const plates=options.querySelector('#globe-plates');
     const points=options.querySelector('#globe-points');
+    const night=options.querySelector('#globe-night');
     let explore=false;
     const layers=options.querySelector('#globe-layers');
     const filterButton=options.querySelector('#globe-filter-toggle');
     let filters;
     const legend=home.querySelector('.plate-key'),status=home.querySelector('.globe-status');
-    const values={borders:false,names:false,plates:false,points:false};
+    const values={borders:false,names:false,plates:false,points:false,night:false};
     let overlay,loading,delay;
 
     // site-nav builds its shared dialog at DOMContentLoaded. Insert the tools
@@ -174,8 +195,7 @@
           report({pending:true});
           const {createOverlays}=await import(new URL('overlays.js?v=g48-points',directory));
           overlay=createOverlays(surface,requestFrame,report,place=>{
-            const size=Math.min(canvas.clientHeight,canvas.clientWidth)*radiusFraction;
-            aim(place.lat,place.lon,Math.min(maxZoom,Math.max(1500/size,zoom*2.5)));
+            aim(place.lat,place.lon,Math.min(maxZoom,Math.max(closeTo(),zoom*2.5)));
             canvas.focus({preventScroll:true});
           });
           report();
@@ -197,6 +217,13 @@
       // Keep exploration separate from answer clicks, including during quiz startup.
       points.disabled=!!quiz?.active||opening;
       points.checked=explore&&!points.disabled;
+      // The dark side would hide the places, so a quiz is always in daylight.
+      if(night){
+        night.closest('label').hidden=!!renderer&&!renderer.streams;
+        night.disabled=points.disabled;
+        night.checked=values.night&&!night.disabled;
+        renderer?.setNight?.(night.checked);
+      }
       if(values.points!==points.checked){
         values.points=points.checked;
         canvas.classList.remove('over-quiz-point');
@@ -216,6 +243,11 @@
       if(event.target===points){
         explore=points.checked;
         if(explore){rotationPreference=false;stopTransition();lastTap=null;}
+        sync();
+        return;
+      }
+      if(event.target===night){
+        values.night=night.checked;
         sync();
         return;
       }
@@ -249,15 +281,21 @@
   // question or the result markers while a higher resolution view is loading.
   const layers=home.querySelector('.earth-layers'), credits=home.querySelector('.earth-credits');
   let lab=null;
+  let createTiles,composition;
+  const modern=import(new URL('tiles.js?v=g50',directory)).then(m=>{createTiles=m.createTiles;},()=>{});
+  camera=await import(new URL('camera.js?v=g50',directory));
   if(experimental||publicGlobe){
     try{
-      const {createLab}=await import(new URL('lab.js?v=g39-164d38ea',directory));
+      const {createLab,composition:formula}=await import(new URL('lab.js?v=g50',directory));
       lab=createLab(home,requestFrame);
+      composition=formula;
     }catch(error){
       if(!publicGlobe)throw error;
       console.warn('Kunne ikke laste satellittmodulen.',error);
     }
   }
+  // Close enough to see a town, a mountain or a coast around the place.
+  function closeTo(){return clamp(1500/(Math.min(canvas.clientHeight,canvas.clientWidth)*radiusFraction),2,maxZoom);}
   const satelliteButton=layers?.querySelector('#earth-satellite');
   const terrainButton=layers?.querySelector('#earth-terrain');
   const layerStatus=layers?.querySelector('[role=status]');
@@ -296,7 +334,7 @@
     globe.focus();
   };
   if(experimental){
-    lab.controls((y,x,z)=>{rotationPreference=false;aim(y,x,z);},factor=>setZoom(factor),
+    lab.controls((y,x,z)=>{rotationPreference=false;aim(y,x,z);},factor=>glideZoom(factor),
       ()=>{rotationPreference=false;});
   }else if(!publicGlobe){
     terrainButton.onclick=()=>chooseLayer(false);
@@ -313,7 +351,7 @@
     if(event.key==='Escape'&&credits.open){event.stopPropagation();credits.open=false;}
   });
   function photosEnabled(){
-    return (!publicGlobe||!!lab) && !lab?.terrain && zoom>=(lab?2.1:satelliteZoom) && typeof createImageBitmap==='function';
+    return !renderer?.streams && (!publicGlobe||!!lab) && !lab?.terrain && zoom>=(lab?2.1:satelliteZoom) && typeof createImageBitmap==='function';
   }
   function showPhotos(){
     resetLayer();
@@ -373,39 +411,81 @@
   function draw(now) {
     frame = 0;
     if (!visible || document.hidden) return;
-    const spinning = !quizButton.hasAttribute('aria-busy') && !quiz?.active && !pointers.size && (rotationPreference ?? (!reducedMotion.matches && zoom<=1.15));
-    const inMotion = moving || !!transition;
+    const spinning = !(renderer.streams&&!renderer.ready) && !quizButton.hasAttribute('aria-busy') && !quiz?.active && !pointers.size && (rotationPreference ?? (!reducedMotion.matches && zoom<=1.15));
+    const inMotion = moving || !!transition || !!glide || !!fling || !!slide;
     // Sparse key presses and wheel events should not be treated as dropped frames.
     const closeUp=lab || zoom>=satelliteZoom;
     if (inMotion && previousMove && now-previousMove>(closeUp?22:28) && requestedAt-previousMove<(closeUp?45:25)) slowFrames++;
     if (slowFrames>=3) {
       // In the lab, shed supersampling first. Heavy gestures still retain
       // almost one pixel per CSS pixel, even on long drags.
-      motionScale=lab ? (motionScale===1 ? .96 : .88) : (motionScale===1 ? .62 : .4);
+      motionScale=renderer.streams ? Math.max(.4,motionScale*.78) :
+        lab ? (motionScale===1 ? .96 : .88) : (motionScale===1 ? .62 : .4);
       slowFrames=0;
     }
     previousMove=inMotion?now:0;
+    // The idle rotation must never keep a slow computer busy.
+    if (renderer.streams && renderer.ready && spinning && !inMotion && previous) {
+      slowSpins=now-previous>110 ? slowSpins+1 : 0;
+      if (slowSpins>=4) {
+        if (motionScale<=.4) rotationPreference=false;
+        motionScale=Math.max(.4,motionScale*.7);
+        slowSpins=0;
+      }
+    }
+    if (slide) {
+      const part=1-Math.exp(-clamp(now-(previous||now-16),1,60)/85);
+      lat=clamp(lat+slide.lat*part,-90,90);lon+=slide.lon*part;
+      slide.lat*=1-part;slide.lon*=1-part;
+      if(Math.hypot(slide.lat,slide.lon)*zoom<.02)slide=null;
+    }
     if (transition) {
-      const t=clamp((now-transition.start)/320,0,1), eased=1-(1-t)**3;
-      lat=transition.lat+transition.dLat*eased;
-      lon=transition.lon+transition.dLon*eased;
-      zoom=transition.zoom+transition.dZoom*eased;
+      const t=clamp((now-transition.start)/transition.duration,0,1);
+      ({lat,lon,zoom}=transition.view(t));
       if(t===1)transition=null;
+    } else if (glide) {
+      // Ease towards the zoom level that was asked for, around the pointer.
+      const rest=Math.log(glide.goal/zoom), step=clamp(now-(previous||now-16),1,60);
+      zoomAround(Math.abs(rest)<.004 ? glide.goal : zoom*Math.exp(rest*(1-Math.exp(-step/85))),glide.anchor);
+      if(zoom===glide.goal)glide=null;
+    } else if (fling) {
+      const step=clamp(now-(previous||now-16),1,60);
+      lat=clamp(lat+fling.lat*step,-90,90);lon+=fling.lon*step;
+      const fade=Math.exp(-step/310);
+      fling.lat*=fade;fling.lon*=fade;
+      if(Math.hypot(fling.lat,fling.lon)*zoom<.0025)fling=null;
     } else if (spinning && previous) lon += Math.min(now - previous, 80) * .0012;
     previous = now;
     lon = ((lon + 180) % 360 + 360) % 360 - 180;
-    const pixelRadius = renderer.draw(lat * rad, lon * rad, zoom, inMotion, showPhotos());
+    let pixelRadius;
+    if (renderer.streams) {
+      const side=Math.max(1,canvas.clientWidth,canvas.clientHeight),dpr=devicePixelRatio||1;
+      const swift=inMotion||spinning;
+      const sun=camera.overhead();
+      try {
+        renderer.draw(lat*rad,lon*rad,zoom,{moving:swift,dark:document.body.classList.contains('dark-mode'),sunLat:sun.lat*rad,sunLon:sun.lon*rad,
+          ratio:Math.min(dpr,2,(swift?2600:3840)/side)*(swift?motionScale:1)});
+      } catch(error) {
+        // The graphics driver refused the program. Draw without it instead.
+        console.warn('Kunne ikke starte den nye globusen.',error);
+        renderer.pause();
+        renderer=texture=null;createTiles=null;
+        start();
+        return;
+      }
+      if(renderer.ready)lab?.reveal();
+    } else pixelRadius = renderer.draw(lat * rad, lon * rad, zoom, inMotion, showPhotos());
     mapOptions?.draw();
     if (quiz?.active) quiz.draw(lat*rad,lon*rad,Math.min(canvas.clientWidth,canvas.clientHeight)*radiusFraction*zoom,
       canvas.clientWidth/2,canvas.clientHeight/2,!inMotion && !pointers.size);
     // At the centre of the screen the atlas supplies one texel per 2πR pixels.
-    if (lab && !inMotion && !navigator.connection?.saveData)improve();
-    if (!lab && !inMotion && pixelRadius*2*Math.PI > texture.naturalWidth*.84 && (zoom>1 || !navigator.connection?.saveData)) improve();
-    if ((!lab || lab.seafloor) && !inMotion && !spinning && !pointers.size && zoom>=4 &&
+    if (lab && !renderer.streams && !inMotion && !navigator.connection?.saveData)improve();
+    if (!lab && !renderer.streams && !inMotion && pixelRadius*2*Math.PI > texture.naturalWidth*.84 && (zoom>1 || !navigator.connection?.saveData)) improve();
+    if (!renderer.streams && (!lab || lab.seafloor) && !inMotion && !spinning && !pointers.size && zoom>=4 &&
         (pixelRadius*2*Math.PI>6400 || zoom>=6)) requestDetails();
     if(!inMotion && !spinning && !pointers.size && layerVisible)updatePhoto();
-    surface.classList.add('has-surface');
-    if (transition || inMotion && !moving) requestFrame();
+    if (!renderer.streams || renderer.ready) surface.classList.add('has-surface');
+    if (transition || glide || fling || slide || renderer.busy || inMotion && !moving) requestFrame();
     else if (spinning) timer = setTimeout(requestFrame, 30);
   }
   function stopFrame() {
@@ -413,18 +493,16 @@
     cancelAnimationFrame(frame);
     frame = previous = 0;
     photoCache?.pause();
+    renderer?.pause?.();
   }
   function stopTransition() {
-    transition = null;
+    transition = glide = fling = slide = null;
     previous = 0;
   }
-  function setZoom(factor,anchor) {
-    stopTransition();
-    for (const pointer of pointers.values()) pointer.tap=false;
-    const next=clamp(zoom * factor, .78, maxZoom);
+  // Keep the geographic point under the cursor fixed, even across the date line.
+  function zoomAround(next,anchor) {
     if (anchor && next!==zoom) {
-      // Keep the geographic point under the cursor fixed even across the date line.
-      const x=anchor.x*zoom/next, y=anchor.y*zoom/next;
+      const x=anchor.px/next, y=anchor.py/next;
       if (x*x+y*y<.99) {
         const z=Math.sqrt(1-x*x-y*y);
         const angle=Math.asin(clamp(Math.sin(anchor.lat*rad)/Math.sqrt(1-x*x),-1,1));
@@ -436,7 +514,34 @@
     }
     zoom=next;
     resetLayer();
+  }
+  function setZoom(factor,anchor) {
+    stopTransition();
+    for (const pointer of pointers.values()) pointer.tap=false;
+    zoomAround(clamp(zoom*factor,.78,maxZoom),anchor);
     interact();
+  }
+  // Wheel, touchpad and keys only move the goal. The picture follows evenly.
+  function glideZoom(factor,anchor) {
+    if (reducedMotion.matches) {setZoom(factor,anchor);return;}
+    const goal=clamp((glide?.goal??zoom)*factor,.78,maxZoom);
+    if (transition || fling) previous=0;
+    transition=fling=null;
+    for (const pointer of pointers.values()) pointer.tap=false;
+    if (anchor) slide=null;
+    glide={goal,anchor};
+    interact();
+  }
+  function pan(north,east) {
+    if (reducedMotion.matches) {
+      stopTransition();
+      lat=clamp(lat+north,-90,90);lon+=east;
+      return;
+    }
+    if (!glide && !slide || transition || fling) previous=0;
+    transition=fling=null;
+    if (glide) glide.anchor=null;
+    slide={lat:(slide?.lat||0)+north,lon:(slide?.lon||0)+east};
   }
   function setRotation() {
     if (quiz?.active) return;
@@ -784,12 +889,35 @@
       retryAfter=performance.now()+60000;
     } finally {improving=false;}
   }
+  // WebGL 2 streams its own tiles. Everything older keeps the previous globe.
+  function startTiles() {
+    if(document.hidden||home.style.display==='none')return true;
+    gl=canvas.getContext('webgl2',{alpha:true,depth:false,antialias:false,premultipliedAlpha:false,powerPreference:'low-power'});
+    if(!gl)return false;
+    if("drawingBufferColorSpace" in gl)gl.drawingBufferColorSpace="srgb";
+    try {
+      renderer=createTiles(gl,{canvas,radiusFraction,composition,effects:lab.effects,redraw:requestFrame});
+    } catch(error) {
+      console.warn('Kunne ikke starte den nye globusen.',error);
+      renderer=null;gl=null;
+      return false;
+    }
+    lab.begin(true);
+    texture=renderer;
+    quizButton.disabled=false;
+    mapOptions?.sync();
+    requestFrame();
+    return true;
+  }
   async function start() {
     if (loading || document.hidden || routePending || home.style.display==='none') return;
     if (texture) return;
     loading=true;
     try {
+      await modern;
+      if(createTiles&&lab&&startTiles())return;
       let image;
+      lab?.begin(false);
       if(lab)try{image=await lab.world();}
       catch(error){
         if(!publicGlobe)throw error;
@@ -812,7 +940,12 @@
           layer.setAttribute('aria-hidden','true');layer.style.pointerEvents='none';canvas.before(layer);
           renderer=makeSoftware(layer);renderer?.image(image);
         }
-      } else {renderer=makeSoftware();renderer?.image(image);}
+      } else {
+        const free=canvas.getContext('2d');
+        const layer=free?canvas:document.createElement('canvas');
+        if(!free){layer.setAttribute('aria-hidden','true');layer.style.pointerEvents='none';canvas.before(layer);}
+        renderer=makeSoftware(layer);renderer?.image(image);
+      }
       if (renderer) {
         quizButton.disabled=false;
         texture=image;
@@ -838,14 +971,20 @@
     if(document.hidden)stopFrame();else if(visible){start();requestFrame();}
   });
   canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();stopFrame();renderer=null;surface.classList.remove('has-surface');});
-  canvas.addEventListener('webglcontextrestored',()=>{if(texture){renderer=makeGpu(gl);renderer.image(texture);requestFrame();}});
+  canvas.addEventListener('webglcontextrestored',()=>{
+    if(texture?.streams){startTiles();return;}
+    if(texture){renderer=makeGpu(gl);renderer.image(texture);requestFrame();}
+  });
   reducedMotion.addEventListener('change',()=>{
     if(reducedMotion.matches){
       if(rotationPreference!==false)rotationPreference=null;
       if(transition){
-        lat=transition.lat+transition.dLat;lon=transition.lon+transition.dLon;zoom=transition.zoom+transition.dZoom;
+        ({lat,lon,zoom}=transition.to);
         transition=null;
       }
+      if(glide){zoomAround(glide.goal,glide.anchor);glide=null;}
+      if(slide){lat=clamp(lat+slide.lat,-90,90);lon+=slide.lon;}
+      fling=slide=null;
     }
     previous=0;requestFrame();
   });
@@ -854,14 +993,11 @@
     const [a,b]=pointers.values();
     return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,gap:Math.hypot(a.x-b.x,a.y-b.y)}:{x:a.x,y:a.y,gap:0};
   }
-  function aim(nextLat,nextLon,nextZoom) {
+  function aim(nextLat,nextLon,nextZoom,pace) {
     stopTransition();
-    nextLat=clamp(nextLat,-90,90);
-    if(reducedMotion.matches){lat=nextLat;lon=nextLon;zoom=nextZoom;}
-    else {
-      const dLon=((nextLon-lon+540)%360)-180;
-      transition={start:performance.now(),lat,lon,zoom,dLat:nextLat-lat,dLon,dZoom:nextZoom-zoom};
-    }
+    const to={lat:clamp(nextLat,-90,90),lon:nextLon,zoom:nextZoom};
+    if(reducedMotion.matches)({lat,lon,zoom}=to);
+    else transition={start:performance.now(),settle:pace?.settle,...camera.flight({lat,lon,zoom},to,pace)};
     requestFrame();
   }
   function pointAt(clientX,clientY) {
@@ -873,7 +1009,7 @@
     const z=Math.sqrt(1-distance),sin=Math.sin(lat*rad),cos=Math.cos(lat*rad);
     const pointLat=Math.asin(clamp(y*cos+z*sin,-1,1))/rad;
     const pointLon=lon+Math.atan2(x,z*cos-y*sin)/rad;
-    return {lat:pointLat,lon:pointLon,x,y};
+    return {lat:pointLat,lon:pointLon,x,y,px:x*zoom,py:y*zoom};
   }
   canvas.addEventListener('pointerdown',event=>{
     if(event.button!==0 || pointers.size===2)return;
@@ -881,6 +1017,7 @@
     const tap=pointers.size===0;
     if(!tap){for(const p of pointers.values())p.tap=false;lastTap=null;}
     pointers.set(event.pointerId,{x:event.clientX,y:event.clientY,originX:event.clientX,originY:event.clientY,start:event.timeStamp,tap});
+    trail=[];
     stopTransition();
   });
   canvas.addEventListener('pointermove',event=>{
@@ -897,13 +1034,24 @@
     const after=gesture(),speed=1/(rad*Math.min(canvas.clientWidth,canvas.clientHeight)*radiusFraction*zoom);
     lon-=(after.x-before.x)*speed/Math.max(.42,Math.cos(lat*rad));
     lat=clamp(lat+(after.y-before.y)*speed,-90,90);
-    if(before.gap>1&&after.gap>1)setZoom(after.gap/before.gap,pointAt(after.x,after.y));
-    else interact();
+    if(before.gap>1&&after.gap>1){trail=[];setZoom(after.gap/before.gap,pointAt(after.x,after.y));}
+    else {
+      trail.push({lat,lon,time:event.timeStamp});
+      if(trail.length>6)trail.shift();
+      interact();
+    }
   });
   canvas.addEventListener('pointerup',event=>{
     const pointer=pointers.get(event.pointerId);
     pointers.delete(event.pointerId);
     previous=0;requestFrame();
+    // Let go while turning, and the globe rolls on and comes gently to rest.
+    const [first,last]=[trail[0],trail.at(-1)],span=last?.time-first?.time;
+    if(!pointer?.tap && !pointers.size && !reducedMotion.matches && span>12 && event.timeStamp-last.time<45){
+      const limit=.16/zoom,pace=v=>clamp(v/span,-limit,limit);
+      fling={lat:pace(last.lat-first.lat),lon:pace(camera.turn(last.lon-first.lon))};
+    }
+    trail=[];
     if(!pointer?.tap || event.timeStamp-pointer.start>500)return;
     const {clientX:x,clientY:y,timeStamp:time}=event;
     if (Math.hypot(x-pointer.originX,y-pointer.originY)>6) return;
@@ -930,23 +1078,24 @@
   });
   canvas.addEventListener('wheel',event=>{
     event.preventDefault();
-    const factor=Math.exp(clamp(-event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?300:1)*.0018,-.6,.6));
-    setZoom(factor,pointAt(event.clientX,event.clientY));
+    // A touchpad pinch arrives as a wheel event with Ctrl and very small steps.
+    const pixels=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?300:1);
+    glideZoom(Math.exp(clamp(-pixels*(event.ctrlKey?.011:.0026),-.7,.7)),pointAt(event.clientX,event.clientY));
   },{passive:false});
   canvas.addEventListener('keydown',event=>{
-    const step=(event.shiftKey?1:8)/zoom;
+    const step=(event.shiftKey?1:8)/(glide?.goal??zoom);
     switch(event.key) {
-      case 'ArrowLeft': stopTransition();lon-=step;break;
-      case 'ArrowRight': stopTransition();lon+=step;break;
-      case 'ArrowUp': stopTransition();lat=clamp(lat+step,-90,90);break;
-      case 'ArrowDown': stopTransition();lat=clamp(lat-step,-90,90);break;
+      case 'ArrowLeft': pan(0,-step);break;
+      case 'ArrowRight': pan(0,step);break;
+      case 'ArrowUp': pan(step,0);break;
+      case 'ArrowDown': pan(-step,0);break;
       case 'Enter':
         if(quiz?.asking && !event.repeat)quiz.guess({lat,lon});
         else if(!event.repeat && mapOptions?.points?.pick(canvas.clientWidth/2,canvas.clientHeight/2,'keyboard'))rotationPreference=false;
         break;
       case 'Escape': if(!mapOptions?.points?.close())return;break;
-      case '+':case '=':setZoom(1.25);break;
-      case '-':setZoom(.8);break;
+      case '+':case '=':glideZoom(1.25);break;
+      case '-':glideZoom(.8);break;
       case ' ':setRotation();break;
       case 'Home':aim(initialLatitude,initialLongitude,1);break;
       default:return;

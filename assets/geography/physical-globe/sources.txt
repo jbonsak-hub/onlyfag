@@ -40,6 +40,23 @@ Teksturene er bearbeidet for denne globusen. De er i ekvirektangulær
 projeksjon med nord øverst. Farge og kontrast er tilpasset for å gjøre
 fjell og havbunn leselige. Bildet viser flere typer kartdata satt sammen.
 
+Kartflisene i tiles/ er laget med scripts/build-globe-tiles.py og ligger i
+Web Mercator. De setter sammen
+- satellittbilder: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH
+  (Contains modified Copernicus Sentinel data 2024), laget s2cloudless-2024_3857.
+  Bildene er skalert og komprimert på nytt. CC BY-NC-SA 4.0 gjelder også for
+  disse bearbeidede flisene. https://creativecommons.org/licenses/by-nc-sa/4.0/
+- høyder, dybder og skygger: Mapzen Terrain Tiles
+  https://registry.opendata.aws/terrain-tiles/
+  https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+- terreng, havbunn og innsjøer fra kartene som er beskrevet over
+Ved nærbilder hentes satellittbilder og høyder direkte fra de samme kildene.
+
+Bylysene i tiles/lights.webp er hentet fra NASA Black Marble 2016. Bare
+lampene er beholdt.
+https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/
+https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg
+
 Stjernehimmelen i mørk modus er fotografert av Axel Mellinger,
 Universitetet i Potsdam. Melkeveipanoramaet fra Stellarium er omkodet
 til WebP. Fotografens tillatelse til bearbeiding og videre distribusjon

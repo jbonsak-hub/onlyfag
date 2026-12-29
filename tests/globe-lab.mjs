@@ -32,6 +32,7 @@ test('Combined starts heights alongside photos and only pairs matching views', a
     t.after(()=>{if(old===undefined)delete globalThis[key];else globalThis[key]=old;});
   }
   lab.controls(()=>{},()=>{});
+  lab.begin(false);
   button.onclick();
   const renderer={satellite(sheet,bounds){shown.push(bounds);lab.sheet(this,sheet,bounds);}};
   const cache=satelliteCache(()=>{},()=>true,state=>lab.detailStatus(state),lab);
@@ -86,6 +87,7 @@ test('Terrain and Favourite preserve Combined settings and start in Satellite', 
   },()=>{});
   let pauses=0;
   lab.controls(()=>{},()=>{},()=>pauses++);
+  lab.begin(false);
   const uniforms={};
   function capture(k,v){uniforms[k]=Array.from(v,x=>Math.round(x*100));}
   const scalar=(k,v)=>{uniforms[k]=v;};

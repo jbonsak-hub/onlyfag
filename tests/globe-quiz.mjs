@@ -94,6 +94,8 @@ async function mockScores(page, qualifies) {
   return path => calls.filter(c=>c.pathname===path);
 }
 
+// The WebGL 2 renderer streams tiles/. The fallbacks read the older detail/ atlas.
+const surface = process.env.WEBGL ? 'tiles/2-' : 'detail/';
 const browser = await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE,
   args:process.env.WEBGL ? ['--enable-unsafe-swiftshader','--use-angle=swiftshader'] : ['--disable-webgl']});
 try {
@@ -130,7 +132,7 @@ try {
       }, null, {timeout:2000});
     };
     await get('.earth-view.has-surface').waitFor();
-    if (process.env.WEBGL) assert(await canvas.evaluate(el=>!!el.getContext('webgl') && !el.previousElementSibling.matches('canvas')));
+    if (process.env.WEBGL) assert(await canvas.evaluate(el=>!!el.getContext('webgl2') && !el.previousElementSibling.matches('canvas')));
     assert.equal(await panel.count(),0);
     const box = await canvas.boundingBox();
     const x = box.x+box.width/2, y = box.y+box.height/2;
@@ -257,9 +259,9 @@ try {
       await pinch('touchStart',16);
       await pinch('touchMove',128);
       await pinch('touchEnd',0);
-      await page.waitForFunction(() => performance.getEntriesByType('resource').some(e=>e.name.includes('physical-globe/detail/')));
+      await page.waitForFunction(folder => performance.getEntriesByType('resource').some(e=>e.name.includes('physical-globe/'+folder)),surface);
       assert(await flag.isVisible() && !await route.isVisible());
-      assert(await page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('physical-globe/detail/')).length<=16));
+      if(!process.env.WEBGL)assert(await page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('physical-globe/detail/')).length<=16));
       await canvas.press('Home');
       // Project the actual flag target into the front hemisphere, beyond the old 2.25× limit.
       for (let i=0; i<10; i++) await canvas.press('=');
@@ -275,8 +277,9 @@ try {
       assert(!await arrow.isVisible());
       assert(parseKm(await get('.eq-body strong').innerText()) < 9);
       await fits();
-      await tooltip(get('.eq-place'),flagTarget.description);
-      assert(satelliteRequests>0);
+      assert.equal(await get('.eq-fact').innerText(),flagTarget.description);
+      // tiles/ covers this zoom in the new renderer, without a live service.
+      if(!process.env.WEBGL)assert(satelliteRequests>0);
       await canvas.press('Home');
       assert.equal(await get('.eq-stats b').first().innerText(),'1');
       // The mobile run ends at 21 and misses the list. No name input is offered.
@@ -334,7 +337,7 @@ try {
         if (count===1) {
           await markerAt(route.locator(':scope > circle'),x,y);
           assert(await correct.isVisible() && !await arrow.isVisible());
-          await tooltip(place,target.description);
+          assert.equal(await get('.eq-fact').innerText(),target.description);
           await line.waitFor();
           const path = await line.getAttribute('d');
           assert.match(path,/^M.*L/);
