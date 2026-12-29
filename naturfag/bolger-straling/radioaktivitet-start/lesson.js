@@ -1,9 +1,9 @@
-import {createStage,clamp} from '../nucleon-engine.js?v=20261230-ra3';
-import {styles} from './style.js?v=20261230-ra3';
-import {coreChapter,isotopeChapter,stabilityChapter} from './chapters-nucleus.js?v=20261230-ra3';
-import {mapChapter,decayChapter,pathChapter} from './chapters-map.js?v=20261230-ra3';
-import {equationChapter} from './chapters-equations.js?v=20261230-ra3';
-import {chargeChapter,halfLifeChapter,clockChapter} from './chapters-time.js?v=20261230-ra3';
+import {createStage,clamp} from '../nucleon-engine.js?v=20261230-ra4';
+import {styles} from './style.js?v=20261230-ra4';
+import {coreChapter,isotopeChapter,stabilityChapter} from './chapters-nucleus.js?v=20261230-ra4';
+import {mapChapter,decayChapter,pathChapter} from './chapters-map.js?v=20261230-ra4';
+import {equationChapter} from './chapters-equations.js?v=20261230-ra4';
+import {chargeChapter,halfLifeChapter,clockChapter} from './chapters-time.js?v=20261230-ra4';
 
 const chapters=[coreChapter,isotopeChapter,stabilityChapter,mapChapter,decayChapter,equationChapter,pathChapter,chargeChapter,halfLifeChapter,clockChapter];
 // Finished chapters are remembered until the page is reloaded, like the question bank.

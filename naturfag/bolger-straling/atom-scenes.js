@@ -1,6 +1,6 @@
 // Small looping scenes used as figures in the exercises about radiation.
-import {createStage,Nucleus,backdrop,glow,drawBall,photon,streak,label,clamp,lerp,smooth,easeOut} from './nucleon-engine.js?v=20261230-ra3';
-import {drawRay} from './rays.js?v=20261230-ra3';
+import {createStage,Nucleus,backdrop,glow,drawBall,photon,streak,label,clamp,lerp,smooth,easeOut} from './nucleon-engine.js?v=20261230-ra4';
+import {drawRay} from './rays.js?v=20261230-ra4';
 
 export const sceneFigure=(id,text)=>`<div class="nk-stage as-stage"><canvas data-atom-scene="${id}" role="img" aria-label="${text}"></canvas></div>`;
 const tau=Math.PI*2;

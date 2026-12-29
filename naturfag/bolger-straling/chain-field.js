@@ -1,4 +1,4 @@
-import {clamp} from './nucleon-engine.js?v=20261230-ra3';
+import {clamp} from './nucleon-engine.js?v=20261230-ra4';
 
 // A lump of uranium. One neutron starts a chain that nothing holds back.
 export function createChainField({light,beam,trail,farNucleus,burst}) {
