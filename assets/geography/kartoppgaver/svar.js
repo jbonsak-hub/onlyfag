@@ -1,5 +1,5 @@
 // Svartypene i oppgavene: valg, tekst, brøk, brikker som dras på plass, og klikk i kartet.
-import { el, hoydeVed, klem, lengdetekst, plasser, tall } from './kart.js?v=k4';
+import { el, hoydeVed, klem, lengdetekst, plasser, tall } from './kart.js?v=k5';
 
 const stokk = liste => {
   const kopi = [...liste];
@@ -164,6 +164,7 @@ function plasserSvar(inn) {
         if (m.pos) { plasser(node, m.pos); if (m.venstre ?? m.pos[0] > 72) node.classList.add('mot-venstre'); }
         (m.profil !== undefined ? kart.snittnoder[m.profil] : m.pos ? kart.ruter[m.r ?? 0].lag : kart.ruter[m.r].rot).append(node);
         kart.svarnoder.push(node);
+        if (kart.ruter[m.r ?? 0]?.erFoto) kart.ruter[m.r ?? 0].rot.dataset.mal = i; // hele bildet tar imot brikken
       });
       return bank;
     },
@@ -211,7 +212,7 @@ function valgSvar({ part, state, id, kart, endret }) {
   return {
     node, enGang: true, riktig,
     klar: () => flere ? state.selected.size === fasit.length : state.choice !== undefined,
-    tekst: () => riktig() ? 'Riktig.' : 'Se fasiten og forklaringen under.',
+    tekst: () => riktig() ? 'Riktig.' : 'Ikke riktig. Se fasiten.',
     tegn(sjekket) {
       for (const [i, f] of felt) {
         f.checked = paa(i);

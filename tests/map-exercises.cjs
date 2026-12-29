@@ -46,13 +46,13 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
     await page.goto(base + '/geografi.html');
     const oversikt = await page.evaluate(async v => {
       const { practiceQuestions } = await import('/assets/geography/landform-exercises/practice-data.js?v=' + v);
-      const { steder } = await import('/assets/geography/kartoppgaver/steder.js?v=k4');
+      const { steder } = await import('/assets/geography/kartoppgaver/steder.js?v=k5');
       const ut = [];
       for (const [tema, liste] of [['indre', practiceQuestions.indre], ['ytre', practiceQuestions.ytre], ['indre', steder.indre], ['ytre', steder.ytre]])
         for (const q of liste) for (const [i, del] of (q.parts ?? [q]).entries()) {
           const kart = del.kart ?? (del.map || del.figure || del.reconstruction ? null : q.kart);
           ut.push({ navn: `${tema}/${q.id}/${i}`, prompt: del.prompt, flere: (q.parts?.length ?? 1) > 1, label: del.label, fasit: Boolean(del.answer || del.sjekk?.length),
-            ids: kart ? (kart.ruter ?? [kart]).map(r => r.id) : [], bilde: kart?.bilde, alt: kart ? kart.alt : 'x', skyv: kart?.skyv,
+            ids: kart && !kart.tegning ? (kart.ruter ?? [kart]).map(r => r.id) : [], foto: (kart?.ruter ?? []).map(r => r.foto).filter(Boolean), bilde: kart?.bilde, alt: kart && !kart.tegning ? kart.alt : 'x', skyv: kart?.skyv,
             brikker: del.plasser && [del.plasser.brikker.length, del.plasser.mal.length], valg: del.choices?.length, riktig: del.choices && [del.correct].flat() });
         }
       return ut;
@@ -62,9 +62,15 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
       assert.ok(d.prompt, d.navn + ' har spørsmål'); assert.ok(d.fasit, d.navn + ' har fasit'); assert.ok(d.alt, d.navn + ' har alternativ tekst');
       if (d.flere) assert.ok(d.label, d.navn + ' har navn på deloppgaven');
       for (const id of d.ids) for (const e of ['webp', 'json', 'bin']) assert.ok(fs.existsSync(path.join(mappe, 'kart', id + '.' + e)), d.navn + ' mangler ' + id + '.' + e);
+      for (const n of d.foto) for (const e of ['.webp', '-l.webp']) assert.ok(fs.existsSync(path.join(mappe, 'bilder', n + e)), d.navn + ' mangler bildet ' + n + e);
       if (d.bilde) assert.ok(fs.existsSync(path.join(mappe, 'utsikt', d.bilde + '.webp')), d.navn + ' mangler utsikt');
       if (d.brikker) assert.equal(d.brikker[0], d.brikker[1], d.navn + ' har like mange brikker som plasser');
       if (d.valg) assert.ok(d.riktig.every(i => i < d.valg), d.navn + ' har gyldig fasit');
+    }
+
+    for (const fil of fs.readdirSync(path.join(mappe, 'kart')).filter(f => f.endsWith('.json'))) {
+      const { d = 1 } = JSON.parse(fs.readFileSync(path.join(mappe, 'kart', fil)));
+      if (d > 1) for (let i = 0; i < d * d; i++) assert.ok(fs.existsSync(path.join(mappe, 'kart', fil.replace('.json', `-d${Math.floor(i / d)}${i % d}.webp`))), fil + ' mangler flis ' + i);
     }
 
     // 2. Klikk i kartet: riktige steder godtas, gale gir hint.
@@ -72,6 +78,7 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
       const rot = await ga(page, tema, tittel, del), kart = rot.locator('.kan-pekes');
       await kart.locator('img').first().evaluate(i => i.decode());
       await page.waitForTimeout(250);
+      const inn = rot.getByText('Zoom inn på firkanten'); if (await inn.isVisible()) { await inn.click(); await page.waitForTimeout(250); }
       const b = await kart.boundingBox();
       await kart.click({ position: { x: b.width * u / 100, y: b.height * v / 100 } });
       await rot.locator('.land-primary[aria-controls]').click();
@@ -86,6 +93,8 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
       ['ytre', 'Det gamle elveløpet ved Leira', 2, [57, 50], [20, 20]],
       ['ytre', 'Hvor langt sør nådde innlandsisen?', 1, [49, 74], [80, 85]],
       ['ytre', 'Da havet nådde Gardermoen', 1, [40, 75], [50, 28]],
+      ['ytre', 'Da havet nådde Gardermoen', 3, [40, 45], [75, 45]],
+      ['ytre', 'Da havet nådde Gardermoen', 5, [62.6, 22], [15, 58]],
     ]) {
       if (page.url().includes('#' + tema) === false) await apne(page, tema, 'data-land-practice');
       const nei = await pek(tema, tittel, del, galt); assert.ok(nei.length > 8 && nei !== 'Riktig.', `${tittel} ${del}: galt sted gir hint (${nei})`);
@@ -108,6 +117,34 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
     assert.equal(await rot.locator('.land-practice-answer').isVisible(), false, 'fasiten vises ikke ved feil');
     await rot.locator('.land-practice-actions button', { hasText: 'Vis fasit' }).click();
     assert.equal(await rot.locator('.svar-mal.riktig').count(), 4); assert.ok(await rot.locator('.land-practice-answer').isVisible());
+
+    // Bilder: hele bildet tar imot brikken, og bildet kan åpnes stort sammen med kartet.
+    rot = await ga(page, 'ytre', 'Hvem har formet landskapet?', 0);
+    for (const [i, t] of ['Vind', 'Vann som løser opp kalkstein', 'Bre som graver', 'Elv på flatt land', 'Flom ut fra en trang kløft', 'Bre som legger igjen stein og grus'].entries()) {
+      await rot.locator('.svar-brikker .svar-brikke').filter({ hasText: new RegExp('^' + t + '$') }).click();
+      const b = await rot.locator('.kart-rute').nth(i).boundingBox(); await page.mouse.click(b.x + b.width * .4, b.y + b.height * .6);
+    }
+    await rot.locator('.land-primary[aria-controls]').click();
+    assert.equal(await rot.locator('.land-practice-feedback').innerText(), 'Riktig.');
+    assert.equal(await rot.locator('.kart-bildetekst:visible').count(), 6, 'bildene får forklaring sammen med fasiten');
+    await rot.locator('.kart-stort').first().click();
+    const stor = page.locator('dialog.stor-dialog'); await stor.waitFor();
+    const midt = await stor.boundingBox(); assert.ok(Math.abs(midt.x + midt.width / 2 - 683) < 12, 'det store bildet står midt på');
+    await stor.locator('.stor-faner button', { hasText: 'Kart' }).click(); await stor.locator('.kart-rute').waitFor();
+    await page.keyboard.press('Escape'); assert.equal(await page.locator('dialog.stor-dialog').count(), 0);
+
+    // «Vis hvor i verden» fram og tilbake, og skarpere fliser når eleven zoomer inn.
+    rot = await ga(page, 'ytre', 'Besseggen i Jotunheimen', 2);
+    await rot.locator('.kart-verden').click(); await rot.locator('.kart-ramme').waitFor();
+    await rot.locator('.kart-verden').click(); await rot.locator('.kart-ramme').waitFor({ state: 'hidden' });
+    for (let i = 0; i < 4; i++) await rot.getByRole('button', { name: 'Zoom inn' }).click();
+    assert.ok(await rot.locator('.kart-overlegg img[src*="hurrungane-d"]').count(), 'detaljfliser lastes');
+
+    // Tegninger: svaret vises i figuren først når fasiten er framme.
+    rot = await ga(page, 'ytre', 'Da havet nådde Gardermoen', 4);
+    assert.equal(await rot.locator('.tegning .fasit').first().isVisible(), false, 'tegningen røper ikke svaret');
+    await rot.locator('.land-practice-choices label', { hasText: 'synker ned' }).click(); await rot.locator('.land-primary[aria-controls]').click();
+    assert.ok(await rot.locator('.tegning .fasit').first().isVisible());
 
     // 4. Havnivå og platebevegelse.
     rot = await ga(page, 'ytre', 'Da havet nådde Gardermoen', 0);

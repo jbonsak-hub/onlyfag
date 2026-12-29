@@ -1,8 +1,8 @@
 // Terrengkart til oppgavene: zoom, punkter, linjer, profil, linjal og fasit tegnet rett i kartet.
 // Posisjoner er prosent av kartet: [0, 0] er øverst til venstre, [100, 100] nederst til høyre.
-import { Omland } from './omland.js?v=k4';
+import { Omland } from './omland.js?v=k5';
 
-const V = 'k4';
+const V = 'k5';
 const mappe = new URL('./kart/', import.meta.url);
 const url = navn => new URL(navn + '?v=' + V, mappe).href;
 const NS = 'http://www.w3.org/2000/svg';
@@ -75,6 +75,7 @@ class Rute {
   constructor(eier, spec, indeks) {
     this.eier = eier; this.id = spec.id; this.indeks = indeks; this.forhold = spec.forhold ?? 1.2;
     this.k = 1; this.x = 0; this.y = 0;
+    if (spec.foto) { this.foto(spec); return; }
     this.bilde = el('img', { src: url(spec.id + '.webp'), alt: '', draggable: 'false', decoding: 'async' });
     this.svg = sv('svg', { viewBox: '0 0 1000 ' + 1000 / this.forhold, 'aria-hidden': 'true' });
     this.under = sv('g'); this.over = sv('g'); this.svg.append(this.under, this.over);
@@ -83,10 +84,48 @@ class Rute {
     this.rot = el('div', { class: 'kart-rute', style: 'aspect-ratio:' + this.forhold }, this.innhold);
     if (spec.navn) this.rot.append(el('span', { class: 'kart-navn' }, spec.navn));
     this.info = hentJson(spec.id);
-    this.info.then(d => { this.data = d; this.malestokk(); }).catch(() => eier.feil());
+    this.info.then(d => { this.data = d; this.start(); this.skarpt(); this.malestokk(); }).catch(() => eier.feil());
     if (!eier.spec.fast && !eier.spec.ruter) this.omland = new Omland(this, url, el);
     this.minK = this.omland?.minK ?? 1;
     if (!eier.spec.fast) this.styring();
+  }
+
+  // Et fotografi eller utsiktsbilde i galleriet. Trykk åpner bildet stort, sammen med et kart over samme sted.
+  foto(spec) {
+    const sti = navn => new URL('./bilder/' + navn + '.webp?v=' + V, import.meta.url).href;
+    this.erFoto = true; this.forhold = 1.5; this.info = Promise.resolve(null); this.minK = 1;
+    this.bilde = el('img', { src: sti(spec.foto + '-l'), srcset: `${sti(spec.foto + '-l')} 640w, ${sti(spec.foto)} 1500w`, sizes: '(max-width: 48rem) 46vw, 28vw', alt: spec.alt ?? '', draggable: 'false', decoding: 'async' });
+    this.svg = sv('svg', { viewBox: '0 0 1000 ' + 1000 / this.forhold, 'aria-hidden': 'true' });
+    this.under = sv('g'); this.over = sv('g'); this.svg.append(this.under, this.over);
+    this.lag = el('div', { class: 'kart-lag' });
+    this.innhold = el('div', { class: 'kart-innhold' }, this.bilde, this.svg, this.lag);
+    const knapp = storknapp('Se bilde ' + spec.navn + ' i stor utgave');
+    this.rot = el('div', { class: 'kart-rute er-foto', style: 'aspect-ratio:' + this.forhold }, this.innhold, el('span', { class: 'kart-navn' }, spec.navn), knapp);
+    const apne = () => visStort(this.eier.surface, { bilde: sti(spec.foto), alt: spec.alt, kreditt: spec.kreditt, tittel: this.eier.fasitnoder && spec.sted || (spec.navn.length > 1 ? spec.navn : 'Bilde ' + spec.navn), tekst: this.eier.fasitnoder && spec.tekst, kart: spec.id && { id: spec.id, jord: spec.jord, alt: 'Kart over det samme stedet.' } }, knapp);
+    knapp.addEventListener('click', apne);
+    this.rot.addEventListener('click', e => { if (e.target.closest('button')) return; const mal = this.rot.querySelector('.svar-mal.venter'); if (mal) mal.click(); else apne(); });
+  }
+
+  // Kartet kan starte langt ute, så eleven ser hvor i verden det er før zoomingen inn på den røde firkanten.
+  start() {
+    const km = this.eier.spec.ute;
+    if (!km || this.startet || !this.data || !this.rot.clientWidth || !this.omland) return;
+    this.startet = true; this.zoom(klem(this.bredde() / km, this.minK, 1));
+  }
+  // Skarpere fliser legges over kartet når eleven zoomer inn.
+  skarpt() {
+    const d = this.data?.d, b = this.rot.clientWidth, h = this.rot.clientHeight;
+    if (!d || !b) return;
+    const trengs = b * this.k * Math.min(devicePixelRatio || 1, 2) > this.data.b * 1.1;
+    if (!trengs) { if (this.fliser) this.flislag.hidden = true; return; }
+    if (!this.fliser) { this.fliser = new Set(); this.flislag = el('div', { class: 'kart-overlegg' }); this.bilde.after(this.flislag); }
+    this.flislag.hidden = false;
+    for (let y = 0; y < d; y++) for (let x = 0; x < d; x++) {
+      const v = this.x + x / d * b * this.k, o = this.y + y / d * h * this.k;
+      if (this.fliser.has(y * d + x) || v > b || o > h || v + b * this.k / d < 0 || o + h * this.k / d < 0) continue;
+      this.fliser.add(y * d + x);
+      this.flislag.append(el('img', { src: url(`${this.id}-d${y}${x}.webp`), alt: '', draggable: 'false', decoding: 'async', style: `left:${x / d * 100}%;top:${y / d * 100}%;width:${100.06 / d}%;height:${100.06 / d}%` }));
+    }
   }
 
   sy(v) { return v / 100 * 1000 / this.forhold; }
@@ -106,18 +145,19 @@ class Rute {
   }
 
   flytt() {
+    if (this.eier.spec.ute && !this.startet) this.start();
     const b = this.rot.clientWidth, h = this.rot.clientHeight;
     if (this.k < 1 && b) [this.x, this.y] = this.omland.klem(this.k, this.x, this.y, b, h);
     else { this.x = klem(this.x, b * (1 - this.k), 0); this.y = klem(this.y, h * (1 - this.k), 0); }
     this.innhold.style.transform = this.k === 1 ? '' : `translate(${this.x}px,${this.y}px) scale(${this.k})`;
     this.innhold.style.setProperty('--k', this.k);
     this.rot.classList.toggle('zoomet', this.k !== 1);
-    this.omland?.flytt();
+    this.omland?.flytt(); this.skarpt();
     this.eier.zoomet();
     this.malestokk();
   }
   zoom(faktor, px = this.rot.clientWidth / 2, py = this.rot.clientHeight / 2) {
-    const k = klem(this.k * faktor, this.minK, this.eier.spec.maksZoom ?? 5), f = k / this.k;
+    const k = klem(this.k * faktor, this.minK, this.eier.spec.maksZoom ?? (this.data?.d > 1 ? 3 * this.data.d : 5)), f = k / this.k;
     this.x = px - (px - this.x) * f; this.y = py - (py - this.y) * f; this.k = k;
     this.flytt();
   }
@@ -127,12 +167,12 @@ class Rute {
     const til = inn ? (this.k < 1 ? Math.min(1, this.k * 2.4) : this.k * 1.6) : this.k > 1.01 ? Math.max(1, this.k / 1.6) : this.k / 2.4 < this.minK * 1.6 ? this.minK : this.k / 2.4;
     if (this.k >= 1 && til >= 1) this.zoom(til / this.k); else this.gli(til);
   }
-  gli(til) {
+  gli(til, ms = 420 + 260 * Math.abs(Math.log(til / this.k))) {
     const mal = klem(til, this.minK, 1), fra = this.k, start = performance.now(), nr = this.gliing = (this.gliing ?? 0) + 1;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.zoom(mal / fra); return; }
     const bilde = na => {
       if (nr !== this.gliing) return;
-      const t = klem((na - start) / 420, 0, 1), e = t * t * (3 - 2 * t);
+      const t = klem((na - start) / ms, 0, 1), e = t * t * (3 - 2 * t);
       this.zoom(t === 1 ? mal / this.k : fra * (mal / fra) ** e / this.k);
       if (t < 1) requestAnimationFrame(bilde); else if (mal === 1) this.nullstill();
     };
@@ -210,6 +250,26 @@ class Rute {
     this.maal.style.width = km / perPx + 'px';
     this.maal.textContent = heltekst(km);
   }
+}
+let teller = 0;
+const storknapp = navn => el('button', { type: 'button', class: 'kart-stort', 'aria-label': navn }, sv('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' }, sv('path', { d: 'M9.5 2H14v4.5M14 2 9 7M6.5 14H2V9.5M2 14l5-5' })));
+
+// Stort bilde i et eget vindu, med kart over samme sted når det finnes.
+export function visStort(vert, { bilde, alt = '', tittel, tekst, kreditt, kart }, tilbake) {
+  let terreng;
+  const flate = el('div', { class: 'stor-flate' }), foto = el('img', { src: bilde, alt }), lukk = el('button', { type: 'button', class: 'stor-lukk', 'aria-label': 'Lukk' }, '×');
+  const dialog = el('dialog', { class: 'stor-dialog', 'aria-label': tittel });
+  const faner = kart ? ['Bilde', 'Kart'].map((navn, i) => { const k = el('button', { type: 'button' }, navn); k.addEventListener('click', () => vis(i)); return k; }) : [];
+  const vis = i => {
+    faner.forEach((k, n) => k.setAttribute('aria-pressed', String(n === i)));
+    if (i) terreng ??= new Terrengkart(kart);
+    flate.replaceChildren(i ? terreng.surface : foto); dialog.classList.toggle('viser-kart', i === 1);
+  };
+  dialog.append(el('div', { class: 'stor-topp' }, el('strong', {}, tittel), faner.length > 0 && el('div', { class: 'stor-faner', role: 'group', 'aria-label': 'Visning' }, ...faner), kreditt && el('span', { class: 'stor-kreditt' }, kreditt), lukk), flate, ...(tekst ? [el('p', { class: 'stor-tekst' }, tekst)] : []));
+  vis(0); lukk.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => { e.stopPropagation(); if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => { terreng?.dispose(); dialog.remove(); tilbake?.focus({ preventScroll: true }); });
+  vert.append(dialog); dialog.showModal();
 }
 const kanRulle = node => {
   for (let n = node.parentElement; n; n = n.parentElement) {
@@ -314,7 +374,10 @@ export class Terrengkart {
     if (spec.hav) this.havglider();
     if (spec.skyv) this.skyveglider();
     if (spec.bilde) {
-      this.flate.before(el('img', { class: 'kart-utsikt', src: new URL('./utsikt/' + spec.bilde + '.webp?v=' + V, import.meta.url).href, alt: spec.bildeAlt ?? '' }));
+      const bilde = new URL('./utsikt/' + spec.bilde + '.webp?v=' + V, import.meta.url).href, knapp = storknapp('Se bildet i stor utgave');
+      const ramme = el('div', { class: 'kart-utsikt' }, el('img', { src: bilde, alt: spec.bildeAlt ?? '' }), knapp);
+      ramme.addEventListener('click', () => visStort(this.surface, { bilde, alt: spec.bildeAlt, tittel: 'Utsikten' }, knapp));
+      this.kartdel = el('div', { class: 'kart-del' }, this.flate); this.surface.append(ramme, this.kartdel);
       this.surface.classList.add('med-utsikt');
     }
     if (spec.snitt) this.snittrute();
@@ -340,7 +403,17 @@ export class Terrengkart {
     this.ut = ut;
     r.rot.append(r.maal, el('div', { class: 'kart-zoom', role: 'group', 'aria-label': 'Kartutsnitt' }, inn, ut, this.hjem));
   }
-  zoomet() { if (this.hjem) { const { k, minK } = this.ruter[0]; this.hjem.hidden = k === 1; this.ut.disabled = k <= minK * 1.001; } }
+  zoomet() {
+    if (!this.hjem) return;
+    const { k, minK } = this.ruter[0];
+    this.hjem.hidden = k === 1; this.ut.disabled = k <= minK * 1.001;
+    if (this.verden) this.verden.textContent = k < .6 ? 'Zoom inn på firkanten' : 'Vis hvor i verden';
+  }
+  // Glir ut til et kart der byer og land har navn, og tilbake igjen.
+  visVerden() {
+    const r = this.ruter[0]; if (!r.data) return;
+    r.gli(r.k < .6 ? 1 : Math.min(.4, r.bredde() / (this.spec.ute ?? (r.bredde() > 300 ? 6000 : 1000))));
+  }
 
   bunntekst() {
     const { jord, kilde } = this.spec, linje = el('figcaption', { class: 'kart-kilde' });
@@ -350,8 +423,9 @@ export class Terrengkart {
       this.jord.hidden = Boolean(this.spec.jordSkjult);
       linje.append(this.jord);
     }
+    if (this.hjem && this.ruter[0].minK < .3) { this.verden = el('button', { type: 'button', class: 'kart-verden' }, 'Vis hvor i verden'); this.verden.addEventListener('click', () => this.visVerden()); linje.append(this.verden); }
     linje.append(el('a', { class: 'kart-credit', href: new URL('./KILDER.html', import.meta.url).href, target: '_blank', rel: 'noopener' }, kilde ?? 'Kilder'));
-    this.surface.append(linje);
+    (this.kartdel ?? this.surface).append(linje);
   }
 
   punkt({ pos, navn, r = 0, klasse = '', knapp, tittel }) {
@@ -384,8 +458,9 @@ export class Terrengkart {
     if (lag.sirkel) g.append(sv('circle', { cx: lag.sirkel[0] * 10, cy: rute.sy(lag.sirkel[1]), r: lag.sirkel[2] * 10, class: 'flate', style: lag.farge ? `stroke:${lag.farge};fill:${lag.farge}` : '' }));
     if (lag.blikk) {
       // Vifte som viser hva du ser fra et punkt: [u, v, retning i grader, lengde].
-      const [u, v, retning, lengde] = lag.blikk, x = u * 10, y = rute.sy(v), r = lengde * 10, kant = t => { const a = (retning + t) * Math.PI / 180; return `${(x + Math.sin(a) * r).toFixed(1)} ${(y - Math.cos(a) * r).toFixed(1)}`; };
-      g.append(sv('path', { class: 'blikk' + (lag.riktig ? ' riktig' : ''), d: `M${x.toFixed(1)} ${y.toFixed(1)}L${kant(-25)}A${r} ${r} 0 0 1 ${kant(25)}Z` }));
+      const id = 'blikk' + ++teller, [u, v, retning, lengde] = lag.blikk, x = u * 10, y = rute.sy(v), r = lengde * 10, kant = t => { const a = (retning + t) * Math.PI / 180; return `${(x + Math.sin(a) * r).toFixed(1)} ${(y - Math.cos(a) * r).toFixed(1)}`; };
+      g.append(sv('radialGradient', { id, class: 'blikk-farge' + (lag.riktig ? ' riktig' : ''), gradientUnits: 'userSpaceOnUse', cx: x, cy: y, r }, ...[[0, .8], [.55, .5], [1, 0]].map(([offset, a]) => sv('stop', { offset, 'stop-opacity': a }))));
+      g.append(sv('path', { class: 'blikk', style: `fill:url(#${id})`, d: `M${x.toFixed(1)} ${y.toFixed(1)}L${kant(-24)}A${r} ${r} 0 0 1 ${kant(24)}Z` }));
     }
     if (lag.pil) {
       const [[u0, v0], [u1, v1]] = lag.pil, x0 = u0 * 10, y0 = rute.sy(v0), x1 = u1 * 10, y1 = rute.sy(v1), a = Math.atan2(y1 - y0, x1 - x0), s = lag.stor ?? 1;
@@ -393,6 +468,8 @@ export class Terrengkart {
       g.append(sv('path', { class: 'pil', d: `M${p(0, 0)}L${p(-34 * s, 21 * s)}L${p(-34 * s, 9 * s)}L${p(-L, 9 * s)}L${p(-L, -9 * s)}L${p(-34 * s, -9 * s)}L${p(-34 * s, -21 * s)}Z`, style: lag.farge ? 'fill:' + lag.farge : '' }));
     }
     if (lag.tekst) { const t = samle(el('span', { class: 'kart-tekst' + (lag.svak ? ' svak' : '') }, lag.tekst)); plasser(t, lag.pos); }
+    if (lag.bildetekst) samle(el('p', { class: 'kart-bildetekst', style: 'margin:0' }, el('strong', {}, lag.bildetekst[0]), lag.bildetekst[1]));
+    if (lag.topp) plasser(samle(el('span', { class: 'kart-topp', title: 'Toppen' })), lag.topp);
     if (lag.bilde) samle(el('img', { class: 'kart-overlegg', src: url(lag.bilde), alt: '' }));
     if (lag.felt || lag.elver) {
       const d = await hentJson('sornorge-vann').catch(() => null);

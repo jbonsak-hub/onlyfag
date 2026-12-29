@@ -52,17 +52,21 @@ def blatt(T, u, w, h):
     """Fjorder og sjøer er nesten svarte i satellittbildene. Gjør dem tydelig blå. T er lineær."""
     from dekke import klasser, rens
     V = rens(klasser(u, w, h), [80], 1, 300)[..., None]; return T * (1 - V) + (.25 * T + np.array([.035, .13, .24])) * V
-def utsikt(ut, lon0, lat0, over, mot, fov=50, W=1600, forhold=2.0, km=34, z=13, ned=0, az=225, el=34, disig=38000, styrke=1., vannH=None, hev=1.0, midt=.45, auto=True, vann=False):
-    """over = meter over bakken, mot = retning i grader, ned = blikket ned i grader."""
+def utsikt(ut, lon0, lat0, over, mot, fov=50, W=1600, forhold=2.0, km=34, z=13, ned=0, az=225, el=34, disig=38000, styrke=1., hev=1.0, midt=.45, auto=True, vann=False, kilde='terr', n=3200, berg=0., farge=.92, moh=None, lager=None):
+    """over = meter over bakken (eller moh = høyde over havet), mot = retning i grader, ned = blikket ned i grader.
+    kilde og n = høydedata og antall ruter på tvers. berg = hvor mye bratte vegger får bergfarge i stedet for det utsmurte satellittbildet."""
+    from kilder import hoyder
     m = math.radians(mot); c = math.cos(math.radians(lat0)); d = km * midt * 1000; b0 = d * math.sin(m); n0 = d * math.cos(m)
-    u = Utsnitt(lon0 + math.degrees(b0 / (R * c)), lat0 + math.degrees(n0 / R), km, 1.0); w = min(3200, round(km * 1000 / 10)); H, zz = dem(u.x0, u.y0, u.x1, u.y1, w, z); celle = u.meter(w)
-    T = satellitt(u, w, w, z) ** 2.2; T = blatt(T, u, w, w) if vann else T; P = (H / celle).astype('f4'); S0 = skygge(P, az, el, 500); L = lys(P, az, el); hi = himmel(P, 12, 120)
+    u = Utsnitt(lon0 + math.degrees(b0 / (R * c)), lat0 + math.degrees(n0 / R), km, 1.0); w = min(n, round(km * 1000 / (10 if kilde == 'terr' else 2))); H = hoyder(u, w, w, kilde); celle = u.meter(w)
+    T = satellitt(u, w, w, z) ** 2.2; T = blatt(T, u, w, w) if vann else T; P = (H / celle).astype('f4'); S0 = skygge(P, az, el, 2600 / celle); L = lys(P, az, el); hi = himmel(P, 12, max(60, 420 / celle))
+    if berg:
+        gy, gx = np.gradient(P); s = np.clip((np.hypot(gx, gy) - .85) / .7, 0, 1)[..., None] * berg; T = T * (1 - s) + (T.mean(-1, keepdims=True) * .5 + .11) * np.array([1.04, 1., .95]) * s
     lyss = (.36 * hi[..., None] * np.array([.96, .98, 1.04]) + .95 * (L * S0)[..., None] * np.array([1.08, 1., .88])) * styrke
-    grå = T.mean(-1, keepdims=True); T = np.clip((grå + (T - grå) * .92) * np.array([1.05, 1., .9]), 0, 1) * 1.75 * lyss
-    px, py = u.pos(lon0, lat0); ox, oy = px * w * celle, py * w * celle; g = H[int(py * w), int(px * w)]; oz = g * hev + over
+    grå = T.mean(-1, keepdims=True); T = np.clip((grå + (T - grå) * farge) * np.array([1.05, 1., .9]), 0, 1) * 1.75 * lyss
+    px, py = u.pos(lon0, lat0); ox, oy = px * w * celle, py * w * celle; g = H[int(py * w), int(px * w)]; oz = moh if moh else g * hev + over
     p = math.radians(-ned); f = (math.sin(m) * math.cos(p), -math.cos(m) * math.cos(p), math.sin(p)); r = (math.cos(m), math.sin(m)); up = (-math.sin(m) * math.sin(p), math.cos(m) * math.sin(p), math.cos(p))
     B = kast((H * hev).astype('f4'), T.astype('f4'), float(H.max() * hev) + 5, ox, oy, float(oz), *f, *r, *up, W * 3 // 2, round(W / forhold) * 3 // 2, math.tan(math.radians(fov / 2)), celle, np.array([.74, .84, .93]) ** 2.2, np.array([.27, .50, .80]) ** 2.2, disig, km * 1000., 1 / (2 * 6371000 * 1.15))
     er = B.sum(-1) < 0; sky = -B * er[..., None]; B = np.where(er[..., None], 0, B)
     lum = B.mean(-1); m0 = lum[~er]; B = B * (.23 / max(1e-3, float(np.exp(np.log(m0 + 1e-3).mean())))) ** .8 if auto else B
     B = 1 - np.exp(-B * 1.25); B = np.where(er[..., None], sky, B); I = Image.fromarray((np.clip(B, 0, 1) ** (1 / 2.2) * 255).astype('u1')).resize((W, round(W / forhold)), Image.LANCZOS)
-    I.save(ut, quality=80, **({'method': 6} if ut.endswith('webp') else {})); print(ut, 'bakke', round(float(g)), 'z', zz, flush=True)
+    I.save(ut, quality=80, **({'method': 6} if ut.endswith('webp') else {})); print(ut, 'bakke', round(float(g)), 'celle', round(celle, 1), flush=True)

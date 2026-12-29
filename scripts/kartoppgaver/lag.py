@@ -1,8 +1,8 @@
 """Tegner kartene og skriver høyderutenett: python lag.py [id ...]"""
-import gzip, json, os, sys, time
+import glob, gzip, json, os, sys, time
 import numpy as np
 from PIL import Image
-from terreng import *; from relieff import *; from dekke import *; from grenser import i_utsnitt; from kartene import K, ATLAS, DYP
+from terreng import *; from relieff import *; from dekke import *; from grenser import i_utsnitt; from kartene import K, ATLAS, DYP; from kilder import hoyder
 UT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/geography/kartoppgaver/kart')
 def utsnitt(k):
     if 'boks' in k:
@@ -36,11 +36,27 @@ def landegrenser(B, u, hav):
     return (B * (1 - m[..., None]) + np.array([52, 38, 34]) * m[..., None]).astype('u1')
 def ferdig(n, k, u, w, H, B):
     ute = n.startswith('u-'); Image.fromarray(B).save(f'{UT}/{n}.webp', quality=70 if ute else 82, method=6)
-    d = dict(b=w, h=H.shape[0], x=[u.x0, u.x1], y=[u.y0, u.y1])
+    d = dict(b=w, h=B.shape[0], x=[u.x0, u.x1], y=[u.y0, u.y1])
+    if k.get('d', 1) > 1: d['d'] = k['d']
     if not ute: d.update(hoyder=rutenett(H, f'{UT}/{n}.bin', 720 if n in ('verden', 'romerike') else 420))
     if k.get('grenser'): d['grenser'] = i_utsnitt(u)
     json.dump(d, open(f'{UT}/{n}.json', 'w'), separators=(',', ':'))
+def stor(a, w, h): return np.asarray(Image.fromarray(a.astype('f4')).resize((w, h), Image.BICUBIC)).clip(0, 1)
+def skarp(n, k, u):
+    """Kart fra fine høydedata. d = antall fliser på tvers i den skarpe utgaven som lastes når eleven zoomer inn."""
+    t = time.time(); w = k.get('w', 1600); d = k.get('d', 1); W = w * d; h = round(w / u.forhold); H = hoyder(u, W, h * d, k.get('kilde', 'terr')); H = np.where(H < float(np.percentile(H, .02)) - 60, float(np.percentile(H, .02)), H); m = u.meter(W); C = klasser(u, 1600, round(1600 / u.forhold)); r, a = k.get('bre', (7, 4500))
+    vann = stor(rens(C, [80], 0, 60), W, h * d); vann = np.maximum(vann, H <= 0) if k.get('sjo') else vann; bre = stor(rens(C, [70], r, a), W, h * d) if k.get('is', True) else None; q = dict(over=k.get('over', 1.15), lav=k.get('lav', float(np.percentile(H, .5))), topp=k.get('topp', float(np.percentile(H, 99.8))))
+    if k.get('sat'):
+        from utsikt import satellitt
+        T = satellitt(u, W, h * d, 13 if u.meter(w) > 14 else 14) ** 2.2; g = T.mean(-1, keepdims=True); T = np.clip(g + (T - g) * 1.05, 0, 1); q.update(bakke=np.clip(T * (k['sat'] / max(1e-3, float(np.exp(np.log(T.mean(-1) + 1e-3).mean())))), 0, 1.1), berg=.15); bre = None
+    B = fjell(H, m, vann=vann, bre=bre, **q); os.makedirs(UT, exist_ok=True)
+    for f in glob.glob(f'{UT}/{n}-d[0-9]*.webp'): os.remove(f)
+    if d > 1:
+        for y in range(d):
+            for x in range(d): Image.fromarray(B[y * h:(y + 1) * h, x * w:(x + 1) * w]).save(f'{UT}/{n}-d{y}{x}.webp', quality=76, method=6)
+    ferdig(n, k, u, w, H, np.asarray(Image.fromarray(B).resize((w, h), Image.LANCZOS))); print(n, 'skarp', B.shape, round(m, 1), 'm', round(float(H.min())), round(float(H.max())), sum(os.path.getsize(f) for f in glob.glob(f'{UT}/{n}*.webp')) // 1024, 'kB', round(time.time() - t, 1), 's', flush=True)
 def lag(n):
+    if K[n].get('skarp'): return skarp(n, K[n], utsnitt(K[n]))
     t = time.time(); k = K[n]; u = utsnitt(k); w = k.get('w', 1600); H, z = dem(u.x0, u.y0, u.x1, u.y1, w); h = H.shape[0]
     m = u.meter(w); vann = bre = None; hav = k.get('hav', True)
     if k.get('ne'):
