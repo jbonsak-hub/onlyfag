@@ -5,12 +5,12 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {angle, flight, overhead} from '../assets/geography/physical-globe/camera.js';
 import {select} from '../assets/geography/physical-globe/tiles.js';
-import {inView, closeUp} from '../assets/geography/globe-quiz/quiz.js';
+import {inView, closeUp} from '../prototyper/globus/quiz.js';
 import {greatCircle} from '../assets/geography/globe-quiz/game.js';
 import targets from '../assets/geography/globe-quiz/targets.json' with {type:'json'};
 
 const d = Math.PI/180;
-const url = new URL('/geografi.html', process.env.BASE_URL || 'http://127.0.0.1:8000');
+const url = new URL('/prototyper/globus/', process.env.BASE_URL || 'http://127.0.0.1:8000');
 
 test('Flights start and end exactly and take the short way over the date line', () => {
   for (const [from,to] of [

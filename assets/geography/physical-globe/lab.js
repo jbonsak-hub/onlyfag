@@ -57,23 +57,9 @@ function shader(sample){
     float mapped=0.;
     if(zoomLevel<14.)mapped=texture2D(inland,uv).r*(1.-smoothstep(5.,14.,zoomLevel));
     vec3 bed=vec3(0.);
-    if(hasOcean>0. && (detail<.5 || !terrainDetail(uv,ocean,bed)))bed=texture2D(ocean,uv,-.32).rgb;
-    vec4 m=vec4(128./255.,0.,0.,128./255.);
-    if(any(greaterThan(effects.xyz,vec3(0.))) || landStyle.y>0.){
-      if(hasWorld>0. && (fine<1. || hasLocal<.5))m=texture2D(worldMask,vec2(fract(uv.x),uv.y));
-      if(fine>0.&&hasLocal>0.)m=mix(m,texture2D(localMask,st),fine);
-    }
-    float water;
-    ${composition}
-    gl_FragColor=vec4(c*gain,coverage);`;
-}
-// The six percentages, shared by both renderers so JB controls one look.
-// Expects land, bed, c, uv, m (shade, height, depth, seafloor shade), mapped
-// lakes and overview, and leaves the finished colour in c.
-export const composition=`
-    float lake=0.,blue=0.;
-    water=0.;
+    float water=0.,lake=0.,blue=0.;
     if(hasOcean>0.){
+      if(detail<.5 || !terrainDetail(uv,ocean,bed))bed=texture2D(ocean,uv,-.32).rgb;
       blue=clamp((bed.b-bed.r-.07)*9.,0.,1.)*clamp((bed.b-bed.g+.006)*16.,0.,1.);
       float dark=1.-smoothstep(.085,.17,max(max(land.r,land.g),land.b));
       water=blue*max(dark,clamp((land.b-land.r)*15.,0.,1.));
@@ -83,6 +69,11 @@ export const composition=`
     // brown in the satellite image or the DEM says it is above sea level.
     water=max(water,mapped);
     lake=max(lake,mapped);
+    vec4 m=vec4(128./255.,0.,0.,128./255.);
+    if(any(greaterThan(effects.xyz,vec3(0.))) || landStyle.y>0.){
+      if(hasWorld>0. && (fine<1. || hasLocal<.5))m=texture2D(worldMask,vec2(fract(uv.x),uv.y));
+      if(fine>0.&&hasLocal>0.)m=mix(m,texture2D(localMask,st),fine);
+    }
     float h=m.g,depth=m.b;
     if(water<1.){
       float sand=smoothstep(.015,.18,c.r-c.b)*(1.-smoothstep(-.045,.045,c.g-c.r));
@@ -129,7 +120,9 @@ export const composition=`
       float weight=min(1.,effects.w)*(1.-.26*min(1.,effects.z));
       c=mix(c,bed,water*weight*hasOcean);
     }
-    c=mix(c,vec3(.085,.238,.34),mapped*.95);`;
+    c=mix(c,vec3(.085,.238,.34),mapped*.95);
+    gl_FragColor=vec4(c*gain,coverage);`;
+}
 
 const unit=x=>Math.min(1,Math.max(0,x));
 function smooth(a,b,x){
@@ -248,8 +241,6 @@ export function createLab(home,redraw){
   let local, upcoming, previous, owner, seq=0, worker, style=0;
   let ocean, oceanPixels, oceanLoading=false, oceanError=false;
   let lakes,lakePixels,lakesStarted=false;
-  // Unknown until the page has a drawing context. Fetch nothing before that.
-  let streaming;
   const needsHeight=()=>effects[0]>0 || effects[1]>0 || effects[2]>0 || effects[5]>0;
   const terrainOnly=()=>style===7;
   const needsRelief=()=>terrainOnly() || effects[3]>0 || effects[5]>0;
@@ -313,19 +304,16 @@ export function createLab(home,redraw){
       levels[style]=+strength.value;
       effects.set([style>=1&&style<=3 ? a:0, style===2 ? a:0, style===3 ? a:0, style===4 ? a:0,1,0]);
     }
-    if(streaming===false){
-      requestOcean();
-      if(close)request(upcoming||local);
-      request(world);
-    }
+    requestOcean();
+    if(close)request(upcoming||local);
+    request(world);
     report();
     redraw();
   }
   let detail='',close=false,wait,ready=false,unavailable=false;
   function report(){
     clearTimeout(wait);
-    if(streaming)status?.replaceChildren();
-    if(!ready||!status||streaming!==false)return;
+    if(!ready||!status)return;
     const current=close&&local?local:world;
     const failure=needsHeight()&&(unavailable||current.error);
     status.textContent='';
@@ -365,10 +353,6 @@ export function createLab(home,redraw){
   }
   return {
     uniforms,shader,prepare,waitForMask,
-    effects:{layers,landStyle,get terrainOnly(){return terrainOnly();}},
-    // true: tiles.js draws and streams its own tiles. false: WebGL 1 or canvas.
-    begin(modern){streaming=modern;update();},
-    reveal(){if(!ready){ready=true;find('#loading')?.remove();report();}},
     photoSource:'satellite.js?v=g36-36cc7968',
     get seafloor(){return needsRelief();},
     get terrain(){return terrainOnly()&&!!ocean;},
