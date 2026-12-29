@@ -1,4 +1,4 @@
-import {createStage,addPauseButton,stageStyles,backdrop,glow,streak,photon,drawBall,alphaParticle,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-ra4';
+import {createStage,addPauseButton,stageStyles,backdrop,glow,streak,photon,drawBall,alphaParticle,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-ra5';
 
 const lanes=[
   {key:'alpha',name:'Alfa',symbol:'α',color:'#edab71'},
@@ -97,8 +97,8 @@ export function mountShielding(scope,api) {
     for (const b of buttons) b.setAttribute('aria-pressed',String(shields[b.dataset.shield].on));
     const percent=Math.round(share.gamma*100),any=Object.values(shields).some(s=>s.on);
     const text=!any?'Alfa stanses helt ytterst i huden. Beta trenger litt inn i kroppen. Mange gammafotoner går rett gjennom.':
-      [share.beta?'Papiret stanser alfa, men verken beta eller gamma.':shields.lead.on?'Bly stanser alfa og beta.':'Aluminium stanser alfa og beta, men nesten ikke gamma.',
-      shields.lead.on?`Hver centimeter bly halverer antallet gammafotoner i dette eksemplet. Nå slipper ${percent}\u00a0% gjennom.`:''].join(' ');
+      [share.beta?'Et tynt papirark er nok til å stanse alfa. Beta og gamma går rett gjennom.':shields.lead.on?'Bly stanser alfa og beta.':'Noen millimeter aluminium stanser beta også. Gammafotonene har ingen ladning, og nesten alle slipper gjennom.',
+      shields.lead.on?`Bly har svært mange elektroner tett sammen, så det stopper gamma godt. Her halverer hver centimeter antallet fotoner. Nå slipper ${percent}\u00a0% gjennom.`:''].join(' ');
     q('sh-status').textContent=text;
     canvas.setAttribute('aria-label',`Tre kilder sender stråling mot en person. Gjennom skjermingen slipper ${share.alpha*100} % av alfastrålingen, ${share.beta*100} % av betastrålingen og ${percent} % av gammastrålingen.`);
     for (const {id,text,met} of goals) if (met(share)) {

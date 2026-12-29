@@ -159,9 +159,22 @@ Avsnittet erstatter notatet fra 29. desember om Radioaktivitet2 og to utgaver av
 
 ### Oppgavebanker
 
-- Radioaktivitet (28 oppgaver) og Ioniserende stråling (20 oppgaver) viser én oppgave om gangen. `bank-path.js` tegner oversikten over oppgavene, og `group` på hver oppgave gir tema. De andre emnene har fortsatt lang liste.
+- Radioaktivitet (28 oppgaver) og Ioniserende stråling (20 oppgaver) viser én oppgave om gangen. `bank-path.js` tegner oversikten over oppgavene, og `group` på hver oppgave gir tema.
 - `nucleus-tasks.js` har fire oppgaver som gir en mykere overgang: bygge et nøytralt atom (ra-q32), finne ruter i nuklidekartet (ra-q29), få en likning til å gå opp (ra-q31) og følge en halvering (ra-q30).
 - `radiation-tasks.js` har alle oppgavene om ioniserende stråling. De løses ved å måle, sortere, skjerme og planlegge. `task-kit.js` har felles brikker og felt, som virker med dra, trykk og tastatur.
 - I de trinnvise bankene viser et galt tallsvar ikke fasit. Eleven kan prøve igjen eller åpne forklaringen selv.
 
-`tests/radioaktivitet-start.cjs` kontrollerer kapitlene, adressene, trinnene i fisjon og fusjon, og løser alle oppgavene om ioniserende stråling. `WAVES_SHARD=1/4 node tests/bolger-straling.cjs` kjører en fjerdedel av de øvrige nettleserkontrollene, slik at fire deler kan kjøres samtidig.
+- De seks andre emnene bruker det samme oppsettet. Tema og rekkefølge for dem står i `bank-groups.js`. En ny oppgave må legges inn der, ellers havner den sist under «Flere oppgaver».
+
+### Reaksjonslikninger
+
+- Kapitlet «Reaksjonslikning» i Kom i gang har en runde for hver av α, β⁻, β⁺ og γ. Fanen «ukjent» gir deretter nye likninger så lenge eleven vil (`equation-practice.js`).
+- `reactions.js` har 46 kjente reaksjoner: henfall, kollisjoner, fisjon og fusjon, hver med en kort opplysning om hvor reaksjonen brukes eller finnes. Det som mangler, varierer mellom kjernen, nukleontallet, protontallet, partikkelen og antallet partikler. Ti andre reaksjoner kommer før en reaksjon vises igjen.
+- Likningen tilpasser størrelsen til bildet, slik at også de lange fisjonslikningene får plass på mobil.
+
+### Tekst i fisjon og fusjon
+
+- Hvert trinn har en kort forklaring ved siden av knappen. Den sier hva som nettopp skjedde, setter navn på begrepet og gir et tall eller et eksempel. Mens animasjonen går, står det hva eleven skal se etter.
+- Tallene er avrundet: bitene fra en fisjon får rundt 10 000 km/s og nøytronene rundt 20 000 km/s, ett gram uran-235 gir omtrent like mye varme som tre tonn kull, og sola mister fire millioner tonn i sekundet. Tallene for Hiroshima er 64 kg uran, under ett kilo spaltet og 15 000 tonn sprengstoff.
+
+`tests/radioaktivitet-start.cjs` kontrollerer kapitlene, adressene, reaksjonslikningene, trinnene i fisjon og fusjon, og løser alle oppgavene om ioniserende stråling. `WAVES_SHARD=1/4 node tests/bolger-straling.cjs` kjører en fjerdedel av de øvrige nettleserkontrollene, slik at fire deler kan kjøres samtidig.

@@ -1,7 +1,7 @@
-import {particleBrush,mix,rise} from './nuclear-particles.js?v=20261230-ra4';
+import {particleBrush,mix,rise} from './nuclear-particles.js?v=20261230-ra5';
 import {createSun} from './solar-disc.js?v=20261213-fusjon';
-import {drawSteamCycle} from './steam-cycle.js?v=20261230-ra4';
-import {createChainField} from './chain-field.js?v=20261230-ra4';
+import {drawSteamCycle} from './steam-cycle.js?v=20261230-ra5';
+import {createChainField} from './chain-field.js?v=20261230-ra5';
 
 const clamp=u=>Math.min(1,Math.max(0,u));
 const tau=2*Math.PI;
@@ -138,12 +138,13 @@ export function createNuclearScene(c,plant) {
           });
         }
         layer(1-rise(0.77,.91,t),()=>label('Uran-235',x,h*.105,x,y-radius*1.126));
+        layer(rise(.99,1.12,t)*(1-rise(1.24,1.32,t)),()=>label('Uran-236, svært ustabil',x,h*.105,x,y-radius*1.15,'#ffd58b'));
         if(t>.77&&t<1.44)light(x-radius*.7,y,radius*.9,'#73eaff',rise(.77,.91,t)*(1-rise(.91,1.44,t)));
         light(x,y,radius*2,'#ff9520',flash);
         burst(x,y,short*.54,(t-1.288)/.66,65);
         layer(rise(1.59,1.76,t)*(1-rise(1.95,2.055,t)),()=>{
           label('Nye nøytroner',mix(x,w*.8,flight)+w*.075,h*.114,mix(x,w*.8,flight)+short*.03,y-flight*lane*h,'#a5eaff');
-          label('To mindre kjerner',w*.18,h*.895,x+gap*.31,y+gap*.96+radius*.74);
+          label('To mindre kjerner, for eksempel barium og krypton',w*.22,h*.895,x+gap*.31,y+gap*.96+radius*.74);
         });
       });
 
@@ -204,14 +205,14 @@ export function createNuclearScene(c,plant) {
     c.translate(0,-24);
     const tall=h+24;
     if(w>=620){drawSteamCycle(c,w,tall,plant);return;}
-    const lens=tall*.53,box=[w*.06,12,w*.94-54,lens-26];
+    const lens=tall*.53,box=[52,12,w-104,lens-26];
     c.save();c.translate(0,lens);
     const tank=[w*.12,(tall-lens)*.51-(tall-lens)*.25];
     drawSteamCycle(c,w,tall-lens,plant);
     c.restore();
     c.strokeStyle='#86afc7';c.lineWidth=1;c.beginPath();
     c.moveTo(box[0]+8,box[1]+box[3]);c.lineTo(tank[0]-w*.06,lens+tank[1]);
-    c.moveTo(box[0]+box[2]*.42,box[1]+box[3]);c.lineTo(tank[0]+w*.06,lens+tank[1]);c.stroke();
+    c.moveTo(box[0]+box[2]*.36,box[1]+box[3]);c.lineTo(tank[0]+w*.06,lens+tank[1]);c.stroke();
     plant.core.fit(...box,6);
     plant.core.draw(c,()=>{c.beginPath();c.roundRect(...box,13);});
     c.strokeStyle='#90c9da';c.lineWidth=3;c.beginPath();c.roundRect(...box,13);c.stroke();

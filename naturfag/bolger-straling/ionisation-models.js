@@ -1,5 +1,5 @@
-import {createStage,addPauseButton,stageStyles,Nucleus,backdrop,glow,streak,drawBall,label,clamp,lerp,smooth,easeOut,seeded} from './nucleon-engine.js?v=20261230-ra4';
-import {rays,drawRay,rayButtons,rayStyles} from './rays.js?v=20261230-ra4';
+import {createStage,addPauseButton,stageStyles,Nucleus,backdrop,glow,streak,drawBall,label,clamp,lerp,smooth,easeOut,seeded} from './nucleon-engine.js?v=20261230-ra5';
+import {rays,drawRay,rayButtons,rayStyles} from './rays.js?v=20261230-ra5';
 
 const order=['alpha','beta','gamma','light'];
 export const ionisationIntroHtml=`${stageStyles}${rayStyles}<style>
@@ -158,7 +158,7 @@ function manyScene(ctx) {
           ctx.say({alpha:'Alfa lager svært mange ioner tett i tett. Derfor bruker partikkelen opp energien på kort avstand og stopper.',
             beta:'Beta lager færre ioner på samme strekning. Partikkelen kommer lenger før energien er brukt opp.',
             gamma:'Gammafotonet passerer mange atomer før det river løs et elektron. Mange fotoner går rett gjennom uten å treffe noe.',
-            light:'Synlig lys lager ingen ioner. Det er ikke ioniserende.'}[lane.key]);
+            light:'Synlig lys lager ingen ioner. Hvert foton har for lite energi til å rive løs et elektron, uansett hvor sterkt lyset er.'}[lane.key]);
         }
       }
     },
@@ -222,7 +222,7 @@ function dnaScene(ctx) {
       if (shot.hit&&!shot.told&&shot.age>1.7) {
         shot.told=true;
         ctx.say({alpha:'Alfa lager mange ioner på samme sted. Her er begge trådene brutt, og det er vanskelig for cellen å reparere riktig.',
-          light:'Synlig lys er ikke ioniserende. DNA-molekylet er like helt.'}[shot.key]||'Strålingen rev løs et elektron, og den ene tråden ble brutt. Slike skader klarer cellen som regel å reparere.');
+          light:'Synlig lys er ikke ioniserende. DNA-molekylet er like helt.'}[shot.key]||'Strålingen rev løs et elektron, og den ene tråden ble brutt. Slikt klarer cellen som regel å reparere. Hver celle fikser tusenvis av små DNA-skader hver dag.');
       }
       if (shot.told&&!shot.after&&shot.key==='alpha'&&shot.age>6.5) {shot.after=true;ctx.say('Blir skaden reparert feil, kan cellen få en varig endring i DNA. Slike endringer kan i noen tilfeller føre til kreft mange år senere.');}
     },

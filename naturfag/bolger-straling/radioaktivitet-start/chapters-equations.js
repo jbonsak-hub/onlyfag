@@ -1,6 +1,7 @@
-import {Nucleus,backdrop,glow,drawBall,photon,alphaParticle,label,clamp,lerp,easeOut,palette} from '../nucleon-engine.js?v=20261230-ra4';
-import {elementName,isotopeName,moves,symbolOf} from './chart.js?v=20261230-ra4';
-import {capital,nuclide,nucleusUnit} from './chapters-nucleus.js?v=20261230-ra4';
+import {Nucleus,backdrop,glow,drawBall,photon,alphaParticle,label,clamp,lerp,easeOut,palette} from '../nucleon-engine.js?v=20261230-ra5';
+import {elementName,isotopeName,moves,symbolOf} from './chart.js?v=20261230-ra5';
+import {capital,nuclide,nucleusUnit} from './chapters-nucleus.js?v=20261230-ra5';
+import {createPractice} from './equation-practice.js?v=20261230-ra5';
 
 const particles={
   'α':{html:nuclide(2,2),name:'alfapartikkel',a:4,z:2},
@@ -30,62 +31,63 @@ const rounds=[
     intro:'<p>Et gammafoton er ren energi. Det teller 0 både øverst og nederst. Stjernen (*) viser at kjernen har ekstra energi.</p>',
     ask:'Barium-137* sender ut et gammafoton. Hva skal stå etter pila?',
     wrong:'Regn etter: Tallene må være like store før og etter pila.',
-    after:'<p>Det er den samme kjernen, bare uten den ekstra energien. Derfor forsvinner stjernen.</p>'},
-  {mode:'α',from:[84,126],tab:'ukjent',choose:'particle',
-    intro:'<p>Nå mangler det som ble sendt ut. Da kan du bruke likningen baklengs.</p>',
-    ask:'Hva må stå her for at begge regnestykkene skal gå opp?',
-    after:'<p>210 − 206 = 4 nukleoner og 84 − 82 = 2 protoner. Det er en <strong>alfapartikkel</strong>.</p>'},
-  {mode:'β⁻',from:[15,17],tab:'ukjent',choose:'particle',
-    intro:'<p>Fosfor-32 blir til svovel-32. Kjernen har like mange nukleoner som før, men ett proton mer.</p>',
-    ask:'Hva ble sendt ut?',
-    after:'<p>15 = 16 − 1. Partikkelen har ladningen −1 og er et <strong>elektron</strong>. Slik kan reaksjonslikningen fortelle hvilken stråling det er.</p>'}
+    after:'<p>Det er den samme kjernen, bare uten den ekstra energien. Derfor forsvinner stjernen.</p>'}
 ];
-const tabs=rounds.slice(0,5),signs={'α':'α','β⁻':'β⁻','β⁺':'β⁺','γ':'γ'};
+const practiceTab=rounds.length;
 const tabColors={'α':palette.alpha,'β⁻':palette.minus,'β⁺':palette.plus,'γ':'#aab9cc'};
 const signed=(value,first)=>first?`${value}`.replace('-','−'):`${Math.abs(value)}`;
 
 export const equationChapter={id:'likninger',nav:'Reaksjonslikning',title:'Hele henfallet på én linje',mount(ctx) {
-  const {stage}=ctx,done=new Set(),order=['α','β⁻','β⁺','γ'];
-  let round,parent,daughter,a,z,guess,solvedAt=0,task,centres=[],unitP=0,unitD=0;
+  const {stage}=ctx,done=new Set();
+  let round,practising=false,parent,daughter,a,z,solvedAt=0,task,centres=[],unitP=0,unitD=0;
   const board=ctx.over('','r2-eq');
-  const tabRow=ctx.controls(`<div class="r2-mode five" role="group" aria-label="Velg reaksjon">${tabs.map((r,i)=>`<button type="button" data-round="${i}" style="--c:${i<4?tabColors[r.mode]:'#8fa9b5'}"><b>${i<4?signs[r.mode]:'?'}</b>${r.tab}</button>`).join('')}</div><div id="r2-eqset"></div>`);
+  const tab=(i,sign,name,color)=>`<button type="button" data-round="${i}" style="--c:${color}"><b>${sign}</b>${name}</button>`;
+  const tabRow=ctx.controls(`<div class="r2-mode five" role="group" aria-label="Velg reaksjon">${rounds.map((r,i)=>tab(i,r.mode,r.tab,tabColors[r.mode])).join('')}${tab(practiceTab,'?','ukjent','#8fa9b5')}</div><div id="r2-eqset"></div>`);
   const settings=tabRow.querySelector('#r2-eqset');
   tabRow.addEventListener('click',event=>{const b=event.target.closest('[data-round]');if (b) open(Number(b.dataset.round));});
   const target=()=>{const [dz,dn]=moves[round.mode];return [round.from[0]+dz,round.from[1]+dn];};
 
   function draw() {
-    const [pz,pn]=round.from,pa=pz+pn,known=round.choose!=='daughter'||solvedAt,emitted=round.choose==='particle'&&!solvedAt?(guess?particles[guess]:null):particles[round.mode];
+    const [pz,pn]=round.from,pa=pz+pn,known=!round.choose||solvedAt,emitted=particles[round.mode];
     const star=round.mode==='γ'?'*':'';
     const row=(name,before,after,out,cls)=>{
-      const ready=known&&emitted,even=ready&&before===after+out;
-      return `<span class="eqname">${name}</span><span class="${cls}">${before}</span><b class="sign"${ready?` data-even="${even}"`:''}>${ready?even?'=':'≠':'='}</b><span class="${cls}">${known?after:'?'}</span><b>${emitted&&out<0?'−':'+'}</b><span class="${cls}">${emitted?signed(out):'?'}</span>`;
+      const ready=known,even=ready&&before===after+out;
+      return `<span class="eqname">${name}</span><span class="${cls}">${before}</span><b class="sign"${ready?` data-even="${even}"`:''}>${ready?even?'=':'≠':'='}</b><span class="${cls}">${known?after:'?'}</span><b>${out<0?'−':'+'}</b><span class="${cls}">${signed(out)}</span>`;
     };
     board.innerHTML=`<span></span><span class="eqterm" data-term>${nuclide(pz,pn,symbolOf(pz)+star)}</span><b class="arrow">→</b>
-      <span class="eqterm" data-term${solvedAt||round.choose==='particle'?'':' data-open'}>${known?nuclide(z,a-z):'<span class="unknown">?</span>'}</span><b class="arrow">+</b>
-      <span class="eqterm" data-term${solvedAt||round.choose!=='particle'?'':' data-open'}>${emitted?emitted.html:'<span class="unknown">?</span>'}</span>
-      ${row('nukleontall',pa,a,emitted?.a??0,'')}${row('protontall',pz,z,emitted?.z??0,'z')}`;
+      <span class="eqterm" data-term${solvedAt?'':' data-open'}>${known?nuclide(z,a-z):'<span class="unknown">?</span>'}</span><b class="arrow">+</b>
+      <span class="eqterm" data-term>${emitted.html}</span>
+      ${row('nukleontall',pa,a,emitted.a,'')}${row('protontall',pz,z,emitted.z,'z')}`;
     measure();
     const sum=(what,x,y,o)=>`${what}: ${x} før, ${y+o} etter`;
-    ctx.describe(`${capital(isotopeName(pz,pn))} blir til ${known?isotopeName(z,a-z):'en ukjent kjerne'} og ${emitted?emitted.name:'noe ukjent'}. ${known&&emitted?sum('Nukleontall',pa,a,emitted.a)+'. '+sum('Protontall',pz,z,emitted.z)+'.':''}`);
+    ctx.describe(`${capital(isotopeName(pz,pn))} blir til ${known?isotopeName(z,a-z):'en ukjent kjerne'} og ${emitted.name}. ${known?sum('Nukleontall',pa,a,emitted.a)+'. '+sum('Protontall',pz,z,emitted.z)+'.':''}`);
     stage.wake();
   }
   function measure() {
     const r=stage.canvas.getBoundingClientRect();
     centres=[...board.querySelectorAll('[data-term]')].map(term=>{const t=term.getBoundingClientRect();return t.left+t.width/2-r.left;});
   }
+  const practice=createPractice(ctx,board,{onSolved(count) {
+    if (count>1) mark(practiceTab);
+  }});
+  function mark(i) {
+    done.add(i);tabRow.querySelectorAll('[data-round]')[i].setAttribute('data-done','');
+    if (done.size>rounds.length) ctx.finish();
+  }
   function open(i) {
-    round=rounds[i];solvedAt=0;guess=null;[z,a]=[round.from[0],round.from[0]+round.from[1]];
+    tabRow.querySelectorAll('[data-round]').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+    practising=i===practiceTab;
+    if (practising) {settings.replaceChildren();practice.open();return;}
+    ctx.heading('Hele henfallet på én linje');
+    board.classList.remove('practice','long');delete board.closest('.r2-board').dataset.steady;board.style.gridTemplateColumns='';
+    round=rounds[i];solvedAt=0;[z,a]=[round.from[0],round.from[0]+round.from[1]];
     if (round.choose) {const t=target();[z,a]=[t[0],t[0]+t[1]];}
     parent=new Nucleus(...round.from);daughter=new Nucleus(z,a-z,{seed:11});unitP=unitD=0;
     parent.shake=stage.reduced?0:.45;
     ctx.clear('task','learn','extra');settings.replaceChildren();
     ctx.say(round.intro);
-    tabRow.querySelectorAll('[data-round]').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===Math.min(i,4))));
     if (round.choose) {
-      const choices=round.choose==='particle'?order.map(m=>`${m} ${particles[m].name}`):round.options.map(([p,n])=>nuclide(p,n));
-      task=ctx.task(round.ask,{choices,correct:round.choose==='particle'?order.indexOf(round.mode):round.correct,wide:true,
-        wrong:k=>{if (round.choose==='particle') {guess=order[k];draw();return `Med ${particles[guess].name} går ikke regnestykkene opp. Se på tallene under likningen.`;}return round.wrong;},
-        onRight(){guess=round.mode;solved();}});
+      task=ctx.task(round.ask,{choices:round.options.map(([p,n])=>nuclide(p,n)),correct:round.correct,wide:true,wrong:round.wrong,onRight:solved});
     } else {
       task=ctx.task(round.ask);
       settings.innerHTML=[['a','Nukleontall'],['z','<span class="pr">Protontall</span>']].map(([key,name])=>`<div class="r2-stepper" data-key="${key}"><span>${name}</span><button type="button" class="secondary" data-by="-1" aria-label="${key==='a'?'Nukleontallet':'Protontallet'} én ned">−</button><output></output><button type="button" class="secondary" data-by="1" aria-label="${key==='a'?'Nukleontallet':'Protontallet'} én opp">+</button></div>`).join('');
@@ -121,21 +123,21 @@ export const equationChapter={id:'likninger',nav:'Reaksjonslikning',title:'Hele 
     if (!round.choose) task.complete(`Begge regnestykkene går opp. Kjernen er <strong>${isotopeName(tz,tn)}</strong>.`);
     ctx.clear('text');if (!round.choose) {numbers();settings.replaceChildren();}
     draw();ctx.reveal();
-    const i=rounds.indexOf(round);done.add(i);
-    if (i!==4||done.has(5)) tabRow.querySelectorAll('[data-round]')[Math.min(i,4)].setAttribute('data-done','');
-    if (done.size===rounds.length) {ctx.finish();return;}
+    mark(rounds.indexOf(round));
     const next=rounds.findIndex((_,k)=>!done.has(k)),r=rounds[next];
     const box=document.createElement('div');box.className='r2-row';
-    box.innerHTML=`<button type="button">${next<4?`Neste: ${r.tab} (${r.mode})`:next===4?'Neste: Finn den ukjente':'Én til'}</button>`;
-    document.getElementById('r2-extra').replaceChildren(box);box.firstElementChild.addEventListener('click',()=>open(next));
+    box.innerHTML=`<button type="button">${r?`Neste: ${r.tab} (${r.mode})`:'Neste: Finn det som mangler'}</button>`;
+    box.firstElementChild.addEventListener('click',()=>open(r?next:practiceTab));ctx.extra(box);
   }
   open(0);
   return {
-    resize() {measure();unitP=unitD=0;},
+    resize() {if (practising) {practice.resize();return;}measure();unitP=unitD=0;},
     step(dt) {
+      if (practising) {practice.step(dt);return;}
       for (const [i,nucleus] of [parent,daughter].entries()) {nucleus.spin=stage.reduced?0:i?.14:.18;nucleus.step(dt);}
     },
     draw(c,w,h) {
+      if (practising) {practice.draw(c,w,h);return;}
       const t=stage.time,top=board.offsetTop||h*.55,cy=top*.52,room=Math.min(top*.36,w*.115);
       backdrop(c,w,h);
       if (centres.length<3) return;
@@ -146,12 +148,11 @@ export const equationChapter={id:'likninger',nav:'Reaksjonslikning',title:'Hele 
       glow(c,centres[0],cy,room*1.9,round.mode==='γ'?'#f7e7a8':'#2f7fa8',round.mode==='γ'?.6:.5);
       parent.draw(c,centres[0],cy,unit);
       label(c,elementName(round.from[0])+(round.mode==='γ'?'*':''),centres[0],cy+room+24,{size:w<560?12:14,color:'#bcd0d9'});
-      const hidden=round.choose==='daughter'&&!solvedAt;
+      const hidden=round.choose&&!solvedAt;
       glow(c,centres[1],cy,room*(1.9+pulse*.7),solvedAt?'#3aa982':'#2f7fa8',.5+pulse*.4);
       if (hidden) label(c,'?',centres[1],cy,{size:room*1.1,weight:750,color:'#8fb0bf'});
       else {daughter.draw(c,centres[1],cy,unit);label(c,elementName(z),centres[1],cy+room+24,{size:w<560?12:14,color:'#bcd0d9'});}
-      const mode=round.choose==='particle'&&!solvedAt?guess:round.mode;
-      if (!mode) {label(c,'?',centres[2],cy,{size:room*1.1,weight:750,color:'#8fb0bf'});return;}
+      const {mode}=round;
       // The particle has just left the nucleus when the equation is complete.
       const u=solvedAt&&!stage.reduced?easeOut((t-solvedAt)/1.1):1,x=lerp(centres[1],centres[2],u),color=tabColors[mode],size=clamp(room*.27,11,22);
       if (mode==='α') {glow(c,x,cy,size*2.6,color,.55);alphaParticle(c,x,cy,Math.max(unit*1.02,size*.62),stage.reduced?0:t);}

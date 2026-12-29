@@ -1,5 +1,6 @@
-import {bankPathHtml, mountBankPath} from './bank-path.js?v=20261230-ra4';
-import {solutionHtml} from './math-presentation.js?v=20261230-ra4';
+import {bankPathHtml, mountBankPath} from './bank-path.js?v=20261230-ra5';
+import {arrangeQuestions} from './bank-groups.js?v=20261230-ra5';
+import {solutionHtml} from './math-presentation.js?v=20261230-ra5';
 import {createAnimationClock} from './animation-clock.js?v=20261116-naturfag1';
 
 export function startCourse(topicList,{prototype=false,embedded=false}={}){
@@ -7,7 +8,7 @@ let hostVisible=true;
 const order=['bolger','fenomener','em','atomer','universet','kommunikasjon','radioaktivitet','stralevern','atmosfaeren'];
 const questionTypes={mcq:'Flervalg',number:'Regn ut',sort:'Sorter',matrix:'Tabelloppgave',reaction:'Fyll inn',diagram:'Diagramoppgave',open:'Forklar og drøft'};
 const topics=[...topicList].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
-const allQuestions=topics.flatMap(topic=>topic.questions.map((q,index)=>({...q,topic,index})));
+const allQuestions=topics.flatMap(topic=>arrangeQuestions(topic).map((q,index)=>({...q,topic,index})));
 const byId=new Map(topics.map(t=>[t.id,t]));
 const icons={
   bolger:'M2 16q5-20 10 0t10 0 10 0',
@@ -355,7 +356,7 @@ function questionStateKey(q){
 function questionBodyHtml(q){
  const draft=drafts[questionStateKey(q)]||'';
  const prompt=`<div class="q-prompt" id="prompt-${q.id}">${q.prompt}</div>`;
- const input=q.type==='mcq'?`<div class="q-choices" role="group" aria-labelledby="prompt-${q.id}">${shuffledChoices(q).map(({choice:c,index},i)=>`<button class="q-choice" data-choice="${index}" aria-pressed="false"><span class="choice-letter">${String.fromCharCode(65+i)}</span><span>${c}</span></button>`).join('')}</div>`:
+ const input=q.type==='mcq'?`<div class="q-choices${q.choices.length===4&&q.choices.every(c=>c.replace(/&\w+;/g,' ').length<13)?' q-choices--short':''}" role="group" aria-labelledby="prompt-${q.id}">${shuffledChoices(q).map(({choice:c,index},i)=>`<button class="q-choice" data-choice="${index}" aria-pressed="false"><span class="choice-letter">${String.fromCharCode(65+i)}</span><span>${c}</span></button>`).join('')}</div>`:
   q.type==='number'?numberFormHtml(q,draft):
   q.type==='matrix'?matrixFormHtml(q,draft):
   q.type==='reaction'?(q.reaction||''):

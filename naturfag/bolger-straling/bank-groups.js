@@ -1,0 +1,51 @@
+// The themes and the order of the exercises in the step-by-step banks. Topics
+// that set the theme on the questions themselves are not listed here.
+const groups={
+  bolger:[
+    ['Slik svinger en bølge','wv-b1 wv-b7 wv-b2'],
+    ['Frekvens og periode','wv-b13 wv-b4'],
+    ['Fart og bølgelengde','wv-b6 wv-b3 wv-b5 wv-b9 wv-b14'],
+    ['Når bølgen endrer seg','wv-b10 wv-b12 wv-b11 wv-b17']
+  ],
+  fenomener:[
+    ['Refleksjon','wv-f1 wv-f2 wv-f14'],
+    ['Brytning','wv-f4 wv-f5'],
+    ['Bøyning','wv-f8 wv-f9'],
+    ['Interferens','wv-f6 wv-f7'],
+    ['Resonans','wv-f10 wv-f11'],
+    ['Doppler','wv-f12']
+  ],
+  em:[
+    ['Spekteret','em-15 em-02 em-05 wv-b8'],
+    ['Farger','wv-f3 em-11 em-06 em-19'],
+    ['Energien i fotonene','em-12 em-01 em-07 em-16'],
+    ['Stråling rundt oss','em-08 em-09 em-10'],
+    ['Regn med lys','em-03 em-04 em-17']
+  ],
+  atomer:[
+    ['Elektroner skifter nivå','atom-01 atom-02 atom-03 atom-08 atom-17 atom-16 atom-10'],
+    ['Spektrallinjer','atom-04 atom-06 atom-07 atom-15 atom-18'],
+    ['Lag lyset selv','atom-21 atom-22'],
+    ['Fotonenergi','atom-19 atom-20'],
+    ['Fysikk 1','atom-05 atom-12 atom-13']
+  ],
+  universet:[
+    ['Stjerner og galakser','ce-u-01 ce-u-02 ce-u-03 ce-u-04'],
+    ['Farge og temperatur','ce-u-05 ce-u-17 ce-u-15'],
+    ['Linjer i stjernelyset','ce-u-07 wv-f13 ce-u-08 ce-u-10 ce-u-18'],
+    ['Big Bang','ce-u-11 ce-u-16 ce-u-14 ce-u-13 ce-u-12']
+  ],
+  kommunikasjon:[
+    ['Fra melding til bølge','com-01 com-02 com-03 com-04 com-05'],
+    ['Mobil og trådløst nett','com-06 com-09 com-07 com-08 com-10'],
+    ['Dekning','com-12 com-11']
+  ]
+};
+
+// A question that is missing from the list keeps its place at the end.
+export function arrangeQuestions({id,questions}) {
+  if (!groups[id]) return questions;
+  const theme=new Map(groups[id].flatMap(([title,ids])=>ids.split(' ').map(question=>[question,title])));
+  const place=[...theme.keys()],at=({id})=>place.includes(id)?place.indexOf(id):place.length;
+  return questions.map(q=>({...q,group:theme.get(q.id)??'Flere oppgaver'})).sort((a,b)=>at(a)-at(b));
+}
