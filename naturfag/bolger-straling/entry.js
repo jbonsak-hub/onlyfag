@@ -2,22 +2,23 @@ import {emTopic} from './em-spectrum.js?v=20261202-fotostrom';
 import {atomTopic} from './atom-topic.js?v=20261203-bohr-markering';
 import {universeTopic} from './universe-topic.js?v=20261215-planck';
 import {topics as communicationTopics} from './communication.js?v=20261210-elektronboks';
-import {startCourse} from './app.js?v=20261229-ra2';
+import {startCourse} from './app.js?v=20261230-ra4';
 import {topics as basicTopics} from './wave-basics.js?v=20261201-kompakte-introer';
 import {topics as waveTopics} from './waves.js?v=20261201-kompakte-introer';
-import {topics as radioTopics} from './radioactivity.js?v=20261229-ra2';
-import {topics as radioLessonTopics} from './radioaktivitet2/topic.js?v=20261229-ra2';
+import {topics as radioTopics} from './radioactivity.js?v=20261230-ra4';
 const params=new URLSearchParams(location.search);
-const topics=[...basicTopics,...waveTopics,emTopic,atomTopic,universeTopic,...communicationTopics,...radioTopics,...radioLessonTopics];
+const topics=[...basicTopics,...waveTopics,emTopic,atomTopic,universeTopic,...communicationTopics,...radioTopics];
 let topic=topics.some(item=>item.id===params.get('topic'))?params.get('topic'):'bolger';
-const views=topics.find(item=>item.id===topic).views||['fagstoff','oppgaver','begreper'];
-const view=views.includes(params.get('view'))?params.get('view'):'fagstoff';
+const {start}=topics.find(item=>item.id===topic);
+const views=[...(start?['kom-i-gang']:[]),'fagstoff','oppgaver','begreper'];
+const view=views.includes(params.get('view'))?params.get('view'):views[0];
 let anchor=params.get('section');
 if (view==='fagstoff' && anchor==='radon' && ['radioaktivitet','stralevern'].includes(topic)) {
  topic='stralevern';
  anchor='bakgrunnsstraling';
 }
-const section=view==='fagstoff'&&topics.find(item=>item.id===topic).sections.some(item=>item.anchor===anchor)?'/'+anchor:'';
+const page=view==='kom-i-gang'?start:view==='fagstoff'?topics.find(item=>item.id===topic):null;
+const section=page?.sections.some(item=>item.anchor===anchor)?'/'+anchor:'';
 if(params.get('embedded')!=='1'){location.replace('../naturfag#waves/'+topic+'/'+view+section);}else{
  // Keep bookmarks for the alpha-decay question now included in ra-q27.
  try {

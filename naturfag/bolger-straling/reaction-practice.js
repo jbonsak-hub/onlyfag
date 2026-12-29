@@ -1,4 +1,5 @@
 import {elementNames, rotation, shuffled} from './practice-isotopes.js?v=20261215-bank';
+import {sceneFigure,ionisingScene} from './atom-scenes.js?v=20261230-ra4';
 import {periodicTableFigure} from './periodic-table-figure.js?v=20261213-kjerne';
 
 const styles = `<style>
@@ -313,6 +314,8 @@ export const neptuniumChain = {
 
 export const ionisation = {
   id:'ra-q25',type:'open',level:'Start',
-  prompt:'Radioaktive atomkjerner er ustabile. Når de henfaller, kan de sende ut stråling med så høy energi at den er ioniserende. Hva betyr det?',
+  figure:sceneFigure('ionise','En partikkel passerer et atom med tre elektroner. Ett av elektronene blir slått løs.'),
+  mountFigure:root=>ionisingScene(root.querySelector('canvas')).dispose,
+  prompt:'Når en ustabil atomkjerne henfaller, kan den sende ut ioniserende stråling. Se hva strålingen gjør med atomet. Hva betyr det at strålingen er ioniserende?',
   answer:'Strålingen har nok energi til å rive løs elektroner fra atomer eller molekyler. Når et nøytralt atom mister et elektron, sitter vi igjen med et positivt ladd ion.'
 };

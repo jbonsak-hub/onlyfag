@@ -3,7 +3,7 @@ let pw;if(!process.argv.includes('--data-only')){for(const candidate of [process
 const root=path.resolve(__dirname,'..'),shots=path.resolve(root,'../research/bolger-straling-qa');
 const ids=['bolger','fenomener','em','atomer','universet','kommunikasjon','radioaktivitet','stralevern','atmosfaeren'];
 const moduleNames=['wave-basics','waves','em-spectrum','atom-topic','universe-topic','communication','radioactivity','cosmos-environment'];
-const {publishedIds,menuIds,radiationIds,radiationModules,modulePath,moduleUrl,browserModuleUrl,rendererPath}=require('./bolger-straling-paths.cjs');
+const {publishedIds,radiationIds,radiationModules,modulePath,moduleUrl,browserModuleUrl,rendererPath}=require('./bolger-straling-paths.cjs');
 const prototypeIds=ids.filter(id=>!publishedIds.includes(id));
 const questionTypes=['mcq','number','open','sort','matrix','diagram','reaction'];
 const temperatureSliderPosition=kelvin=>String(Math.round(1000*Math.log(kelvin/250)/Math.log(100)));
@@ -21,9 +21,20 @@ const matrixQuestions=[
  ['radioaktivitet','ra-q4',[2,0]],
  ['radioaktivitet','ra-q1',[0,0,0,2]],
  ['radioaktivitet','ra-q21',[1,0,1,0]],
+ ['stralevern','sv-q10',[1,0,1]],
 ];
-const radioactivityOrder=[19,18,2,25,27,4,8,7,23,24,1,6,21,11,5,28,9,10,13,15,26,12,14,16].map(id=>'ra-q'+id);
-const reactionIds=['ra-q23','ra-q24','ra-q5','ra-q14'];
+const radioactivityOrder=[19,32,18,2,27,28,25,8,4,7,31,23,24,29,1,6,21,11,5,14,30,9,10,13,15,12,26,16].map(id=>'ra-q'+id);
+const reactionIds=['ra-q32','ra-q31','ra-q23','ra-q24','ra-q29','ra-q5','ra-q14','ra-q30'];
+const radiationReactionIds=[1,3,4,6,8,9,12,14,15,16,17,18,20].map(id=>'sv-q'+id);
+// The step-by-step banks show one exercise at a time.
+async function openTask(scope,id){
+ await scope.locator('.q-card').first().waitFor({state:'attached'});
+ const step=scope.locator(`[data-bank-open="${id}"]`);
+ if(await step.count())await step.click();
+ const card=scope.locator(`.q-card[data-question="${id}"]`);
+ await card.waitFor();
+ return card;
+}
 const errors=[],failures=[],warnings=[],coverage=[];
 let fixtureClockFactory;
 // A limited DOM fixture for running the actual model controllers and examining
@@ -130,21 +141,21 @@ function assertMatrixQuestion(q,correct){
  assert.deepEqual(source.map(t=>t.id).sort(),ids.slice().sort());
  const unique=new Set(),numeric=new Map();
  for(const t of source){assert.ok(t.sections.length&&t.terms.length&&t.questions.length>=10,t.id);for(const q of t.questions){assert.ok(!unique.has(q.id)&&q.prompt&&q.answer,q.id);unique.add(q.id);assert.ok(questionTypes.includes(q.type),q.id);if(q.type==='mcq')assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.choices.length,q.id);if(q.type==='number'){assertNumericQuestion(q);numeric.set(q.id,q);}}}
- const expected={'wv-b3':5/2,'wv-b4':1/2.5,'wv-b5':345/440,'wv-b6':4/2,'wv-b9':340*3,'wv-f1':35,'wv-f6':3+3,'em-03':3e8/1e8,'em-04':3e8/(500e-9)/1e14,'em-17':500,'atom-05':-.24-(-.54),'atom-12':6.63e-34*5e14/1e-19,'com-04':5*8,'ra-q9':Math.log2(40/5)*5730,'ra-q10':3000*2**(-12/4),'sv-q7':250*20,'sv-q8':2.5*1000,'ce-a-08':340*(1-.3),'ce-a-09':238-230};
+ const expected={'wv-b3':5/2,'wv-b4':1/2.5,'wv-b5':345/440,'wv-b6':4/2,'wv-b9':340*3,'wv-f1':35,'wv-f6':3+3,'em-03':3e8/1e8,'em-04':3e8/(500e-9)/1e14,'em-17':500,'atom-05':-.24-(-.54),'atom-12':6.63e-34*5e14/1e-19,'com-04':5*8,'ra-q9':Math.log2(40/5)*5730,'ra-q10':3000*2**(-12/4),'sv-q5':Math.ceil(Math.log2(10)),'sv-q11':250*20,'sv-q13':.1/.0001,'ce-a-08':340*(1-.3),'ce-a-09':238-230};
  for(const [id,value]of Object.entries(expected)){const q=numeric.get(id);assert.ok(q,id);assert.ok(Math.abs(q.value-value)<1e-8*Math.max(1,Math.abs(value)),id+' incorrect answer');}
  assert.deepEqual(numeric.get('wv-b13').fields.map(field=>field.value),[10/15,1.5]);
  assert.deepEqual(numeric.get('wv-b14').fields.map(field=>field.value),[2,3,4,.25,.5]);
  assert.deepEqual(numeric.get('ra-q2').fields.map(({label,value})=>[label,value]),[['Protoner',26],['Nøytroner',30],['Nukleoner',56],['Protoner',53],['Nøytroner',78],['Nukleoner',131]]);
- const originalIds=[...Array.from({length:12},(_,i)=>'wv-b'+(i+1)),...Array.from({length:14},(_,i)=>'wv-f'+(i+1)),...['em','atom','com'].flatMap(p=>Array.from({length:12},(_,i)=>p+'-'+String(i+1).padStart(2,'0'))),...Array.from({length:16},(_,i)=>'ra-q'+(i+1)),...Array.from({length:17},(_,i)=>'sv-q'+(i+1)),...['ce-u','ce-a'].flatMap(p=>Array.from({length:14},(_,i)=>p+'-'+String(i+1).padStart(2,'0')))];
- const newRadioactivityIds=['ra-q18','ra-q19','ra-q21','ra-q23','ra-q24','ra-q25','ra-q26','ra-q27','ra-q28'];
+ const originalIds=[...Array.from({length:12},(_,i)=>'wv-b'+(i+1)),...Array.from({length:14},(_,i)=>'wv-f'+(i+1)),...['em','atom','com'].flatMap(p=>Array.from({length:12},(_,i)=>p+'-'+String(i+1).padStart(2,'0'))),...Array.from({length:16},(_,i)=>'ra-q'+(i+1)),...Array.from({length:20},(_,i)=>'sv-q'+(i+1)),...['ce-u','ce-a'].flatMap(p=>Array.from({length:14},(_,i)=>p+'-'+String(i+1).padStart(2,'0')))];
+ const newRadioactivityIds=['ra-q18','ra-q19','ra-q21','ra-q23','ra-q24','ra-q25','ra-q26','ra-q27','ra-q28','ra-q29','ra-q30','ra-q31','ra-q32'];
  assert.deepEqual([...unique].sort(),[...originalIds.filter(id=>!['atom-09','atom-11','ce-u-06','ce-u-09','ra-q3'].includes(id)),'wv-b13','wv-b14','wv-b17','atom-13','atom-15','atom-16','atom-17','atom-18','atom-19','atom-20','atom-21','atom-22','em-15','em-16','em-17','em-19','ce-u-15','ce-u-16','ce-u-17','ce-u-18',...newRadioactivityIds].sort());
- assert.equal(unique.size,147);
+ assert.equal(unique.size,154);
  const publicTopics=source.filter(t=>publishedIds.includes(t.id));
  assert.deepEqual(publicTopics.map(t=>t.id),publishedIds);
- assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,12,18,19,17,12,24,17]);
+ assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,12,18,19,17,12,28,20]);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='sort').map(question=>question.id),['em-15','atom-19','ra-q18']);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='diagram').map(question=>question.id),['em-19','atom-10','atom-21','atom-22']);
- assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='reaction').map(question=>question.id),reactionIds);
+ assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='reaction').map(question=>question.id),[...reactionIds,...radiationReactionIds]);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='matrix').map(question=>question.id),matrixQuestions.map(([,id])=>id));
  for(const [topicId,id,correct] of matrixQuestions)assertMatrixQuestion(source.find(topic=>topic.id===topicId).questions.find(q=>q.id===id),correct);
  assert.equal(publicTopics.find(topic=>topic.id==='bolger').questions.at(-1).id,'wv-b17');
@@ -165,7 +176,7 @@ function assertMatrixQuestion(q,correct){
  for(const [questionId,topicId] of [['wv-b8','em'],['wv-f3','em'],['wv-f13','universet']])assert.equal(source.find(t=>t.questions.some(q=>q.id===questionId))?.id,topicId,'Moved question belongs to its current teaching topic: '+questionId);
  const standingTask=publicTopics[0].questions.find(q=>q.id==='wv-b11');assert.ok(standingTask&&!/knut|\bbuk/i.test(standingTask.prompt+' '+standingTask.answer),'Standing-wave reasoning does not require the excluded glossary terms.');
  const publicEntry=fs.readFileSync(path.join(root,'naturfag/bolger-straling/entry.js'),'utf8');
- assert.deepEqual([...publicEntry.matchAll(/import \{(?:topics as \w+|emTopic|atomTopic|universeTopic)\} from ['"]([^'"]+)['"]/g)].map(m=>m[1].split('?')[0]).sort(),['./atom-topic.js','./communication.js','./em-spectrum.js','./radioactivity.js','./radioaktivitet2/topic.js','./universe-topic.js','./wave-basics.js','./waves.js'],'The published entry imports all released topic modules.');
+ assert.deepEqual([...publicEntry.matchAll(/import \{(?:topics as \w+|emTopic|atomTopic|universeTopic)\} from ['"]([^'"]+)['"]/g)].map(m=>m[1].split('?')[0]).sort(),['./atom-topic.js','./communication.js','./em-spectrum.js','./radioactivity.js','./universe-topic.js','./wave-basics.js','./waves.js'],'The published entry imports all released topic modules.');
  const {atomTopic}=sourceModules['atom-topic'];
  assert.equal(atomTopic.id,'atomer');
  assert.equal(atomTopic.sections[0].title,'Spekteret til hydrogen');
@@ -207,7 +218,7 @@ function assertMatrixQuestion(q,correct){
  const helperModules={};for(const name of ['atom-lab','waves-rainbow','isotope-data','math-presentation','animation-clock'])helperModules[name]=await import(moduleUrl(name));
  fixtureClockFactory=helperModules['animation-clock'].createAnimationClock;
  const {solutionHtml}=helperModules['math-presentation'];
- assert.equal(numeric.size,22,'All numeric questions receive the shared solution format.');
+ assert.equal(numeric.size,24,'All numeric questions receive the shared solution format.');
  for(const q of numeric.values()){const html=solutionHtml(q);assert.ok(html.includes('calc-lines')&&html.includes('calc-row')&&html.includes('calc-rhs'),q.id+' has aligned calculation rows');assert.notEqual(html,q.answer,q.id+' has the shared mathematical presentation');}
  const fallback={id:'not-a-worked-example',answer:'Keep this explanation.'};assert.equal(solutionHtml(fallback),fallback.answer);
  const streamQuestion=sourceModules.communication.topics[0].questions.find(question=>question.id==='com-10');
@@ -256,12 +267,12 @@ function assertMatrixQuestion(q,correct){
  assert.match(introSection.body,/id="ra-isotope-preset"/);
  assert.doesNotMatch(introSection.body,/<button\b[^>]*ra-concepts-toggle|class="rb-life-axis"/);
  assert.equal(radioactivity.sections[1].anchor,'nuklidekart');
- assert.equal(radioactivity.sections[1].title,'Nuklidekartet gir oss oversikten over alle kjente isotoper');
- assert.match(radioactivity.sections[1].body,/Én rute = én isotop/);
+ assert.equal(radioactivity.sections[1].title,'Nuklidekartet');
+ assert.match(radioactivity.sections[1].body,/<iframe\b[^>]*nuklidekart\.html\?[^"]*embedded=1/);
+ assert.deepEqual(radioactivity.start.sections.map(section=>section.anchor),['kjernen','isotoper','stabil','nuklidekart','henfall','likninger','veien','ladning','halveringstid','karbonklokka']);
  assert.doesNotMatch(JSON.stringify(radioactivity),/[Ee]lektroninnfang|\bEC\b|\b[ZN]\s*=\s*\d|\([ZN]\)/);
  assert.match(radioactivity.sections[2].body,/id="rd-decay-model"/);
  assert.ok(radioactivity.sections.every(section=>!section.body.includes('data-radon-from')));
- assert.match(radioactivity.sections.find(section=>section.anchor==='nuklidekart').body,/guide=1/);
  const [backgroundRadiation,doses]=protection.sections.slice(2,4);
  assert.deepEqual([backgroundRadiation.title,backgroundRadiation.anchor],['Bakgrunnsstråling','bakgrunnsstraling']);
  assert.match(backgroundRadiation.body,/data-radon-from="Ra-226" data-radon-to="Rn-222"/);
@@ -277,7 +288,8 @@ function assertMatrixQuestion(q,correct){
  const energySection=protection.sections.find(section=>section.anchor==='kjerneenergi');
  assert.deepEqual([...energySection.body.matchAll(/<button\b[^>]*data-ne-mode="([^"]+)"/g)].map(([,mode])=>mode),['fission','runaway','fusion']);
  assert.equal((energySection.body.match(/<canvas\b/g)||[]).length,1);
- assert.match(energySection.body,/<input\b[^>]*id="ne-time"/);
+ assert.match(energySection.body,/<input\b[^>]*id="ne-rods"/);
+ assert.equal(protection.sections.filter(section=>/fisjon/i.test(section.title)).length,1,'Fission and fusion share one section.');
  const usesNuclideChart=q=>q.figure?.includes('class="q-nuclide-chart"');
  assert.deepEqual(radioactivity.questions.map(q=>q.id),radioactivityOrder);
  // Exercise the whole isotope decks, including the rollover to the next shuffle.
@@ -337,9 +349,9 @@ function assertMatrixQuestion(q,correct){
  const [particleModel,radiationType]=alphaReaction.rows;
  assert.equal(particleModel.choices[particleModel.correct],'Modell 3');
  assert.deepEqual(radiationType.choices,['Alfa (α)','Beta pluss (β⁺)','Beta minus (β⁻)','Gamma (γ)']);
- for(const id of reactionIds){
-  const q=radioactivity.questions.find(q=>q.id===id);
-  assert.ok(q.figure&&typeof q.mountFigure==='function',id+' renders and grades an interactive exercise.');
+ for(const id of [...reactionIds,...radiationReactionIds]){
+  const q=[...radioactivity.questions,...protection.questions].find(q=>q.id===id);
+  assert.ok((q.figure||q.reaction)&&typeof q.mountFigure==='function',id+' renders and grades an interactive exercise.');
  }
  for(const [id,fields] of [['ra-q23',5],['ra-q24',7]]){
   const q=radioactivity.questions.find(q=>q.id===id);
@@ -351,6 +363,11 @@ function assertMatrixQuestion(q,correct){
  }
  const mapQuestions=radioactivity.questions.filter(usesNuclideChart);
  assert.deepEqual(mapQuestions.map(q=>q.id),['ra-q1','ra-q6','ra-q21','ra-q11','ra-q14','ra-q16']);
+ for(const topic of [radioactivity,protection]){
+  const groups=topic.questions.map(q=>q.group);
+  assert.ok(groups.every(Boolean),topic.id+' groups every exercise by theme');
+  assert.equal(groups.filter((group,i)=>group!==groups[i-1]).length,new Set(groups).size,topic.id+' keeps each theme together');
+ }
  assert.ok(radioactivityOrder.indexOf('ra-q24')<radioactivityOrder.indexOf(mapQuestions[0].id),'Reaction practice precedes the first map exercise.');
  for(const id of ['ra-q1','ra-q21'])assert.match(mapQuestions.find(q=>q.id===id).figure,/legend=0/);
  assert.deepEqual(mapQuestions.filter(q=>q.figure.includes('data-details')).map(q=>q.id),['ra-q16']);
@@ -644,7 +661,7 @@ function assertMatrixQuestion(q,correct){
  await page.goto(url);await page.locator('.topic-card').first().waitFor();
  const data=await page.evaluate(async urls=>{const modules=await Promise.all(urls.map(url=>import(url)));return modules.flatMap(m=>m.topics??[m.emTopic??m.atomTopic??m.universeTopic]).map(t=>({id:t.id,title:t.title,sections:t.sections.length,questions:t.questions,terms:t.terms.length}));},moduleNames.map(browserModuleUrl));
  await attempt('Complete, distinct, well-formed question data',async()=>{
- assert.equal(data.length,9);const seen=new Set();for(const t of data){assert.ok(t.sections>0&&t.terms>0);assert.ok(t.questions.length>=10,t.id);for(const q of t.questions){assert.ok(!seen.has(q.id),'duplicate '+q.id);seen.add(q.id);assert.ok(q.prompt&&q.answer,q.id);assert.ok(questionTypes.includes(q.type),q.id);if(q.type==='mcq')assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.choices.length,q.id);if(q.type==='number')assertNumericQuestion(q);}}assert.equal(seen.size,147);});
+ assert.equal(data.length,9);const seen=new Set();for(const t of data){assert.ok(t.sections>0&&t.terms>0);assert.ok(t.questions.length>=10,t.id);for(const q of t.questions){assert.ok(!seen.has(q.id),'duplicate '+q.id);seen.add(q.id);assert.ok(q.prompt&&q.answer,q.id);assert.ok(questionTypes.includes(q.type),q.id);if(q.type==='mcq')assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.choices.length,q.id);if(q.type==='number')assertNumericQuestion(q);}}assert.equal(seen.size,154);});
  async function route(id,view='fagstoff',section){
   const isPublished=publishedIds.includes(id);
   await page.goto((isPublished?base+'/naturfag.html#waves/':url+'#')+id+'/'+view+(section?'/'+section:''));
@@ -955,125 +972,27 @@ function assertMatrixQuestion(q,correct){
   assert.equal(await current.getAttribute('aria-pressed'),'false');
   assert.equal(await content.locator('main').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
  });
- await attempt('Radioactivity guide balances short steps and keeps answers still on a laptop',async()=>{
-  await page.setViewportSize({width:1366,height:768});
-  const content=await route('radioaktivitet','fagstoff','nuklidekart');
-  const guide=content.locator('.ra-nuclide-guide');
-  const next=guide.locator('#ra-nuclide-guide-next');
-  const bounds=selector=>guide.locator(selector).evaluate(el=>{
-   const r=el.getBoundingClientRect(),outer=el.closest('.ra-nuclide-guide').getBoundingClientRect();
-   return {top:r.top-outer.top,left:r.left-outer.left,width:r.width,height:r.height};
-  });
-  await next.click();
-  const stable=await bounds('.ra-nuclide-guide-copy'),panel=await bounds('.ra-nuclide-guide-panel');
-  assert.ok(stable.top>panel.top+panel.height*.18,'The short explanation has breathing room below navigation.');
-  await next.click();
-  const choices=await bounds('.ra-guide-options');
-  assert.ok(choices.left>panel.left+10 && choices.width<panel.width*.9);
-  await guide.locator('[data-guide-choice="1"]').click();
-  assert.deepEqual(await bounds('.ra-guide-options'),choices,'Feedback leaves the answer buttons in place.');
-  await next.click();
-  await next.click();
-  const move=await bounds('.ra-move-grid');
-  await next.click();
-  assert.equal((await bounds('.ra-move-grid')).width,move.width);
-  await next.click();
-  const oxygen=await bounds('[data-oxygen-mass="16"]');
-  assert.ok(Math.abs(oxygen.left+oxygen.width/2-panel.left-panel.width/2)<2);
-  assert.ok(Math.abs(oxygen.top+oxygen.height/2-panel.top-panel.height/2)<panel.height*.12);
+ await attempt('The full nuclide chart is built into the radioactivity page',async()=>{
+  for(const [width,height] of [[1366,768],[390,844]]){
+   await page.setViewportSize({width,height});
+   const content=await route('radioaktivitet','fagstoff','nuklidekart');
+   const frame=content.locator('iframe.ra-chart'),chart=frame.contentFrame();
+   await chart.locator('#loading').waitFor({state:'detached'});
+   const box=await frame.evaluate(el=>({share:el.clientHeight/innerHeight,width:el.clientWidth/el.closest('.content-section').clientWidth}));
+   assert.ok(box.share>.6&&box.share<=1&&box.width>.95,JSON.stringify({width,box}));
+   assert.equal(await chart.locator('.brand').isVisible(),false,'The chart uses the header of the page around it.');
+   const search=chart.getByRole('textbox',{name:'Søk etter nuklide'});
+   await search.fill('C-14');
+   await search.press('Enter');
+   await chart.locator('#details-toggle').click();
+   await chart.locator('#details .nuclide-name').filter({hasText:'karbon-14'}).waitFor();
+   assert.equal(await chart.locator('html').evaluate(html=>html.scrollWidth<=html.clientWidth+1),true,'The chart fits '+width+' px.');
+   assert.equal(await content.locator('html').evaluate(html=>html.scrollWidth<=html.clientWidth+1),true);
+  }
  });
- await attempt('Radioactivity and nuclear energy deep links open their lesson sections',async()=>{
+ await attempt('Radiation deep links open their lesson sections',async()=>{
   await page.setViewportSize({width:390,height:844});
   const content=await route('radioaktivitet','fagstoff','nuklidekart');
-  const guide=content.locator('.ra-nuclide-guide');
-  const chart=guide.frameLocator('iframe');
-  await chart.locator('html[data-guide-step="axes"]').waitFor();
-  assert.equal(await chart.locator('#axis-z').textContent(),'Antall protoner');
-  assert.equal(await chart.locator('#axis-n').textContent(),'Antall nøytroner');
-  const next=guide.getByRole('button',{name:'Neste',exact:true});
-  const gridSize=()=>guide.locator('.ra-move-grid').evaluate(el=>[el.clientWidth,el.clientHeight]);
-  let moveSize;
-  const checkOption=async (wrong,correct)=>{
-   const options=guide.locator('.ra-guide-options');
-   const feedback=guide.locator('#ra-guide-option-feedback');
-   assert.ok(await options.evaluate(el=>{
-    const question=el.parentElement.getBoundingClientRect();
-    const choice=el.querySelector('button').getBoundingClientRect();
-    return choice.left>=question.left+10 && choice.right<=question.right+1;
-   }),'Answer choices are indented and fit the question column.');
-   await options.locator(`[data-guide-choice="${wrong}"]`).click();
-   assert.match(await feedback.innerText(),/^Prøv igjen/);
-   await options.locator(`[data-guide-choice="${correct}"]`).press('Enter');
-   assert.match(await feedback.innerText(),/^Riktig/);
-  };
-  await checkOption(0,1);
-  for(const step of ['stable','neutron-rich','neutron-poor','moves','decay-explore','oxygen-quiz']){
-   await next.click();
-   assert.equal(await guide.getAttribute('data-guide-step'),step);
-   if(step==='moves'){
-    moveSize=await gridSize();
-    assert.equal(await guide.locator('.ra-nuclide-guide-progress').innerText(),'5 av 7');
-    assert.equal(await guide.locator('h3').innerText(),'Hvordan flytter kjernen seg?');
-    assert.equal(await guide.locator('iframe').isVisible(),false);
-    for(const [id,x,y,product] of [['alpha',-2,-2,'Po'],['beta-',-1,1,'N'],['beta+',1,-1,'O'],['gamma',0,0,'Ba']]){
-     const tile=guide.locator(`.ra-move-grid [data-move="${id}"]`),row=guide.locator(`.ra-move-examples [data-move="${id}"]`);
-     const offset=await tile.evaluate(el=>{
-      const grid=el.parentElement.getBoundingClientRect(),cell=el.getBoundingClientRect();
-      return [Math.round(5*(cell.left-grid.left)/grid.width)-2,2-Math.round(5*(cell.top-grid.top)/grid.height)];
-     });
-     assert.deepEqual(offset,[x,y]);
-     await tile.press('Enter');
-     assert.equal(await row.getAttribute('aria-pressed'),'true');
-     assert.equal(await row.locator('.rd-nuclide-symbol').nth(1).textContent(),product);
-    }
-    await guide.locator('.ra-move-examples [data-move="beta+"]').click();
-    assert.equal(await guide.locator('.ra-move-grid [data-move="beta+"]').getAttribute('aria-pressed'),'true');
-    await guide.getByRole('button',{name:'Forrige'}).click();
-    await chart.locator('html[data-guide-step="neutron-poor"]').waitFor();
-    await next.click();
-    continue;
-   }
-   await chart.locator(`html[data-guide-step="${step}"]`).waitFor();
-   if(step==='neutron-rich')await checkOption(1,0);
-   if(step==='neutron-poor')await checkOption(0,1);
-   if(step==='decay-explore'){
-    assert.deepEqual(await gridSize(),moveSize,'The decay diagram has the same size in both steps.');
-    const reaction=guide.locator('.ra-guide-reaction');
-    for(const [mode,label,symbols] of [
-     ['alpha','Alfahenfall',['Sm','Nd','He']],
-     ['beta-','Beta minus',['Pm','Sm']],
-     ['beta+','Beta pluss',['Eu','Sm']],
-     ['gamma','Gammaovergang',['Sm*','Sm']]
-    ]){
-     await guide.locator(`.ra-move-grid [data-move="${mode}"]`).press('Enter');
-     await reaction.getByText(label,{exact:true}).waitFor();
-     assert.deepEqual(await reaction.locator('.rd-nuclide-symbol').allTextContents(),symbols);
-    }
-    assert.equal(await chart.locator('#search-input').isVisible(),false);
-   }
-  }
-  assert.equal(await next.isDisabled(),true);
-  assert.equal(await chart.locator('#chart-mini').isVisible(),false);
-  assert.equal(await chart.locator('#chain-toggle').isVisible(),false);
-  assert.equal(await chart.locator('#search-input').isVisible(),false);
-  const oxygenMap=chart.locator('#chart');
-  const oxygenFeedback=guide.locator('#ra-guide-oxygen-feedback');
-  for(const [mass,keys,expected] of [
-   [15,['ArrowDown','ArrowRight'],'N-15'],
-   [16,[],'O-16'],
-   [19,['ArrowUp','ArrowLeft'],'F-19']
-  ]){
-   await guide.locator(`[data-oxygen-mass="${mass}"]`).click();
-   await chart.locator(`html[data-oxygen-mass="${mass}"]`).waitFor();
-   if(mass===15){
-    await oxygenMap.press('Enter');
-    await oxygenFeedback.getByText(/^Prøv igjen/).waitFor();
-   }
-   for(const key of keys)await oxygenMap.press(key);
-   await oxygenMap.press('Enter');
-   await oxygenFeedback.getByText(/^Riktig/).waitFor();
-   assert.ok((await oxygenFeedback.innerText()).includes(expected));
-  }
   const background=/\/naturfag(?:\.html)?#waves\/stralevern\/fagstoff\/bakgrunnsstraling$/;
   for(const topic of radiationIds)for(const oldRoute of [`${url}#${topic}/fagstoff/radon`,`${base}/naturfag/bolger-straling.html?topic=${topic}&view=fagstoff&section=radon`]){
    await page.goto(oldRoute);
@@ -1097,70 +1016,62 @@ function assertMatrixQuestion(q,correct){
   await route('stralevern','fagstoff','kjerneenergi');
   await content.locator('.ne-energy canvas').waitFor();
  });
- await attempt('Nuclear energy modes share a scrubber and one responsive scene',async()=>{
+ await attempt('Fission and fusion advance one step at a time in a responsive scene',async()=>{
   await page.setViewportSize({width:1366,height:768});
   const content=await route('stralevern','fagstoff','kjerneenergi');
-  const model=content.locator('.ne-energy');
-  const scene=model.locator('canvas#ne-scene'),time=model.locator('#ne-time'),play=model.locator('#ne-play');
+  const model=content.locator('.ne-energy'),scene=model.locator('canvas#ne-scene');
+  const next=model.locator('#ne-next'),description=model.locator('#ne-description'),rods=model.locator('#ne-rods');
   const current=()=>model.locator('[data-ne-step][aria-current="step"]').getAttribute('data-ne-step');
   const snapshot=()=>scene.evaluate(async canvas=>{
-   // Compare the drawing itself, independent of the labels and controls.
-   await new Promise(requestAnimationFrame);
+   await new Promise(done=>setTimeout(done,70));
    const sample=document.createElement('canvas');
    sample.width=64;sample.height=32;
    sample.getContext('2d').drawImage(canvas,0,0,64,32);
    return sample.toDataURL();
   });
-  assert.deepEqual(await time.evaluate(el=>[el.type,el.min,el.max,el.step]),['range','0','1000','1']);
-  const outcomes=new Set();
-  for(const mode of ['fission','runaway','fusion']){
+  for(const [mode,steps,start,end] of [
+   ['fission',5,/Uran-235/,/kontrollstavene/i],['runaway',6,/ingen kontrollstaver/,/førte til \d+ spaltinger/],['fusion',4,/15 millioner grader/,/stråler ut som lys/]
+  ]){
    await model.locator(`[data-ne-mode="${mode}"]`).press('Enter');
    assert.equal(await model.locator('[data-ne-mode][aria-pressed="true"]').getAttribute('data-ne-mode'),mode);
-   assert.equal(await time.inputValue(),'0');
-   assert.equal(await play.getAttribute('aria-label'),'Spill av');
-   assert.equal(await current(),'0');
-   const descriptions=new Set();
-   assert.equal(await model.locator('button[data-ne-step]').count(),4);
-   for(const step of [0,2,1,3]){
-    await model.locator(`button[data-ne-step="${step}"]`).click();
+   assert.equal(await model.locator('button[data-ne-step]').count(),steps);
+   assert.match(await description.innerText(),start);
+   assert.equal(await rods.isVisible(),false);
+   const pictures=new Set([await snapshot()]),texts=new Set([await description.innerText()]);
+   for(let step=0;step<steps;step++){
+    await next.press('Enter');
     assert.equal(await current(),String(step));
-    assert.equal(Math.min(3,Math.floor(Number(await time.inputValue())/250)),step);
-    const caption=(await model.locator('#ne-description').innerText()).trim();
-    assert.ok(caption);
-    descriptions.add(caption);
+    pictures.add(await snapshot());texts.add(await description.innerText());
    }
-   assert.equal(descriptions.size,4);
-   await time.fill('125');
-   const start=await snapshot();
-   await time.fill('875');
-   const late=await snapshot();
-   assert.ok(start!==late,mode+' redraws the scene when seeking');
-   outcomes.add(late);
+   assert.equal(pictures.size,steps+1,mode+' shows a new picture in every step');
+   assert.equal(texts.size,steps+1,mode+' explains every step');
+   assert.match(await description.innerText(),end);
+   // Any step can be opened directly, also backwards.
+   await model.locator('button[data-ne-step="1"]').click();
+   assert.equal(await current(),'1');
+   assert.equal(await rods.isVisible(),false);
   }
-  assert.equal(outcomes.size,3,'Each process has its own visual outcome');
-  await time.fill('249');
-  assert.equal(await current(),'0');
-  await time.press('ArrowRight');
-  assert.equal(await time.inputValue(),'250');
-  assert.equal(await current(),'1');
-  await time.press('Home');
-  await play.press('Enter');
-  await page.waitForFunction(()=>document.getElementById('waves-module-frame').contentDocument.getElementById('ne-time').valueAsNumber>0);
-  assert.equal(await play.getAttribute('aria-label'),'Pause');
-  await time.fill('620');
-  assert.equal(await play.getAttribute('aria-label'),'Spill av');
-  assert.equal(await current(),'2');
+  await model.locator('[data-ne-mode="fission"]').click();
+  await model.locator('button[data-ne-step="4"]').click();
+  assert.equal(await next.isVisible(),false);
+  await rods.fill('0');
+  assert.equal(await rods.getAttribute('aria-valuetext'),'helt nede');
+  await model.locator('#ne-restart').click();
+  assert.match(await description.innerText(),/Uran-235/);
   for(const [width,height] of [[1366,768],[1137,650],[390,844],[320,700]]){
    await page.setViewportSize({width,height});
-   const layout=await model.evaluate(el=>{
-    const scene=el.querySelector('canvas').getBoundingClientRect();
-    const controls=[...el.querySelectorAll('button,input')].map(control=>control.getBoundingClientRect());
-    return {overflow:el.scrollWidth-el.clientWidth,sceneWidth:scene.width,sceneHeight:scene.height,
-     controlsFit:controls.every(box=>box.left>=-1&&box.right<=innerWidth+1&&box.width>0&&box.height>0),
-     height:Math.max(scene.bottom,...controls.map(box=>box.bottom))-Math.min(scene.top,...controls.map(box=>box.top))};
-   });
-   assert.ok(layout.overflow<=1&&layout.controlsFit&&layout.sceneWidth>210&&layout.sceneHeight>120&&layout.height<=height,JSON.stringify({width,layout}));
-   assert.equal(await time.inputValue(),'620','Resizing preserves the paused frame');
+   for(const mode of ['runaway','fission']){
+    await model.locator(`[data-ne-mode="${mode}"]`).click();
+    if(mode==='fission')await model.locator('button[data-ne-step="4"]').click();
+    const layout=await model.evaluate(el=>{
+     const scene=el.querySelector('canvas').getBoundingClientRect();
+     const controls=[...el.querySelectorAll('button,input')].map(control=>control.getBoundingClientRect()).filter(box=>box.width);
+     return {overflow:el.scrollWidth-el.clientWidth,sceneWidth:scene.width,sceneHeight:scene.height,
+      controlsFit:controls.every(box=>box.left>=-1&&box.right<=innerWidth+1),
+      height:Math.max(scene.bottom,...controls.map(box=>box.bottom))-Math.min(scene.top,...controls.map(box=>box.top))};
+    });
+    assert.ok(layout.overflow<=1&&layout.controlsFit&&layout.sceneWidth>210&&layout.sceneHeight>120&&layout.height<=height,JSON.stringify({width,mode,layout}));
+   }
   }
  });
  await attempt('Decay comparison and animation fit the same screen',async()=>{
@@ -1268,7 +1179,7 @@ function assertMatrixQuestion(q,correct){
   await page.setViewportSize({width:1366,height:900});
   const content=await route('atomer'),universe=data.find(topic=>topic.id==='universet');
   const topics=page.locator('[data-waves-toggle]');
-  assert.deepEqual(await topics.evaluateAll(buttons=>buttons.map(button=>button.dataset.wavesToggle)),menuIds);
+  assert.deepEqual(await topics.evaluateAll(buttons=>buttons.map(button=>button.dataset.wavesToggle)),publishedIds);
   const nav=page.locator('[data-waves-toggle="universet"]');
   assert.equal(await nav.innerText(),'Stjerner og universet');
   await nav.click();
@@ -1938,7 +1849,7 @@ function assertMatrixQuestion(q,correct){
   ]){
    const content=await route(topic,'oppgaver');
    assert.equal(await content.locator('#question-summary').count(),0);
-   const exercise=content.locator(`[data-question="${id}"]`),inputs=exercise.locator('input');
+   const exercise=await openTask(content,id),inputs=exercise.locator('input');
    assert.equal(await inputs.count(),values.length);
    await inputs.first().fill(values[0]);
    await exercise.getByRole('button',{name:'Sjekk',exact:true}).click();
@@ -1949,7 +1860,7 @@ function assertMatrixQuestion(q,correct){
    assert.equal(await exercise.locator('.q-number-result[data-correct=true]').count(),values.length);
    await exercise.locator('.q-status').waitFor();
    await page.reload();
-   await exercise.waitFor();
+   await openTask(content,id);
    assert.equal(await exercise.locator('.q-status').isVisible(),false);
    for(let i=0;i<values.length;i++)assert.equal(await inputs.nth(i).inputValue(),'');
    assert.equal(await exercise.locator('.q-number-result[data-correct]').count(),0);
@@ -1961,7 +1872,7 @@ function assertMatrixQuestion(q,correct){
    ['ra-q2','.q-number-part legend',3],['ra-q27','.q-matrix-choice-set legend > span:first-child',1],
    ['ra-q23','.rp-isotope',3],['ra-q1','.q-prompt',1],['ra-q14','.q-prompt',3]
   ]){
-   const card=bank.locator(`[data-question="${id}"]`),next=card.locator('.q-next-variant');
+   const card=await openTask(bank,id),next=card.locator('.q-next-variant');
    const check=card.locator('button[type=submit]');
    const task=card.locator(selector),before=await task.allTextContents();
    assert.equal(await next.isVisible(),false,id);
@@ -1987,13 +1898,14 @@ function assertMatrixQuestion(q,correct){
  await attempt('Reaction and nuclide-chart exercises check independent answers',async()=>{
   await page.setViewportSize({width:390,height:844});
   const bank=await route('radioaktivitet','oppgaver');
-  const task=id=>bank.locator(`.q-card[data-question="${id}"]`);
+  const task=id=>openTask(bank,id);
+  await bank.locator('.q-card').first().waitFor({state:'attached'});
   assert.deepEqual(await bank.locator('.q-card').evaluateAll(cards=>cards.map(card=>card.dataset.question)),radioactivityOrder);
   for(const [id,answers] of [
    ['ra-q23',['Po-218','P-32','beta+','Tc-99','beta-']],
    ['ra-q24',['Pa-233','beta-','alpha','gamma','Ra-225','Ac-225','alpha']]
   ]){
-   const exercise=task(id),inputs=exercise.locator('[data-rp-field]'),status=exercise.locator('.rp-feedback');
+   const exercise=await task(id),inputs=exercise.locator('[data-rp-field]'),status=exercise.locator('.rp-feedback');
    const check=exercise.getByRole('button',{name:'Sjekk',exact:true});
    assert.equal(await inputs.count(),answers.length);
    if(id==='ra-q23')assert.equal(await exercise.locator('.q-figure .q-periodic-table').isVisible(),true);
@@ -2013,7 +1925,7 @@ function assertMatrixQuestion(q,correct){
    assert.match(await status.innerText(),/Riktig/);
    assert.equal(await exercise.locator('.q-status').isVisible(),true);
   }
-  const lead=task('ra-q5'),form=lead.locator('[data-chart-practice="lead"]');
+  const lead=await task('ra-q5'),form=lead.locator('[data-chart-practice="lead"]');
   assert.equal(await lead.locator('.q-lead-grid svg:visible').count(),1);
   await form.locator('[name="colors"]').fill('Stabil, alfa, beta minus og beta pluss.');
   for(const [mass,mode,daughter] of [[201,'beta-plus','Tl-201'],[204,'alpha','Hg-200'],[208,'stable',''],[209,'beta-minus','Bi-209']]){
@@ -2022,7 +1934,7 @@ function assertMatrixQuestion(q,correct){
   }
   await form.getByRole('button',{name:'Sjekk',exact:true}).click();
   assert.match(await form.getByRole('status').innerText(),/Alle radene stemmer/);
-  const uranium=task('ra-q14'),uraniumForm=uranium.locator('[data-chart-practice="uranium"]');
+  const uranium=await task('ra-q14'),uraniumForm=uranium.locator('[data-chart-practice="uranium"]');
   await uranium.locator('.q-nuclide-chart').scrollIntoViewIfNeeded();
   const chart=uranium.frameLocator('.q-nuclide-chart');
   await chart.locator('#loading').waitFor({state:'detached'});
@@ -2039,10 +1951,10 @@ function assertMatrixQuestion(q,correct){
   }
   await uraniumForm.getByRole('button',{name:'Sjekk',exact:true}).click();
   assert.match(await uraniumForm.getByRole('status').innerText(),/Riktig/);
-  const smoke=task('ra-q26');
+  const smoke=await task('ra-q26');
   await smoke.locator('[data-smoke-toggle]').check();
   assert.match(await smoke.locator('[data-smoke-status]').innerText(),/Alarm på/);
-  const detailed=task('ra-q16').locator('.q-nuclide-chart');
+  const detailed=(await task('ra-q16')).locator('.q-nuclide-chart');
   await detailed.scrollIntoViewIfNeeded();
   const detailChart=detailed.contentFrame();
   const search=detailChart.getByRole('textbox',{name:'Søk etter nuklide'});
@@ -2055,7 +1967,7 @@ function assertMatrixQuestion(q,correct){
  });
  await attempt('Isotope use tabs keep drafts separate and load one nuclide chart',async()=>{
   const bank=await route('radioaktivitet','oppgaver');
-  const card=bank.locator('[data-question="ra-q16"]');
+  const card=await openTask(bank,'ra-q16');
   const tablist=card.getByRole('tablist',{name:'Bruk av isotoper'});
   const tabs=tablist.getByRole('tab');
   const regions=['astatine','F-18','I-123','Cu-64','H-3','C-13','Co-60','Cs-137','O-18','Cl-36','Ir-192','Cu-63'];
@@ -2099,7 +2011,7 @@ function assertMatrixQuestion(q,correct){
   try{
    const content=await route('radioaktivitet','oppgaver');
    await page.reload();
-   const bookmark=content.locator('[data-question="ra-q27"] .q-bookmark');
+   const bookmark=(await openTask(content,'ra-q27')).locator('.q-bookmark');
    await bookmark.waitFor();
    assert.equal(await bookmark.getAttribute('aria-pressed'),'true');
    assert.equal(await content.locator('[data-question="ra-q22"]').count(),0);
@@ -2342,7 +2254,7 @@ function assertMatrixQuestion(q,correct){
   await page.setViewportSize({width,height:844});
   for(const [view,selector] of [['fagstoff','.content-section'],['oppgaver','.q-card']]){
    const content=await route(id,view);
-   await content.locator(selector).first().waitFor();
+   await content.locator(selector+':visible').first().waitFor();
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'Host document overflow: '+view);
    assert.equal(await content.locator('html').evaluate(html=>html.scrollWidth>html.clientWidth+1),false,'Rendered content overflow: '+view);
   }
@@ -2621,7 +2533,7 @@ function assertMatrixQuestion(q,correct){
    const width=topicId==='bolger'?1366:320;
    await page.setViewportSize({width,height:844});
    const topic=await route(topicId,'oppgaver');
-   const card=topic.locator(`.q-card[data-question="${id}"]`),form=card.locator('form.q-matrix-form');
+   const card=await openTask(topic,id),form=card.locator('form.q-matrix-form');
    await form.waitFor();
    const rows=form.locator('[data-matrix-row]'),status=card.locator('.q-status');
    const feedback=form.locator('.q-matrix-feedback[role=status]'),check=form.getByRole('button',{name:'Sjekk',exact:true});
@@ -2698,6 +2610,7 @@ function assertMatrixQuestion(q,correct){
    assert.equal(await picked(0,correct[0]),false);
    assert.equal(await picked(0,wrong),true);
    await page.reload();
+   await openTask(topic,id);
    await form.waitFor();
    assert.equal(await form.locator('input:checked').count(),0);
    assert.ok((await form.locator('select').evaluateAll(fields=>fields.map(field=>field.value))).every(value=>value===''));
@@ -2716,6 +2629,7 @@ function assertMatrixQuestion(q,correct){
    assert.equal(await rows.and(form.locator('[data-result=correct]')).count(),correct.length);
    assert.equal(await card.locator('.solution').isVisible(),true);
    await page.reload();
+   await openTask(topic,id);
    await form.waitFor();
    assert.equal(await status.isVisible(),false);
    assert.equal(await form.locator('input:checked').count(),0);

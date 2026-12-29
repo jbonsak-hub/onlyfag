@@ -1,4 +1,4 @@
-import {createReactionVariant, missingReactions, neptuniumChain, ionisation} from './reaction-practice.js?v=20261215-bank';
+import {createReactionVariant, missingReactions, neptuniumChain, ionisation} from './reaction-practice.js?v=20261230-ra4';
 import {leadQuestion, uraniumQuestion, chainVariants, isotopeUsesQuestion} from './chart-practice.js?v=20261215-oksygen18';
 import {smokeDetectorQuestion} from './smoke-detector-question.js?v=20261213-nuklidekart';
 import {nuclideChartFigure} from './nuclide-chart-figure.js?v=20261215-bank';
@@ -7,7 +7,10 @@ import {rotation} from './practice-isotopes.js?v=20261215-bank';
 import {
   firstCountingQuestion, nextCountingQuestion, firstSymbolQuestion, nextSymbolQuestion, firstChartQuestion, nextChartQuestion
 } from './isotope-practice.js?v=20261215-bank';
-import {isotopeGroupingFigure, mountIsotopeGrouping} from './isotope-grouping.js?v=20261213-kjerne';
+import {isotopeGroupingFigure, mountIsotopeGrouping} from './isotope-grouping.js?v=20261230-ra4';
+
+import {sceneFigure,mountGammaScene,mountElectronOrigins} from './atom-scenes.js?v=20261230-ra4';
+import {buildTask,mapMoveTask,balanceTask,halfLifeTask} from './nucleus-tasks.js?v=20261230-ra4';
 
 const ink='var(--ink,#20352e)', muted='var(--muted,#52685f)', grid='var(--line,#cddbd1)';
 const background='var(--bg,#edf1eb)', surface='var(--surface,#fff)';
@@ -16,18 +19,17 @@ const green='var(--green,#236448)', blue='var(--blue,#2677a0)', orange='var(--or
 function figure(id,title,description,content,height=180){
   return `<svg data-radioactivity-figure="${id}" viewBox="0 0 360 ${height}" role="img" aria-labelledby="${id}-title ${id}-desc">
     <title id="${id}-title">${title}</title><desc id="${id}-desc">${description}</desc>
-    <rect width="360" height="${height}" rx="9" fill="${background}"/>
-    <g fill="${ink}" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">${content}</g>
+    <defs>${[['p','#ff9a5c','#d8652c','#8f3712'],['n','#7cc0fb','#3a86cc','#164a80']].map(([kind,...stops])=>`<radialGradient id="${id}-${kind}" cx=".36" cy=".3" r=".75">${stops.map((color,i)=>`<stop offset="${[0,.5,1][i]}" stop-color="${color}"/>`).join('')}</radialGradient>`).join('')}</defs>
+    <g fill="${ink}" font-family="Inter,system-ui,sans-serif" font-size="16" text-anchor="middle">${content}</g>
   </svg>`;
 }
 
 const text=(x,y,value,style='')=>`<text x="${x}" y="${y}" ${style}>${value}</text>`;
 const line=(x1,y1,x2,y2,color=grid)=>`<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${color}" stroke-width="1.3"/>`;
 
-function particle(kind,x,y,r=9){
-  const color=kind==='p'?'#b55325':'#246b99';
+function particle(kind,x,y,r=9,id='ra-q4'){
   return `<g transform="translate(${x} ${y})" aria-hidden="true">
-    <circle r="${r}" fill="${color}" stroke="${background}" stroke-width="1.3"/>
+    <circle r="${r}" fill="url(#${id}-${kind})"/>
     ${kind==='p'?`<path d="M-3 0h6M0-3v6" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>`:''}
   </g>`;
 }
@@ -57,13 +59,6 @@ const alphaModels=figure('ra-q4','Fire modeller av partikler',
     +text(x,91,index+1,'font-weight="700"')).join('')
   +particle('p',64,117,7)+text(103,123,'Proton')
   +particle('n',220,117,7)+text(268,123,'Nøytron'),141);
-
-const gammaFigure=figure('ra-q8','En eksitert atomkjerne sender ut et gammafoton',
-  'En klynge av protoner og nøytroner står til venstre. En bølgestrek med pil går fra kjernen mot høyre.',
-  `<g transform="translate(30 0)"><ellipse cx="90" cy="47" rx="42" ry="35" fill="${surface}" stroke="${muted}" stroke-dasharray="4 4"/>
-  ${nucleus(90,44,['p','n','n','p','n','p','n'])}
-  <path d="M134 47q5-12 10 0t10 0 10 0 10 0 10 0 10 0 10 0 10 0 10 0h20m-7-6 7 6-7 6" fill="none" stroke="${blue}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-  ${text(90,106,'Eksitert kjerne')}${text(206,31,'Gammafoton')}</g>`,124);
 
 const plot={x:59,y:47,width:274,height:132};
 function graph(id,title,description,{maxX,maxY,xTicks,yTicks,xLabel,yLabel,draw}){
@@ -119,19 +114,19 @@ const trialsGraph=graph('ra-q13','To forsøk med 16 radioaktive kjerner',
       ${text(x(2),y(values[2])+(label==='A'?-11:19),label,`fill="${color}" font-weight="700"`)}`).join('')
   });
 
+const stones=[[-86,-14,31,22,-8],[-54,-42,29,20,14],[-6,-52,32,19,-4],[45,-45,30,21,10],[84,-17,29,23,-12],[80,22,32,22,8],[36,47,33,20,-6],[-18,50,30,21,9],[-66,31,33,23,-10]];
 const hearthFigure=figure('ra-q15','Trekull og steiner fra et gammelt ildsted',
   'På samme sted fant arkeologene svarte trekullbiter og steiner rundt det gamle ildstedet.',
-  `<ellipse cx="180" cy="78" rx="101" ry="46" fill="#d2a279" opacity=".68"/>
-  <g fill="#a19a8f" stroke="#6e6b64" stroke-width="2">
-    <path d="m102 86 17-15 21 8 2 18-28 9z"/><path d="m135 110 16-14 29 3 4 15-16 10-27-2z"/><path d="m187 112 19-13 22 2 11 14-20 10-27-2z"/>
-    <path d="m221 85 18-10 20 5 8 15-12 12-30-8z"/><path d="m201 49 20-12 19 2 6 13-12 15-27-3z"/>
-    <path d="m152 49 18-18 21 2 10 11-9 14-24-1z"/><path d="m110 60 11-19 23-4 10 11-9 16-27 4z"/>
+  `<defs><radialGradient id="ra-q15-soil"><stop offset="0" stop-color="#5a4030"/><stop offset=".55" stop-color="#a07452"/><stop offset="1" stop-color="#d3ab83"/></radialGradient>
+    <linearGradient id="ra-q15-stone" x2=".3" y2="1"><stop offset="0" stop-color="#d9d5cc"/><stop offset=".55" stop-color="#a29d93"/><stop offset="1" stop-color="#67635b"/></linearGradient>
+    <linearGradient id="ra-q15-coal" x2=".4" y2="1"><stop offset="0" stop-color="#6b6462"/><stop offset=".4" stop-color="#2c2726"/><stop offset="1" stop-color="#110f0f"/></linearGradient></defs>
+  <g transform="translate(180 92)"><ellipse rx="136" ry="80" fill="url(#ra-q15-soil)"/>
+    ${[[-118,2],[-104,34],[112,-30],[122,12],[8,-70],[-50,64],[60,66],[-30,-24],[24,22],[-44,8],[40,-14]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#4a3525" opacity=".5"/>`).join('')}
+    ${stones.map(([x,y,a,b,turn])=>`<g transform="translate(${x} ${y}) rotate(${turn}) scale(${a/30} ${b/20})"><ellipse cy="7" rx="29" ry="17" fill="#2c1d12" opacity=".34"/><path d="M-29 3Q-31-12-14-17T14-18Q29-13 29 1T12 18Q-6 21-19 16T-29 3Z" fill="url(#ra-q15-stone)"/><path d="M-19-5Q-10-14 7-13" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/></g>`).join('')}
+    ${[[-24,-7,-18,1.1],[14,-13,24,1],[-4,13,8,1.15],[32,9,-32,.85],[-40,14,40,.75]].map(([x,y,turn,k])=>`<g transform="translate(${x} ${y}) rotate(${turn}) scale(${k})"><path d="M-19-5-8-9 13-7 19-1 14 7-9 9-20 4Z" fill="url(#ra-q15-coal)"/><path d="M-13-3 12-3M-14 2 9 3" stroke="#8a8280" stroke-width="1" opacity=".7"/></g>`).join('')}
   </g>
-  <g fill="#3c302a" stroke="#1d201f" stroke-width="2">
-    <path d="m153 71 22-11 9 5-16 18-13-1z"/><path d="m178 78 29-12 7 7-22 14-15-1z"/><path d="m158 89 19-8 10 6-12 8z"/>
-  </g>
-  ${line(77,133,158,75,ink)}${line(286,123,253,92,ink)}
-  ${text(67,153,'Trekull')}${text(291,149,'Stein')}`,169);
+  ${line(84,184,151,90,ink)}${line(292,184,262,122,ink)}
+  ${text(76,203,'Trekull','font-weight="650"')}${text(298,203,'Stein','font-weight="650"')}`,214);
 
 const decayChoices=[
   'Et proton blir et nøytron. Et positron sendes ut (β⁺).',
@@ -146,7 +141,7 @@ function repeatable(question,next,label,attempts=3){
   return {...question,practice:{next,label,attempts}};
 }
 
-export const radioactivityQuestions=[
+const questions=[
   {
     id:'ra-q19',type:'mcq',level:'Start',figure:hydrogenSymbols,
     prompt:'Alle hydrogenkjerner har ett proton. Hvilket av symbolene viser hydrogen med ett nøytron?',
@@ -171,15 +166,16 @@ export const radioactivityQuestions=[
     answer:'<p><strong>a) Modell 3.</strong> Kjernen mister 210 − 206 = 4 nukleoner, der 84 − 82 = 2 er protoner. De to andre er nøytroner.</p><p><strong>b) Alfapartikkel (α).</strong> Den består av to protoner og to nøytroner.</p>'
   },
   {
-    id:'ra-q8',type:'mcq',level:'Start',figure:gammaFigure,
-    prompt:'En eksitert atomkjerne sender ut gammafotonet i figuren. Hva skjer med antallet protoner og nøytroner?',
+    id:'ra-q8',type:'mcq',level:'Start',figure:sceneFigure('gamma','En eksitert atomkjerne skjelver, sender ut et gammafoton og blir rolig.'),mountFigure:mountGammaScene,
+    prompt:'En eksitert atomkjerne har ekstra energi. Den sender ut et gammafoton. Hva skjer med antallet protoner og nøytroner?',
     choices:['Begge er uendret','Begge minker med to','Protontallet øker med ett, nøytrontallet minker med ett','Protontallet minker med ett, nøytrontallet øker med ett'],correct:0,
     answer:'<strong>Begge er uendret.</strong> Kjernen går til en tilstand med lavere energi og har fortsatt de samme protonene og nøytronene.'
   },
   {
     id:'ra-q7',type:'open',level:'Bruk',
-    prompt:'En elev sier: «Betastråling oppstår når et elektron løsner fra elektronskallet.» Forklar hva som faktisk skjer ved beta minus.',
-    answer:'Et nøytron <strong>i kjernen</strong> blir til et proton. Samtidig dannes og sendes det ut et elektron. Hvis et elektron løsner fra elektronskallet, blir atomet et ion.'
+    figure:sceneFigure('origins','To atomer. I A forlater et elektron det ytterste skallet. I B kommer et elektron ut fra kjernen.'),mountFigure:mountElectronOrigins,
+    prompt:'En elev sier: «Betastråling oppstår når et elektron løsner fra elektronskallet.» Hvilken animasjon viser beta minus, A eller B? Forklar hva som skjer i hver av dem.',
+    answer:'<strong>B</strong> viser beta minus. Et nøytron <strong>i kjernen</strong> blir til et proton. Samtidig dannes og sendes det ut et elektron. I <strong>A</strong> løsner et elektron fra elektronskallet. Da blir atomet et ion, men kjernen er den samme som før.'
   },
   repeatable(missingReactions,createReactionVariant,'Gi meg nye reaksjoner'),
   neptuniumChain,
@@ -217,7 +213,7 @@ export const radioactivityQuestions=[
   {
     id:'ra-q10',type:'number',level:'Bruk',
     prompt:'En prøve inneholder 3000 Rn-222-kjerner. Bruk forenklet halveringstid 4 døgn. Hvor mange opprinnelige kjerner forventer vi igjen etter 12 døgn?',
-    value:375,tolerance:0,unit:'kjerner',
+    value:375,tolerance:0,unit:'kjerner',hint:'Hvor mange halveringstider er 12 døgn? Halver én gang for hver av dem.',
     answer:'12 døgn er tre halveringstider. 3000 → 1500 → 750 → <strong>375 kjerner</strong>. Dette er forventet antall. Faktisk antall kan avvike fordi henfall er tilfeldig.'
   },
   {
@@ -237,5 +233,17 @@ export const radioactivityQuestions=[
     answer:'Den stiplede linja treffer kurven ved omtrent <strong>10 700 år</strong>. Regnet fra 2026 tilsvarer det omtrent 8700 f.Kr., som er innenfor perioden i oppgaven. Virkelige dateringer må kalibreres.'
   },
   repeatable(uraniumQuestion,rotation(chainVariants),'Gi meg en ny kjede'),
-  isotopeUsesQuestion
+  isotopeUsesQuestion,
+  buildTask,mapMoveTask,balanceTask,halfLifeTask
 ];
+
+// The order inside each theme goes from easier to harder.
+const themes=[
+  ['Isotoper',['ra-q19','ra-q32','ra-q18','ra-q2','ra-q27','ra-q28']],
+  ['Stråling og henfall',['ra-q25','ra-q8','ra-q4','ra-q7','ra-q31','ra-q23','ra-q24']],
+  ['Nuklidekartet',['ra-q29','ra-q1','ra-q6','ra-q21','ra-q11','ra-q5','ra-q14']],
+  ['Halveringstid',['ra-q30','ra-q9','ra-q10','ra-q13','ra-q15','ra-q12']],
+  ['Bruk',['ra-q26','ra-q16']]
+];
+const byId=new Map(questions.map(q=>[q.id,q]));
+export const radioactivityQuestions=themes.flatMap(([group,ids])=>ids.map(id=>({...byId.get(id),group})));

@@ -46,8 +46,8 @@ export const isotopeGroupingFigure = `<style>
   .ra-ig-board .ra-ig-piece span {font-size:.8rem;font-weight:750;line-height:1;pointer-events:none}
   .ra-ig-board .ra-ig-piece[aria-pressed="true"],.ra-ig-board .ra-ig-piece[data-ig-near] {border-color:var(--green);background:var(--green-soft)}
   .ra-ig-board .ra-ig-piece[data-ig-dragging] {z-index:3;cursor:grabbing}
-  .ra-ig-proton {fill:#a94d28}
-  .ra-ig-neutron {fill:#236683}
+  .ra-ig-proton {fill:url(#ra-ig-p)}
+  .ra-ig-neutron {fill:url(#ra-ig-n)}
   .ra-ig-plus {fill:none;stroke:#fff;stroke-width:1.15;stroke-linecap:round}
   .ra-ig-lines {position:absolute;inset:0;z-index:0;width:100%;height:100%!important;pointer-events:none}
   .ra-ig-lines line {stroke:var(--green);stroke-width:3;stroke-linecap:round}
@@ -61,6 +61,7 @@ export const isotopeGroupingFigure = `<style>
 <div class="ra-isotope-grouping">
   <div class="ra-ig-legend"><span><i class="ra-ig-legend-proton" aria-hidden="true">+</i>Proton</span><span><i aria-hidden="true"></i>Nøytron</span></div>
   <div class="ra-ig-board" role="group" aria-label="Flyttbare atomkjerner" aria-describedby="ra-ig-instructions">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${[['p','#ff9a5c','#d8652c','#8f3712'],['n','#7cc0fb','#3a86cc','#164a80']].map(([kind,...stops])=>`<radialGradient id="ra-ig-${kind}" cx=".36" cy=".3" r=".75">${stops.map((color,i)=>`<stop offset="${i/2}" stop-color="${color}"/>`).join('')}</radialGradient>`).join('')}</defs></svg>
     <svg class="ra-ig-lines" aria-hidden="true" focusable="false"></svg>
     ${nuclei.map(nucleusContent).join('')}
   </div>

@@ -1,6 +1,6 @@
-import {nuclideRows} from '../nuclide-map-data.js?v=20261229-ra2';
+import {nuclideRows} from '../nuclide-map-data.js?v=20261230-ra4';
 import {elementNames} from '../practice-isotopes.js?v=20261215-bank';
-import {clamp,lerp,easeInOut,label,palette} from '../nucleon-engine.js?v=20261229-ra2';
+import {clamp,lerp,easeInOut,label,palette} from '../nucleon-engine.js?v=20261230-ra4';
 
 const rows=new Map(nuclideRows.map(([z,symbol,first,classes])=>[z,{symbol,first,classes}]));
 export const tiles=[];
@@ -114,7 +114,7 @@ export class ChartView {
     c.strokeStyle=palette.line;c.lineWidth=1;c.beginPath();c.moveTo(left+.5,0);c.lineTo(left+.5,h-bottom+.5);c.lineTo(w,h-bottom+.5);c.stroke();
     if (titles) {
       c.fillStyle='#c9dbe2';c.font='650 12.5px Inter,system-ui,sans-serif';c.textAlign='center';
-      c.fillText('Antall nøytroner →',left+(w-left)/2,h-10);
+      c.fillText('Antall nøytroner →',left+(w-left)/2,h-bottom+28);
       c.translate(10,top+(h-bottom-top)/2);c.rotate(-Math.PI/2);c.fillText('Antall protoner →',0,0);
     }
     c.restore();
