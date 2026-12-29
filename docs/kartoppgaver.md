@@ -10,7 +10,7 @@ Oppgavene med fysiske kart ligger i `assets/geography/kartoppgaver/`. De brukes 
 | Fil | Innhold |
 |---|---|
 | `kart.js` | `Terrengkart`: kart, zoom, galleri, linjal, høydeprofil, havnivå, platebevegelse, utsiktsbilde |
-| `svar.js` | Svartyper: `pek` (klikk i kartet), `plasser` (brikker), `matching`, `tall`, `choices`, tekst med `sjekk` (sjekkliste) |
+| `svar.js` | Svartyper: `pek` (klikk i kartet), `plasser` (brikker), `matching`, `brok` (måling som teller i en brøk), `choices`, tekst med `sjekk` (sjekkliste) |
 | `utsnitt.js` | Generert. `p('andes', lengde, bredde)` gir posisjonen i prosent av kartet |
 | `kart/`, `utsikt/` | Generert: bilder, høydedata, grenser, jordskjelv, elver |
 

@@ -1,6 +1,6 @@
 // Terrengkart til oppgavene: zoom, punkter, linjer, profil, linjal og fasit tegnet rett i kartet.
 // Posisjoner er prosent av kartet: [0, 0] er øverst til venstre, [100, 100] nederst til høyre.
-const V = 'k2';
+const V = 'k3';
 const mappe = new URL('./kart/', import.meta.url);
 const url = navn => new URL(navn + '?v=' + V, mappe).href;
 const NS = 'http://www.w3.org/2000/svg';
@@ -58,6 +58,7 @@ export function lengdetekst(km) {
   if (km < 1) return tall(Math.round(km * 1000)) + ' m';
   return tall(km < 10 ? Math.round(km * 10) / 10 : Math.round(km), km < 10 ? 1 : 0) + ' km';
 }
+const heltekst = km => Number.isInteger(km) ? tall(km) + ' km' : lengdetekst(km);
 
 const grenser = {
   convergent: { farge: 'var(--kart-kollisjon)', navn: 'Kollisjonsgrense' },
@@ -180,7 +181,7 @@ class Rute {
     if (!Number.isFinite(perPx) || perPx <= 0) return;
     const maks = perPx * 110, tier = 10 ** Math.floor(Math.log10(maks)), km = [5, 2, 1].map(n => n * tier).find(n => n <= maks);
     this.maal.style.width = km / perPx + 'px';
-    this.maal.textContent = lengdetekst(km);
+    this.maal.textContent = heltekst(km);
   }
 }
 const plasser = (node, [u, v]) => { node.style.left = u + '%'; node.style.top = v + '%'; };
@@ -200,7 +201,7 @@ export class Profil {
   tegn() {
     const W = this.rot.clientWidth, H = this.rot.clientHeight;
     if (!W || !H || !this.serier) return;
-    const { dyp } = this.valg, v = dyp ? 56 : 46, o = 12, n = 24, hoyre = 14, b = W - v - hoyre, h = H - o - n;
+    const { dyp } = this.valg, v = dyp ? 56 : 46, o = dyp ? 12 : 20, n = 24, hoyre = 14, b = W - v - hoyre, h = H - o - n;
     this.svg.setAttribute('viewBox', `0 0 ${W} ${H}`); this.svg.replaceChildren();
     if (!this.serier.length) return;
     const L = Math.max(...this.serier.map(s => s.punkter.at(-1)[0]));
@@ -216,8 +217,8 @@ export class Profil {
         tekst(v - 6, Y(m) + 4, dyp ? tall(Math.abs(m) / 1000) + (m ? ' km' : '') : tall(m), 'end'));
     }
     const kmsteg = [.02, .05, .1, .2, .5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find(s => L / s <= Math.max(3, W / 90)) ?? 2000;
-    for (let s = 0; s <= L + 1e-6; s += kmsteg) this.svg.append(tekst(X(s), H - 7, lengdetekst(s === 0 ? 0 : s).replace(/^0 m$/, '0'), s === 0 ? 'start' : 'middle'));
-    this.svg.append(tekst(v - 6, o - 1, dyp ? '' : 'moh.', 'end', 'enhet'));
+    for (let s = 0; s <= L + 1e-6; s += kmsteg) this.svg.append(tekst(X(s), H - 7, s === 0 ? '0' : heltekst(s), s === 0 ? 'start' : 'middle'));
+    this.svg.append(tekst(v - 6, 11, dyp ? '' : 'moh.', 'end', 'enhet'));
     for (const serie of this.serier) {
       const p = serie.punkter;
       if (dyp) {
@@ -236,6 +237,7 @@ export class Profil {
       this.svg.append(sv('polyline', { points: linje, class: 'kant', ...(serie.farge && { style: 'stroke:' + serie.farge }) }));
       if (serie.navn) this.svg.append(tekst(X(serie.navnVed ?? p.at(-1)[0] * .5), Y(p[Math.floor(p.length * .5)][1]) - (serie.loft ?? 10), serie.navn, 'middle', 'navn'));
     }
+    if (this.tittel) this.svg.append(tekst(W - hoyre - 4, o + 12, this.tittel, 'end', 'navn'));
     if (this.ender) this.svg.append(tekst(v + 4, o + 12, this.ender[0], 'start', 'navn'), tekst(W - hoyre - 4, o + 12, this.ender[1], 'end', 'navn'));
     for (const [s, navn] of this.steder ?? []) this.svg.append(tekst(X(s), o + 12, navn, 'middle', 'navn'));
     for (const m of this.merker ?? []) this.svg.append(sv('line', { x1: X(m.s), x2: X(m.s), y1: o, y2: o + h, class: 'merke' }), tekst(X(m.s) + (m.hoyre ? -5 : 5), o + (m.ned ?? 12), m.tekst, m.hoyre ? 'end' : 'start', 'navn'));
@@ -310,7 +312,7 @@ export class Terrengkart {
     const { jord, kilde } = this.spec, linje = el('figcaption', { class: 'kart-kilde' });
     if (jord) {
       const [lo, la, meter, tilt = 0, retning = 0] = jord;
-      this.jord = el('a', { href: `https://earth.google.com/web/@${la},${lo},0a,${meter}d,35y,${retning}h,${tilt}t,0r`, target: '_blank', rel: 'noopener' }, 'Åpne i Google Earth ↗\uFE0E');
+      this.jord = el('a', { href: `https://earth.google.com/web/@${la},${lo},0a,${meter}d,35y,${retning}h,${tilt}t,0r`, target: '_blank', rel: 'noopener' }, 'Åpne i Google Earth', sv('svg', { class: 'kart-ut', viewBox: '0 0 12 12', 'aria-hidden': 'true' }, sv('path', { d: 'M3 9l6-6M4.2 3H9v4.8' })));
       this.jord.hidden = Boolean(this.spec.jordSkjult);
       linje.append(this.jord);
     }
@@ -432,7 +434,12 @@ export class Terrengkart {
       if (!rute.data) await rute.info.catch(() => null);
       if (!rute.data) return;
       const km = rute.avstand(a, b); this.linje.km = km;
-      if (this.spec.linjal) { etikett.textContent = lengdetekst(km); plasser(etikett, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); }
+      if (this.spec.linjal) { etikett.textContent = lengdetekst(km); 
+        // Etiketten står ved siden av linja, aldri under håndtakene.
+        const dx = b[0] - a[0], dy = (b[1] - a[1]) / rute.forhold, l = Math.hypot(dx, dy) || 1, n = dx * dy > 0 || !dx ? [Math.abs(dy) / l, -Math.abs(dx) / l] : [-Math.abs(dy) / l, -Math.abs(dx) / l];
+        plasser(etikett, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
+        etikett.style.setProperty('--dx', n[0] * (etikett.offsetWidth / 2 + 16) + 'px'); etikett.style.setProperty('--dy', n[1] * (etikett.offsetHeight / 2 + 16) + 'px');
+      }
       if (this.profil) {
         const merke = ++this.strid, id = rute.id, skjelv = s.dyp && await hentJson(id + '-skjelv').catch(() => null), H = await hentHoyder(id).catch(() => null);
         if (merke !== this.strid || !H) return;
@@ -456,13 +463,20 @@ export class Terrengkart {
         });
       }
     } else if (s.ender) { this.punkt({ pos: s.fra, navn: s.ender[0], r }); this.punkt({ pos: s.til, navn: s.ender[1], r }); }
-    // I et galleri flyttes linja til kartet håndtaket slippes i.
+    // I et galleri viser et trykk på et kart eller bokstaven profilen der. Linja flyttes også når et håndtak dras inn i kartet.
+    const visRute = i => { if (this.ruter.length > 1) this.ruter.forEach((q, n) => q.knapp?.setAttribute('aria-pressed', String(n === i))); if (this.profil && this.ruter.length > 1) this.profil.tittel = this.spec.ruter[i].navn; };
+    if (this.ruter.length > 1) this.ruter.forEach((q, i) => {
+      const navn = this.spec.ruter[i].navn;
+      q.knapp = el('button', { type: 'button', class: 'kart-navn', 'aria-label': 'Vis høydeprofil for ' + navn }, navn);
+      q.knapp.addEventListener('click', () => this.linjeTil(i)); q.rot.querySelector('.kart-navn').replaceWith(q.knapp); q.rot.classList.add('kan-velges');
+    });
+    visRute(r);
     this.dra = (nr, e) => {
       const ny = this.ruter.find(q => { const k = q.rot.getBoundingClientRect(); return e.clientX >= k.left && e.clientX <= k.right && e.clientY >= k.top && e.clientY <= k.bottom; });
       if (ny && ny !== rute) this.linjeTil(ny.indeks); else flytt(nr, rute.prosent(e));
     };
     this.linjeTil = i => {
-      rute = this.ruter[i]; this.linje.r = i; rute.svg.append(lag); rute.lag.append(prikk, etikett, ...(this.handtak ? Object.values(this.handtak) : []));
+      visRute(i); rute = this.ruter[i]; this.linje.r = i; rute.svg.append(lag); rute.lag.append(prikk, etikett, ...(this.handtak ? Object.values(this.handtak) : []));
       const [a, b] = s.per?.[i] ?? [this.linje.a, this.linje.b]; this.linje.a = [...a]; this.linje.b = [...b];
       if (this.handtak) { plasser(this.handtak.a, a); plasser(this.handtak.b, b); } oppdater();
     };

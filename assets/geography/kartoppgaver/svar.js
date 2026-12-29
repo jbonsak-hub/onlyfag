@@ -1,5 +1,5 @@
-// Svartypene i oppgavene: valg, tekst, tall, brikker som dras på plass, og klikk i kartet.
-import { el, hoydeVed, klem, lengdetekst, plasser } from './kart.js?v=k2';
+// Svartypene i oppgavene: valg, tekst, brøk, brikker som dras på plass, og klikk i kartet.
+import { el, hoydeVed, klem, lengdetekst, plasser, tall } from './kart.js?v=k3';
 
 const stokk = liste => {
   const kopi = [...liste];
@@ -186,7 +186,7 @@ function matcheSvar(inn) {
   });
 }
 
-// ── Valg, tall og tekst ─────────────────────────────────────────────────────
+// ── Valg, brøk og tekst ─────────────────────────────────────────────────────
 function valgSvar({ part, state, id, kart, endret }) {
   const flere = Array.isArray(part.correct), fasit = flere ? part.correct : [part.correct], felt = new Map(), knapper = new Map();
   if (flere) state.selected ??= new Set();
@@ -200,6 +200,8 @@ function valgSvar({ part, state, id, kart, endret }) {
     felt.set(i, f); node.append(el('label', {}, f, el('span', {}, tynn(part.choices[i]))));
   }
   part.kartvalg?.forEach((m, i) => {
+    // Når et trykk på kartet viser profilen, velges svaret bare i rutene under. Kartet får likevel fargen fra fasiten.
+    if (!m.pos && kart.linjeTil) { const ramme = el('span', { class: 'kart-valg paa-rute', 'aria-hidden': 'true' }); kart.ruter[m.r].rot.append(ramme); kart.svarnoder.push(ramme); knapper.set(i, ramme); return; }
     const b = el('button', { type: 'button', class: 'kart-valg' + (m.pos ? '' : ' paa-rute'), 'aria-label': part.choices[i] }, m.navn ?? part.choices[i]);
     if (m.pos) plasser(b, m.pos);
     b.addEventListener('click', () => velg(i)); b.addEventListener('pointerdown', e => e.stopPropagation());
@@ -217,25 +219,35 @@ function valgSvar({ part, state, id, kart, endret }) {
           n?.classList.toggle('correct-choice', sjekket && fasit.includes(i));
           n?.classList.toggle('incorrect-choice', sjekket && paa(i) && !fasit.includes(i));
         }
-        knapper.get(i)?.setAttribute('aria-pressed', String(paa(i)));
+        if (knapper.get(i)?.type) knapper.get(i).setAttribute('aria-pressed', String(paa(i)));
       }
     },
   };
 }
 
-function tallSvar({ part, state, id, endret, sjekk }) {
-  const { min, maks, enhet, hint } = part.tall;
-  const felt = el('input', { id, type: 'text', inputmode: 'decimal', autocomplete: 'off', size: 7 });
-  felt.value = state.tall ?? '';
+// Regnestykke som brøk: eleven måler i kartet og skriver telleren. Svaret og omregningen vises når telleren er riktig.
+function brokSvar({ part, state, id, endret, sjekk }) {
+  const { min, maks, millioner, hint, fasit } = part.brok;
+  const felt = el('input', { id, type: 'text', inputmode: 'decimal', autocomplete: 'off', 'aria-label': 'Avstand i kilometer' });
   felt.addEventListener('input', () => { state.tall = felt.value; endret(); });
   felt.addEventListener('keydown', e => { if (e.key === 'Enter') sjekk(); });
   const verdi = () => Number.parseFloat(String(state.tall ?? '').replace(/\s/g, '').replace(',', '.'));
-  const ok = v => v >= min && v <= maks;
+  const ok = () => verdi() >= min && verdi() <= maks;
+  const brok = (teller, nevner) => el('span', { class: 'svar-brok' }, el('span', {}, ...teller), el('span', {}, nevner));
+  const ledd = (tegn, innhold) => el('span', { class: 'svar-ledd' }, el('span', {}, tegn), typeof innhold === 'string' ? el('span', {}, innhold) : innhold);
+  const svar = el('span', { style: 'display:contents' });
   return {
-    node: el('div', { class: 'svar-tall' }, el('label', { for: id }, part.tall.navn ?? 'Svar'), felt, el('span', {}, enhet)),
-    klar: () => Number.isFinite(verdi()), riktig: () => ok(verdi()),
-    tekst: () => { const v = verdi(); return ok(v) ? 'Riktig.' : [10, 100, 1000, .1, .01, .001].some(n => ok(v * n)) ? 'Tallene er riktige, men sjekk omregningen av enheter.' : hint ?? 'Prøv igjen.'; },
-    tegn(sjekket) { felt.classList.toggle('riktig', sjekket && ok(verdi())); felt.classList.toggle('feil', sjekket && !ok(verdi())); },
+    node: el('div', { class: 'svar-regn' }, brok([felt, 'km'], tall(millioner) + ' millioner år'), svar),
+    klar: () => Number.isFinite(verdi()), riktig: ok,
+    tekst: () => ok() ? 'Riktig.' : hint,
+    visFasit: () => { state.tall = String(fasit); },
+    tegn(sjekket) {
+      if (felt.value !== (state.tall ?? '')) felt.value = state.tall ?? '';
+      felt.classList.toggle('riktig', sjekket && ok()); felt.classList.toggle('feil', sjekket && !ok());
+      svar.replaceChildren(...(sjekket && ok()
+        ? [ledd('=', brok([tall(verdi() * 1e5) + ' cm'], tall(millioner * 1e6) + ' år')), ledd('≈', el('strong', {}, tall(verdi() / millioner / 10, 1) + ' cm per år'))]
+        : [ledd('=', '? cm per år')]));
+    },
   };
 }
 
@@ -272,7 +284,7 @@ export function renderResponse(part, state, sectionId, kart, figur) {
   const id = sectionId + '-response', fasitId = sectionId + '-fasit';
   const melding = el('p', { class: 'land-practice-feedback', role: 'status' }), boks = fasitboks(part, state, fasitId);
   const hoved = el('button', { type: 'button', class: 'land-action land-primary', 'aria-controls': fasitId }), vis = el('button', { type: 'button', class: 'land-action' }, 'Vis fasit');
-  const type = part.pek ? pekSvar : part.plasser ? plasserSvar : part.matching ? matcheSvar : part.tall ? tallSvar : part.choices ? valgSvar : skriveSvar;
+  const type = part.pek ? pekSvar : part.plasser ? plasserSvar : part.matching ? matcheSvar : part.brok ? brokSvar : part.choices ? valgSvar : skriveSvar;
   const svar = type({
     part, state, id, kart, figur, sjekk: () => hoved.disabled || hoved.click(),
     endret: () => { state.revealed = false; state.sjekket = false; oppdater(); },

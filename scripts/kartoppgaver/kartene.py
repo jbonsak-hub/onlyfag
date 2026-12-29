@@ -19,6 +19,7 @@ K = {
  'indonesia': dict(p=(115, -4.5), km=3300, over=16, topp=3200, grenser=True, ne=True),
  'marianene': dict(p=(144.6, 14.2), km=1500, over=9, topp=600, grenser=True, ne=True),
  'rodehavet': dict(p=(45.5, 20.5), km=4000, over=20, topp=3600, ne=True, grenser=True),
+ 'rodehavet-naer': dict(p=(38.6, 20.6), km=2200, over=13, topp=3200, ne=True),
  'verden': dict(boks=(-180, -50, 180, 62), w=2400, over=42, topp=5600, ne=True),
  'maunaloa': dict(p=(-155.6, 19.47), km=90, over=1.6, lav=0, topp=4200, wc=True, **SMÅ),
  'fuji': dict(p=(138.73, 35.36), km=90, over=1.6, lav=0, topp=4200, wc=True, **SMÅ),

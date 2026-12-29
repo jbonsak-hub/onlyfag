@@ -46,7 +46,7 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
     await page.goto(base + '/geografi.html');
     const oversikt = await page.evaluate(async v => {
       const { practiceQuestions } = await import('/assets/geography/landform-exercises/practice-data.js?v=' + v);
-      const { steder } = await import('/assets/geography/kartoppgaver/steder.js?v=k2');
+      const { steder } = await import('/assets/geography/kartoppgaver/steder.js?v=k3');
       const ut = [];
       for (const [tema, liste] of [['indre', practiceQuestions.indre], ['ytre', practiceQuestions.ytre], ['indre', steder.indre], ['ytre', steder.ytre]])
         for (const q of liste) for (const [i, del] of (q.parts ?? [q]).entries()) {
@@ -118,6 +118,34 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
     const for_ = await rot.locator('.kart-brikke').evaluate(n => getComputedStyle(n).transform);
     await rot.locator('.kart-glider input').fill('100'); await page.waitForTimeout(200);
     assert.notEqual(await rot.locator('.kart-brikke').evaluate(n => getComputedStyle(n).transform), for_, 'Arabia flytter seg');
+
+    // Trykk på et kart i et galleri viser profilen der uten å endre svaret, også med berøring.
+    for (const [viewport, valg] of [[{ width: 1366, height: 768 }, {}], [{ width: 390, height: 844 }, { hasTouch: true, isMobile: true }]]) {
+      const p = await side(viewport, valg);
+      for (const [tema, tittel, del, navn] of [['indre', 'To vulkanprofiler', 1, 'BCDA'], ['indre', 'Fire snitt gjennom jordskorpa', 1, ['Linje 4', 'Linje 1']], ['ytre', 'Tre daler sett fra enden', 3, 'BCA']]) {
+        await apne(p, tema, 'data-land-practice');
+        const r = await ga(p, tema, tittel, del), kart = r.locator('.kart-rute'), strek = r.locator('.kart-strip polyline').first();
+        await strek.waitFor({ state: 'attached' });
+        let forrige = await strek.getAttribute('points');
+        for (const n of navn) {
+          const rute = kart.filter({ has: p.locator('.kart-navn', { hasText: n }) }), b = await rute.boundingBox(), position = { x: b.width * .8, y: b.height * .75 };
+          await (valg.hasTouch ? rute.tap({ position }) : rute.click({ position }));
+          await p.waitForFunction(([q, f]) => document.querySelector(q)?.getAttribute('points') !== f, ['#landform-' + tema + ' .kart-strip polyline', forrige], { timeout: 3000 });
+          forrige = await strek.getAttribute('points');
+          assert.equal(await r.locator('.kart-navn[aria-pressed="true"]').innerText(), n, `${tittel}: profilen følger trykket`);
+          assert.equal(await r.locator('.kart-strip text', { hasText: n }).count(), 1, `${tittel}: profilen har navn`);
+        }
+        assert.equal(await r.locator('.land-practice-choices input:checked').count(), 0, `${tittel}: trykk i kartet velger ikke svar`);
+      }
+      await p.context().close();
+    }
+
+    // Brøk: feil teller gir hint, riktig teller viser omregningen og farten.
+    await apne(page, 'indre', 'data-land-practice');
+    rot = await ga(page, 'indre', 'Arabia løsner fra Afrika', 1);
+    const brok = async v => { await rot.locator('.svar-regn input').fill(v); await rot.locator('.land-primary[aria-controls]').click(); return (await rot.locator('.svar-regn').innerText()).replace(/\s+/g, ' '); };
+    assert.match(await brok('25'), /\? cm per år/); assert.match(await rot.locator('.land-practice-feedback').innerText(), /kyst til kyst/);
+    assert.match(await brok('250'), /25 000 000 cm.*25 000 000 år.*1,0 cm per år/);
 
     // 5. Fagsamtalen: skjult stedsnavn, sjekkliste og ingen gjentakelse på ti steder. Mobil uten sideveis rulling.
     for (const [viewport, valg] of [[{ width: 1366, height: 768 }, {}], [{ width: 390, height: 844 }, { hasTouch: true, isMobile: true }]]) {

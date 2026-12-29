@@ -1,5 +1,5 @@
 // Stedene i «Fagsamtale». Overskriften sier bare hvor i verden vi er, så eleven må lese landformen ut av kartet.
-import { p } from './utsnitt.js?v=k2';
+import { p } from './utsnitt.js?v=k3';
 
 const sted = (id, title, kart, beskriv, forklar, videre) => ({
   id, title, kart: { id, jordSkjult: true, alt: 'Relieffkart uten navn.', ...kart },

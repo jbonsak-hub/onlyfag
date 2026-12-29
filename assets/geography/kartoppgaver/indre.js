@@ -1,5 +1,5 @@
 // Kartoppgaver til indre krefter: nye deloppgaver til oppgavene som finnes, og nye oppgaver.
-import { p } from './utsnitt.js?v=k2';
+import { p } from './utsnitt.js?v=k3';
 
 const linje = (kart, ...punkter) => punkter.map(([lo, la]) => p(kart, lo, la));
 
@@ -157,7 +157,7 @@ export const deler = {
     label: 'To typiske former',
     sist: [{
       label: 'Virkelige vulkaner',
-      prompt: 'De fire vulkanene vises i samme målestokk. Dra linja, eller trykk på et kart, for å se profilen. Hvilke to er skjoldvulkaner?',
+      prompt: 'Trykk på et kart for å se høydeprofilen til vulkanen. Alle fire vises i samme målestokk. Hvilke to er skjoldvulkaner?',
       kart: vulkaner, choices: ['A', 'B', 'C', 'D'], correct: [0, 2],
       kartvalg: [0, 1, 2, 3].map(r => ({ r })),
       fasitlag: ['Mauna Loa, Hawaii', 'Fuji, Japan', 'Skjaldbreiður, Island', 'Tambora, Indonesia'].map((tekst, r) => ({ r, tekst, pos: [50, 90] })),
@@ -175,11 +175,11 @@ export const deler = {
     kart: hawaii,
     sist: [{
       label: 'Regn ut farten',
-      prompt: 'Øya Kauai (2) ble dannet over varmepunktet for omtrent 5 millioner år siden. Mål avstanden fra det aktive området (1). Hvor mange centimeter har plata i gjennomsnitt flyttet seg per år?',
+      prompt: 'Øya Kauai (2) ble dannet over varmepunktet, som ligger ved 1, for omtrent 5 millioner år siden. Dra målelinja fra 1 til 2, og skriv avstanden i brøken. Hvor fort har plata flyttet seg i gjennomsnitt?',
       kart: { ...hawaii, punkter: [{ pos: p('hawaii', -155.28, 19.41), navn: '1' }, { pos: p('hawaii', -159.5, 22.05), navn: '2' }], linjal: { fra: [40, 80], til: [58, 80] } },
-      tall: { min: 9, maks: 12, enhet: 'cm per år', navn: 'Fart', hint: 'Gjør om kilometer til centimeter, og del på antall år.' },
-      fasitlag: [{ pil: [[74, 50], [54, 36]] }],
-      answer: 'Avstanden er litt over 500 kilometer. 500 km er 50 000 000 cm. 50 000 000 cm : 5 000 000 år = 10 cm per år. Det er to–tre ganger så fort som neglene dine vokser.',
+      brok: { min: 470, maks: 590, millioner: 5, fasit: 530, hint: 'Sett den ene enden av linja på 1 og den andre på 2, og skriv antall kilometer.' },
+      fasitlag: [{ pil: [[70, 37], [54, 26]] }],
+      answer: 'Avstanden er litt over 500 kilometer. Det gir omtrent 10 centimeter per år, to–tre ganger så fort som neglene dine vokser.',
     }, {
       label: 'Den neste vulkanen',
       prompt: 'Varmepunktet ligger fortsatt i ro, og plata beveger seg videre. Klikk der du tror den neste øya kommer opp av havet.',
@@ -256,7 +256,7 @@ export const oppgaver = [
       answer: 'Linje 1 går fra en dyphavsgrop og opp i Andes. Linje 2 krysser Midt-Atlanterhavsryggen, som er høyest på midten. Linje 3 viser to riftdaler med høye kanter i Øst-Afrika. Linje 4 går fra den lave sletta i India, over Himalaya og ut på det høye Tibetplatået.',
     }, {
       label: 'To høye fjellkjeder',
-      prompt: 'Linje 1 og linje 4 går begge over svært høye fjell. Hva er forskjellen på det som ligger foran fjellene? Hva sier det om platene som møtes?',
+      prompt: 'Trykk på et kart for å se høydeprofilen. Begge linjene går over svært høye fjell. Hva ligger foran fjellene på hver av dem, og hva sier det om platene som møtes?',
       kart: {
         kol: 2, alt: 'Relieffkart over Andes og Himalaya.', ruter: [{ id: 'andes', navn: 'Linje 1' }, { id: 'himalaya', navn: 'Linje 4' }],
         profil: { r: 0, fra: p('andes', -75.5, -20.5), til: p('andes', -60.5, -19), hav: true, topp: 7000, bunn: -8200, per: [linje('andes', [-75.5, -20.5], [-60.5, -19]), linje('himalaya', [82.6, 23.6], [88.4, 38.6])] },
@@ -275,10 +275,10 @@ export const oppgaver = [
       answer: 'Arabia og Afrika var ett kontinent. Jordskorpa ble strukket, sank og revnet, og havet strømmet inn. I dag dannes det ny havbunn langs midten av Rødehavet. Plata er dreid tilbake rundt det punktet på jordoverflaten som passer best med kystene.',
     }, {
       label: 'Hvor fort går det?',
-      prompt: 'Riften begynte å åpne seg for omtrent 25 millioner år siden. Mål bredden på Rødehavet, og regn ut hvor mange centimeter det i gjennomsnitt har åpnet seg per år.',
-      kart: { id: 'rodehavet', alt: 'Relieffkart over Rødehavet med en målelinje.', jord: [38.5, 20, 1500000], linjal: { fra: [28, 60], til: [44, 50] } },
-      tall: { min: .65, maks: 1.6, enhet: 'cm per år', navn: 'Fart', hint: 'Mål på tvers av havet, fra kyst til kyst.' },
-      answer: 'Rødehavet er omtrent 200–350 kilometer bredt. 300 km er 30 000 000 cm. 30 000 000 cm : 25 000 000 år = 1,2 cm per år. Målinger i dag viser fra under 1 til rundt 2 centimeter per år, raskest i sør.',
+      prompt: 'Rødehavet begynte å åpne seg for omtrent 25 millioner år siden. Dra målelinja på tvers av havet, fra kyst til kyst, og skriv avstanden i brøken. Hvor fort har havet åpnet seg i gjennomsnitt?',
+      kart: { id: 'rodehavet-naer', alt: 'Relieffkart over Rødehavet med en målelinje.', jord: [38.5, 20, 2200000], linjal: { fra: [15, 66], til: [33, 66] } },
+      brok: { min: 160, maks: 380, millioner: 25, fasit: 250, hint: 'Mål på tvers av havet, fra kyst til kyst, og skriv antall kilometer.' },
+      answer: 'Rødehavet er omtrent 200–350 kilometer bredt, alt etter hvor du måler. Farten blir derfor rundt 1 centimeter per år. Målinger i dag viser fra under 1 til rundt 2 centimeter per år, raskest i sør.',
     }, {
       label: 'Hva skjer videre?',
       prompt: 'På alle de tre kartene trekkes jordskorpa fra hverandre. Hvor har det kommet kortest, og hvor har det kommet lengst? Hva ser du i kartene som viser det?',

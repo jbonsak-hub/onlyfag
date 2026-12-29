@@ -1,5 +1,5 @@
 // Kartoppgaver til ytre krefter: nye deloppgaver til oppgavene som finnes, og nye oppgaver.
-import { p } from './utsnitt.js?v=k2';
+import { p } from './utsnitt.js?v=k3';
 
 const linje = (kart, ...punkter) => punkter.map(([lo, la]) => p(kart, lo, la));
 
@@ -94,7 +94,7 @@ export const deler = {
   'tre-dalprofiler': {
     sist: [{
       label: 'Tre virkelige daler',
-      prompt: 'Dra linja på tvers av dalene for å se profilen, eller trykk på et kart for å flytte den dit. Dra så riktig navn til hver dal.',
+      prompt: 'Trykk på et kart for å se høydeprofilen på tvers av dalen. Dra så riktig navn til hver dal.',
       kart: {
         kol: 3, alt: 'Relieffkart over tre daler i samme målestokk med en linje som viser høydeprofilen.',
         ruter: [{ id: 'd-udal', navn: 'A' }, { id: 'd-canyon', navn: 'B' }, { id: 'd-vdal', navn: 'C' }],

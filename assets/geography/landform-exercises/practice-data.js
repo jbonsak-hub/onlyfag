@@ -9,8 +9,8 @@ import { innerPracticeMedia } from './inner-practice-media.js?v=20261208-1';
 import { outerPracticeMedia } from './outer-practice-media.js';
 import { bedrockCase } from './bedrock-case.js?v=20261208-2';
 import { eidfjordCase } from './eidfjord-case.js?v=20261208-2';
-import * as indreKart from '../kartoppgaver/indre.js?v=k2';
-import * as ytreKart from '../kartoppgaver/ytre.js?v=k2';
+import * as indreKart from '../kartoppgaver/indre.js?v=k3';
+import * as ytreKart from '../kartoppgaver/ytre.js?v=k3';
 
 const figureFolder = '/assets/geography/landform-exercises/practice-figures';
 const tectonicMap = '/geografi/tektonisk-kart.html?embed=exercise&case=';
