@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=(process.env.BASE_URL||'http://127.0.0.1:57972').replace(/\/$/,''),out=process.env.ASTRO_SCREENSHOTS||path.resolve(__dirname,'../../astronomy-integration-review');
-const pages=['index','jord-mane-sol','arstider-solbane','milankovitch'];
+const pages=['index','jord-mane-sol','arstider-solbane'];
 (async()=>{
   fs.mkdirSync(out,{recursive:true});const report={cases:[],errors:[],missing:[],external:[]};
   const browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_EXECUTABLE});
@@ -19,7 +19,6 @@ const pages=['index','jord-mane-sol','arstider-solbane','milankovitch'];
         await page.goto(base+'/prototyper/'+name+'.html');
         if(name==='jord-mane-sol')await page.waitForFunction(()=>document.body.dataset.ready==='true');
         if(name==='arstider-solbane')await page.waitForFunction(()=>window.SeasonsLab?.snapshot().ready);
-        if(name==='milankovitch')await page.waitForFunction(()=>window.MilankovitchLab?.snapshot().ready);
         const result=await page.evaluate(()=>({
           title:document.title,language:document.documentElement.lang,overflow:document.documentElement.scrollWidth>innerWidth,
           headingCount:document.querySelectorAll('h1').length,
@@ -37,7 +36,6 @@ const pages=['index','jord-mane-sol','arstider-solbane','milankovitch'];
         assert(result.runtimeAssets.every(url=>/-[a-f0-9]{12}\.(css|js)\?v=[a-f0-9]{12}$/.test(url)),'HTML must use versioned assets');
         if(name==='jord-mane-sol')assert.equal(await page.evaluate(()=>EarthMoonLab.snapshot().playing),false);
         if(name==='arstider-solbane')assert.equal(await page.evaluate(()=>SeasonsLab.snapshot().playing),false);
-        if(name==='milankovitch')assert.equal(await page.evaluate(()=>MilankovitchLab.snapshot().playing),false);
         if(viewport.width===1366){
           for(const button of await page.locator('button[aria-pressed="true"]:visible,button.primary:visible').all()){
             await button.hover();const contrast=await button.evaluate(e=>{

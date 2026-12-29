@@ -17,7 +17,6 @@ const pages = {
   '/matte/derivert/index.html': {subject: 'matematikk', bar: '.page-header', before: '.page-header .title'},
   '/prototyper/arstider-solbane.html': {subject: 'geografi', bar: '.site-head', before: '.site-head .brand'},
   '/prototyper/jord-mane-sol.html': {subject: 'geografi', bar: '.site-head', subjectLink: '.site-head .brand', before: '.prototype-nav'},
-  '/prototyper/milankovitch.html': {subject: 'geografi', bar: '.site-head', subjectLink: '.site-head .brand', before: '.prototype-nav'},
   '/prototyper/michelson-morley.html': {subject: 'fysikk', bar: '.top', home: '.top .brand', before: '.top .back'},
   '/prototyper/relativistisk-akselerasjon.html': {subject: 'fysikk', bar: '.header', before: '.header .heading'},
   '/prototyper/relativitetslab.html': {subject: 'fysikk', bar: '.site-header', before: '.site-header .brand'},

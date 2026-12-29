@@ -26,6 +26,11 @@ const tjener = http.createServer((q, s) => {
 
   const deler = {
     async fysikk() {
+      // Datagrunnlaget: Berger (1978) og LR04, uendret
+      const data = JSON.parse(fs.readFileSync(path.join(rot, 'assets/astronomy-prototypes/milankovitch-data.json'), 'utf8')), rad = t => [data.orbital.find(r => r[0] === t), data.proxy.find(r => r[0] === t)];
+      assert.equal(data.orbital.length, 901); assert.equal(data.proxy.length, 701); assert.deepEqual(rad(0)[0], [0, .016724, 282.04, 23.446]); assert.deepEqual(rad(-20)[1], [-20, 4.99, .04]); assert.deepEqual(rad(-125)[1], [-125, 3.14, .06]);
+      assert.equal(data.sources.proxySha256, '973a52d988da04333c98c3fc0cb51babac2fa9bb1c05d42de3d6df726d96b6fc'); assert(data.sources.orbitalFiles.length === 9 && data.sources.orbitalFiles.every(f => f.sha256.length === 64));
+      assert(data.orbital.every(([t, e, peri, helning], i) => t === i - 800 && e >= 0 && e < .07 && peri >= 0 && peri < 360 && helning > 22 && helning < 25)); assert(data.proxy.every((r, i) => r[0] <= 0 && r[1] > 2 && r[1] < 6 && (!i || r[0] > data.proxy[i - 1][0])));
       const s = await aapne(), r = await s.evaluate(() => {
         const { F, H } = milankovitch, idag = F.sommersol(F.NAA), sol = b => F.sommersol({ ...F.NAA, ...b });
         let is = 0; for (let i = 0; i < 100; i++) is = F.nyIs(is, 435, 280, 1); let smelt = 1; for (let i = 0; i < 25; i++) smelt = F.nyIs(smelt, 545, 280, 1);
@@ -34,6 +39,11 @@ const tjener = http.createServer((q, s) => {
       assert(Math.abs(r.idag - 478) < 2 && Math.abs(r.historie - r.idag) < 2, 'dagens sommersol ' + JSON.stringify(r)); assert(r.skraa - r.rett > 25, 'helning skal gi mer sommersol');
       assert(Math.max(...r.sirkel) - Math.min(...r.sirkel) < .5, 'presesjon skal ikke virke i en sirkel'); assert(r.oval[0] - r.oval[1] > 80, 'presesjon skal virke i en oval bane');
       assert(r.grense[1] < r.grense[0] - 25, 'mer CO₂ skal senke grensa'); assert(r.is > .95 && r.smelt < .1, `is ${r.is} ${r.smelt}`); assert(r.lgm > .85 && r.eem < .08 && r.liu < 450, 'historien ' + JSON.stringify(r));
+      // Døgnmiddelet mot en uavhengig sum over ett døgn, også i mørketid og midnattssol
+      const avvik = await s.evaluate(() => { const g = Math.PI / 180, b = { e: .05, helning: 23.44, plass: -35 }, ut = [];
+        for (const bredde of [-80, -65, 0, 65, 80]) for (const lengde of [0, 90, 270]) { const d = Math.asin(Math.sin(b.helning * g) * Math.sin(lengde * g)), r = (1 - b.e ** 2) / (1 + b.e * Math.cos((lengde - 125) * g)), N = 14400; let sum = 0;
+          for (let i = 0; i < N; i++) sum += 1361 / (r * r) * Math.max(0, Math.sin(bredde * g) * Math.sin(d) + Math.cos(bredde * g) * Math.cos(d) * Math.cos(2 * Math.PI * (i + .5) / N)); ut.push(Math.abs(sum / N - milankovitch.F.doegn(b, bredde, lengde))); }
+        return Math.max(...ut); }); assert(avvik < 2e-4, 'døgnmiddel ' + avvik);
       // Spakene styrer sommersola og isen
       const før = await tall(s, 'verdi'); await dra(s, 's-helning', 24.5); assert(await tall(s, 'verdi') > før + 8); assert.equal(await s.locator('.spak.valgt').getAttribute('data-fokus'), 'helning'); assert(!await synlig(s, 'aar'));
       await s.click('[data-bane=kjolig]'); await vent(s, () => document.getElementById('v-helning').textContent === '22,3°'); await s.evaluate(() => { milankovitch.s.is = .5; }); await vent(s, () => document.getElementById('k-is').textContent.includes('%') && parseInt(document.getElementById('k-is').textContent) > 30); assert.match(await s.textContent('#virkning'), /isen vokser/); await vent(s, () => /^Etter \d+\s000 år$/.test(document.getElementById('tid').textContent));
