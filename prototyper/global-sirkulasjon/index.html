@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="nb" data-version="1360ce865e54">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Følg energien fra sola gjennom lufta til regn, vind og vegetasjon på en jordklode i 3D.">
+  <title>Global sirkulasjon i 3D | OnlyFag</title>
+  <script>
+    try {
+      const saved = localStorage.getItem('geoDarkMode');
+      if (saved === '1' || (saved === null && (localStorage.getItem('darkMode') === 'true' || localStorage.getItem('theme') === 'dark'))) document.documentElement.dataset.theme = 'dark';
+    } catch {}
+    document.documentElement.classList.toggle('flow', innerWidth <= 730 || innerHeight <= 480);
+  </script>
+  <link rel="stylesheet" href="../../assets/geography/local-circulation/model.css?v=3fdff0d2dd42">
+  <link rel="stylesheet" href="global.css?v=1ed61c6c1648">
+  <script src="../../assets/geography/local-circulation/lib.js?v=8dfd931edf67" defer></script>
+  <script src="gl.js?v=0bb3c923dc03" defer></script>
+  <script src="data.js?v=ac828aaa065b" defer></script>
+  <script src="shaders.js?v=b291b6bfb5b1" defer></script>
+  <script src="earth.js?v=2ada72b43898" defer></script>
+  <script src="ui.js?v=4c97ff60c179" defer></script>
+  <script src="sun.js?v=a0834a511b8a" defer></script>
+  <script src="cells.js?v=8cbf92ac9a1b" defer></script>
+  <script src="pressure.js?v=b59c5f0692e7" defer></script>
+  <script src="winds.js?v=737642eb8343" defer></script>
+  <script src="seasons.js?v=5e71e91e5bec" defer></script>
+  <script src="vegetation.js?v=6fb5795d2b7e" defer></script>
+  <script src="practice.js?v=c996d26c4e34" defer></script>
+  <script src="app.js?v=d8e21a813c55" defer></script>
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+  <script src="/assets/site-nav.js?v=20261229-lokal" defer></script>
+</head>
+<body>
+  <main class="lab">
+    <header class="lab-head">
+      <div><a id="back" href="../">← Prototyper</a><h1>Global sirkulasjon</h1></div>
+      <div class="tools"><button id="fullscreen" type="button" data-nav-tool="fullscreen" data-icon-only aria-label="Åpne fullskjerm" title="Fullskjerm"></button><button type="button" data-info-trigger aria-label="Om siden"></button></div>
+    </header>
+    <nav id="tabs" class="tabs" role="tablist" aria-label="Trinn"></nav>
+    <div id="panel" class="workspace" role="tabpanel">
+      <div id="figure" class="figure"><canvas id="globe" aria-hidden="true"></canvas><canvas id="stage" role="img" tabindex="0"></canvas><div id="overlay"></div><p id="status" role="status"></p><button id="play" type="button" hidden>Spill av</button></div>
+      <aside>
+        <h2 id="title"></h2>
+        <div id="panel-body"></div>
+        <div class="nav"><button id="previous" type="button">← Forrige</button><button id="next" type="button">Neste →</button></div>
+      </aside>
+    </div>
+    <footer><span>Alle høyder er sterkt overdrevet.</span><span>Kilder: <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/" target="_blank" rel="noopener">NASA Blue Marble</a> · <a href="https://doi.org/10.24381/cds.adbb2d47" target="_blank" rel="noopener" title="Inneholder bearbeidet informasjon fra Copernicus Climate Change Service">Copernicus ERA5</a>, bearbeidet · <a href="https://doi.org/10.1093/biosci/bix014" target="_blank" rel="noopener">RESOLVE Ecoregions 2017</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), forenklet · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles</a></span></footer>
+  </main>
+  <noscript>Slå på JavaScript for å bruke modellen.</noscript>
+</body>
+</html>
