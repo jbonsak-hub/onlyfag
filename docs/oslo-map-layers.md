@@ -1,5 +1,8 @@
 # Oslo: tre kartvisninger
 
+> Fra 29. desember 2026 er **Grønt kart** erstattet av **Modell**, se [`oslo-quiz.md`](oslo-quiz.md). Registreringen av
+> terreng og satellitt under gjelder fortsatt.
+
 Oslo-quizen har tre samtidige ikoner øverst til venstre i kartflaten:
 **Grønt kart**, **Fysisk kart** og **Satellittfoto**. Hver knapp har en
 tekstlig tittel, tilgjengelig navn og `aria-pressed`. Kartbytte påvirker ikke
@@ -50,10 +53,9 @@ ingen ny serverkomponent.
 - `node tests/oslo-map-layers.cjs`: tre synlige knapper på PC/mobil, eksakt
   metrisk bilde-/SVG-registrering, zoom, kamera/runde/stedsnavn, faktiske
   polygonklikk og touch, kilder og feilhåndtering.
-- `node tests/oslo-bydeler.cjs`: 43 mål, historiske 16/28/57/35-kart, faktisk
-  besvarelse, v5-resultater og tema.
+- `node tests/oslo-quiz.cjs`: runder, svar, hint, topp 10, lupe, tastatur og mobil.
 - `node tests/terrain-hover-counties.cjs`: hover og tastaturkontur på tvers av
-  eksisterende kart, også Oslo på det gjeninnførte navnefrie terrengbildet.
+  de andre formkartene.
 - `node --test tests/map-basemap.cjs` og
   `node scripts/build-statle-assets.cjs --check`.
 
@@ -61,6 +63,3 @@ Den nye offisielle WGS84-kilden er direkte kontrollert: Oslo-flisen
 `/tile/15/5477/34724` svarer HTTP 200, `image/jpeg`, 21 801 byte og
 `Access-Control-Allow-Origin: *`. Den inneholder faktisk flyfoto med veier og bygninger.
 Uavhengige pyproj-referanser og georefererte testfliser kontrollerer pikselregistrering.
-En egen opasitetskontroll finner eventuelle skjøter i teksturnettet på PC og mobil, også etter zoom.
-`OSLO_REAL_PHOTO_CHECK=1 node tests/oslo-map-layers.cjs` laster ekte JPEG-fliser
-og kontrollerer at de kan dekodes og tegnes i kartet uten CORS-feil.

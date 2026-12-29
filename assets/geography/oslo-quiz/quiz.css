@@ -1,0 +1,92 @@
+/* Oslo-quizen. Panelet deler stil med de andre kartquizene; alt som gjelder selve kartet ligger her. */
+.map-viewport{--papir:#f3f1ea;--blekk:#26443d;--lys:#fffdf5;--kant:#1f403b;--nabo:#6d8279;background:var(--papir);transition:background-color .6s;touch-action:none;user-select:none;-webkit-user-select:none}
+:root[data-theme=dark] .map-viewport{--papir:#16231f;--blekk:#f3f7ec;--lys:#0a1716;--kant:#fff;--nabo:#a9c4ba}
+.map-viewport>canvas,#map{position:absolute;inset:0;width:100%;height:100%}
+body:not([data-kartlag=modell]) :is(#modell,#lupe canvas){visibility:hidden}
+#map{background:none;cursor:default}
+body.drar .map-viewport{cursor:grabbing!important}
+
+/* områder */
+#innhold path{vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#states .state{fill:#fff;fill-opacity:0;stroke:none;filter:none;cursor:inherit;transition:fill-opacity .22s,fill .22s;outline:none}
+#states .state.over{fill-opacity:.36;fill:#fff}
+#states .state[data-band]{fill-opacity:.54}
+body[data-phase=finished] #states .state[data-band]{fill-opacity:.42}
+#states .state[data-band="0"]{fill:#2fbd62}#states .state[data-band="1"]{fill:#ffce2e}#states .state[data-band="2"]{fill:#ff9233}#states .state[data-band="3"]{fill:#e2464c}
+#states .state[data-band].over{fill-opacity:.42}
+#states .state.mestret{fill:#2fbd62;fill-opacity:.24}
+#states .state.treffer{animation:oq-treff .9s ease-out}
+#states .state.feil{fill:#e2464c;animation:oq-feil 1.3s ease-out}
+#states .state.tips{fill:#fff6a8;animation:oq-tips 1.1s ease-in-out infinite alternate}
+@keyframes oq-treff{0%{fill-opacity:1}100%{fill-opacity:.54}}
+@keyframes oq-feil{0%,45%{fill-opacity:.66}100%{fill-opacity:0}}
+@keyframes oq-tips{from{fill-opacity:.12}to{fill-opacity:.82}}
+:root[data-theme=dark] #states .state.over{fill-opacity:.3}
+:root[data-theme=dark] body[data-phase=finished] #states .state[data-band]{fill-opacity:.36}
+.treff{fill:none;stroke:none;pointer-events:none}
+#grenser,#kant,#lupemerke,#slor{pointer-events:none}
+#slor{fill:var(--papir)}body[data-kartlag=modell] #slor{display:none}
+#grenser path,#kant{fill:none}
+.nabogrense{stroke:var(--nabo);stroke-width:1.1}
+#grenser .under{stroke:var(--lys);opacity:.78}#grenser .over{stroke:var(--kant)}
+#grenser .under.indre{stroke-width:4}#grenser .over.indre{stroke-width:1.35;opacity:.92}
+#grenser .under.kommune{stroke-width:5}#grenser .over.kommune{stroke-width:2.1}
+:root[data-theme=dark] #grenser .under{opacity:.6}
+:root[data-theme=dark] #grenser .over.indre{opacity:.86;stroke-width:1.2}
+body:not([data-kartlag=modell]) #grenser .under{stroke:#0a1716;opacity:.5}body:not([data-kartlag=modell]) #grenser :is(.over,.nabogrense){stroke:#fff}
+#kant{stroke:var(--kant);stroke-width:2.6}
+body:not([data-kartlag=modell]) #kant{stroke:#fff}
+
+:root[data-theme=dark] body[data-kartlag=modell] #states .state[data-gruppe=oy]{stroke:#b9d6cb;stroke-opacity:.62;stroke-width:1.1}
+
+/* lupen over øyene */
+#lupe{position:absolute;overflow:hidden;border-radius:26px;background:var(--papir);box-shadow:0 0 0 2.5px var(--lys),0 0 0 3.5px #1f403b40,0 10px 30px #12303a4d;transition:opacity .25s,visibility .25s}
+#lupe :is(canvas,svg){position:absolute;inset:0;width:100%;height:100%}
+#lupemerke{fill:none;stroke:var(--lys);stroke-width:2;vector-effect:non-scaling-stroke;transition:opacity .25s}
+:root[data-theme=dark] #lupe{box-shadow:0 0 0 1.5px #a9c4ba,0 10px 30px #000a}:root[data-theme=dark] #lupemerke{stroke:#a9c4ba;stroke-width:1.5}
+body:not([data-lupe=ja]) :is(#lupe,#lupemerke){opacity:0;visibility:hidden;pointer-events:none}
+#lupe :is(.oslo-imagery-credit,.oslo-basemap-status){display:none}
+@media(max-width:700px){#lupe{border-radius:18px}}
+
+/* navn */
+.navn{position:absolute;inset:0;overflow:hidden;pointer-events:none;font:650 12px/16px Inter,"Segoe UI",Arial,sans-serif;color:var(--blekk)}
+.sted{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform;text-shadow:0 0 2px var(--lys),0 0 2px var(--lys),0 0 3px var(--lys),0 0 5px var(--lys),0 0 7px var(--lys)}
+.sted.pille{padding:4px 10px;border-radius:999px;background:#fffef9;color:#204b37;text-shadow:none;line-height:17px;font-size:13px;box-shadow:0 2px 9px #12303a59;animation:oq-inn .16s ease-out}
+.sted.pille.galt{background:#c63a3f;color:#fff}
+:root[data-theme=dark] .sted.pille:not(.galt){background:#223a31;color:#f1f7ea;box-shadow:0 0 0 1px #6d8f7f,0 2px 9px #000a}
+@keyframes oq-inn{from{opacity:0}to{opacity:1}}
+
+/* kontroller */
+.kartlag,.kartzoom{position:absolute;z-index:3;display:flex;gap:4px}
+.kartlag{left:12px;top:12px}.kartzoom{right:12px;bottom:32px;flex-direction:column}
+.kartlag button,.kartzoom button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #50695b38;border-radius:9px;background:#fffffff0;color:#284b41;box-shadow:0 1px 6px #143f3e1c}
+.kartlag button[aria-pressed=true]{background:#245845;color:#fff;border-color:#245845}
+.kartlag button[aria-busy=true]{opacity:.6}
+:is(.kartlag,.kartzoom) svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.kartzoom button:disabled{opacity:0;visibility:hidden}
+:root[data-theme=dark] :is(.kartlag,.kartzoom) button{background:#1b2f28f0;color:#d8eddf;border-color:#5d7d6e}
+:root[data-theme=dark] .kartlag button[aria-pressed=true]{background:#d7eddf;color:#17372e}
+.kartkreditt{position:absolute;z-index:2;right:10px;bottom:7px;font-size:9.5px;color:var(--blekk);opacity:.72;text-shadow:0 0 3px var(--lys),0 0 3px var(--lys)}
+.kartkreditt a:hover{text-decoration:underline}
+body:not([data-kartlag=modell]) .kartkreditt{padding:2px 6px;border-radius:5px;background:#fffefad9;color:#28463d;opacity:1;text-shadow:none}
+:is(.oslo-live-basemap,.map-basemap-layer){position:absolute;inset:0;overflow:hidden;pointer-events:none}
+:is(.navn,#lupe){z-index:2}#lupe .navn{z-index:1}
+.oslo-imagery-credit,.oslo-basemap-status{position:absolute;z-index:3;left:10px;bottom:7px;font-size:9.5px;padding:2px 6px;border-radius:5px;background:#fffefad9;color:#28463d}
+.oslo-basemap-status{bottom:30px}
+
+/* valg av runde */
+.runder{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:0 0 4px;padding:3px;border:0;border-radius:9px;background:#e6ece0}
+.runder label{position:relative;display:grid;justify-items:center;gap:1px;padding:7px 2px 6px;border-radius:7px;font-size:12.5px;font-weight:650;color:#3d5a4b;cursor:pointer}
+.runder small{font-size:10.5px;font-weight:500;opacity:.78}
+.runder input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.runder label:has(:checked){background:#fff;color:#1d4a38;box-shadow:0 1px 4px #234f4526}
+.runder label:has(:focus-visible){outline:3px solid #d99136;outline-offset:1px}
+:root[data-theme=dark] .runder{background:#12211b}:root[data-theme=dark] .runder label{color:#bcd2c4}:root[data-theme=dark] .runder label:has(:checked){background:#35584a;color:#fff}
+.legend b{margin-left:auto;font-variant-numeric:tabular-nums}
+body[data-phase=ready] .legend{display:none}
+.legend .green{background:#2fbd62}.legend .yellow{background:#ffce2e}.legend .orange{background:#ff9233}.legend .red{background:#e2464c}
+body[data-quiz] .game-panel #statle-top-ten[hidden]{display:none!important}
+body[data-quiz=bydeler] .target-block{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}
+body[data-quiz=bydeler] .target-block>:is(#targetVerb,#targetName){grid-column:1}
+body[data-quiz=bydeler] #target-symbol[data-type]{grid-column:2;grid-row:1/3;width:auto;height:44px;max-width:44px;margin:0}
+@media(prefers-reduced-motion:reduce){#states .state.tips{fill-opacity:.7}#states .state.feil{fill-opacity:.6}}

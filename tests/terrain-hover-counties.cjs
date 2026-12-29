@@ -14,7 +14,6 @@ const cases=[
   {name:'europe',url:'/geografi/kart.html?region=europe',count:47,hover:['Tyskland','Frankrike']},
   {name:'states',url:'/geografi/statle.html',count:50,hover:['Texas','Alaska']},
   {name:'municipalities',url:'/geografi/kommuner.html?fylke=39',count:6,hover:['Tønsberg','Sandefjord']},
-  {name:'oslo',url:'/geografi/oslo-bydeler.html',count:43,hover:['Østensjø','Østmarka','Nøklevann']},
   {name:'counties',url:'/geografi/fylker.html',count:15,hover:['Innlandet','Vestland'],counties:true},
   {name:'kart-counties',url:'/geografi/kart.html?region=fylker',count:15,hover:['Innlandet','Vestland'],counties:true}
 ];
@@ -133,16 +132,6 @@ async function checkCountyRaster(page,label){
   assert(registration.sameTransform,label+' raster uses the identical county fit and source origin');
   assert.deepEqual(registration.dimensions,entry.pixelDimensions,label+' raster dimensions match its registration');
 }
-async function checkOslo(page){
-  const widths=await page.evaluate(()=>{
-    const width=selector=>[...document.querySelectorAll(selector)].map(el=>parseFloat(getComputedStyle(el).strokeWidth));
-    return {lines:width('.municipality-border-line'),halos:width('.municipality-border-halo'),forest:width('#states .oslo-forest'),lakes:width('#states .oslo-lake')};
-  });
-  assert(widths.lines.length&&widths.lines.every(width=>width>0&&width<=1),'Oslo shared borders are thin: '+JSON.stringify(widths));
-  assert(widths.halos.length&&widths.halos.every(width=>width>0&&width<=2.4),'Oslo shared-border halos are restrained');
-  assert(widths.forest.length&&widths.forest.every(width=>width>0&&width<=1),'Oslo forest borders remain thin');
-  assert(widths.lakes.length&&widths.lakes.every(width=>width>0&&width<=1),'Oslo lake borders remain thin');
-}
 (async()=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base='http://127.0.0.1:'+server.address().port;
@@ -168,7 +157,7 @@ async function checkOslo(page){
         await page.locator('#statle-basemap:enabled').click();
         await page.waitForFunction(()=>document.body.dataset.statleBasemap==='physical');
         await page.locator('.map-basemap-layer:not([hidden])').waitFor();await frames(page);
-        await checkBasemap(page,label);if(test.name==='oslo')await checkOslo(page);
+        await checkBasemap(page,label);
         if(test.counties)await checkCountyRaster(page,label);
         await checkEveryFocus(page,label);
         for(const name of test.hover)await realHover(page,name);
@@ -183,7 +172,7 @@ async function checkOslo(page){
           await capture(page,label.replace(/ /g,'-')+'-zoomed');
         }
         await clearOutline(page);
-        await page.locator(test.name==='oslo'?'button[data-oslo-basemap=original]':'#statle-basemap').click();
+        await page.locator('#statle-basemap').click();
         await page.waitForFunction(()=>document.body.dataset.statleBasemap==='original');
         assert.equal(await page.locator('.map-basemap-layer:not([hidden])').count(),0,label+' can return to the original map');
         await page.locator('#states path.state').first().focus();
@@ -193,6 +182,6 @@ async function checkOslo(page){
       await context.close();
     }
     assert.deepEqual(errors,[],'No page errors');assert.deepEqual(missing,[],'Every local dependency loads');
-    console.log('PASS physical hover/counties: complete front outlines for every country/state/local/county target, real mouse and keyboard, transformed insets, thin Oslo borders, decoded county terrain and a shared zoom camera on desktop/mobile');
+    console.log('PASS physical hover/counties: complete front outlines for every country/state/local/county target, real mouse and keyboard, transformed insets, decoded county terrain and a shared zoom camera on desktop/mobile');
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>server.close());

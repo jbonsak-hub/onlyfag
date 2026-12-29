@@ -1,5 +1,9 @@
 # Oslo area quiz map
 
+> The live page now uses `assets/geography/oslo-quiz/` (see [`docs/oslo-quiz.md`](../../../docs/oslo-quiz.md)).
+> These files remain in use for the 43 target names shared with the score service, the source geometry of
+> Bygdøy, Eiksmarka, Jar and Lysaker, the symbols, QuizLab, and older cached pages.
+
 The current dataset is a **polygon-only, generalized learning map** with
 **43 targets**: 34 land areas, four named woodland regions and five lakes.
 The land targets are Oslo's fifteen boroughs and Sentrum, Bygdøy, five

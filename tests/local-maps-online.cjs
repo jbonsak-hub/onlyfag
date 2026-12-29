@@ -16,6 +16,7 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
  let sessionGate=null;const sessionConfigs=[];
  async function context(viewport={width:1366,height:768},english=false){
   const c=await browser.newContext({viewport});c.on('page',p=>p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack);}));
+  await c.addInitScript(()=>{try{localStorage.setItem('onlyfag-oslo-runde','alle');}catch(_){}}); // bare hele Oslo-runden har topp 10
   if(english)await c.addInitScript(()=>{try{localStorage.setItem('onlyfag-geo-language','en');}catch(_){}});
   await c.route('**/*',async route=>{const r=route.request(),url=r.url();
    if(/\/score-service(?:-[a-f0-9]+)?\.js/.test(url))return route.fulfill({contentType:'text/javascript',body:"window.GEO_SCORE_API='https://scores.test';"});
@@ -40,7 +41,7 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
    await answerCurrent(page,i<count-1);
   }
   await page.locator('#geo-online-name').waitFor();assert.equal(await page.locator('#completed').innerText(),String(count));assert.match(await page.locator('#statle-score').innerText(),new RegExp(' / '+count*100));
-  if(await page.locator('body').getAttribute('data-quiz')==='kommuner')assert.equal(await page.locator('#feedback').textContent(),'','Municipality completion omits the redundant summary');else assert.match(await page.locator('#feedback').textContent(),new RegExp('Alle '+count+' fullført'),'Other shape quizzes retain their completion feedback');
+  if(await page.locator('body').getAttribute('data-quiz')==='kommuner')assert.equal(await page.locator('#feedback').textContent(),'','Municipality completion omits the redundant summary');else assert.match(await page.locator('#targetName').textContent(),/Alle stedene er på plass/);
   await page.locator('#geo-online-name').fill(nickname);await page.locator('#geo-online-save form button').click();await page.locator('#geo-online-board tbody').waitFor();assert.match(await page.locator('#geo-online-board').innerText(),new RegExp(nickname));
  }
  try{

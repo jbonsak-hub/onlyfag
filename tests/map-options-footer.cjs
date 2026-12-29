@@ -94,7 +94,7 @@ async function capture(page,name){
       }
       for(const quiz of [
         ['countries','/geografi/kart.html?region=europe'],['counties','/geografi/fylker.html'],
-        ['municipalities','/geografi/kommuner.html?fylke=39'],['oslo','/geografi/oslo-bydeler.html'],
+        ['municipalities','/geografi/kommuner.html?fylke=39'],
         ['rivers','/geografi/kart.html?region=rivers'],['mountains','/geografi/kart.html?region=mountains'],
         ['lakes','/geografi/kart.html?region=lakes'],['seas','/geografi/kart.html?region=seas']
       ]){
@@ -107,7 +107,7 @@ async function capture(page,name){
           assert.equal(requests.at(-1).mode,undefined,'Country rounds always use the normal name-and-flag board');
         }
       }
-      for(const [name,url] of [['states','/geografi/statle.html'],['countries','/geografi/kart.html?region=europe'],['municipalities','/geografi/kommuner.html?fylke=39'],['oslo','/geografi/oslo-bydeler.html']]){
+      for(const [name,url] of [['states','/geografi/statle.html'],['countries','/geografi/kart.html?region=europe'],['municipalities','/geografi/kommuner.html?fylke=39']]){
         await page.goto(base+url);await page.locator('#start:enabled').waitFor();
         await page.locator('#statle-basemap').click();await page.locator('.map-basemap-layer:not([hidden])').waitFor();await page.mouse.move(2,2);
         const styles=await page.locator('#states .state').evaluateAll(els=>els.map(el=>({width:parseFloat(getComputedStyle(el).strokeWidth),stroke:getComputedStyle(el).stroke,dash:getComputedStyle(el).strokeDasharray,forest:el.classList.contains('oslo-forest')})));
@@ -117,9 +117,9 @@ async function capture(page,name){
         assert(await page.locator('#terrain-selection-scope').isVisible(),'Only outside the selection is quietened');
         assert.equal(await page.locator('#terrain-selection-scope [data-state],#terrain-selection-scope [tabindex]').count(),0,'The outside treatment never becomes a quiz target');
         assert(styles.filter(style=>style.forest).every(style=>style.dash!=='none'),'Forests retain their original thin dashed outline');
-        if(name==='municipalities'||name==='oslo'){
-          assert.equal(await page.locator('.municipality-border-line').first().evaluate(el=>parseFloat(getComputedStyle(el).strokeWidth)),name==='oslo'?.8:1.65);
-          assert.equal(await page.locator('.municipality-border-halo').first().evaluate(el=>parseFloat(getComputedStyle(el).strokeWidth)),name==='oslo'?1.8:3.6);
+        if(name==='municipalities'){
+          assert.equal(await page.locator('.municipality-border-line').first().evaluate(el=>parseFloat(getComputedStyle(el).strokeWidth)),1.65);
+          assert.equal(await page.locator('.municipality-border-halo').first().evaluate(el=>parseFloat(getComputedStyle(el).strokeWidth)),3.6);
         }
         await capture(page,'terrain-'+name+'-'+viewport.width);
       }

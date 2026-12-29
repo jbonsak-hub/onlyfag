@@ -1,29 +1,26 @@
 <!doctype html>
 <html lang="no">
-<head><script src="../assets/geography/quiz-assets/map-symbols-c60796fa54d7.js" defer></script>
+<head>
   <script id="map-theme-init">try{document.documentElement.dataset.theme=localStorage.getItem("geoDarkMode")==="1"?"dark":"light"}catch(_){}</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Oslo – Geografi – Onlyfag</title>
   <link rel="stylesheet" href="../assets/geography/statle-assets/statle-93f207ab6dc0.css">
-  <link rel="stylesheet" href="../assets/geography/quiz-assets/municipality-selector-08112ee844df.css">
-  <script src="../assets/analytics.js" defer></script>
-  <script src="../assets/geography/statle-assets/map-zoom-e8ed6463ce05.js" defer></script>
-  <script src="../assets/geography/statle-assets/statle-ca87de65a90f.js" defer></script>
-  <script src="../assets/geography/statle-assets/panel-resize-9acef6de9c33.js" defer></script>
   <link rel="stylesheet" href="../assets/geography/quiz-assets/online-highscores-63ca10e91552.css">
-  <script src="../assets/geography/quiz-assets/score-service-0bf91f3dbe8c.js" defer></script>
-  <script src="../assets/geography/quiz-assets/online-highscores-93c6eac42fb8.js" defer></script>
-  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
   <link rel="stylesheet" href="/assets/geography/quiz-assets/kart-meny.css?v=2">
-<script src="/assets/geography/quiz-assets/kart-meny.js?v=3" defer></script>
-<link rel="stylesheet" href="/assets/geography/quiz-assets/kart-regioner.css?v=1">
-<script src="/assets/geography/quiz-assets/kart-regioner.js?v=1" defer></script>
-<script src="/assets/site-nav.js?v=20261222-kart" defer></script>
+  <link rel="stylesheet" href="../assets/geography/oslo-quiz/quiz.css?v=o1">
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <script src="../assets/analytics.js" defer></script>
+  <script src="../assets/geography/oslo-quiz/quiz.js?v=o1" defer></script>
+  <script src="../assets/geography/statle-assets/panel-resize-9acef6de9c33.js" defer></script>
+  <script src="../assets/geography/quiz-assets/score-service-0bf91f3dbe8c.js" defer></script>
+  <script src="../assets/geography/quiz-assets/online-highscores-93c6eac42fb8.js" defer></script>
+  <script src="/assets/geography/quiz-assets/kart-meny.js?v=3" defer></script>
+  <script src="/assets/site-nav.js?v=20261222-kart" defer></script>
 </head>
-<body data-quiz="bydeler" data-region="bydeler">
+<body data-quiz="bydeler" data-region="bydeler" data-phase="ready">
 
 <dialog id="geoMenu" class="geo-menu" aria-label="Geografimeny">
   <div class="geo-menu-head"><a href="../geografi.html">🌍 Geografi</a><button id="geoMenuClose" type="button" aria-label="Lukk geografimenyen">Lukk ×</button></div>
@@ -36,41 +33,42 @@
     <details><summary>Demografi</summary><a href="../geografi.html#demografi-fagstoff">Fagstoff</a><a href="../geografi.html#demografi-overgang">Demografisk overgang</a><a href="../geografi.html#demografi-pyramider">Befolkningspyramider</a><a href="../geografi.html#demografi-begreper">Begrepsliste</a><a href="../geografi.html#demografi-sporsmal">Test deg selv</a></details>
     <details><summary>Fakta og quiz</summary><a href="../geografi.html#verden-land">Verdens land</a><a href="/geografi/mapwiz-steder.html">Kjente steder</a><a href="../geografi.html#verden-quiz">Geo-quiz</a></details>
   </nav>
+<div class="geo-menu-tools"><button type="button" data-nav-tool="print" data-icon-only title="Lagre som PDF" aria-label="Lagre som PDF"></button><button type="button" data-nav-tool="fullscreen" data-icon-only title="Fullskjerm" aria-label="Fullskjerm"></button><button type="button" data-nav-theme data-language-anchor title="Lys eller mørk modus" aria-label="Lys eller mørk modus"></button></div>
 </dialog>
 
 <main id="kart-game" class="game" aria-label="Kartquiz for Oslo">
   <div id="mapViewport" class="map-viewport">
-    <span class="map-zoom-hint">Scroll eller klyp for å zoome · dra for å flytte</span>
-    <a class="oslo-map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
-    <svg id="map" viewBox="0 0 900 550" aria-label="Klikkbart kart over Oslo og nærområdene" role="group">
-      <defs><filter id="hoverGlow" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-      <g id="states"></g>
-      <path id="insetSeparators" class="inset-line" aria-hidden="true"/>
-      <g id="smallStates"></g>
-      <g id="hintLayer" aria-hidden="true"></g>
-      <g id="labelLayer" aria-hidden="true"></g>
-    </svg>
+    <canvas id="modell" aria-hidden="true"></canvas>
+    <svg id="map" aria-label="Klikkbart kart over Oslo og nærområdene" role="group"></svg>
+    <div id="navn" class="navn" aria-hidden="true"></div>
+    <div id="lupe" aria-hidden="true"><canvas></canvas><svg></svg><div class="navn"></div></div>
+    <div class="kartlag" role="group" aria-label="Kartvisning"><button type="button" data-lag="modell" title="Modell" aria-label="Modell" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></button><button type="button" data-lag="terreng" title="Terreng" aria-label="Terreng" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 20 7-14 4 7 3-5 6 12H2Zm4-8 3 2 3-2M13 13l3 2 2-1"/></svg></button><button type="button" data-lag="satellitt" title="Satellittfoto" aria-label="Satellittfoto" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8 8 8m-5-11 8 8-5 5-8-8 5-5Zm-5 6-4 4 4 4 4-4m5-10 3-3 4 4-3 3M3 3l3 3"/></svg></button></div>
+    <div class="kartzoom"><button type="button" id="kart-hjem" title="Vis hele kartet" aria-label="Vis hele kartet" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button><button type="button" id="kart-inn" title="Zoom inn" aria-label="Zoom inn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="kart-ut" title="Zoom ut" aria-label="Zoom ut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
+    <span class="kartkreditt"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></span>
   </div>
   <aside class="game-panel" aria-label="Spillinformasjon og kontroller">
-    <header class="panel-header"><button id="geoMenuButton" class="geo-menu-toggle" type="button" aria-haspopup="dialog" aria-controls="geoMenu" aria-expanded="false">☰ Meny</button><strong class="brand">Oslo</strong></header>
-    <div id="municipality-current-county" class="municipality-current-county" hidden>Oslo</div>
-    <div class="target-block"><strong id="targetName">Oslo</strong><span id="targetVerb">Kan du plassere alle?</span></div>
-    <div class="stats"><div><span>Fullført</span><strong><span id="completed">0</span><small id="total-count"> / 43</small></strong></div><div><span>Tid</span><time id="elapsed">00:00</time></div><div><span id="mistakes-label">Feil</span><strong id="mistakes">0</strong></div></div>
+    <header class="panel-header"><div class="map-toolbar"><button id="geoMenuButton" class="geo-menu-toggle" type="button" aria-haspopup="dialog" aria-controls="geoMenu" aria-expanded="false">☰ Meny</button><button type="button" class="map-theme-toggle" aria-label="Bytt mellom lys og mørk modus">◐</button></div><strong class="brand">Oslo</strong></header>
+    <div class="target-block"><span id="targetVerb">Kan du plassere alle?</span><img id="target-symbol" alt="" hidden decoding="async"><strong id="targetName" data-no-translate>Oslo</strong></div>
+    <div class="stats"><div><span>Fullført</span><strong><span id="completed">0</span><small id="total-count"></small></strong></div><div><span>Tid</span><time id="elapsed">00:00</time></div><div><span id="mistakes-label">Feil</span><strong id="mistakes">0</strong></div></div>
     <div class="progress-track"><i id="progressFill"></i></div>
-    <div id="overlay" class="ready-actions"><button id="start" class="primary-button" disabled>Laster kart …</button><label class="statle-option"><input id="local-show-names" type="checkbox" disabled> <span>Vis navn</span></label></div>
-    <p id="feedback" role="status" aria-live="polite"></p>
-    <p id="statle-score" hidden></p>
-    <div class="legend" aria-label="Fargekoder"><strong>Fargekoder</strong><span><i class="dot green"></i>Riktig på 1. forsøk</span><span><i class="dot yellow"></i>Riktig på 2. forsøk</span><span><i class="dot orange"></i>Riktig på 3. forsøk</span><span><i class="dot red"></i>Mer enn 3 forsøk</span></div>
-    <button id="statle-top-ten" class="primary-button" type="button">Topp 10</button>
+    <div id="overlay" class="ready-actions">
+      <fieldset class="runder" aria-label="Runde"><label><input type="radio" name="runde" value="bydeler"><span data-runde-navn="bydeler" data-no-translate>Bydeler</span><small data-runde-antall="bydeler">15</small></label><label><input type="radio" name="runde" value="oyer"><span data-runde-navn="oyer" data-no-translate>Øyer</span><small data-runde-antall="oyer">9</small></label><label><input type="radio" name="runde" value="alle"><span data-runde-navn="alle" data-no-translate>Alle</span><small data-runde-antall="alle">43</small></label></fieldset>
+      <button id="start" class="primary-button" disabled>Laster kart …</button>
+      <label class="statle-option"><input id="local-show-names" type="checkbox" autocomplete="off"> <span>Vis navn</span></label>
+    </div>
+    <p id="feedback" role="status" aria-live="polite" data-no-translate></p>
+    <p id="statle-score" hidden data-no-translate></p>
+    <section id="repeat-practice" hidden><strong>Øve en gang til?</strong><button id="repeat-practice-start" type="button" class="primary-button">Øv på de som ikke ble grønne</button></section>
+    <div class="legend" aria-label="Fargekoder"><strong>Fargekoder</strong><span><i class="dot green"></i>Riktig på 1. forsøk<b></b></span><span><i class="dot yellow"></i>Riktig på 2. forsøk<b></b></span><span><i class="dot orange"></i>Riktig på 3. forsøk<b></b></span><span><i class="dot red"></i>Mer enn 3 forsøk<b></b></span></div>
     <footer>
-      <div class="game-controls"><button id="restart" aria-label="Avbryt" disabled>Avbryt</button></div>
+      <div class="game-controls"><button id="restart" disabled>Avbryt</button></div>
+      <button id="statle-top-ten" class="primary-button" type="button" hidden>Topp 10</button>
       <a id="kart-back" class="quiz-page-back" href="kart.html">← Velg kart</a>
       <small class="borough-reform-note">Planlagt endring: 15 bydeler blir til 8 fra 1. januar 2028.</small>
-      <span class="municipality-credit">Bydelsgrenser: <a href="https://bydelsfakta.oslo.kommune.no/" target="_blank" rel="noopener">Oslo kommune</a> · Terreng: <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a> · <a href="../assets/geography/oslo-bydeler/README.md" target="_blank" rel="noopener">Kartkilder</a>.</span>
+      <span class="municipality-credit">Kart: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · Terreng: <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a> · <a href="../assets/geography/oslo-quiz/KILDER.md" target="_blank" rel="noopener">Kartkilder</a>.</span>
     </footer>
   </aside>
 </main>
 <script src="../assets/geography/quiz-assets/quiz-language-ecae6c63ecd3.js"></script>
 </body>
 </html>
-
