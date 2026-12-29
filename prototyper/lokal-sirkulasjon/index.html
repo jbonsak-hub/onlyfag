@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Følg lufta fra en solvarm kyst til vindene rundt høytrykk og lavtrykk. Undersøk solgangsbris, corioliseffekten og isobarer.">
+  <title>Lokal sirkulasjon · Vær og klima | OnlyFag</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
+  <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+  <link rel="stylesheet" href="lesson.css">
+  <script src="/assets/site-nav.js?v=20261201-2" defer></script>
+  <script type="module" src="lesson.js"></script>
+</head>
+<body data-subject="geografi">
+<main>
+  <header>
+    <div class="trail"><a href="/" data-site-back>OnlyFag</a><span aria-hidden="true">/</span><a href="../">Prototyper</a><span aria-hidden="true">/</span><span>Vær og klima</span></div>
+    <div class="tools">
+      <button id="sources" aria-label="Kilder og modell" title="Kilder og modell"><i data-i="book"></i><span>Kilder</span></button>
+      <button id="full" aria-label="Fullskjerm" title="Fullskjerm"><i data-i="expand"></i></button>
+      <button data-info-trigger aria-label="Om siden"></button>
+    </div>
+  </header>
+  <div class="heading"><i data-i="wind"></i><h1>Lokal sirkulasjon</h1></div>
+  <nav id="steps" aria-label="Trinn i animasjonen"></nav>
+  <section class="studio" aria-label="Animasjon og forklaring">
+    <div class="screen">
+      <canvas width="1000" height="620" role="img" aria-describedby="copy">Animasjon av luft i bevegelse</canvas>
+      <div class="player" role="group" aria-label="Avspilling">
+        <button id="play" aria-label="Pause" title="Pause"></button>
+        <button id="replay" aria-label="Spill trinnet fra start" title="Spill trinnet fra start"><i data-i="replay"></i></button>
+        <input type="range" id="seek" min="0" max="12" value="0" step=".02" aria-label="Tid i animasjonen">
+        <button id="rate" aria-label="Endre avspillingsfart" title="Avspillingsfart">1×</button>
+        <button id="labels" aria-pressed="true" aria-label="Vis navn i figuren" title="Vis navn i figuren"><i data-i="tag"></i><span>Navn</span></button>
+      </div>
+    </div>
+    <div class="lesson">
+      <div class="intro">
+        <h2 tabindex="-1" id="prompt"></h2>
+        <p id="copy"></p>
+      </div>
+      <div id="options"></div>
+      <div class="advance">
+        <button id="prev"><i data-i="left"></i>Forrige</button>
+        <button id="next">Neste<i data-i="right"></i></button>
+      </div>
+    </div>
+  </section>
+  <noscript>Slå på JavaScript for å bruke animasjonene.</noscript>
+</main>
+<dialog aria-labelledby="info-heading">
+  <form method="dialog"><button aria-label="Lukk"><i data-i="close"></i></button></form>
+  <h2 id="info-heading">Om modellen</h2>
+  <p>De tre første trinnene viser et snitt gjennom lufta ved kysten i rolig vær. I første trinn viser prikkene luftmolekyler. Endringen i volum er overdrevet for å gjøre forskjellen synlig. I neste trinn kan du følge den hvite ringen rundt med luftstrømmen. Temperaturene er eksempler på overflatetemperaturer.</p>
+  <p>I de to siste trinnene ser du vinden ovenfra over mye større avstander. Pilene viser retninger. Overgangen til balanse mellom kreftene er forenklet. Værkartet viser et tenkt trykkfelt med 5 hPa mellom isobarene.</p>
+  <h3>Fagkilder</h3>
+  <ul>
+    <li><a href="https://www.noaa.gov/jetstream/ocean/sea-breeze">NOAA om solgangsbris og fralandsvind</a></li>
+    <li><a href="https://weather.metoffice.gov.uk/learn-about/weather/how-weather-works/coriolis-effect">Met Office om corioliseffekten</a></li>
+    <li><a href="https://forecast.weather.gov/glossary.php?word=geostrophic+wind">National Weather Service om geostrofisk vind</a></li>
+    <li><a href="https://www.weather.gov/source/zhu/ZHU_Training_Page/clouds/planetary_boundary_layer/PBL.html">National Weather Service om friksjon ved bakken</a></li>
+    <li><a href="https://www.naturalearthdata.com/downloads/50m-physical-vectors/50m-land/">Kartgrunnlag fra Natural Earth</a></li>
+  </ul>
+</dialog>
+</body>
+</html>
