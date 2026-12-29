@@ -1,10 +1,10 @@
-"""Bake the map, climate and cloud layers used by prototyper/global-sirkulasjon.
+"""Bake the map, climate and cloud layers used by Global sirkulasjon.
 
-  python3 scripts/build-global-circulation-3d-data.py CACHE STEP...
+  python3 scripts/build-global-circulation-data.py CACHE STEP...
   steps: climate radiation wind clouds relief zones earth andes
 
 Needs numpy, Pillow, numcodecs, pyshp and imageio-ffmpeg. Everything is downloaded to CACHE
-once. Sources, licences and the encoding of every file: docs/global-circulation-3d.md
+once. Sources, licences and the encoding of every file: docs/global-circulation.md
 """
 import datetime as dt, io, json, os, subprocess, sys, time, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -13,7 +13,7 @@ from numcodecs import Blosc
 from PIL import Image, ImageDraw, ImageFilter
 Image.MAX_IMAGE_PIXELS = None
 
-OUT = os.path.join(os.path.dirname(__file__), '..', 'prototyper', 'global-sirkulasjon', 'data')
+OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'geography', 'global-circulation', 'data')
 CACHE = os.path.abspath(sys.argv[1]); os.makedirs(CACHE, exist_ok=True)
 CLIMATE = 'https://storage.googleapis.com/weatherbench2/datasets/era5-hourly-climatology/1990-2019_6h_'
 HOURLY = 'https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3/'

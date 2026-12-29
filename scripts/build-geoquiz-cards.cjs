@@ -71,7 +71,7 @@ const francePath = franceRings.map(ring => ringPath(simplify(ring.map(([x, y]) =
   [86 + (x - franceBounds[0]) * franceScale, 3.5 + (y - franceBounds[1]) * franceScale]), .38))).join('');
 
 // Reuse the public-domain Natural Earth compact polygons already shipped in
-// core.js, using the same decoder extraction as build-circulation-map.cjs.
+// core.js.
 const core = fs.readFileSync(path.join(root, 'assets/geography/core.js'), 'utf8');
 function declaration(name) {
   const start = core.search(new RegExp('const ' + name + '\\s*='));

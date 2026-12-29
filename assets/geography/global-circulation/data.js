@@ -1,7 +1,7 @@
 'use strict';
 /* Climate, vegetation and image layers. Large files are fetched the first time a step needs them. */
 (() => {
-  const { clamp } = LS, base = new URL('data/', document.baseURI), version = document.documentElement.dataset.version || '';
+  const { clamp } = LS, base = new URL('data/', document.currentScript.src), version = document.documentElement.dataset.version || '';
   const url = name => new URL(name + (version ? '?v=' + version : ''), base).href, waiting = new Map();
   async function image(name) { const img = new Image(); img.src = url(name); await img.decode(); return img; }
   function pixels(img, channels = 1) {

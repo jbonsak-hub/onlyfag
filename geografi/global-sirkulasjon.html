@@ -1,77 +1,57 @@
 <!doctype html>
-<html lang="nb">
+<html lang="nb" data-version="1360ce865e54">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Bygg en modell av den globale atmosfæriske sirkulasjonen, fra soloppvarming til celler, trykkbelter og vind.">
+  <meta name="description" content="Følg energien fra sola gjennom lufta til regn, vind og vegetasjon på en jordklode i 3D.">
   <title>Global sirkulasjon | OnlyFag</title>
   <script>
     try {
       const saved = localStorage.getItem('geoDarkMode');
-      if (saved === '1' || (saved === null && (localStorage.getItem('darkMode') === 'true' || localStorage.getItem('theme') === 'dark'))) {
-        document.documentElement.dataset.theme = 'dark';
-      }
+      if (saved === '1' || (saved === null && (localStorage.getItem('darkMode') === 'true' || localStorage.getItem('theme') === 'dark'))) document.documentElement.dataset.theme = 'dark';
     } catch {}
+    document.documentElement.classList.toggle('embedded', parent !== window);
+    document.documentElement.classList.toggle('flow', innerWidth <= 730 || innerHeight <= 480);
   </script>
-  <link rel="stylesheet" href="../assets/geography/global-circulation/model.css?v=4cca6ec69d1d">
+  <link rel="stylesheet" href="../assets/geography/local-circulation/model.css?v=3fdff0d2dd42">
+  <link rel="stylesheet" href="../assets/geography/global-circulation/model.css?v=bce776486771">
   <script src="../assets/analytics.js" defer></script>
-  <script src="../assets/geography/global-circulation/earth-land.js?v=effe2d1698fe" defer></script>
-  <script src="../assets/geography/global-circulation/globe-surface.js?v=7fd05f249ff0" defer></script>
-  <script src="../assets/geography/global-circulation/model.js?v=01bd59204793" defer></script>
+  <script src="../assets/geography/local-circulation/lib.js?v=8dfd931edf67" defer></script>
+  <script src="../assets/geography/global-circulation/gl.js?v=0bb3c923dc03" defer></script>
+  <script src="../assets/geography/global-circulation/data.js?v=341d72b615e1" defer></script>
+  <script src="../assets/geography/global-circulation/shaders.js?v=b291b6bfb5b1" defer></script>
+  <script src="../assets/geography/global-circulation/earth.js?v=2ada72b43898" defer></script>
+  <script src="../assets/geography/global-circulation/ui.js?v=4c97ff60c179" defer></script>
+  <script src="../assets/geography/global-circulation/sun.js?v=a0834a511b8a" defer></script>
+  <script src="../assets/geography/global-circulation/cells.js?v=8cbf92ac9a1b" defer></script>
+  <script src="../assets/geography/global-circulation/pressure.js?v=b59c5f0692e7" defer></script>
+  <script src="../assets/geography/global-circulation/winds.js?v=0c489c11a369" defer></script>
+  <script src="../assets/geography/global-circulation/seasons.js?v=5e71e91e5bec" defer></script>
+  <script src="../assets/geography/global-circulation/vegetation.js?v=df63cd8312bf" defer></script>
+  <script src="../assets/geography/global-circulation/practice.js?v=c996d26c4e34" defer></script>
+  <script src="../assets/geography/global-circulation/app.js?v=b50be96f8403" defer></script>
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
-  <script src="/assets/site-nav.js?v=20261201-2" defer></script>
+  <script src="/assets/site-nav.js?v=20261229-global" defer></script>
 </head>
 <body>
-  <main class="circulation">
+  <main class="lab">
     <header class="lab-head">
       <div><a id="back" href="../geografi.html#klima-fagstoff">← Vær og klima</a><h1>Global sirkulasjon</h1></div>
-      <div class="tools"><button id="fullscreen" type="button" data-nav-tool="fullscreen" data-icon-only aria-label="Åpne fullskjerm" title="Fullskjerm"></button></div>
+      <div class="tools"><button id="fullscreen" type="button" data-nav-tool="fullscreen" data-icon-only aria-label="Åpne fullskjerm" title="Fullskjerm"></button><button type="button" data-info-trigger aria-label="Om siden"></button></div>
     </header>
-    <nav class="steps" role="tablist" aria-label="Bygg modellen trinn for trinn">
-      <button id="step-0" type="button" role="tab" aria-selected="true" aria-controls="model-panel" data-step="0"><b>1</b><span>Solopp<wbr>varming</span></button>
-      <button id="step-1" type="button" role="tab" aria-selected="false" aria-controls="model-panel" data-step="1" tabindex="-1"><b>2</b><span>Én celle</span></button>
-      <button id="step-2" type="button" role="tab" aria-selected="false" aria-controls="model-panel" data-step="2" tabindex="-1"><b>3</b><span>Tre celler</span></button>
-      <button id="step-3" type="button" role="tab" aria-selected="false" aria-controls="model-panel" data-step="3" tabindex="-1"><b>4</b><span>Trykk og klima</span></button>
-      <button id="step-4" type="button" role="tab" aria-selected="false" aria-controls="model-panel" data-step="4" tabindex="-1"><b>5</b><span>Vindbelter</span></button>
-    </nav>
-    <div id="model-panel" class="workspace" role="tabpanel" aria-labelledby="step-0">
-      <section class="figure" aria-label="Modell av atmosfæren">
-        <div class="figure-sidebar">
-          <div class="figure-heading">
-            <h3 id="figure-label">Solenergi ved jordoverflaten</h3>
-            <div class="figure-controls">
-              <button id="surface-toggle" type="button" aria-pressed="false" hidden>Fysisk kart</button>
-              <button id="projection-toggle" type="button" aria-pressed="false" hidden>Vis 2D-kart</button>
-            </div>
-          </div>
-          <div id="figure-legend" class="figure-legend"></div>
-          <div class="globe-controls" role="group" aria-label="Roter jordkloden">
-            <div class="rotation-heading"><label for="longitude">Lengdegrad</label><output id="longitude-value" for="longitude">10° Ø</output></div>
-            <button id="rotate-left" type="button" aria-label="Vis lenger vest">←</button>
-            <input id="longitude" type="range" min="-180" max="180" value="10" step="1" aria-label="Lengdegrad midt i visningen">
-            <button id="rotate-right" type="button" aria-label="Vis lenger øst">→</button>
-          </div>
-          <p id="surface-status" role="status"></p>
-          <a class="live-wind-card" href="https://earth.nullschool.net/#current/wind/surface/level/orthographic=-20.28,18.44,300" target="_blank" rel="noopener"><strong>Live vindkart <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4 12l8-8m-7 0h7v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></strong><span>earth.nullschool.net</span></a>
-        </div>
-        <div id="earth-stage">
-          <div id="earth-plane">
-            <canvas id="globe-surface" width="640" height="640" tabindex="0" aria-label="Roter jordoverflaten med venstre og høyre piltast"></canvas>
-            <svg id="earth" viewBox="52 34 656 592" role="img" aria-labelledby="earth-title earth-description"><title id="earth-title">Ulik soloppvarming</title><desc id="earth-description"></desc></svg>
-          </div>
-        </div>
-      </section>
-      <aside class="explanation" aria-live="polite" aria-atomic="false">
-        <div class="step-count" id="step-count">TRINN 1 AV 5</div>
-        <h2 id="lesson-title"></h2><p id="lesson-text"></p>
-        <div id="lesson-details" class="lesson-details"></div>
-        <div id="takeaway" class="takeaway"></div>
-        <div class="nav-buttons"><button id="previous" type="button" disabled>← Forrige</button><button id="next" type="button">Neste →</button></div>
+    <nav id="tabs" class="tabs" role="tablist" aria-label="Trinn"></nav>
+    <div id="panel" class="workspace" role="tabpanel">
+      <div id="figure" class="figure"><canvas id="globe" aria-hidden="true"></canvas><canvas id="stage" role="img" tabindex="0"></canvas><div id="overlay"></div><p id="status" role="status"></p><button id="play" type="button" hidden>Spill av</button></div>
+      <aside>
+        <h2 id="title"></h2>
+        <div id="panel-body"></div>
+        <div class="nav"><button id="previous" type="button">← Forrige</button><button id="next" type="button">Neste →</button></div>
       </aside>
     </div>
-    <footer><span>Idealisert modell. Beltene flytter seg med årstidene; hav, land og fjell gir lokale forskjeller. Atmosfærens høyde er overdrevet.</span><span id="surface-credit" hidden>Fysisk kart: <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/" target="_blank" rel="noopener">NASA Blue Marble</a> · august 2004</span><a href="https://weather.metoffice.gov.uk/learn-about/weather/atmosphere/global-circulation-patterns" target="_blank" rel="noopener">Faglig bakgrunn ↗</a></footer>
+    <footer><span>Alle høyder er sterkt overdrevet.</span><span>Kilder: <a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/" target="_blank" rel="noopener">NASA Blue Marble</a> · <a href="https://doi.org/10.24381/cds.adbb2d47" target="_blank" rel="noopener" title="Inneholder bearbeidet informasjon fra Copernicus Climate Change Service">Copernicus ERA5</a>, bearbeidet · <a href="https://doi.org/10.1093/biosci/bix014" target="_blank" rel="noopener">RESOLVE Ecoregions 2017</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), forenklet · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles</a></span></footer>
   </main>
+  <noscript>Slå på JavaScript for å bruke modellen.</noscript>
 </body>
 </html>

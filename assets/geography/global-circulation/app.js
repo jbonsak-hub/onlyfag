@@ -1,8 +1,9 @@
 'use strict';
 /* Shell: tabs, explanation panel, clock, camera control and picture quality. */
 (() => {
-  const $ = id => document.getElementById(id), canvas = $('stage'), figure = $('figure'), body = $('panel-body'), scenes = LS.scenes, media = matchMedia('(prefers-reduced-motion: reduce)'), root = document.documentElement, ctx = canvas.getContext('2d');
+  const $ = id => document.getElementById(id), canvas = $('stage'), figure = $('figure'), body = $('panel-body'), scenes = LS.scenes, media = matchMedia('(prefers-reduced-motion: reduce)'), root = document.documentElement, ctx = canvas.getContext('2d'), embedded = parent !== window;
   let current = -1, stage = 0, list = null, last = 0, running = false, visible = true, held = false, settle = 0, size = '', sharp = 2, slow = 0, grab = null, keyboard = false;
+  if (embedded) $('back').addEventListener('click', e => { e.preventDefault(); parent.postMessage({ type: 'circulation-back' }, location.origin); });
   let earth; try { earth = new LS.Earth($('globe')); } catch (error) { figure.append(LS.el('p', { class: 'missing' }, 'Nettleseren viser ikke 3D-grafikk (WebGL 2). Prøv en oppdatert nettleser, eller slå på maskinvareakselerasjon i innstillingene.')); console.warn(error); return; }
   const app = LS.app = { earth, dark: root.dataset.theme === 'dark', flat: false, dpr: 1, u: 1, W: 0, H: 0, reduced: media.matches, overlay: $('overlay'), cursor(v) { canvas.style.cursor = v || 'grab'; }, wake, announce, refresh: listText, point(e) { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; } };
   earth.small = Math.min(innerWidth, innerHeight) * (devicePixelRatio || 1) < 1000 || (navigator.deviceMemory || 8) <= 2;
@@ -58,6 +59,10 @@
   const play = $('play'), motion = () => { app.reduced = media.matches; play.hidden = !app.reduced; if (!app.reduced) held = false; play.textContent = held ? 'Pause' : 'Spill av'; wake(); }; play.addEventListener('click', () => { held = !held; play.textContent = held ? 'Pause' : 'Spill av'; wake(); }); media.addEventListener('change', motion);
   $('fullscreen').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen?.(); else root.requestFullscreen?.(); }); if (!root.requestFullscreen) $('fullscreen').hidden = true;
   addEventListener('resize', () => root.classList.toggle('flow', innerWidth <= 730 || innerHeight <= 480)); new MutationObserver(() => { app.dark = root.dataset.theme === 'dark'; }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  // The geography page owns theme and visibility. Opened directly, the page looks after itself.
+  let film = false;
+  function show(on) { if (on === visible) return; visible = on; if (on) { if (film) earth.startFilm(); wake(); } else { film = Boolean(earth.film && !earth.film.paused); earth.stopFilm(); } }
+  if (embedded) addEventListener('message', e => { if (e.origin !== location.origin || e.source !== parent || e.data?.type !== 'circulation-host') return; root.dataset.theme = e.data.dark ? 'dark' : 'light'; if (scene()) show(Boolean(e.data.visible)); });
   measure(); const start = Math.max(0, scenes.findIndex(s => '#' + s.id === location.hash)); open(start); earth.jump(); earth.camera(); motion(); new ResizeObserver(measure).observe(figure);
   Promise.all((scene().needs || []).map(n => earth.need(n))).then(() => { root.dataset.ready = ''; wake(); setTimeout(() => earth.need('zones', 'clouds').catch(() => {}), 800); }, () => {});
   addEventListener('hashchange', () => { const i = scenes.findIndex(s => '#' + s.id === location.hash); if (i >= 0 && i !== current) open(i); });

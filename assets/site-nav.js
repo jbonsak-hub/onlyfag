@@ -106,7 +106,7 @@
     'geologiske-kart': ['Geologiske kart', 'Undersøk berggrunn og løsmasser i Norge.'],
     'marin-grense': ['Marin grense', 'Se hvor høyt havet sto etter siste istid.'],
     'lokal-sirkulasjon': ['Lokal sirkulasjon', 'Se hvordan varm luft stiger, hvordan solgangsbris oppstår, og hvorfor vinden følger isobarene.'],
-    'global-sirkulasjon': ['Global sirkulasjon', 'Bygg opp en modell av de store vindsystemene på jorda.'],
+    'global-sirkulasjon': ['Global sirkulasjon', 'Følg energien fra sola gjennom lufta til regn, vind og vegetasjon.'],
     maplab: ['Kartlaboratoriet', 'Utforsk verden med ulike kartlag.'],
     'bolger-straling': ['Bølger og stråling', 'Undersøk bølgefenomener, lys og stråling med modeller og oppgaver.'],
     ernaering: ['Næringsstoffer og fordøyelsen', 'Øv på næringsstoffene, hvordan maten fordøyes og hvordan kroppen bruker energien.'],
