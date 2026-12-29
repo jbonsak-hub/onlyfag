@@ -46,7 +46,7 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
     await page.goto(base + '/geografi.html');
     const oversikt = await page.evaluate(async v => {
       const { practiceQuestions } = await import('/assets/geography/landform-exercises/practice-data.js?v=' + v);
-      const { steder } = await import('/assets/geography/kartoppgaver/steder.js?v=k3');
+      const { steder } = await import('/assets/geography/kartoppgaver/steder.js?v=k4');
       const ut = [];
       for (const [tema, liste] of [['indre', practiceQuestions.indre], ['ytre', practiceQuestions.ytre], ['indre', steder.indre], ['ytre', steder.ytre]])
         for (const q of liste) for (const [i, del] of (q.parts ?? [q]).entries()) {
@@ -137,6 +137,29 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
         }
         assert.equal(await r.locator('.land-practice-choices input:checked').count(), 0, `${tittel}: trykk i kartet velger ikke svar`);
       }
+      await p.context().close();
+    }
+
+    // Zoome ut: større kart legges rundt, svar og merker blir stående, og et trykk på ramma går tilbake.
+    for (const [viewport, valg] of [[{ width: 1366, height: 768 }, {}], [{ width: 390, height: 844 }, { hasTouch: true, isMobile: true }]]) {
+      const p = await side(viewport, valg); await apne(p, 'ytre', 'data-land-practice');
+      const r = await ga(p, 'ytre', 'Da havet nådde Gardermoen', 1), kart = r.locator('.kart-rute'), ut = r.getByRole('button', { name: 'Zoom ut' });
+      const skala = () => kart.locator('.kart-innhold').evaluate(n => n.getBoundingClientRect().width / n.parentElement.clientWidth);
+      if (valg.hasTouch) { // knip
+        await kart.evaluate(n => n.scrollIntoView({ block: 'center' }));
+        const b = await kart.boundingBox(), cdp = await p.context().newCDPSession(p), x = b.x + b.width / 2, y = b.y + b.height / 2;
+        const finger = (type, d) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x - d, y, id: 1 }, { x: x + d, y, id: 2 }] });
+        await finger('touchStart', 120); for (let d = 110; d >= 30; d -= 10) await finger('touchMove', d); await finger('touchEnd');
+        const k = await skala(); assert.ok(k < .4 && k > .15, 'knip zoomer ut (' + k + ')');
+      }
+      for (let i = 0; i < 12 && await ut.isEnabled(); i++) { const for_ = await skala(); await ut.click(); await p.waitForFunction(([q, f]) => { const n = document.querySelector(q); return n.getBoundingClientRect().width / n.parentElement.clientWidth < f * .99; }, ['#landform-ytre .kart-innhold', for_]); await p.waitForTimeout(500); }
+      assert.ok(await skala() < .02, 'Gardermoen kan zoomes ut til Europa');
+      assert.ok(await r.locator('.kart-sted:visible', { hasText: 'Danmark' }).count(), 'navn vises langt ute');
+      const kantAv = await kart.evaluate(n => { const a = n.getBoundingClientRect(); return [...n.querySelectorAll('.kart-omland img:not([hidden])')].some(i => { const b = i.getBoundingClientRect(); return b.left <= a.left + 1 && b.top <= a.top + 1 && b.right >= a.right - 1 && b.bottom >= a.bottom - 1; }); });
+      assert.ok(kantAv, 'omlandet dekker hele ruta');
+      assert.equal(await r.locator('.kart-merke').count(), 0, 'zoomknappene setter ikke merke');
+      const m = await r.locator('.kart-ramme').boundingBox(); await (valg.hasTouch ? p.touchscreen.tap(m.x + m.width / 2, m.y + m.height / 2) : p.mouse.click(m.x + m.width / 2, m.y + m.height / 2));
+      await p.waitForFunction(q => !document.querySelector(q).style.transform, '#landform-ytre .kart-innhold', { timeout: 4000 }); assert.ok(Math.abs(await skala() - 1) < .01, 'trykk på ramma går tilbake'); assert.equal(await r.locator('.kart-merke').count(), 0);
       await p.context().close();
     }
 

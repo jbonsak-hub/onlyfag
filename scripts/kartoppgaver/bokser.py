@@ -2,11 +2,15 @@
 import glob, json, os
 M = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/geography/kartoppgaver')
 D = {os.path.basename(f)[:-5]: json.load(open(f)) for f in sorted(glob.glob(f'{M}/kart/*.json'))}
-L = [f"  '{k}': [{', '.join(str(round(v, 8)) for v in d['x'] + d['y'])}]," for k, d in D.items() if 'hoyder' in d]
+OMLAND = [k for k in D if k.startswith('u-')] + ['fk-alpene', 'fk-skandinavia', 'indonesia', 'island', 'japan', 'romerike', 'sornorge', 'verden']
+L = [f"  '{k}': [{', '.join(str(round(v, 8)) for v in d['x'] + d['y'])}]," for k, d in D.items() if 'x' in d]
 open(f'{M}/utsnitt.js', 'w').write("""// Laget av scripts/kartoppgaver/bokser.py. Kartutsnitt i normalisert Web Mercator: vest, øst, nord, sør.
-const utsnitt = {
+export const utsnitt = {
 """ + '\n'.join(L) + """
 };
+
+// Kart som kan vises rundt de andre når eleven zoomer ut.
+export const omland = [""" + ', '.join(f"'{k}'" for k in OMLAND) + """];
 
 // Posisjon i prosent av kartet for en lengde- og breddegrad.
 export function p(kart, lengde, bredde) {

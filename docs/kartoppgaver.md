@@ -11,6 +11,7 @@ Oppgavene med fysiske kart ligger i `assets/geography/kartoppgaver/`. De brukes 
 |---|---|
 | `kart.js` | `Terrengkart`: kart, zoom, galleri, linjal, høydeprofil, havnivå, platebevegelse, utsiktsbilde |
 | `svar.js` | Svartyper: `pek` (klikk i kartet), `plasser` (brikker), `matching`, `brok` (måling som teller i en brøk), `choices`, tekst med `sjekk` (sjekkliste) |
+| `omland.js` | Kartene rundt: viser større kart når eleven zoomer ut forbi kanten |
 | `utsnitt.js` | Generert. `p('andes', lengde, bredde)` gir posisjonen i prosent av kartet |
 | `kart/`, `utsikt/` | Generert: bilder, høydedata, grenser, jordskjelv, elver |
 
@@ -26,6 +27,14 @@ python3 scripts/kartoppgaver/bokser.py
 ```
 
 Utsnittene står i `kartene.py`. `bokser.py` må kjøres etter hver endring av et utsnitt. Øk `?v=` i `V` i `kart.js` og i importene når filer endres.
+
+## Zoome ut
+
+Alle oppgaver med ett kart kan zoomes ut forbi kanten. `omland.js` finner selv de større kartene som inneholder stedet, og laster dem først når de trengs. Kandidatene er alle kart som heter `u-…`, og noen av de vanlige kartene (`OMLAND` i `bokser.py`). Et nytt sted bør ha et kart rundt seg som er 5–20 ganger så bredt. Byer og land som vises langt ute, står i `omland.js`. Ikke legg inn navn på landformer der, for det kan røpe svar.
+
+## Hvor står du?
+
+Bildet er regnet ut fra høydedata og satellittbilder i `utsiktene.py`. Kartet bruker de samme fargene (`sat=1` i `kartene.py`), så eleven kan kjenne igjen det samme i bilde og kart. Hvert punkt har en vifte som viser synsretningen.
 
 ## Kontroll
 

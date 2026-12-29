@@ -1,6 +1,8 @@
 // Terrengkart til oppgavene: zoom, punkter, linjer, profil, linjal og fasit tegnet rett i kartet.
 // Posisjoner er prosent av kartet: [0, 0] er øverst til venstre, [100, 100] nederst til høyre.
-const V = 'k3';
+import { Omland } from './omland.js?v=k4';
+
+const V = 'k4';
 const mappe = new URL('./kart/', import.meta.url);
 const url = navn => new URL(navn + '?v=' + V, mappe).href;
 const NS = 'http://www.w3.org/2000/svg';
@@ -82,6 +84,8 @@ class Rute {
     if (spec.navn) this.rot.append(el('span', { class: 'kart-navn' }, spec.navn));
     this.info = hentJson(spec.id);
     this.info.then(d => { this.data = d; this.malestokk(); }).catch(() => eier.feil());
+    if (!eier.spec.fast && !eier.spec.ruter) this.omland = new Omland(this, url, el);
+    this.minK = this.omland?.minK ?? 1;
     if (!eier.spec.fast) this.styring();
   }
 
@@ -103,19 +107,37 @@ class Rute {
 
   flytt() {
     const b = this.rot.clientWidth, h = this.rot.clientHeight;
-    this.x = klem(this.x, b * (1 - this.k), 0); this.y = klem(this.y, h * (1 - this.k), 0);
+    if (this.k < 1 && b) [this.x, this.y] = this.omland.klem(this.k, this.x, this.y, b, h);
+    else { this.x = klem(this.x, b * (1 - this.k), 0); this.y = klem(this.y, h * (1 - this.k), 0); }
     this.innhold.style.transform = this.k === 1 ? '' : `translate(${this.x}px,${this.y}px) scale(${this.k})`;
     this.innhold.style.setProperty('--k', this.k);
-    this.rot.classList.toggle('zoomet', this.k > 1);
+    this.rot.classList.toggle('zoomet', this.k !== 1);
+    this.omland?.flytt();
     this.eier.zoomet();
     this.malestokk();
   }
   zoom(faktor, px = this.rot.clientWidth / 2, py = this.rot.clientHeight / 2) {
-    const k = klem(this.k * faktor, 1, this.eier.spec.maksZoom ?? 5), f = k / this.k;
+    const k = klem(this.k * faktor, this.minK, this.eier.spec.maksZoom ?? 5), f = k / this.k;
     this.x = px - (px - this.x) * f; this.y = py - (py - this.y) * f; this.k = k;
     this.flytt();
   }
   nullstill() { this.k = 1; this.x = this.y = 0; this.flytt(); }
+  // Knappene stopper alltid innom hele kartet. Utenfor kartet går de i større steg og glir mykt.
+  steg(inn) {
+    const til = inn ? (this.k < 1 ? Math.min(1, this.k * 2.4) : this.k * 1.6) : this.k > 1.01 ? Math.max(1, this.k / 1.6) : this.k / 2.4 < this.minK * 1.6 ? this.minK : this.k / 2.4;
+    if (this.k >= 1 && til >= 1) this.zoom(til / this.k); else this.gli(til);
+  }
+  gli(til) {
+    const mal = klem(til, this.minK, 1), fra = this.k, start = performance.now(), nr = this.gliing = (this.gliing ?? 0) + 1;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.zoom(mal / fra); return; }
+    const bilde = na => {
+      if (nr !== this.gliing) return;
+      const t = klem((na - start) / 420, 0, 1), e = t * t * (3 - 2 * t);
+      this.zoom(t === 1 ? mal / this.k : fra * (mal / fra) ** e / this.k);
+      if (t < 1) requestAnimationFrame(bilde); else if (mal === 1) this.nullstill();
+    };
+    requestAnimationFrame(bilde);
+  }
   prosent(hendelse) {
     const r = this.innhold.getBoundingClientRect();
     return [klem((hendelse.clientX - r.left) / r.width * 100, 0, 100), klem((hendelse.clientY - r.top) / r.height * 100, 0, 100)];
@@ -126,14 +148,15 @@ class Rute {
     let flyttet = 0, avstand = 0;
     const lokal = e => { const r = this.rot.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     this.rot.addEventListener('wheel', e => {
-      if (this.k === 1 && e.deltaY > 0) return;
-      e.preventDefault();
+      if (e.deltaY > 0 && (this.k <= this.minK || this.k === 1 && !e.ctrlKey && kanRulle(this.rot))) return;
+      e.preventDefault(); this.gliing = -1;
       this.zoom(Math.exp(-klem(e.deltaY, -120, 120) * .0022), ...lokal(e));
     }, { passive: false });
     this.rot.addEventListener('pointerdown', e => {
       if (e.target.closest('button, .kart-handtak') || e.button) return;
       fingre.set(e.pointerId, lokal(e)); flyttet = fingre.size > 1 ? 99 : 0;
-      if (this.k > 1 || fingre.size > 1) this.rot.setPointerCapture(e.pointerId);
+      this.gliing = -1;
+      if (this.k !== 1 || fingre.size > 1) this.rot.setPointerCapture(e.pointerId);
       if (fingre.size === 2) { const [a, b] = [...fingre.values()]; avstand = Math.hypot(a[0] - b[0], a[1] - b[1]); }
     });
     this.rot.addEventListener('pointermove', e => {
@@ -146,13 +169,16 @@ class Rute {
         const [a, b] = [...fingre.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
         this.x += (na[0] - for_[0]) / 2; this.y += (na[1] - for_[1]) / 2;
         this.zoom(d / avstand, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); avstand = d;
-      } else if (this.k > 1 && flyttet > 5) {
+      } else if (this.k !== 1 && flyttet > 5) {
         this.x += na[0] - for_[0]; this.y += na[1] - for_[1]; this.flytt();
       }
     });
     const slipp = e => {
       const var_ = fingre.delete(e.pointerId);
-      if (var_ && e.type === 'pointerup' && flyttet < 8 && !fingre.size) this.eier.klikk?.(this, this.prosent(e));
+      if (!var_ || e.type !== 'pointerup' || flyttet >= 8 || fingre.size) return;
+      const r = this.innhold.getBoundingClientRect(), slakk = this.k < .6 ? 22 : 0;
+      if (e.clientX < r.left - slakk || e.clientX > r.right + slakk || e.clientY < r.top - slakk || e.clientY > r.bottom + slakk) return;
+      if (this.k < .6) this.gli(1); else this.eier.klikk?.(this, this.prosent(e));
     };
     this.rot.addEventListener('pointerup', slipp);
     this.rot.addEventListener('pointercancel', slipp);
@@ -179,11 +205,19 @@ class Rute {
     if (!this.data || !this.maal) return;
     const perPx = this.bredde() / this.rot.clientWidth / this.k;
     if (!Number.isFinite(perPx) || perPx <= 0) return;
+    this.maal.hidden = perPx * this.rot.clientWidth > 8000; // målestokken varierer for mye med breddegraden
     const maks = perPx * 110, tier = 10 ** Math.floor(Math.log10(maks)), km = [5, 2, 1].map(n => n * tier).find(n => n <= maks);
     this.maal.style.width = km / perPx + 'px';
     this.maal.textContent = heltekst(km);
   }
 }
+const kanRulle = node => {
+  for (let n = node.parentElement; n; n = n.parentElement) {
+    const rot = n === document.scrollingElement;
+    if (n.scrollHeight > n.clientHeight + 2 && (rot || /auto|scroll/.test(getComputedStyle(n).overflowY))) return true;
+  }
+  return false;
+};
 const plasser = (node, [u, v]) => { node.style.left = u + '%'; node.style.top = v + '%'; };
 
 // Profil: høyde langs en linje, eventuelt med jordskjelv i dypet.
@@ -302,11 +336,11 @@ export class Terrengkart {
     r.maal = el('span', { class: 'kart-maal', 'aria-hidden': 'true' });
     const inn = el('button', { type: 'button', 'aria-label': 'Zoom inn' }, '+'), ut = el('button', { type: 'button', 'aria-label': 'Zoom ut' }, '−');
     this.hjem = el('button', { type: 'button', 'aria-label': 'Vis hele kartet', hidden: true }, '⌂');
-    inn.addEventListener('click', () => r.zoom(1.6)); ut.addEventListener('click', () => r.zoom(1 / 1.6)); this.hjem.addEventListener('click', () => r.nullstill());
-    if (this.spec.id === 'verden') r.maal.hidden = true; // målestokken varierer for mye med breddegraden
+    inn.addEventListener('click', () => r.steg(true)); ut.addEventListener('click', () => r.steg(false)); this.hjem.addEventListener('click', () => r.k < 1 ? r.gli(1) : r.nullstill());
+    this.ut = ut;
     r.rot.append(r.maal, el('div', { class: 'kart-zoom', role: 'group', 'aria-label': 'Kartutsnitt' }, inn, ut, this.hjem));
   }
-  zoomet() { if (this.hjem) this.hjem.hidden = this.ruter[0].k === 1; }
+  zoomet() { if (this.hjem) { const { k, minK } = this.ruter[0]; this.hjem.hidden = k === 1; this.ut.disabled = k <= minK * 1.001; } }
 
   bunntekst() {
     const { jord, kilde } = this.spec, linje = el('figcaption', { class: 'kart-kilde' });
@@ -348,6 +382,11 @@ export class Terrengkart {
     if (lag.linje) strek(bane(lag.linje), lag.farge ?? 'var(--kart-fasit)', lag);
     if (lag.flate) g.append(sv('path', { d: bane(lag.flate) + 'Z', class: 'flate', style: lag.farge ? `stroke:${lag.farge};fill:${lag.farge}` : '' }));
     if (lag.sirkel) g.append(sv('circle', { cx: lag.sirkel[0] * 10, cy: rute.sy(lag.sirkel[1]), r: lag.sirkel[2] * 10, class: 'flate', style: lag.farge ? `stroke:${lag.farge};fill:${lag.farge}` : '' }));
+    if (lag.blikk) {
+      // Vifte som viser hva du ser fra et punkt: [u, v, retning i grader, lengde].
+      const [u, v, retning, lengde] = lag.blikk, x = u * 10, y = rute.sy(v), r = lengde * 10, kant = t => { const a = (retning + t) * Math.PI / 180; return `${(x + Math.sin(a) * r).toFixed(1)} ${(y - Math.cos(a) * r).toFixed(1)}`; };
+      g.append(sv('path', { class: 'blikk' + (lag.riktig ? ' riktig' : ''), d: `M${x.toFixed(1)} ${y.toFixed(1)}L${kant(-25)}A${r} ${r} 0 0 1 ${kant(25)}Z` }));
+    }
     if (lag.pil) {
       const [[u0, v0], [u1, v1]] = lag.pil, x0 = u0 * 10, y0 = rute.sy(v0), x1 = u1 * 10, y1 = rute.sy(v1), a = Math.atan2(y1 - y0, x1 - x0), s = lag.stor ?? 1;
       const p = (l, t) => `${(x1 + Math.cos(a) * l - Math.sin(a) * t).toFixed(1)} ${(y1 + Math.sin(a) * l + Math.cos(a) * t).toFixed(1)}`, L = Math.hypot(x1 - x0, y1 - y0);

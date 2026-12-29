@@ -37,9 +37,10 @@ def maske(u, w, h, lag, over=3, filter=lambda p: True):
         P=g['geometry']; 
         for pol in ([P['coordinates']] if P['type']=='Polygon' else P['coordinates']):
             for i,r in enumerate(pol):
-                q=[((mx(a)-u.x0)/(u.x1-u.x0)*w*over,(my(max(-85,min(85,b)))-u.y0)/(u.y1-u.y0)*h*over) for a,b,*_ in r]
-                if max(p[0] for p in q)<0 or min(p[0] for p in q)>w*over: continue
-                D.polygon(q,fill=255 if i==0 else 0)
+                for d in (0,1): # d=1: øst for datolinja
+                    q=[((mx(a)+d-u.x0)/(u.x1-u.x0)*w*over,(my(max(-85,min(85,b)))-u.y0)/(u.y1-u.y0)*h*over) for a,b,*_ in r]
+                    if max(p[0] for p in q)<0 or min(p[0] for p in q)>w*over: continue
+                    D.polygon(q,fill=255 if i==0 else 0)
     return np.asarray(M,'f4').reshape(h,over,w,over).mean((1,3))/255
 def rens(K, kl, r, areal, over=2, glatt=1.2):
     """Åpning + minste areal (piksler i K) + glatting: fjerner snøflekker og enkeltpiksler."""

@@ -1,8 +1,8 @@
 import { earthFigure, earthLabels } from './earth.js?v=20261203-1';
 import { plateColumns, plateRows } from './plates.js?v=20261206-2';
 import { landscapeFigure, landscapeTimeline, landformSorts } from './outer.js?v=20261207-2';
-import { renderFigure, renderPracticeQuestion } from './practice.js?v=20261229-3';
-import { practiceQuestions } from './practice-data.js?v=20261229-3';
+import { renderFigure, renderPracticeQuestion } from './practice.js?v=20261229-4';
+import { practiceQuestions } from './practice-data.js?v=20261229-4';
 
 const make = (tag, attrs = {}, ...children) => {
   const node = document.createElement(tag);

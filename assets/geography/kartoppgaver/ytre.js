@@ -1,5 +1,5 @@
 // Kartoppgaver til ytre krefter: nye deloppgaver til oppgavene som finnes, og nye oppgaver.
-import { p } from './utsnitt.js?v=k3';
+import { p } from './utsnitt.js?v=k4';
 
 const linje = (kart, ...punkter) => punkter.map(([lo, la]) => p(kart, lo, la));
 
@@ -21,15 +21,21 @@ const draper = [[38.21, 18.45], [45.01, 22.3], [39.23, 47.03], [46.21, 44.53]];
 const gardermoen = {
   id: 'gardermoen', alt: 'Relieffkart over Romerike med en stor, flat slette ved Gardermoen og mange kløfter i vest.', jord: [11.1, 60.17, 26000, 30, 0], maksZoom: 6,
 };
+// Bredt kart, så både Oslofjorden, Romerike og Mjøsa er med.
+const romerike = {
+  id: 'romerike', alt: 'Relieffkart over Østlandet fra Oslofjorden i sør til Mjøsa i nord.', jord: [10.98, 60.14, 120000, 20, 0], maksZoom: 8,
+};
+const flyplass = kart => ({ pos: p(kart, 11.085, 60.195), navn: '', klasse: 'prikk', tittel: 'Oslo lufthavn' });
 const morenebue = [[29, 52], [34, 61], [39, 68], [45, 74.5], [51, 74], [56, 69], [60, 63], [62, 57]];
 
-const utsikt = (kart, bilde, bildeAlt, jord, pins, riktig, retning, lengde, forklaring, prompt = 'Bildet viser terrenget slik det ser ut fra ett av punktene i kartet. Hvor er det tatt fra?') => {
-  const [x, y] = pins[riktig], a = retning * Math.PI / 180;
+// Bildet er regnet ut fra ett av punktene. Viftene i kartet viser hvilken vei man ser fra hvert av dem.
+const utsikt = (kart, bilde, bildeAlt, jord, steder, riktig, forklaring, prompt, lag = []) => {
+  const pins = steder.map(([lengde, bredde]) => p(kart, lengde, bredde)), blikk = i => [...pins[i], steder[i][2], 25];
   return {
     prompt,
-    kart: { id: kart, bilde, bildeAlt, jord, jordSkjult: true, alt: 'Relieffkart med fire mulige utsiktspunkter.' },
-    choices: ['A', 'B', 'C', 'D'], correct: riktig, kartvalg: pins.map((pos, i) => ({ pos, navn: 'ABCD'[i] })),
-    fasitlag: [{ pil: [[x + Math.sin(a) * 4, y - Math.cos(a) * 4.8], [x + Math.sin(a) * lengde, y - Math.cos(a) * lengde * 1.2]], farge: '#ffd84d' }],
+    kart: { id: kart, bilde, bildeAlt, jord, jordSkjult: true, alt: 'Satellittkart med tre mulige utsiktspunkter. En vifte viser synsretningen fra hvert av dem.', lag: [...steder.map((_, i) => ({ blikk: blikk(i) })), ...lag] },
+    choices: ['A', 'B', 'C'], correct: riktig, kartvalg: pins.map((pos, i) => ({ pos, navn: 'ABC'[i] })),
+    fasitlag: [{ blikk: blikk(riktig), riktig: true }],
     answer: forklaring,
   };
 };
@@ -88,7 +94,7 @@ export const deler = {
       prompt: 'Lesjaskogsvatnet ligger 611 meter over havet og renner ut i begge ender: vestover i Rauma og østover i Gudbrandsdalslågen. Bruk profilene. Hva vil skje med vannskillet over lang tid?',
       kart: { ...sorNorge, lag: [{ elver: true }], elveprofil: true, alt: 'Relieffkart over Sør-Norge med Rauma og Lågen tegnet inn, og lengdeprofil av begge elvene.' },
       choices: ['Det flytter seg mot øst fordi Rauma er brattere og graver raskere.', 'Det flytter seg mot vest fordi Lågen er lengre og derfor graver mest.', 'Det blir liggende fordi begge elvene starter i samme høyde.'], correct: 0,
-      answer: 'Rauma faller 600 meter på under 60 kilometer. Vannet på østsiden trenger rundt 450 kilometer på det samme fallet. Den bratte elva har mer kraft til å grave, og dalen eter seg bakover mot øst. Rauma har allerede tatt over områder som en gang rant mot øst. Dette kalles elvetyveri.',
+      answer: 'Rauma faller 600 meter på under 60 kilometer. Vannet på østsiden trenger rundt 450 kilometer på det samme fallet. Den bratte elva har mer kraft til å grave, og dalen eter seg bakover mot øst. Rauma har allerede tatt over områder som en gang rant mot øst. Slik kan en elv ta over vann fra en annen.',
     }],
   },
   'tre-dalprofiler': {
@@ -167,28 +173,34 @@ export const oppgaver = [
   } },
   { etter: 'tre-dalprofiler', oppgave: {
     id: 'hvor-star-du', title: 'Hvor står du?',
-    parts: [{ label: 'En spiss topp', ...utsikt('zermatt', 'matterhorn', 'Utsikt mot en spiss, pyramideformet fjelltopp med breer og slake lier foran.', [7.66, 45.976, 9000, 68, 262],
-      [[17, 47], [88.5, 50.5], [58, 14], [33, 88]], 1, 262, 26,
-      'B. Vi ser mot vest, med breen til venstre og dalen mot Zermatt til høyre. Toppen er Matterhorn. Breer har gravd botner på flere sider av fjellet, og en spiss tind har blitt stående igjen.') },
-    { label: 'En smal arm av havet', ...utsikt('geirangerkart', 'geiranger', 'Utsikt ned mot en smal fjord som svinger mellom høye, bratte fjell.', [7.15, 62.11, 14000, 65, 284],
-      [[37, 16], [20, 71], [81.7, 49.4], [55, 78]], 2, 284, 22,
-      'C. Vi ser vestover langs Geirangerfjorden. Fjorden er en U-dal som isen gravde dypt under havnivå. Da isen smeltet, strømmet havet inn. Fjellsidene fortsetter bratt ned under vannflaten.') },
-    { label: 'Vifter ved fjellfoten', ...utsikt('dodsdalen', 'dodsdalen', 'Utsikt over en flat, lys dalbunn mot en tørr fjellkjede der vifteformede avsetninger brer seg ut fra kløftene.', [-116.95, 36.2, 24000, 66, 275],
-      [[14, 24], [52, 12], [30, 82], [92.4, 57]], 3, 275, 27,
-      'D. Vi ser mot vest over Dødsdalen i California. Sjeldne, kraftige regnskyll sender vann og stein ut gjennom kløftene. Når flommen når den flate dalbunnen, sprer vannet seg, mister fart og legger fra seg grus og sand i vifter.') },
-    { label: 'Trinn i dalsiden', ...utsikt('l-canyon', 'grandcanyon', 'Utsikt ned i en stor kløft med røde og lyse berglag som danner trinn.', [-112.1, 36.1, 16000, 66, 35],
-      [[39.6, 72.6], [88, 20], [14, 20], [84, 86]], 0, 35, 26,
-      'A. Vi ser mot nordøst inn i en sidekløft i Grand Canyon. Coloradoelva har skåret seg ned mens landet ble hevet. Harde berglag danner stup, mens mykere lag gir slakere skråninger. Derfor blir dalsidene til trinn.') },
-    { label: 'Flat bunn og stupbratte sider', ...utsikt('l-udal', 'lauterbrunnen', 'Utsikt innover en dal med flat, grønn bunn og svært bratte fjellsider.', [7.905, 46.58, 11000, 66, 187],
-      [[22, 40], p('l-udal', 7.913, 46.612), [86, 22], [46, 92]], 1, 187, 24,
-      'B. Vi ser mot sør, inn i Lauterbrunnen i Sveits. Under istidene fylte en bre hele dalen og gravde både nedover og til sidene. Derfor ble det en U-dal. Løsmasser har senere fylt bunnen og gjort den flat.') }],
+    parts: [{ label: 'En spiss topp', ...utsikt('s-zermatt', 'matterhorn', 'Utsikt mot en spiss, pyramideformet fjelltopp. Foran ligger brune lier, med en bre til venstre og grønne skråninger til høyre.', [7.66, 45.976, 9000, 68, 262],
+      [[7.75, 46.032, 228], [7.785, 45.984, 262], [7.638, 45.932, 17]], 1,
+      'B. Bare derfra har du breen til venstre og de grønne skråningene til høyre. Toppen er Matterhorn. Breer har gravd fra flere sider av fjellet, og en spiss tind har blitt stående igjen.',
+      'De gule viftene i kartet viser hvilken vei du ser fra hvert punkt. Alle ser mot den spisse toppen. Hvor står du når den ser ut som på bildet?',
+      [{ tekst: '▲ Toppen', pos: p('s-zermatt', 7.6585, 45.9764) }]) },
+    { label: 'En smal arm av havet', ...utsikt('s-geiranger', 'geiranger', 'Utsikt ned mot en smal fjord som svinger mellom høye, bratte fjell.', [7.15, 62.11, 14000, 65, 284],
+      [[6.915, 62.1, 42], [7.015, 62.04, 95], [7.262, 62.103, 284]], 2,
+      'C. Vi ser vestover langs Geirangerfjorden. Fra A ville du sett den brede hovedfjorden. Fjorden er en U-dal som isen gravde dypt under havnivå. Da isen smeltet, strømmet havet inn.',
+      'Du ser en smal fjord som svinger bort mellom fjellene. Hvor står du? De gule viftene viser hvilken vei du ser fra hvert punkt.') },
+    { label: 'Vifter ved fjellfoten', ...utsikt('s-dodsdalen', 'dodsdalen', 'Utsikt over en flat, lys dalbunn mot en tørr fjellkjede der vifteformede avsetninger brer seg ut fra kløftene.', [-116.95, 36.2, 24000, 66, 275],
+      [[-117.0, 36.265, 112], [-116.86, 36.29, 176], [-116.70, 36.18, 275]], 2,
+      'C. Vi ser mot vest over Dødsdalen i California. Viftene ligger på vestsiden av dalen. Sjeldne, kraftige regnskyll sender vann og stein ut gjennom kløftene. Når flommen når den flate dalbunnen, sprer vannet seg, mister fart og legger fra seg grus og sand.',
+      'Du ser over en flat, hvit dalbunn. På andre siden brer grus og sand seg ut fra fjellene i vifter. Hvor står du?') },
+    { label: 'Trinn i dalsiden', ...utsikt('s-canyon', 'grandcanyon', 'Utsikt ned i en stor kløft med røde og lyse berglag som danner trinn. En lang, rett sidekløft går bort fra deg.', [-112.1, 36.1, 16000, 66, 35],
+      [[-112.13, 36.055, 35], [-112.03, 36.045, 300], [-112.205, 36.155, 175]], 0,
+      'A. Vi ser mot nordøst, rett inn i en sidekløft i Grand Canyon. Coloradoelva har skåret seg ned mens landet ble hevet. Harde berglag danner stup, mens mykere lag gir slakere skråninger. Derfor blir dalsidene til trinn.',
+      'Midt på bildet går det en lang, rett kløft bort fra deg. Hvor står du?') },
+    { label: 'Flat bunn og stupbratte sider', ...utsikt('s-udal', 'lauterbrunnen', 'Utsikt innover en dal med flat, grønn bunn og svært bratte fjellsider.', [7.905, 46.58, 11000, 66, 187],
+      [[7.876, 46.567, 285], [7.913, 46.612, 187], [7.94, 46.585, 120]], 1,
+      'B. Vi ser mot sør, inn i Lauterbrunnen i Sveits. Under istidene fylte en bre hele dalen og gravde både nedover og til sidene. Derfor ble det en U-dal. Løsmasser har senere fylt bunnen og gjort den flat.',
+      'Du ser innover en dal med flat, grønn bunn. Hvor står du?') }],
   } },
   { etter: 'marine-limit', oppgave: {
     id: 'gardermoen', title: 'Da havet nådde Gardermoen',
     parts: [{
       label: 'Hev havet',
-      prompt: 'Da iskanten lå ved Gardermoen for omtrent 11 000 år siden, sto havet rundt 205 meter høyere i terrenget enn i dag. Dra havnivået dit. Hva var sletta ved flyplassen da?',
-      kart: { ...gardermoen, hav: { min: 0, maks: 240, start: 0, steg: 1 }, punkter: [{ pos: p('gardermoen', 11.085, 60.195), navn: '✈', tittel: 'Oslo lufthavn' }] },
+      prompt: 'Da iskanten lå ved Gardermoen for omtrent 11 000 år siden, sto havet rundt 205 meter høyere i terrenget enn i dag. Dra havnivået dit og zoom inn på flyplassen. Hva var sletta der da?',
+      kart: { ...romerike, hav: { min: 0, maks: 240, start: 0, steg: 1 }, punkter: [flyplass('romerike')], lag: [{ tekst: 'Gardermoen', pos: p('romerike', 11.085, 60.235), svak: true }, { tekst: 'Oslo', pos: p('romerike', 10.76, 59.94), svak: true }, { tekst: 'Mjøsa', pos: p('romerike', 11.21, 60.5), svak: true }] },
       choices: ['Et delta der smeltevannselver bygde seg ut i havet', 'En øy av fast fjell', 'En dyp fjordbunn der det samlet seg leire'], correct: 0,
       answer: 'Sletta lå omtrent i havnivå. Smeltevannet kom ut fra isen med store mengder sand og grus og bygde et delta helt opp til vannflaten. Derfor er overflaten så flat. Da landet hevet seg, ble deltaet liggende tørt.',
     }, {
@@ -203,11 +215,11 @@ export const oppgaver = [
       kart: gardermoen,
       sjekk: ['Kløftene kalles raviner. De er gravd av små bekker etter at landet hevet seg.', 'Leira er tett, så regnvann renner av på overflaten og graver.', 'På sletta synker regnvannet ned i sand og grus. Derfor er det få bekker der.', 'Raviner i leire kan gi skred, særlig der det finnes kvikkleire.'],
     }, {
-      label: 'De små innsjøene',
-      prompt: 'Nordøst for flyplassen ligger det en rekke små innsjøer i dype groper i sanda. Mange av dem har verken bekk inn eller ut. Hvordan ble gropene til?',
+      label: 'Is som ble begravd',
+      prompt: 'Da isen trakk seg tilbake, løsnet store klumper fra iskanten. Smeltevannet dekket dem med sand og grus. Hva skjedde i det gule området da klumpene smeltet under sanda?',
       kart: { ...gardermoen, lag: [{ flate: [[53, 13], [66, 12], [68, 30], [70, 60], [56, 64], [54, 32]], farge: '#ffd84d' }] },
-      choices: ['Store isklumper ble begravd i sanda og smeltet senere.', 'Bekker gravde seg ned i leira.', 'Kalkstein under sanda løste seg opp.'], correct: 0,
-      answer: 'Klumper av is løsnet fra brefronten og ble dekket av sand og grus. Da isen smeltet, sank sanda sammen, og det ble en grop. Slike groper kalles grytehull. Vannet i dem er grunnvann som når opp i gropa.',
+      choices: ['Sanda sank ned, og det ble groper som senere fikk små innsjøer.', 'Sanda ble presset opp i høye rygger.', 'Sanda ble liggende helt flat.'], correct: 0,
+      answer: 'Da isen under sanda smeltet, ble det tomrom, og bakken sank ned. Slik kan is forme landskapet lenge etter at breen er borte. Zoom inn, så ser du innsjøene i gropene.',
     }],
   } },
 ];

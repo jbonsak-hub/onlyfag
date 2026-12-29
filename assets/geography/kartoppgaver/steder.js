@@ -1,5 +1,5 @@
 // Stedene i «Fagsamtale». Overskriften sier bare hvor i verden vi er, så eleven må lese landformen ut av kartet.
-import { p } from './utsnitt.js?v=k3';
+import { p } from './utsnitt.js?v=k4';
 
 const sted = (id, title, kart, beskriv, forklar, videre) => ({
   id, title, kart: { id, jordSkjult: true, alt: 'Relieffkart uten navn.', ...kart },
@@ -333,12 +333,13 @@ export const steder = {
       begreper: ['innlandsis', 'nunatak', 'botnbre', 'berggrunn'],
       sjekk: ['Østlandet var dekket av tykk innlandsis som gled over toppene.', 'De høyeste toppene her kan ha stukket opp av isen i perioder.', 'Botnbreer har arbeidet her lenge, også når innlandsisen var borte.', 'Berggrunnen i Jotunheimen er hard og tåler bratte former.'],
     }),
-    { ...sted('zermatt', 'Grensa mellom Sveits og Italia', {
-      bilde: 'matterhorn', bildeAlt: 'Utsikt mot en spiss, pyramideformet topp med breer foran.', alt: 'Relieffkart over området rundt toppen.', jord: [7.66, 45.976, 9000, 68, 262],
+    { ...sted('s-zermatt', 'Grensa mellom Sveits og Italia', {
+      bilde: 'matterhorn', bildeAlt: 'Utsikt mot en spiss, pyramideformet topp med breer foran.', alt: 'Satellittkart over området rundt toppen.', jord: [7.66, 45.976, 9000, 68, 262],
+      lag: [{ blikk: [...p('s-zermatt', 7.785, 45.984), 262, 72] }],
     }, {
-      prompt: 'Finn toppen fra bildet i kartet, og beskriv formen.',
+      prompt: 'Den gule viften viser hvor bildet er tatt fra, og hvilken vei du ser. Finn toppen i kartet, og beskriv formen.',
       sjekk: ['Toppen har form som en pyramide med flere bratte sider.', 'Smale egger går ut fra toppen.', 'Det ligger breer rundt den.'],
-      fasitlag: [{ sirkel: [...p('zermatt', 7.6585, 45.9764), 2.4] }, { tekst: 'Matterhorn', pos: [p('zermatt', 7.6585, 45.9764)[0], p('zermatt', 7.6585, 45.9764)[1] - 9] }],
+      fasitlag: [{ sirkel: [...p('s-zermatt', 7.6585, 45.9764), 2.4] }, { tekst: 'Matterhorn', pos: [p('s-zermatt', 7.6585, 45.9764)[0], p('s-zermatt', 7.6585, 45.9764)[1] - 9] }],
     }, {
       prompt: 'Hva har formet toppen? Både indre og ytre krefter har vært med.',
       begreper: ['tind', 'botn', 'frostforvitring', 'fjellkjedefolding'],

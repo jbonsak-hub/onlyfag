@@ -48,11 +48,15 @@ def kast(H, T, topp, ox, oy, oz, fx, fy, fz, rx, ry, ux, uy, uz, W, Hh, tanv, ce
             else:
                 for c in range(3): ut[j, i, c] = -(sky0[c] * (1 - g) + sky1[c] * g)
     return ut
-def utsikt(ut, lon0, lat0, over, mot, fov=62, W=1600, forhold=2.35, km=34, z=13, ned=0, az=225, el=34, disig=38000, styrke=1., vannH=None, hev=1.0, midt=.45, auto=True):
+def blatt(T, u, w, h):
+    """Fjorder og sjøer er nesten svarte i satellittbildene. Gjør dem tydelig blå. T er lineær."""
+    from dekke import klasser, rens
+    V = rens(klasser(u, w, h), [80], 1, 300)[..., None]; return T * (1 - V) + (.25 * T + np.array([.035, .13, .24])) * V
+def utsikt(ut, lon0, lat0, over, mot, fov=50, W=1600, forhold=2.0, km=34, z=13, ned=0, az=225, el=34, disig=38000, styrke=1., vannH=None, hev=1.0, midt=.45, auto=True, vann=False):
     """over = meter over bakken, mot = retning i grader, ned = blikket ned i grader."""
     m = math.radians(mot); c = math.cos(math.radians(lat0)); d = km * midt * 1000; b0 = d * math.sin(m); n0 = d * math.cos(m)
     u = Utsnitt(lon0 + math.degrees(b0 / (R * c)), lat0 + math.degrees(n0 / R), km, 1.0); w = min(3200, round(km * 1000 / 10)); H, zz = dem(u.x0, u.y0, u.x1, u.y1, w, z); celle = u.meter(w)
-    T = satellitt(u, w, w, z) ** 2.2; P = (H / celle).astype('f4'); S0 = skygge(P, az, el, 500); L = lys(P, az, el); hi = himmel(P, 12, 120)
+    T = satellitt(u, w, w, z) ** 2.2; T = blatt(T, u, w, w) if vann else T; P = (H / celle).astype('f4'); S0 = skygge(P, az, el, 500); L = lys(P, az, el); hi = himmel(P, 12, 120)
     lyss = (.36 * hi[..., None] * np.array([.96, .98, 1.04]) + .95 * (L * S0)[..., None] * np.array([1.08, 1., .88])) * styrke
     grå = T.mean(-1, keepdims=True); T = np.clip((grå + (T - grå) * .92) * np.array([1.05, 1., .9]), 0, 1) * 1.75 * lyss
     px, py = u.pos(lon0, lat0); ox, oy = px * w * celle, py * w * celle; g = H[int(py * w), int(px * w)]; oz = g * hev + over
