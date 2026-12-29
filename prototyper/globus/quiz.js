@@ -1,6 +1,7 @@
 // The globe owns projection and camera input. The quiz only receives taps on land or sea.
 import {greatCircle} from '../../assets/geography/globe-quiz/game.js?v=c0abf9128cfd';
 import {startGame} from '../../assets/geography/globe-quiz/online.js?v=g41-446f283c';
+import {angle,turn} from '../../assets/geography/physical-globe/camera.js?v=g50';
 import {topicFor} from '../../assets/geography/globe-quiz/practice.js?v=7ea1250f7a71';
 const categoryNames = {
   historical:'Historisk navn', states:'Delstat i USA', flags:'Flagg', countries:'Land', capitals:'Hovedstad', cities:'By', rivers:'Elv',
@@ -149,6 +150,20 @@ const scales={countries:6,flags:6,regions:6,states:9,ranges:7,deserts:5,seas:4.5
   straits:22,lakes:22,islands:24,borders:16,mountains:110,landmarks:300,sport:300};
 export const closeUp=target=>scales[target.category]??(topicFor(target)==='regions'?18:120);
 
+// The zoom to start a question from. Close-ups glide out to this level, so the
+// next place is never searched for through a keyhole. It depends only on places
+// already asked: about a continent wide, and closer when all of them were near
+// each other, as in a round about Europe. Tested against other rules in
+// docs/geography-globe.md.
+export function restZoom(places){
+  if(places.length<4)return 1.8;
+  let widest=0;
+  for(const a of places)for(const b of places)widest=Math.max(widest,angle(a,b));
+  return Math.max(1.8,Math.min(5,1.15/Math.sin(Math.max(.15,Math.min(Math.PI,widest)/2))));
+}
+// Leave the camera alone when it is already near that level.
+const slack=1.6;
+
 // Is a point on the front of the globe and clear of the panels?
 export function inView([a,b,c],{lat,lon,radius,width,height,blocked=[]},pad=26){
   const forward=a*Math.cos(lon)+b*Math.sin(lon);
@@ -156,6 +171,20 @@ export function inView([a,b,c],{lat,lon,radius,width,height,blocked=[]},pad=26){
   const x=width/2+radius*(b*Math.cos(lon)-a*Math.sin(lon)),y=height/2+radius*(forward*Math.sin(lat)-c*Math.cos(lat));
   return x>pad&&x<width-pad&&y>pad&&y<height-pad&&
     !blocked.some(r=>x>r.left-pad&&x<r.right+pad&&y>r.top-pad&&y<r.bottom+pad);
+}
+
+// Where to look to see both the guess and the place. A long route bends over
+// the pole, but looking down on the pole would turn the next map upside down.
+// Stay further south (or north) when both ends still fit.
+export function overview(guess,target,result,view,zoom){
+  if(Math.abs(result.lat)>55){
+    const lat=Math.sign(result.lat)*55,middle=guess.lon+turn(target.lon-guess.lon)/2;
+    for(const aside of [0,12,-12,24,-24,36,-36]){ // clear of the result card
+      const lon=turn(middle+aside),upright={...view,lat:lat*Math.PI/180,lon:lon*Math.PI/180};
+      if(inView(result.points[0],upright)&&inView(result.points.at(-1),upright))return {lat,lon,zoom};
+    }
+  }
+  return {lat:result.lat,lon:result.lon,zoom};
 }
 
 export function createQuiz(home, globe) {
@@ -197,6 +226,7 @@ export function createQuiz(home, globe) {
   const find = s => panel.querySelector(s);
   const category = find('.eq-category'), body = find('.eq-body'), info = find('.eq-info');
   const next=find('.eq-next'), finish=find('.eq-finish'), tip=tooltip(home,panel);
+  let asked=[];
   let count, sum, target, result, game, ended, retry, save, round=0, withBorders=false, practice=false;
   function useBorders() {
     if (panel.hidden || ended || practice || withBorders) return;
@@ -242,12 +272,15 @@ export function createQuiz(home, globe) {
     globe.started?.();
   }
   function question() {
-    if (result) globe.hold();
+    // «Kun synlig kartutsnitt» asks inside the player's own view, so return to it.
+    // Otherwise glide out from a close-up, straight away and in the same direction.
+    if (result) {
+      if (!game.visibleOnly) globe.rest(restZoom(asked),slack);
+      else {globe.hold();if (globe.away) globe.restore();}
+    }
     result=null;
     route.style.display='none';
     tip.hide();
-    // Back to the player's own view, if the answer was shown somewhere else.
-    if (globe.away) globe.restore();
     if(game.visibleOnly){
       // The previous result panel is taller than the next question. Start
       // from a compact card and check again once the real prompt is laid out.
@@ -331,6 +364,7 @@ export function createQuiz(home, globe) {
     start.hidden=true;
     panel.hidden=false;
     count=sum=0;
+    asked=[];
     started=false;
     target=result=game=null;
     ended=false;
@@ -381,9 +415,15 @@ export function createQuiz(home, globe) {
     finish.hidden=practice || count<=20;
     globe.hold();
     placePanel();
-    // Only move when the answer cannot be seen from here, and then calmly.
+    asked.push({lat:answer.lat,lon:answer.lon});
+    if (asked.length>12) asked.shift();
+    // Only move when the answer cannot be seen from here. A movement that has to
+    // zoom out goes all the way to the level of the next question, so there is
+    // one calm movement for each place, not two.
     if (!globe.calm && !inView(result.points.at(-1),globe.view())) {
-      globe.visit({lat:result.lat,lon:result.lon,zoom:Math.min(globe.zoom,result.fit)});
+      const zoom=globe.zoom<=result.fit ? globe.zoom : Math.min(result.fit,game.visibleOnly ? result.fit : slack*restZoom(asked));
+      const view=globe.view();
+      globe.visit(overview(point,answer,result,{...view,radius:view.radius*zoom/globe.zoom},zoom));
     }
     next.focus({preventScroll:true});
   }

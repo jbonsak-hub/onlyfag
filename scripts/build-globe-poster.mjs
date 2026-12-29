@@ -16,7 +16,7 @@ try {
     const {createTiles} = await import(folder+'tiles.js');
     const {composition} = await import('/prototyper/globus/lab.js');
     const canvas = document.querySelector('canvas');
-    const gl = canvas.getContext('webgl2',{premultipliedAlpha:false,preserveDrawingBuffer:true});
+    const gl = canvas.getContext('webgl2',{preserveDrawingBuffer:true});
     // The published JB percentages: 109, 35, 60, 78, 128 and 55.
     const effects = {layers:new Float32Array([1.09,.35,.6,.78]),landStyle:new Float32Array([1.28,.55])};
     const globe = createTiles(gl,{canvas,radiusFraction:.3728,composition,effects,redraw(){}});

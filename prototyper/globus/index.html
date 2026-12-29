@@ -15,10 +15,10 @@ try {
 <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
 <link rel="stylesheet" href="/assets/site-nav.css?v=20261205-geo-compact">
 <link rel="stylesheet" href="welcome.css?v=1">
-<link rel="preload" as="image" href="poster.webp?v=1" fetchpriority="high">
-<link rel="modulepreload" href="/assets/geography/physical-globe/tiles.js?v=g50">
+<link rel="preload" as="image" href="poster.webp?v=2" fetchpriority="high">
+<link rel="modulepreload" href="/assets/geography/physical-globe/tiles.js?v=g53">
 <link rel="modulepreload" href="/assets/geography/physical-globe/camera.js?v=g50">
-<link rel="modulepreload" href="lab.js?v=1">
+<link rel="modulepreload" href="lab.js?v=2">
 <link rel="modulepreload" href="/assets/geography/physical-globe/satellite.js?v=g36-36cc7968">
 <link rel="modulepreload" href="/assets/geography/physical-globe/settings.js?v=g39-5450ce57">
 <link rel="preload" as="fetch" crossorigin href="/assets/geography/physical-globe/tiles/0-0-0.webp?v=1">
@@ -64,11 +64,11 @@ if (document.documentElement.dataset.theme === 'dark') document.body.classList.a
 <main class="content">
 <section data-globe-public id="welcome" class="earth-home" aria-label="Interaktiv jordklode">
   <div class="earth-view">
-    <img class="earth-poster" src="poster.webp?v=1" alt="" fetchpriority="high">
+    <img class="earth-poster" src="poster.webp?v=2" alt="" fetchpriority="high">
     <canvas id="earth-canvas" tabindex="0" role="group" aria-label="Fysisk jordklode" aria-description="Dra for å rotere, og rull eller klyp for å zoome. Trykk på et sted for å gå nærmere. Dobbelttrykk viser hele jorda. Klikk utenfor kloden for å pause eller fortsette rotasjonen. Bruk piltastene, pluss og minus med tastatur. Mellomrom starter eller pauser rotasjonen."></canvas>
   </div>
   <div class="globe-attribution">
-    <a class="globe-credit" href="#globe-sources" aria-haspopup="dialog" aria-controls="globe-sources" aria-label="Vis alle kartkilder" aria-describedby="globe-byline">EOX · Sentinel-2 · Mapzen</a>
+    <a class="globe-credit" href="#globe-sources" aria-haspopup="dialog" aria-controls="globe-sources" aria-label="Vis alle kartkilder" aria-describedby="globe-byline">EOX · Sentinel-2 · Mapzen · EC JRC/Google</a>
     <span id="globe-byline" lang="en">EOxCloudless <a href="https://cloudless.eox.at/" target="_blank" rel="noopener noreferrer">https://cloudless.eox.at</a> by <a href="https://eox.at/" target="_blank" rel="noopener noreferrer">EOX IT Services GmbH</a><br>(Contains modified Copernicus Sentinel data 2024) · Mapzen Terrain Tiles</span>
   </div>
   <div id="globe-options" hidden>
@@ -102,6 +102,8 @@ if (document.documentElement.dataset.theme === 'dark') document.body.classList.a
     <p><strong>Terreng og havbunn</strong><br>
       Høyder og dybder fra <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener noreferrer">Mapzen Terrain Tiles</a>.
       Skyggene er forsterket. Ved polene og der data mangler vises satellittbildet uten detaljert relieff.</p>
+    <p><strong>Vann</strong><br>
+      Utbredelsen av hav, innsjøer og elver: <a href="https://global-surface-water.appspot.com/" target="_blank" rel="noopener noreferrer">EC JRC/Google</a>. Fargen er tilpasset dybden og satellittbildet.</p>
     <p><strong>Bylys</strong><br>
       <a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/" target="_blank" rel="noopener noreferrer">NASA Black Marble 2016</a>. Dag og natt følger sola akkurat nå.</p>
     <p><strong>Land og innsjøer</strong><br>
@@ -147,6 +149,6 @@ if (document.documentElement.dataset.theme === 'dark') document.body.classList.a
   });
 })();
 </script>
-<script src="welcome.js?v=1"></script>
+<script src="welcome.js?v=2"></script>
 </body>
 </html>

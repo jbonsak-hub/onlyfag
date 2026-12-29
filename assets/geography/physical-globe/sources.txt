@@ -90,3 +90,10 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 Midtpunktene for ti norske elver er beregnet fra NVE ELVIS (NLOD).
 Utvalgte hovedløp og strekninger er oppgitt i scripts/build-globe-quiz-targets.cjs.
 https://gis3.nve.no/map/rest/services/Mapservices/Nevina4/MapServer/3
+
+Surface water in close-ups (loaded live from storage.googleapis.com/global-surface-water):
+Source: EC JRC/Google. Global Surface Water, occurrence 1984-2021, version 2021.
+Jean-Francois Pekel, Andrew Cottam, Noel Gorelick, Alan S. Belward, High-resolution
+mapping of global surface water and its long-term changes. Nature 540, 418-422 (2016).
+Produced under the Copernicus Programme, free of charge, without restriction of use.
+https://global-surface-water.appspot.com/download

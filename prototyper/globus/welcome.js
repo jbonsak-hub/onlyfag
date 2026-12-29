@@ -66,8 +66,6 @@
     hold() {stopTransition();requestFrame();},
     redraw:requestFrame,
     get calm(){return reducedMotion.matches;},
-    // The player's own view always comes back. Only a movement made here is
-    // undone, so exploring by hand after an answer is left alone.
     visit(place) {
       returnView??={lat,lon,zoom};
       aim(place.lat,place.lon,clamp(place.zoom,.78,maxZoom),{pace:470,least:900,most:2300});
@@ -77,6 +75,14 @@
       const {lat:y,lon:x,zoom:scale}=returnView;
       returnView=null;
       aim(y,x,scale,{pace:330,least:650,most:1250,settle:true});
+    },
+    // Out to a level where the next search can start. The place in the middle
+    // stays, and a movement on its way to a good level is left to finish.
+    rest(level,slack) {
+      returnView=null;
+      const goal=transition?.to??{lat,lon,zoom};
+      if(reducedMotion.matches||goal.zoom<=level*slack)return;
+      aim(goal.lat,goal.lon,level,{pace:820,least:600,most:1700,settle:true});
     },
     get away(){return !!returnView;},
     get zoom(){return zoom;}
@@ -92,7 +98,7 @@
     mapOptions?.sync();
     try {
       if (!quiz) {
-        const {createQuiz}=await import(new URL('quiz.js?v=1',here));
+        const {createQuiz}=await import(new URL('quiz.js?v=2',here));
         quiz=await createQuiz(home,globe);
       }
       if (home.style.display!=='none'&&globe.canStart) await quiz.open();
@@ -283,11 +289,11 @@
   const layers=home.querySelector('.earth-layers'), credits=home.querySelector('.earth-credits');
   let lab=null;
   let createTiles,composition;
-  const modern=import(new URL('tiles.js?v=g50',directory)).then(m=>{createTiles=m.createTiles;},()=>{});
+  const modern=import(new URL('tiles.js?v=g53',directory)).then(m=>{createTiles=m.createTiles;},()=>{});
   camera=await import(new URL('camera.js?v=g50',directory));
   if(experimental||publicGlobe){
     try{
-      const {createLab,composition:formula}=await import(new URL('lab.js?v=1',here));
+      const {createLab,composition:formula}=await import(new URL('lab.js?v=2',here));
       lab=createLab(home,requestFrame);
       composition=formula;
     }catch(error){
@@ -893,7 +899,7 @@
   // WebGL 2 streams its own tiles. Everything older keeps the previous globe.
   function startTiles() {
     if(document.hidden||home.style.display==='none')return true;
-    gl=canvas.getContext('webgl2',{alpha:true,depth:false,antialias:false,premultipliedAlpha:false,powerPreference:'low-power'});
+    gl=canvas.getContext('webgl2',{alpha:true,depth:false,antialias:false,powerPreference:'low-power'});
     if(!gl)return false;
     if("drawingBufferColorSpace" in gl)gl.drawingBufferColorSpace="srgb";
     try {
@@ -1104,6 +1110,8 @@
     event.preventDefault();
     if(event.key.startsWith('Arrow')) interact(); else requestFrame();
   });
+  // The atmosphere follows the theme.
+  new MutationObserver(()=>requestFrame()).observe(document.body,{attributes:true,attributeFilter:['class']});
   if(experimental||!navigation)return;
   const themeButton = document.getElementById('dark-mode-toggle');
   new MutationObserver(() => themeButton.setAttribute('aria-label', themeButton.title))

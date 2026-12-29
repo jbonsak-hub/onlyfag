@@ -157,7 +157,7 @@ try {
     assert(!await borders.isVisible());
     const sourceLink=page.getByRole('link',{name:'Vis alle kartkilder'});
     assert(await sourceLink.isVisible());
-    assert.equal(await sourceLink.innerText(),'EOX · Sentinel-2 · Mapzen');
+    assert.equal(await sourceLink.innerText(),'EOX · Sentinel-2 · Mapzen'+(next?' · EC JRC/Google':''));
     assert(!await get('#globe-byline').isVisible());
     if(!mobile){
       await sourceLink.hover();

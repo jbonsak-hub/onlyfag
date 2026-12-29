@@ -4,8 +4,12 @@
 // shown until the sharp one is ready, so the map never waits for a full view.
 //
 // Levels 1-5 come from tiles/ on this site (scripts/build-globe-tiles.py).
-// Close-ups continue with EOX Sentinel-2 and Mapzen terrain in the same grid.
+// Close-ups continue with EOX Sentinel-2, Mapzen terrain and the JRC map of
+// surface water in the same grid.
 const eox='https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/';
+const jrc='https://storage.googleapis.com/global-surface-water/tiles2021/occurrence/';
+// The water map ends at 78 degrees north and 59 south.
+const mapped=(z,y)=>y>=9*2**(z-6)&&y<45*2**(z-6);
 const local=new URL('tiles/',import.meta.url).href, version='?v=1';
 const size=256, mips=5, grid=128, tau=2*Math.PI;
 const fadeTime=260;
@@ -16,15 +20,15 @@ void main(){gl_Position=vec4(point*2.*(radius*1.16+2.)/view,0.,1.);}`;
 
 const fragment=composition=>`#version 300 es
 precision highp float;precision highp int;precision highp sampler2DArray;precision highp usampler2D;
-uniform sampler2DArray photoMap,bedMap,heightMap;
-uniform usampler2D photoIndex,bedIndex,heightIndex;
+uniform sampler2DArray photoMap,bedMap,heightMap,waterMap;
+uniform usampler2D photoIndex,bedIndex,heightIndex,waterIndex;
 uniform sampler2D caps,lights;
 uniform vec2 view;
 uniform float radius,zoomLevel,terrainOnly,night,halo,dusky;
 uniform vec4 pole;            // sin and cos of the centre latitude and longitude
 uniform vec3 sun;
-uniform ivec3 photoCell,bedCell,heightCell;   // centre cell and level
-uniform vec2 photoAt,bedAt,heightAt;          // centre inside that cell
+uniform ivec3 photoCell,bedCell,heightCell,waterCell;   // centre cell and level
+uniform vec2 photoAt,bedAt,heightAt,waterAt;            // centre inside that cell
 uniform vec4 effects;
 uniform vec2 landStyle;
 out vec4 color;
@@ -73,10 +77,10 @@ void main(){
   vec2 p=(gl_FragCoord.xy-view*.5)/radius;
   float d=length(p);
   float coverage=clamp((1.-d)*radius+.5,0.,1.);
-  // A thin, soft atmosphere. It vanishes with the edge of the globe.
-  vec3 sky=mix(vec3(.60,.76,.90),vec3(.42,.66,.95),dusky);
+  // A thin, faint atmosphere against the night sky, and none on a light page.
+  vec3 sky=vec3(.42,.66,.95);
   float lit=mix(1.,smoothstep(-.35,.3,dot(vec3(p/max(d,1e-4),0.),sun)),night);
-  float glow=halo*lit*mix(.42,.62,dusky)*exp(-max(0.,d-1.)*mix(38.,30.,dusky))*(1.-smoothstep(1.05,1.155,d));
+  float glow=halo*lit*dusky*.40*exp(-max(0.,d-1.)*55.)*(1.-smoothstep(1.03,1.08,d));
   if(d>.99998)p*=.99998/d;
   float dd=dot(p,p),z=sqrt(1.-dd);
   vec3 n=vec3(p,z);
@@ -88,7 +92,7 @@ void main(){
   dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);
   if(coverage<=0.){
     if(glow<.004)discard;
-    color=vec4(sky,glow);
+    color=vec4(sky*glow,glow);
     return;
   }
   dx*=.78;dy*=.78;
@@ -114,46 +118,50 @@ void main(){
   else if(any(greaterThan(effects,vec4(0.)))||landStyle.y!=0.||landStyle.x!=1.){
     vec2 uv=vec2(0.,.5-asin(north)/3.141592654);
     float overview=1.-smoothstep(4.,20.,zoomLevel);
-    float mapped=ground.a*(1.-smoothstep(5.,14.,zoomLevel));
+    float mapped=ground.a*(1.-smoothstep(3.5,10.,zoomLevel));
     float level=(height.g*255.-128.)/127.;
-    // The terrain model follows bedrock under the ice sheets, partly below sea level.
-    level=max(level,.02*smoothstep(.55,.7,min(land.r,min(land.g,land.b))));
-    float up=smoothstep(-.012,.012,level);
-    vec4 m=vec4(mix(128./255.,height.r,up),max(0.,level)*level,max(0.,-level)*-level,mix(height.r,128./255.,up));
-    // Close to the coast the seafloor atlas is too coarse. Let the photo and the
-    // heights draw the shoreline, and give the water the colour of its depth.
-    float near=smoothstep(14.,40.,zoomLevel);
+    // The terrain model follows bedrock under the ice sheets, partly below sea level,
+    // and has a hole in Lake Superior. Neither ice nor a mapped lake is sea.
+    level=mix(level,max(level,.02),max(smoothstep(.55,.7,min(land.r,min(land.g,land.b))),smoothstep(.2,.8,ground.a)));
+    // Close-ups: the water map knows what is water, so dark forest and lava stay
+    // land. Before that the atlas tells the sea from land below sea level.
+    float near=smoothstep(3.5,10.,zoomLevel),wet=0.,fill=0.,bright=max(land.r,land.g);
+    float atlas=clamp((bed.b-bed.r-.07)*9.,0.,1.);
     if(near>0.){
-      // Open water is darker and more even than any forest in these photos.
+      wet=smoothstep(.28,.62,tile(waterMap,waterIndex,q,dx,dy,waterCell,waterAt).r);
+      // Among skerries the map is too coarse, but the photo has one blue for the sea.
+      fill=clamp((land.b-land.r-.10)*14.,0.,1.)*clamp((land.b-land.g-.05)*20.,0.,1.);
+      wet=max(wet,fill*(1.-smoothstep(.36,.46,land.b))*(1.-smoothstep(.06,.12,level)));
+      if(north>.9783||north<-.856)wet=smoothstep(-.004,-.016,level)*(1.-smoothstep(.3,.5,bright));
+    }
+    float drowned=mix(atlas,wet,near);
+    level=mix(max(level,0.),level,drowned);
+    float up=mix(1.,smoothstep(-.012,.012,level),drowned);
+    vec4 m=vec4(mix(128./255.,height.r,up),max(0.,level)*level,max(0.,-level)*-level,mix(height.r,128./255.,up));
+    // The depth and the photo give the water its colour.
+    vec3 waters=vec3(0.);
+    if(near>0.){
       m.r=mix(m.r,128./255.,.35*smoothstep(60.,250.,zoomLevel));
-      vec3 soft=blurred(q,dx*3.,dy*3.);
-      float peak=max(soft.r,max(soft.g,soft.b)),black=1.-smoothstep(.03,.055,peak);
-      float shore=max(1.-smoothstep(.10,.20,peak),clamp((soft.b-soft.r)*12.,0.,1.));
-      shore*=1.-smoothstep(.012,.032,level);
-      // At sea level the heights decide, not the scene edges and blocks of the
-      // photo. Some coasts have no depths, so close-ups use one even sea colour.
-      // Murky water looks like the fields of a delta, so there the atlas must
-      // agree. Polders below the sea are still land.
-      float charted=max(ground.a,clamp((bed.b-bed.r-.05)*9.,0.,1.)*clamp((bed.b-bed.g+.02)*16.,0.,1.));
-      float clear=smoothstep(-.03,.03,soft.b-max(soft.g,soft.r));
-      float polder=smoothstep(-.044,-.036,level)*(1.-smoothstep(-.024,-.014,level))*(1.-clear);
-      float open=(1.-smoothstep(mix(.10,.26,clear),mix(.22,.36,clear),peak))
-        *(1.-smoothstep(.002,.010,level))*(1.-polder)
-        *mix(charted,1.,clear);
-      shore=max(shore,open);
-      float even=1.-smoothstep(1.,1.8,abs(height.r-.502)/mix(.035,.24,black));
-      float inland=(1.-smoothstep(.055,.095,peak))*even*(1.-shore);
-      mapped=max(mapped,inland*near*.92);
-      // Milky lakes are turquoise. Do not let the plant colours turn them green.
-      float milky=smoothstep(.035,.085,soft.b-soft.r)*smoothstep(.02,.07,soft.g-soft.r)*(1.-inland)*(1.-open);
-      c=mix(c,vec3(.17,.42,.48),.66*milky*near);
-      c=mix(c,vec3(.10,.19,.34),open*near);land=mix(land,vec3(.06,.115,.21),open*near);
-      m.b=mix(m.b,.16,open*near);
-      vec3 deep=mix(vec3(.13,.33,.46),vec3(.06,.21,.40),min(1.,m.b*3.));
-      bed=mix(bed,mix(vec3(.35,.34,.28),deep,shore),near);
+      float sea=smoothstep(0.,.05,-level),deep=m.b;
+      float broad=smoothstep(.45,.95,tile(waterMap,waterIndex,q,dx*14.,dy*14.,waterCell,waterAt).r);
+      waters=mix(vec3(.050,.125,.165),vec3(.062,.172,.245),broad);
+      waters=mix(waters,vec3(.092,.262,.365),sea);
+      waters=mix(waters,vec3(.055,.180,.298),smoothstep(.01,.30,deep));
+      waters=mix(waters,vec3(.026,.098,.200),smoothstep(.30,1.,deep));
+      float relief=1.5*effects.z*(m.a*255.-128.)/128.*smoothstep(.006,.035,deep);
+      waters+=relief*(relief<0. ? .62*waters : vec3(.10,.19,.25));
+      // Silt, algae and reefs keep the colour they have in the photo. The open sea
+      // does not: there the photo only shows the edges between satellite passes.
+      vec3 soft=blurred(q,dx*6.,dy*6.);
+      float silt=smoothstep(mix(.10,.19,sea),mix(.32,.42,sea),bright)*(1.-smoothstep(.02,.10,deep))*(1.-fill);
+      vec3 seen=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.68)*.88;
+      waters=mix(waters+.4*soft*(1.-sea),seen,silt);
+      // Let the shared formula draw plain land on one side and plain sea on the other.
+      bed=mix(bed,mix(vec3(.35,.34,.28),mix(vec3(.33,.57,.67),bed,atlas),wet),near);
+      land=mix(land,vec3(.08,.17,.25),wet*near);
     }
     ${composition}
-    c=mix(c,vec3(.094,.285,.43),mapped*near*.92); // lakes and fjords match the sea
+    c=mix(c,waters,wet*mix(near,smoothstep(3.,11.,zoomLevel),smoothstep(0.,.05,-level)));
   }
   c*=gain;
   // Sunlight glitters faintly in open water, and the air turns blue at the edge.
@@ -170,10 +178,12 @@ void main(){
   }
   float rim=pow(1.-z,3.);
   c=mix(c,vec3(.34,.62,.93)*(.35+.65*lit),halo*(.02*(1.-z)+.30*rim)*lit);
-  color=vec4(mix(sky,c,coverage),max(coverage,glow));
+  // The canvas has premultiplied alpha, the default. Some browsers ignore a
+  // request for the other kind, and then a faint glow turns into a solid ring.
+  color=vec4(mix(sky*glow,clamp(c,0.,1.),coverage),mix(glow,1.,coverage));
 }`;
 
-// Copy the four map tiles of one local image into the three pyramids.
+// Copy the four map tiles of one local image into the four pyramids.
 const copy=`#version 300 es
 precision highp float;
 uniform sampler2D sheet;uniform ivec2 quarter;uniform int kind;
@@ -189,7 +199,14 @@ void main(){
   if(kind==0)color=vec4(texelFetch(sheet,i,0).rgb,1.);
   else if(kind==1)color=vec4(texelFetch(sheet,i+ivec2(0,528),0).rgb,plane(at,vec2(0.,1856.)));
   else if(kind==2)color=vec4(texelFetch(sheet,i+ivec2(0,1056),0).r,plane(at,vec2(0.,1584.)),0.,1.);
-  else color=vec4(texelFetch(sheet,i,0).rgb,plane(at,vec2(0.,528.)));
+  else if(kind==3){
+    // Water until the detailed map arrives: lakes, and everything below the sea.
+    vec3 bed=texelFetch(sheet,i+ivec2(0,528),0).rgb;
+    float sea=step(plane(at,vec2(0.,1584.)),.4975)*step(.12,bed.b-bed.r);
+    color=vec4(max(sea,plane(at,vec2(0.,1856.))),0.,0.,1.);
+  }
+  else if(kind==4)color=vec4(texelFetch(sheet,i,0).rgb,plane(at,vec2(0.,528.)));
+  else color=vec4(texelFetch(sheet,i,0).b,0.,0.,1.);
 }`;
 
 function compile(gl,vs,fs){
@@ -373,7 +390,8 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
   const photo=new Pyramid(gl,0,{format:gl.RGBA8,sharp:1.12,max:13,layers:small?160:240});
   const bed=new Pyramid(gl,2,{format:gl.RGBA8,sharp:1.35,max:6,layers:small?112:144});
   const height=new Pyramid(gl,4,{format:gl.RG8,sharp:1.9,max:12,layers:small?112:144});
-  const all=[photo,bed,height];
+  const water=new Pyramid(gl,9,{format:gl.R8,sharp:1.6,max:12,layers:small?112:144});
+  const all=[photo,bed,height,water],names=['photo','bed','height','water'];
   function plain(unit,filter){
     const texture=gl.createTexture();
     gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,texture);
@@ -394,7 +412,8 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
     at=uniforms(gl,program);to=uniforms(gl,copier);
     gl.useProgram(copier);gl.uniform1i(to.sheet,8);
     gl.useProgram(program);
-    ['photoMap','photoIndex','bedMap','bedIndex','heightMap','heightIndex','caps','lights'].forEach((name,i)=>gl.uniform1i(at[name],i));
+    all.forEach((p,i)=>{gl.uniform1i(at[names[i]+'Map'],p.unit);gl.uniform1i(at[names[i]+'Index'],p.unit+1);});
+    gl.uniform1i(at.caps,6);gl.uniform1i(at.lights,7);
     return true;
   }
 
@@ -422,21 +441,34 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
   function unpack({n,x,y},image,terrain){
     gl.activeTexture(gl.TEXTURE8);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
-    for(let i=0;i<4;i++)for(let kind=0;kind<3;kind++){
+    for(let i=0;i<4;i++)for(let kind=0;kind<4;kind++){
       if(terrain&&kind!==1)continue;
       const pyramid=all[kind],key=keyOf(n+1,2*x+(i&1),2*y+(i>>1));
       if(pyramid.tiles.has(key)||(!pyramid.wanted.has(key)&&pyramid.free.length<24))continue;
-      const layer=pyramid.room(key,performance.now());
-      if(layer<0)continue;
-      gl.useProgram(copier);
-      gl.bindFramebuffer(gl.FRAMEBUFFER,target);
-      gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,pyramid.map,0,layer);
-      gl.viewport(0,0,size,size);
-      gl.uniform2i(to.quarter,i&1,i>>1);
-      gl.uniform1i(to.kind,terrain?3:kind);
-      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-      shrink(pyramid,layer);
+      paint(pyramid,key,i,terrain?4:kind);
     }
+    gl.useProgram(program);
+    gl.viewport(0,0,canvas.width,canvas.height);
+  }
+  function paint(pyramid,key,i,kind){
+    const layer=pyramid.room(key,performance.now());
+    if(layer<0)return;
+    gl.useProgram(copier);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+    gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,pyramid.map,0,layer);
+    gl.viewport(0,0,size,size);
+    gl.uniform2i(to.quarter,i&1,i>>1);
+    gl.uniform1i(to.kind,kind);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    shrink(pyramid,layer);
+  }
+  // The water map is coloured from red to blue. Blue is the share of the time
+  // with water, and one channel is all the globe needs.
+  function flood(key,image){
+    if(water.tiles.has(key))return;
+    gl.activeTexture(gl.TEXTURE8);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+    paint(water,key,0,5);
     gl.useProgram(program);
     gl.viewport(0,0,canvas.width,canvas.height);
   }
@@ -472,7 +504,8 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
     const timer=setTimeout(()=>controller.abort(),15000);
     const {kind,n,x,y}=job;
     const load=kind==='height'?heights(job):image(
-      kind==='photo'?eox+n+'/'+y+'/'+x+'.jpg':local+(kind==='bed'?'bed/':'')+n+'-'+x+'-'+y+'.webp'+version,signal,kind==='photo');
+      kind==='photo'?eox+n+'/'+y+'/'+x+'.jpg':kind==='water'?jrc+n+'/'+x+'/'+y+'.png':
+        local+(kind==='bed'?'bed/':'')+n+'-'+x+'-'+y+'.webp'+version,signal,kind==='photo'||kind==='water');
     load.then(data=>{
       if(jobs.get(job.id)!==job){data.close?.();return;}
       job.state='arrived';job.data=data;arrived.push(job);redraw();
@@ -509,19 +542,19 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
     for(const job of queue){if(active>=limit)break;begin(job);}
     if(soon){clearTimeout(wake);wake=setTimeout(redraw,75);}
   }
-  function plan(camera){
+  function plan(camera,zoom){
     frame++;
     const economy=navigator.connection?.saveData?1.8:1;
-    for(const pyramid of all){
-      const base=pyramid===photo?1.12:pyramid===bed?1.35:1.9;
-      pyramid.sharp=base*economy;
+    all.forEach((pyramid,i)=>{
+      const kind=names[i];
+      pyramid.sharp=[1.12,1.35,1.9,1.6][i]*economy;
+      if(kind==='water')pyramid.max=zoom<3.5?5:12;
       pyramid.choose(camera,frame);
-      const kind=pyramid===photo?'photo':pyramid===bed?'bed':'height';
       const missing=(z,x,y,priority)=>{
-        if(pyramid.tiles.has(keyOf(z,x,y)))return;
+        if(pyramid.tiles.has(keyOf(z,x,y))||(kind==='water'&&z>5&&!mapped(z,y)))return;
         if(z<=5)request('base',z-1,x>>1,y>>1,priority);
         else if(kind==='bed')request('bed',z-1,x>>1,y>>1,priority+2);
-        else request(kind,z,x,y,priority+(kind==='height'?1:0));
+        else request(kind,z,x,y,priority+(kind==='photo'?0:1));
       };
       for(let n=0;n<4;n++){missing(1,n&1,n>>1,-9);}
       for(let i=0;i<16;i++)missing(2,i%4,i>>2,-8);
@@ -529,7 +562,7 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
         if(z>4)missing(z-2,x>>2,y>>2,-4+distance);
         missing(z,x,y,distance);
       }
-    }
+    });
     for(const [id,job] of jobs)if(job.seen!==frame&&job.n>1){
       jobs.delete(id);
       if(job.state==='loading')job.controller.abort();
@@ -547,6 +580,7 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
       const {kind,n,x,y,data}=job;
       if(kind==='base'||kind==='bed')unpack(job,data,kind==='bed');
       else if(kind==='photo')store(photo,keyOf(n,x,y),data);
+      else if(kind==='water')flood(keyOf(n,x,y),data);
       else store(height,keyOf(n,x,y),data,gl.RG);
       data.close?.();
       if(performance.now()>end)break;
@@ -564,7 +598,7 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
   let dayNight=0,wantNight=false,lamps=false,previous=0;
   const sun=[0,0,1];
   function complete(){
-    return all.every(p=>p.leaves.every(({key})=>p.tiles.has(key)));
+    return all.every(p=>p.leaves.every(({key,z,y})=>p.tiles.has(key)||(p===water&&z>5&&!mapped(z,y))));
   }
   return {
     streams:true,
@@ -597,7 +631,7 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
       const radius=Math.min(w,h)*radiusFraction*zoom;
       // Choose tiles for the resolution at rest, not for a reduced moving frame.
       const rest=Math.max(ratio,Math.min(2,devicePixelRatio||1)),k=rest/ratio;
-      plan({lat,lon,radius:radius*k,width:w*k,height:h*k});
+      plan({lat,lon,radius:radius*k,width:w*k,height:h*k},zoom);
       const more=compiled?receive(moving):arrived.length>0;
       pump();
       const cx=lon/tau+.5,cy=.5-Math.atanh(Math.max(-.99999999,Math.min(.99999999,Math.sin(lat))))/tau;
@@ -614,7 +648,8 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
       this.busy=more||!compiled||dayNight!==goal;
       gl.clear(gl.COLOR_BUFFER_BIT);
       if(!ready)return radius;
-      for(const [name,p] of [['photo',photo],['bed',bed],['height',height]]){
+      for(const [i,p] of all.entries()){
+        const name=names[i];
         if(p.resolve(cx,cy,now))fading=true;
         const n=2**p.level,x=cx*n,y=cy*n;
         gl.uniform3i(at[name+'Cell'],Math.floor(x),Math.floor(y),p.level);
