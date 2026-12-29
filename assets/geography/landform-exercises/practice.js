@@ -1,3 +1,6 @@
+import { Terrengkart } from '../kartoppgaver/kart.js?v=k1';
+import { renderResponse, tynn } from '../kartoppgaver/svar.js?v=k1';
+
 function element(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
   for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
@@ -76,129 +79,24 @@ export function renderPracticeQuestion(question, parts, states, sectionId, choos
     const part = parts[index];
     partButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
     partTitle.textContent = part.label ?? '';
-    prompt.textContent = part.prompt;
-    const partMedia = part.map || part.figure || part.reconstruction ? part : question;
-    const source = partMedia.map ?? partMedia.figure ?? partMedia.reconstruction ?? null;
+    prompt.textContent = tynn(part.prompt);
+    const partMedia = part.kart || part.map || part.figure || part.reconstruction ? part : question;
+    const source = partMedia.kart ?? partMedia.map ?? partMedia.figure ?? partMedia.reconstruction ?? null;
     if (source !== currentMedia) {
       map?.dispose();
       currentMedia = source;
-      map = partMedia.map ? mapFrame(partMedia.map) : null;
+      map = partMedia.kart ? new Terrengkart(source) : partMedia.map ? mapFrame(partMedia.map) : null;
       const visual = map?.surface ?? (partMedia.reconstruction ? reconstructionFigure(source) : source && renderFigure(source));
       media.replaceChildren(...(visual ? [visual] : []));
       media.hidden = !source;
       layout.classList.toggle('has-media', Boolean(source));
     }
-    work.replaceChildren(...renderResponse(part, states[index], sectionId));
+    const kart = partMedia.kart ? map : null;
+    kart?.rydd();
+    work.replaceChildren(...renderResponse(part, states[index], sectionId, kart, renderFigure));
   }
 
   return { layout, get map() { return map; }, selectPart };
-}
-
-function renderResponse(question, state, sectionId) {
-  const responseId = sectionId + '-response';
-  const answerId = sectionId + '-fasit';
-  const feedback = element('p', { class: 'land-practice-feedback', role: 'status' });
-  const answer = element('div', { class: 'land-practice-answer', id: answerId });
-  answer.append(element('strong', {}, 'Fasit'), element('p', {}, question.answer));
-
-  const toggle = element('button', { type: 'button', class: 'land-action land-primary', 'aria-controls': answerId });
-  const choices = new Map();
-  const matches = [];
-  const multi = Array.isArray(question.correct);
-  const correctChoices = multi ? question.correct : [question.correct];
-  const matching = question.matching;
-  const isChoice = Boolean(question.choices);
-  let response;
-  if (matching) {
-    state.matches ??= Array(matching.items.length).fill(null);
-    const headers = matching.headers;
-    const rows = headers ? element('tbody') : element('div', { class: 'land-practice-matches' });
-    response = headers ? element('table', { class: 'land-practice-match-table' },
-      element('thead', {}, element('tr', {}, ...headers.map(header => element('th', { scope: 'col' }, header)))),
-      rows) : rows;
-    matching.items.forEach((item, i) => {
-      const name = typeof item === 'string' ? item : item.label;
-      const select = element('select', { id: responseId + '-' + i },
-        element('option', { value: '' }, matching.placeholder ?? 'Velg navn'));
-      matching.options.forEach((option, n) => select.append(element('option', { value: String(n) }, option)));
-      select.value = state.matches[i] === null ? '' : String(state.matches[i]);
-      select.addEventListener('change', () => {
-        state.matches[i] = select.value === '' ? null : Number(select.value);
-        state.revealed = false;
-        update();
-      });
-      const label = element('label', { for: select.id }, name);
-      const tile = element(headers ? 'tr' : 'div', { class: 'land-practice-match' });
-      if (headers) {
-        tile.append(element('th', { scope: 'row' }, label), element('td', {}, select));
-      } else {
-        if (item.figure) tile.append(renderFigure(item.figure));
-        tile.append(label, select);
-      }
-      rows.append(tile);
-      matches.push(tile);
-    });
-  } else if (isChoice) {
-    response = element('fieldset', { class: 'land-practice-choices' },
-      element('legend', {}, multi ? 'Velg ' + correctChoices.length + ' svar' : 'Velg ett svar'));
-    if (multi) state.selected ??= new Set();
-    state.choiceOrder.forEach(index => {
-      const field = element('input', { type: multi ? 'checkbox' : 'radio', name: responseId, value: String(index) });
-      field.checked = multi ? state.selected.has(index) : state.choice === index;
-      field.addEventListener('change', () => {
-        if (multi) {
-          if (field.checked) state.selected.add(index);
-          else state.selected.delete(index);
-        } else state.choice = index;
-        state.revealed = false;
-        update();
-      });
-      choices.set(index, field);
-      const label = question.choices[index].replace(/(\d) (?=\d{3}\b)/g, '$1\u202f');
-      response.append(element('label', {}, field, element('span', {}, label)));
-    });
-  } else {
-    const input = element('textarea', { id: responseId, rows: '2' });
-    input.value = state.draft ?? '';
-    input.addEventListener('input', () => { state.draft = input.value; });
-    response = element('div', { class: 'land-practice-writing' },
-      element('label', { for: responseId }, 'Ditt svar (valgfritt)'), input);
-  }
-
-  function update() {
-    const revealed = Boolean(state.revealed);
-    answer.hidden = !revealed;
-    toggle.disabled = matching ? state.matches.includes(null) :
-      isChoice && (multi ? state.selected.size !== correctChoices.length : state.choice === undefined);
-    toggle.setAttribute('aria-expanded', String(revealed));
-    toggle.textContent = revealed ? 'Skjul fasit' : isChoice || matching ? 'Sjekk svar' : 'Vis fasit';
-    feedback.textContent = '';
-    if (matching) {
-      const correctCount = state.matches.filter((n, i) => n === matching.correct[i]).length;
-      if (revealed) feedback.textContent = correctCount + ' av ' + matches.length + ' riktige.';
-      matches.forEach((tile, i) => {
-        const correct = state.matches[i] === matching.correct[i];
-        tile.classList.toggle('correct-choice', revealed && correct);
-        tile.classList.toggle('incorrect-choice', revealed && !correct);
-        const field = tile.querySelector('select');
-        if (revealed && !correct) field.setAttribute('aria-invalid', 'true');
-        else field.removeAttribute('aria-invalid');
-      });
-    } else if (isChoice && revealed) {
-      const correct = multi ? correctChoices.every(i => state.selected.has(i)) : state.choice === question.correct;
-      feedback.textContent = correct ? 'Riktig.' : 'Se fasiten og forklaringen under.';
-    }
-    choices.forEach((field, index) => {
-      field.parentElement.classList.toggle('correct-choice', revealed && correctChoices.includes(index));
-      field.parentElement.classList.toggle('incorrect-choice',
-        revealed && field.checked && !correctChoices.includes(index));
-    });
-  }
-
-  toggle.addEventListener('click', () => { state.revealed = !state.revealed; update(); });
-  update();
-
-  return [response, element('div', { class: 'land-practice-actions' }, toggle, feedback), answer];
 }
 
 export function renderFigure({ src, fallbackSrc, alt, credit, pointer, filter }) {

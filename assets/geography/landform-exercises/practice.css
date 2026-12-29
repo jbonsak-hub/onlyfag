@@ -368,7 +368,7 @@ body.dark-mode .geo-flash-open, [data-theme="dark"] .geo-flash-open {
 }
 @container (min-width: 43rem) {
   .land-practice-layout.has-media .land-practice-media { grid-area: visual; }
-  .land-practice-layout.has-media:has(input[type="checkbox"]) {
+  .land-practice-layout.has-media:has(.land-practice-choices:not(.korte) input[type="checkbox"]) {
     grid-template-columns: minmax(16.5rem, 44%) minmax(0, 1fr);
   }
 }

@@ -9,6 +9,8 @@ import { innerPracticeMedia } from './inner-practice-media.js?v=20261208-1';
 import { outerPracticeMedia } from './outer-practice-media.js';
 import { bedrockCase } from './bedrock-case.js?v=20261208-2';
 import { eidfjordCase } from './eidfjord-case.js?v=20261208-2';
+import * as indreKart from '../kartoppgaver/indre.js?v=k1';
+import * as ytreKart from '../kartoppgaver/ytre.js?v=k1';
 
 const figureFolder = '/assets/geography/landform-exercises/practice-figures';
 const tectonicMap = '/geografi/tektonisk-kart.html?embed=exercise&case=';
@@ -368,7 +370,31 @@ function addMedia(question, additions) {
   return { ...question, parts };
 }
 
+// Legger terrengkart, ekstra deloppgaver og nye kartoppgaver inn mellom oppgavene over.
+function withMaps(list, { deler, oppgaver }) {
+  const extended = list.map(question => {
+    const extra = deler[question.id];
+    if (!extra) return question;
+    const { id, title, map, figure, reconstruction, parts, ...single } = question;
+    const own = (parts ?? [extra.bytt ?? { label: extra.label, ...single }]).map((part, index) => {
+      const kart = extra.media?.[index];
+      return kart ? { ...part, map: undefined, figure: undefined, kart } : part;
+    });
+    const media = extra.kart ? { kart: extra.kart } : { map, figure, reconstruction };
+    return {
+      id, title, ...media,
+      parts: [...(extra.forst ?? []), ...own.flatMap((part, index) => [
+        extra.kart ? { ...part, map: undefined, figure: undefined } : part, ...(extra.etter?.[index] ?? []),
+      ]), ...(extra.sist ?? [])],
+    };
+  });
+  for (const { etter, oppgave } of oppgaver) {
+    extended.splice(extended.findIndex(question => question.id === etter) + 1, 0, oppgave);
+  }
+  return extended;
+}
+
 export const practiceQuestions = {
-  indre: questions.indre.map(question => addMedia(question, innerPracticeMedia)),
-  ytre: questions.ytre.map(question => addMedia(question, outerPracticeMedia)),
+  indre: withMaps(questions.indre.map(question => addMedia(question, innerPracticeMedia)), indreKart),
+  ytre: withMaps(questions.ytre.map(question => addMedia(question, outerPracticeMedia)), ytreKart),
 };

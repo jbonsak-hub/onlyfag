@@ -1,0 +1,243 @@
+/* Terrengkart og svartyper i oppgavene til indre og ytre krefter. */
+.geo-landforms {
+  --kart-kollisjon: #c4124f;
+  --kart-spredning: #0a5fd0;
+  --kart-glide: #d06a00;
+  --kart-annen: #4b5d63;
+  --kart-fasit: #c4124f;
+  --kart-vann: #0b49e0;
+  --kart-linje: #1c2b33;
+  --kart-merkelapp: #10231d;
+}
+
+.kart-flate {
+  --topp: 7.6rem;
+  --under: 1.7rem;
+  --hoyde: max(17rem, calc(100dvh - var(--topp) - var(--under)));
+  margin: 0;
+  min-width: 0;
+}
+.kart-ruter { max-width: calc(var(--hoyde) * var(--forhold)); width: 100%; margin-inline: auto; }
+.kart-flate:not(.med-strip, .med-dyp, .med-snitt) { max-width: calc(var(--hoyde) * var(--forhold)); }
+.kart-flate.med-strip { --under: 11.4rem; }
+.kart-flate.med-dyp { --under: 15.5rem; }
+.kart-flate.med-glider { --under: 4.6rem; }
+.kart-ruter { display: grid; grid-template-columns: repeat(var(--kol), minmax(0, 1fr)); gap: .4rem; position: relative; }
+.kart-rute {
+  position: relative;
+  overflow: hidden;
+  border-radius: .6rem;
+  background: var(--land-soft);
+  box-shadow: 0 0 0 1px var(--land-line);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.kart-rute.zoomet { touch-action: none; cursor: grab; }
+.kart-rute.kan-pekes { cursor: crosshair; touch-action: manipulation; }
+.kart-rute.kan-pekes.zoomet { touch-action: none; }
+.kart-rute:focus-visible { outline: 3px solid var(--land-focus); outline-offset: 2px; }
+.kart-innhold { --k: 1; position: absolute; inset: 0; transform-origin: 0 0; }
+.kart-innhold > :is(img, svg), .kart-overlegg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.kart-innhold > svg { overflow: visible; }
+.kart-brikke { transform-origin: 0 0; filter: drop-shadow(0 2px 5px rgb(10 25 30 / 45%)); }
+.kart-lag { position: absolute; inset: 0; pointer-events: none; }
+.kart-lag > * { position: absolute; }
+.kart-lag > :is(button) { pointer-events: auto; }
+
+.kart-rute path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.kart-rute .halo { stroke: #fff; stroke-opacity: .82; }
+.kart-rute .flate { fill: var(--kart-fasit); fill-opacity: .2; stroke: var(--kart-fasit); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.kart-rute .pil { fill: #fff; stroke: #13262e; stroke-width: 1.6; }
+.kart-rute .drape { stroke-dasharray: 1; animation: kart-drape 2.6s ease-in-out both; }
+@keyframes kart-drape { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+.kart-lag > :is(.kart-punkt, .kart-merke, .kart-kors, .kart-tekst, .kart-lengde, .kart-prikk, .kart-handtak, .kart-valg, .svar-mal) {
+  transform: translate(-50%, -50%) scale(calc(1 / var(--k)));
+}
+.kart-punkt, .geo-landforms .kart-valg:not(.paa-rute) {
+  display: grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 .3rem;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  border-radius: 1rem;
+  background: var(--kart-merkelapp);
+  color: #fff;
+  font-weight: 700;
+  font-size: .92rem;
+  line-height: 1;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 45%);
+}
+.geo-landforms .kart-valg { cursor: pointer; }
+.geo-landforms .kart-valg:not(.paa-rute) { min-width: 2.2rem; height: 2.2rem; }
+.geo-landforms .kart-valg:hover { filter: brightness(1.25); }
+.geo-landforms .kart-valg[aria-pressed="true"] { background: #ffd84d; color: #14231d; border-color: #14231d; }
+.geo-landforms .kart-valg.correct-choice { background: #1b7a3e; color: #fff; border-color: #fff; }
+.geo-landforms .kart-valg.incorrect-choice { background: #b3312b; color: #fff; border-color: #fff; }
+.geo-landforms .kart-valg.paa-rute {
+  position: absolute; inset: 0; border: 0; border-radius: inherit; background: none; font-size: 0;
+}
+.geo-landforms .kart-valg.paa-rute[aria-pressed="true"] { box-shadow: inset 0 0 0 4px #ffd84d; }
+.geo-landforms .kart-valg.paa-rute.correct-choice { box-shadow: inset 0 0 0 5px #2c9a56; background: none; }
+.geo-landforms .kart-valg.paa-rute.incorrect-choice { box-shadow: inset 0 0 0 5px #cf433b; background: none; }
+
+.kart-merke { width: 1.5rem; height: 1.5rem; border: 3px solid #14231d; border-radius: 50%; background: rgb(255 216 77 / 75%); box-shadow: 0 0 0 2.5px #fff, 0 2px 8px rgb(0 0 0 / 50%); }
+.kart-merke::after { content: ''; position: absolute; inset: 50% auto auto 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #14231d; }
+.kart-merke.riktig { background: rgb(52 178 96 / 85%); }
+.kart-merke.feil { background: rgb(226 74 64 / 85%); }
+.kart-kors { width: 2.4rem; height: 2.4rem; background: linear-gradient(#14231d, #14231d) center / 2px 100% no-repeat, linear-gradient(#14231d, #14231d) center / 100% 2px no-repeat; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff); }
+.kart-tekst, .kart-lengde {
+  padding: .16rem .45rem;
+  border-radius: .35rem;
+  background: rgb(255 255 255 / 92%);
+  color: #12231d;
+  font-size: .86rem;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+}
+.kart-tekst.svak { background: none; box-shadow: none; color: #10231d; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff; }
+.kart-lengde { margin-top: -1.5rem; font-variant-numeric: tabular-nums; }
+.kart-prikk { width: .9rem; height: .9rem; border: 2.5px solid #fff; border-radius: 50%; background: var(--kart-linje); box-shadow: 0 1px 4px rgb(0 0 0 / 50%); }
+.geo-landforms .kart-handtak {
+  width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; cursor: grab; touch-action: none;
+  background: radial-gradient(circle, #ffd84d 0 .42rem, #14231d .43rem .56rem, #fff .57rem .7rem, transparent .73rem);
+}
+.geo-landforms .kart-handtak:active { cursor: grabbing; }
+
+.kart-navn {
+  position: absolute; left: .4rem; top: .4rem; padding: .12rem .45rem; border-radius: .35rem; pointer-events: none;
+  background: rgb(255 255 255 / 90%); color: #12231d; font-size: .85rem; font-weight: 700; box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+}
+.kart-zoom { position: absolute; right: .5rem; top: .5rem; display: grid; gap: .25rem; }
+.geo-landforms .kart-zoom button {
+  width: 2.1rem; height: 2.1rem; padding: 0; border: 1px solid rgb(20 40 50 / 25%); border-radius: .45rem; background: rgb(255 255 255 / 92%); color: #12231d; font-size: 1.15rem; line-height: 1;
+}
+.kart-maal {
+  position: absolute; left: .6rem; bottom: .5rem; padding-bottom: .12rem; box-sizing: border-box; border: solid #12231d; border-width: 0 2px 2px; text-align: center; pointer-events: none;
+  color: #12231d; font-size: .78rem; font-weight: 650; line-height: 1.2; white-space: nowrap; text-shadow: 0 0 3px #fff, 0 0 3px #fff; filter: drop-shadow(0 0 1.5px #fff);
+}
+.kart-forklaring {
+  position: absolute; left: .5rem; top: .5rem; margin: 0; padding: .35rem .55rem; list-style: none; border-radius: .4rem; pointer-events: none;
+  background: rgb(255 255 255 / 92%); color: #12231d; font-size: .8rem; line-height: 1.45; box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+}
+.kart-forklaring i { display: inline-block; width: .65rem; height: .65rem; margin-right: .4rem; border-radius: 50%; box-shadow: 0 0 0 1px rgb(20 20 30 / 55%); }
+.kart-feil { position: absolute; inset: auto 1rem 1rem; margin: 0; padding: .5rem .7rem; border-radius: .4rem; background: var(--land-bg); color: var(--land-ink); }
+
+.kart-kilde { display: flex; justify-content: space-between; gap: .3rem 1rem; padding: .3rem .1rem 0; font-size: .84rem; line-height: 1.3; }
+.kart-kilde a { color: var(--land-accent); font-weight: 600; text-underline-offset: 2px; }
+.kart-kilde .kart-credit { margin-inline-start: auto; color: var(--land-muted); font-weight: 400; font-size: .78rem; text-align: end; }
+
+.kart-strip, .kart-snittboks { box-sizing: border-box; background: var(--land-bg); border: 1px solid var(--land-line); border-radius: .6rem; overflow: hidden; }
+.kart-strip { height: 9.2rem; margin-top: .4rem; }
+.med-dyp .kart-strip { height: 13.3rem; }
+.en-rad .kart-strip { height: clamp(9.2rem, calc(100dvh - 32rem), 19rem); }
+.kart-profil { display: block; width: 100%; height: 100%; font: .74rem/1 inherit; }
+.kart-profil text { fill: var(--land-muted); font-size: 11.5px; }
+.kart-profil .navn { fill: var(--land-ink); font-size: 12.5px; font-weight: 650; paint-order: stroke; stroke: var(--land-bg); stroke-width: 3px; }
+.kart-profil .rute { stroke: var(--land-line); stroke-opacity: .55; }
+.kart-profil .null { stroke: #3f8ec4; }
+.kart-profil .terreng { fill: #b98a5e; fill-opacity: .55; }
+.kart-profil .vann { fill: #5aa7d6; fill-opacity: .45; }
+.kart-profil .kant { fill: none; stroke: var(--land-ink); stroke-width: 1.8; stroke-linejoin: round; }
+.kart-profil .skjelv { stroke: rgb(20 20 30 / 45%); stroke-width: .6; }
+.kart-profil .merke { stroke: var(--land-ink); stroke-dasharray: 4 4; }
+.kart-profil .peker line { stroke: var(--land-ink); stroke-opacity: .6; }
+.kart-profil .peker circle { fill: var(--land-accent); stroke: var(--land-bg); stroke-width: 2; }
+
+.kart-glider { display: flex; align-items: center; gap: .7rem; margin-top: .5rem; padding: .45rem .7rem; border: 1px solid var(--land-line); border-radius: .6rem; background: var(--land-bg); font-size: .92rem; font-weight: 600; }
+.kart-glider input { flex: 1; min-width: 0; height: 1.7rem; margin: 0; accent-color: var(--land-accent); cursor: pointer; }
+.kart-glider output { min-width: 9.2rem; text-align: end; font-variant-numeric: tabular-nums; }
+
+.kart-snitt { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; margin-top: .4rem; }
+.kart-snittboks { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; height: max(8rem, calc((100dvh - var(--topp) - 3rem) * .27)); }
+.kart-snittboks .kart-strip { height: 100%; margin: 0; border: 0; }
+.kart-flate.med-snitt { max-width: max(30rem, calc((100dvh - var(--topp)) * 1.18)); }
+.med-snitt .kart-ruter { max-width: none; }
+
+.kart-utsikt { display: block; width: 100%; border-radius: .6rem; margin-bottom: .4rem; }
+.kart-flate:not(.med-strip, .med-dyp, .med-snitt).med-utsikt { max-width: calc((100dvh - var(--topp) - 2.6rem) * 1.17); }
+.med-utsikt .kart-ruter { width: min(100%, calc((100dvh - var(--topp) - 2.6rem) * .6)); }
+
+/* Brikker */
+.svar-brikker { display: flex; flex-wrap: wrap; gap: .45rem; }
+.geo-landforms .svar-brikke, .svar-skygge {
+  padding: .45rem .7rem; border: 1px solid var(--land-accent); border-radius: .5rem; background: var(--land-paper); color: var(--land-ink); font-weight: 600; text-align: start; line-height: 1.3; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.geo-landforms .svar-brikke { min-height: 40px; }
+.geo-landforms .svar-brikke[aria-pressed="true"] { background: var(--land-accent); color: var(--land-bg); }
+.svar-brikke.dras, .svar-mal.dras { opacity: .35; }
+.svar-skygge { position: fixed; z-index: 1000; transform: translate(-50%, -120%); pointer-events: none; max-width: 17rem; box-shadow: 0 6px 18px rgb(0 0 0 / 35%); }
+.geo-landforms .svar-mal { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: .35rem; min-height: 2.2rem; padding: .25rem .55rem; border: 2px dashed var(--land-accent); border-radius: .5rem; background: var(--land-bg); color: var(--land-ink); font-weight: 600; font-size: .9rem; line-height: 1.2; }
+.geo-landforms .svar-mal.fylt { border-style: solid; touch-action: none; cursor: grab; }
+.geo-landforms .svar-mal.venter { box-shadow: 0 0 0 3px color-mix(in srgb, var(--land-accent) 35%, transparent); }
+.geo-landforms .svar-mal.over { background: var(--land-paper); box-shadow: 0 0 0 4px var(--land-accent); }
+.geo-landforms .svar-mal.riktig { border-color: var(--land-correct); background: var(--land-correct-bg); }
+.geo-landforms .svar-mal.feil { border-color: var(--land-wrong); background: var(--land-wrong-bg); }
+.svar-mal.riktig .svar-innhold::after { content: ' ✓'; }
+.svar-mal.feil .svar-innhold::after { content: ' ×'; }
+.svar-mal b { display: grid; place-items: center; flex: none; min-width: 1.4rem; height: 1.4rem; border-radius: 1rem; background: var(--kart-merkelapp); color: #fff; font-size: .85rem; }
+.geo-landforms .svar-mal.paa-punkt { padding: .12rem .16rem; border-radius: 1.2rem; min-height: 0; min-width: 2rem; white-space: nowrap; box-shadow: 0 1px 6px rgb(0 0 0 / 45%); }
+.geo-landforms .svar-mal.paa-punkt.fylt { padding-inline-end: .55rem; }
+.kart-lag > .svar-mal.paa-punkt.fylt { transform: translate(-1rem, -50%) scale(calc(1 / var(--k))); transform-origin: 1rem 50%; }
+.kart-lag > .svar-mal.paa-punkt.fylt.mot-venstre { transform: translate(calc(-100% + 1rem), -50%) scale(calc(1 / var(--k))); flex-direction: row-reverse; padding: .12rem .16rem .12rem .55rem; }
+.geo-landforms .svar-mal.paa-rute { position: absolute; left: 2.35rem; right: .4rem; top: .4rem; min-height: 2.1rem; box-shadow: 0 1px 5px rgb(0 0 0 / 35%); }
+.geo-landforms .svar-mal.paa-profil { order: -1; width: 5.6rem; min-height: 2.6rem; margin-inline-start: .45rem; }
+.kart-snittboks .kart-strip { grid-column: 2; }
+.svar-matche { display: grid; gap: .8rem; }
+.svar-matche .land-practice-match-table td { padding: .4rem; }
+.svar-matche .land-practice-match-table th { overflow-wrap: normal; font-size: .9rem; }
+.svar-matche .land-practice-match-table th:first-child { width: 8.6rem; }
+@container (min-width: 43rem) {
+  .land-practice-layout.has-media:has(.land-practice-match-table) { grid-template-columns: minmax(21rem, 36%) minmax(0, 1fr); }
+}
+.svar-matche td .svar-mal { width: 100%; min-height: 2.6rem; }
+.svar-matche .land-practice-match { grid-template-columns: minmax(0, 1fr); }
+.svar-navn { font-weight: 650; }
+
+.svar-tall { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.svar-tall input { width: 6.5rem; min-height: 40px; box-sizing: border-box; padding: .35rem .55rem; border: 1px solid var(--land-line); border-radius: .45rem; background: var(--land-bg); color: var(--land-ink); font: inherit; font-weight: 650; }
+.svar-tall input:focus-visible { outline: 2px solid var(--land-focus); outline-offset: 2px; }
+.svar-tall input.riktig { border-color: var(--land-correct); background: var(--land-correct-bg); }
+.svar-tall input.feil { border-color: var(--land-wrong); background: var(--land-wrong-bg); }
+.geo-landforms .land-practice-feedback { flex: 1 1 9rem; }
+.geo-landforms .land-practice-feedback.riktig { color: var(--land-correct); font-weight: 700; }
+.land-practice-choices.korte { display: flex; flex-wrap: wrap; gap: .4rem; }
+.land-practice-choices.korte label { margin: 0; padding-inline: .75rem; }
+.svar-begreper { margin-top: .55rem; }
+.svar-begreper summary { width: max-content; padding: .3rem 0; color: var(--land-accent); font-weight: 600; cursor: pointer; }
+.svar-begreper ul { display: flex; flex-wrap: wrap; gap: .35rem; margin: .25rem 0 0; padding: 0; list-style: none; }
+.svar-begreper li { padding: .2rem .55rem; border-radius: 1rem; background: var(--land-paper); }
+.svar-antall { float: inline-end; color: var(--land-muted); font-weight: 600; }
+.svar-sjekk { list-style: none; margin: .35rem 0 0; padding: 0; }
+.svar-sjekk li + li { margin-top: .3rem; }
+.svar-sjekk label { display: flex; gap: .5rem; align-items: flex-start; line-height: 1.45; cursor: pointer; }
+.svar-sjekk input { flex: none; width: 1.05rem; height: 1.05rem; margin: .2em 0 0; accent-color: var(--land-accent); }
+
+@container (min-width: 43rem) {
+  .land-practice-layout.has-media:has(.tre-kol):not(:has(textarea)) { grid-template-columns: minmax(14rem, 23%) minmax(0, 1fr); }
+}
+@container (max-width: 43rem) {
+  .kart-flate:is(.kart-flate, .med-strip, .med-dyp):not(.x-ingen, .y-ingen, .z-ingen), .kart-ruter { max-width: none; }
+  .kart-ruter { --kol-smal: min(var(--kol), 2); grid-template-columns: repeat(var(--kol-smal), minmax(0, 1fr)); }
+  .med-utsikt .kart-ruter { width: 100%; }
+  .kart-snittboks { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 10.4rem; }
+  .kart-snittboks .kart-strip { grid-column: 1; }
+  .med-strip .kart-strip { height: 8.4rem; }
+  .med-dyp .kart-strip { height: 12rem; }
+  .kart-tekst { font-size: .76rem; }
+  .geo-landforms .svar-mal { font-size: .82rem; }
+  .geo-landforms .svar-mal.paa-profil { width: auto; min-height: 2.3rem; margin: .4rem .4rem 0; }
+  .kart-glider { flex-wrap: wrap; }
+  .kart-glider output { min-width: 8rem; margin-inline-start: auto; }
+  .kart-glider input { flex-basis: 100%; order: 3; }
+  .kart-glider > span + span, .kart-glider input + span { margin-inline-start: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kart-rute .drape { animation: none; stroke-dasharray: none; }
+}
+.dark-mode .kart-strip .kant { filter: brightness(1.8); }

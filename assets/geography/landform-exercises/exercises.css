@@ -4,6 +4,7 @@
   margin: .85rem 0 1rem;
 }
 .geo-landform-grid .test-mode-card { padding: .7rem .8rem; }
+.geo-landform-grid .test-mode-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .geo-landform-grid .test-mode-card strong { font-size: 1rem; margin-bottom: .25rem; }
 .geo-landform-grid .test-mode-card span { font-size: .86rem; line-height: 1.4; }
 

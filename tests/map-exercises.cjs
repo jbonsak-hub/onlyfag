@@ -1,0 +1,149 @@
+/* Kartoppgavene under Indre og Ytre krefter: data, rettede svar, brikker med mus/trykk/tastatur og fagsamtalen. */
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
+const { chromium } = require('playwright');
+const root = path.resolve(__dirname, '..');
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.webp': 'image/webp' };
+const server = http.createServer((req, res) => {
+  try {
+    const file = path.resolve(root, '.' + decodeURIComponent(new URL(req.url, 'http://localhost').pathname));
+    if (!file.startsWith(root + path.sep)) return res.writeHead(403).end();
+    res.setHeader('Content-Type', mime[path.extname(file)] || 'application/octet-stream'); res.end(fs.readFileSync(file));
+  } catch { res.writeHead(404).end(); }
+});
+const html = fs.readFileSync(path.join(root, 'geografi.html'), 'utf8');
+const oving = html.match(/exercises\.js\?v=([\w-]+)/)[1];
+const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercises/exercises.js'), 'utf8').match(/practice-data\.js\?v=([\w-]+)/)[1];
+
+(async () => {
+  let browser; const feil = [];
+  try {
+    assert.ok(oving);
+    await new Promise(r => server.listen(0, '127.0.0.1', r));
+    const base = 'http://127.0.0.1:' + server.address().port;
+    browser = await chromium.launch({ headless: true, ...(process.env.BROWSER_EXECUTABLE && { executablePath: process.env.BROWSER_EXECUTABLE }) });
+    const side = async (viewport, valg = {}) => {
+      const context = await browser.newContext({ viewport, reducedMotion: 'reduce', ...valg });
+      await context.route('**/*', r => r.request().url().startsWith(base + '/') || /^(data|blob):/.test(r.request().url()) ? r.continue() : r.abort());
+      const page = await context.newPage(); page.on('pageerror', e => feil.push(e.message));
+      return page;
+    };
+    const apne = async (page, tema, kort) => {
+      page.setDefaultTimeout(8000); await page.goto('about:blank');
+      await page.goto(base + '/geografi.html#' + tema + '-sporsmal');
+      await page.locator(`#${tema}-sporsmal [${kort}="${tema}"]`).click();
+    };
+    const ga = async (page, tema, tittel, del) => {
+      const valg = await page.locator(`#landform-${tema} .land-task-picker option`).allTextContents();
+      const i = valg.findIndex(t => t.endsWith('. ' + tittel)); assert.ok(i >= 0, 'finner ' + tittel);
+      await page.locator(`#landform-${tema} .land-task-picker`).selectOption(String(i));
+      await page.locator(`#landform-${tema} .land-practice-part`).nth(del).click();
+      return page.locator('#landform-' + tema);
+    };
+
+    // 1. Dataene: alle kart finnes, og hver oppgave kan besvares.
+    const page = await side({ width: 1366, height: 768 });
+    await page.goto(base + '/geografi.html');
+    const oversikt = await page.evaluate(async v => {
+      const { practiceQuestions } = await import('/assets/geography/landform-exercises/practice-data.js?v=' + v);
+      const { steder } = await import('/assets/geography/kartoppgaver/steder.js?v=k1');
+      const ut = [];
+      for (const [tema, liste] of [['indre', practiceQuestions.indre], ['ytre', practiceQuestions.ytre], ['indre', steder.indre], ['ytre', steder.ytre]])
+        for (const q of liste) for (const [i, del] of (q.parts ?? [q]).entries()) {
+          const kart = del.kart ?? (del.map || del.figure || del.reconstruction ? null : q.kart);
+          ut.push({ navn: `${tema}/${q.id}/${i}`, prompt: del.prompt, flere: (q.parts?.length ?? 1) > 1, label: del.label, fasit: Boolean(del.answer || del.sjekk?.length),
+            ids: kart ? (kart.ruter ?? [kart]).map(r => r.id) : [], bilde: kart?.bilde, alt: kart ? kart.alt : 'x', skyv: kart?.skyv,
+            brikker: del.plasser && [del.plasser.brikker.length, del.plasser.mal.length], valg: del.choices?.length, riktig: del.choices && [del.correct].flat() });
+        }
+      return ut;
+    }, data);
+    const mappe = path.join(root, 'assets/geography/kartoppgaver');
+    for (const d of oversikt) {
+      assert.ok(d.prompt, d.navn + ' har spørsmål'); assert.ok(d.fasit, d.navn + ' har fasit'); assert.ok(d.alt, d.navn + ' har alternativ tekst');
+      if (d.flere) assert.ok(d.label, d.navn + ' har navn på deloppgaven');
+      for (const id of d.ids) for (const e of ['webp', 'json', 'bin']) assert.ok(fs.existsSync(path.join(mappe, 'kart', id + '.' + e)), d.navn + ' mangler ' + id + '.' + e);
+      if (d.bilde) assert.ok(fs.existsSync(path.join(mappe, 'utsikt', d.bilde + '.webp')), d.navn + ' mangler utsikt');
+      if (d.brikker) assert.equal(d.brikker[0], d.brikker[1], d.navn + ' har like mange brikker som plasser');
+      if (d.valg) assert.ok(d.riktig.every(i => i < d.valg), d.navn + ' har gyldig fasit');
+    }
+
+    // 2. Klikk i kartet: riktige steder godtas, gale gir hint.
+    const pek = async (tema, tittel, del, [u, v]) => {
+      const rot = await ga(page, tema, tittel, del), kart = rot.locator('.kan-pekes');
+      await kart.locator('img').first().evaluate(i => i.decode());
+      await page.waitForTimeout(250);
+      const b = await kart.boundingBox();
+      await kart.click({ position: { x: b.width * u / 100, y: b.height * v / 100 } });
+      await rot.locator('.land-primary[aria-controls]').click();
+      return rot.locator('.land-practice-feedback').innerText();
+    };
+    for (const [tema, tittel, del, rett, galt] of [
+      ['indre', 'Spor etter havbunnsspredning', 0, [54, 50], [35, 50]],
+      ['indre', 'Vulkanøyene på Hawaii', 3, [84, 74], [30, 30]],
+      ['indre', 'Plategrensa som snur ved New Zealand', 1, [61, 35], [40, 62]],
+      ['ytre', 'Mølen: Isen og bølgene', 1, [49, 60], [70, 20]],
+      ['ytre', 'Det gamle elveløpet ved Leira', 1, [23, 30], [80, 15]],
+      ['ytre', 'Det gamle elveløpet ved Leira', 2, [57, 50], [20, 20]],
+      ['ytre', 'Hvor langt sør nådde innlandsisen?', 1, [49, 74], [80, 85]],
+      ['ytre', 'Da havet nådde Gardermoen', 1, [40, 75], [50, 28]],
+    ]) {
+      if (page.url().includes('#' + tema) === false) await apne(page, tema, 'data-land-practice');
+      const nei = await pek(tema, tittel, del, galt); assert.ok(nei.length > 8 && nei !== 'Riktig.', `${tittel} ${del}: galt sted gir hint (${nei})`);
+      const ja = await pek(tema, tittel, del, rett); assert.equal(ja, 'Riktig.', `${tittel} ${del}: riktig sted godtas (${ja})`);
+    }
+
+    // 3. Brikker: dra med mus, trykk og tastatur.
+    let rot = await ga(page, 'ytre', 'Besseggen i Jotunheimen', 2);
+    const mal = i => rot.locator('.svar-mal').nth(i), brikke = t => rot.locator('.svar-brikker .svar-brikke', { hasText: t });
+    const a = await brikke('Tind').boundingBox(), m = await mal(0).boundingBox();
+    await page.mouse.move(a.x + 9, a.y + 9); await page.mouse.down(); await page.mouse.move(a.x + 60, a.y - 20, { steps: 4 }); await page.mouse.move(m.x + m.width / 2, m.y + m.height / 2, { steps: 6 }); await page.mouse.up();
+    assert.match(await mal(0).innerText(), /Tind/, 'brikken følger musa til punktet');
+    await brikke('Egg').click(); await mal(1).click();
+    assert.match(await mal(1).innerText(), /Egg/, 'trykk på brikke og punkt');
+    await brikke('Hengende dal').focus(); await page.keyboard.press('Enter'); await mal(3).focus(); await page.keyboard.press('Enter');
+    assert.match(await mal(3).innerText(), /Hengende dal/, 'tastatur');
+    await brikke('Botn').click(); await mal(2).click();
+    await rot.locator('.land-primary[aria-controls]').click();
+    assert.equal(await rot.locator('.svar-mal.riktig').count(), 2); assert.equal(await rot.locator('.svar-mal.feil').count(), 2);
+    assert.equal(await rot.locator('.land-practice-answer').isVisible(), false, 'fasiten vises ikke ved feil');
+    await rot.locator('.land-practice-actions button', { hasText: 'Vis fasit' }).click();
+    assert.equal(await rot.locator('.svar-mal.riktig').count(), 4); assert.ok(await rot.locator('.land-practice-answer').isVisible());
+
+    // 4. Havnivå og platebevegelse.
+    rot = await ga(page, 'ytre', 'Da havet nådde Gardermoen', 0);
+    await rot.locator('.kart-glider input').fill('205');
+    await rot.locator('.kart-glider output', { hasText: '205 m' }).waitFor({ timeout: 3000 });
+    await apne(page, 'indre', 'data-land-practice');
+    rot = await ga(page, 'indre', 'Arabia løsner fra Afrika', 0);
+    const for_ = await rot.locator('.kart-brikke').evaluate(n => getComputedStyle(n).transform);
+    await rot.locator('.kart-glider input').fill('100'); await page.waitForTimeout(200);
+    assert.notEqual(await rot.locator('.kart-brikke').evaluate(n => getComputedStyle(n).transform), for_, 'Arabia flytter seg');
+
+    // 5. Fagsamtalen: skjult stedsnavn, sjekkliste og ingen gjentakelse på ti steder. Mobil uten sideveis rulling.
+    for (const [viewport, valg] of [[{ width: 1366, height: 768 }, {}], [{ width: 390, height: 844 }, { hasTouch: true, isMobile: true }]]) {
+      const p = await side(viewport, valg);
+      for (const tema of ['indre', 'ytre']) {
+        await apne(p, tema, 'data-fagsamtale');
+        const r = p.locator('#fagsamtale-' + tema), sett = [];
+        for (let i = 0; i < 11; i++) {
+          sett.push(await r.locator('h3').innerText());
+          if (i === 0) {
+            await r.locator('.land-practice-part').nth(1).click();
+            assert.equal(await r.locator('a', { hasText: 'Google Earth' }).isVisible(), false, 'lenka røper ikke stedet');
+            await r.locator('summary').click(); assert.ok(await r.locator('.svar-begreper li').count() >= 3);
+            await r.locator('.land-primary[aria-controls]').click();
+            await r.locator('.svar-sjekk input').first().check();
+            assert.match(await r.locator('.svar-antall').innerText(), /^1 av \d$/);
+            assert.match(await r.locator('a', { hasText: 'Google Earth' }).getAttribute('href'), /^https:\/\/earth\.google\.com\/web\/@/);
+          }
+          await r.locator('.land-session-navigation button', { hasText: 'Nytt sted' }).click();
+        }
+        assert.equal(new Set(sett).size, 11, 'elleve ulike steder på rad: ' + sett);
+        assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'ingen sideveis rulling');
+      }
+      await p.context().close();
+    }
+    assert.deepEqual(feil, []);
+    console.log(`Kartoppgaver: ${oversikt.length} spørsmål kontrollert, svar, brikker, glidere og fagsamtale virker.`);
+  } finally { await browser?.close(); server.close(); }
+})().catch(e => { console.error(e); process.exitCode = 1; });
