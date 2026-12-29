@@ -1,9 +1,10 @@
-import {solutionHtml} from './math-presentation.js?v=20261215-bank';
+import {bankPathHtml, mountBankPath} from './bank-path.js?v=20261230-ra3';
+import {solutionHtml} from './math-presentation.js?v=20261230-ra3';
 import {createAnimationClock} from './animation-clock.js?v=20261116-naturfag1';
 
 export function startCourse(topicList,{prototype=false,embedded=false}={}){
 let hostVisible=true;
-const order=['bolger','fenomener','em','atomer','universet','kommunikasjon','radioaktivitet','radioaktivitet2','stralevern','atmosfaeren'];
+const order=['bolger','fenomener','em','atomer','universet','kommunikasjon','radioaktivitet','stralevern','atmosfaeren'];
 const questionTypes={mcq:'Flervalg',number:'Regn ut',sort:'Sorter',matrix:'Tabelloppgave',reaction:'Fyll inn',diagram:'Diagramoppgave',open:'Forklar og drøft'};
 const topics=[...topicList].sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
 const allQuestions=topics.flatMap(topic=>topic.questions.map((q,index)=>({...q,topic,index})));
@@ -16,7 +17,6 @@ const icons={
   universet:'M16 2 19 11 29 12 22 19 24 29 16 24 8 29 10 19 3 12 13 11Z',
   kommunikasjon:'M16 16v13M11 11a7 7 0 0 0 0 10m10-10a7 7 0 0 1 0 10M6 6a14 14 0 0 0 0 20M26 6a14 14 0 0 1 0 20',
   radioaktivitet:'M13 16a3 3 0 1 0 6 0 3 3 0 1 0-6 0M11 12 6 3A15 15 0 0 1 26 3l-5 9M22 17h10a15 15 0 0 1-10 14l-5-9M10 17H0a15 15 0 0 0 10 14l5-9',
-  radioaktivitet2:'M12 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0M6 19a4 4 0 1 0 8 0 4 4 0 1 0-8 0M18 20a4 4 0 1 0 8 0 4 4 0 1 0-8 0M2 6l4 3M30 6l-4 3M16 31v-4',
   stralevern:'M16 2 28 7v10c0 7-12 13-12 13S4 24 4 17V7ZM10 16l4 4 8-9',
   atmosfaeren:'M4 20a7 7 0 0 1 3-13 9 9 0 0 1 17 1 6 6 0 0 1 3 12H4ZM8 24v5m8-5v5m8-5v5'
 };
@@ -132,7 +132,10 @@ document.addEventListener('toggle',startFrames,true);
 document.addEventListener('click',()=>queueMicrotask(startFrames));
 
 function closeNav(){document.body.classList.remove('sidebar-open');$('#nav-scrim').hidden=true;$('#menu-button').setAttribute('aria-expanded','false');}
-const topicViews=topic=>[['fagstoff','Fagstoff'],['oppgaver','Oppgavebank'],['begreper','Begreper']].filter(([view])=>!topic.views||topic.views.includes(view));
+// A topic with a guided start opens there. Fagstoff is then the quick overview.
+const topicViews=topic=>[...(topic.start?[['kom-i-gang','Kom i gang']]:[]),['fagstoff','Fagstoff'],['oppgaver','Oppgavebank'],['begreper','Begreper']];
+const defaultView=topic=>topic?.start?'kom-i-gang':'fagstoff';
+const pageOf=(topic,view)=>view==='kom-i-gang'?topic?.start:view==='fagstoff'?topic:undefined;
 function buildNav(){
   $('#topic-nav').innerHTML=topics.map(t=>`<div class="topic-item ${route.id===t.id?'expanded':''}" data-topic="${t.id}"><button class="topic-button" data-topic-button="${t.id}" aria-controls="nav-${t.id}" aria-expanded="${route.id===t.id}">${icon(t.id)}<span>${escapeHtml(t.title)}</span><span class="topic-chevron" aria-hidden="true">⌄</span></button><div id="nav-${t.id}" class="topic-sub">${topicViews(t).map(([view,label])=>`<button data-route="${t.id}/${view}" class="${route.id===t.id&&route.view===view?'active':''}" ${route.id===t.id&&route.view===view?'aria-current="page"':''}>${label}</button>`).join('')}</div></div>`).join('');
   $('#total-questions').textContent=allQuestions.length;
@@ -146,11 +149,12 @@ function applyTheme(){
 }
 function navigate(value){if(location.hash.slice(1)===value){render();return;}location.hash=value;}
 function parseRoute(){
- let [id,view='fagstoff',requestedSection]=decodeURIComponent(location.hash.slice(1)).split('/');
+ let [id,view,requestedSection]=decodeURIComponent(location.hash.slice(1)).split('/');
  if(!id||(!byId.has(id)&&!(prototype&&id==='alle')))id=prototype?'oversikt':topics[0].id;
- if(!['fagstoff','oppgaver','begreper'].includes(view)||byId.get(id)?.views?.includes(view)===false)view='fagstoff';
+ if(!byId.has(id))view='fagstoff';
+ else if(!topicViews(byId.get(id)).some(([name])=>name===view))view=defaultView(byId.get(id));
  if(id==='alle')view='oppgaver';
- const section=view==='fagstoff'?byId.get(id)?.sections.find(item=>item.anchor===requestedSection)?.anchor:undefined;
+ const section=pageOf(byId.get(id),view)?.sections.find(item=>item.anchor===requestedSection)?.anchor;
  return {id,view,section};
 }
 function render(){
@@ -196,28 +200,33 @@ function arrangeModels(root){
 function renderTopic(){
  const t=byId.get(route.id),all=route.id==='alle';
  content.innerHTML=`<div class="page-head"><h1>${all?'Alle oppgaver':escapeHtml(t.title)}</h1></div><div id="topic-content"></div>`;
- if(route.view==='fagstoff'){
-   $('#topic-content').innerHTML=t.page??`${t.intro??''}${t.sections.map((s,i)=>`<section class="content-section" id="section-${t.id}-${i}"><h2${s.anchor&&!s.anchorInBody?' id="wave-anchor-'+escapeHtml(s.anchor)+'" tabindex="-1"':''}><span class="section-index" aria-hidden="true">${i+1}</span>${escapeHtml(s.title)}</h2>${s.body}</section>`).join('')}${resourceHtml(t)}`;
-   if(t.mount)cleanup=t.mount($('#topic-content'),api,{section:route.section});
+ const page=pageOf(t,route.view);
+ if(page){
+   $('#topic-content').innerHTML=page.page??`${t.intro??''}${t.sections.map((s,i)=>`<section class="content-section" id="section-${t.id}-${i}"><h2${s.anchor&&!s.anchorInBody?' id="wave-anchor-'+escapeHtml(s.anchor)+'" tabindex="-1"':''}><span class="section-index" aria-hidden="true">${i+1}</span>${escapeHtml(s.title)}</h2>${s.body}</section>`).join('')}${resourceHtml(t)}`;
+   if(page.mount)cleanup=page.mount($('#topic-content'),api,{section:route.section});
    arrangeModels($('#topic-content'));
-   if(t.animationControls!==false)installAnimationControls();
+   if(page.animationControls!==false)installAnimationControls();
  }else if(route.view==='begreper'){
    $('#topic-content').innerHTML=`<dl class="terms-list">${t.terms.map(term=>`<div class="term"><dt>${escapeHtml(term.term)}</dt><dd>${term.definition}</dd></div>`).join('')}</dl>${resourceHtml(t)}`;
  }else renderBank();
 }
 function resourceHtml(t){return t.resources?.length?`<aside class="resource-box"><span>UNDERSØK MER</span>${t.resources.map(r=>`<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener">${escapeHtml(r.label)} ↗</a>`).join('')}</aside>`:'';}
 
+let bankPath=null;
+const lastOpened=new Map();
 function renderBank(){
  const questions=route.id==='alle'?allQuestions:allQuestions.filter(q=>q.topic.id===route.id);
  const bank=$('#topic-content');
  const cards=questions.map(questionHtml).join('');
- bank.innerHTML=`<div id="question-list" class="question-list">${cards||'<div class="empty-state">Det er ingen oppgaver her ennå.</div>'}</div>`;
+ const stepwise=route.id!=='alle'&&questions.some(q=>q.group);
+ bank.innerHTML=stepwise?bankPathHtml(questions,cards):`<div id="question-list" class="question-list">${cards||'<div class="empty-state">Det er ingen oppgaver her ennå.</div>'}</div>`;
  const figureCleanups=new Map();
  function mountQuestion(q,card){
   if(q.mountFigure){
    const scope=q.reaction?card:card.querySelector('.q-figure');
    const dispose=q.mountFigure(scope,{
     onCheck:solved=>setSolved(q,card,solved),
+    explain:()=>showSolution(card),
     draft:drafts[q.id],
     onDraft:values=>{drafts[q.id]=values;}
    });
@@ -243,7 +252,7 @@ function renderBank(){
   if(q.type==='open')trigger.addEventListener('click',countAttempt);
   else trigger.form.addEventListener('submit',countAttempt);
   next.addEventListener('click',()=>{
-   const variant={...practice.next(),practice,topic,index};
+   const variant={...practice.next(),practice,topic,index,group:q.group};
    figureCleanups.get(q.id)?.();
    figureCleanups.delete(q.id);
    mastered.delete(q.id);
@@ -252,7 +261,9 @@ function renderBank(){
    const template=document.createElement('template');
    template.innerHTML=questionHtml(variant);
    const updated=template.content.firstElementChild;
+   updated.classList.toggle('q-now',card.classList.contains('q-now'));
    card.replaceWith(updated);
+   bankPath?.refresh();
    mountQuestion(variant,updated);
    const prompt=updated.querySelector('.q-prompt');
    prompt.tabIndex=-1;
@@ -261,10 +272,22 @@ function renderBank(){
    announce('Oppgave '+(index+1)+' har fått en ny variant.');
   });
  }
- for(const q of questions){
-  if(q.mountFigure||q.practice||q.tabs)mountQuestion(q,bank.querySelector(`[data-question="${q.id}"]`));
- }
- cleanup=()=>figureCleanups.forEach(dispose=>dispose());
+ const mountIfNeeded=(q,card)=>{if(q.mountFigure||q.practice||q.tabs)mountQuestion(q,card);};
+ if(stepwise){
+  const opened=new Set(),topicId=route.id;
+  bankPath=mountBankPath(bank,questions,{
+   start:lastOpened.get(topicId),
+   isDone:id=>{const q=allQuestions.find(item=>item.id===id);return mastered.has(questionStateKey(q));},
+   isMarked:id=>!!saved.bookmarks[id],
+   onOpen(id,card){
+    lastOpened.set(topicId,id);
+    if(opened.has(id))return;
+    opened.add(id);
+    mountIfNeeded(allQuestions.find(q=>q.id===id),card);
+   }
+  });
+ }else for(const q of questions)mountIfNeeded(q,bank.querySelector(`[data-question="${q.id}"]`));
+ cleanup=()=>{bankPath=null;figureCleanups.forEach(dispose=>dispose());};
 }
 function numberFormHtml(q,draft){
  if(!q.fields)return `<form class="q-number-form"><label class="sr-only" for="input-${q.id}">Svar ${escapeHtml(q.unit||'')}</label><input id="input-${q.id}" type="text" inputmode="decimal" autocomplete="off" placeholder="Ditt svar" value="${escapeHtml(draft)}"><span>${escapeHtml(q.unit||'')}</span><button type="submit">Sjekk</button></form>`;
@@ -336,7 +359,7 @@ function questionBodyHtml(q){
   q.type==='number'?numberFormHtml(q,draft):
   q.type==='matrix'?matrixFormHtml(q,draft):
   q.type==='reaction'?(q.reaction||''):
-  q.type==='open'?`<label class="sr-only" for="input-${q.id}">Ditt svar</label><textarea id="input-${q.id}" class="q-open" autocomplete="off" rows="2" placeholder="Skriv et kort svar, eller forklar muntlig før du ser løsningsforslaget.">${escapeHtml(draft)}</textarea>`:'';
+  q.type==='open'?`<label class="sr-only" for="input-${q.id}">Ditt svar</label><textarea id="input-${q.id}" class="q-open" autocomplete="off" rows="2" placeholder="Skriv et kort svar">${escapeHtml(draft)}</textarea>`:'';
  const explanationButton=q.hideExplanation?'':`<button class="show-answer">${q.type==='open'?'Vis veiledende svar':'Vis forklaring'}</button>`;
  const hintButton=q.hint?`<button class="hint-button" aria-expanded="false" aria-controls="hint-${q.id}">Et hint</button>`:'';
  const actions=explanationButton||hintButton?`<div class="q-actions">${explanationButton}${hintButton}</div>`:'';
@@ -403,7 +426,7 @@ function questionHtml(q){
  const body=q.tabs?questionTabsHtml(q):questionBodyHtml(q);
  const type=q.type==='matrix'&&q.layout==='choices'?'mcq':q.type;
  const course=q.course?`<span class="q-course">(fra ${escapeHtml(q.course)})</span>`:'';
- return `<article class="q-card${!q.tabs&&q.figure?' q-has-figure':''}${q.type==='matrix'?' q-matrix':''}" data-question="${q.id}"><div class="q-top"><span class="q-number">${String(q.index+1).padStart(2,'0')}</span><span>${escapeHtml(q.level||'Bruk')}</span><span>· ${questionTypes[type]}</span>${course}<span class="q-status" ${solved?'':'hidden'}>✓ Mestret</span><span class="q-topic">${escapeHtml(q.topic.title)}</span><button class="q-bookmark" aria-label="${bookmarked?'Fjern bokmerke':'Merk oppgaven'}" aria-pressed="${bookmarked}" title="Merk oppgaven">${bookmarked?'★':'☆'}</button></div>${body}</article>`;
+ return `<article class="q-card${!q.tabs&&q.figure?' q-has-figure':''}${q.type==='matrix'?' q-matrix':''}" data-question="${q.id}"><div class="q-top"><span class="q-number">${String(q.index+1).padStart(2,'0')}</span><span class="q-level" data-level="${escapeHtml(q.level||'Bruk')}">${escapeHtml(q.level||'Bruk')}</span><span class="q-type">· ${questionTypes[type]}</span>${course}<span class="q-status" ${solved?'':'hidden'}>✓ Mestret</span><span class="q-topic">${escapeHtml(q.topic.title)}</span><button class="q-bookmark" aria-label="${bookmarked?'Fjern bokmerke':'Merk oppgaven'}" aria-pressed="${bookmarked}" title="Merk oppgaven">${bookmarked?'★':'☆'}</button></div>${body}</article>`;
 }
 function findQuestion(card){return allQuestions.find(q=>q.id===card.dataset.question);}
 function setSolved(q,card,solved){
@@ -411,10 +434,18 @@ function setSolved(q,card,solved){
  if(solved)mastered.add(stateKey);
  else mastered.delete(stateKey);
  card.querySelector('.q-status').hidden=!solved;
+ bankPath?.refresh();
+ card.dispatchEvent(new CustomEvent('onlyfag:solved',{detail:solved}));
  if(solved&&q.practice){
   q.unlocked=true;
   card.querySelector('.q-next-variant').hidden=false;
  }
+}
+function showSolution(card){
+ const answer=card.querySelector('.q-answer');
+ answer.hidden=false;
+ answer.querySelector('.solution').hidden=false;
+ card.querySelector('.show-answer').textContent='Skjul forklaring';
 }
 function checkNumber(card){
  const q=findQuestion(card),inputs=[...card.querySelectorAll('.q-number-form input')];
@@ -440,7 +471,9 @@ function checkNumber(card){
   card.querySelector('.show-answer').textContent=ok?'Skjul forklaring':'Vis forklaring';
  }else{
   answer.hidden=false;
-  solution.hidden=!complete;
+  // The step-by-step banks let the student try again before showing the solution.
+  solution.hidden=!complete||!ok&&!!q.group;
+  if(!solution.hidden)card.querySelector('.show-answer').textContent='Skjul forklaring';
   feedback.textContent=!complete?'Skriv inn et tall. Du kan bruke komma som desimaltegn.':ok?'Riktig!':'Se på sammenhengen og prøv igjen.';
  }
  if(complete)setSolved(q,card,ok);
@@ -469,10 +502,7 @@ function checkMatrix(card,form){
  const solved=correct===rows.length;
  feedback.textContent=solved?'Riktig! Alle radene stemmer.':`${correct} av ${rows.length} riktige.`;
  if(solved){
-  const answer=card.querySelector('.q-answer');
-  answer.hidden=false;
-  answer.querySelector('.solution').hidden=false;
-  card.querySelector('.show-answer').textContent='Skjul forklaring';
+  showSolution(card);
  }
  setSolved(question,card,solved);
 }
@@ -481,13 +511,13 @@ document.addEventListener('click',e=>{
  if(e.target.closest('.skip')){e.preventDefault();$('#main').focus();return;}
  const section=e.target.closest('[data-section]');if(section){e.preventDefault();document.getElementById(section.dataset.section)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return;}
  const routeButton=e.target.closest('[data-route]');if(routeButton){navigate(routeButton.dataset.route);return;}
- const topicButton=e.target.closest('[data-topic-button]');if(topicButton){const id=topicButton.dataset.topicButton;if(route.id!==id){navigate(id+'/fagstoff');}else{const item=topicButton.closest('.topic-item');item.classList.toggle('expanded');topicButton.setAttribute('aria-expanded',String(item.classList.contains('expanded')));}return;}
+ const topicButton=e.target.closest('[data-topic-button]');if(topicButton){const id=topicButton.dataset.topicButton;if(route.id!==id){navigate(id+'/'+defaultView(byId.get(id)));}else{const item=topicButton.closest('.topic-item');item.classList.toggle('expanded');topicButton.setAttribute('aria-expanded',String(item.classList.contains('expanded')));}return;}
  const card=e.target.closest('.q-card');if(!card)return;const q=findQuestion(card),answer=card.querySelector('.q-answer');
- const bookmark=e.target.closest('.q-bookmark');if(bookmark){saved.bookmarks[q.id]=!saved.bookmarks[q.id];persist();bookmark.textContent=saved.bookmarks[q.id]?'★':'☆';bookmark.setAttribute('aria-pressed',String(!!saved.bookmarks[q.id]));bookmark.setAttribute('aria-label',saved.bookmarks[q.id]?'Fjern bokmerke':'Merk oppgaven');return;}
- const choice=e.target.closest('.q-choice');if(choice){const selected=Number(choice.dataset.choice),ok=selected===q.correct;card.querySelectorAll('.q-choice').forEach(b=>{const index=Number(b.dataset.choice);b.classList.toggle('selected',index===selected);b.classList.toggle('correct',index===q.correct);b.classList.toggle('incorrect',index===selected&&!ok);b.setAttribute('aria-pressed',String(index===selected));});answer.hidden=false;answer.querySelector('.solution').hidden=false;answer.querySelector('.feedback').textContent=ok?'Riktig!':'Dette alternativet stemmer ikke. Se forklaringen.';setSolved(q,card,ok);return;}
- if(e.target.closest('.show-answer')){answer.hidden=!answer.hidden;answer.querySelector('.solution').hidden=false;answer.querySelector('.feedback').textContent='';e.target.textContent=answer.hidden?(q.type==='open'?'Vis veiledende svar':'Vis forklaring'):'Skjul forklaring';return;}
+ const bookmark=e.target.closest('.q-bookmark');if(bookmark){saved.bookmarks[q.id]=!saved.bookmarks[q.id];persist();bankPath?.refresh();bookmark.textContent=saved.bookmarks[q.id]?'★':'☆';bookmark.setAttribute('aria-pressed',String(!!saved.bookmarks[q.id]));bookmark.setAttribute('aria-label',saved.bookmarks[q.id]?'Fjern bokmerke':'Merk oppgaven');return;}
+ const choice=e.target.closest('.q-choice');if(choice){const selected=Number(choice.dataset.choice),ok=selected===q.correct;card.querySelectorAll('.q-choice').forEach(b=>{const index=Number(b.dataset.choice);b.classList.toggle('selected',index===selected);b.classList.toggle('correct',index===q.correct);b.classList.toggle('incorrect',index===selected&&!ok);b.setAttribute('aria-pressed',String(index===selected));});answer.hidden=false;answer.querySelector('.solution').hidden=false;answer.querySelector('.feedback').textContent=ok?'Riktig!':'Dette alternativet stemmer ikke. Se forklaringen.';card.querySelector('.show-answer').textContent='Skjul forklaring';setSolved(q,card,ok);return;}
+ if(e.target.closest('.show-answer')){answer.hidden=!answer.hidden&&!answer.querySelector('.solution').hidden;answer.querySelector('.solution').hidden=false;answer.querySelector('.feedback').textContent='';e.target.textContent=answer.hidden?(q.type==='open'?'Vis veiledende svar':'Vis forklaring'):'Skjul forklaring';return;}
  if(e.target.closest('.hint-button')){const hint=card.querySelector('.q-hint');hint.hidden=!hint.hidden;e.target.setAttribute('aria-expanded',String(!hint.hidden));return;}
- const self=e.target.closest('[data-self]');if(self){setSolved(q,card,self.dataset.self==='yes');card.querySelectorAll('[data-self]').forEach(b=>b.classList.toggle('selected',b===self));if(self.dataset.self==='again'){saved.bookmarks[q.id]=true;persist();const b=card.querySelector('.q-bookmark');b.textContent='★';b.setAttribute('aria-pressed','true');b.setAttribute('aria-label','Fjern bokmerke');}announce(self.dataset.self==='yes'?'Oppgaven er markert som mestret.':'Oppgaven er bokmerket til neste gang.');}
+ const self=e.target.closest('[data-self]');if(self){setSolved(q,card,self.dataset.self==='yes');card.querySelectorAll('[data-self]').forEach(b=>b.classList.toggle('selected',b===self));if(self.dataset.self==='again'){saved.bookmarks[q.id]=true;persist();bankPath?.refresh();const b=card.querySelector('.q-bookmark');b.textContent='★';b.setAttribute('aria-pressed','true');b.setAttribute('aria-label','Fjern bokmerke');}announce(self.dataset.self==='yes'?'Oppgaven er markert som mestret.':'Oppgaven er bokmerket til neste gang.');}
 });
 document.addEventListener('submit',e=>{
  const form=e.target;
@@ -545,8 +575,8 @@ if(embedded){
  addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==parent||!event.data||typeof event.data!=='object')return;
   const data=event.data;
-  if(data.type==='onlyfag:waves:topic'&&byId.has(data.topic)&&['fagstoff','oppgaver','begreper'].includes(data.view)){
-   const section=data.view==='fagstoff'&&byId.get(data.topic).sections.find(item=>item.anchor===data.section)?.anchor;
+  if(data.type==='onlyfag:waves:topic'&&byId.has(data.topic)&&topicViews(byId.get(data.topic)).some(([view])=>view===data.view)){
+   const section=pageOf(byId.get(data.topic),data.view)?.sections.find(item=>item.anchor===data.section)?.anchor;
    navigate(data.topic+'/'+data.view+(section?'/'+section:''));
   }else if(data.type==='onlyfag:waves:theme'&&typeof data.dark==='boolean'){
    saved.theme=data.dark?'dark':'light';applyTheme();

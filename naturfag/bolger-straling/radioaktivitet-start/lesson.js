@@ -1,10 +1,11 @@
-import {createStage,clamp} from '../nucleon-engine.js?v=20261229-ra2';
-import {styles} from './style.js?v=20261229-ra2';
-import {coreChapter,isotopeChapter,stabilityChapter} from './chapters-nucleus.js?v=20261229-ra2';
-import {mapChapter,decayChapter,pathChapter} from './chapters-map.js?v=20261229-ra2';
-import {chargeChapter,halfLifeChapter,clockChapter} from './chapters-time.js?v=20261229-ra2';
+import {createStage,clamp} from '../nucleon-engine.js?v=20261230-ra3';
+import {styles} from './style.js?v=20261230-ra3';
+import {coreChapter,isotopeChapter,stabilityChapter} from './chapters-nucleus.js?v=20261230-ra3';
+import {mapChapter,decayChapter,pathChapter} from './chapters-map.js?v=20261230-ra3';
+import {equationChapter} from './chapters-equations.js?v=20261230-ra3';
+import {chargeChapter,halfLifeChapter,clockChapter} from './chapters-time.js?v=20261230-ra3';
 
-const chapters=[coreChapter,isotopeChapter,stabilityChapter,mapChapter,decayChapter,pathChapter,chargeChapter,halfLifeChapter,clockChapter];
+const chapters=[coreChapter,isotopeChapter,stabilityChapter,mapChapter,decayChapter,equationChapter,pathChapter,chargeChapter,halfLifeChapter,clockChapter];
 // Finished chapters are remembered until the page is reloaded, like the question bank.
 const finished=new Set();
 
@@ -152,10 +153,7 @@ function mountLesson(root,api,{section}={}) {
   return ()=>{scene.leave?.();stage.dispose();};
 }
 
-export const topics=[{
-  id:'radioaktivitet2',title:'Radioaktivitet2',kicker:'Fra atomkjernen til karbonklokka',
-  summary:'Bygg kjerner, oppdag isotopene og følg dem gjennom nuklidekartet.',
-  views:['fagstoff'],animationControls:false,
-  page:pageHtml,sections:chapters.map(({id,title})=>({title,anchor:id,body:''})),
-  terms:[],questions:[],resources:[],mount:mountLesson
-}];
+export const startLesson={
+  page:pageHtml,sections:chapters.map(({id,title})=>({title,anchor:id})),
+  animationControls:false,mount:mountLesson
+};

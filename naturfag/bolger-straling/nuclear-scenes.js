@@ -1,16 +1,19 @@
-import {particleBrush,mix,rise} from './nuclear-particles.js?v=20261213-fusjon';
+import {particleBrush,mix,rise} from './nuclear-particles.js?v=20261230-ra3';
 import {createSun} from './solar-disc.js?v=20261213-fusjon';
-import {drawSteamCycle} from './steam-cycle.js?v=20261213-fusjon';
+import {drawSteamCycle} from './steam-cycle.js?v=20261230-ra3';
+import {createChainField} from './chain-field.js?v=20261230-ra3';
 
 const clamp=u=>Math.min(1,Math.max(0,u));
 const tau=2*Math.PI;
 
-// A single, reversible timeline per scene. t ranges from 0 to 4. Nothing
-// depends on a previous frame, including the camera and the particle trails.
-export function createNuclearScene(canvas) {
-  const c=canvas.getContext('2d',{alpha:false});
-  const {light,beam,trail,bead,nucleus,farNucleus,burst,backdrop}=particleBrush(c);
-  let w,h,short,drawSun;
+// A single, reversible timeline per scene, given by t. The particle stories do
+// not depend on a previous frame, including the camera and the trails. Only the
+// plant and the lump of uranium at the end run on their own.
+export function createNuclearScene(c,plant) {
+  const brush=particleBrush(c);
+  const {light,beam,trail,bead,nucleus,farNucleus,burst,backdrop}=brush;
+  const field=createChainField(brush);
+  let w,h,short,ambient=0,drawSun;
 
   function layer(opacity,paint){
     if(opacity<=0)return;
@@ -60,97 +63,77 @@ export function createNuclearScene(canvas) {
     c.restore();
   }
 
-  // Scale back from three visible hits to the spreading front of the chain.
-  // The geometry shows successive generations, not elapsed physical time.
-  function cascade(t){
-    // Track the advancing front so every new split stays in the frame.
-    const generation=5*clamp((t-2.825)/.945);
-    const pull=rise(0,4.7,generation),wave=rise(3.27,3.94,t);
-    const stride=mix(.245,.166,pull)*w;
-    const origin=mix(.8,.909,rise(0,1,generation))*w-generation*stride;
-    const spacing=mix(.305,.283,pull);
-    const span=Math.min(h,w*.66);
+  // Every neutron finds a new nucleus: 1, 3, 9 and 27 fissions. g counts the
+  // rounds after the first one, and the camera makes room for each new column.
+  const spread=.267;
+  function column(level,g){
+    const first=rise(.45,1.2,g),second=rise(1.45,2.2,g);
+    return w*(mix(mix(.183,.115,first),.085,second)+(level+1)*mix(mix(.617,.36,first),.262,second));
+  }
+  function cascade(g){
     const point=(level,i)=>{
-      const n=3*(2**level);
-      const jitter=level?Math.sin(i*1.4+level)*.118+Math.cos(i*27.4)*.071:0;
-      return [origin+stride*(level+jitter),h*(.5+3*spacing*((i+.5+(level ? .18*Math.sin(i*4.7):0))/n-.5))];
+      const n=3**(level+1);
+      const jitter=level>0?Math.sin(i*4.1+level)*.02+Math.cos(i*27.4)*.012:0;
+      return [column(level,g)+jitter*w,h*(.5+3*spread*((i+.5)/n-.5))];
     };
-    for(let level=0;level<=5;level++){
-      const age=t-(2.825+level*.189);
-      if(age<-.44)break;
-      const radius=Math.min(span*mix(.118,.078,pull)*(.74**level),h*.398/(3*2**level));
-      for(let i=0;i<3*(2**level);i++){
+    const size=level=>Math.min(short*.118*mix(1,.72,rise(.45,1.2,g)),h*3*spread/3**(level+1)*.43);
+    for(let level=0;level<=3;level++){
+      const age=g-level,radius=size(level),n=3**(level+1);
+      if(level>0&&age<-.9)break;
+      for(let i=0;i<n;i++){
         const [x,y]=point(level,i);
-        if(x>w+radius+stride)continue;
-        const delay=level?Math.sin(i*7.6)*.018:0;
-        const phase=age-delay;
-        const parent=Math.floor(i/2);
-        const start=(level>1?Math.sin(parent*7.6)*.018:0)-.189;
-        if(level>0&&age>start){
-          const [ax,ay]=point(level-1,parent);
-          const u=clamp((age-start)/(delay-start));
+        const [ax,ay]=level?point(level-1,Math.floor(i/3)):[column(-1,g),h*.5];
+        if(level>0||age>0){
+          const u=clamp((age+.86)/.86);
           const px=mix(ax,x,u),py=mix(ay,y,u);
-          if(phase>0){
-            beam(ax,ay,px,py,'#ffad49',Math.max(2,radius*.72),.19);
-            beam(ax,ay,px,py,'#ffba67',level<3?2:1.4,.94);
-          }else{
-            trail('n',ax,ay,px,py,Math.max(2,radius*.34));
-          }
+          if(px>w+30)continue;
+          if(age>0)beam(ax,ay,px,py,'#ffba67',level<2?1.7:1.1,.5);
+          else trail('n',mix(ax,x,Math.max(0,u-.22)),mix(ay,y,Math.max(0,u-.22)),px,py,Math.max(2,Math.min(short*.026,radius*.42)));
         }
+        if(x>w+radius*2)continue;
+        const phase=age-(level?Math.sin(i*7.6)*.03:0);
         if(phase<=0){
           light(x,y,radius*2.7,'#277cff',.32);
           farNucleus(x,y,radius);
         }else{
-          const s=rise(0,.145,phase);
-          const d=s*radius*.76;
-          for(const dir of [-1,1])farNucleus(x+dir*d*.5,y+dir*d,radius*(1-.52*s));
-          light(x,y,radius*5.3,'#ff842a',.48+.28*wave);
-          burst(x,y,radius*3,phase/.34,level<2?18:5);
+          const s=rise(0,.3,phase),d=s*radius*.72;
+          light(x,y,radius*3.6,'#ff842a',.5);
+          for(const dir of [-1,1])farNucleus(x+dir*d*.45,y+dir*d,radius*(1-.46*s));
+          burst(x,y,radius*3.1,phase/.5,level<2?20:7);
         }
       }
     }
-    if(wave>0){
-      const front=w*(.56+.35*wave);
-      light(front,h*.5,w*.44,'#ff6c23',.52*wave,h/w*1.9);
-      // Superpose the energy from the many simultaneous events. Draw
-      // individual glowing filaments instead of flashing the entire frame.
-      c.save();
-      c.globalCompositeOperation='lighter';
-      for(let i=0;i<145;i++){
-        const a=2.4*i;
-        const y=h*(.065+.87*(i/145));
-        const drift=((a+t*1.45)%1);
-        const end=front+w*(.016*Math.cos(a*.4)+.133*(drift-.53)-.097*Math.cos(i*.043));
-        const alpha=wave*Math.sin(drift*Math.PI);
-        beam(end-w*(.03+.06*drift),y,end,y+h*.05*Math.sin(a), '#ffbf69',.72+drift,alpha);
-        light(end,y+h*.05*Math.sin(a),h*(.02+drift*.085),'#ff782c',alpha*.52);
-      }
-      c.restore();
+  }
+  function counts(g){
+    for(let level=-1;level<3;level++){
+      const x=column(level,g),n=3**(level+1);
+      if(x<w)layer(rise(0,.2,level<0?1:g-level),()=>label(n===1?'1 spalting':n+' spaltinger',x,h*.965,undefined,undefined,'#ffd58b'));
     }
   }
 
-  function fission(t,controlled){
+  function fission(t,controlled,end){
+    const g=t-2.825;
     const split=rise(1.26,1.6,t);
     const pull=rise(1.22,2.28,t);
     // Pan towards the next nuclei before the split, then pull back.
-    const x=(.62-.275*rise(.94,1.35,t)-.162*rise(1.35,2.26,t))*w,y=h*.5;
-    const radius=short*mix(.254,.089,pull);
-    const gap=h*.225*split;
+    const x=(.62-.275*rise(.94,1.35,t)-.162*rise(1.35,2.26,t))*w+(controlled?0:column(-1,g)-.183*w),y=h*.5;
+    const lane=controlled?.305:spread;
+    const radius=short*mix(.254,.089,pull)*(controlled?1:mix(1,.76,rise(.45,1.2,g)));
+    const gap=h*.225*split*(controlled?1:mix(1,.7,rise(.45,1.2,g)));
     const flight=t<2.26 ? .4*rise(1.31,2.26,t) : .4+.6*clamp((t-2.26)/.565);
     const flash=rise(1.24,1.36,t)*(1-rise(1.4,1.83,t));
-    const sceneEnd=controlled?rise(3.025,3.17,t):0;
-    layer(1-sceneEnd,()=>{
-      layer(1-rise(2.8,3.18,t),()=>{
+    layer(1-end,()=>{
+      layer(controlled?1-.75*rise(2.8,3.18,t):1,()=>{
         if(t<1.48){
           light(x,y,radius*2.7,'#2b87ff',.64*(1-split));
           if(t<.85)guide(w*.08,y,x-radius*.85,y,.4);
         }
         for(const sign of [-1,1])if(split>0)light(x+sign*gap*.31,y+sign*gap*.95,radius*2.25,'#ff7538',.68*split);
-        nucleus(x,y,radius,t,split,gap);
+        nucleus(x,y,radius,Math.min(t,3),split,gap,ambient);
         if(t<.934){
           const nx=mix(.141,.62,clamp(t/.934))*w;
           layer(1-rise(.79,.928,t),()=>{
-            trail('n',nx-w*.185,y,nx,y,radius*.17);
+            trail('n',nx-w*.185*rise(0,.1,t),y,nx,y,radius*.17);
             layer(1-rise(.62,.8,t),()=>label('Nøytron',Math.min(nx,w*.304),y-h*.217,nx,y-radius*.24,'#93e3ff'));
           });
         }
@@ -159,7 +142,7 @@ export function createNuclearScene(canvas) {
         light(x,y,radius*2,'#ff9520',flash);
         burst(x,y,short*.54,(t-1.288)/.66,65);
         layer(rise(1.59,1.76,t)*(1-rise(1.95,2.055,t)),()=>{
-          label('Nye nøytroner',w*.77,h*.114,mix(x,w*.8,flight)+short*.044,y-flight*.305*h,'#a5eaff');
+          label('Nye nøytroner',mix(x,w*.8,flight)+w*.075,h*.114,mix(x,w*.8,flight)+short*.03,y-flight*lane*h,'#a5eaff');
           label('To mindre kjerner',w*.18,h*.895,x+gap*.31,y+gap*.96+radius*.74);
         });
       });
@@ -175,13 +158,13 @@ export function createNuclearScene(canvas) {
           c.restore();
         }
         layer(reveal,()=>{
-          layer(rise(2.1,2.28,t)*(1-rise(2.9,3,t)),()=>{
+          layer(rise(2.1,2.28,t),()=>{
             label('Kontrollstaver',w*.29,h*.085,rodX-Math.min(h*.055,w*.024)-4,h*.077,'#95f4e3');
             label('Ny spalting',w*.815,h*.151,targetX,y-short*.133);
           });
           const after=rise(2.825,3.06,t);
           light(targetX,y,short*.29,'#1d8fff',.45);
-          nucleus(targetX,y,short*.118,t*.72,after,after*short*.115);
+          nucleus(targetX,y,short*.118,t-1.9,after,after*short*.115,ambient);
           burst(targetX,y,short*.35,(t-2.825)/.47);
           if(t>2.91){
             const d=short*(t-2.91)*1.52;
@@ -191,10 +174,10 @@ export function createNuclearScene(canvas) {
           }
         });
       }else{
-        layer(reveal,()=>cascade(t));
+        layer(reveal,()=>{cascade(g);counts(g);});
       }
       for(const side of [-1,0,1]){
-        const endY=y+side*h*.305;
+        const endY=y+side*h*lane;
         const px=mix(x,targetX,flight);
         const py=mix(y,endY,flight);
         const stop=controlled&&side;
@@ -213,10 +196,25 @@ export function createNuclearScene(canvas) {
         }
       }
     });
-    if(controlled)layer(rise(3.04,3.21,t),()=>{
-      c.translate(0,-24);
-      drawSteamCycle(c,w,h+24,clamp((t-3.05)/.95));
-    });
+    if(end>0)layer(end,()=>controlled?powerPlant():field.draw(c));
+  }
+
+  // Phones get an enlarged view of the core above the plant.
+  function powerPlant(){
+    c.translate(0,-24);
+    const tall=h+24;
+    if(w>=620){drawSteamCycle(c,w,tall,plant);return;}
+    const lens=tall*.53,box=[w*.06,12,w*.94-54,lens-26];
+    c.save();c.translate(0,lens);
+    const tank=[w*.12,(tall-lens)*.51-(tall-lens)*.25];
+    drawSteamCycle(c,w,tall-lens,plant);
+    c.restore();
+    c.strokeStyle='#86afc7';c.lineWidth=1;c.beginPath();
+    c.moveTo(box[0]+8,box[1]+box[3]);c.lineTo(tank[0]-w*.06,lens+tank[1]);
+    c.moveTo(box[0]+box[2]*.42,box[1]+box[3]);c.lineTo(tank[0]+w*.06,lens+tank[1]);c.stroke();
+    plant.core.fit(...box,6);
+    plant.core.draw(c,()=>{c.beginPath();c.roundRect(...box,13);});
+    c.strokeStyle='#90c9da';c.lineWidth=3;c.beginPath();c.roundRect(...box,13);c.stroke();
   }
 
   function gamma(x,y,side,distance,age){
@@ -247,7 +245,7 @@ export function createNuclearScene(canvas) {
       const points=[];
       for(const side of [-1,1]){
         const cx=x+side*gap;
-        const rotation=Math.cos(t*3+side*.5)*.49;
+        const rotation=Math.cos(t*3+ambient*.5+side*.5)*.49;
         const dy=radius*mix(1.035,.84,third);
         light(cx,y,radius*4.9,'#ed4616',.39);
         for(const dir of [-1,1]){
@@ -255,7 +253,7 @@ export function createNuclearScene(canvas) {
           const px=cx+dir*distance+dir*rotation*radius*(1-merge)+side*radius*.1*third;
           const py=y+dir*((1-form)*h*.115+dy);
           const neutron=side===dir;
-          const depth=.10*Math.sin(t*3+dir*side);
+          const depth=.10*Math.sin(t*3+ambient*.5+dir*side);
           beam(px+dir*radius*2*(1-form),py+dir*radius*(1-form),px,py,'#ff8544',radius*.75,.29);
           points.push({x:px,y:py,z:depth,r:radius*(1+depth),blue:neutron?shown:0});
         }
@@ -310,10 +308,10 @@ export function createNuclearScene(canvas) {
       layer(zoom,()=>{
         c.translate(0,-12*zoom);
         const r=short*(.403+(1-zoom)**2*1.09);
-        drawSun(c,x,y,r,t*5);
+        drawSun(c,x,y,r,t*5+ambient);
         for(let i=0;i<78;i++){
           const a=i*2.4;
-          const d=r*(1.04+((t*1.66+i*.59)%1)*2.72);
+          const d=r*(1.04+((t*.8+ambient*.34+i*.59)%1)*2.72);
           const l=r*.16;
           beam(x+Math.cos(a)*(d-l),y+Math.sin(a)*(d-l),x+Math.cos(a)*d,y+Math.sin(a)*d,'#ffbc53',1.3,.51);
         }
@@ -321,25 +319,22 @@ export function createNuclearScene(canvas) {
     }
   }
 
-  return function render(mode,t){
-    w=canvas.clientWidth;
-    const height=canvas.clientHeight;
-    if(!w||!height)return;
-    const dpr=Math.min(2,window.devicePixelRatio||1);
-    const pixelWidth=Math.round(w*dpr),pixelHeight=Math.round(height*dpr);
-    if(canvas.width!==pixelWidth||canvas.height!==pixelHeight){
-      canvas.width=pixelWidth;canvas.height=pixelHeight;
+  return {
+    field,
+    // end is the share of the closing scene: the plant or the lump of uranium.
+    render(width,height,mode,t,end,time){
+      w=width;ambient=time;
+      c.save();
+      const solar=mode==='fusion';
+      backdrop(w,height,ambient,mode);
+      const margin=30;
+      c.translate(0,margin);
+      h=height-margin-6;
+      short=Math.min(w*.66,h);
+      field.fit(w,h);
+      if(solar)fusion(t);
+      else fission(t,mode==='fission',end);
+      c.restore();
     }
-    c.setTransform(pixelWidth/w,0,0,pixelHeight/height,0,0);
-    c.save();
-    const solar=mode==='fusion';
-    backdrop(w,height,t*5,mode);
-    const margin=30;
-    c.translate(0,margin);
-    h=height-margin-6;
-    short=Math.min(w*.66,h);
-    if(solar)fusion(t);
-    else fission(t,mode==='fission');
-    c.restore();
   };
 }

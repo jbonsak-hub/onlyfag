@@ -113,9 +113,10 @@ export function particleBrush(c){
   }
 
   // Project both daughter nuclei in the same coordinate system as the parent.
-  function nucleus(x,y,r,t,split=0,separation=0){
+  function nucleus(x,y,r,t,split=0,separation=0,ambient=0){
     const points=[];
-    const turn=.73*t, wobble=rise(.78,.94,t)*(1-rise(1.03,1.32,t))*Math.sin(45*t)*.073;
+    // The shape keeps moving gently while the story waits for the next step.
+    const turn=.73*t+.2*ambient, wobble=rise(.78,.94,t)*(1-split)*Math.sin(9*ambient)*.062;
     const neck=rise(1.07,1.39,t)*(1-split);
     for(const p of nucleons){
       if(p.escaping&&split>0)continue;
@@ -140,11 +141,16 @@ export function particleBrush(c){
 
   // A cached projection is enough for the much smaller nuclei in the distance.
   const seed=document.createElement('canvas');
-  seed.width=seed.height=168;
+  seed.width=seed.height=336;
   const g=seed.getContext('2d');
-  for(const p of [...nucleons].sort((a,b)=>a.z-b.z)){
-    const k=13.6;
-    g.drawImage(sprites[p.kind],84+k*p.x-12,84+k*p.y-12,24,24);
+  // Tilted, so the layers of the lattice do not show as flat sides.
+  const tilted=nucleons.map(({x,y,z,kind})=>{
+    const u=x*.84+z*.54,v=z*.84-x*.54;
+    return {kind,x:u,y:y*.88-v*.47,z:v*.88+y*.47};
+  });
+  for(const p of tilted.sort((a,b)=>a.z-b.z)){
+    const k=26.8;
+    g.drawImage(sprites[p.kind],168+k*p.x-24,168+k*p.y-24,48,48);
   }
   function farNucleus(x,y,r){
     c.drawImage(seed,x-r,y-r,r*2,r*2);

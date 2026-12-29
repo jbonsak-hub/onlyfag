@@ -20,6 +20,7 @@
     }
   }else if(query.get("subject")==="naturfag"){
     document.documentElement.dataset.view="naturfag";
+    if(query.get("embedded")==="1"&&parent!==window)document.documentElement.dataset.embedded="true";
   }
 }
 </script>
@@ -220,6 +221,16 @@ button,input,select{font:inherit}button{color:inherit}
   :root[data-view="naturfag"] .search{order:1;flex-basis:100%}
   :root[data-view="naturfag"] .brand{font-size:1.06rem;min-width:0;margin-inline-end:auto}
   :root[data-view="naturfag"] .search-note{top:129px}
+}
+:root[data-embedded="true"] :is(.brand,#theme-toggle){display:none}
+:root[data-embedded="true"] .search{order:0;flex:1 1 160px}
+:root[data-embedded="true"] .gesture-hint{font-size:.72rem;padding:4px 8px}
+@media(min-width:900px){
+  :root[data-embedded="true"] .app{grid-template-rows:48px minmax(0,1fr)}
+  :root[data-embedded="true"] .topbar{flex-wrap:nowrap;padding:6px 8px}
+  :root[data-embedded="true"] .search{order:0;flex:1 1 200px;max-width:380px}
+  :root[data-embedded="true"] .tool-group{order:0;flex:1 0 auto;justify-content:flex-end}
+  :root[data-embedded="true"] .search-note{top:55px}
 }
 :root[data-view="exercise"] .chart-card canvas:focus-visible{outline:2px solid var(--purple);outline-offset:-2px}
 :root[data-view="exercise"] .exercise-map-tools{position:absolute;z-index:9;right:6px;bottom:6px;display:flex;gap:3px}
@@ -426,6 +437,9 @@ const ELEMENT_NAMES=["nøytron","hydrogen","helium","litium","beryllium","bor","
 
 const exerciseView=document.documentElement.dataset.view==="exercise";
 const naturfagView=exerciseView||document.documentElement.dataset.view==="naturfag";
+const embeddedView=document.documentElement.dataset.embedded==="true";
+// Inside an ordinary page the wheel scrolls past the chart until the chart is in use.
+let wheelZoom=!embeddedView;
 const COLORS={stable:"#32468d",betaMinus:"#38c875",betaPlus:"#38b8e5",alpha:"#f3c743",neutron:"#e073ab",proton:"#f38242",fission:"#9366ce",unknown:"#979eaa"};
 const TYPE_LABELS={stable:"Stabil",betaMinus:"β⁻-henfall",betaPlus:naturfagView?"β⁺-gruppen":"β⁺ / elektroninnfanging",alpha:"α-henfall",neutron:"Nøytronemisjon",proton:"Protonemisjon",fission:"Spontan fisjon",unknown:"Annet / mangler data"};
 const UNIT_LABELS={Y:"år",D:"d",d:"d",H:"t",h:"t",M:"min",m:"min",S:"s",s:"s",ms:"ms",us:"µs",ns:"ns",ps:"ps",fs:"fs",as:"as",eV:"eV",keV:"keV",MeV:"MeV"};
@@ -953,7 +967,7 @@ function resize(){
 }
 function fitAll(){
   const margin=exerciseView?32:70;
-  state.scale=Math.max(exerciseView ? .75 : 2.2,Math.min((width-margin)/(MAX_N+1),(height-48)/(MAX_Z+1)));
+  state.scale=Math.max(exerciseView||embeddedView ? .75 : 2.2,Math.min((width-margin)/(MAX_N+1),(height-48)/(MAX_Z+1)));
   state.panX=(width-(MAX_N+1)*state.scale)/2;
   state.panY=(height-(MAX_Z+1)*state.scale)/2;
 }
@@ -1066,7 +1080,7 @@ function zoomAt(factor,x=width/2,y=height/2,toX=x,toY=y){
   }else{
     atExerciseStart=false;
     const old=state.scale;
-    state.scale=Math.max(exerciseView ? .75 : 2,Math.min(120,old*factor));
+    state.scale=Math.max(exerciseView||embeddedView ? .75 : 2,Math.min(120,old*factor));
     state.panX=toX-(x-state.panX)*(state.scale/old);
     state.panY=toY-(y-state.panY)*(state.scale/old);
   }
@@ -1825,6 +1839,8 @@ function updateViewUI(){
   const hint=document.querySelector(".gesture-hint");
   if(matchMedia("(pointer: coarse)").matches){
     hint.textContent=is3d?"Dra for å rotere · knip for å zoome":"Dra for å flytte · knip for å zoome";
+  }else if(!wheelZoom){
+    hint.textContent="Klikk i kartet for å zoome med hjulet";
   }else{
     hint.textContent=is3d?"Dra: roter/vipp · Shift-dra eller høyredra: flytt · hjul: zoom":"Dra: flytt · hjul: zoom";
   }
@@ -1854,7 +1870,7 @@ function downloadOfflineCopy(){
 }
 function setTheme(theme){
   const dark=theme==="dark";document.documentElement.dataset.theme=dark?"dark":"light";
-  if(!exerciseView)localStorage.setItem("nuklide-theme",dark?"dark":"light");
+  if(!exerciseView&&!embeddedView)localStorage.setItem("nuklide-theme",dark?"dark":"light");
   const b=document.getElementById("theme-toggle");b.textContent=dark?"☀":"◐";b.title=dark?"Bruk lys modus":"Bruk mørk modus";
   document.querySelector('meta[name="theme-color"]').setAttribute("content",dark?"#17141b":"#5b2d90");draw();
 }
@@ -1959,7 +1975,7 @@ canvas.addEventListener("lostpointercapture",endPointer);
 canvas.addEventListener("pointerleave",()=>{if(!chartPointers.size)clearHover()});
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
 canvas.addEventListener("wheel",e=>{
-  if(guidedStepActive())return;
+  if(guidedStepActive()||!wheelZoom&&!e.ctrlKey)return;
   e.preventDefault();
   if(pinch||e.deltaY===0)return;
   const factor=e.deltaY<0?1.12:.89;
@@ -2193,6 +2209,13 @@ aboutModal.addEventListener("click",e=>{if(e.target===aboutModal)closeAbout()});
 document.getElementById("refresh-data").addEventListener("click",refreshOnlineData);
 document.getElementById("download-offline").addEventListener("click",downloadOfflineCopy);
 
+function followHostTheme(){
+  let host;
+  try{if(parent!==window)host=parent.document.documentElement}catch{}
+  const syncTheme=()=>setTheme(host?.classList.contains("dark")||host?.dataset.theme==="dark"?"dark":"light");
+  syncTheme();
+  if(host)new MutationObserver(syncTheme).observe(host,{attributes:true,attributeFilter:["class","data-theme"]});
+}
 if(naturfagView){
   document.getElementById("axis-n").textContent=exerciseGuide?"Antall nøytroner":"Nøytrontall";
   document.getElementById("axis-z").textContent=exerciseGuide?"Antall protoner":"Protontall";
@@ -2223,11 +2246,12 @@ if(exerciseView){
   dragToggle.addEventListener("click",()=>{
     dragToggle.setAttribute("aria-pressed",String(card.classList.toggle("exercise-pan-active")));
   });
-  let host;
-  try{if(parent!==window)host=parent.document.documentElement}catch{}
-  const syncTheme=()=>setTheme(host?.classList.contains("dark")||host?.dataset.theme==="dark"?"dark":"light");
-  syncTheme();
-  if(host)new MutationObserver(syncTheme).observe(host,{attributes:true,attributeFilter:["class","data-theme"]});
+  followHostTheme();
+}else if(embeddedView){
+  const useWheel=on=>{if(on!==wheelZoom){wheelZoom=on;updateViewUI()}};
+  card.addEventListener("pointerdown",()=>useWheel(true));
+  document.documentElement.addEventListener("pointerleave",()=>useWheel(false));
+  followHostTheme();
 }else{
   const savedTheme=localStorage.getItem("nuklide-theme");setTheme(savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
 }

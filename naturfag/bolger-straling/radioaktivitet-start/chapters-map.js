@@ -1,6 +1,7 @@
-import {Nucleus,backdrop,glow,drawBall,streak,photon,alphaParticle,label,clamp,lerp,smooth,easeOut,easeInOut,palette} from '../nucleon-engine.js?v=20261229-ra2';
-import {ChartView,chartPointer,isotopeName,shortName,elementName,kindAt,kindColors,modeOf,moves,symbolOf,stableCount,tiles,wholeArea} from './chart.js?v=20261229-ra2';
-import {capital,nuclide,nucleusUnit,turning} from './chapters-nucleus.js?v=20261229-ra2';
+import {Nucleus,backdrop,glow,drawBall,streak,photon,alphaParticle,label,clamp,lerp,smooth,easeOut,easeInOut,palette} from '../nucleon-engine.js?v=20261230-ra3';
+import {ChartView,chartPointer,isotopeName,shortName,elementName,kindAt,kindColors,modeOf,moves,stableCount,tiles,wholeArea} from './chart.js?v=20261230-ra3';
+import {capital,nucleusUnit,turning} from './chapters-nucleus.js?v=20261230-ra3';
+import {equation} from './chapters-equations.js?v=20261230-ra3';
 
 const kindText={s:'Stabil',m:'Radioaktiv · for mange nøytroner',p:'Radioaktiv · for få nøytroner',a:'Radioaktiv · sender ut alfastråling',o:'Radioaktiv'};
 const colorKey=(...parts)=>parts.map(([color,text])=>`<span><i class="sq" style="--c:${color}"></i>${text}</span>`).join('');
@@ -130,10 +131,6 @@ const rounds=[
     after:'<p><strong>Gammastråling</strong> (γ) er elektromagnetisk stråling, som lys, men med mye mer energi.</p><p>Ingen partikler forlater kjernen, så den blir i samme rute.</p>'}
 ];
 const modeColors={'β⁻':palette.minus,'β⁺':palette.plus,'α':palette.alpha,'γ':'#aab9cc'};
-function equation(z,n,mode) {
-  const [dz,dn]=moves[mode],emitted={'β⁻':'<span class="r2-nuclide" role="img" aria-label="elektron"><sup>0</sup><sub>−1</sub><span>e</span></span>','β⁺':'<span class="r2-nuclide" role="img" aria-label="positron"><sup>0</sup><sub>+1</sub><span>e</span></span>','α':nuclide(2,2),'γ':'γ'}[mode];
-  return `${nuclide(z,n,symbolOf(z)+(mode==='γ'?'*':''))}<span>→</span>${nuclide(z+dz,n+dn)}<span>+</span>${emitted}`;
-}
 export function emission(c,mode,x1,y1,x2,y2,u,size,{name=true,time=0}={}) {
   const x=lerp(x1,x2,u),y=lerp(y1,y2,u),color=mode==='γ'?palette.gamma:modeColors[mode],angle=Math.atan2(y2-y1,x2-x1);
   if (mode!=='γ') streak(c,x1,y1,x,y,color,Math.max(2,size*.24),.8);
@@ -291,6 +288,7 @@ export const pathChapter={id:'veien',nav:'Mot stabil',title:'Finn veien til en s
   let journey,trail,nucleus,hopStart=-9,lastMode='',shakeAt=-9,task,timer=0,playing=false,unit=0;
   const id=ctx.over('','r2-id');
   ctx.over(colorKey([palette.minus,'β⁻'],[palette.plus,'β⁺'],[palette.alpha,'α'],[palette.stable,'stabil']),'r2-key column');
+  const line=ctx.over('','r2-route');
   ctx.say('<p>Noen kjerner må gjennom flere henfall før de er stabile. Fargen på ruta viser hva som vanligvis skjer.</p>');
   const host=ctx.controls(`<div class="r2-row" role="group" aria-label="Velg startkjerne">${journeys.map((j,i)=>`<button type="button" class="r2-chip" data-journey="${i}">${j.name}</button>`).join('')}</div>
     <div class="r2-mode three" role="group" aria-label="Velg neste henfall">${[['α','alfa'],['β⁻','beta minus'],['β⁺','beta pluss']].map(([m,text])=>`<button type="button" data-mode="${m}" style="--c:${modeColors[m]}"><b>${m}</b>${text}</button>`).join('')}</div>
@@ -304,7 +302,7 @@ export const pathChapter={id:'veien',nav:'Mot stabil',title:'Finn veien til en s
     nucleus=new Nucleus(...journey.start);unit=0;
     view.go(journey.area,stage.reduced||!view.w?0:1.1);if (!view.w) view.area=journey.area;
     host.querySelectorAll('[data-journey]').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
-    ctx.clear('extra');
+    ctx.clear('extra');line.replaceChildren();
     task=ctx.task(`Hvilket henfall skjer først? Før <strong>${journey.name.toLowerCase()}</strong> fram til en mørkeblå rute.`);
     name();stage.wake();
   }
@@ -327,6 +325,7 @@ export const pathChapter={id:'veien',nav:'Mot stabil',title:'Finn veien til en s
     const [dz,dn]=moves[mode];
     if (mode==='α') ['p','p','n','n'].forEach(k=>nucleus.remove(k,true));
     else nucleus.convert(...(mode==='β⁻'?['n','p']:['p','n']));
+    line.innerHTML=`<div class="r2-equation">${equation(z,n,mode)}</div>`;
     trail.push([z+dz,n+dn]);hopStart=stage.time;lastMode=mode;name();
     if (kindAt(...here())==='s') {
       const count=trail.length-1;
@@ -356,7 +355,7 @@ export const pathChapter={id:'veien',nav:'Mot stabil',title:'Finn veien til en s
   });
   start(0);
   return {
-    resize(w,h) {split=w>560?Math.round(w*.27):0;view.insets.top=split?14:66;view.resize(w-split,h);unit=0;},
+    resize(w,h) {split=w>560?Math.round(w*.27):0;view.insets.top=split?14:66;view.insets.bottom=split?38:76;view.resize(w-split,h);unit=0;},
     leave() {clearTimeout(timer);playing=false;},
     step(dt) {view.step(dt);nucleus.spin=stage.reduced?0:.2;nucleus.step(dt);},
     draw(c,w,h) {

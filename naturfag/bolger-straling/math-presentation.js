@@ -32,8 +32,10 @@ const worked={
  }).join(''),
  'ra-q9':()=>'<p>40 → 20 → 10 → 5 g: tre halveringer.</p>'+rows('t',['3 · T½','3 · 5730 år','<strong>17 190 år</strong>']),
  'ra-q10':()=>rows('Antall halveringer',[frac('12 døgn','4 døgn'),'3'])+rows('Forventet antall',[frac('3000','2³'),'<strong>375 kjerner</strong>'])+'<p>Faktisk antall kan avvike fordi henfall er tilfeldig.</p>',
- 'sv-q7':()=>rows('Forventet antall henfall',['250 henfall/s · 20 s','<strong>5000 henfall</strong>'])+'<p>Dette er ikke antall registrerte tellinger i en vilkårlig detektor.</p>',
- 'sv-q8':()=>rows('Dose',['2,5 mSv · '+frac('1000 µSv','1 mSv'),'<strong>2500 µSv</strong>']),
+ 'sv-q5':({answer})=>rows('Slipper gjennom',['100 % · ½ · ½ · ½ · ½','<strong>6,25 %</strong>'])+answer,
+ 'sv-q11':({answer})=>rows('Antall henfall',['250 henfall/s · 20 s','<strong>5000 henfall</strong>'])+answer,
+ 'sv-q13':({answer})=>rows('Antall bananer',[frac('0,1 mSv','0,0001 mSv'),'<strong>1000 bananer</strong>'])+answer,
+ 'sv-q19':({answer})=>rows('Uten kontrollstaver',['1 · 3 · 3 · 3','<strong>27 spaltinger</strong>'])+rows('Med kontrollstaver',['1 · 1 · 1 · 1','<strong>1 spalting</strong>'])+answer,
  'ce-a-08':()=>rows('Absorbert effekt per areal',['340 W/m² · (1 − 0,30)','<strong>238 W/m²</strong>'])+'<p>Resten, 102 W/m², reflekteres.</p>',
  'ce-a-09':()=>rows('Energioverskudd per tid og areal',['238 W/m² − 230 W/m²','<strong>8 W/m²</strong>'])+'<p>Jordsystemet får tilført energi. Dette bestemmer ikke alene hvor stor temperaturøkningen blir.</p>'
 };

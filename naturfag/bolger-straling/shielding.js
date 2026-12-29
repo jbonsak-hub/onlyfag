@@ -1,4 +1,4 @@
-import {createStage,addPauseButton,stageStyles,backdrop,glow,streak,photon,drawBall,alphaParticle,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261229-ra2';
+import {createStage,addPauseButton,stageStyles,backdrop,glow,streak,photon,drawBall,alphaParticle,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-ra3';
 
 const lanes=[
   {key:'alpha',name:'Alfa',symbol:'α',color:'#edab71'},
@@ -24,7 +24,7 @@ export const shieldingHtml=`${stageStyles}<style>
 .sh-goals [data-done] i{border-color:var(--green);background:var(--green)}
 .sh-goals [data-done] i::before{content:"✓"}
 .sh-model .model-note{margin:12px 0 0;font-size:12.5px}
-@media(max-width:700px){.sh-below{grid-template-columns:minmax(0,1fr)}.sh-model .nk-stage{height:350px}}
+@media(max-width:700px){.sh-below{grid-template-columns:minmax(0,1fr)}.sh-model .nk-stage{height:350px}.sh-model .nk-pause{top:auto;right:auto;bottom:8px;left:8px}}
 </style>
 <div class="model nk-model sh-model" id="ri-shielding" data-model-layout="custom" data-no-animation-controls>
   <div class="nk-stage"><canvas id="sh-canvas" role="img"></canvas></div>

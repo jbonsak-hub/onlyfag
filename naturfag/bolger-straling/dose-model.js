@@ -1,4 +1,4 @@
-import {createStage,addPauseButton,backdrop,glow,streak,photon,drawBall,alphaParticle,label,clamp,lerp,seeded} from './nucleon-engine.js?v=20261229-ra2';
+import {createStage,addPauseButton,backdrop,glow,streak,photon,drawBall,alphaParticle,label,clamp,lerp,seeded} from './nucleon-engine.js?v=20261230-ra3';
 
 const kinds=[
   {key:'alpha',name:'Alfa',color:'#edab71'},
@@ -13,7 +13,7 @@ export const internalExposureHtml=`<style>
 .dm-model .nk-stage{height:clamp(330px,50svh,400px)}
 .dm-model .nk-row{margin:0 0 10px}
 .dm-model .nk-row span{font-size:14px;font-weight:650;margin-right:2px}
-.dm-model p.nk-status{margin-top:10px;min-height:4.5em}
+.dm-model p.nk-status{margin-top:10px;min-height:3em}
 .dm-model .model-note{margin:8px 0 0;font-size:12.5px}
 .dm-model .nk-pause{position:static;margin-left:auto}
 @media(max-width:480px){.dm-model .nk-toggle{padding:7px 10px;font-size:13px}}

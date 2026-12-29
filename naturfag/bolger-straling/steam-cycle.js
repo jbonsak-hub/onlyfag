@@ -1,10 +1,12 @@
 // A boiling-water plant. Steam runs from the reactor to the turbine;
 // the returning water is condensed and pumped back in the same circuit.
-export function drawSteamCycle(c, width, height, progress) {
-  const w=width, h=height, u=Math.min(w/10.8,h/3.75), t=progress, tau=Math.PI*2;
-  const left=w*.12, mid=w*.44, right=w*.663, y=h*.51;
-  const rise=(start,span)=>Math.min(1,Math.max(0,(t-start)/span));
-  const power=rise(.38,.27), speed=rise(.13,.28);
+// flow and turn grow with the power of the reactor core. On wide screens the
+// core is shown inside the tank itself, otherwise in its own enlarged view.
+export function drawSteamCycle(c, width, height, {core,power,flow,turn,spark}) {
+  const w=width, h=height, u=Math.min(w/10.8,h/3.75), tau=Math.PI*2;
+  const large=w>=620, reach=large?.265:.337;
+  const left=w*(large?.135:.12), mid=w*.44, right=w*.663, y=h*.51;
+  const tankUnit=large?Math.min(h*.36/1.17,w*.115/.86):u;
   const steel=['#3c607b','#90c9da','#264862','#0e293e','#6692a6'];
   const silver=['#6596ab','#e9ffff','#80b9cb','#24506f','#122d45','#5e9aaf'];
   const copper=['#8e4025','#ffb25f','#d87839','#893d1a','#442439','#ae6540'];
@@ -32,38 +34,39 @@ export function drawSteamCycle(c, width, height, progress) {
     c.save();c.translate(x,y);c.scale(u,u);draw();c.restore();
   }
   // Soft backlight behind the nuclear heat source, rotors, and generator.
-  glow(left,y,u*1.85,'#f47c2947');
+  c.save();c.globalAlpha*=.25+.75*power;glow(left,y,tankUnit*1.85,'#f47c2947');c.restore();
   glow(mid,y,u*2,'#158ac650');
   glow(right,y,u*1.6,'#19859c52');
 
   function pipe(top){
-    const a=left, b=mid+(top?-.86:.64)*u, edge=y+(top?-1:1)*h*.337;
+    const a=left, b=mid+(top?-.86:.64)*u, edge=y+(top?-1:1)*h*reach;
     const d=top?1:-1, bend=u*.21, r=u*.081;
     const metal=gradient(a,edge-r,a,edge+r,silver);
-    c.beginPath();c.moveTo(a,y);
-    c.lineTo(a,edge+d*bend);c.arcTo(a,edge,a+bend,edge,bend);
+    c.beginPath();
+    if(large)c.moveTo(a,edge);
+    else{c.moveTo(a,y);c.lineTo(a,edge+d*bend);c.arcTo(a,edge,a+bend,edge,bend);}
     c.lineTo(b-bend,edge);c.arcTo(b,edge,b,edge+d*bend,bend);
     c.lineTo(b,y);
     stroke('#051321',2.6*r);stroke(metal,2.22*r);
     stroke('#13394d',1.78*r);stroke(top?'#348aab':'#1163a3',1.36*r);
-    for (const x of [a+.75*u,b-.62*u])bar(x-.046*u,edge-r*1.55,.092*u,r*3.1,silver);
+    for (const x of [large?a+tankUnit*.86+.16*u:a+.75*u,b-.62*u])bar(x-.046*u,edge-r*1.55,.092*u,r*3.1,silver);
     // Parametrize the two rounded elbows and straight sections by distance.
-    const leg=Math.abs(y-edge)-bend, flat=b-a-2*bend, arc=Math.PI*bend/2, len=2*(leg+arc)+flat;
+    const leg=Math.abs(y-edge)-bend, arc=Math.PI*bend/2, first=large?0:leg, elbow=large?0:arc, flat=b-a-(large?1:2)*bend, len=first+elbow+flat+arc+leg;
     function point(s){
-      if (s<leg) return [a,y-d*s];
-      if ((s-=leg)<arc) return [a+bend*(1-Math.cos(s/bend)),edge+d*bend*(1-Math.sin(s/bend))];
-      if ((s-=arc)<flat) return [a+bend+s,edge];
+      if (s<first) return [a,y-d*s];
+      if ((s-=first)<elbow) return [a+bend*(1-Math.cos(s/bend)),edge+d*bend*(1-Math.sin(s/bend))];
+      if ((s-=elbow)<flat) return [a+(large?0:bend)+s,edge];
       if ((s-=flat)<arc) return [b-bend*(1-Math.sin(s/bend)),edge+d*bend*(1-Math.cos(s/bend))];
       return [b,edge+d*(bend+s-arc)];
     }
     const count=Math.round(len/(u*.45));
     for(let i=0;i<count;i++){
-      const s=((i/count+t*1.65)%1)*len;
+      const s=((i/count+flow)%1)*len;
       const [x1,y1]=point(top?s:len-s), [x2,y2]=point(top?s+r:len-s-r);
       c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2);
-      stroke(top?'#d1ffff':'#50cfff',r*.75);
+      c.globalAlpha=top?.25+.75*power:1;stroke(top?'#d1ffff':'#50cfff',r*.75);c.globalAlpha=1;
     }
-    const x=top?(a+b)/2:w*.31;
+    const x=top?(a+(large?tankUnit*.86:0)+b)/2:w*(large?.335:.31);
     c.beginPath();c.moveTo(x-d*r,edge-1.65*r);c.lineTo(x+d*r,edge);c.lineTo(x-d*r,edge+1.65*r);
     stroke('#123249',r*1.2);stroke('#e1ffff',r*.65);
     if(!top)local(b-.99*u,edge,()=>{
@@ -74,34 +77,28 @@ export function drawSteamCycle(c, width, height, progress) {
   pipe(true);
   pipe(false);
 
-  const tank=(draw)=>local(left,y,()=>{
-    c.scale(1,Math.min(1,h*.256/u/1.17));draw();
-  });
+  const tankScale=large?1:Math.min(1,h*.256/u/1.17);
+  const tank=draw=>{c.save();c.translate(left,y);c.scale(tankUnit,tankUnit*tankScale);draw();c.restore();};
   tank(()=>{
     const shell=gradient(-.88,0,.88,0,steel);
     c.beginPath();c.roundRect(-.86,-1.17,1.72,2.34,.65);c.fillStyle=shell;c.fill();
     stroke('#86afc7',.015);
-    c.beginPath();c.roundRect(-.72,-.99,1.44,1.98,.46);stroke('#082333',.04);c.clip();
+    c.beginPath();c.roundRect(-.72,-.99,1.44,1.98,.46);stroke('#082333',.04);
+    if(large)return;
+    c.clip();
     bar(-.7,-1,1.4,2,['#0e2940','#42a1b6','#ff9b27','#431627']);
-    glow(0,.47,.99,'#ff9228cc');
-    c.beginPath();c.moveTo(-.75,1);
-    for(let i=-15;i<=15;i++)c.lineTo(i/20,-.28+.023*Math.sin(24*t+i*.53));
-    c.lineTo(.75,1);c.fillStyle='#04253850';c.fill();stroke('#9cf8ff',.021);
-    for(let i=0;i<7;i++){
-      const x=(i-3)*.165;
-      c.fillStyle=gradient(x-.063,0,x+.063,0,['#a7351a','#fff387','#ff8726','#7b2929']);
-      c.fillRect(x-.06,-.07,.12,.94);
-      bar(x-.06,-.12,.12,.09,silver);
-    }
-    glow(0,.43,.74,'#ff8a2066');
-    c.fillStyle=gradient(-.72,0,.72,0,['#16394dcc','#beeaff18','#ffffff00','#deffff0d','#0e2637cd']);
-    c.fillRect(-.72,-1,1.44,2);
-    for(let i=0;i<53;i++){
-      const f=(i*.377+t*(2.5+i%5*.18))%1, x=.62*Math.sin(i*27)+.035*Math.sin(i+t*18);
-      const r=.01+.045*f;
-      oval(x,.34-1.34*f,r,r,'#fffdda88');
-    }
+    c.globalAlpha*=.3+.7*power;glow(0,.47,.99,'#ff9228cc');
+    for(let i=0;i<7;i++)bar((i-3)*.165-.06,-.07,.12,.94,['#a7351a','#fff387','#ff8726','#7b2929']);
   });
+  if(large){
+    const inside=[left-.72*tankUnit,y-.99*tankUnit,1.44*tankUnit,1.98*tankUnit];
+    core.fit(...inside,5);
+    core.draw(c,()=>{c.beginPath();c.roundRect(...inside,.46*tankUnit);});
+    tank(()=>{
+      c.fillStyle=gradient(-.72,0,.72,0,['#16394d99','#beeaff10','#ffffff00','#deffff08','#0e2637a0']);
+      c.beginPath();c.roundRect(-.72,-.99,1.44,1.98,.46);c.fill();
+    });
+  }
   tank(()=>{
     for(const sign of [-1,1]){
       const z=sign*.83;
@@ -113,7 +110,7 @@ export function drawSteamCycle(c, width, height, progress) {
   });
 
   // View the shaft obliquely. All three rotors turn through the same angle.
-  const angle=tau*1.5*(Math.max(0,t-.13)*speed-.14*speed*speed);
+  const angle=turn;
   const last=mid+.65*u;
   local(last,y,()=>{
     oval(0,0,.46,1.08,gradient(0,-1,0,1,silver));
@@ -179,7 +176,7 @@ export function drawSteamCycle(c, width, height, progress) {
   c.save();c.globalAlpha*=power;
   stroke('#ffc35f',u*.032);
   for(let i=0;i<2;i++){
-    const x=right+.8*u+(city-right-1.6*u)*((i/2+2*t)%1);
+    const x=right+.8*u+(city-right-1.6*u)*((i/2+spark)%1);
     glow(x,y,u*.18,'#ffc139c0');oval(x,y,u*.057,u*.032,'#ffffbe');
   }
   c.restore();
@@ -195,7 +192,7 @@ export function drawSteamCycle(c, width, height, progress) {
       }
       for(let j=0;j<levels;j++)for(let k=0;k<2;k++){
         const id=i*17+j*2+k;
-        const lit=power>0&&t>.54+(id*23%37)/110&&id%7!==0;
+        const lit=power>.12+(id*23%37)/50&&id%7!==0;
         c.fillStyle=lit?(id%3?'#ffcf6c':'#fff6b0'):'#072439';
         c.fillRect(x-.115+k*.13,top+.056+j*.16,.066,.085);
       }
@@ -208,9 +205,9 @@ export function drawSteamCycle(c, width, height, progress) {
   function label(name,x,z,color='#e1f3ff'){
     c.fillStyle=color;c.fillText(name,x,z);
   }
-  label('Reaktor',left,h*.93);
-  label('Damp',(left+mid-.86*u)/2,h*.09,'#acf7ff');
-  label('Vann',w*.31,h*.93,'#8ad8ff');
+  label('Reaktor',left,h*(large?.945:.93));
+  label('Damp',large?(left+tankUnit*.86+mid-.86*u)/2:(left+mid-.86*u)/2,large?y-h*reach-size*1.7:h*.09,'#acf7ff');
+  label('Vann',w*(large?.335:.31),large?y+h*reach+size*1.7:h*.93,'#8ad8ff');
   const top=Math.max(h*.09,y-u*1.1-size*1.4);
   label('Turbin',mid+u*.16,top);
   label('Generator',right,top);
