@@ -8,6 +8,9 @@
 :root{font-family:system-ui,sans-serif;color-scheme:light dark;background:var(--onlyfag-page-bg, #e9ede6)}
 @media(prefers-color-scheme:dark){:root{background:Canvas}}
 body{margin:32px;line-height:1.6}
+/* Reserve the shared navigation row while its script is loading. */
+main{position:relative;padding-top:44px}
+main>.of-tool-links{position:absolute;top:0;left:0;display:inline-flex;align-items:center}
 ul{margin:0;padding-left:20px}
 li+li{margin-top:8px}
 a{color:inherit;text-underline-offset:3px}
