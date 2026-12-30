@@ -1,6 +1,6 @@
-import {Nucleus,backdrop,glow,drawBall,label,clamp,lerp,smooth,easeInOut,palette,seeded} from '../nucleon-engine.js?v=20261230-ko1';
-import {ChartView,isotopeName,shortName,kindAt,symbolOf,elementName} from './chart.js?v=20261230-ko1';
-import {iceScene} from './finds.js?v=20261230-ko1';
+import {Nucleus,backdrop,glow,drawBall,label,clamp,lerp,smooth,easeInOut,palette,seeded} from '../nucleon-engine.js?v=20261230-ko2';
+import {ChartView,isotopeName,shortName,kindAt,symbolOf,elementName} from './chart.js?v=20261230-ko2';
+import {iceScene} from './finds.js?v=20261230-ko2';
 
 export const capital=text=>text[0].toUpperCase()+text.slice(1);
 export const nuclide=(z,n,symbol=symbolOf(z))=>`<span class="r2-nuclide" role="img" aria-label="${isotopeName(z,n)}"><sup>${z+n}</sup><sub>${z}</sub><span>${symbol}</span></span>`;

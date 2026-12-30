@@ -1,4 +1,4 @@
-import {glow,streak,drawBall,clamp,lerp,smooth} from './nucleon-engine.js?v=20261230-ko1';
+import {glow,streak,drawBall,clamp,lerp,smooth} from './nucleon-engine.js?v=20261230-ko2';
 
 // The core of a reactor. Every neutron either hits uranium, is caught by a
 // control rod or disappears. The power follows the number of neutrons.

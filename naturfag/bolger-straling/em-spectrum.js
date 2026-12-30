@@ -1,13 +1,13 @@
-import {absorptionSection,mountAbsorption,absorptionTerm} from './absorption.js?v=20261230-ko1';
+import {absorptionSection,mountAbsorption,absorptionTerm} from './absorption.js?v=20261230-ko2';
 import {lightDualitySection,mountLightDuality} from './light-duality.js?v=20261202-fotostrom';
 import {skyScatteringHtml,mountSkyScattering} from './sky-scattering.js?v=20261122-spredning1';
-import {emOrderQuestion} from './em-order-question.js?v=20261230-ko1';
+import {emOrderQuestion} from './em-order-question.js?v=20261230-ko2';
 import {emRgbQuestion} from './em-rgb-question.js?v=20261130-cie-forenklet';
 import {whiteLightSection,mountWhiteLight} from './white-light.js?v=20261127-hvitt-lys';
 import {frac} from './math-presentation.js?v=20261127-lysreisetid';
 import {waveTopicIntro} from './wave-topic-intro.js?v=20261201-kompakte-introer';
-import {spectrumTasks} from './em-tasks.js?v=20261230-ko1';
-import {spectrumLesson} from './em-start/lesson.js?v=20261230-ko1';
+import {spectrumTasks} from './em-tasks.js?v=20261230-ko2';
+import {spectrumLesson} from './em-start/lesson.js?v=20261230-ko2';
 // Self-contained teaching models. Physical quantities use SI units internally.
 const C = 299792458, H = 6.62607015e-34;
 const fmt = (x, digits = 2) => x.toLocaleString('nb-NO', {maximumFractionDigits: digits});

@@ -1,7 +1,7 @@
-import {Nucleus,backdrop,glow,drawBall,photon,alphaParticle,label,clamp,lerp,easeOut,palette} from '../nucleon-engine.js?v=20261230-ko1';
-import {elementName,isotopeName,moves,symbolOf} from './chart.js?v=20261230-ko1';
-import {capital,nuclide,nucleusUnit} from './chapters-nucleus.js?v=20261230-ko1';
-import {createPractice} from './equation-practice.js?v=20261230-ko1';
+import {Nucleus,backdrop,glow,drawBall,photon,alphaParticle,label,clamp,lerp,easeOut,palette} from '../nucleon-engine.js?v=20261230-ko2';
+import {elementName,isotopeName,moves,symbolOf} from './chart.js?v=20261230-ko2';
+import {capital,nuclide,nucleusUnit} from './chapters-nucleus.js?v=20261230-ko2';
+import {createPractice} from './equation-practice.js?v=20261230-ko2';
 
 const particles={
   'α':{html:nuclide(2,2),name:'alfapartikkel',a:4,z:2},

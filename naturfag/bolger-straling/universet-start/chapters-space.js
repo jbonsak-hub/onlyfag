@@ -1,6 +1,6 @@
-import {glow,label,clamp,lerp,smooth,easeOut,seeded} from '../nucleon-engine.js?v=20261230-ko1';
-import {num,slider} from '../bolger-start/wave-kit.js?v=20261230-ko1';
-import {tau,year,mix,starColor,drawStar,drawEarth,drawGalaxy,ball,makeSky,paintSky,art,years} from './star-kit.js?v=20261230-ko1';
+import {glow,label,clamp,lerp,smooth,easeOut,seeded} from '../nucleon-engine.js?v=20261230-ko2';
+import {num,slider} from '../bolger-start/wave-kit.js?v=20261230-ko2';
+import {tau,year,mix,starColor,drawStar,drawEarth,drawGalaxy,ball,makeSky,paintSky,art,years} from './star-kit.js?v=20261230-ko2';
 
 // ---------- How far is a light-year? ----------
 // `time` is how long the light travels from here, in seconds. `was` tells what happened here when it left.

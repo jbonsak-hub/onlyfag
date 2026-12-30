@@ -1,7 +1,7 @@
 // A weak signal and noise that is always there. The bits are read the way a
 // receiver does it: by comparing the signal with the carrier in each field.
-import {seeded} from '../nucleon-engine.js?v=20261230-ko1';
-import {carrier,lowBit} from './radio-kit.js?v=20261230-ko1';
+import {seeded} from '../nucleon-engine.js?v=20261230-ko2';
+import {carrier,lowBit} from './radio-kit.js?v=20261230-ko2';
 const samples=60;
 export function makeNoise(n,seed,level=.13) {
   const random=seeded(seed),count=n*samples,raw=Float32Array.from({length:count+4},()=>(random()+random()+random()-1.5)*2.2*level);

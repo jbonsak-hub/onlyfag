@@ -1,5 +1,5 @@
-import {createStage,backdrop,label,clamp,lerp,easeInOut} from './nucleon-engine.js?v=20261230-ko1';
-import {drawIcon} from './figures.js?v=20261230-ko1';
+import {createStage,backdrop,label,clamp,lerp,easeInOut} from './nucleon-engine.js?v=20261230-ko2';
+import {drawIcon} from './figures.js?v=20261230-ko2';
 
 // Rounded example doses in millisievert.
 export const doses=[

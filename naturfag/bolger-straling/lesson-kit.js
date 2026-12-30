@@ -1,5 +1,5 @@
-import {createStage,clamp} from './nucleon-engine.js?v=20261230-ko1';
-import {lessonStyles} from './lesson-style.js?v=20261230-ko1';
+import {createStage,clamp} from './nucleon-engine.js?v=20261230-ko2';
+import {lessonStyles} from './lesson-style.js?v=20261230-ko2';
 
 // Keeps «karbon-14» and «50 000» on one line.
 const whole=html=>html.replace(/<[^>]*>|([a-zæøå]{2})-(?=\d)|(\d) (?=\d{3}\b)/gi,(match,letters,digit)=>letters?letters+'\u2011':digit?digit+'\u00a0':match);

@@ -1,9 +1,9 @@
 // Exercises about wireless communication where the learner changes something and sees what happens.
-import {glow,label,clamp,lerp,smooth,easeInOut,seeded} from './nucleon-engine.js?v=20261230-ko1';
-import {tau,workHtml,range,goalRunner,scene,inputs,numberText,tones,glide} from './phenomena-kit.js?v=20261230-ko1';
-import {drawEarth,makeSky,paintSky} from './universet-start/star-kit.js?v=20261230-ko1';
-import {byteOf,letterOf,phone,mast,rings,router,bars,hills} from './kommunikasjon-start/radio-kit.js?v=20261230-ko1';
-import {Heat,strength,barsOf,fit,drawHouse} from './kommunikasjon-start/house.js?v=20261230-ko1';
+import {glow,label,clamp,lerp,smooth,easeInOut,seeded} from './nucleon-engine.js?v=20261230-ko2';
+import {tau,workHtml,range,goalRunner,scene,inputs,numberText,tones,glide} from './phenomena-kit.js?v=20261230-ko2';
+import {drawEarth,makeSky,paintSky} from './universet-start/star-kit.js?v=20261230-ko2';
+import {byteOf,letterOf,phone,mast,rings,router,bars,hills} from './kommunikasjon-start/radio-kit.js?v=20261230-ko2';
+import {Heat,strength,barsOf,fit,drawHouse} from './kommunikasjon-start/house.js?v=20261230-ko2';
 
 // ---------- Three stations in the same air ----------
 const stations=[{name:'Radio Fjord',mhz:91.2,color:'#ffcf5c',beat:.42,wave:'triangle',notes:[262,330,392,523,392,330]},{name:'Radio Fjell',mhz:94.8,color:'#7fd6ff',beat:.2,wave:'square',notes:[110,110,165,110,196,165,147,131]},{name:'Radio Skog',mhz:98.6,color:'#a6ec8c',beat:.62,wave:'sine',notes:[440,392,349,294,330,392]}];
@@ -20,6 +20,8 @@ const channel={
       const hiss=audio.createBufferSource(),g=audio.createGain(),talk=audio.createOscillator(),tg=audio.createGain();hiss.buffer=buffer;hiss.loop=true;g.gain.value=0;hiss.connect(g).connect(audio.destination);hiss.start();talk.type='sawtooth';tg.gain.value=0;talk.connect(tg).connect(audio.destination);talk.start();return {voices,g,talk,tg};
     },{on:'Hør radioen',off:'Slå av lyd'});
     sound.update=({voices,g,talk,tg},audio)=>{let best=0;stations.forEach((s,i)=>{const k=near(mhz,s.mhz),t=audio.currentTime/s.beat,n=Math.floor(t);best=Math.max(best,k);voices[i].o.frequency.setTargetAtTime(s.notes[n%s.notes.length],audio.currentTime,.008);glide(voices[i].g.gain,k*(s.wave==='square'?.022:.06)*(1-.75*(t-n)),audio);});glide(g.gain,.03*(1-best)**2,audio);talk.frequency.setTargetAtTime(170+60*Math.sin(audio.currentTime*7)+45*Math.sin(audio.currentTime*17),audio.currentTime,.02);glide(tg.gain,extra*near(mhz,94.8)*.045*(Math.sin(audio.currentTime*21)>-.3?1:.1),audio);};
+    // The melodies move on while the sound is playing, also when the picture rests.
+    const beat=setInterval(()=>sound.refresh(),40);
     const stage=scene(card,{
       step(dt){noise+=dt;const i=stations.findIndex(s=>near(mhz,s.mhz)>.82);held=i>=0?held+dt:0;if (run.at===0&&held>.45&&!found.has(i)) {found.add(i);if (found.size<3) run.say(`${stations[i].name} sender på ${numberText(stations[i].mhz,1)} MHz.`,true);else {run.reach('Du har funnet alle tre.');run.choose(['Hver stasjon har sin egen frekvens','Stasjonene sender etter tur','Hver stasjon har sin egen styrke'],0,()=>{run.reach('Radioen slipper bare gjennom bølger med frekvensen du har stilt inn.');extra=1;run.choose(['Begge stasjonene på en gang','Bare den nye','Bare Radio Fjell'],0,()=>run.reach('Radioen kan ikke skille to sendere på samme frekvens. Derfor må alle ha tillatelse til å bruke sin.'),'Still inn 94,8 MHz og se på skjermen til radioen.');},'Hva forandret du for å bytte stasjon?');}}},
       draw(c,w,h) {
@@ -35,7 +37,7 @@ const channel={
       }
     });
     stage.describe('Tre radiomaster sender bølger. En radio viser signalet på en skjerm og har en skala fra 88 til 102 MHz.');
-    return ()=>{sound.dispose();stage.dispose();};
+    return ()=>{clearInterval(beat);sound.dispose();stage.dispose();};
   },
   answer:'<p>Bølgene fra alle senderne treffer antenna samtidig. Radioen har en krets som bare svinger godt ved én frekvens, den du stiller inn.</p><p>Mobiler, Wi-Fi og Bluetooth bruker samme triks. Hver mobil får sin del av frekvensene, eller sin tur, slik at mange kan bruke den samme masta.</p>'
 };

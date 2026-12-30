@@ -1,5 +1,5 @@
 // Shared parts for the lesson about the electromagnetic spectrum.
-import {clamp,lerp} from '../nucleon-engine.js?v=20261230-ko1';
+import {clamp,lerp} from '../nucleon-engine.js?v=20261230-ko2';
 export const lightSpeed=299792458;
 // From long to short waves. `from` and `to` are wavelengths in metres.
 export const bands=[

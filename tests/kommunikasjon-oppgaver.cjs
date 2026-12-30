@@ -17,6 +17,14 @@ const assert=require('node:assert/strict'),{runBank}=require('./bank-checks.cjs'
    async 'ko-kanal'(page,shot){
     for(const v of [912,948]){await slide(page,'dial',v);await pause(page,800);}await shot('a');assert.match(await speech(page),/94,8/);await slide(page,'dial',986);await goal(page,1);await choose(page,0,1);await goal(page,2);
     await slide(page,'dial',948);await pause(page,300);await shot('b');await choose(page,0,1);
+    // What comes out of the loudspeaker: hiss between the stations, and the notes of the station when the radio is tuned.
+    await card(page).evaluate(()=>{const old=AudioNode.prototype.connect;AudioNode.prototype.connect=function(to,...rest){const c=this.context;if(to!==c.destination)return old.call(this,to,...rest);if(!c.meter){c.meter=c.createAnalyser();c.meter.fftSize=8192;c.meter.smoothingTimeConstant=0;old.call(c.meter,to);window.radioMeter=c.meter;}return old.call(this,c.meter,...rest);};});
+    const heard=async()=>{const found=new Set();for(let i=0;i<14;i++){const f=await card(page).evaluate(()=>{const m=window.radioMeter,d=new Float32Array(m.frequencyBinCount);m.getFloatFrequencyData(d);let best=0;d.forEach((v,k)=>{if(v>d[best])best=k;});const near=d.slice(Math.max(0,best-60),best+60),mean=near.reduce((a,b)=>a+b,0)/near.length;return d[best]-mean>18?best*m.context.sampleRate/8192:0;});if(f)found.add(Math.round(f));await pause(page,140);}return [...found];};
+    const close=(list,notes)=>list.filter(f=>notes.some(n=>Math.abs(n-f)<9)).length;
+    await slide(page,'dial',888);await card(page).locator('[data-sound]').click();await pause(page,300);assert.ok(close(await heard(),[262,330,392,523,349,440,110,165])<2,'Between the stations there is only hiss');
+    await slide(page,'dial',912);await pause(page,350);const fjord=await heard();assert.ok(close(fjord,[262,330,392,523])>=2,'Radio Fjord plays its melody: '+fjord);
+    await slide(page,'dial',986);await pause(page,350);const skog=await heard();assert.ok(close(skog,[440,392,349,294,330])>=2&&!close(skog,[523,262]),'Radio Skog plays its melody: '+skog);
+    await card(page).locator('[data-sound]').click();
    },
    async 'ko-ruter'(page,shot){
     await shot('a');await press(page,'ArrowLeft',9);await press(page,'ArrowDown',8);await goal(page,1);await press(page,'ArrowLeft',9);await press(page,'ArrowUp',9);await goal(page,2);await shot('b');await choose(page,0,1);

@@ -1,5 +1,5 @@
-import {createStage,addPauseButton,stageStyles,Nucleus,backdrop,glow,streak,drawBall,label,clamp,lerp,smooth,easeOut,seeded} from './nucleon-engine.js?v=20261230-ko1';
-import {rays,drawRay,rayButtons,rayStyles} from './rays.js?v=20261230-ko1';
+import {createStage,addPauseButton,stageStyles,Nucleus,backdrop,glow,streak,drawBall,label,clamp,lerp,smooth,easeOut,seeded} from './nucleon-engine.js?v=20261230-ko2';
+import {rays,drawRay,rayButtons,rayStyles} from './rays.js?v=20261230-ko2';
 
 const order=['alpha','beta','gamma','light'];
 export const ionisationIntroHtml=`${stageStyles}${rayStyles}<style>

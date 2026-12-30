@@ -1,9 +1,9 @@
 // Exercises about what we can see with different kinds of radiation.
-import {glow,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-ko1';
-import {placeHtml,mountPlace} from './task-kit.js?v=20261230-ko1';
-import {tau,workHtml,range,buttons,goalRunner,scene,inputs} from './phenomena-kit.js?v=20261230-ko1';
-import {heat,bands} from './em-start/em-kit.js?v=20261230-ko1';
-import {paintRoom} from './em-start/chapters-camera.js?v=20261230-ko1';
+import {glow,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-ko2';
+import {placeHtml,mountPlace} from './task-kit.js?v=20261230-ko2';
+import {tau,workHtml,range,buttons,goalRunner,scene,inputs} from './phenomena-kit.js?v=20261230-ko2';
+import {heat,bands} from './em-start/em-kit.js?v=20261230-ko2';
+import {paintRoom} from './em-start/chapters-camera.js?v=20261230-ko2';
 
 // ---------- Which radiation do these things use? ----------
 const icon=body=>`<svg viewBox="0 0 64 52" aria-hidden="true">${body}</svg>`;

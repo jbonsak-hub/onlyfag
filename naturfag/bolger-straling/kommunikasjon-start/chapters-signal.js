@@ -1,8 +1,8 @@
-import {label,clamp,lerp,glow} from '../nucleon-engine.js?v=20261230-ko1';
-import {num,slider} from '../bolger-start/wave-kit.js?v=20261230-ko1';
-import {tau,byteOf,letterOf,carrier,drawWave,phone,mast,rings,router,hills} from './radio-kit.js?v=20261230-ko1';
-import {makeNoise,receive,majority,gain} from './noise.js?v=20261230-ko1';
-import {Heat,strength,barsOf,speedOf,fit,drawHouse} from './house.js?v=20261230-ko1';
+import {label,clamp,lerp,glow} from '../nucleon-engine.js?v=20261230-ko2';
+import {num,slider} from '../bolger-start/wave-kit.js?v=20261230-ko2';
+import {tau,byteOf,letterOf,carrier,drawWave,phone,mast,rings,router,hills} from './radio-kit.js?v=20261230-ko2';
+import {makeNoise,receive,majority,gain} from './noise.js?v=20261230-ko2';
+import {Heat,strength,barsOf,speedOf,fit,drawHouse} from './house.js?v=20261230-ko2';
 
 // ---------- When the noise takes over ----------
 const message='OK',sent=message.split('').map(byteOf).join('');

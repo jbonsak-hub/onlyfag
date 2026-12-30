@@ -1,6 +1,6 @@
 // A house seen from above. The signal loses strength with distance and in every wall it passes.
-import {clamp,lerp} from '../nucleon-engine.js?v=20261230-ko1';
-import {bars} from './radio-kit.js?v=20261230-ko1';
+import {clamp,lerp} from '../nucleon-engine.js?v=20261230-ko2';
+import {bars} from './radio-kit.js?v=20261230-ko2';
 const loss={lett:{2.4:4,5:7},mur:{2.4:13,5:22}};
 const crosses=(a,b,c,d)=>{const s=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return s(a,b,c)*s(a,b,d)<0&&s(c,d,a)*s(c,d,b)<0;};
 const line=(house,from,to,band)=>{let db=-40-(band===5?7:0)-22*Math.log10(Math.max(1,Math.hypot(to[0]-from[0],to[1]-from[1])));for (const [x1,y1,x2,y2,kind] of house.walls) if (kind!=='ytter'&&crosses(from,to,[x1,y1],[x2,y2])) db-=loss[kind][band];return db;};

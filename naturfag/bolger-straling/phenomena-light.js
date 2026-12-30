@@ -1,9 +1,9 @@
 // Exercises about reflection and refraction: turn mirrors, find the smallest
 // mirror, catch a fish and compare materials.
-import {backdrop,glow,label,clamp,lerp,smooth,createStage} from './nucleon-engine.js?v=20261230-ko1';
-import {drawPerson} from './figures.js?v=20261230-ko1';
-import {chip,bin,placeHtml,mountPlace,shuffled} from './task-kit.js?v=20261230-ko1';
-import {tau,workHtml,range,goalRunner,scene,inputs,numberText} from './phenomena-kit.js?v=20261230-ko1';
+import {backdrop,glow,label,clamp,lerp,smooth,createStage} from './nucleon-engine.js?v=20261230-ko2';
+import {drawPerson} from './figures.js?v=20261230-ko2';
+import {chip,bin,placeHtml,mountPlace,shuffled} from './task-kit.js?v=20261230-ko2';
+import {tau,workHtml,range,goalRunner,scene,inputs,numberText} from './phenomena-kit.js?v=20261230-ko2';
 
 const beam=(c,points,{color='#ff4d5e',width=2.4,alpha=1}={})=>{
   c.save();c.lineCap='round';c.lineJoin='round';c.globalCompositeOperation='lighter';c.strokeStyle=color;

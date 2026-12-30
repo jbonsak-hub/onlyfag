@@ -1,9 +1,9 @@
 // Exercises about stars and the universe where the learner changes something and sees what happens.
-import {glow,label,clamp,lerp,smooth,easeOut,seeded} from './nucleon-engine.js?v=20261230-ko1';
-import {tau,workHtml,range,buttons,goalRunner,scene,inputs,numberText,tones,glide} from './phenomena-kit.js?v=20261230-ko1';
-import {drawStar,drawEarth,drawGalaxy,ball,mix,makeSky,paintSky} from './universet-start/star-kit.js?v=20261230-ko1';
-import {hue} from './atomer-start/atom-kit.js?v=20261230-ko1';
-import {rex,person,ship} from './universet-see.js?v=20261230-ko1';
+import {glow,label,clamp,lerp,smooth,easeOut,seeded} from './nucleon-engine.js?v=20261230-ko2';
+import {tau,workHtml,range,buttons,goalRunner,scene,inputs,numberText,tones,glide} from './phenomena-kit.js?v=20261230-ko2';
+import {drawStar,drawEarth,drawGalaxy,ball,mix,makeSky,paintSky} from './universet-start/star-kit.js?v=20261230-ko2';
+import {hue} from './atomer-start/atom-kit.js?v=20261230-ko2';
+import {rex,person,ship} from './universet-see.js?v=20261230-ko2';
 
 // ---------- An alien with a very good telescope ----------
 const eras=[
