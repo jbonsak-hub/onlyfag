@@ -1709,6 +1709,7 @@ body.dark .v40-context{background:var(--panel2)}
 <script src="assets/analytics.js" defer></script>
 <script src="/assets/site-nav.js?v=20261202-sidemeny" defer></script>
 <link rel="stylesheet" href="assets/naturfag-modules.css?v=20261210-periodevalg">
+<link rel="stylesheet" href="naturfag/kjemi/style.css?v=20261230-kj1">
 <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
@@ -4220,6 +4221,7 @@ function ensureFloatingPt(){
     const ctx=contextFromContainer(container);
     if(ctx)recordScore(ctx.cat,ctx.sub,ok);
   }
+  window.chemRecordAnswer=recordFromContainer;
 
   mc=function(container,options,answer,feedbackId,explanation=''){
     container.dataset.done='';
@@ -8063,10 +8065,14 @@ bindDynamicSeg('solMode', newSolubility);</script>
       return;
     }
 
+    // Oppgaver fra naturfag/kjemi kan ha figur og svar som bilder.
+    const task=it.task,picture=o=>task?.html?.[o];
     $('#quizArea').innerHTML=
       shellStart+
+      (task?`<div class="kx is-quiz ${task.figure?'has-top':''} ${task.cls||''}">${task.figure?`<div class="kx-fig">${task.figure}</div>`:''}`:'')+
       `<div class="quiz-big formula">${prettyFormula(it.q)}</div>`+
-      `<div class="options" id="qOptions">${shuffle(it.o).map(o=>`<button class="option formula" data-v="${String(o).replace(/"/g,'&quot;')}">${prettyFormula(o)}</button>`).join('')}</div>`+
+      `<div class="options ${task?.html?'kx-picks '+(task.picks||''):''}" id="qOptions">${(task?.keep?it.o:shuffle(it.o)).map(o=>`<button class="option formula ${picture(o)?'kx-pick':''}" data-v="${String(o).replace(/"/g,'&quot;')}" ${picture(o)?.label?`aria-label="${picture(o).label}"`:''}>${picture(o)?.html||prettyFormula(o)}</button>`).join('')}</div>`+
+      (task?'</div>':'')+
       `<div class="feedback" id="quizFb"></div>`+
       `<div class="explain formula" id="quizEx">${prettyFormula(it.e||'')}</div>`+
       next;
@@ -8948,7 +8954,8 @@ bindDynamicSeg('solMode', newSolubility);</script>
     const mode=currentMode('ionSaltMode');delete $('#ionSaltArea').dataset.scoreRecorded;
     const bank=mode==='charged'?fresh.charged:mode==='transfer'?fresh.transfer:mode==='interpret'?fresh.interpret:[...fresh.salttheory,...ionTheory];
     // Keep formula entry in build/hard as the primary practice format.
-    if(Math.random()<((mode==='build'||mode==='hard') ? .25 : .45)){
+    // «Tolk formel» has no fresh theory questions, and an empty bank stopped every second new task there.
+    if(bank.length&&Math.random()<((mode==='build'||mode==='hard') ? .25 : .45)){
       show('ionSaltArea','ionSaltOpts','ionSaltFb',choose(bank,'ions:'+mode));return;
     }
     if(mode==='charged')chargedAtomQuestion();else if(mode==='transfer')drawMergedTransfer();else drawMergedSalt(mode);
@@ -9195,7 +9202,7 @@ bindDynamicSeg('solMode', newSolubility);</script>
  function addMethaneFormula(root){
   if(!root)return;
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){
-   const p=node.parentElement;if(!p||p.closest('script,style,svg,[data-molecule-help]'))return NodeFilter.FILTER_REJECT;
+   const p=node.parentElement;if(!p||p.closest('script,style,svg,.kx,[data-molecule-help]'))return NodeFilter.FILTER_REJECT;
    return /\bmetan(?:molekyl(?:et|er|ene)?|flamme(?:n)?)?\b/i.test(node.nodeValue||'')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
   }});
   const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
@@ -9239,7 +9246,7 @@ bindDynamicSeg('solMode', newSolubility);</script>
    const help=document.createElement('span');help.className='mol-choice-tools';keys.forEach(key=>help.appendChild(trigger(key,'Struktur',true)));row.appendChild(help);
   });
  }
- function scanArea(root){if(!root)return;addMethaneFormula(root);const linked=decoratePrimaryText(root);decorateOptions(root,linked)}
+ function scanArea(root){if(!root||root.classList.contains('is-kx'))return;addMethaneFormula(root);const linked=decoratePrimaryText(root);decorateOptions(root,linked)}
  function scan(){
   addMethaneFormula(document.body);
   scanArea(document.querySelector('#page-polar #polarArea'));
@@ -9364,6 +9371,12 @@ bindDynamicSeg('solMode', newSolubility);</script>
 })();
 </script>
 
+<script>
+/* The task areas stay hidden until the full mix of tasks is ready, so that no first question flashes by. */
+document.documentElement.classList.add('kx-wait');
+setTimeout(()=>document.documentElement.classList.remove('kx-wait'),2500);
+</script>
 <script src="assets/naturfag-modules.js?v=20261230-bf1"></script>
+<script type="module" src="naturfag/kjemi/index.js?v=20261230-kj1"></script>
 </body>
 </html>
