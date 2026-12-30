@@ -4,7 +4,6 @@ import numpy as np
 from PIL import Image, ImageEnhance
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../kartoppgaver'))
 UT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/geography/klimaoppgaver/bilder'); os.makedirs(UT, exist_ok=True)
-G3 = '/tmp/claude-0/s/511481469242/scratchpad/g3d/cache'
 def polar(n=1200, km=3300):
     """Lengde- og breddegrad for et kvadrat midt på Nordpolen, med 0-meridianen nedover."""
     y, x = (np.mgrid[0:n, 0:n] + .5) / n * 2 - 1; r = np.hypot(x, y) * km / 6371; return np.degrees(np.arctan2(x, y)), 90 - 2 * np.degrees(np.arctan(r / 2))
