@@ -54,6 +54,8 @@ const styles=`<style>
 .g-spot[data-no]{border-color:#ff8d86;background:#ff5d5d22}
 .g-spot:disabled{opacity:1;pointer-events:none}
 .g-list{counter-reset:n;display:grid;gap:5px;margin:0;padding:0;list-style:none;font-size:14.5px}
+.g-ends{display:grid;gap:9px;justify-items:start}
+.g-ends button{padding:7px 12px}
 .g-bars{display:flex;gap:9px;align-items:flex-end}
 .g-bars span{display:grid;justify-items:center;gap:3px;flex:0 1 54px}
 .g-bars i{display:flex;align-items:flex-end;width:100%;height:58px;border-radius:7px;background:linear-gradient(to top,#26282b calc(var(--v)*100%),#d9d6cb calc(var(--v)*100%));border:1px solid var(--line)}

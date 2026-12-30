@@ -1,6 +1,7 @@
 import {load,picture,label,chip,pointer,glow,backdrop,clamp,lerp,smooth,easeInOut,easeOut,seeded,tau,tube,drawBase,drawStrand,near,alpha,ink,muted,ball,mix,light,dark,shuffled,pick,bases,complement,nb,roundRect,arrow} from '../kit/paint.js?v=20261230-ga1';
 import {on,letters,letterButtons} from '../kit/lesson.js?v=20261230-ga1';
 import {spots} from '../kit/spots.js?v=20261230-ga1';
+import {Vessel} from '../kit/vessel.js?v=20261230-ga1';
 import {translate,aminoColor,aminoName,codons,toRna,globin} from '../kit/code.js?v=20261230-ga1';
 
 export const read=codon=>codon.length===3?translate(toRna(codon)):'';
@@ -15,13 +16,12 @@ export function acid(c,name,x,y,r,{alpha:a=1,ring=null}={}) {
 
 // ---------- 1. One letter ----------
 export const oneLetter={id:'en-bokstav',nav:'Én bokstav',title:'Én feil bokstav',mount(ctx) {
-  const {stage}=ctx,random=seeded(5),gene=globin.slice(12,30),spot=7;let letter='T',bend=1,t=0,mode='flow',task,tried=new Set();
+  const {stage}=ctx,vessel=new Vessel(),gene=globin.slice(12,30),spot=7;let letter='T',mode='flow',task,tried=new Set();
   load(stage,'rbc','sickle','hemoglobin');
-  const cells=Array.from({length:30},(_,i)=>({x:random()*1.2-.1,l:random()*1.7-.85,v:.09+random()*.05,a:random()*tau,z:.75+random()*.4,j:[.47-.34*Math.pow(random(),.8),random()*1.6-.8],s:random()})),fibres=Array.from({length:22},(_,i)=>({x:random()*1.7-.85,y:random()*1.7-.85,a:random()*tau,k:i}));
   ctx.describe('Blod strømmer gjennom en trang blodåre. Blodcellene er bøyde og setter seg fast.');
   ctx.say('<p>Noen får plutselig sterke smerter i armer, bein eller mage. Blodcellene deres er bøyd som en <strong>sigd</strong>. De setter seg fast i de trangeste blodårene, og da får ikke kroppen oksygen.</p>');
   on(ctx.controls('<div class="g-row"><button type="button" data-go>Se på genet</button></div>'),'[data-go]',()=>{
-    mode='gene';letter='A';for (const q of cells) {q.x=random()*1.2-.1;q.l=random()*1.7-.85;}ctx.heading('Genet for hemoglobin');ctx.describe('Øverst strømmer runde blodceller. Under er en bit av genet for hemoglobin med én markert bokstav.');
+    mode='gene';letter='A';vessel.spread();ctx.heading('Genet for hemoglobin');ctx.describe('Øverst strømmer runde blodceller. Under er en bit av genet for hemoglobin med én markert bokstav.');
     ctx.say('<p>Slik ser genet ut hos de fleste, og blodcellene er runde. Under hver gruppe på tre bokstaver står aminosyren den gir.</p>');
     on(ctx.controls(letterButtons('ATGC')),'[data-base]',b=>change(b.dataset.base));
     task=ctx.task('Bytt ut den markerte bokstaven. Hvilken bokstav gjør blodcellene bøyde?');stage.wake();
@@ -36,27 +36,9 @@ export const oneLetter={id:'en-bokstav',nav:'Én bokstav',title:'Én feil boksta
   }
   return {
     key(event){const b=event.key.toUpperCase();if (mode==='gene'&&b.length===1&&'ATGC'.includes(b)) {change(b);return true;}return false;},
-    step(dt){if (!stage.reduced) t+=dt;bend=near(bend,letter==='T'?1:0,stage.reduced?9:dt,1.1);const go=stage.reduced?0:dt;
-      for (const q of cells) {
-        const free=1-smooth(.4,.9,bend);q.x+=q.v*go*lerp(.12,1,free)*(q.s>.72?1:free);
-        if (bend>.4&&q.s<=.72) {q.x=near(q.x,q.j[0],stage.reduced?9:dt,1.1*bend);q.l=near(q.l,q.j[1],dt,1.1);}
-        if (q.x>1.12) {q.x=-.12;q.l=random()*1.7-.85;}
-        q.a+=go*.25*free;
-      }},
+    step(dt){vessel.step(dt,letter==='T'?1:0,stage.reduced);},
     draw(c,w,h) {
-      backdrop(c,w,h,'#4a1420');const small=w<520,flow=mode==='flow',top=0,bottom=flow?h:h*(small?.5:.56),mid=(top+bottom)/2,big=(bottom-top)*.42,wall=x=>big*(1-.62*Math.exp(-(((x-.58)/.13)**2)));
-      const path=(s,grow)=>{c.beginPath();for (let i=0;i<=40;i++) {const x=i/40;c.lineTo(x*w,mid-(wall(x)+grow));}for (let i=40;i>=0;i--) {const x=i/40;c.lineTo(x*w,mid+wall(x)+grow);}c.closePath();};
-      path(1,14);c.fillStyle='#c76a66';c.fill();path(1,0);const g=c.createLinearGradient(0,mid-big,0,mid+big);g.addColorStop(0,'#4d0d14');g.addColorStop(.5,'#8a1a22');g.addColorStop(1,'#4d0d14');c.fillStyle=g;c.fill();
-      const size=big*(flow?.44:.56);
-      for (const q of [...cells].sort((a,b)=>a.z-b.z)) {const squeeze=clamp(wall(q.x)/big+.25),y=mid+q.l*(wall(q.x)-size*.3),sick=smooth(.35,.8,bend);
-        if (sick<1) picture(c,'rbc',q.x*w,y,size*q.z*(1-.12*sick),{angle:q.a,alpha:(1-sick)*.97,h:size*q.z*.73*lerp(.7,1,squeeze)});
-        if (sick>0) picture(c,'sickle',q.x*w,y,size*q.z*1.1,{angle:q.a,alpha:sick});}
-      // What the haemoglobin does inside one cell.
-      const r=flow?Math.min(h*.19,w*.19):(bottom-top)*.29,ix=w-r-(small?10:20),iy=flow?r+(small?10:20):r+(small?6:12);
-      c.save();c.beginPath();c.arc(ix,iy,r,0,tau);c.fillStyle='#5d0f18';c.fill();c.lineWidth=3;c.strokeStyle='#ffd9cf';c.stroke();c.clip();
-      const s=r*.5,k=smooth(.1,.8,bend);
-      fibres.forEach((f,i)=>{const row=i%3,col=Math.floor(i/3),fx=(col-3.4)*.31+row*.12,fy=(row-1)*.62+fx*.18*(row-1)*.4,wx=f.x+Math.sin(t*.8+f.k)*.06,wy=f.y+Math.cos(t*.7+f.k)*.06,x=lerp(wx,fx,k),y=lerp(wy,fy,k);if (k<.5&&Math.hypot(x,y)>1.05) return;picture(c,'hemoglobin',ix+x*r,iy+y*r,s,{angle:lerp(f.a+t*.15,.35*(i%2),k)});});
-      c.restore();label(c,'inni en celle',ix,iy+r+(small?11:15),{size:small?11:13.5,weight:650});
+      backdrop(c,w,h,'#4a1420');const small=w<520,flow=mode==='flow',bottom=flow?h:h*(small?.5:.56);vessel.draw(c,w,h,bottom,flow?{big:.44,inset:.19}:{});
       if (flow) return;
       const tile=Math.min((w-(small?16:56))/19.6,small?26:42),gap=tile*.32,x0=(w-18*tile-5*gap)/2,high=tile*1.25,y=bottom+(h-bottom)*(small?.16:.17),text=gene.slice(0,spot)+letter+gene.slice(spot+1);
       codons(text).forEach((codon,i)=>{
