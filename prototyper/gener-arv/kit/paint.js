@@ -268,6 +268,18 @@ export function drawCell(c,x,y,r,{color='#4aa3a0',nucleus=0,nucleusColor='#7a6fd
   c.restore();
 }
 
+// The same cell as a ready-made picture, for scenes with hundreds of cells.
+// variant gives the outline, and the picture is reused at any size and angle.
+const cellPictures=new Map();
+export function stampCell(c,x,y,r,{color='#4aa3a0',nucleusColor='#7a6fd0',nucleus=1,variant=0,wobble=.05,angle=0,alpha:a=1}={}) {
+  const R=Math.max(12,Math.ceil(r/8)*8),key=[color,nucleusColor,nucleus,variant,wobble,R].join();let art=cellPictures.get(key);
+  if (!art) {
+    const k=Math.min(2,Math.max(1,devicePixelRatio||1)),half=R*1.2;art=document.createElement('canvas');art.width=art.height=Math.ceil(2*half*k);const g=art.getContext('2d');g.scale(k,k);drawCell(g,half,half,R,{color,nucleusColor,nucleus,wobble,time:variant*2.1});
+    if (cellPictures.size>220) cellPictures.clear();cellPictures.set(key,art);
+  }
+  const s=2.4*r;c.save();c.globalAlpha*=a;c.translate(x,y);if (angle) c.rotate(angle);c.drawImage(art,-s/2,-s/2,s,s);c.restore();
+}
+
 // ---------- Small helpers ----------
 export const shuffled=list=>{const a=[...list];for (let i=a.length-1;i>0;i--) {const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 export const pick=list=>list[Math.floor(Math.random()*list.length)];

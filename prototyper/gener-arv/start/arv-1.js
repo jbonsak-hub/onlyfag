@@ -50,9 +50,9 @@ export const alleles={id:'to-av-hver',nav:'To av hver',title:'Du har to av hvert
   const {stage}=ctx;load(stage,...peaArt);let pair=['E','E'],t=0,turn=[0,0],mix2=1,task,goal=0,layer,busy=false;
   ctx.describe('En stor gul ert med to kromosomer. På begge står det en stor E.');
   ctx.say('<p>Kromosomer kommer i par, ett fra mor og ett fra far. Erten har derfor <strong>to</strong> utgaver av genet for farge. <strong>E</strong> gir gul farge, og <strong>e</strong> gir grønn.</p>');
+  const geo=(w,h)=>{const small=w<520,s=Math.min(w*.4,h*.56),len=Math.min(h*.5,w*.42),cw=len*.17;return {small,s,len,cw,px:w*.28,y:h*.46,x:i=>w*(small?.64:.62)+i*cw*(small?3:3.4)};};
   layer=spots(ctx,[0,1].map(i=>({id:String(i),label:i?'Bytt genet fra far':'Bytt genet fra mor',rect:(w,h)=>{const g=geo(w,h);return [g.x(i)-g.cw*1.3,g.y-g.len/2-8,g.cw*2.6,g.len+16];}})),id=>{
     if (busy) return;const i=Number(id);pair[i]=pair[i]==='E'?'e':'E';turn[i]=1;ctx.describe(`Erten har ${pair.join('')} og er ${pair.includes('E')?'gul':'grønn'}.`);stage.wake();judge();});
-  const geo=(w,h)=>{const small=w<520,s=Math.min(w*.4,h*.56),len=Math.min(h*.5,w*.42),cw=len*.17;return {small,s,len,cw,px:w*.28,y:h*.46,x:i=>w*(small?.64:.62)+i*cw*(small?3:3.4)};};
   const goals=[
     ['Lag en grønn ert. Trykk på kromosomene for å bytte utgave.',()=>pair.join('')==='ee','To ganger e.','<p>Grønn farge vises bare når begge er <strong>e</strong>. En slik utgave kalles <strong>recessiv</strong>, altså vikende. <strong>E</strong> er <strong>dominant</strong>: Den vises selv om det bare er én av den.</p>'],
     ['Lag en gul ert som kan få grønne barn.',()=>pair.includes('E')&&pair.includes('e'),'En gul ert som bærer på e.','<p>Du ser ikke på erten at den har <strong>e</strong>. Hva den har av gener, kalles <strong>genotype</strong>. Det du kan se, kalles <strong>fenotype</strong>.</p>']

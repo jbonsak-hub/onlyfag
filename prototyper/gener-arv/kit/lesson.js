@@ -47,6 +47,7 @@ export const styles=`<style>
 .cy-spot{position:absolute;padding:0;border:2px dashed transparent;border-radius:16px;background:none;pointer-events:none}
 .cy-spots[data-ready] .cy-spot:not(:disabled){border-color:#9fe0c8aa;background:#9fe0c812;pointer-events:auto;cursor:pointer}
 .cy-spots .cy-spot:is(:hover,[data-over],:focus-visible){filter:none;background:#9fe0c82e;border-color:#c9ffe9}
+#r2-task:has(~#r2-extra .r2-task) [data-done]{display:none}
 .g-spots{position:absolute;inset:0;pointer-events:none}
 .g-spot{position:absolute;padding:0;border:2px solid transparent;border-radius:14px;background:none;pointer-events:auto;cursor:pointer}
 .g-spot.round{border-radius:50%}
@@ -63,7 +64,7 @@ export const styles=`<style>
 .g-bars b{font-size:12.5px}
 @keyframes cy-no{25%{transform:translateX(-7px)}60%{transform:translateX(6px)}}
 @media(max-width:760px){.cy-chip img{height:44px}.cy-tray{--n:4!important;gap:6px}.cy-chip{font-size:12.5px;padding:5px 3px}}
-@media(min-width:761px) and (max-height:740px){.cy-chip img{height:46px}}
+@media(min-width:761px) and (max-height:740px){.cy-chip{min-height:46px;padding-block:4px;font-size:13.5px}.cy-chip img{height:44px}.cy-tray{gap:6px}.r2 .r2-pick{gap:5px}.r2 .r2-pick button{min-height:36px;padding-block:4px}}
 @media(max-width:760px){.g-trnas{gap:6px}.g-trnas button{min-width:76px;padding:5px 7px 7px}.g-trnas .g-code b{width:19px}.g-tag{font-size:13px}.r2-stage{top:0!important}}
 @media(min-width:761px) and (max-height:740px){.g-letters button{min-height:50px}.g-legend{font-size:13.5px}}
 </style>`;

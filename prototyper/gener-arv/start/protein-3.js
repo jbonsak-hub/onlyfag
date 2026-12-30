@@ -138,12 +138,12 @@ export const practice={id:'fra-gen-til-protein',nav:'Øv',title:'Fra gen til pro
     draw(c,w,h) {
       backdrop(c,w,h);
       const small=w<620,n=puzzle.gene.length,kind=puzzle.kind,area=small?w:w*.52,tile=Math.min(small?(kind==='acid2'?27:36):46,(area-36)/n),letter=tile*1.12,r=small?Math.min(w*.47,h*.315):Math.min(h*.44,w*.235),useWheel=kind.startsWith('acid');
-      const x0=(small?w/2:area/2+8)-n*tile/2,showAnti=!kind.startsWith('acid2')&&kind!=='rna'&&kind!=='dna'||busy,gap=small?(useWheel?Math.min(letter*1.55,h*(kind==='acid2'?.123:.17)):h*.24):letter*2.05,top=small?(useWheel?20:h*.09):h*.5-gap*1.62;
+      const x0=(small?w/2:area/2+8)-n*tile/2,showAnti=!kind.startsWith('acid2')&&kind!=='rna'&&kind!=='dna'||busy,gap=small?(useWheel?Math.min(letter*1.55,h*(kind==='acid2'?.123:.17)):h*.24):letter*2.05,top=small?(useWheel?31:h*.1):h*.5-gap*1.62;
       const all=[['dna',puzzle.template,kind==='dna'],['rna',puzzle.rna,kind==='rna'],['anti',puzzle.anti,kind==='anti'],['acid',puzzle.acids,kind.startsWith('acid')]],rows=small?all.filter(([id])=>useWheel?(id==='acid'||id==='rna'||kind==='acid2'&&id==='dna'):true):all;
       const s=shake>0?Math.sin(shake*50)*5*shake*2:0;
       rows.forEach(([id,list,ask],k)=>{
         const y=top+k*gap,size=small?11.5:14.5;
-        label(c,rowNames[id],small?w/2:x0-2,y-size*.85,{size,weight:650,align:small?'center':'left',color:ask&&!busy?'#ffe08a':'#a9c3cf'});
+        label(c,rowNames[id],small?w/2:x0-2,y-size*.85-(id==='acid'?0:tile*.3),{size,weight:650,align:small?'center':'left',color:ask&&!busy?'#ffe08a':'#a9c3cf'});
         const hide=id==='rna'&&kind==='acid2'&&!busy||id==='anti'&&!showAnti,up=id==='dna'?true:false;
         if (id==='acid') {
           list.forEach((to,i)=>{

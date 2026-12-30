@@ -16,7 +16,7 @@ export const yeast={id:'gjær',nav:'Gjær',title:'Levende hjelpere i deigen',mou
   function done() {
     run=false;b.disabled=false;input.disabled=false;seen.add(T);ctx.describe(`Etter en time på ${T} grader fyller deigen ${Math.round(rise*100)} prosent av plassen.`);
     if (rise>.86&&!task.done) {ctx.clear('text');task.complete(`${T} grader passet.`);ctx.explain('<p>Gjær har <strong>enzymer</strong>, akkurat som oss. Enzymer er proteiner som får stoffer til å reagere raskt. De virker best ved omtrent 35 grader.</p>');
-      ctx.task('Hva skjer hvis vannet er 70 grader?',{slot:'extra',choices:['Deigen hever dobbelt så fort','Deigen hever ikke'],correct:1,wrong:'Prøv det i krukka.',onRight(){ctx.explain('<p>Over omtrent 55 grader mister enzymene formen sin, og gjæren dør. Ost, øl og yoghurt lages også med levende organismer.</p>');ctx.finish();}});}
+      ctx.task('Hva skjer hvis vannet er 70 grader?',{slot:'extra',choices:['Den hever dobbelt så fort','Den hever ikke'],correct:1,wrong:'Prøv det i krukka.',onRight(){ctx.explain('<p>Over omtrent 55 grader mister enzymene formen sin, og gjæren dør. Ost, øl og yoghurt lages også med levende organismer.</p>');ctx.finish();}});}
     else if (!task.done) task.hint(T<30?'For kaldt. Gjæren jobber sakte.':'For varmt. Enzymene i gjæren ødelegges.');
   }
   return {step(dt){if (!stage.reduced) t+=dt;if (run) {time=Math.min(1,time+dt*(stage.reduced?3:.42));rise=clamp(speed(T)*1.02)*easeInOut(time);if (time>=1) done();}

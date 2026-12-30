@@ -8,15 +8,22 @@ import {pod,peaArt} from '../kit/peas.js?v=20261230-ga1';
 
 // ---------- 7. The rabbit that gets dark where it is cold ----------
 const cold=[[.1,.1,.16],[.17,.18,.13],[.02,.42,.13],[.18,.97,.13],[.27,.97,.1],[.5,.96,.12],[.68,.96,.17],[.98,.6,.09]];
-let maskCanvas,maskCtx;
+// Both pictures are drawn once and kept until the size or the ice pack changes.
+const coats={};
+function coat(name,W,H,key,paint) {
+  const q=coats[name]??={canvas:document.createElement('canvas')},id=[W,H,key].join();
+  if (q.id!==id) {
+    q.id=id;q.canvas.width=W;q.canvas.height=H;const m=q.canvas.getContext('2d');
+    paint(m,(px,py,r,a=1,color='0,0,0')=>{const g=m.createRadialGradient(px*W,py*H,0,px*W,py*H,r*W);g.addColorStop(0,`rgba(${color},${a})`);g.addColorStop(.62,`rgba(${color},${a*.85})`);g.addColorStop(1,`rgba(${color},0)`);m.fillStyle=g;m.fillRect(0,0,W,H);});
+  }
+  return q.canvas;
+}
 // The dark coat only where the skin is cold. extra is a place with an ice pack.
 export function himalayan(c,x,y,s,{extra=null,grow=0,heat=0}={}) {
-  const h=s*479/453,k=2,W=Math.ceil(s*k),H=Math.ceil(h*k);picture(c,'rabbit',x,y,s);if (!has('rabbit-dark')) return;
-  maskCanvas??=document.createElement('canvas');if (maskCanvas.width!==W||maskCanvas.height!==H) {maskCanvas.width=W;maskCanvas.height=H;}maskCtx=maskCanvas.getContext('2d');
-  const m=maskCtx,blobs=[...cold];m.globalCompositeOperation='source-over';m.clearRect(0,0,W,H);
-  const blob=(px,py,r,a=1,color='0,0,0')=>{const g=m.createRadialGradient(px*W,py*H,0,px*W,py*H,r*W);g.addColorStop(0,`rgba(${color},${a})`);g.addColorStop(.62,`rgba(${color},${a*.85})`);g.addColorStop(1,`rgba(${color},0)`);m.fillStyle=g;m.fillRect(0,0,W,H);};
-  if (heat<1) {for (const b of blobs) blob(...b);if (extra) blob(extra[0],extra[1],.17,grow);m.globalCompositeOperation='source-in';m.drawImage(art('rabbit-dark'),0,0,W,H);c.save();c.globalAlpha*=1-heat;c.drawImage(maskCanvas,x-s/2,y-h/2,s,h);c.restore();}
-  if (heat>0) {m.globalCompositeOperation='source-over';m.clearRect(0,0,W,H);m.fillStyle='#ff7a2e';m.fillRect(0,0,W,H);blob(.55,.5,.4,1,'255,214,92');blob(.2,.36,.14,1,'255,196,80');for (const b of blobs) blob(b[0],b[1],b[2]*1.15,1,'70,90,230');if (extra) blob(extra[0],extra[1],.19,1,'70,90,230');m.globalCompositeOperation='destination-in';m.drawImage(art('rabbit'),0,0,W,H);c.save();c.globalAlpha*=heat*.93;c.drawImage(maskCanvas,x-s/2,y-h/2,s,h);c.restore();}
+  const h=s*479/453,k=Math.min(2,Math.max(1,devicePixelRatio||1)),W=Math.ceil(s*k),H=Math.ceil(h*k);picture(c,'rabbit',x,y,s);if (!has('rabbit-dark')||!has('rabbit')) return;
+  const put=(canvas,a)=>{c.save();c.globalAlpha*=a;c.drawImage(canvas,x-s/2,y-h/2,s,h);c.restore();};
+  if (heat<1) put(coat('dark',W,H,extra?[...extra,Math.round(grow*40)]:'',(m,blob)=>{for (const b of cold) blob(...b);if (extra) blob(extra[0],extra[1],.17,Math.round(grow*40)/40);m.globalCompositeOperation='source-in';m.drawImage(art('rabbit-dark'),0,0,W,H);}),1-heat);
+  if (heat>0) put(coat('heat',W,H,extra?[...extra]:'',(m,blob)=>{m.fillStyle='#ff7a2e';m.fillRect(0,0,W,H);blob(.55,.5,.4,1,'255,214,92');blob(.2,.36,.14,1,'255,196,80');for (const b of cold) blob(b[0],b[1],b[2]*1.15,1,'70,90,230');if (extra) blob(extra[0],extra[1],.19,1,'70,90,230');m.globalCompositeOperation='destination-in';m.drawImage(art('rabbit'),0,0,W,H);}),heat*.93);
 }
 const ice=(c,x,y,r)=>{c.save();c.shadowColor='#6fc4ff';c.shadowBlur=18;roundRect(c,x-r,y-r*.62,2*r,r*1.24,r*.3);const g=c.createLinearGradient(0,y-r*.6,0,y+r*.6);g.addColorStop(0,'#d9f3ff');g.addColorStop(1,'#6fb8ea');c.fillStyle=g;c.fill();c.shadowBlur=0;c.lineWidth=2.5;c.strokeStyle='#fff';c.stroke();label(c,'❄',x,y+1,{size:r*.95,color:'#1f6fae',halo:false});c.restore();};
 export const rabbit={id:'kaninen',nav:'Kaninen',title:'Når kulde bestemmer fargen',mount(ctx) {

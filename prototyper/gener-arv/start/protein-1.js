@@ -114,7 +114,7 @@ export const shape={id:'form',nav:'Form og jobb',title:'Formen bestemmer jobben'
     chips:[2,0,3,1].map(i=>order[i]).map(id=>({id,html:`<img src="${artUrl(jobs[id].art)}" alt="" draggable="false"><span>${jobs[id].name}</span>`})),
     spots:order.map((id,i)=>({id,label:jobs[id].place,rect:(w,h)=>{const [x,y,a,b]=cell(i,w,h);return [x+7,y+7,a-14,b-14];}})),
     onDrop(id,place) {
-      if (id!==place) {task.hint({antistoff:'Formen passer ikke. Hvilket protein har armer som kan gripe?',amylase:'Hvilket protein har en fure som en kjede kan ligge i?',kollagen:'Senen trenger noe langt og sterkt, som et tau.',kanal:'Hvilket protein er langt nok til å gå tvers gjennom membranen?'}[place]);return false;}
+      if (id!==place) {task.hint({antistoff:'Hvilket protein har armer som kan gripe?',amylase:'Hvilket protein har en fure som en kjede kan ligge i?',kollagen:'Senen trenger noe langt og sterkt, som et tau.',kanal:'Hvilket protein er langt nok til å gå tvers gjennom membranen?'}[place]);return false;}
       done[id]=true;since[id]=0;move.done(id);task.hint('');ctx.explain(`<p>${jobs[id].about}</p>`);
       if (order.every(key=>done[key])) {
         task.complete('Alle proteinene er på plass.');ctx.clear('controls');
@@ -122,7 +122,7 @@ export const shape={id:'form',nav:'Form og jobb',title:'Formen bestemmer jobben'
       }
       return true;
     }});
-  task=ctx.task('Dra hvert protein dit formen passer.');
+  task=ctx.task('Dra hvert protein dit det passer.');
   const scenes={
     antistoff(c,x,y,w,h,k,on) {
       const s=Math.min(w,h),vx=x+w*.5+(on?0:Math.sin(t*.8)*w*.12),vy=y+h*.36+(on?0:Math.cos(t*.6)*h*.05);

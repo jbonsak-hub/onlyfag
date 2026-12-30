@@ -40,8 +40,8 @@ export const gene={id:'gen',nav:'Et gen',title:'Et gen er en oppskrift',mount(ct
     layer=spots(ctx,Array.from({length:count},(_,i)=>({id:String(i),label:`Bokstav nummer ${i+1}: ${globin[i]} fra mor, ${sickle[i]} fra far`,rect:(w,h)=>{const g=grid(w,h);return [g.x+(i%g.cols)*g.tile,g.y+Math.floor(i/g.cols)*g.block-4,g.tile,g.high*1.8];}})),id=>{
       if (Number(id)!==at) {misses++;task.hint(misses>2?`Let i ${stage.width<520?'den tredje':'den andre'} linjen.`:'Her står det samme på begge.');return;}
       found=true;layer.end();layer=null;task.complete('Mor har A, far har T.');
-      ctx.explain('<p>Ulike utgaver av samme gen heter <strong>alleler</strong>. Bare denne ene bokstaven kan avgjøre om blodcellene blir runde eller bøyde. Du møter den igjen under Mutasjoner.</p>');
-      ctx.task('Hva er forskjellen på et gen og et kromosom?',{slot:'extra',choices:['Et gen er en bit av et kromosom','Et kromosom er en bit av et gen','Det er to ord for det samme'],correct:0,wrong:'Hvilket av dem zoomet du inn på for å finne det andre?',onRight:()=>ctx.finish()});stage.wake();
+      ctx.explain('<p>Ulike utgaver av samme gen heter <strong>alleler</strong>. Bare denne ene bokstaven kan avgjøre om blodcellene blir runde eller bøyde.</p>');
+      ctx.clear('text');ctx.task('Hva er forskjellen på et gen og et kromosom?',{slot:'extra',choices:['Et gen er en bit av et kromosom','Et kromosom er en bit av et gen','Det er to ord for det samme'],correct:0,wrong:'Hvilket av dem zoomet du inn på for å finne det andre?',onRight:()=>ctx.finish()});stage.wake();
     });stage.wake();
   });
   return {leave:()=>layer?.end(),resize:(w,h)=>layer?.place(w,h),step(dt){if (!stage.reduced) t+=dt;zoom.step(dt,stage.reduced);},draw(c,w,h){backdrop(c,w,h);zoom.draw(c,w,h);}};

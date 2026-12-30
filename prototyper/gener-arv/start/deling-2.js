@@ -104,7 +104,7 @@ export const fertilise={id:'befruktning',nav:'Befruktning',title:'En ny celle me
   function landed() {
     sex=winner.kind;tally[sex]++;mode='done';since=0;
     if (first) {first=false;task.complete(sex==='X'?'X fra mor og X fra far. Det blir en jente.':'X fra mor og Y fra far. Det blir en gutt.');ctx.explain('<p>Den befruktede eggcellen har 23 + 23 = 46 kromosomer. Så deler den seg ved mitose, igjen og igjen. Alle cellene i kroppen din kommer fra den.</p>');
-      ctx.task('Hvem sin celle avgjør om det blir gutt eller jente?',{slot:'extra',choices:['Mors eggcelle','Fars sædcelle','Begge like mye'],correct:1,wrong:'Eggcellen har alltid X. Hvilken celle kan ha noe annet?',
+      ctx.clear('text');ctx.task('Hvem sin celle avgjør om det blir gutt eller jente?',{slot:'extra',choices:['Mors eggcelle','Fars sædcelle','Begge like mye'],correct:1,wrong:'Eggcellen har alltid X. Hvilken celle kan ha noe annet?',
         onRight(){ctx.explain('<p>Halvparten av sædcellene har X og halvparten har Y. Derfor fødes det omtrent like mange gutter og jenter.</p>');ctx.finish();
           ctx.controls('<div class="g-row"><button type="button" class="secondary" data-many>100 fødsler til</button></div>').addEventListener('click',event=>{if (event.target.closest('[data-many]')) {for (let i=0;i<100;i++) tally[Math.random()<.5?'X':'Y']++;stage.wake();}});}});}
   }

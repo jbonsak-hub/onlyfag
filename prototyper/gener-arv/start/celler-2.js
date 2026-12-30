@@ -52,7 +52,7 @@ export const pairs={id:'par',nav:'23 par',title:'Ett sett fra mor og ett fra far
 export const ladder={id:'baser',nav:'Basene',title:'A med T, G med C',mount(ctx) {
   const {stage}=ctx,text='GATTACAC',partner=complement(text),full=text+'TGGACTGA'+text.slice(0,4);let at=0,t=0,arrive=1,wrong=null,twist=0,goal=0,turn=0,mode='build',task,hold=null,misses=0,wide=0;
   ctx.describe('En tråd med åtte baser henger øverst. Plassene under er tomme.');
-  ctx.say('<p>De fire basene er <strong>adenin</strong> (A), <strong>tymin</strong> (T), <strong>guanin</strong> (G) og <strong>cytosin</strong> (C). Se på formen i enden av hver base.</p>');
+  ctx.say('<p>De fire basene er <strong>adenin</strong> (A), <strong>tymin</strong> (T), <strong>guanin</strong> (G) og <strong>cytosin</strong> (C). Se på formen i enden av hver.</p>');
   on(ctx.controls(letterButtons('ATGC')),'[data-base]',b=>add(b.dataset.base));
   task=ctx.task('Bygg den andre tråden. Velg basen som passer inn i den over.');
   function add(b) {
@@ -69,7 +69,7 @@ export const ladder={id:'baser',nav:'Basene',title:'A med T, G med C',mount(ctx)
     input.addEventListener('input',()=>{
       goal=Number(input.value);stage.wake();if (goal<.93||go.done) return;
       go.complete('En vridd stige kalles en <strong>dobbel heliks</strong>.');
-      setTimeout(()=>ctx.task(`En annen DNA-tråd har rekkefølgen ${letters('ATTGC')}. Hva står på motsatt side?`,{slot:'extra',choices:[letters('TAACG'),letters('ATTGC'),letters('CGGTA')],correct:0,wrong:'Ta én og én bokstav: A gir T, T gir A.',onRight(){ctx.explain('<p>Kjenner du den ene tråden, kjenner du også den andre. Derfor kan DNA kopieres, og derfor kan arv fungere.</p>');ctx.finish();}}),stage.reduced?0:900);
+      setTimeout(()=>ctx.clear('text')??ctx.task(`En annen DNA-tråd har rekkefølgen ${letters('ATTGC')}. Hva står på motsatt side?`,{slot:'extra',choices:[letters('TAACG'),letters('ATTGC'),letters('CGGTA')],correct:0,wrong:'Ta én og én bokstav: A gir T, T gir A.',onRight(){ctx.explain('<p>Kjenner du den ene tråden, kjenner du også den andre. Derfor kan DNA kopieres, og derfor kan arv fungere.</p>');ctx.finish();}}),stage.reduced?0:900);
     });
   }
   return {

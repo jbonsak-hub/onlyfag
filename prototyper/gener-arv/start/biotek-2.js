@@ -53,7 +53,7 @@ const jobs=['Ta ut stamceller','Klipp i stamcellene med CRISPR','Fjern de syke s
 export const cure={id:'kuren',nav:'Kuren',title:'Fri fra sigdcellene',mount(ctx) {
   const {stage}=ctx,vessel=new Vessel(8,26);load(stage,'rbc','sickle','hemoglobin');let move,task,well=false,t=0;const at={};
   ctx.describe('Sigdformede blodceller har satt seg fast i en trang blodåre. Under er det fire tomme trinn.');
-  ctx.say('<p>Husker du sigdcellene? I 2023 ble den første behandlingen med CRISPR godkjent. Blodceller lages av <strong>stamceller</strong> i beinmargen. Derfor må stamcellene endres.</p>');
+  ctx.say('<p>Blodceller lages av <strong>stamceller</strong> i beinmargen. I 2023 ble det godkjent å behandle sigdcellesykdom ved å endre dem med CRISPR.</p>');
   const steps=(w,h)=>{const small=w<520,cols=small?2:4,W=w*.94,cw=W/cols,top=h*(small?.56:.68),ch=(h*.97-top)/(small?2:1);return i=>[w*.03+(i%cols)*cw+4,top+Math.floor(i/cols)*ch+4,cw-8,ch-8];};
   move=carry(ctx,{label:'Trinn i behandlingen',columns:1,chips:shuffled([0,1,2,3]).map(i=>({id:String(i),html:jobs[i]})),spots:jobs.map((_,i)=>({id:String(i),label:`Trinn ${i+1}`,rect:(w,h)=>steps(w,h)(i)})),
     onDrop(id,k){if (id!==k) {task.hint(['Først må legene ha noen celler å jobbe med.','Hva må gjøres med cellene mens de er utenfor kroppen?','De nye cellene trenger plass i beinmargen.','Helt til slutt skal cellene hjem igjen.'][k]);return false;}at[k]=0;move.done(k);task.hint('');if (Object.keys(at).length===4) {move.end();ctx.clear('controls','text');well=true;task.complete('Nå lages det runde blodceller.');ctx.describe('Blodcellene er runde og strømmer fritt.');

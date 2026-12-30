@@ -1,4 +1,4 @@
-import {load,picture,label,chip,pointer,glow,backdrop,clamp,lerp,smooth,easeInOut,easeOut,seeded,tau,tube,drawHelix,drawBase,near,alpha,ink,ball,mix,light,dark,shuffled,pick,bases,complement,dnaPair,drawCell,nb} from '../kit/paint.js?v=20261230-ga1';
+import {load,picture,label,chip,pointer,glow,backdrop,clamp,lerp,smooth,easeInOut,easeOut,seeded,tau,tube,drawHelix,drawBase,near,alpha,ink,ball,mix,light,dark,shuffled,pick,bases,complement,dnaPair,stampCell,drawCell,nb} from '../kit/paint.js?v=20261230-ga1';
 import {on,letters,letterButtons} from '../kit/lesson.js?v=20261230-ga1';
 import {spots} from '../kit/spots.js?v=20261230-ga1';
 import {Division} from '../kit/division.js?v=20261230-ga1';
@@ -11,9 +11,11 @@ export const wound={id:'sar',nav:'Et sår gror',title:'Hva skjer når et sår gr
   ctx.say('<p>Du har fått et kutt. Etter en uke er det borte. Huden har laget nye celler som fyller hullet.</p>');
   function fill(w,h) {
     W=w;H=h;r=Math.sqrt(w*h)/(w<520?15:19);cells=[];const dx=r*1.86,dy=r*1.62;
-    for (let j=-1;j*dy<h+r;j++) for (let i=-1;i*dx<w+r;i++) {const x=(i+(j%2?.5:0))*dx+(random()-.5)*r*.3,y=j*dy+(random()-.5)*r*.3;if (Math.abs(x-w/2-Math.sin(y/h*5)*w*.03)>w*(.135+.05*Math.sin(y/h*7+1))) cells.push({x,y,r,s:1,p:random()*6,age:9});}
+    for (let j=-1;j*dy<h+r;j++) for (let i=-1;i*dx<w+r;i++) {const x=(i+(j%2?.5:0))*dx+(random()-.5)*r*.3,y=j*dy+(random()-.5)*r*.3;if (!hole(x,y)) cells.push({x,y,r,s:1,p:random()*6,age:9});}
   }
-  const open=q=>{let n=0;for (let a=0;a<8;a++) {const x=q.x+Math.cos(a/8*tau)*r*1.75,y=q.y+Math.sin(a/8*tau)*r*1.75;if (x<0||y<0||x>W||y>H) continue;if (!cells.some(o=>o!==q&&Math.hypot(o.x-x,o.y-y)<r*1.02)) n++;}return n;};
+  // The wound. Only free places in it are filled.
+  const hole=(x,y)=>Math.abs(x-W/2-Math.sin(y/H*5)*W*.03)<=W*(.135+.05*Math.sin(y/H*7+1));
+  const open=q=>{let n=0;for (let a=0;a<8;a++) {const x=q.x+Math.cos(a/8*tau)*r*1.75,y=q.y+Math.sin(a/8*tau)*r*1.75;if (y<0||y>H||!hole(x,y)) continue;if (!cells.some(o=>o!==q&&Math.hypot(o.x-x,o.y-y)<r*1.02)) n++;}return n;};
   const edge=()=>cells.filter(q=>q.age>.8&&q.x>0&&q.x<W&&q.y>0&&q.y<H&&open(q)>0);
   function divide(q) {
     let best=null;for (let a=0;a<16;a++) {const x=q.x+Math.cos(a/16*tau)*r*1.75,y=q.y+Math.sin(a/16*tau)*r*1.75,free=Math.min(...cells.filter(o=>o!==q).map(o=>Math.hypot(o.x-x,o.y-y)));if (!best||free>best[0]) best=[free,a/16*tau];}
@@ -39,18 +41,18 @@ export const wound={id:'sar',nav:'Et sår gror',title:'Hva skjer når et sår gr
       if (stage.reduced) dt*=3;else t+=dt;
       for (const q of cells) {q.age+=dt;q.r=near(q.r,r,dt,1.9);}
       relax(dt);
-      if (auto&&!healed) {since+=dt;if (since>.09) {since=0;const e=edge();if (e.length) for (let i=0;i<4&&e.length;i++) divide(e.splice(Math.floor(Math.random()*e.length),1)[0]);else if (cells.every(q=>q.age>.8)) done();}}
+      if (auto&&!healed) {since+=dt;if (since>.09) {since=0;const e=edge();if (e.length) for (let i=0;i<4&&e.length;i++) divide(e.splice(Math.floor(Math.random()*e.length),1)[0]);else if (cells.every(q=>q.age>.8)) done();if (!healed&&(filling+=.09)>7) done();}}
     },
     draw(c,w,h) {
       c.fillStyle='#3a1216';c.fillRect(0,0,w,h);const g=c.createRadialGradient(w/2,h/2,0,w/2,h/2,w*.4);g.addColorStop(0,'#8d1d22');g.addColorStop(1,'#4a1418');c.fillStyle=g;c.fillRect(0,0,w,h);
-      for (const q of cells) {const fresh=clamp(1-q.age/3);drawCell(c,q.x,q.y,q.r*1.03,{color:mix('#d98a6d','#ffd2a8',fresh),nucleus:1,nucleusColor:'#7a5fd0',wobble:.05,time:q.p+t*.3});if (fresh>.05) glow(c,q.x,q.y,q.r*1.3,'#ffe9c9',.25*fresh);}
+      for (const q of cells) {const fresh=clamp(1-q.age/3);stampCell(c,q.x,q.y,q.r*.96,{color:mix('#d98a6d','#ffd2a8',Math.round(fresh*5)/5),nucleusColor:'#7a5fd0',variant:Math.floor(q.p)%6});if (fresh>.6) glow(c,q.x,q.y,q.r*1.3,'#ffe9c9',.6*(fresh-.6));}
     }
   };
   function relax(dt) {
     for (let it=0;it<2;it++) for (let i=0;i<cells.length;i++) for (let j=i+1;j<cells.length;j++) {const a=cells[i],b=cells[j],dx=b.x-a.x,dy=b.y-a.y;if (Math.abs(dx)>r*2||Math.abs(dy)>r*2) continue;const d=Math.hypot(dx,dy)||.01,want=(a.r+b.r)*.88;if (d<want&&(a.age<4||b.age<4)) {const f=(want-d)/d*.5*Math.min(1,dt*9),m=a.age<b.age?.75:.25;a.x-=dx*f*m*2;a.y-=dy*f*m*2;b.x+=dx*f*(1-m)*2;b.y+=dy*f*(1-m)*2;}}
   }
 }};
-let since=0;
+let since=0,filling=0;
 
 // ---------- 2. Copy the DNA first ----------
 export const replicate={id:'kopier-dna',nav:'Kopier DNA',title:'Først må DNA kopieres',mount(ctx) {
@@ -81,9 +83,9 @@ export const replicate={id:'kopier-dna',nav:'Kopier DNA',title:'Først må DNA k
       if (mode==='run') {goal=Math.min(text.length+14,goal+dt*(stage.reduced?90:lerp(2,11,smooth(begin,begin+16,goal))));filled=Math.max(filled,Math.min(2*text.length,2*Math.floor(goal+need)));if (goal>=text.length+13.9) finished();}
       fork=goal;},
     draw(c,w,h) {
-      backdrop(c,w,h,'#12385a');const small=w<520,k=small?24:Math.min(40,w/19),L=k*1.18,y=h/2,x=w*.62,at=i=>x+(i-fork-need+.5)*k;
+      backdrop(c,w,h,'#12385a');const small=w<520,k=small?24:Math.min(40,w/19),L=k*1.18,y=h/2,x=w*.62,cam=Math.min(fork,text.length-need-(w*.95-x)/k),at=i=>x+(i-cam-need+.5)*k;
       const f=i=>smooth(need+1.5,-2.4,i-fork),D=Math.min(h*.255,L*3.1),mid=i=>D*f(i),top=i=>y-mid(i)-L,low=i=>y+mid(i)+L;
-      const from=Math.max(0,Math.floor(fork+need-x/k)-1),to=Math.min(text.length,Math.ceil(fork+need+(w-x)/k)+1),line=(fn,a,b,s)=>{const out=[];for (let i=a;i<=b;i+=.5) out.push([at(i-.5),fn(i-.5)+s]);return out;};
+      const from=Math.max(0,Math.floor(cam+need-x/k)-1),to=Math.min(text.length,Math.ceil(cam+need+(w-x)/k)+1),line=(fn,a,b,s)=>{const out=[];for (let i=a;i<=b;i+=.5) out.push([at(i-.5),fn(i-.5)+s]);return out;};
       if (to>from) {tube(c,line(top,from,to,-k*.12),k*.27,'#c7d6e2');tube(c,line(low,from,to,k*.12),k*.27,'#c7d6e2');}
       const nTop=Math.ceil(filled/2),nLow=Math.floor(filled/2),lag=arrive<1?1:0;
       if (nTop-(filled%2?lag:0)>from) tube(c,line(i=>top(i)+2*L,from,nTop-(filled%2?lag:0),k*.12),k*.27,'#4fd08f');
