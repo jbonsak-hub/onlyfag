@@ -31,6 +31,19 @@ export const utsnitt = {
   'ivrea': [0.52099681, 0.52305875, 0.35720989, 0.35892817],
   'japan': [0.86019501, 0.92036054, 0.36065969, 0.41079763],
   'jurua': [0.31712411, 0.317337, 0.51358921, 0.51376662],
+  'k-batagaika': [0.87406669, 0.87465553, 0.2421551, 0.2426458],
+  'k-bengal': [0.74188735, 0.75922376, 0.42740086, 0.44184787],
+  'k-florida': [0.2606625, 0.28600417, 0.40962476, 0.43074282],
+  'k-hawaii': [0.06473128, 0.07082427, 0.44186381, 0.4469413],
+  'k-india': [0.63457798, 0.80431091, 0.3899962, 0.53144031],
+  'k-lytton': [0.15401002, 0.17043442, 0.33078322, 0.34447022],
+  'k-nordatlanteren': [0.23055556, 0.60277778, 0.12751366, 0.46642027],
+  'k-norden': [0.425, 0.59722222, 0.18769707, 0.33255855],
+  'k-perth': [0.81854619, 0.82589825, 0.59067956, 0.59680628],
+  'k-peru': [0.23846227, 0.31153773, 0.49184668, 0.55274289],
+  'k-rondonia': [0.32312337, 0.32743219, 0.52640665, 0.52999734],
+  'k-stillehav': [0.82777778, 1.31111111, 0.37121704, 0.62142084],
+  'k-verden': [0.0, 1.0, 0.14145531, 0.69881009],
   'l-delta': [0.52832951, 0.52878161, 0.28901292, 0.28938967],
   'l-dyner': [0.54192305, 0.54279917, 0.56925456, 0.56998467],
   'l-karst': [0.80671025, 0.80712308, 0.42822217, 0.42856619],
@@ -80,7 +93,7 @@ export const utsnitt = {
 };
 
 // Kart som kan vises rundt de andre når eleven zoomer ut.
-export const omland = ['u-afrika', 'u-alpene', 'u-amazonas', 'u-asia', 'u-europa', 'u-island', 'u-jurua', 'u-karst', 'u-mississippi', 'u-namib', 'u-norden', 'u-nordnorge', 'u-nordvest', 'u-patagonia', 'u-sibir', 'u-soramerika', 'u-sorvest', 'u-stillehavet', 'u-sunda', 'u-thailand', 'u-usa', 'fk-alpene', 'fk-skandinavia', 'indonesia', 'island', 'japan', 'romerike', 'sornorge', 'verden'];
+export const omland = ['u-afrika', 'u-alpene', 'u-amazonas', 'u-asia', 'u-europa', 'u-island', 'u-jurua', 'u-karst', 'u-mississippi', 'u-namib', 'u-norden', 'u-nordnorge', 'u-nordvest', 'u-patagonia', 'u-sibir', 'u-soramerika', 'u-sorvest', 'u-stillehavet', 'u-sunda', 'u-thailand', 'u-usa', 'fk-alpene', 'fk-skandinavia', 'indonesia', 'island', 'japan', 'romerike', 'sornorge', 'verden', 'k-verden'];
 
 // Posisjon i prosent av kartet for en lengde- og breddegrad.
 export function p(kart, lengde, bredde) {

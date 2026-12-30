@@ -84,5 +84,74 @@ export const readiness = {
       ],
       "questionHint": "Bruk kartet."
     }
+  ],
+  "klima": [
+    {
+      "id": "energi",
+      "title": "Vær, klima og energi",
+      "checks": [
+        "Jeg kan forklare forskjellen på vær og klima, og hvorfor klima måles over en normalperiode på 30 år.",
+        "Jeg kan nevne de fem delene av klimasystemet og gi eksempler på hvordan de påvirker hverandre.",
+        "Jeg kan forklare hvorfor det er varmere ved ekvator enn ved polene, og hvorfor vi har årstider.",
+        "Jeg kan tegne drivhuseffekten og skille mellom kortbølget stråling fra sola og langbølget stråling fra jorda.",
+        "Jeg kan forklare hva albedo er, og sammenligne snø, ørken, skog og hav."
+      ],
+      "questions": [
+        "Det er ofte kaldere en stjerneklar vinternatt enn en overskyet. Hvorfor? Hva har det med drivhuseffekten å gjøre?",
+        "Tromsø har sol hele døgnet i juni, men er likevel kjøligere enn Oslo. Forklar.",
+        "En venn sier at den kalde vinteren i fjor viser at klimaet ikke blir varmere. Hva svarer du?"
+      ]
+    },
+    {
+      "id": "vind-og-nedbor",
+      "title": "Lufttrykk, vind og nedbør",
+      "checks": [
+        "Jeg kan forklare hvorfor det blåser, og hvordan lufta beveger seg rundt høytrykk og lavtrykk på begge halvkuler.",
+        "Jeg kan lese et værkart og si hvor det blåser mest.",
+        "Jeg kan forklare pålandsvind, fralandsvind og fønvind.",
+        "Jeg kan forklare hvordan skyer dannes, og sammenligne orografisk nedbør, konvektiv nedbør og frontnedbør.",
+        "Jeg kan skille mellom varmfront, kaldfront og okklusjon."
+      ],
+      "questions": [
+        "Brekke får tolv ganger så mye nedbør som Skjåk. Tegn et snitt fra kysten og over fjellene, og forklar.",
+        "Sunndalsøra målte 19 grader 2. januar 2020. Hvordan kan det bli så varmt midt på vinteren?",
+        "Hva slags vær gir et høytrykk over Østlandet i juli, og hva gir det i januar? Hvorfor er det forskjell?"
+      ]
+    },
+    {
+      "id": "sirkulasjon",
+      "title": "Vindbelter, havstrømmer og klimasoner",
+      "checks": [
+        "Jeg kan forklare hvorfor det er regnskog ved ekvator og ørken rundt 30 grader nord og sør.",
+        "Jeg kan plassere passatene, vestavindene, ITCZ og polarfronten på et kart.",
+        "Jeg kan forklare hvorfor monsunen snur, og hva den betyr for folk i India.",
+        "Jeg kan lese et klimadiagram og si hvilken klimasone det hører til.",
+        "Jeg kan forklare hva som driver havstrømmene, og hvordan de påvirker klimaet i Norge.",
+        "Jeg kan forklare hva som skjer under El Niño og La Niña."
+      ],
+      "questions": [
+        "Bergen og Nain ligger på omtrent samme breddegrad. Hvorfor er januar rundt 20 grader varmere i Bergen?",
+        "Følg regnbeltet gjennom året. Hvordan påvirker det en bonde sør i Mali?",
+        "Hvorfor kan smeltevann fra Grønland påvirke havstrømmene?"
+      ]
+    },
+    {
+      "id": "klimaendringer",
+      "title": "Klimaendringer",
+      "checks": [
+        "Jeg kan nevne naturlige årsaker til klimaendringer og si omtrent hvor lang tid de bruker.",
+        "Jeg kan forklare hvordan vi vet at oppvarmingen nå skyldes menneskelige utslipp.",
+        "Jeg kan tegne karbonets kretsløp med de største karbonlagrene og vise hva vi har endret.",
+        "Jeg kan sammenligne land ut fra totale utslipp, utslipp per person, utslipp over tid og forbruk.",
+        "Jeg kan forklare forskjellen på en forsterkende og en dempende tilbakekobling, og hva et vippepunkt er.",
+        "Jeg kan forklare havnivåstigning, havforsuring og hvorfor ekstremvær endrer seg.",
+        "Jeg kan skille mellom utslippskutt og klimatilpasning og gi eksempler fra ulike steder."
+      ],
+      "questions": [
+        "Hvem har størst ansvar for å kutte utslipp: Kina, USA, Norge eller Qatar? Bruk minst to måter å måle utslipp på.",
+        "Hvorfor varmes Arktis raskere enn resten av jorda? Få med albedo og tilbakekobling.",
+        "Velg ett sted i Norge og ett i et fattig land. Hvordan merker de klimaendringene, og hva kan de gjøre?"
+      ]
+    }
   ]
 };

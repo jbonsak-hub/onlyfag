@@ -1,5 +1,5 @@
 // Svartypene i oppgavene: valg, tekst, brøk, brikker som dras på plass, og klikk i kartet.
-import { el, hoydeVed, klem, lengdetekst, plasser, tall } from './kart.js?v=k6';
+import { el, hoydeVed, klem, lengdetekst, plasser, tall } from './kart.js?v=k7';
 
 const stokk = liste => {
   const kopi = [...liste];
@@ -29,6 +29,7 @@ function naermest(p, linje, forhold) {
 }
 function avstandTil(rute, p, mal) {
   if (mal.hoyde) { const h = rute.H ? hoydeVed(rute.H, ...p) : Infinity; return h >= mal.hoyde[0] && h <= mal.hoyde[1] ? 0 : Infinity; }
+  if (mal.x) return rute.iX(mal.x, p) ? 0 : Infinity;
   if (mal.punkt) return rute.avstand(p, mal.punkt);
   if (mal.sirkel) return Math.max(0, rute.avstand(p, mal.sirkel) - rute.avstand(mal.sirkel, [mal.sirkel[0] + mal.sirkel[2], mal.sirkel[1]]));
   if (mal.flate) return inni(p, mal.flate) ? 0 : rute.avstand(p, naermest(p, [...mal.flate, mal.flate[0]], rute.forhold));
@@ -63,7 +64,7 @@ function pekSvar({ part, state, kart, endret }) {
   return {
     node: null,
     klar: () => Boolean(state.pek),
-    vent: 'Klikk i kartet.',
+    vent: 'Klikk i ' + (kart.flatenavn ?? 'kartet') + '.',
     riktig: () => { vurder(); return Boolean(resultat?.ok); },
     tekst: () => { vurder(); return resultat?.ok ? 'Riktig.' : resultat?.tekst; },
     tegn(sjekket) {
@@ -252,6 +253,19 @@ function brokSvar({ part, state, id, endret, sjekk }) {
   };
 }
 
+// Glideren under figuren er svaret: eleven stiller den inn og sjekker.
+function stillSvar({ part, state, kart, endret }) {
+  const { min, maks, omraader = [[min, maks]], lavt = 'Dra glideren mer mot høyre.', hoyt = 'Dra glideren mer mot venstre.', tekst, fasit = (min + maks) / 2 } = part.still;
+  if (state.still !== undefined) kart.settVerdi(state.still);
+  kart.vedVerdi = v => { if (v !== state.still) { state.still = v; endret(); } };
+  const ok = () => omraader.some(([a, b]) => state.still >= a && state.still <= b);
+  return {
+    node: null, klar: () => state.still !== undefined, vent: 'Dra i glideren.', riktig: ok,
+    tekst: () => ok() ? 'Riktig.' : tekst ?? (state.still < min ? lavt : hoyt),
+    visFasit: () => { if (!ok()) { state.still = fasit; kart.settVerdi(fasit); } }, tegn() {},
+  };
+}
+
 function skriveSvar({ state, id, part }) {
   const felt = el('textarea', { id, rows: 2 });
   felt.value = state.draft ?? '';
@@ -285,7 +299,7 @@ export function renderResponse(part, state, sectionId, kart, figur) {
   const id = sectionId + '-response', fasitId = sectionId + '-fasit';
   const melding = el('p', { class: 'land-practice-feedback', role: 'status' }), boks = fasitboks(part, state, fasitId);
   const hoved = el('button', { type: 'button', class: 'land-action land-primary', 'aria-controls': fasitId }), vis = el('button', { type: 'button', class: 'land-action' }, 'Vis fasit');
-  const type = part.pek ? pekSvar : part.plasser ? plasserSvar : part.matching ? matcheSvar : part.brok ? brokSvar : part.choices ? valgSvar : skriveSvar;
+  const type = part.still ? stillSvar : part.pek ? pekSvar : part.plasser ? plasserSvar : part.matching ? matcheSvar : part.brok ? brokSvar : part.choices ? valgSvar : skriveSvar;
   const svar = type({
     part, state, id, kart, figur, sjekk: () => hoved.disabled || hoved.click(),
     endret: () => { state.revealed = false; state.sjekket = false; oppdater(); },
@@ -303,13 +317,15 @@ export function renderResponse(part, state, sectionId, kart, figur) {
     if (apen) kart?.visJord();
     kart?.fasit(apen, part.fasitlag);
   }
+  // Figurer som blir stående på skjermen, lar siden rulle fram til forklaringen.
+  const visBoks = () => { if (state.revealed && kart?.staar) requestAnimationFrame(() => boks.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })); };
   hoved.addEventListener('click', () => {
     if (state.revealed) { state.revealed = false; state.sjekket = false; }
     else if (svar.fri) state.revealed = true;
     else { state.sjekket = true; state.revealed = svar.enGang || svar.riktig(); }
-    oppdater();
+    oppdater(); visBoks();
   });
-  vis.addEventListener('click', () => { svar.visFasit?.(); state.revealed = true; state.sjekket = Boolean(svar.visFasit); oppdater(); hoved.focus({ preventScroll: true }); });
+  vis.addEventListener('click', () => { svar.visFasit?.(); state.revealed = true; state.sjekket = Boolean(svar.visFasit); oppdater(); hoved.focus({ preventScroll: true }); visBoks(); });
   oppdater();
   return [svar.node, el('div', { class: 'land-practice-actions' }, hoved, vis, melding), boks].filter(Boolean);
 }

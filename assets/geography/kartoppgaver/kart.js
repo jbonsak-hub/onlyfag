@@ -1,11 +1,11 @@
 // Terrengkart til oppgavene: zoom, punkter, linjer, profil, linjal og fasit tegnet rett i kartet.
 // Posisjoner er prosent av kartet: [0, 0] er øverst til venstre, [100, 100] nederst til høyre.
-import { Omland } from './omland.js?v=k6';
-import { intro } from './intro.js?v=k6';
+import { Omland } from './omland.js?v=k7';
+import { intro } from './intro.js?v=k7';
 
-const V = 'k6';
+const V = 'k7';
 const mappe = new URL('./kart/', import.meta.url);
-const url = navn => new URL(navn + '?v=' + V, mappe).href;
+export const url = navn => new URL(navn + '?v=' + V, mappe).href;
 const NS = 'http://www.w3.org/2000/svg';
 
 export function el(tag, attrs = {}, ...barn) {
@@ -14,13 +14,13 @@ export function el(tag, attrs = {}, ...barn) {
   node.append(...barn.filter(b => b !== null && b !== undefined && b !== false));
   return node;
 }
-const sv = (tag, attrs = {}, ...barn) => {
+export const sv = (tag, attrs = {}, ...barn) => {
   const node = document.createElementNS(NS, tag);
   for (const [navn, verdi] of Object.entries(attrs)) node.setAttribute(navn, verdi);
   node.append(...barn);
   return node;
 };
-const klem = (v, a, b) => Math.max(a, Math.min(b, v));
+export const klem = (v, a, b) => Math.max(a, Math.min(b, v));
 
 const lager = new Map();
 function hent(navn, les) {
@@ -34,7 +34,7 @@ function hent(navn, les) {
 export const hentJson = navn => hent(navn + '.json', svar => svar.json());
 
 // Høydene ligger som gzip av delta-kodede heltall, rad for rad.
-async function hentHoyder(id) {
+export async function hentHoyder(id) {
   const { hoyder: { w, h, e } } = await hentJson(id);
   return hent(id + '.bin', async svar => {
     const strom = (await svar.blob()).stream().pipeThrough(new DecompressionStream('gzip'));
@@ -50,7 +50,7 @@ async function hentHoyder(id) {
     return { w, h, verdier };
   });
 }
-function hoydeVed({ w, h, verdier }, u, v) {
+export function hoydeVed({ w, h, verdier }, u, v) {
   const x = klem(u / 100 * w - .5, 0, w - 1.001), y = klem(v / 100 * h - .5, 0, h - 1.001);
   const i = Math.floor(x), j = Math.floor(y), p = x - i, q = y - j, a = j * w + i;
   return (verdier[a] * (1 - p) + verdier[a + 1] * p) * (1 - q) + (verdier[a + w] * (1 - p) + verdier[a + w + 1] * p) * q;
@@ -77,16 +77,18 @@ class Rute {
     this.eier = eier; this.id = spec.id; this.indeks = indeks; this.forhold = spec.forhold ?? 1.2;
     this.k = 1; this.x = 0; this.y = 0;
     if (spec.foto) { this.foto(spec); return; }
-    this.bilde = el('img', { src: url(spec.id + '.webp'), alt: '', draggable: 'false', decoding: 'async' });
+    // Ruta kan også vise et bilde (src) eller en tegning (tegn) i stedet for et kart.
+    const flat = spec.src || spec.tegn;
+    this.bilde = spec.tegn ? el('div', { class: 'kart-tegning' }, spec.tegn()) : el('img', { src: spec.src ?? url(spec.id + '.webp'), alt: '', draggable: 'false', decoding: 'async' });
     this.svg = sv('svg', { viewBox: '0 0 1000 ' + 1000 / this.forhold, 'aria-hidden': 'true' });
     this.under = sv('g'); this.over = sv('g'); this.svg.append(this.under, this.over);
     this.lag = el('div', { class: 'kart-lag' });
     this.innhold = el('div', { class: 'kart-innhold' }, this.bilde, this.svg, this.lag);
     this.rot = el('div', { class: 'kart-rute', style: 'aspect-ratio:' + this.forhold }, this.innhold);
     if (spec.navn) this.rot.append(el('span', { class: 'kart-navn' }, spec.navn));
-    this.info = hentJson(spec.id);
+    this.info = flat ? Promise.resolve({ b: spec.b ?? 1500, flat: true }) : hentJson(spec.id);
     this.info.then(d => { this.data = d; this.start(); this.skarpt(); this.malestokk(); }).catch(() => eier.feil());
-    if (!eier.spec.fast && !eier.spec.ruter) this.omland = new Omland(this, url, el);
+    if (!eier.spec.fast && !eier.spec.ruter && !flat) this.omland = new Omland(this, url, el);
     this.minK = this.omland?.minK ?? 1;
     if (!eier.spec.fast) this.styring();
   }
@@ -136,6 +138,7 @@ class Rute {
     return [x * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * y))) * 180 / Math.PI];
   }
   avstand(a, b) {
+    if (this.data.flat) return Math.hypot(a[0] - b[0], (a[1] - b[1]) / this.forhold);
     const [l1, f1, l2, f2] = [...this.geo(a), ...this.geo(b)].map(g => g * Math.PI / 180);
     const s = Math.sin((f2 - f1) / 2) ** 2 + Math.cos(f1) * Math.cos(f2) * Math.sin((l2 - l1) / 2) ** 2;
     return 2 * 6371 * Math.asin(Math.sqrt(s));
@@ -189,7 +192,7 @@ class Rute {
     let flyttet = 0, avstand = 0;
     const lokal = e => { const r = this.rot.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     this.rot.addEventListener('wheel', e => {
-      if (e.deltaY > 0 && (this.k <= this.minK || this.k === 1 && !e.ctrlKey && kanRulle(this.rot))) return;
+      if (this.eier.spec.maksZoom === 1 || e.deltaY > 0 && (this.k <= this.minK || this.k === 1 && !e.ctrlKey && kanRulle(this.rot))) return;
       e.preventDefault(); this.gliing = -1;
       this.zoom(Math.exp(-klem(e.deltaY, -120, 120) * .0022), ...lokal(e));
     }, { passive: false });
@@ -243,7 +246,7 @@ class Rute {
   }
 
   malestokk() {
-    if (!this.data || !this.maal) return;
+    if (!this.data || this.data.flat || !this.maal) return;
     const perPx = this.bredde() / this.rot.clientWidth / this.k;
     if (!Number.isFinite(perPx) || perPx <= 0) return;
     this.maal.hidden = perPx * this.rot.clientWidth > 8000; // målestokken varierer for mye med breddegraden
@@ -279,7 +282,7 @@ const kanRulle = node => {
   }
   return false;
 };
-const plasser = (node, [u, v]) => { node.style.left = u + '%'; node.style.top = v + '%'; };
+export const plasser = (node, [u, v]) => { node.style.left = u + '%'; node.style.top = v + '%'; };
 
 // Profil: høyde langs en linje, eventuelt med jordskjelv i dypet.
 export class Profil {
@@ -361,8 +364,8 @@ function tekst(x, y, innhold, anker = 'start', klasse = '') {
 export class Terrengkart {
   constructor(spec) {
     this.spec = spec;
-    [this.ute, this.introtekst] = spec.intro ?? (spec.ruter ? [] : intro[spec.id] ?? []);
-    const liste = spec.ruter ?? [{ id: spec.id, forhold: spec.forhold }];
+    [this.ute, this.introtekst] = spec.intro ?? (spec.ruter || !spec.id ? [] : intro[spec.id] ?? []);
+    const liste = spec.ruter ?? [{ id: spec.id, src: spec.src, tegn: spec.tegn, forhold: spec.forhold }];
     this.ruter = liste.map((r, i) => new Rute(this, r, i));
     const kol = spec.kol ?? 1, rad = Math.ceil(liste.length / kol);
     this.flate = el('div', { class: 'kart-ruter', style: '--kol:' + kol }, ...this.ruter.map(r => r.rot));
@@ -370,7 +373,7 @@ export class Terrengkart {
     if (kol === 3) this.surface.classList.add('tre-kol', ...(rad === 1 ? ['en-rad'] : []));
     this.surface.setAttribute('aria-label', spec.alt ?? '');
     this.surface.setAttribute('role', 'group');
-    if (liste.length === 1 && !spec.fast) this.knapper();
+    if (liste.length === 1 && !spec.fast && spec.maksZoom !== 1) this.knapper();
     if (spec.linjal || spec.profil) this.tegnelinje();
     if (spec.elveprofil) this.elver();
     if (spec.hav) this.havglider();
@@ -415,7 +418,10 @@ export class Terrengkart {
   // Introduksjonen: kartet ligger langt ute til eleven zoomer inn. `ferdig` kalles når kartet er inne, eller med en gang hvis det ikke går an å zoome ut.
   introduser(ferdig) {
     const r = this.ruter[0];
-    if (!this.hjem || !this.ute || r.minK > .75) return ferdig();
+    if (!this.hjem || !this.ute || r.minK > .75) {
+      if (!this.spec.intro) return ferdig();
+      this.vedInne = ferdig; return 'uten zoom';
+    }
     this.vedInne = ferdig;
     if (this.klar) return;
     this.venter = true; r.start();
@@ -425,6 +431,7 @@ export class Terrengkart {
   // Én rolig bevegelse fra verden og inn til stedet. Kartene hentes først, så bildet ikke hakker underveis.
   async inn() {
     const r = this.ruter[0];
+    if (!this.klar && this.vedInne) return this.vedInne();
     if (!this.venter) return r.gli(1);
     if (this.zoomerInn) return;
     this.zoomerInn = true; this.surface.classList.add('zoomer-inn');
@@ -648,6 +655,7 @@ export class Terrengkart {
       c.putImageData(d, 0, 0);
     };
     glider.addEventListener('input', () => { if (!venter) { venter = true; requestAnimationFrame(tegn); } });
+    this.settHav = m => { glider.value = m; glider.dispatchEvent(new Event('input')); };
     tegn(); hentHoyder(rute.id).then(h => { rute.H = H = h; tegn(); }).catch(() => this.feil());
   }
 
@@ -674,4 +682,3 @@ export class Terrengkart {
   dispose() { this.endring.disconnect(); this.profil?.maling.disconnect(); this.profiler?.forEach(p => p.maling.disconnect()); }
   sendTheme() {}
 }
-export { hoydeVed, klem, plasser };

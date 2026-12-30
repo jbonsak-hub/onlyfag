@@ -1,4 +1,4 @@
-import { readiness } from './readiness-data.js?v=20261207-1';
+import { readiness } from './readiness-data.js?v=20261230-1';
 
 const storagePrefix = 'onlyfag:geografi:provesjekk:v1';
 const checkboxes = new Map();
@@ -92,7 +92,7 @@ for (const panel of document.querySelectorAll('[data-geo-readiness]')) {
     heading.focus({ preventScroll: true });
   });
   back.addEventListener('click', () => {
-    const setTestMode = topic === 'indre' ? window.showIndreTestMode : window.showYtreTestMode;
+    const setTestMode = { indre: window.showIndreTestMode, ytre: window.showYtreTestMode, klima: window.showKlimaTestMode }[topic];
     setTestMode('intro');
     window.scrollTo(0, 0);
     launcher?.focus({ preventScroll: true });

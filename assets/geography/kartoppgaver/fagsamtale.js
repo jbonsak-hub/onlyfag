@@ -1,7 +1,7 @@
 // «Fagsamtale»: ett sted om gangen – beskriv det du ser, forklar hvordan det ble til, og gå videre.
-import { renderPracticeQuestion } from '../landform-exercises/practice.js?v=20261230-1';
-import { el } from './kart.js?v=k6';
-import { steder } from './steder.js?v=k6';
+import { renderPracticeQuestion } from '../landform-exercises/practice.js?v=20261230-2';
+import { el } from './kart.js?v=k7';
+import { steder } from './steder.js?v=k7';
 
 const PAUSE = 10;
 
@@ -49,3 +49,7 @@ function monter(tema, visModus) {
 
 monter('indre', modus => window.showIndreTestMode(modus));
 monter('ytre', modus => window.showYtreTestMode(modus));
+import('../klimaoppgaver/steder.js?v=v2').then(({ steder: klima }) => {
+  steder.klima = klima; monter('klima', modus => window.showKlimaTestMode(modus));
+  if (document.getElementById('klima-test-fagsamtale')?.classList.contains('active')) document.querySelector('[data-fagsamtale="klima"]').click();
+});

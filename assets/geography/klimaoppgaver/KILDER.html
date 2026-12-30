@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kilder til vær- og klimaoppgavene – OnlyFag</title>
+<style>
+:root { color-scheme: light dark; }
+body { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; font: 16px/1.6 Inter, system-ui, sans-serif; color: light-dark(#16352d, #f0f9f5); background: light-dark(#fff, #121c1a); }
+h1 { font-size: 1.4rem; } h2 { margin: 1.6rem 0 .3rem; font-size: 1.05rem; }
+ul { margin: 0; padding-inline-start: 1.2rem; } li + li { margin-top: .35rem; }
+a { color: light-dark(#146951, #87d5b2); }
+</style>
+</head>
+<body>
+<h1>Kilder til vær- og klimaoppgavene</h1>
+<p>Kart og diagrammer er tegnet av OnlyFag ut fra åpne måledata. Skissene er forenklet og er ikke i riktig målestokk.</p>
+<h2>Værkart, havtemperatur, havis og oppvarming</h2>
+<ul>
+<li><a href="https://doi.org/10.24381/cds.adbb2d47">ERA5</a> fra Copernicus Climate Change Service / ECMWF, CC BY 4.0. Hersbach m.fl. (2020), <a href="https://doi.org/10.1002/qj.3803">The ERA5 global reanalysis</a>. ERA5 setter sammen målinger fra værstasjoner, bøyer, fly og satellitter til ett sammenhengende kart. Contains modified Copernicus Climate Change Service information. Neither the European Commission nor ECMWF is responsible for any use that may be made of the information it contains.</li>
+<li>Lest fra <a href="https://github.com/google-research/arco-era5">ARCO-ERA5</a> og <a href="https://weatherbench2.readthedocs.io/">WeatherBench 2</a> hos Google Cloud. Månedskartene er gjennomsnitt for 1990–2019.</li>
+<li>Oppvarmingskartet er gjennomsnittet for 2015–2024 minus gjennomsnittet for 1961–1990.</li>
+<li>Stormbanene er punktene med lavest lufttrykk i ERA5 hver sjette time. Kartet viser et utvalg kjente stormer, ikke alle.</li>
+</ul>
+<h2>Målinger fra værstasjoner</h2>
+<ul>
+<li>Daglige målinger: <a href="https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily">GHCN-Daily</a>, NOAA. Menne m.fl. (2012), <a href="https://doi.org/10.7289/V5D21VHZ">datasettet</a>. De norske målingene kommer opprinnelig fra <a href="https://www.met.no/">Meteorologisk institutt</a>.</li>
+<li>Målinger time for time: <a href="https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database">Integrated Surface Database</a>, NOAA.</li>
+<li>Regnet i Orlando er gjennomsnittet for hver time i juli 2014–2023.</li>
+</ul>
+<h2>Hav</h2>
+<ul>
+<li>Bøyene: <a href="https://www.aoml.noaa.gov/global-drifter-program/">Global Drifter Program</a>, NOAA. Elipot m.fl. (2022), <a href="https://doi.org/10.25921/x46c-3620">datasettet</a>.</li>
+<li>Havnivået: CSIRO til 2019 og NOAAs satellittmålinger etter det, via <a href="https://github.com/datasets/sea-level-rise">datasets/sea-level-rise</a>.</li>
+<li>pH ved Hawaii: tilpasset fra Dore m.fl., <a href="https://hahana.soest.hawaii.edu/hot/hotco2/hotco2.html">Hawaii Ocean Time-series</a>.</li>
+</ul>
+<h2>Klimagasser og temperatur over tid</h2>
+<ul>
+<li>CO₂ på Mauna Loa: <a href="https://gml.noaa.gov/ccgg/trends/">NOAA Global Monitoring Laboratory</a> og Scripps Institution of Oceanography.</li>
+<li>Utslipp fra land: <a href="https://github.com/owid/co2-data">Our World in Data</a> og Global Carbon Budget, CC BY 4.0. Tallene gjelder fossile brensler og sement, ikke avskoging.</li>
+<li>Temperaturen på jorda siden 1880: <a href="https://data.giss.nasa.gov/gistemp/">GISTEMP v4</a>, NASA.</li>
+<li>Istidene: skjell fra havbunnen. Lisiecki og Raymo (2005), <a href="https://doi.org/10.1029/2004PA001071">LR04</a>. Kurven viser både temperatur og mengden is på land.</li>
+<li>Hvor ofte svært sterke hetebølger kommer: <a href="https://www.ipcc.ch/report/ar6/wg1/figures/summary-for-policymakers/figure-spm-6/">FNs klimapanel (2021), figur SPM.6</a>.</li>
+</ul>
+<h2>Kart og bilder</h2>
+<ul>
+<li>Relieffkart og satellittkart: <a href="../kartoppgaver/KILDER.html">Kilder til kartene</a>.</li>
+<li>Fronten sett fra verdensrommet: NASA, <a href="https://science.nasa.gov/earth/earth-observatory/a-textbook-weather-front-146392/">A Textbook Weather Front</a>.</li>
+<li>Lavtrykket ved Island: NASA, <a href="https://science.nasa.gov/earth/earth-observatory/extratropical-cyclone-whips-past-iceland/">Extratropical Cyclone Whips Past Iceland</a>.</li>
+<li>Rondônia i 1975, 1986 og 2001: NASA, <a href="https://science.nasa.gov/svs/deforestation-of-rondonia-brazil-from-1975-to-2001/">Deforestation of Rondonia</a>. Bildene er beskåret og gjort lysere.</li>
+<li>Isen, sanden, skogen og havet i albedo-oppgaven: <a href="https://s2maps.eu">Sentinel-2 cloudless 2016</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017), CC BY 4.0.</li>
+<li>Bildene av havisen rundt Nordpolen er beregnet av OnlyFag ut fra isdekket i ERA5.</li>
+</ul>
+<h2>Hendelser og tall i tekstene</h2>
+<ul>
+<li>Ingunn: <a href="https://www.smhi.se/blogg/blogg/2024-02-08-ingunn-gav-nytt-svenskt-och-norskt-vindrekord">SMHI</a> og <a href="https://www.pbs.org/newshour/world/landslides-avalanches-and-heavy-rain-expected-in-norway-after-the-worst-storm-in-over-30-years">AP/PBS</a>.</li>
+<li>Varmerekorden på Sunndalsøra: <a href="https://www.met.no/publikasjoner/met-info/_/attachment/download/944fbc13-42b3-49d5-8c2e-a017e1ab8222:debf5ef018b39adc60917ece0c43fdf58ca4c7b6/MET-info-01-2020.pdf">MET info 01/2020</a>, Meteorologisk institutt.</li>
+<li>Tørkesommeren 2018: <a href="https://www.met.no/sokeresultat/_/attachment/inline/79b0117d-39b0-4017-bc70-be126e46a733:98ec5c085e3d8ddc04f158cda767c676b6fbc142/T%C3%B8rkesommeren%202018.pdf">Meteorologisk institutt</a>.</li>
+<li>Hans: <a href="https://www.nve.no/media/16099/ekstremvaeret-hans-oppfoelging-damsikkerhet.pdf">NVE</a> og <a href="https://lokalhistoriewiki.no/wiki/Ekstremv%C3%A6ret_Hans_(2023)">Lokalhistoriewiki</a>.</li>
+<li>Lytton: <a href="https://www.cbc.ca/1.6084203">CBC</a> og <a href="https://rmets.org/metmatters/record-breaking-heat-canada">Royal Meteorological Society</a>.</li>
+<li>Syklonene i Bangladesh: <a href="https://wmo.int/node/12784">Amphan 2020</a> og <a href="https://wmo.int/ar/node/13299">syklonen i 1970</a>, Verdens meteorologiorganisasjon.</li>
+<li>Freddy i Malawi: <a href="https://www.africanews.com/2023/03/30/malawi-cyclone-freddys-death-toll-rises-to-1200/">Africanews</a>.</li>
+<li>Havnivået i 2100: <a href="https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Chapter_09.pdf">FNs klimapanel (2021), kapittel 9</a>.</li>
+<li>Tuvalu og Australia: <a href="https://www.dfat.gov.au/geo/tuvalu/australia-tuvalu-falepili-union">Falepili Union</a>, Australias utenriksdepartement.</li>
+<li>Batagaj: Murton m.fl. (2023), <a href="https://epic.awi.de/id/eprint/59653/1/Murton_2023_PPP_Batagay%20megaslump_A%20review.pdf">Batagay megaslump: A review</a>.</li>
+<li>Fisken i Barentshavet: Fossheim m.fl. (2015), <a href="https://doi.org/10.1038/nclimate2647">Recent warming leads to a rapid borealization of fish communities in the Arctic</a>.</li>
+</ul>
+</body>
+</html>

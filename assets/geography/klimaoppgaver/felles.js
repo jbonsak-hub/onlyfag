@@ -1,0 +1,19 @@
+// Byggeklosser som oppgavene og Fagsamtale deler.
+import { utsnitt, p } from '../kartoppgaver/utsnitt.js?v=k7';
+import { Graffigur, Klimafigur, bilde } from './klima.js?v=v2';
+import { MND, klimadiagram } from './graf.js?v=v2';
+import { serier as S } from './serier.js?v=v2';
+
+export { MND, S, bilde, klimadiagram, p };
+export const kart = (id, spec) => { const [a, b, c, d] = utsnitt[id]; return { klasse: Klimafigur, id, forhold: (b - a) / (d - c), ...spec }; };
+export const graf = spec => ({ klasse: Graffigur, ...spec });
+export const skisse = (alt, tegn, hoyde = 600, spec = {}) => ({ klasse: Klimafigur, alt, tegn, forhold: 1000 / hoyde, ...spec });
+export const foto = (navn, forhold, spec) => ({ klasse: Klimafigur, src: bilde(navn), forhold, ...spec });
+export const vedVerdi = (f, v) => f.ruter[0].bilde.firstChild.oppdater(v);
+export const sted = (id, lo, la, navn, ekstra) => ({ pos: p(id, lo, la), navn, ...ekstra });
+export const mnd = MND.map((m, i) => [i, m[0].toUpperCase()]);
+export const manedsakse = { min: -.5, maks: 11.5, merker: mnd, les: i => MND[i][0].toUpperCase() + MND[i].slice(1) };
+export const aarsakse = (min, maks, steg = 10, fra = Math.ceil(min / steg) * steg) => ({ min, maks, merker: Array.from({ length: Math.floor((maks - fra) / steg) + 1 }, (_, i) => [fra + i * steg, String(fra + i * steg)]), les: a => String(Math.floor(a)), slakk: .8 });
+export const timeakse = { min: 0, maks: 24, merker: [0, 3, 6, 9, 12, 15, 18, 21, 24].map(t => [t, String(t).padStart(2, '0')]), les: t => 'Kl. ' + String(Math.round(t) % 24).padStart(2, '0') };
+// Månedsnedbør sør i Mali, 1991–2020, fra ERA5.
+export const maliregn = [1, 1, 4, 16, 40, 78, 162, 214, 146, 50, 6, 0].map((v, i) => [i, v]);

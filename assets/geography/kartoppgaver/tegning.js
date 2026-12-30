@@ -1,5 +1,5 @@
 // Enkle tegninger av det som skjer i bakken. Fasiten vises i selve tegningen.
-import { el } from './kart.js?v=k6';
+import { el } from './kart.js?v=k7';
 
 const svg = (viewBox, alt, innhold) => {
   const boks = el('div'); boks.innerHTML = `<svg viewBox="${viewBox}" role="img" aria-label="${alt}">${innhold}</svg>`;
