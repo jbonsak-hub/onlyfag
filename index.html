@@ -7,29 +7,30 @@
   <title>OnlyFag</title>
   <script>
     try {
-      if (localStorage.getItem('onlyfag-home-theme') === 'dark') {
-        document.documentElement.dataset.theme = 'dark';
+      // The front page is dark. The O in the title is a hidden switch to light.
+      if (localStorage.getItem('onlyfag-home-look') === 'light') {
+        document.documentElement.dataset.theme = 'light';
       }
     } catch {}
   </script>
   <style>
     :root {
-      color-scheme: light;
-      color: #192724;
-      background: var(--onlyfag-page-bg, #e9ede6);
-      font-family: Inter, "Segoe UI", system-ui, sans-serif;
-      --tile-edge: #23342b12;
-      --tile-edge-hover: #23342b26;
-      --tile-shadow: #23342b14;
-    }
-
-    :root[data-theme="dark"] {
       color-scheme: dark;
       color: #e6eee8;
       background: #161d1b;
+      font-family: Inter, "Segoe UI", system-ui, sans-serif;
       --tile-edge: #e1eee318;
       --tile-edge-hover: #e1eee33b;
       --tile-shadow: #0004;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      color: #192724;
+      background: var(--onlyfag-page-bg, #e9ede6);
+      --tile-edge: #23342b12;
+      --tile-edge-hover: #23342b26;
+      --tile-shadow: #23342b14;
     }
 
     * { box-sizing: border-box; }
@@ -61,8 +62,11 @@
       background: transparent;
       font: inherit;
       letter-spacing: inherit;
-      cursor: pointer;
+      cursor: inherit;
     }
+
+    /* The other theme grows out of the O. */
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
     .theme-letter:focus-visible {
       outline: 2px solid currentColor;
@@ -92,15 +96,15 @@
       transition: transform .22s ease, box-shadow .22s ease;
     }
 
-    .subject--physics { --tile: #d2e9db; --label: #163c34; }
-    .subject--geography { --tile: #f2e6c4; --label: #433820; }
-    .subject--science { --tile: #d5ebf4; --label: #16394d; }
-    .subject--math { --tile: #eae0f2; --label: #3d2c50; }
+    .subject--physics { --tile: #1d3932; --label: #d7f1e3; }
+    .subject--geography { --tile: #393024; --label: #f8e8ca; }
+    .subject--science { --tile: #1e3540; --label: #d8eef8; }
+    .subject--math { --tile: #352d40; --label: #eee1f7; }
 
-    [data-theme="dark"] .subject--physics { --tile: #1d3932; --label: #d7f1e3; }
-    [data-theme="dark"] .subject--geography { --tile: #393024; --label: #f8e8ca; }
-    [data-theme="dark"] .subject--science { --tile: #1e3540; --label: #d8eef8; }
-    [data-theme="dark"] .subject--math { --tile: #352d40; --label: #eee1f7; }
+    [data-theme="light"] .subject--physics { --tile: #d2e9db; --label: #163c34; }
+    [data-theme="light"] .subject--geography { --tile: #f2e6c4; --label: #433820; }
+    [data-theme="light"] .subject--science { --tile: #d5ebf4; --label: #16394d; }
+    [data-theme="light"] .subject--math { --tile: #eae0f2; --label: #3d2c50; }
 
     .subject h2 {
       position: relative;
@@ -187,7 +191,7 @@
 </head>
 <body>
   <main>
-    <h1 aria-label="OnlyFag"><button class="theme-letter" type="button" aria-label="Mørk modus" aria-pressed="false">O</button>nlyFag</h1>
+    <h1 aria-label="OnlyFag"><button class="theme-letter" type="button" aria-label="Lyst utseende" aria-pressed="false">O</button>nlyFag</h1>
     <nav class="subjects" aria-label="Fag">
       <a class="subject subject--science" href="naturfag.html">
         <h2>Naturfag</h2>
@@ -210,13 +214,22 @@
   <script>
     const root = document.documentElement;
     const themeLetter = document.querySelector('.theme-letter');
-    themeLetter.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+    themeLetter.setAttribute('aria-pressed', String(root.dataset.theme === 'light'));
     themeLetter.addEventListener('click', () => {
-      const dark = root.dataset.theme !== 'dark';
-      const theme = dark ? 'dark' : 'light';
-      root.dataset.theme = theme;
-      themeLetter.setAttribute('aria-pressed', String(dark));
-      try { localStorage.setItem('onlyfag-home-theme', theme); } catch {}
+      const look = root.dataset.theme === 'light' ? 'dark' : 'light';
+      const change = () => {
+        root.dataset.theme = look;
+        themeLetter.setAttribute('aria-pressed', String(look === 'light'));
+      };
+      try { localStorage.setItem('onlyfag-home-look', look); } catch {}
+      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
+      const box = themeLetter.getBoundingClientRect();
+      const x = box.left + box.width / 2, y = box.top + box.height / 2;
+      const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      document.startViewTransition(change).ready.then(() => root.animate(
+        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
+        { duration: 700, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' }
+      )).catch(() => {});
     });
   </script>
 </body>
