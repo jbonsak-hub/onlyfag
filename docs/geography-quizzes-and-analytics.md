@@ -1,6 +1,6 @@
 # Geografiquizer og Cloudflare Web Analytics
 
-De 14 variantene i Geo-quiz har egne HTML-innganger. Land- og stedstabellene, kart/koordinater, Hva varmer verden, fagstoff og fagområdenes «Test deg selv» ligger fortsatt i geografi.html. «Verdens land-quiz» og «Kjente steder på jorda» i quizoversikten er separate spill; referansesidene «Land» og «Kjente steder» er beholdt.
+De 14 variantene i Geo-quiz har egne HTML-innganger. Land- og stedstabellene, kart/koordinater, fagstoff og fagområdenes «Test deg selv» ligger fortsatt i geografi.html. «Verdens land-quiz» og «Kjente steder på jorda» i quizoversikten er separate spill; referansesidene «Land» og «Kjente steder» er beholdt.
 
 | Quiz | Ny adresse | Kompatible geografihasher |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ PLAYWRIGHT_MODULE og BROWSER_EXECUTABLE kan angi en eksisterende installasjon. C
 Kontrollert i headless Chromium/Edge, på desktop og 390 × 844:
 
 - Alle 14 quizinnganger og menylenker, retur, nettleserens tilbakeknapp og lenkealiaser.
-- Land, kjente steder, koordinater, befolkningspyramider og Hva varmer verden på geografisiden.
+- Land, kjente steder, koordinater, befolkningspyramider på geografisiden.
 - Start og spørsmål i land-, hovedstads-, flagg-, kombinasjons- og stedsquiz; riktig flaggsvar gir poeng; toppresultater vises etter omlasting.
 - Alle Jeopardy-kategorier produserer fem spørsmål; brett, spørsmål og fasit fungerer.
 - Riktig Worldle-svar, Statle-validering, GeoWiz-kartklikk og grunnhandlinger i Globle, Travle, Tradle og GeoGrid.

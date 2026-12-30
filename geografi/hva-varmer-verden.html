@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Undersøk hva som har varmet jorda siden 1880, med ekte målinger og klimamodeller.">
+  <title>Hva varmer verden? | OnlyFag</title>
+  <script>
+    document.documentElement.classList.toggle('innfelt', parent !== window);
+    try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || (localStorage.getItem('geoDarkMode') === '1' ? 'dark' : 'light'); } catch {}
+  </script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
+  <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+  <link rel="stylesheet" href="../assets/geography/varmer/stil.css?v=2">
+  <script src="/assets/site-nav.js?v=20261229-milankovitch" defer></script>
+  <script defer src="/assets/usage.js?v=1" referrerpolicy="no-referrer"></script>
+  <script type="module" src="../assets/geography/varmer/app.js?v=2"></script>
+</head>
+<body data-subject="geografi" data-page-name="Hva varmer verden?" data-page-description="Undersøk én mulig årsak om gangen med ekte klimamodeller, og se hva som må til for å forklare målingene.">
+<main data-modus="ett">
+  <header>
+    <div class="trail"><a href="/" data-site-back>OnlyFag</a><span aria-hidden="true">/</span><a href="../geografi.html#klima-fagstoff">Vær og klima</a></div>
+    <h1>Hva varmer verden?</h1>
+    <div class="modus" role="group" aria-label="Velg del">
+      <button type="button" data-modus="ett" aria-pressed="true">Én årsak om gangen</button>
+      <button type="button" data-modus="sammen" aria-pressed="false">Sett sammen</button>
+    </div>
+    <div class="tools">
+      <button type="button" id="kilder" aria-label="Kilder og modell" title="Kilder og modell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 21H20"/></svg></button>
+      <button type="button" id="tema" aria-label="Mørk modus" title="Mørk modus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+      <button type="button" id="full" aria-label="Fullskjerm" title="Fullskjerm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5"/></svg></button>
+      <button type="button" data-info-trigger aria-label="Om siden"></button>
+    </div>
+  </header>
+  <div class="steg" id="steg" role="group" aria-label="Velg årsak"></div>
+  <section class="kort">
+    <div class="venstre">
+      <div class="grafboks"><svg id="graf" role="group" aria-label="Temperaturen på jorda fra 1880 til 2025"></svg><p class="melding" id="melding" role="status">Laster …</p></div>
+      <div class="styring" id="styring"><button type="button" class="spillknapp" id="spill" aria-pressed="false" aria-label="Spill av"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="spill" d="M6 3.5v13l10.5-6.5z"/><path class="pause" d="M5 3.5h3.4v13H5zm6.6 0H15v13h-3.4z"/></svg></button><input type="range" id="aar" min="1880" max="2025" step="1" value="2020" aria-label="År"></div>
+    </div>
+    <div class="hoyre">
+      <div class="kartboks">
+        <div class="kart" id="kart" role="img" aria-label="Verdenskart som viser hvor det har blitt varmere og kaldere"></div>
+        <div class="skala"><b id="kartaar"></b><i id="skala"></i><div aria-hidden="true"><span>−4 °C</span><span>−2</span><span>0</span><span>+2</span><span>+4 °C</span></div></div>
+      </div>
+      <div class="ett innhold">
+        <h2 id="tittel"></h2>
+        <div id="tekst" aria-live="polite"></div>
+        <p class="hjelp" id="hjelp" hidden>Dra punktet dit du tror kurven ender i 2020.</p>
+        <div class="knapper"><button type="button" class="hoved" id="kjor" hidden>Kjør klimamodellene</button><button type="button" class="hoved" id="neste" hidden></button></div>
+      </div>
+      <div class="sammen innhold">
+        <div class="rader" id="rader" role="group" aria-label="Slå årsaker av og på. Tallene er grader i 2011–2020."></div>
+        <p class="dom" id="dom" role="status"></p>
+      </div>
+    </div>
+  </section>
+  <noscript>Slå på JavaScript for å bruke modellen.</noscript>
+</main>
+
+<dialog id="om" aria-labelledby="om-t">
+  <form method="dialog"><button aria-label="Lukk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+  <h2 id="om-t">Kilder og modell</h2>
+  <p><b>Målingene</b> er årsmidler for hele jorda fra NASA GISTEMP v4, 1880–2025. Alle temperaturer er sammenlignet med snittet for 1880–1910.</p>
+  <p><b>Kurvene</b> er 191 kjøringer med elleve klimamodeller fra sju land, blant dem den norske NorESM2. De samme forsøkene ligger bak FNs klimarapport fra 2021. I hvert forsøk får bare én påvirkning endre seg. Linja er snittet av modellene, og det fargede feltet viser hvor mye de spriker. Kjøringene går til 2020.</p>
+  <p><b>Få kjøringer:</b> Sola er kjørt med fire modeller, vulkanene og ozonlaget med tre og arealbruk med fire. Da blir det igjen mer tilfeldig variasjon fra år til år. Arealbruk er forskjellen mellom en vanlig kjøring og en der jordoverflaten er som i 1850.</p>
+  <p><b>Jordas bane</b> er ikke med, fordi den endrer seg over titusener av år. Se <a href="/geografi#milankovitch" target="_blank">Milanković-syklusene</a>.</p>
+  <p><b>Sett sammen</b> legger sammen kurvene. Summen i 2011–2020 er +0,8 °C, mens kjøringene der alt virker samtidig, gir +1,1 °C. Ozon nær bakken er bare med i den siste.</p>
+  <p><b>Kartene</b> viser glidende snitt over fem år på et rutenett på fem grader. For sola, ozonlaget og arealbruk er snittet over 15 år, fordi utslagene er så små. Grå områder på kartet over målingene mangler data fra tida rundt 1900.</p>
+  <ul>
+    <li><a href="https://data.giss.nasa.gov/gistemp/" target="_blank" rel="noopener">Målt temperatur: NASA GISTEMP v4</a></li>
+    <li><a href="https://doi.org/10.5194/gmd-9-3685-2016" target="_blank" rel="noopener">Forsøkene med én påvirkning: DAMIP (Gillett m.fl. 2016)</a></li>
+    <li><a href="https://doi.org/10.5194/gmd-9-2973-2016" target="_blank" rel="noopener">Forsøket med arealbruk: LUMIP (Lawrence m.fl. 2016)</a></li>
+    <li><a href="https://pcmdi.llnl.gov/CMIP6/" target="_blank" rel="noopener">Klimamodellene: CMIP6</a>, hentet fra <a href="https://console.cloud.google.com/marketplace/product/noaa-public/cmip6" target="_blank" rel="noopener">Google Cloud</a> og <a href="https://registry.opendata.aws/cmip6/" target="_blank" rel="noopener">AWS</a></li>
+    <li><a href="https://www.ipcc.ch/report/ar6/wg1/figures/summary-for-policymakers/figure-spm-2" target="_blank" rel="noopener">FNs klimapanel: hva som har bidratt til oppvarmingen</a></li>
+    <li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Kystlinjer: Natural Earth</a></li>
+  </ul>
+  <p>Modeller: BCC-CSM2-MR, CanESM5, CESM2, CNRM-CM6-1, GFDL-ESM4, GISS-E2-1-G, HadGEM3-GC31-LL, IPSL-CM6A-LR, MIROC6, MRI-ESM2-0 og NorESM2-LM.</p>
+</dialog>
+</body>
+</html>

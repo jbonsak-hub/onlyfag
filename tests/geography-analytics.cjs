@@ -149,7 +149,7 @@ const server = http.createServer((req, res) => {
     await page.goto(base + 'geografi.html?' + key + '=' + value);
     await page.waitForURL('**/' + file);
   }
-  for (const section of ['verden-land', 'verden-landformer', 'klima-oppvarming', 'demografi-pyramider']) {
+  for (const section of ['verden-land', 'verden-landformer', 'demografi-pyramider']) {
     await page.goto(base + 'geografi.html#' + section);
     assert.equal(await page.locator('#' + section).evaluate(e => e.classList.contains('active')), true);
   }

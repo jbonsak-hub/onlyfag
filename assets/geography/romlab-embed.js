@@ -2,10 +2,12 @@
 (() => {
   const section = document.getElementById('klima-romlab');
   const modules = {
-    system: ['jord-mane-sol.html', 'Jord · måne · sol'],
-    seasons: ['arstider-solbane.html', 'Årstider og solbane'],
+    'klima-oppvarming': ['hva-varmer-verden.html?v=20261230', 'Hva varmer verden?'],
+    himmelen: ['himmelen.html?v=20261230', 'Himmelen over deg'],
     milankovitch: ['milankovitch.html?v=20261229-istid', 'Milankovitch-sykluser']
   };
+  // Links to the two earlier modules open the matching part of «Himmelen over deg».
+  const parts = { system: ['himmelen', 'manen'], seasons: ['himmelen', 'aret'] };
   const frames = new Map();
   let selected;
 
@@ -23,7 +25,8 @@
     if (height) selected.style.setProperty('--lab-height', height + 'px');
   }
 
-  window.openGeoSpaceLab = function (tab, item) {
+  window.openGeoSpaceLab = function (name, item) {
+    const [tab, part] = Object.hasOwn(parts, name) ? parts[name] : [name];
     if (!Object.hasOwn(modules, tab)) return;
     const [path, title] = modules[tab];
     const link = item || document.querySelector('[data-space-tab="' + tab + '"]');
@@ -43,10 +46,10 @@
         if (body) new ResizeObserver(() => { if (frame === selected) sync(); }).observe(body);
         sync();
       });
-      frame.src = 'geografi/' + path;
+      frame.src = 'geografi/' + path + (part ? '#' + part : '');
       frames.set(tab, frame);
       section.append(frame);
-    }
+    } else if (part) frame.contentWindow.location.replace(new URL('#' + part, frame.contentWindow.location));
     if (selected && selected !== frame) {
       selected.hidden = true;
       selected.removeAttribute('id');

@@ -58,9 +58,9 @@ try {
 
 
 
-<link rel="stylesheet" href="assets/geography/quiz-assets/geography-da987888501f.css">
+<link rel="stylesheet" href="assets/geography/quiz-assets/geography-88ede487462f.css">
 <script src="assets/geography/quiz-assets/routes-82958073e925.js"></script>
-<script src="assets/geography/quiz-assets/navigation-55f0b19128dc.js" defer></script>
+<script src="assets/geography/quiz-assets/navigation-e0703b307b79.js" defer></script>
 <script src="assets/analytics.js?v=g44-ac9bc048" defer></script>
 <link rel="stylesheet" href="assets/geography/quiz-assets/quiz-overview-9fb3a4584b89.css">
 <link rel="stylesheet" href="assets/geography/plate-boundaries/embed.css?v=a364f52682dc">
@@ -153,10 +153,9 @@ if (document.documentElement.dataset.theme === 'dark') document.body.classList.a
 <div class="submenu-item" onclick="showContent('klima-fagstoff', this)">Fagstoff</div>
 <div class="submenu-item" onclick="showContent('klima-lokal-sirkulasjon', this)">Lokal sirkulasjon</div>
 <div class="submenu-item" onclick="showContent('klima-sirkulasjon', this)">Global sirkulasjon</div>
-<div class="submenu-item" data-space-tab="system" onclick="openGeoSpaceLab('system', this)">Jord · måne · sol</div>
-<div class="submenu-item" data-space-tab="seasons" onclick="openGeoSpaceLab('seasons', this)">Årstider og solbane</div>
+<div class="submenu-item" data-space-tab="himmelen" onclick="openGeoSpaceLab('himmelen', this)">Himmelen over deg</div>
 <div class="submenu-item" data-space-tab="milankovitch" onclick="openGeoSpaceLab('milankovitch', this)">Milankovitch-sykluser</div>
-<div class="submenu-item" onclick="showContent('klima-oppvarming', this)">Hva varmer verden?</div>
+<div class="submenu-item" data-space-tab="klima-oppvarming" onclick="openGeoSpaceLab('klima-oppvarming', this)">Hva varmer verden?</div>
 <div class="submenu-item" onclick="showContent('klima-begreper', this)">Begrepsliste</div>
 <div class="submenu-item" onclick="showContent('klima-sporsmal', this)">Test deg selv</div>
 </div></div>
@@ -926,40 +925,6 @@ if (document.documentElement.dataset.theme === 'dark') document.body.classList.a
 
 <section class="page-section geo-space-lab-page" id="klima-romlab"></section>
 
-<section class="page-section" id="klima-oppvarming">
-<div class="ww-intro">
-<span class="topic-label">Klimaendringer</span>
-<h2>Hva varmer verden?</h2>
-<p>Sammenlign den observerte globale temperaturen med klimamodeller der én påvirkning om gangen får virke. Poenget er ikke at modellen skal treffe hvert enkelt år, men hvilken påvirkning som kan forklare den langsiktige utviklingen.</p>
-<span class="ww-scroll-cue"><b>↓</b> Scroll gjennom faktorene</span>
-</div>
-<div class="ww-story" id="ww-story">
-<div class="ww-chart-sticky">
-<div class="ww-chart-card">
-<div class="ww-chart-top">
-<div class="ww-chart-title"><small id="ww-kicker">Observasjoner</small><strong id="ww-chart-title">Den målte temperaturen</strong></div>
-<div class="ww-scene-pill" id="ww-scene-pill">1 / 11</div>
-</div>
-<div class="ww-chart-wrap"><svg aria-label="Graf over global temperatur og klimapåvirkninger" class="ww-chart" id="ww-chart" preserveaspectratio="xMidYMid meet" role="img" viewbox="0 0 760 490"></svg></div>
-<div class="ww-chart-foot"><span id="ww-chart-foot-text">Temperaturavvik relativt til gjennomsnittet 1880–1910.</span><button class="ww-replay" id="ww-replay" type="button">↻ Tegn på nytt</button></div>
-</div>
-</div>
-<div class="ww-steps">
-<article class="ww-step active" data-scene="observed"><div><small>1 · Observasjoner</small><h3>Hva har faktisk skjedd?</h3><p>Den globale middeltemperaturen varierer mye fra år til år, men den langsiktige retningen er tydelig: verden er blitt varmere.</p><span class="ww-key">Først må vi ha noe å forklare.</span></div></article>
-<article class="ww-step" data-scene="orbital"><div><small>2 · Naturlig faktor</small><h3>Er det jordas bane?</h3><p>Små endringer i jordas bane og akse påvirker klimaet over svært lange tidsrom. På bare 125 år er effekten nesten flat.</p><span class="ww-key">Forklarer ikke den raske moderne oppvarmingen.</span></div></article>
-<article class="ww-step" data-scene="solar"><div><small>3 · Naturlig faktor</small><h3>Er det sola?</h3><p>Solaktiviteten varierer, blant annet i omtrent 11-årige sykluser. Utslaget er lite og utviklingen følger ikke den sterke temperaturøkningen etter midten av 1900-tallet.</p><span class="ww-key">Sola gir variasjon, men ikke riktig trend.</span></div></article>
-<article class="ww-step" data-scene="volcanic"><div><small>4 · Naturlig faktor</small><h3>Er det vulkanene?</h3><p>Store utbrudd kan sende svovelholdige partikler høyt opp i atmosfæren og gi kortvarig avkjøling. Effekten varer typisk noen få år.</p><span class="ww-key">Vulkaner lager dipper – ikke en langvarig oppvarming.</span></div></article>
-<article class="ww-step" data-scene="natural"><div><small>5 · Naturlige faktorer</small><h3>Hva om vi tar dem samlet?</h3><p>Når bane, sol og vulkaner ses under ett, mangler fortsatt den markerte oppvarmingen mot slutten av perioden.</p><span class="ww-key">Naturlige påvirkninger alene er ikke nok.</span></div></article>
-<article class="ww-step" data-scene="land"><div><small>6 · Menneskelig faktor</small><h3>Arealbruk</h3><p>Avskoging, jordbruk og andre endringer i jordoverflata påvirker blant annet albedo og vanntransport. I disse simuleringene gir arealbruk en liten netto avkjølende effekt.</p><span class="ww-key">Bidraget er lite sammenlignet med drivhusgassene.</span></div></article>
-<article class="ww-step" data-scene="ozone"><div><small>7 · Menneskelig faktor</small><h3>Ozon</h3><p>Ozon virker ulikt høyt og lavt i atmosfæren, men den samlede historiske endringen gir bare et beskjedent bidrag til global temperatur.</p><span class="ww-key">Litt oppvarming – langt fra nok.</span></div></article>
-<article class="ww-step" data-scene="aerosol"><div><small>8 · Menneskelig faktor</small><h3>Aerosoler</h3><p>Mange menneskeskapte aerosoler reflekterer sollys og påvirker skyer. De har derfor skjult en del av oppvarmingen som ellers ville vært større.</p><span class="ww-key">Aerosoler virker hovedsakelig avkjølende.</span></div></article>
-<article class="ww-step" data-scene="ghg"><div><small>9 · Menneskelig faktor</small><h3>Drivhusgasser</h3><p>CO₂, metan, lystgass og andre langlivede drivhusgasser holder mer varmestråling tilbake i klimasystemet. Her kommer den tydelige, akselererende oppvarmingen.</p><span class="ww-key">Dette er den klart sterkeste oppvarmende påvirkningen.</span></div></article>
-<article class="ww-step" data-scene="human"><div><small>10 · Menneskelige faktorer</small><h3>Hva om vi tar dem samlet?</h3><p>Drivhusgassene varmer kraftig, mens særlig aerosoler trekker motsatt vei. Når menneskelige påvirkninger kombineres, ligner den langsiktige utviklingen mye mer på observasjonene.</p><span class="ww-key">Menneskelig påvirkning gjenskaper oppvarmingstrenden.</span></div></article>
-<article class="ww-step" data-scene="all"><div><small>11 · Hele bildet</small><h3>Alle faktorer mot observasjonene</h3><p>Når både naturlige og menneskeskapte påvirkninger er med, følger modellens langsiktige utvikling observasjonene godt fram til 2005. Den svarte linja fortsetter deretter med faktiske målinger til 2025.</p><span class="ww-key">Det er kombinasjonen – dominert av drivhusgasser – som forklarer utviklingen.</span></div></article>
-</div>
-</div>
-<div class="ww-method"><strong>Datagrunnlag:</strong> Observasjoner er NASA GISTEMP v4, rebasert til 1880–1910; 2025 er siste komplette kalenderår i den brukte tabellen. Modelloppsettet følger Bloomberg (2015) og NASA GISS ModelE2/CMIP5, der enkeltpåvirkninger og kombinerte påvirkninger ble simulert for den historiske perioden til 2005. Modellkurvene i denne modulen er en pedagogisk rekonstruksjon av de publiserte responsprofilene, ikke nye klimamodellkjøringer. <a href="https://data.giss.nasa.gov/gistemp/" rel="noopener" target="_blank">NASA GISTEMP</a> · <a href="https://data.giss.nasa.gov/modelE/cmip5/" rel="noopener" target="_blank">NASA CMIP5</a> · <a href="https://www.bloomberg.com/graphics/2015-whats-warming-the-world/" rel="noopener" target="_blank">Bloomberg-originalen</a></div>
-</section>
 <section class="page-section" id="klima-begreper"><span class="topic-label">Begrepsliste</span><h2>Vær og klima – begreper</h2><p class="lead">Begreper om vær, klima, vind, nedbør, havstrømmer, klimasystemet og klimaendringer.</p><table><tr><th>Begrep</th><th>Forklaring</th></tr><tr><td>Albedo</td><td>Hvor stor del av solstrålingen en overflate reflekterer. Lyse flater som snø og is har høy albedo; mørke flater som hav og skog absorberer mer energi.</td></tr><tr><td>Arealbruk</td><td>Måten mennesker bruker jordoverflata på, for eksempel til skog, jordbruk, byer, veier og industri.</td></tr><tr><td>Atmosfæren</td><td>Luftlaget som omgir jorda.</td></tr><tr><td>Avskoging</td><td>Fjerning av skog. Kan øke CO₂-innholdet i atmosfæren fordi mindre CO₂ tas opp, og fordi karbon kan frigjøres når skog brennes eller brytes ned.</td></tr><tr><td>Corioliseffekten</td><td>Jordrotasjonens påvirkning på vindretninger og havstrømmer. På nordlige halvkule bøyes bevegelsen mot høyre, på sørlige halvkule mot venstre.</td></tr><tr><td>CO₂</td><td>Karbondioksid. En viktig klimagass som blant annet slippes ut ved forbrenning av kull, olje og gass.</td></tr><tr><td>Drivhuseffekten</td><td>Drivhusgasser absorberer langbølget varmestråling fra jorda og sender stråling videre i flere retninger, blant annet tilbake mot jordoverflata.</td></tr><tr><td>Dypvannsdannelse</td><td>Prosess der kaldt og salt havvann får høy tetthet og synker. Viktig for den globale havsirkulasjonen.</td></tr><tr><td>Ekstremvær</td><td>Vær som er sjeldent eller kan gi fare for liv, helse og store materielle skader, for eksempel ekstremnedbør, hetebølge, storm eller flom.</td></tr><tr><td>El Niño</td><td>Værfenomen der vind- og havstrømmer langs ekvator i Stillehavet endres. Gir blant annet varmere vann ved Sør-Amerika og kan påvirke været globalt.</td></tr><tr><td>Energibalanse</td><td>Forholdet mellom energien jorda mottar fra sola og energien jorda sender ut igjen som varmestråling.</td></tr><tr><td>Fordampning</td><td>Når vann går over til gassform.</td></tr><tr><td>Fossile brensler</td><td>Energikilder som kull, olje og gass. Når de forbrennes, slippes CO₂ ut i atmosfæren.</td></tr><tr><td>Fralandsvind</td><td>Vind fra land mot sjø. Oppstår ofte om natta når landjorda avkjøles raskere enn havet.</td></tr><tr><td>Frontnedbør</td><td>Nedbør som oppstår når varme og kalde luftmasser møtes, slik at varm luft løftes, avkjøles og kondenserer.</td></tr><tr><td>Fønvind</td><td>Varm og tørr vind som oppstår på lesiden av fjell når luft synker og varmes opp etter å ha avgitt nedbør på losiden.</td></tr><tr><td>Global oppvarming</td><td>Økning i jordas gjennomsnittstemperatur, særlig knyttet til økte utslipp av klimagasser etter den industrielle revolusjonen.</td></tr><tr><td>Golfstrømmen</td><td>Varm havstrøm fra området ved Mexico-golfen som bidrar til mildere klima i Nordvest-Europa.</td></tr><tr><td>Havforsuring</td><td>Når havet tar opp CO₂ fra atmosfæren og blir surere. Dette kan skade organismer som bygger skall eller skjelett av kalk.</td></tr><tr><td>Havis</td><td>Is som flyter på havet. Når den smelter, endres albedo og energiopptak i havområdene.</td></tr><tr><td>Havnivåstigning</td><td>Stigning i havets nivå, blant annet fordi havvann utvider seg når det varmes opp, og fordi is på land smelter.</td></tr><tr><td>Havstrøm</td><td>Større bevegelse av vannmasser i havet, drevet av blant annet vind, temperatur- og saltforskjeller og jordrotasjon.</td></tr><tr><td>Høstjevndøgn</td><td>Tidspunkt om høsten da dag og natt er omtrent like lange, rundt 22.–23. september.</td></tr><tr><td>Høytrykk</td><td>Område der luft synker og gir overskudd av luft ved bakken. Gir ofte klart og tørt vær.</td></tr><tr><td>Innlandsklima</td><td>Klima med stor forskjell mellom sommer- og vintertemperatur og ofte mindre nedbør enn ved kysten.</td></tr><tr><td>Iskjerneprøve</td><td>Sylinder av is boret ut fra isbre eller innlandsis. Luftbobler i isen kan gi informasjon om tidligere klima og CO₂-innhold.</td></tr><tr><td>ITCZ</td><td>Den intertropiske konvergenssonen: lavtrykksbeltet nær ekvator der passatvindene møtes og luft stiger. Gir mye nedbør og flytter seg med årstidene.</td></tr><tr><td>Kaldfront</td><td>Når kald luft skyver varm luft foran seg og løfter den raskt. Gir ofte kortvarig, men kraftig nedbør.</td></tr><tr><td>Karbonets kretsløp</td><td>Karbonets bevegelse mellom atmosfæren, havet, levende organismer, jord, permafrost og berggrunn.</td></tr><tr><td>Karbonlager</td><td>Sted der karbon er lagret, for eksempel hav, skog, jordsmonn, permafrost eller fossile brensler i berggrunnen.</td></tr><tr><td>Klima</td><td>Typisk værmønster eller gjennomsnittsvær i et område over lang tid, vanligvis en normalperiode på 30 år.</td></tr><tr><td>Klimagass</td><td>Gass som absorberer langbølget varmestråling og bidrar til drivhuseffekt, for eksempel CO₂, metan, vanndamp og lystgass.</td></tr><tr><td>Klimamodell</td><td>Datamodell som bruker fysiske sammenhenger og måledata til å beregne mulige framtidige klimaendringer.</td></tr><tr><td>Klimasoner</td><td>Områder på jorda med liknende klima, særlig bestemt av temperatur og nedbør.</td></tr><tr><td>Klimatilpasning</td><td>Tiltak som gjør samfunn og natur bedre i stand til å håndtere klimaendringer, for eksempel flomsikring, arealplanlegging og varslingssystemer.</td></tr><tr><td>Kondensasjon</td><td>Når vanndamp går over til væskeform. Skjer når fuktig luft avkjøles.</td></tr><tr><td>Kondensasjonskjerner</td><td>Små partikler i lufta som vanndamp kan kondensere på når skyer dannes.</td></tr><tr><td>Konvektiv nedbør</td><td>Nedbør som dannes når sola varmer bakken, varm luft stiger raskt og vanndamp kondenserer. Typisk ettermiddagsbyger om sommeren.</td></tr><tr><td>Kortbølget stråling</td><td>Stråling fra sola, hovedsakelig synlig lys og noe ultrafiolett stråling. Den kommer inn til jorda og varmer opp hav, land og atmosfære.</td></tr><tr><td>Langbølget stråling</td><td>Varmestråling (infrarødt lys) som jorda sender ut etter å ha blitt varmet opp av sola.</td></tr><tr><td>Kystklima</td><td>Klima med mye nedbør og relativt små temperaturforskjeller gjennom året, fordi havet jevner ut temperaturen.</td></tr><tr><td>La Niña</td><td>Motstykket til El Niño. De vanlige passatvindene og vestgående havstrømmene i Stillehavet er ofte sterkere enn normalt.</td></tr><tr><td>Lavtrykk</td><td>Område der luft stiger og gir underskudd av luft ved bakken. Gir ofte skyer og nedbør.</td></tr><tr><td>Metan</td><td>Kraftig klimagass med kjemisk formel CH₄. Slippes blant annet ut fra husdyr, avfall og tinende permafrost.</td></tr><tr><td>Milanković-sykluser</td><td>Regelmessige endringer i jordas bane rundt sola og jordaksens helning. Viktige for istider og mellomistider.</td></tr><tr><td>Monsun</td><td>Årstidsvind som skifter retning gjennom året. Sommermonsun gir ofte fuktig luft fra hav mot land og kraftig regn.</td></tr><tr><td>Nordatlantiske strøm</td><td>Forlengelsen av Golfstrømmen inn mot Nord-Atlanteren og Norskehavet. Viktig for klimaet i Norge.</td></tr><tr><td>Normalperiode</td><td>Periode på 30 år som brukes for å beskrive og sammenlikne klima.</td></tr><tr><td>Okklusjon</td><td>Når en kaldfront innhenter en varmfront, slik at varm luft presses opp fra bakken. Kan gi kraftig eller langvarig nedbør.</td></tr><tr><td>Oppvelling</td><td>Når næringsrikt kaldt vann strømmer opp fra dypet. Gir ofte gode fiskeforhold, for eksempel utenfor Peru og enkelte kystområder.</td></tr><tr><td>Orkan, syklon, tyfon</td><td>Ulike navn på tropiske stormer. Slike stormer er kraftige lavtrykkssystemer.</td></tr><tr><td>Orografisk nedbør</td><td>Nedbør som dannes når fuktig luft treffer fjell, presses til værs, avkjøles og kondenserer.</td></tr><tr><td>Passatene</td><td>Vinder som blåser fra øst mot vest mellom ekvator og omtrent 30° nord og sør.</td></tr><tr><td>Permafrost</td><td>Bakke som er frossen hele året. Når den tiner, kan organisk materiale brytes ned og slippe ut klimagasser.</td></tr><tr><td>Polarfronten</td><td>Sone der varm luft fra sør møter kald luft fra polområdene. Viktig for frontnedbør i Norge.</td></tr><tr><td>Pålandsvind</td><td>Vind fra hav mot land. Oppstår ofte om dagen når landjorda varmes raskere opp enn havet.</td></tr><tr><td>Regnskygge</td><td>Tørrere område på lesiden av en fjellkjede, fordi lufta har mistet mye fuktighet på losiden.</td></tr><tr><td>Sommermonsun</td><td>Monsun der landjorda varmes opp, luft stiger over land, og fuktig luft trekkes inn fra havet. Gir regnsesong.</td></tr><tr><td>Sommersolverv</td><td>Årets lengste dag på nordlige halvkule, rundt 20.–22. juni.</td></tr><tr><td>Temperatur</td><td>Et mål på hvor varmt eller kaldt noe er; fysisk knyttet til hvor raskt molekylene beveger seg.</td></tr><tr><td>Temperert klima</td><td>Klima med kjølige vintre, milde somre og tydelige årstider.</td></tr><tr><td>Tilbakekobling</td><td>Prosess der en klimaendring enten forsterker seg selv eller demper seg selv.</td></tr><tr><td>Tropisk sone</td><td>Klimaområdet rundt ekvator med høy temperatur hele året.</td></tr><tr><td>Troposfære</td><td>Det nederste laget av atmosfæren. Det er her været skjer.</td></tr><tr><td>Vannets kretsløp</td><td>Vannets bevegelse mellom hav, atmosfære, land, elver, is og grunnvann gjennom fordampning, kondensasjon, nedbør og avrenning.</td></tr><tr><td>Varmfront</td><td>Når varm luft glir inn over kaldere luft langs bakken. Gir ofte langvarig nedbør.</td></tr><tr><td>Vestavinder</td><td>Vinder mellom omtrent 30° og 60° breddegrad som blåser fra vest mot øst.</td></tr><tr><td>Vind</td><td>Luft i bevegelse fra høytrykk mot lavtrykk.</td></tr><tr><td>Vintersolverv</td><td>Årets korteste dag på nordlige halvkule, rundt 21.–22. desember.</td></tr><tr><td>Vippepunkt</td><td>Grense i klimasystemet der en endring kan bli selvforsterkende og vanskelig å reversere.</td></tr><tr><td>Vårjevndøgn</td><td>Tidspunkt om våren da dag og natt er omtrent like lange, rundt 20.–21. mars.</td></tr><tr><td>Vær</td><td>Det vi opplever på et bestemt tidspunkt av temperatur, vind, lufttrykk, skydekke, nedbør og luftfuktighet.</td></tr></table></section>
 <section class="page-section" id="klima-sporsmal"><h2>Vær og klima – Test deg selv</h2>
 <div class="test-mode-grid geo-landform-grid">
@@ -2026,121 +1991,6 @@ applyDarkMode=function(isDark){
 })();
 </script>
 
-<script>
-
-(function(){
-  const section=document.getElementById('klima-oppvarming');
-  const svg=document.getElementById('ww-chart');
-  if(!section||!svg) return;
-
-  const observedRaw=[
-    [1880,-17],[1881,-9],[1882,-11],[1883,-17],[1884,-28],[1885,-33],[1886,-32],[1887,-36],[1888,-18],[1889,-11],
-    [1890,-36],[1891,-22],[1892,-27],[1893,-31],[1894,-30],[1895,-23],[1896,-12],[1897,-11],[1898,-28],[1899,-18],
-    [1900,-9],[1901,-15],[1902,-28],[1903,-37],[1904,-48],[1905,-27],[1906,-23],[1907,-39],[1908,-43],[1909,-49],[1910,-44],
-    [1911,-45],[1912,-37],[1913,-35],[1914,-16],[1915,-15],[1916,-36],[1917,-46],[1918,-30],[1919,-28],[1920,-28],
-    [1921,-19],[1922,-28],[1923,-26],[1924,-27],[1925,-22],[1926,-11],[1927,-22],[1928,-20],[1929,-36],[1930,-16],
-    [1931,-9],[1932,-16],[1933,-29],[1934,-13],[1935,-20],[1936,-15],[1937,-3],[1938,0],[1939,-2],[1940,12],
-    [1941,18],[1942,6],[1943,9],[1944,20],[1945,9],[1946,-7],[1947,-3],[1948,-11],[1949,-11],[1950,-17],
-    [1951,-7],[1952,1],[1953,8],[1954,-13],[1955,-14],[1956,-19],[1957,5],[1958,6],[1959,3],[1960,-2],
-    [1961,6],[1962,3],[1963,5],[1964,-20],[1965,-11],[1966,-6],[1967,-2],[1968,-8],[1969,5],[1970,3],
-    [1971,-8],[1972,1],[1973,16],[1974,-7],[1975,-1],[1976,-10],[1977,18],[1978,7],[1979,16],[1980,26],
-    [1981,32],[1982,14],[1983,31],[1984,15],[1985,12],[1986,18],[1987,32],[1988,39],[1989,27],[1990,45],
-    [1991,40],[1992,22],[1993,23],[1994,31],[1995,44],[1996,33],[1997,46],[1998,61],[1999,38],[2000,39],
-    [2001,53],[2002,63],[2003,62],[2004,53],[2005,68],[2006,64],[2007,66],[2008,54],[2009,66],[2010,73],
-    [2011,61],[2012,65],[2013,68],[2014,75],[2015,90],[2016,101],[2017,92],[2018,85],[2019,98],[2020,101],
-    [2021,85],[2022,89],[2023,117],[2024,128],[2025,119]
-  ];
-  const baseline=observedRaw.filter(d=>d[0]<=1910).reduce((a,d)=>a+d[1],0)/31/100;
-  const observed=observedRaw.map(d=>({year:d[0],value:d[1]/100-baseline}));
-  const modelYears=Array.from({length:126},(_,i)=>1880+i);
-  const TAU=Math.PI*2;
-  const sigmoid=x=>1/(1+Math.exp(-x));
-  const eruptions=[[1883,.16],[1902,.11],[1912,.12],[1963,.10],[1982,.12],[1991,.22]];
-  function rebase(arr){const early=arr.filter(d=>d.year<=1910);const b=early.reduce((a,d)=>a+d.value,0)/early.length;return arr.map(d=>({year:d.year,value:d.value-b}));}
-  function series(fn){return rebase(modelYears.map(year=>({year,value:fn(year)})));}
-  function volcanicFn(y){let v=.015*Math.sin(TAU*(y-1880)/17);eruptions.forEach(([yr,amp])=>{if(y>=yr)v-=amp*Math.exp(-(y-yr)/2.2)});return v;}
-  const models={
-    orbital:series(y=>{const t=(y-1880)/125;return -.035*t+.007*Math.sin(TAU*(y-1880)/75)}),
-    solar:series(y=>{const t=(y-1880)/125;return .025*Math.sin(TAU*(y-1890)/90)+.018*Math.sin(TAU*(y-1881)/11)+.015*(1-Math.exp(-3*t))-.015*Math.max(0,(y-1955)/50)}),
-    volcanic:series(volcanicFn),
-    natural:series(y=>.70*volcanicFn(y)+.55*(.025*Math.sin(TAU*(y-1890)/90)+.018*Math.sin(TAU*(y-1881)/11))+.50*(-.035*((y-1880)/125)+.007*Math.sin(TAU*(y-1880)/75))+.012*Math.sin(TAU*(y-1880)/29)),
-    land:series(y=>{const t=(y-1880)/125;return -.14*Math.pow(t,1.25)+.008*Math.sin(TAU*(y-1880)/28)}),
-    ozone:series(y=>{const t=(y-1880)/125;return .17*Math.pow(t,1.55)+.01*Math.sin(TAU*(y-1880)/31)}),
-    aerosol:series(y=>{const s=sigmoid((y-1955)/14),s0=sigmoid((1880-1955)/14),rebound=.08*Math.max(0,(y-1985)/20);return -.62*(s-s0)+rebound+.018*Math.sin(TAU*(y-1880)/21)}),
-    ghg:series(y=>{const t=(y-1880)/125;return 1.47*((Math.exp(2.6*t)-1)/(Math.exp(2.6)-1))+.012*Math.sin(TAU*(y-1880)/34)}),
-    human:series(y=>{const t=(y-1880)/125;const base=1.14*((Math.exp(2.15*t)-1)/(Math.exp(2.15)-1));const cool=-.22*(sigmoid((y-1955)/12)-sigmoid((1880-1955)/12));return base+cool+.012*Math.sin(TAU*(y-1880)/18)}),
-    all:series(y=>{const t=(y-1880)/125;const base=1.12*((Math.exp(2.05*t)-1)/(Math.exp(2.05)-1));const cool=-.14*(sigmoid((y-1950)/13)-sigmoid((1880-1950)/13));return base+cool+.45*volcanicFn(y)+.018*Math.sin(TAU*(y-1880)/9)})
-  };
-
-  const scenes=[
-    {id:'observed',kicker:'Observasjoner',title:'Den målte globale temperaturen',label:'Observert',color:'observed',model:null,fullObserved:true},
-    {id:'orbital',kicker:'Naturlig faktor',title:'Jordas bane',label:'Jordas bane',color:'orbital',model:'orbital'},
-    {id:'solar',kicker:'Naturlig faktor',title:'Solaktivitet',label:'Sola',color:'solar',model:'solar'},
-    {id:'volcanic',kicker:'Naturlig faktor',title:'Vulkanutbrudd',label:'Vulkaner',color:'volcanic',model:'volcanic'},
-    {id:'natural',kicker:'Naturlige faktorer',title:'Bane + sol + vulkaner',label:'Naturlige faktorer',color:'natural',model:'natural'},
-    {id:'land',kicker:'Menneskelig faktor',title:'Arealbruk',label:'Arealbruk',color:'land',model:'land'},
-    {id:'ozone',kicker:'Menneskelig faktor',title:'Ozon',label:'Ozon',color:'ozone',model:'ozone'},
-    {id:'aerosol',kicker:'Menneskelig faktor',title:'Aerosoler',label:'Aerosoler',color:'aerosol',model:'aerosol'},
-    {id:'ghg',kicker:'Menneskelig faktor',title:'Drivhusgasser',label:'Drivhusgasser',color:'ghg',model:'ghg'},
-    {id:'human',kicker:'Menneskelige faktorer',title:'Alle menneskelige påvirkninger',label:'Menneskelige faktorer',color:'human',model:'human'},
-    {id:'all',kicker:'Hele bildet',title:'Alle påvirkninger + observasjoner',label:'Alle faktorer',color:'all',model:'all',fullObserved:true,cutoff:true}
-  ];
-  const steps=[...section.querySelectorAll('.ww-step')];
-  const titleEl=document.getElementById('ww-chart-title'),kickerEl=document.getElementById('ww-kicker'),pillEl=document.getElementById('ww-scene-pill'),footEl=document.getElementById('ww-chart-foot-text');
-  let current=0,observer=null,animationFrame=0;
-  const NS='http://www.w3.org/2000/svg';
-  const W=760,H=490,M={l:58,r:26,t:18,b:48},plotW=W-M.l-M.r,plotH=H-M.t-M.b;
-  const xMin=1880,xMax=2025,yMin=-.8,yMax=1.75;
-  const x=y=>M.l+(y-xMin)/(xMax-xMin)*plotW;
-  const y=v=>M.t+(yMax-v)/(yMax-yMin)*plotH;
-  function el(tag,attrs={},text=''){const n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(text)n.textContent=text;return n;}
-  function color(name){const v=getComputedStyle(section).getPropertyValue('--ww-'+name).trim();return v||'#333'}
-  function pathD(data){return data.map((d,i)=>(i?'L':'M')+x(d.year).toFixed(2)+','+y(d.value).toFixed(2)).join(' ')}
-  function addLabel(group,d,text,c,dy=0,anchor='end'){const last=d[d.length-1];const tx=x(last.year)-5,ty=y(last.value)+dy;const t=el('text',{x:tx,y:ty,class:'ww-label',fill:c,'text-anchor':anchor},text);group.appendChild(t)}
-  function drawBase(group,showCutoff){
-    [-.5,0,.5,1,1.5].forEach(v=>{group.appendChild(el('line',{x1:M.l,y1:y(v),x2:W-M.r,y2:y(v),class:v===0?'ww-zero-line':'ww-grid-line'}));group.appendChild(el('text',{x:M.l-10,y:y(v)+4,'text-anchor':'end',class:'ww-axis-text'},(v>0?'+':'')+v.toFixed(1)))});
-    [1880,1900,1920,1940,1960,1980,2000,2025].forEach(yr=>group.appendChild(el('text',{x:x(yr),y:H-22,'text-anchor':yr===1880?'start':yr===2025?'end':'middle',class:'ww-axis-text'},String(yr))));
-    group.appendChild(el('text',{x:4,y:14,class:'ww-axis-title'},'Temperaturavvik (°C)'));
-    if(showCutoff){group.appendChild(el('line',{x1:x(2005),y1:M.t,x2:x(2005),y2:H-M.b,class:'ww-cutoff'}));group.appendChild(el('text',{x:x(2005)-6,y:M.t+12,'text-anchor':'end',class:'ww-cutoff-label'},'modell → 2005'))}
-  }
-  function animatePath(p){
-    try{const len=p.getTotalLength();p.style.strokeDasharray=len+' '+len;p.style.strokeDashoffset=len;p.getBoundingClientRect();cancelAnimationFrame(animationFrame);animationFrame=requestAnimationFrame(()=>{p.style.transition='stroke-dashoffset 1.95s cubic-bezier(.22,.72,.22,1)';p.style.strokeDashoffset='0'})}catch(e){}
-  }
-  function render(index,animate=true){
-    current=Math.max(0,Math.min(scenes.length-1,index));const sc=scenes[current];
-    titleEl.textContent=sc.title;kickerEl.textContent=sc.kicker;pillEl.textContent=(current+1)+' / '+scenes.length;
-    footEl.textContent=sc.id==='observed'?'NASA GISTEMP, 1880–2025. Temperaturavvik relativt til 1880–1910.':sc.id==='all'?'ModelE2/CMIP5-rekonstruksjon til 2005; observerte GISTEMP-data fortsetter til 2025.':'Sammenligning 1880–2005. Svart/grå linje viser observerte temperaturer.';
-    steps.forEach((st,i)=>st.classList.toggle('active',i===current));
-    svg.replaceChildren();const g=el('g');svg.appendChild(g);drawBase(g,!!sc.cutoff);
-    const obsData=observed.filter(d=>d.year<=(sc.fullObserved?2025:2005));
-    if(sc.model){
-      const rp=el('path',{d:pathD(obsData),class:'ww-line ww-reference',stroke:color('observed'),'stroke-width':'3.2'});g.appendChild(rp);
-      const md=models[sc.model];const mp=el('path',{d:pathD(md),class:'ww-line ww-active-line',stroke:color(sc.color),'stroke-width':'3.4'});g.appendChild(mp);addLabel(g,md,sc.label,color(sc.color),-7);
-      if(sc.id==='all'){addLabel(g,obsData,'Observert',color('observed'),16)}
-      else addLabel(g,obsData,'Observert',color('observed'),16);
-      if(animate) animatePath(mp);
-    }else{
-      const p=el('path',{d:pathD(obsData),class:'ww-line ww-active-line',stroke:color('observed'),'stroke-width':'3.5'});g.appendChild(p);addLabel(g,obsData,'Observert',color('observed'),-7);if(animate)animatePath(p);
-    }
-    if(sc.id==='all')g.appendChild(el('text',{x:x(2011),y:y(1.55),class:'ww-observed-note'},'målinger fortsetter →'));
-  }
-  function setSceneFromStep(step){const id=step.dataset.scene,idx=scenes.findIndex(s=>s.id===id);if(idx>=0&&idx!==current)render(idx,true)}
-  function setupObserver(){
-    if(observer)observer.disconnect();
-    observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)setSceneFromStep(e.target)})},{root:null,rootMargin:'-28% 0px -52% 0px',threshold:0});
-    steps.forEach(st=>observer.observe(st));
-  }
-  document.getElementById('ww-replay').addEventListener('click',()=>render(current,true));
-  const originalShowContent=window.showContent;
-  if(typeof originalShowContent==='function'&&!window.__wwShowContentWrapped){
-    window.__wwShowContentWrapped=true;
-    window.showContent=function(id,item){const r=originalShowContent.apply(this,arguments);if(id==='klima-oppvarming')requestAnimationFrame(()=>{setupObserver();render(0,true)});return r};
-  }
-  new MutationObserver(()=>{if(section.classList.contains('active'))render(current,false)}).observe(document.body,{attributes:true,attributeFilter:['class']});
-  setupObserver();render(0,false);
-  window.wwClimate={activate(){setupObserver();render(0,true)},render};
-})();
-</script>
 <script fetchpriority="low" src="assets/geography/quiz-assets/question-difficulty-dbea98203231.js"></script>
 <script src="assets/geography/quiz-assets/trivia-questions-6ef4c3ff64dc.js"></script>
 <script fetchpriority="low" src="assets/geography/quiz-assets/scoreboards-25a4b8a89f26.js"></script>
@@ -2449,13 +2299,13 @@ function toggleExtendedGlossary(sectionId, button){
 
 <script fetchpriority="low" src="assets/geography/quiz-assets/worldle-statle-03e2715d37bc.js"></script>
 
-<script src="assets/geography/romlab-embed.js?v=20261229-istid"></script>
+<script src="assets/geography/romlab-embed.js?v=20261230-varmer"></script>
 
 
 <script fetchpriority="low" src="assets/geography/quiz-assets/geowiz-categories-4650b625ce3d.js"></script>
 
 
 
-<script fetchpriority="low" src="assets/geography/quiz-assets/quiz-language-ecae6c63ecd3.js"></script><script src="assets/geography/local-circulation/embed.js?v=781338b7393d"></script>
+<script fetchpriority="low" src="assets/geography/quiz-assets/quiz-language-5d96b4aee271.js"></script><script src="assets/geography/local-circulation/embed.js?v=781338b7393d"></script>
 </body>
 </html>

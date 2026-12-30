@@ -1,6 +1,6 @@
-# Jord, måne og sol
+# Himmelen over deg
 
-`prototyper/himmelen.html` brings together what the older pages `jord-mane-sol` and `arstider-solbane` tried to show: the path of the sun through the day and the year, the phases of the moon, and eclipses. Every view shows the same moment twice: from space to the left, and as a person on the ground sees it to the right. A small dome on the globe marks the same person, so students can connect the two.
+`geografi/himmelen.html` is embedded under Vær og klima on `/geografi#himmelen`. It replaced the modules «Jord · måne · sol» and «Årstider og solbane» on 30 December 2026. Their addresses (`geografi/jord-mane-sol.html`, `geografi/arstider-solbane.html`, `/geografi#system` and `/geografi#seasons`) open the matching part. The page covers what both modules tried to show: the path of the sun through the day and the year, the phases of the moon, and eclipses. Every view shows the same moment twice: from space to the left, and as a person on the ground sees it to the right. A small dome on the globe marks the same person, so students can connect the two.
 
 ## Parts
 
@@ -16,6 +16,7 @@
 
 - `astro.js` sky geometry. `app.js` state, captions, controls and transitions. `scene.js` one canvas with two viewports, labels and dragging. `rom.js` the view from space. `bakke.js` the dome, sky, sun, moon and stars. `landskap.js` the landscapes. `stjerner.js` bright stars.
 - `natt.webp` city lights, built by `scripts/himmelen/natt.py`.
+- `assets/geography/romlab-embed.js` puts the page into `/geografi`.
 - Bump the `?v=` numbers in the page and in the imports after a change.
 
 ## Model and simplifications
@@ -28,4 +29,4 @@
 
 ## Tests
 
-`node tests/himmelen.cjs [geometri|deler|bevegelse|oppdrag1|oppdrag2|visning|visning2]` starts its own server. The parts can run at the same time; software rendering makes them slow in a container.
+`node tests/himmelen.cjs [geometri|deler|bevegelse|oppdrag1|oppdrag2|visning|visning2]` starts its own server. The parts can run at the same time; software rendering makes them slow in a container. `tests/geography-space-labs.cjs` checks the page inside the geography menu.
