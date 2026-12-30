@@ -1,7 +1,7 @@
-import {backdrop,glow,label,clamp,lerp,smooth,easeInOut,drawBall,seeded} from '../nucleon-engine.js?v=20261230-bs1';
-import {Atom,Rays,drawLadder,drawSpectrum,drawElectron,energyOf,heightOf,arrow,across,hue,wavelength,wavePacket,colourName,zoneOf,top,tau} from './atom-kit.js?v=20261230-bs1';
-import {drawPrism,drawFan} from './chapters-sky.js?v=20261230-bs1';
-import {speaker,setTask} from './chapters-atom.js?v=20261230-bs1';
+import {backdrop,glow,label,clamp,lerp,smooth,easeInOut,drawBall,seeded} from '../nucleon-engine.js?v=20261230-em1';
+import {Atom,Rays,drawLadder,drawSpectrum,drawElectron,energyOf,heightOf,arrow,across,hue,wavelength,wavePacket,colourName,zoneOf,top,tau} from './atom-kit.js?v=20261230-em1';
+import {drawPrism,drawFan} from './chapters-sky.js?v=20261230-em1';
+import {speaker,setTask} from './chapters-atom.js?v=20261230-em1';
 
 const balmer=[3,4,5,6].map(n=>wavelength(n,2));
 // How often each jump happens in the model.

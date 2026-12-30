@@ -1,6 +1,6 @@
-import {backdrop,glow,label,clamp,lerp,smooth,easeInOut,easeOut,seeded,drawBall} from '../nucleon-engine.js?v=20261230-bs1';
-import {drawSpectrum,across,hue,wavePacket,wavelength,colourName,ringOf,tau} from './atom-kit.js?v=20261230-bs1';
-import {speaker,setTask} from './chapters-atom.js?v=20261230-bs1';
+import {backdrop,glow,label,clamp,lerp,smooth,easeInOut,easeOut,seeded,drawBall} from '../nucleon-engine.js?v=20261230-em1';
+import {drawSpectrum,across,hue,wavePacket,wavelength,colourName,ringOf,tau} from './atom-kit.js?v=20261230-em1';
+import {speaker,setTask} from './chapters-atom.js?v=20261230-em1';
 
 // Mountains around a fjord at night. Drawn once for each size of the picture.
 function ridge(random,count,rough) {

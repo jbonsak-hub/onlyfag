@@ -1,7 +1,7 @@
 // Shared parts for the exercises about wave phenomena: layout, dragging in a
 // scene, a series of goals, water-like wave fields and simple tones.
-import {createStage,clamp} from './nucleon-engine.js?v=20261230-bs1';
-import {goalsHtml,tickGoal,speak} from './task-kit.js?v=20261230-bs1';
+import {createStage,clamp} from './nucleon-engine.js?v=20261230-em1';
+import {goalsHtml,tickGoal,speak,shuffled} from './task-kit.js?v=20261230-em1';
 
 export const tau=2*Math.PI;
 export const soundSpeed=340;
@@ -24,9 +24,10 @@ export function goalRunner(card,{onCheck},count,{onDone}={}) {
       tickGoal(card,run.at);run.at++;speak(say,text,true);
       if (run.done) {onCheck(true);onDone?.();}
     },
-    // A choice that belongs to the current goal.
+    // A choice that belongs to the current goal. Numbers keep their order, other choices are shuffled.
     choose(options,correct,right,wrong) {
-      ask.innerHTML=`<div class="nt-choices"${options.every(o=>o.length<9)?' data-row':''}>${options.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('')}</div>`;
+      const list=options.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`);
+      ask.innerHTML=`<div class="nt-choices"${options.every(o=>o.length<9)?' data-row':''}>${(options.every(o=>/\d/.test(o))?list:shuffled(list)).join('')}</div>`;
       ask.firstElementChild.addEventListener('click',event=>{
         const b=event.target.closest('button');if (!b) return;
         const i=Number(b.dataset.i);

@@ -1,8 +1,8 @@
-import {backdrop,glow,label,clamp,lerp,smooth,easeInOut,seeded} from '../nucleon-engine.js?v=20261230-bs1';
-import {Rays,drawSpectrum,drawElectron,arrow,across,hue,colourName,tau} from './atom-kit.js?v=20261230-bs1';
-import {makeStars,brightStar} from './chapters-sky.js?v=20261230-bs1';
-import {speaker,setTask} from './chapters-atom.js?v=20261230-bs1';
-import {elements,elementById,starElements,stars} from './elements.js?v=20261230-bs1';
+import {backdrop,glow,label,clamp,lerp,smooth,easeInOut,seeded} from '../nucleon-engine.js?v=20261230-em1';
+import {Rays,drawSpectrum,drawElectron,arrow,across,hue,colourName,tau} from './atom-kit.js?v=20261230-em1';
+import {makeStars,brightStar} from './chapters-sky.js?v=20261230-em1';
+import {speaker,setTask} from './chapters-atom.js?v=20261230-em1';
+import {elements,elementById,starElements,stars} from './elements.js?v=20261230-em1';
 
 const capital=text=>text[0].toUpperCase()+text.slice(1);
 const shuffle=list=>{for (let i=list.length-1;i>0;i--) {const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}return list;};

@@ -25,6 +25,7 @@ const matrixQuestions=[
 ];
 const radioactivityOrder=[19,32,18,2,27,28,25,8,4,7,31,23,24,29,1,6,21,11,5,14,30,9,10,13,15,12,26,16].map(id=>'ra-q'+id);
 const reactionIds=['ra-q32','ra-q31','ra-q23','ra-q24','ra-q29','ra-q5','ra-q14','ra-q30'];
+const spectrumIds=['em-ting','em-bilder','em-natt','em-kode','em-piksel','em-energi','em-atom','em-klokke','em-ovn','em-bil'];
 const waveIds=['bw-mal','bw-sorter','bw-band','bw-and','bw-basseng','bw-tsunami','bw-lyder','bw-kapplop','bw-flasker','bw-torden','bw-sonar','bw-streng'];
 const phenomenonIds=['wf-speil','wf-helspeil','wf-hegre','wf-stoff','wf-overgang','wf-havn','wf-dor','wf-stille','wf-hoyttalere','wf-huske','wf-vinglass','wf-sirene','wf-ringer','wf-fenomener'];
 const radiationReactionIds=[1,3,4,6,8,9,12,14,15,16,17,18,20].map(id=>'sv-q'+id);
@@ -147,16 +148,16 @@ function assertMatrixQuestion(q,correct){
  for(const [id,value]of Object.entries(expected)){const q=numeric.get(id);assert.ok(q,id);assert.ok(Math.abs(q.value-value)<1e-8*Math.max(1,Math.abs(value)),id+' incorrect answer');}
  assert.deepEqual(numeric.get('wv-b14').fields.map(field=>field.value),[2,3,4,.25,.5]);
  assert.deepEqual(numeric.get('ra-q2').fields.map(({label,value})=>[label,value]),[['Protoner',26],['Nøytroner',30],['Nukleoner',56],['Protoner',53],['Nøytroner',78],['Nukleoner',131]]);
- const originalIds=[...waveIds,'wv-b8','wv-f3','wv-f13',...phenomenonIds,...['em','atom','com'].flatMap(p=>Array.from({length:12},(_,i)=>p+'-'+String(i+1).padStart(2,'0'))),...Array.from({length:16},(_,i)=>'ra-q'+(i+1)),...Array.from({length:20},(_,i)=>'sv-q'+(i+1)),...['ce-u','ce-a'].flatMap(p=>Array.from({length:14},(_,i)=>p+'-'+String(i+1).padStart(2,'0')))];
+ const originalIds=[...waveIds,...spectrumIds,'em-03','em-04','wv-f13',...phenomenonIds,...['atom','com'].flatMap(p=>Array.from({length:12},(_,i)=>p+'-'+String(i+1).padStart(2,'0'))),...Array.from({length:16},(_,i)=>'ra-q'+(i+1)),...Array.from({length:20},(_,i)=>'sv-q'+(i+1)),...['ce-u','ce-a'].flatMap(p=>Array.from({length:14},(_,i)=>p+'-'+String(i+1).padStart(2,'0')))];
  const newRadioactivityIds=['ra-q18','ra-q19','ra-q21','ra-q23','ra-q24','ra-q25','ra-q26','ra-q27','ra-q28','ra-q29','ra-q30','ra-q31','ra-q32'];
  assert.deepEqual([...unique].sort(),[...originalIds.filter(id=>!['atom-09','atom-11','ce-u-06','ce-u-09','ra-q3'].includes(id)),'wv-b14','wv-b17','atom-13','atom-15','atom-16','atom-17','atom-18','atom-19','atom-20','atom-21','atom-22','em-15','em-16','em-17','em-19','ce-u-15','ce-u-16','ce-u-17','ce-u-18',...newRadioactivityIds].sort());
- assert.equal(unique.size,156);
+ assert.equal(unique.size,154);
  const publicTopics=source.filter(t=>publishedIds.includes(t.id));
  assert.deepEqual(publicTopics.map(t=>t.id),publishedIds);
- assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,14,18,19,17,12,28,20]);
+ assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,14,16,19,17,12,28,20]);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='sort').map(question=>question.id),['em-15','atom-19','ra-q18']);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='diagram').map(question=>question.id),['em-19','atom-10','atom-21','atom-22']);
- assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='reaction').map(question=>question.id),[...waveIds,...phenomenonIds,...reactionIds,...radiationReactionIds]);
+ assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='reaction').map(question=>question.id),[...waveIds,...phenomenonIds,...spectrumIds,...reactionIds,...radiationReactionIds]);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='matrix').map(question=>question.id),matrixQuestions.map(([,id])=>id));
  for(const [topicId,id,correct] of matrixQuestions)assertMatrixQuestion(source.find(topic=>topic.id===topicId).questions.find(q=>q.id===id),correct);
  assert.equal(publicTopics.find(topic=>topic.id==='bolger').questions.at(-1).id,'wv-b17');
@@ -170,18 +171,15 @@ function assertMatrixQuestion(q,correct){
  const {emTopic}=sourceModules['em-spectrum'];
  assert.equal(emTopic.sections[2].title,'Hvitt lys');
  assert.equal(emTopic.questions.find(question=>question.id==='em-16').type,'mcq');
- const colorQuestions=emTopic.questions.findIndex(question=>question.id==='em-06')+1;
- assert.deepEqual([emTopic.questions[colorQuestions].id,emTopic.questions[colorQuestions].type],['em-19','diagram']);
  assert.equal(emTopic.questions.at(-1).id,'em-17');
  assert.equal(numeric.get('em-17').unit,'s');
  assert.equal(numeric.get('em-17').level,'Utfordring*');
- const mnemonic=emTopic.questions.find(question=>question.id==='em-02');
- assert.match(mnemonic.prompt,/GRUS I MIKRO-RADIO/);
- assert.match(mnemonic.answer,/gamma.*høyest energi per foton/is);
- assert.match(emTopic.questions.find(question=>question.id==='em-10').prompt,/«Mobilen bruker mikrobølger, så å bruke den er som å ha en mikrobølgeovn rett ved hodet\.»/);
+ assert.match(emTopic.questions.find(question=>question.id==='em-15').answer,/høyest til lavest frekvens.*GRUS I MIKRO-RADIO/);
+ assert.match(emTopic.questions.find(question=>question.id==='em-ovn').reaction,/«Å bruke mobilen er som å ha en mikrobølgeovn ved hodet\.»/);
+ assert.ok(!emTopic.questions.some(question=>question.type==='open'),'Every exercise gives an answer at once.');
  assert.match(numeric.get('wv-b14').figure,/<svg class="q-wave-figure"/);
  for(const topic of publicTopics)assert.ok(!topic.terms.some(t=>/knut|\bbuk/i.test(t.term)),'Buk and knute are excluded from the published concept lists.');
- for(const [questionId,topicId] of [['wv-b8','em'],['wv-f3','em'],['wv-f13','universet']])assert.equal(source.find(t=>t.questions.some(q=>q.id===questionId))?.id,topicId,'Moved question belongs to its current teaching topic: '+questionId);
+ for(const [questionId,topicId] of [['wv-f13','universet']])assert.equal(source.find(t=>t.questions.some(q=>q.id===questionId))?.id,topicId,'Moved question belongs to its current teaching topic: '+questionId);
  const standingTask=publicTopics[0].questions.find(q=>q.id==='bw-streng');assert.ok(standingTask&&!/knut|\bbuk/i.test(standingTask.prompt+' '+standingTask.reaction+' '+standingTask.answer),'The standing-wave exercise does not require the excluded glossary terms.');
  const publicEntry=fs.readFileSync(path.join(root,'naturfag/bolger-straling/entry.js'),'utf8');
  assert.deepEqual([...publicEntry.matchAll(/import \{(?:topics as \w+|emTopic|atomTopic|universeTopic)\} from ['"]([^'"]+)['"]/g)].map(m=>m[1].split('?')[0]).sort(),['./atom-topic.js','./communication.js','./em-spectrum.js','./radioactivity.js','./universe-topic.js','./wave-basics.js','./waves.js'],'The published entry imports all released topic modules.');
@@ -669,7 +667,7 @@ function assertMatrixQuestion(q,correct){
  await page.goto(url);await page.locator('.topic-card').first().waitFor();
  const data=await page.evaluate(async urls=>{const modules=await Promise.all(urls.map(url=>import(url)));return modules.flatMap(m=>m.topics??[m.emTopic??m.atomTopic??m.universeTopic]).map(t=>({id:t.id,title:t.title,sections:t.sections.length,questions:t.questions,terms:t.terms.length}));},moduleNames.map(browserModuleUrl));
  await attempt('Complete, distinct, well-formed question data',async()=>{
- assert.equal(data.length,9);const seen=new Set();for(const t of data){assert.ok(t.sections>0&&t.terms>0);assert.ok(t.questions.length>=10,t.id);for(const q of t.questions){assert.ok(!seen.has(q.id),'duplicate '+q.id);seen.add(q.id);assert.ok(q.prompt&&q.answer,q.id);assert.ok(questionTypes.includes(q.type),q.id);if(q.type==='mcq')assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.choices.length,q.id);if(q.type==='number')assertNumericQuestion(q);}}assert.equal(seen.size,156);});
+ assert.equal(data.length,9);const seen=new Set();for(const t of data){assert.ok(t.sections>0&&t.terms>0);assert.ok(t.questions.length>=10,t.id);for(const q of t.questions){assert.ok(!seen.has(q.id),'duplicate '+q.id);seen.add(q.id);assert.ok(q.prompt&&q.answer,q.id);assert.ok(questionTypes.includes(q.type),q.id);if(q.type==='mcq')assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.choices.length,q.id);if(q.type==='number')assertNumericQuestion(q);}}assert.equal(seen.size,154);});
  async function route(id,view='fagstoff',section){
   const isPublished=publishedIds.includes(id);
   await page.goto((isPublished?base+'/naturfag.html#waves/':url+'#')+id+'/'+view+(section?'/'+section:''));
@@ -3571,6 +3569,8 @@ function assertMatrixQuestion(q,correct){
    const absorptionWidth=(await absorption.boundingBox()).width;
    const diagramWidth=(await absorption.locator('#abs-figure').boundingBox()).width;
    assert.ok(absorptionWidth<=640&&diagramWidth<absorptionWidth);
+   assert.equal(await content.locator('#ema-wavelength-calculation').isVisible(),false,'The calculations wait behind a button.');
+   await content.locator('#ema-calculation-toggle').click();
    for(const [id,denominator] of [['wavelength','f'],['frequency','λ']]){
     const formula=content.locator('#ema-'+id+'-calculation');
     assert.equal(await formula.isVisible(),true);

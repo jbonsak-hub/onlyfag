@@ -1,5 +1,5 @@
-import {label,clamp,lerp,smooth,easeOut} from '../nucleon-engine.js?v=20261230-bs1';
-import {tau,num,Track,meadow,kid,ropeLine,span,slider,setTask} from './wave-kit.js?v=20261230-bs1';
+import {label,clamp,lerp,smooth,easeOut} from '../nucleon-engine.js?v=20261230-em1';
+import {tau,num,Track,meadow,kid,ropeLine,span,slider,setTask} from './wave-kit.js?v=20261230-em1';
 
 // ---------- Pull a rope ----------
 export const ropeChapter={id:'tauet',nav:'Tauet',title:'Et rykk i tauet',mount(ctx) {

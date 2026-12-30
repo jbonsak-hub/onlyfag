@@ -17,10 +17,10 @@ const groups={
     ['Alt sammen','wf-fenomener']
   ],
   em:[
-    ['Spekteret','em-15 em-02 em-05 wv-b8'],
-    ['Farger','wv-f3 em-11 em-06 em-19'],
-    ['Energien i fotonene','em-12 em-01 em-07 em-16'],
-    ['Stråling rundt oss','em-08 em-09 em-10'],
+    ['Spekteret','em-ting em-15 em-bilder'],
+    ['Farger','em-kode em-piksel em-19'],
+    ['Lys er fotoner','em-energi em-atom em-16'],
+    ['Stråling i bruk','em-natt em-klokke em-ovn em-bil'],
     ['Regn med lys','em-03 em-04 em-17']
   ],
   atomer:[

@@ -42,9 +42,9 @@ const shots=process.env.SCREENSHOT_DIR,only=process.env.ONLY?.split(',');
  const canvas=page=>card(page).locator('canvas');
  async function drag(page,from,to){const box=await canvas(page).boundingBox();await page.mouse.move(box.x+from[0]*box.width,box.y+from[1]*box.height);await page.mouse.down();for(let i=1;i<=6;i++)await page.mouse.move(box.x+(from[0]+(to[0]-from[0])*i/6)*box.width,box.y+(from[1]+(to[1]-from[1])*i/6)*box.height);await page.mouse.up();}
  async function choose(page,right,wrong){
-  const options=card(page).locator('.ph-ask button');await options.first().waitFor();
-  if(wrong!==undefined){await options.nth(wrong).click();assert.equal(await options.nth(wrong).getAttribute('data-ok'),'false');assert.ok((await card(page).locator('.tk-say').innerText()).length>15,'A wrong choice gets a useful hint.');}
-  await options.nth(right).click();
+  const option=i=>card(page).locator(`.ph-ask [data-i="${i}"]`);await option(right).waitFor();
+  if(wrong!==undefined){await option(wrong).click();assert.equal(await option(wrong).getAttribute('data-ok'),'false');assert.ok((await card(page).locator('.tk-say').innerText()).length>15,'A wrong choice gets a useful hint.');}
+  await option(right).click();
  }
  async function place(page,pairs,drop=false){
   for(const [chip,target] of pairs){

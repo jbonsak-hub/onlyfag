@@ -102,5 +102,4 @@ export function mountAbsorption(root) {
  };
 }
 
-export const absorptionQuestion={"id":"wv-f3","type":"mcq","level":"Start","prompt":"En ideelt rød, ugjennomsiktig flate belyses bare med blått lys. Hvordan ser den ut i den enkle fargemodellen?","choices":["Rød og lys.","Blå og lys.","Mørk, fordi det blå lyset absorberes."],"correct":2,"answer":"Det finnes ikke rødt lys å reflektere. Den ideelle røde flaten absorberer det blå lyset og ser mørk ut. Virkelige overflater er mindre ideelle."};
 export const absorptionTerm={"term":"Absorpsjon","definition":"Bølgeenergi tas opp i stoffet."};

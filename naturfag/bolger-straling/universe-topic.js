@@ -1,6 +1,6 @@
 import {universeTimelineHtml, mountUniverseTimeline} from './cosmology-timeline.js?v=20261213-kosmos';
 import {bigBangEvidenceHtml, mountBigBangEvidence} from './bigbang-evidence.js?v=20261213-kosmos';
-import {greenStarQuestion,recombinationTemperatureQuestion} from './green-star-question.js?v=20261230-bs1';
+import {greenStarQuestion,recombinationTemperatureQuestion} from './green-star-question.js?v=20261230-em1';
 import {starDopplerQuestion} from './star-doppler-question.js?v=20261129-stjerneoppgaver';
 import {starSpectrumQuestion} from './star-spectrum-question.js?v=20261129-stjerneoppgaver';
 import {starColorQuestion,starlightInformationQuestion,starTemperatureQuestion} from './star-temperature-question.js?v=20261215-planck';

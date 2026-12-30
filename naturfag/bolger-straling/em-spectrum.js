@@ -1,11 +1,13 @@
-import {absorptionSection,mountAbsorption,absorptionQuestion,absorptionTerm} from './absorption.js?v=20261130-fargeoppgaver';
+import {absorptionSection,mountAbsorption,absorptionTerm} from './absorption.js?v=20261230-em1';
 import {lightDualitySection,mountLightDuality} from './light-duality.js?v=20261202-fotostrom';
 import {skyScatteringHtml,mountSkyScattering} from './sky-scattering.js?v=20261122-spredning1';
-import {emOrderQuestion} from './em-order-question.js?v=20261129-atomovinger';
+import {emOrderQuestion} from './em-order-question.js?v=20261230-em1';
 import {emRgbQuestion} from './em-rgb-question.js?v=20261130-cie-forenklet';
 import {whiteLightSection,mountWhiteLight} from './white-light.js?v=20261127-hvitt-lys';
 import {frac} from './math-presentation.js?v=20261127-lysreisetid';
 import {waveTopicIntro} from './wave-topic-intro.js?v=20261201-kompakte-introer';
+import {spectrumTasks} from './em-tasks.js?v=20261230-em1';
+import {spectrumLesson} from './em-start/lesson.js?v=20261230-em1';
 // Self-contained teaching models. Physical quantities use SI units internally.
 const C = 299792458, H = 6.62607015e-34;
 const fmt = (x, digits = 2) => x.toLocaleString('nb-NO', {maximumFractionDigits: digits});
@@ -115,6 +117,7 @@ const sharedStyle = `<style>
 .ema-wavelength-tick text,.ema-ionizing-marker{font-size:13px}
 .ema-ionizing-marker{fill:var(--ink);font-weight:700}
 .ema-spectrum-controls .ema-ionizing-toggle{width:100%;margin-top:8px}
+[data-short] .ema-calculation{display:none!important}.ema-calculation-toggle{justify-self:start;margin-top:10px;min-height:40px}
 .ema-ionizing-toggle[aria-pressed=true]{background:var(--green-soft);border-color:var(--green);color:var(--green)}
 .ema-ionizing-note{margin:10px 0 0;padding:9px 11px;border-left:2px solid var(--orange);background:var(--green-soft);font-size:12px;line-height:1.5}
 @media(max-width:650px){.ema-region-label{font-size:24px}.ema-wavelength-tick text,.ema-ionizing-marker{font-size:23px}.ema-wavelength-tick--minor{display:none}.ema-wavelength-control{margin-bottom:12px}}
@@ -150,6 +153,8 @@ function mountEM(root, api) {
   const regionButtons = q('#ema-region-buttons').querySelectorAll('button');
   const ionizingButton = q('#ema-ionizing-toggle');
   const ionizingNote = q('#ema-ionizing-note');
+  const calculationButton = q('#ema-calculation-toggle');
+  calculationButton.addEventListener('click',()=>{const short=q('#ema-values').toggleAttribute('data-short');calculationButton.setAttribute('aria-pressed',String(!short));calculationButton.textContent=short?'Vis utregning':'Skjul utregning';});
   const x = logWavelength => 20 + (logWavelength - minLogWavelength) / 18 * 960;
   const selectedRegion = logFrequency => regions.findIndex((r,i)=>logFrequency>=r.min&&(logFrequency<r.max||i===regions.length-1));
   let showIonizing = false;
@@ -237,11 +242,12 @@ function mountEM(root, api) {
 }
 
 export const emTopic = {
-    id:'em', title:'Det elektromagnetiske spekteret', kicker:'Fra radio til gamma',
+    id:'em', title:'Det elektromagnetiske spekteret', kicker:'Fra radio til gamma', start:spectrumLesson,
     summary:'Én familie av stråling, mange bølgelengder. Finn sammenhengen mellom frekvens, farge og energi per foton.',
     intro:waveTopicIntro('em'),
     sections:[
-      {title:'Elektromagnetiske bølger',body:sharedStyle+`
+      {title:'Utforsk spekteret',body:sharedStyle+`<div class="model ema-spectrum-model" data-model-layout="custom"><div class="model-full-width ema-spectrum-band" data-model-full-width><svg id="ema-spectrum-plot" class="ema-spectrum-band-svg" viewBox="0 0 1000 109" role="img" aria-label="Hele det elektromagnetiske spekteret"></svg><div class="ema-wavelength-control"><label class="ema-wavelength-label" for="ema-wavelength">Bølgelengde <span>Logaritmisk skala</span></label><input id="ema-wavelength" type="range" min="${minLogWavelength}" max="${maxLogWavelength}" step="0.005" value="${defaultLogWavelength}"><div class="ema-energy-direction"><span>Mer energi per foton</span><span>Mindre energi per foton</span></div></div></div><div class="ema-spectrum-lower"><div class="ema-spectrum-figure model-visual"><svg id="ema-spectrum-wave" class="ema-spectrum-wave-svg" viewBox="0 0 760 80" role="img" aria-label="Bølge ved valgt bølgelengde"></svg><div class="ema-values" id="ema-values" aria-live="polite" data-short>${spectrumValueCards}</div><button type="button" class="secondary ema-calculation-toggle" id="ema-calculation-toggle" aria-pressed="false">Vis utregning</button></div><div class="ema-spectrum-controls"><div class="ema-region-buttons" id="ema-region-buttons">${regionOrder.map(i=>`<button type="button" data-region="${i}" aria-pressed="${i===3}">${regions[i].name}</button>`).join('')}</div><button type="button" class="secondary ema-ionizing-toggle" id="ema-ionizing-toggle" aria-pressed="false" aria-controls="ema-ionizing-note">Vis ioniserende stråling</button><p class="ema-ionizing-note" id="ema-ionizing-note" hidden>Ved ca. <strong>124 nm</strong> har et foton omtrent 1,6 · 10<sup>−18</sup> J. Det er en omtrentlig grense. Hvor mye energi som trengs for å løsne et elektron, avhenger av atomet eller molekylet.</p></div></div></div>`},
+      {title:'Elektromagnetiske bølger',body:`
 <p>Elektromagnetiske bølger kan bre seg gjennom vakuum. Lyd og vannbølger brer seg i et stoff.</p>
 <p>I vakuum går alle elektromagnetiske bølger med lysfarten. I luft er farten nesten den samme. I for eksempel glass kan farten variere med bølgelengden.</p>
 <p>Et <strong>foton</strong> er en energipakke i strålingen. Dobbel frekvens gir dobbelt så stor energi per foton. I vakuum hører høyere frekvens sammen med kortere bølgelengde.</p>
@@ -271,7 +277,6 @@ export const emTopic = {
  </figure>
  <aside><h3>Hva er en nanometer?</h3><p>Én nanometer er én milliarddel av en meter.</p><p><strong>1 nm = 0,000 000 001 m = 10<sup>−9</sup> m</strong></p><p>Tallet 10<sup>−9</sup> betyr én delt på en milliard. Slik kan vi skrive den lille lengden kort på standardform.</p></aside>
 </div>`},
-      {title:'Utforsk spekteret',body:`<div class="model ema-spectrum-model" data-model-layout="custom"><div class="model-full-width ema-spectrum-band" data-model-full-width><svg id="ema-spectrum-plot" class="ema-spectrum-band-svg" viewBox="0 0 1000 109" role="img" aria-label="Hele det elektromagnetiske spekteret"></svg><div class="ema-wavelength-control"><label class="ema-wavelength-label" for="ema-wavelength">Bølgelengde <span>Logaritmisk skala</span></label><input id="ema-wavelength" type="range" min="${minLogWavelength}" max="${maxLogWavelength}" step="0.005" value="${defaultLogWavelength}"><div class="ema-energy-direction"><span>Mer energi per foton</span><span>Mindre energi per foton</span></div></div></div><div class="ema-spectrum-lower"><div class="ema-spectrum-figure model-visual"><svg id="ema-spectrum-wave" class="ema-spectrum-wave-svg" viewBox="0 0 760 80" role="img" aria-label="Bølge ved valgt bølgelengde"></svg><div class="ema-values" aria-live="polite">${spectrumValueCards}</div></div><div class="ema-spectrum-controls"><div class="ema-region-buttons" id="ema-region-buttons">${regionOrder.map(i=>`<button type="button" data-region="${i}" aria-pressed="${i===3}">${regions[i].name}</button>`).join('')}</div><button type="button" class="secondary ema-ionizing-toggle" id="ema-ionizing-toggle" aria-pressed="false" aria-controls="ema-ionizing-note">Vis ioniserende stråling</button><p class="ema-ionizing-note" id="ema-ionizing-note" hidden>Ved ca. <strong>124 nm</strong> har et foton omtrent 1,6 · 10<sup>−18</sup> J. Det er en omtrentlig grense. Hvor mye energi som trengs for å løsne et elektron, avhenger av atomet eller molekylet.</p></div></div></div>`},
       whiteLightSection,
       {...absorptionSection,body:absorptionSection.body+skyScatteringHtml},
       {title:'Hvordan lager en skjerm hvitt og gult?',body:`<p>En skjerm blander <strong>rødt, grønt og blått lys</strong> (RGB). Hvitfarge kan lages med en passende blanding av disse tre; det er ikke nødvendig å ha alle bølgelengder i blandingen.</p><div class="model ema-rgb-layout" data-model-layout="custom"><div class="ema-rgb-screen"><svg viewBox="0 0 600 230" role="img" aria-label="Additiv blanding av rødt, grønt og blått lys"><rect width="600" height="230" rx="10" fill="#000"/><g style="isolation:isolate"><circle id="ema-rgb-red-circle" cx="160" cy="85" r="70" style="mix-blend-mode:screen"/><circle id="ema-rgb-green-circle" cx="240" cy="85" r="70" style="mix-blend-mode:screen"/><circle id="ema-rgb-blue-circle" cx="200" cy="135" r="70" style="mix-blend-mode:screen"/></g><path d="M380 35v155" stroke="#48636c"/><rect id="ema-rgb-result" x="440" y="55" width="100" height="100" rx="10"/><text x="490" y="185" text-anchor="middle" fill="#ddd" font-size="15">Blandingsfargen</text></svg><output id="ema-rgb-value"></output></div><div class="ema-rgb-controls">${[['red','Rødt',192],['green','Grønt',87],['blue','Blått',146]].map(([id,label,val])=>`<label for="ema-rgb-${id}">${label}<input type="range" id="ema-rgb-${id}" min="0" max="255" step="1" value="${val}"><output id="ema-rgb-${id}-value" for="ema-rgb-${id}">${val}</output></label>`).join('')}<div class="ema-region-buttons"><button type="button" data-ema-rgb="255,255,255">Hvitt</button><button type="button" data-ema-rgb="255,255,0">Gult</button><button type="button" data-ema-rgb="0,0,0">Svart</button></div><p id="ema-rgb-caption" aria-live="polite"></p></div></div><div class="key"><strong>Lysblanding og overflatefarger er forskjellige:</strong> En rød flate reflekterer særlig rødt lys og absorberer mye av det øvrige. Uten rødt i belysningen kan flaten se mørk ut.</div>`},
@@ -290,10 +295,9 @@ export const emTopic = {
       {term:'Attojoule (aJ)',definition:'En liten energienhet: 1 aJ = 10⁻¹⁸ J. Den er nyttig for energier i atomer og i enkeltfotoner.'}
     ],
     questions:[
-      absorptionQuestion,
-      {id:'wv-b8',type:'open',level:'Bruk',prompt:'En film viser en eksplosjon langt ute i verdensrommet. Kan astronauten se den? Kan astronauten høre den gjennom vakuum? Forklar.',answer:'Lys er elektromagnetisk stråling og kan gå gjennom vakuum, så eksplosjonen kan sees. Lyd er en mekanisk bølge og trenger et stoff. Den kan derfor ikke høres gjennom vakuum.'},
-      {id:'em-01',type:'mcq',level:'Start',prompt:'Hvilken type stråling har størst energi per foton?',choices:['Radiobølger','Infrarødt','Synlig rødt lys','Gammastråling'],correct:3,answer:'Gammastråling har høyest frekvens av alternativene. Jo høyere frekvens, desto mer energi har hvert foton.<details><summary>Ekstra forklaring</summary><p>Formelen <strong>E = hf</strong> gir energien <em>E</em> til ett foton. Her er <em>f</em> frekvensen og <em>h</em> Plancks konstant, et fast tall.</p></details>'},
-      {id:'em-02',type:'open',level:'Start',prompt:'Noen bruker huskeregelen GRUS I MIKRO-RADIO for å huske det elektromagnetiske spekteret. Hva står bokstavene for, og hvilken ende har høyest energi?',answer:'<strong>G</strong>ammastråling, <strong>r</strong>øntgenstråling, <strong>u</strong>ltrafiolett, <strong>s</strong>ynlig lys, <strong>i</strong>nfrarød stråling, <strong>mikro</strong>bølger og <strong>radio</strong>bølger. Gammaenden har høyest energi per foton. Radioenden har lavest.'},
+      emOrderQuestion,
+      ...spectrumTasks,
+      emRgbQuestion,
       {
         id:'em-03',type:'number',level:'Bruk',
         prompt:`<p>En radiobølge har frekvens 100 MHz. Finn bølgelengden i vakuum. Bruk c = 3,00 · 10⁸ m/s.</p>
@@ -308,16 +312,6 @@ export const emTopic = {
         value:6,tolerance:.06,unit:'· 10¹⁴ Hz',
         answer:'f = c/λ = (3,00 · 10<sup>8</sup>)/(5,00 · 10<sup>−7</sup>) Hz = <strong>6,00 · 10<sup>14</sup> Hz</strong>.'
       },
-      {id:'em-05',type:'mcq',level:'Start',prompt:'Hvilket utsagn stemmer om stråling i vakuum?',choices:['Gamma går raskere enn radiobølger','Synlig lys går raskest','Alle EM-bølger går like raskt','Kortere bølger går alltid saktere'],correct:2,answer:'Alle EM-bølger går med lysfarten <strong>c</strong> i vakuum, selv om frekvens og bølgelengde er forskjellige.'},
-      {id:'em-06',type:'open',level:'Bruk',prompt:'En skjerm viser gult. Hvilke to RGB-lyskilder er da aktive? Hva skjer når du skrur av alle tre?',answer:'<strong>Rødt og grønt lys</strong> kan gi gult. Når alle tre er av, sender pikselen ikke ut lys og framstår svart.'},
-      emRgbQuestion,
-      {id:'em-07',type:'mcq',level:'Bruk',prompt:'En lampe gir dobbelt så høy intensitet, men beholder samme farge. Hva kan ha skjedd?',choices:['Hvert foton har nødvendigvis fått dobbelt energi','Det sendes ut flere fotoner per sekund','Lyset har fått dobbelt fart','Bølgelengden må være halvert'],correct:1,answer:'Ved samme farge/frekvens har hvert foton samme energi. Høyere intensitet kan skyldes <strong>flere fotoner per sekund</strong>.'},
-      {id:'em-08',type:'open',level:'Bruk',prompt:'Hvorfor kan et varmekamera vise en person i et helt mørkt rom?',answer:'Kroppen sender ut <strong>varmestråling, hovedsakelig infrarødt</strong>, selv når det ikke er synlig lys i rommet. Varmekameraet registrerer denne strålingen.'},
-      {id:'em-09',type:'mcq',level:'Bruk',prompt:'Hvilket utsagn om mikrobølger er riktig?',choices:['De er mekaniske bølger','De går bare gjennom luft','De er en del av radiobølgeområdet','Alle mikrobølgefotoner er ioniserende'],correct:2,answer:'Mikrobølger er kortbølgede <strong>radiobølger</strong>. De er elektromagnetiske og kan også bre seg i vakuum.'},
-      {id:'em-10',type:'open',level:'Utfordring',prompt:'<strong>«Mobilen bruker mikrobølger, så å bruke den er som å ha en mikrobølgeovn rett ved hodet.»</strong> Vurder hva som er riktig og hva sammenlikningen mangler.',answer:'Begge bruker EM-stråling i radio-/mikrobølgeområdet. Men man må også sammenlikne <strong>effekt, intensitet, absorpsjon og eksponering</strong>. En mikrobølgeovn tilfører stor effekt i et skjermet rom for å varme mat. At frekvensområdene overlapper, sier ikke alene hvilken påvirkning en mobil gir.'},
-      {id:'em-11',type:'open',level:'Bruk',prompt:'Hvorfor kan en rød genser se mørk ut i rent blått lys?',answer:'Genseren reflekterer særlig rødt lys, men det er lite eller intet rødt lys å reflektere. Det blå lyset absorberes i stor grad, og genseren kan derfor se mørk ut.'},
-      {id:'em-12',type:'mcq',level:'Start',prompt:'Blått og rødt lys sammenliknes. Hvilket utsagn er riktig?',choices:['Et rødt foton har mer energi','Et blått foton har mer energi','Alle synlige fotoner har samme energi','Rødt lys går raskere i vakuum'],correct:1,answer:'Blått lys har kortere bølgelengde og høyere frekvens. Derfor har et <strong>blått foton</strong> mer energi enn et rødt.'},
-      emOrderQuestion,
       {
         id:'em-16',type:'mcq',level:'Start',prompt:'Hva er ioniserende stråling?',
         choices:[

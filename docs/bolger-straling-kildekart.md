@@ -205,3 +205,18 @@ Avsnittet erstatter notatet fra 29. desember om Radioaktivitet2 og to utgaver av
 - Tsunamien bruker farten √(g · dybde). Rørene er lukket i bunnen og gir bølgelengden 4 · luftsøylen.
 
 `SHARD=1/5 node tests/bolger-start.cjs` løser kapitlene, og `SHARD=1/5 node tests/bolger-oppgaver.cjs` løser oppgavene. `tests/lesson-checks.cjs` er det felles oppsettet for tester av Kom i gang.
+
+## Det elektromagnetiske spekteret: Kom i gang og ny oppgavebank (30. desember 2026)
+
+Kom i gang ligger i `naturfag/bolger-straling/em-start/` og har seks kapitler: et kamera som ser rommet i radio, infrarødt, synlig lys, UV og røntgen, bølgelengder fra fotballbane til atomkjerne, lysfarten, fotoner og hud, farger og et forsøk der eleven måler lysfarten med sjokolade i mikrobølgeovnen. `em-kit.js` har inndelingen av spekteret og fargene i varmekameraet. Rommet tegnes av `paintRoom` i `chapters-camera.js`, og brukes også i oppgaven `em-bilder`.
+
+Oppgavene ligger i `em-tasks.js` (`em-see.js` og `em-do.js`). De erstatter alle de åpne oppgavene og de korte flervalgsoppgavene. Huskeregelen GRUS I MIKRO-RADIO står nå i forklaringen til `em-15`, og sammenlikningen mellom mobil og mikrobølgeovn er siste spørsmål i `em-ovn`. Fagstoff begynner med spekteret, og utregningene ligger bak «Vis utregning».
+
+Tallene i modellene:
+
+- Avstand til månen 384 400 km og til sola 150 millioner km. Lyset bruker 1,28 s og 499 s.
+- Mikrobølgeovn: 2450 MHz gir bølgelengden 12,2 cm i luft og 6,1 cm mellom flekkene i sjokoladen.
+- 800 W i 60 s varmer 0,25 kg vann 46 grader (4180 J per kg og grad). En mobil som sender ut 0,2 W, gir 0,01 grad.
+- `goalRunner.choose` i `phenomena-kit.js` stokker svarene. Svar med tall beholder rekkefølgen.
+
+`tests/em-start.cjs` og `tests/em-oppgaver.cjs` løser alle kapitlene og oppgavene. `tests/bank-checks.cjs` er felles for nye oppgavebanker.

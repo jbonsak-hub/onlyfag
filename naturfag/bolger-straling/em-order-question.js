@@ -19,5 +19,5 @@ export const emOrderQuestion = {
     axisLabel:'Plasser fra lavest til høyest frekvens',countLabel:'sju'
   }),
   prompt:'Plasser de sju delene av det elektromagnetiske spekteret i rekkefølge fra lavest til høyest frekvens. Dra brikkene, eller velg en brikke og deretter en plass.',
-  answer:'Frekvensen øker i rekkefølgen <strong>radiobølger → mikrobølger → infrarød stråling → synlig lys → ultrafiolett stråling → røntgenstråling → gammastråling</strong>. Bølgelengden blir kortere. Mikrobølger er en del av radiobølgeområdet og står som egen gruppe i denne oversikten.'
+  answer:'Frekvensen øker i rekkefølgen <strong>radiobølger → mikrobølger → infrarød stråling → synlig lys → ultrafiolett stråling → røntgenstråling → gammastråling</strong>. Bølgelengden blir kortere. Mikrobølger er en del av radiobølgeområdet og står som egen gruppe i denne oversikten.<br>Huskeregel fra høyest til lavest frekvens: <strong>GRUS I MIKRO-RADIO</strong>.'
 };
