@@ -174,8 +174,8 @@ async function play(db,code,action,input,now,id) {
       grid.validateHint(q,input.moves);
       return savePending({hintUsed:true,hintMoves:input.moves});
     }
-    // MapWiz and Street View zoom in on the right area. Flag-only questions reveal the name.
-    if(HINT.includes(q.mode) || q.public.skjult) return pending.hint ? state(row,deck) : savePending({...pending,hintUsed:true,hint:lagHint(q,input.forhold)});
+    // MapWiz and Street View zoom in on the right area. Flag-only questions reveal the name, Worldle and Tradle the continent.
+    if(HINT.includes(q.mode) || q.public.skjult || q.public.tips) return pending.hint ? state(row,deck) : savePending({...pending,hintUsed:true,hint:lagHint(q,input.forhold)});
     if(q.mode!=='travle' || !q.public.hints) fail('invalid_answer');
     return savePending({hintUsed:true});
   }

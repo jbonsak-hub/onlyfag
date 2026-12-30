@@ -1,11 +1,11 @@
 // Geokampen. Én globus er spillbrettet for alle øvelsene.
-import { h, tall, tid, norm, klem, vent, ikon, lager, si, varsle, poengklasse, FARGE } from './felles.js?v=3';
-import { MODUL, REKKE, OMRADE, NIVA, HJEM, fordel, info } from './moduler.js?v=3';
-import { Klode, lesLand, lesFormer, km } from './klode.js?v=3';
-import { OVELSE } from './oppgaver.js?v=3';
-import { LokalOkt, FellesOkt, api, evner, forklar, KODE, nyNokkel, motor } from './okt.js?v=3';
-import { tavle } from './tavle.js?v=3';
-import { kjennetegn, rader } from './spor.js?v=3';
+import { h, tall, tid, norm, klem, vent, ikon, lager, si, varsle, poengklasse, FARGE } from './felles.js?v=4';
+import { MODUL, REKKE, OMRADE, NIVA, HJEM, fordel, info } from './moduler.js?v=4';
+import { Klode, lesLand, lesFormer, km } from './klode.js?v=4';
+import { OVELSE } from './oppgaver.js?v=4';
+import { LokalOkt, FellesOkt, api, evner, forklar, KODE, nyNokkel, motor } from './okt.js?v=4';
+import { tavle } from './tavle.js?v=4';
+import { kjennetegn, rader } from './spor.js?v=4';
 const $ = s => document.querySelector(s), ROT = new URL('.', import.meta.url), hent = n => fetch(new URL(n, ROT)).then(r => { if (!r.ok) throw Error(n); return r.json(); });
 const app = $('#app'), kort = $('#kort'), kart = $('#kart'), scene = $('#scene'), smal = matchMedia('(max-width:820px)'), beroring = matchMedia('(pointer:coarse)');
 let k, v, tilbud, okt = null, avbryt = null, omrade = 'verden'; const S = Object.assign({ omrade: 'verden', niva: 'blandet', lengde: 'middels', valgt: REKKE.slice(), antall: null }, lager.les('oppsett', {})); S.valgt = S.valgt.filter(m => MODUL[m]);
@@ -41,7 +41,7 @@ function kortfelt(ms) {
 }
 const hoyde = () => document.documentElement.style.setProperty('--h', (window.visualViewport?.height || innerHeight) + 'px');
 hoyde(); window.visualViewport?.addEventListener('resize', hoyde); addEventListener('resize', hoyde); new ResizeObserver(() => kortfelt()).observe(kort); smal.addEventListener('change', () => kortfelt());
-const fase = (n, ...barn) => { avbryt?.abort(); avbryt = new AbortController(); app.dataset.fase = n; app.classList.toggle('playing', n === 'spill'); kort.className = 'kort ' + n; delete kort.dataset.mode; scene.replaceChildren(); kart.classList.remove('liten', 'stor'); kort.hidden = !barn.length; kort.replaceChildren(...barn); kort.scrollTop = 0; $('#fremdrift').hidden = n !== 'spill'; if (k) { k.klikk = k.sveip = null; k.laast = false; k.ramme = null; k.grenser = 1; k.tykk = false; k.lag.style.cursor = ''; k.etterBilde = null; } requestAnimationFrame(() => kortfelt()); return avbryt.signal; };
+const fase = (n, ...barn) => { avbryt?.abort(); avbryt = new AbortController(); app.dataset.fase = n; app.classList.toggle('playing', n === 'spill'); kort.className = 'kort ' + n; delete kort.dataset.mode; scene.replaceChildren(); kart.classList.remove('liten', 'stor'); kort.hidden = !barn.length; kort.replaceChildren(...barn); kort.scrollTop = 0; $('#fremdrift').hidden = $('#avbryt').hidden = n !== 'spill'; if (k) { k.klikk = k.sveip = null; k.laast = false; k.ramme = null; k.grenser = 1; k.tykk = false; k.lag.style.cursor = ''; k.etterBilde = null; } requestAnimationFrame(() => kortfelt()); return avbryt.signal; };
 const knapp = (t, f, kl = '', ik = '') => h('button', { type: 'button', class: 'knapp ' + kl, on: { click: f } }, ik ? h('span', { html: ikon(ik) }) : null, t);
 const hjem = (o = omrade, ms) => { const m = HJEM[o]; return k.fly({ lat: m.lat, lon: m.lon ?? klem(k.lon, -180, 180), zoom: m.zoom }, ms == null ? {} : { ms }); };
 // Mellom oppgavene zoomes det bare litt ut, så kloden fortsatt fyller bildet.
@@ -97,7 +97,7 @@ async function oppgave() {
   const { mode, question: q } = okt.neste, m = info(mode), signal = fase('spill'), nr = okt.nr; kort.dataset.mode = mode; kort.hidden = false; fremdrift(); let fra = 0, blokk; for (const b of okt.layout) { if (nr < fra + b.count) { blokk = b; break; } fra += b.count; }
   const el = h('div', { class: 'k-felt' }), ekstra = h('div', { class: 'k-ekstra' }), svarfelt = h('div', { class: 'k-svar', role: 'status', hidden: true }), hoved = knapp('', null, 'hoved'), hopp = h('button', { type: 'button', class: 'lenke hopp', on: { click: () => hoppOver() } }, 'Hopp over'); hoved.hidden = true; let ferdig = false, vis = null, taster = [], opptatt = false;
   kort.append(h('header', { class: 'k-hode', html: m.tegn }, h('b', {}, m.navn), h('span', {}, blokk.count > 1 ? nr - fra + 1 + ' av ' + blokk.count : '')), m.regel && nr === fra ? h('p', { class: 'k-regel' }, m.regel) : '', el, svarfelt, h('footer', { class: 'k-bunn' }, hopp, ekstra, hoved)); flyttbar(kort.querySelector('.k-hode')); k.rydd(); let trykk = null;
-  const ctx = { k, v, el, q, mode, signal, scene, kart, ekstra, HJEM, rolig: k.rolig.matches, beroring: beroring.matches, utkast: okt.utkast ?? null, hintBrukt: okt.hintBrukt, hjem: spillhjem, regel: kort.querySelector('.k-regel'), kanHint: () => okt.kanHint(mode), hintNaa: () => okt.neste?.question.hint, last: lastLag, tradle, teppe, kortfelt, globle: () => hent('data/globle.json?v=1'), taster: f => taster.push(f), bred: () => { kort.classList.add('bred'); requestAnimationFrame(() => kortfelt()); }, lagre: x => { if (okt.nr === nr) okt.lagreUtkast(x); },
+  const ctx = { k, v, el, q, mode, omrade, signal, scene, kart, ekstra, HJEM, rolig: k.rolig.matches, beroring: beroring.matches, utkast: okt.utkast ?? null, hintBrukt: okt.hintBrukt, hjem: spillhjem, regel: kort.querySelector('.k-regel'), kanHint: () => okt.kanHint(mode), hintNaa: () => okt.neste?.question.hint, last: lastLag, tradle, teppe, kortfelt, globle: () => hent('data/globle.json?v=1'), taster: f => taster.push(f), bred: () => { kort.classList.add('bred'); requestAnimationFrame(() => kortfelt()); }, lagre: x => { if (okt.nr === nr) okt.lagreUtkast(x); },
     knapp(t, f) { if (ferdig || signal.aborted) return; hoved.hidden = !t; hoved.textContent = t || ''; hoved.disabled = !f; trykk = f; }, hint: (t, forhold) => okt.hint(t, forhold), svar: (s, hoppet) => lever(s, hoppet) };
   hoved.onclick = () => trykk?.();
   async function lever(s, hoppet) {
@@ -135,6 +135,8 @@ const lesLenke = p => { const n = String(p.get('antall') || '').split('.').map(N
 async function qr(el, tekst) { const { default: QR } = await import('/geokampen/qr.js'); const q = new QR(0, 0); q.addData(tekst); q.make(); const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x},${y}h1v1h-1z`; el.innerHTML = `<svg viewBox="-3 -3 ${n + 6} ${n + 6}" shape-rendering="crispEdges" role="img" aria-label="QR-kode"><rect x="-3" y="-3" width="100%" height="100%" fill="#fff"/><path fill="#0d2236" d="${d}"/></svg>`; }
 const kopier = async t => { try { await navigator.clipboard.writeText(t); varsle('Lenken er kopiert'); } catch { dialog('Kopier lenken', h('input', { class: 'felt', readonly: true, value: t, on: { focus: e => e.target.select() } })); } };
 function dialog(navn, ...barn) { const d = $('#dialog'); d.replaceChildren(h('header', {}, h('h2', {}, navn), h('button', { type: 'button', class: 'x', 'aria-label': 'Lukk', html: ikon('lukk'), on: { click: () => d.close() } })), ...barn); d.onclick = e => { if (e.target === d) d.close(); }; d.showModal(); d.querySelector('input,.hoved')?.focus(); return d; }
+// Runden i nettleseren lagres og kan fortsettes fra oppsettet. I en felles quiz går klokka videre.
+function avbrytFelles(ut) { const d = dialog('Avbryte quizen?', h('p', {}, 'Klokka går videre. Du kan fortsette med koden ' + okt.kode + '.'), h('div', { class: 'rad' }, knapp('Spill videre', () => d.close(), 'hoved'), knapp('Avbryt', () => { d.close(); ut(); }))); }
 // Når verten spiller selv, åpnes runden i en ny fane, så resultatlista blir stående her.
 const nyfane = (t, url, kl = '', etter) => h('a', { class: 'knapp ' + kl, href: url, target: '_blank', rel: 'noopener', title: 'Åpnes i ny fane', on: { click: () => etter && setTimeout(etter, 50) } }, t, h('span', { html: ikon('ut') }));
 const vislink = u => u.replace(/^https?:\/\/(www\.)?/, ''), storQR = (navn, u, kode) => { const b = h('div', { class: 'qr' }); const d = dialog(navn, h('div', { class: 'projektor' }, b, h('p', { class: 'stor-kode' }, kode || ''), kode ? h('p', {}, vislink(u)) : '')); d.classList.add('bredt'); d.addEventListener('close', () => d.classList.remove('bredt'), { once: true }); qr(b, u); };
@@ -180,8 +182,8 @@ const settTema = m => { document.documentElement.dataset.theme = m ? 'dark' : 'l
 temaknapp.addEventListener('click', () => { const m = document.documentElement.dataset.theme !== 'dark'; settTema(m); try { localStorage.setItem('geoDarkMode', m ? '1' : '0'); } catch {} }); addEventListener('storage', e => { if (e.key === 'geoDarkMode' || e.key === null) settTema(erMork()); }); settTema(erMork());
 menyknapp.addEventListener('click', () => { meny.showModal(); menyknapp.setAttribute('aria-expanded', 'true'); }); meny.addEventListener('close', () => menyknapp.setAttribute('aria-expanded', 'false')); meny.addEventListener('click', e => { if (e.target === meny || e.target.closest('#geoMenuClose')) meny.close(); });
 async function begynn() {
-  try { const [j, t] = await Promise.all([hent('data/land.json?v=1'), hent('data/tilbud.json?v=3')]); v = verden(j); tilbud = t; } catch (e) { console.warn(e); $('#henter').textContent = 'Klarte ikke å laste spillet. Last inn siden på nytt.'; return; }
+  try { const [j, t] = await Promise.all([hent('data/land.json?v=1'), hent('data/tilbud.json?v=4')]); v = verden(j); tilbud = t; } catch (e) { console.warn(e); $('#henter').textContent = 'Klarte ikke å laste spillet. Last inn siden på nytt.'; return; }
   k = new Klode(kart, { verden: v }); $('#henter').remove(); if (['localhost', '127.0.0.1'].includes(location.hostname)) Object.assign(window, { gk: { k, v, S, get okt() { return okt; }, hjem, info } }); await rute();
-  $('#tilbake').addEventListener('click', () => { okt?.lagre?.(); location.search ? gå('') : start(); }); $('#kodeform').addEventListener('submit', e => { e.preventDefault(); apneKode($('#kode').value); $('#kode').value = ''; }); $('#kodeform button').innerHTML = ikon('neste'); $('#kildeknapp').addEventListener('click', () => $('#kilder').showModal()); $('#kilder .x').innerHTML = ikon('lukk'); $('#kilder .x').addEventListener('click', () => $('#kilder').close());
+  const ut = () => { okt?.lagre?.(); location.search ? gå('') : start(); }; $('#tilbake').addEventListener('click', ut); $('#avbryt').addEventListener('click', () => okt?.ferdig ? slutt() : okt?.kode ? avbrytFelles(ut) : ut()); $('#avbryt').prepend(h('span', { html: ikon('lukk') })); $('#kodeform').addEventListener('submit', e => { e.preventDefault(); apneKode($('#kode').value); $('#kode').value = ''; }); $('#kodeform button').innerHTML = ikon('neste'); $('#kildeknapp').addEventListener('click', () => $('#kilder').showModal()); $('#kilder .x').innerHTML = ikon('lukk'); $('#kilder .x').addEventListener('click', () => $('#kilder').close());
 }
 begynn();

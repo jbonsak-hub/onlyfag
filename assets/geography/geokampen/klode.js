@@ -247,12 +247,13 @@ export class Klode {
     else if (n.type === 'punkt') { const r = (n.valgt ? 12 : 9.5) * (.4 + .6 * ut3(u)); c.globalAlpha *= n.dus ? .55 : 1; c.beginPath(); c.arc(x, y, r + 1.5, 0, TAU); c.fillStyle = 'rgba(6,18,28,.55)'; c.fill(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.arc(x, y, r - 3.2, 0, TAU); c.fillStyle = n.farge; c.fill(); c.globalAlpha = 1; hoyde = r + 5; }
     else if (n.type === 'tall') { const r = 11.5 * (.4 + .6 * ut3(u)); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = n.farge; c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke(); c.fillStyle = n.blekk || '#fff'; c.font = '800 12px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n.tekst, x, y + .5); hoyde = 15; }
     else { const r = (n.r || 6) * (.3 + .7 * ut3(u)); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = n.farge; c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke(); hoyde = r + 4; }
-    if (n.navn) {
+    const navn = n.navn?.length > 32 ? n.navn.split(' (')[0] : n.navn; // Lange landlister står bare i teksten.
+    if (navn) {
       // Navnet flyttes hvis det dekker et annet navn. Finnes det ingen ledig plass, utelates det.
-      c.font = '700 14px system-ui,-apple-system,"Segoe UI",sans-serif'; const b = c.measureText(n.navn).width + 16, H = 23, merke = hoyde < 0 ? 0 : hoyde, kant = x => klem(x, Math.max(6, this.fri.v + 4), Math.max(6, this.W - this.fri.h - b - 6));
+      c.font = '700 14px system-ui,-apple-system,"Segoe UI",sans-serif'; const b = c.measureText(navn).width + 16, H = 23, merke = hoyde < 0 ? 0 : hoyde, kant = x => klem(x, Math.max(6, this.fri.v + 4), Math.max(6, this.W - this.fri.h - b - 6));
       const over = [kant(x - b / 2), hoyde < 0 ? y - 12 : y - merke - 25], steder = [over, [kant(x - b / 2), y + (n.type === 'nål' ? 8 : merke || 13)], [kant(x + (merke || 4) + 6), y - 12], [kant(x - (merke || 4) - b - 6), y - 12], [kant(x - b / 2), y - merke - 50], [kant(x - b / 2), y + merke + 38], [kant(x + 18), y - 40], [kant(x - 18 - b), y - 40], [kant(x + 18), y + 10], [kant(x - 18 - b), y + 10]];
       const fri = ([a, e]) => e > this.fri.t + 2 && e + H < this.H - this.fri.b && !this.opptatt.some(o => a < o[0] + o[2] + 2 && a + b + 2 > o[0] && e < o[1] + H + 1 && e + H + 1 > o[1]), utenNål = ([a, e]) => !this.vern.some(o => o[0] !== n && a < o[1] + o[3] && a + b > o[1] && e < o[2] + o[4] && e + H > o[2]), p = steder.find(q => fri(q) && utenNål(q)) || steder.find(fri) || (this.opptatt.length ? null : over);
-      if (p) { const [xx, yy] = p; this.opptatt.push([xx, yy, b]); c.beginPath(); c.roundRect ? c.roundRect(xx, yy, b, H, 7) : c.rect(xx, yy, b, H); c.fillStyle = n.god ? '#1f7a4d' : 'rgba(9,26,38,.86)'; c.fill(); c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(n.navn, xx + 8, yy + 12); }
+      if (p) { const [xx, yy] = p; this.opptatt.push([xx, yy, b]); c.beginPath(); c.roundRect ? c.roundRect(xx, yy, b, H, 7) : c.rect(xx, yy, b, H); c.fillStyle = n.god ? '#1f7a4d' : 'rgba(9,26,38,.86)'; c.fill(); c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(navn, xx + 8, yy + 12); }
     }
     c.globalAlpha = 1; return u < 1;
   }

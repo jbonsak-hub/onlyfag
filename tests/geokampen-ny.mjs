@@ -3,6 +3,7 @@
 // MONSTER_PREVIEW hindrer at testene i monsterquiz.mjs kjøres en gang til når oppsettet hentes derfra.
 process.env.MONSTER_PREVIEW = '1';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 const { fixture } = await import('./monsterquiz.mjs');
 const { OMRADER, OVELSER, tilbud, lagDeck, velgFro, rett, fasit, fro, lagHint, HINTMAKS, STEDPOENG, tallpoeng } = await import('../services/geography-scores/geokamp-motor.mjs');
@@ -143,4 +144,34 @@ test('Nye runder gjentar ikke spørsmål fra de tre siste', async () => {
   // Serveren tar imot rundene, og avviser det som er for stort eller feil.
   const { call } = fixture(), ok = { counts: { flagg: 2 }, omrade: 'verden' }; await call('create', { ...ok, sett: sett.slice(0, 5) }, 'a', 201);
   for (const s of ['x', [1], [[1]], [['a'.repeat(81)]], Array(13).fill([]), [Array(701).fill('a')]]) await call('create', { ...ok, sett: s }, 'b', 400);
+});
+
+test('Hintet i Worldle og Tradle gir verdensdelen og halverer poengene', async () => {
+  const { alleDeler } = await import('../services/geography-scores/geokamp-deler.mjs'), land = JSON.parse(readFileSync(new URL('../services/geography-scores/geokamp-land.json', import.meta.url))).land.map(l => l.i), alle = alleDeler.flatMap(d => d.land);
+  assert.deepEqual([...alle].sort(), [...land].sort());
+  for (const [omrade, tips, ord] of [['verden', 'verdensdel', /^i (Europa|Asia|Afrika|Nord-Amerika|Sør-Amerika|Oseania)$/], ['afrika', 'del', /Afrika$/]]) {
+    const { call, db } = fixture(), { quiz: { code } } = await call('create', { counts: { worldle: 2, tradle: 2 }, omrade, niva: 'normal' }, 'a', 201), deck = JSON.parse(db.prepare('SELECT deck FROM monster_quiz WHERE code=?').get(code).deck); let t = await call(code + '/start', { nickname: 'Hinter' }, 'b');
+    for (const [index, q] of deck.entries()) {
+      assert.equal(t.next.question.tips, tips); assert.equal(t.next.question.hint ?? null, null);
+      const r = await call(code + '/hint', { index }, 'b'), { del } = r.next.question.hint, iso = q.public.iso || land[q.public.index]; assert.match(del.navn, ord); assert.ok(del.land.includes(iso)); assert.ok(del.land.length > 1);
+      const feil = q.mode === 'worldle' ? 'Norge' : 'NOR'; t = await call(code + '/answer', { index, answer: [feil, ...riktig(q)] }, 'b'); assert.equal(t.last.points, Math.round((q.mode === 'worldle' ? 80 : 85) / 2));
+    }
+  }
+  const { deck: [uten] } = lagDeck({ counts: { flagg: 1 }, omrade: 'verden' }, 'x'); assert.throws(() => lagHint(uten));
+});
+
+test('Fasiten sier hvilket land stedet ligger i', async () => {
+  const GEO = '../assets/geography/geokampen/', les = f => JSON.parse(readFileSync(new URL(GEO + 'data/' + f, import.meta.url))), { lesLand } = await import(GEO + 'klode.js?v=4'), { landFor } = await import(GEO + 'stedsland.js?v=4');
+  const D = lesLand(les('land.json')), v = { land: D.land, andre: D.andre, navn: new Map(D.land.map(l => [l.n, l])) }, sted = (navn, lat, lon) => landFor(v, navn, { lat, lon }).navn;
+  // Hovedstedene på globusen skal havne i sitt eget land.
+  for (const l of D.land) if (l.p) { const f = landFor(v, 'X', { lat: l.p[1], lon: l.p[0] }); assert.ok(f.land.includes(l) || ['Monaco', 'Vatikanstaten', 'Tuvalu', 'Kypros', 'Israel', 'Palestina', 'Jordan'].includes(l.n), l.n + ' ' + f.navn); }
+  for (const [navn, lat, lon, svar] of [['Banjul', 13.45, -16.58, 'Banjul, Gambia'], ['Georgia', 32.6, -83.4, 'Georgia, USA'], ['Georgia', 42, 43.5, 'Georgia'], ['Mexico by', 19.4, -99.1, 'Mexico by'], ['Nikosia', 35.18, 33.37, 'Nikosia, Kypros'], ['Mount Everest', 27.99, 86.93, 'Mount Everest (Nepal og Kina)'], ['Ildlandet (Tierra del Fuego)', -54, -69, 'Ildlandet (Chile og Argentina)'], ['Rødehavet', 20, 38, 'Rødehavet'], ['Tahiti', -17.6, -149.4, 'Tahiti, Fransk Polynesia'], ['Petersplassen', 41.902, 12.457, 'Petersplassen, Vatikanstaten'], ['Oslo', 59.91, 10.75, 'Oslo, Norge']]) assert.equal(sted(navn, lat, lon), svar);
+  assert.equal(landFor(v, 'Jordan', { lat: 32.4, lon: 35.55 }, true).navn, 'Jordan (mellom Israel, Palestina og Jordan)');
+  // Bare hav, poler og store områder på tvers av mange land står uten land.
+  const uten = /hav(et)?$|bukta|passasjen|Marianer|Point Nemo|Mexicogulfen|Østersjøen|Nordsjøen|Newfoundland|Atlanter|atlantiske|Bermudatriangelet|Titanic|^(Polynesia|Karibia|Balkan|Arktis|Antarktis)$/, sett = new Set();
+  for (let i = 0; i < 150; i++) for (const q of lagDeck({ counts: { mapwiz: 12, steder: 12, ovenfra: 12, ranger: 3, avstand: 3 }, omrade: ['verden', 'europa', 'asia', 'afrika', 'nord-amerika', 'sor-amerika', 'oseania'][i % 7], niva: ['normal', 'vanskelig', 'hjertera'][i % 3] }, 'land' + i).deck) {
+    const s = q.secret, liste = q.mode === 'mapwiz' ? [{ ...s, navn: s.name || q.public.name }] : q.mode === 'ranger' ? q.public.maal === 'nord' ? q.public.options.map(o => ({ ...o, navn: o.n })) : [] : q.mode === 'avstand' ? [q.public.a, q.public.b].filter(p => p?.lat != null).map(p => ({ ...p, navn: p.navn || p.n })) : [{ lat: s.lat ?? q.public.lat, lon: s.lon ?? q.public.lon, navn: q.public.options[s.correctIndex] }];
+    for (const p of liste) { if (!p.navn || p.lat == null || sett.has(p.navn)) continue; sett.add(p.navn); const f = landFor(v, p.navn.replace(/^Delstaten /, ''), p); assert.ok(f.land.length || /, |\(/.test(f.navn) || uten.test(p.navn), q.mode + ': ' + p.navn); }
+  }
+  assert.ok(sett.size > 900, sett.size);
 });

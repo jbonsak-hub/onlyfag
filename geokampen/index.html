@@ -8,7 +8,7 @@
   <meta name="description" content="Geografiquiz på globusen med 13 øvelser. Spill alene, utfordre andre eller lag en felles quiz med kode og resultatliste.">
   <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
   <link rel="stylesheet" href="/assets/geography/quiz-assets/kart-meny.css?v=2">
-  <link rel="stylesheet" href="/assets/geography/geokampen/stil.css?v=3">
+  <link rel="stylesheet" href="/assets/geography/geokampen/stil.css?v=4">
   <link rel="preload" as="fetch" crossorigin href="/assets/geography/geokampen/data/land.json?v=1">
   <link rel="modulepreload" href="/assets/geography/physical-globe/tiles.js?v=g54">
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
@@ -17,7 +17,7 @@
   <script src="/assets/usage.js?v=1" defer referrerpolicy="no-referrer"></script>
   <script src="/assets/geography/quiz-assets/kart-meny.js?v=5" defer></script>
   <script src="/assets/site-nav.js?v=20261222-kart" defer></script>
-  <script type="module" src="/assets/geography/geokampen/app.js?v=3"></script>
+  <script type="module" src="/assets/geography/geokampen/app.js?v=4"></script>
 </head>
 <body data-quiz="geokampen">
 
@@ -44,6 +44,7 @@
     <button id="tilbake" type="button" class="navn">Geokampen</button>
     <ol id="fremdrift" class="fremdrift" role="img" hidden></ol>
     <p class="stilling"><b id="poeng">0</b><span id="tid">0:00</span></p>
+    <button id="avbryt" type="button" class="avbryt" aria-label="Avbryt runden" title="Avbryt runden" hidden><b>Avbryt</b></button>
     <form id="kodeform" class="kodeform"><input id="kode" type="text" placeholder="Har du en kode?" aria-label="Spillkode" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false"><button aria-label="Åpne koden"></button></form>
     <button id="kildeknapp" type="button" class="kilder-knapp" aria-label="Kilder" title="Kilder">i</button>
   </header>

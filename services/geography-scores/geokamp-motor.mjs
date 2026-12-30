@@ -15,6 +15,7 @@ import { gateniva } from './geokamp-gate.mjs';
 import { steder as ovenfra } from './geokamp-ovenfra.mjs';
 import { slag, egne, ekstra, sammeSted } from './geokamp-steder.mjs';
 import { fjell, elver, topper, fylker } from './geokamp-tall.mjs';
+import { delAv } from './geokamp-deler.mjs';
 import { kjennetegn } from '../../assets/geography/geokampen/spor.js';
 import omrader from './geokamp-omrader.json' with { type: 'json' };
 import fakta from './geokamp-land.json' with { type: 'json' };
@@ -83,6 +84,8 @@ function grunnlag(nivaer) {
   bank.set(nokkel, g); return g;
 }
 const iOmrade = (omrade, d) => omrade === 'verden' || (KODE[omrade] || feil()).includes(d);
+// Hintet i Worldle og Tradle. I én verdensdel må det si noe mer enn verdensdelen.
+const tips = o => o === 'verden' ? 'verdensdel' : 'del';
 const landI = (g, omrade) => g.land.filter(l => iOmrade(omrade, l.d));
 
 // ---- flervalg ----
@@ -163,9 +166,9 @@ const lag = {
     return skjul(ut, q => Object.values(REGION).includes(q.public.region) && g.etter.get(q.secret), r);
   },
   worldle(g, n, o, niva, r) {
-    return trekk(landI(g, o).filter(l => !UTEN_OMRISS.has(l.flagCode)), n, niva, r).map(l => ({ public: { index: l.i, region: REGION[l.d === 'N' ? 'e' : l.d] }, secret: l.country }));
+    return trekk(landI(g, o).filter(l => !UTEN_OMRISS.has(l.flagCode)), n, niva, r).map(l => ({ public: { index: l.i, region: REGION[l.d === 'N' ? 'e' : l.d], tips: tips(o) }, secret: l.country }));
   },
-  tradle(g, n, o, niva, r) { return trekk(landI(g, o).filter(l => l.f.t).map(l => ({ ...l, v: l.f.v })), n, niva, r).map(l => ({ public: { iso: l.f.i, max: 6 }, secret: { target: l.f.i, navn: l.country } })); },
+  tradle(g, n, o, niva, r) { return trekk(landI(g, o).filter(l => l.f.t).map(l => ({ ...l, v: l.f.v })), n, niva, r).map(l => ({ public: { iso: l.f.i, max: 6, tips: tips(o) }, secret: { target: l.f.i, navn: l.country } })); },
   travle(g, n, o, niva, r) {
     const ut = [], sett = new Set(), onsket = trinn(n, niva, r).map(v => [[1, 2, 3], [3, 4, 5], [5, 6, 7]][v]), sperret = new Set([...gaatedata.exclude, 'W. Sahara', 'Somaliland']);
     const del = new Map(fakta.graf.map(([navn, i]) => [navn, omrader.land[i]])), ender = Object.keys(gaatedata.graph).filter(k => !sperret.has(k) && del.has(k) && iOmrade(o, del.get(k)));
@@ -278,7 +281,7 @@ export function velgFro({ counts, omrade = 'verden', niva = 'blandet' }, grunn, 
    så utsnittet fyller skjermen. Arealet er det samme uansett. I oppgaver med bare flagget er hintet navnet på landet. */
 export const HINT = ['mapwiz', 'streetview'], HINTMAKS = 60, NAVNEPRIS = 20;
 export function lagHint(q, forhold) {
-  if (q.public.skjult) return { navn: true }; if (!HINT.includes(q.mode)) ugyldig();
+  if (q.public.skjult) return { navn: true }; if (q.public.tips) return { del: delAv(q.public.iso || fakta.land[q.public.index].i, q.public.tips === 'del') }; if (!HINT.includes(q.mode)) ugyldig();
   const s = q.secret, r = fro(['utsnitt', s.name || s.city || q.public.name, s.lat, s.lon].join('|')), f = klem(Number(forhold) || 1.3, .5, 2.4), side = 1500 / (q.public.skala || 1) ** .7, h = side / Math.sqrt(f), b = side * Math.sqrt(f), x = (r() * 2 - 1) * .7, y = (r() * 2 - 1) * .7, tak = 84 - h / 222.4;
   const lat = klem(s.lat - y * h / 222.4, -tak, tak), lon = s.lon - x * b / 222.4 / Math.cos(lat * Math.PI / 180); return { utsnitt: { lat: +lat.toFixed(3), lon: +(((lon + 540) % 360) - 180).toFixed(3), h: Math.round(h), b: Math.round(b) } };
 }
@@ -295,6 +298,7 @@ export const avstandspoeng = (gjett, km) => { const f = Math.abs(Math.log(gjett 
 // Folketall: full pott innenfor 10 %, og null ved fire ganger for mye eller for lite. Høyder og elver er strengere.
 export const tallpoeng = (hva, gjett, verdi) => { const [pluss, full, null_] = { folk: [0, 1.1, 4], fjell: [400, 1.03, 1.75], elv: [0, 1.05, 2.5] }[hva], f = Math.abs(Math.log((gjett + pluss) / (verdi + pluss))); return Math.round(100 * klem(1 - (f - Math.log(full)) / (Math.log(null_) - Math.log(full)), 0, 1)); };
 export function rett(q, svar, hint) {
+  if (hint?.del) { const r = rettSvar(q, svar); return { ...r, points: Math.round(r.points / 2) }; }
   if (!hint?.navn) return rettSvar(q, svar, hint); const r = rettSvar(q, svar); return r.retry ? r : { ...r, points: Math.max(0, r.points - NAVNEPRIS) };
 }
 function rettSvar(q, svar, hint) {
