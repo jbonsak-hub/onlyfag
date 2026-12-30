@@ -74,7 +74,45 @@ dialog ul{padding-left:19px}dialog #clear{margin:16px 0 8px}dialog .small{margin
 .fc-row button{min-height:46px;padding:8px 20px;border-radius:23px}
 .fc-row output{min-width:76px;text-align:center;color:var(--muted);font-weight:650;font-variant-numeric:tabular-nums}
 /* overview pages */
-.ov{display:grid;gap:16px;max-width:1180px;margin:0 auto}
+.ov{display:grid;gap:14px;max-width:1240px;margin:0 auto}
+.ov-nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.ov-nav button{flex:none;min-height:36px;padding:6px 14px;border-radius:18px;background:var(--surface);color:var(--ink);font-size:13.5px}
+.ov-nav button:hover{filter:none;border-color:var(--green)}
+.ov-part{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(300px,1fr);overflow:hidden;border:1px solid var(--line);border-radius:18px;background:var(--surface);scroll-margin-top:60px;outline:none}
+.ov-fig{position:relative;min-height:clamp(330px,56svh,var(--tall,440px))}
+.ov-fig canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.ov-over{position:absolute;inset:0;pointer-events:none}
+.ov-text{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px 26px}
+.ov-text h2{font-size:20px;line-height:1.22;letter-spacing:-.3px}
+.ov-body{display:grid;gap:9px;line-height:1.5}
+.ov-body ul{display:grid;gap:5px;padding-left:19px}
+.ov-body li::marker{color:var(--green)}
+.ov-body table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.35}
+.ov-body :is(th,td){padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ov-body th{font-weight:700}.ov-body :is(tr>:first-child){padding-left:0}
+.ov-controls{display:grid;gap:10px}.ov-controls:empty{display:none}
+.ov-choice{display:flex;flex-wrap:wrap;gap:7px}
+.ov-choice button{min-height:42px;padding:7px 14px;background:var(--bg);color:var(--ink);font-size:14.5px}
+.ov-choice button[aria-pressed=true]{border-color:var(--green);background:var(--green);color:var(--surface)}
+.ov-pair{display:flex;align-items:center;gap:12px;font-size:14.5px;font-weight:650}.ov-pair>span{min-width:32px}
+.ov-body ol{display:grid;gap:5px;padding-left:21px}
+.ov-note{min-height:3em;line-height:1.45}
+.ov-controls label{display:grid;gap:6px;font-size:14.5px;font-weight:650}
+.ov-controls input[type=range]{width:100%;accent-color:var(--green)}
+.ov-part.wide{grid-template-columns:1fr}
+.ov-part.wide .ov-fig{min-height:0;height:clamp(300px,calc(100svh - 322px),640px)}
+.ov-part.wide .ov-text{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 22px;padding:12px 22px 14px}
+.ov-part.wide .ov-body{min-height:3em;align-content:center}
+.ov-part.wide .ov-controls{grid-column:1/-1}
+.ov-player{display:flex;align-items:flex-start;gap:14px}
+.ov-play{display:grid;place-items:center;flex:none;width:52px;height:52px;padding:0;border-radius:50%}
+.ov-play svg{width:26px;height:26px}
+.ov-line{flex:1;min-width:0}
+.ov-line input{display:block;height:24px;margin:0}
+.ov-steps{display:flex}
+.ov-steps button{flex:1 1 calc(var(--wide)*100%);min-width:0;min-height:34px;padding:4px 3px;border:0;border-top:3px solid var(--line);border-radius:0;background:none;color:var(--muted);font-size:13px;line-height:1.15}
+.ov-steps button:hover{filter:none;color:var(--ink)}
+.ov-steps button[data-on]{border-color:var(--green);color:var(--green)}
 @media(prefers-reduced-motion:reduce){.fc-card>span{transition:none}}
 @media(max-width:1120px){#views a{padding:6px 9px}.mast{gap:8px 12px;padding-inline:14px}main{padding-inline:14px}}
 @media(max-width:860px){
@@ -84,6 +122,11 @@ dialog ul{padding-left:19px}dialog #clear{margin:16px 0 8px}dialog .small{margin
   .workspace{margin-left:0}
   .mast{flex-wrap:wrap;gap:0 8px;padding:4px 10px 6px}
   .mast h1{font-size:17px}
+  .ov-part{grid-template-columns:1fr;scroll-margin-top:86px}
+  .ov-fig,.ov-part.wide .ov-fig{min-height:0;height:min(86vw,46svh,var(--tall,420px))}
+  .ov-text,.ov-part.wide .ov-text{display:flex;gap:9px;padding:14px 15px 16px}
+  .ov-steps{overflow-x:auto;scrollbar-width:none}.ov-steps button{flex:none;padding:6px 9px}
+  .ov-part.wide .ov-body{min-height:4.6em;align-content:start}
   #views{order:5;width:100%;overflow-x:auto;scrollbar-width:none}
   main{padding:10px 10px 26px}
   .topic>button{padding-block:10px}.topic li a,#extras a{padding-block:8px}

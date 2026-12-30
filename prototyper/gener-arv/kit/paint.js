@@ -1,6 +1,11 @@
 // Shared drawing tools: pictures, letters of DNA and RNA, tubes, chromosomes and cells.
-import {clamp,lerp,smooth,easeInOut,easeOut,label,backdrop,glow,seeded} from '/naturfag/bolger-straling/nucleon-engine.js?v=20261230-bf1';
-export {clamp,lerp,smooth,easeInOut,easeOut,label,backdrop,glow,seeded};
+import {clamp,lerp,smooth,easeInOut,easeOut,label,glow,seeded} from '/naturfag/bolger-straling/nucleon-engine.js?v=20261230-bf1';
+export {clamp,lerp,smooth,easeInOut,easeOut,label,glow,seeded};
+// The dark ground of a stage. It goes far outside the picture, so no edge is seen while the camera zooms.
+export function backdrop(c,w,h,tint='#17405a') {
+  const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0d2331');g.addColorStop(1,'#081620');
+  c.fillStyle=g;c.fillRect(-4*w,-4*h,9*w,9*h);glow(c,w*.5,h*.46,Math.max(w,h)*.62,tint,.42);
+}
 export const tau=2*Math.PI;
 export const version='20261230-ga1';
 const base=new URL('../art/',import.meta.url).href;

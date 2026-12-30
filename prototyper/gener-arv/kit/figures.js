@@ -84,3 +84,9 @@ export function drawRelatives(c,w,h,tree,{lit=[],hideNodes=false,path=null}={}) 
   c.restore();const r=Math.min(w/leaves.length*.36,h*.1,52),s=size(w,13,17);
   for (const p of leaves) {c.beginPath();c.arc(p.x,h*.13,r,0,tau);c.fillStyle='#eef5ee';c.fill();label(c,p.icon,p.x,h*.13+2,{size:r*1.1,halo:false});label(c,p.name,p.x,h*.13+r+s,{size:s,weight:700});}
 }
+
+// Names around a picture, with a line to the place they belong to. list: [[text, x, y, x of the name, below]], all as parts of the box and the stage.
+export function callouts(c,w,h,[bx,by,bw,bh],list) {
+  const s=size(w,12.5,15.5);
+  for (const [text,px,py,tx,below] of list) {const x=bx+px*bw,y=by+py*bh,X=tx*w,Y=below?h-s*1.05:s*1.15;c.strokeStyle='#ffffffb0';c.lineWidth=1.5;c.beginPath();c.moveTo(X,Y+(below?-1:1)*s*.75);c.lineTo(x,y);c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(x,y,3.2,0,tau);c.fill();label(c,text,X,Y,{size:s,weight:700});}
+}

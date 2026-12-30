@@ -35,7 +35,7 @@ export const yeast={id:'gjær',nav:'Gjær',title:'Levende hjelpere i deigen',mou
 }};
 
 // ---------- 2. Bacteria that make medicine ----------
-const ring=(c,x,y,r,width,{gene=0,open=0,color='#e9c04a'}={})=>{c.save();c.lineCap='butt';const a0=-Math.PI/2+open*.62,a1=1.5*Math.PI-open*.62,line=(from,to,col)=>{c.strokeStyle=dark(col,.35);c.lineWidth=width;c.beginPath();c.arc(x,y,r,from,to);c.stroke();c.strokeStyle=col;c.lineWidth=width*.72;c.stroke();c.strokeStyle='#ffffff66';c.lineWidth=width*.16;c.beginPath();c.arc(x,y,r-width*.16,from,to);c.stroke();};line(a0,a1,color);if (gene) {c.globalAlpha=gene;line(-Math.PI/2-.62,-Math.PI/2+.62,'#ff7f5c');}c.restore();};
+export const ring=(c,x,y,r,width,{gene=0,open=0,color='#e9c04a'}={})=>{c.save();c.lineCap='butt';const a0=-Math.PI/2+open*.62,a1=1.5*Math.PI-open*.62,line=(from,to,col)=>{c.strokeStyle=dark(col,.35);c.lineWidth=width;c.beginPath();c.arc(x,y,r,from,to);c.stroke();c.strokeStyle=col;c.lineWidth=width*.72;c.stroke();c.strokeStyle='#ffffff66';c.lineWidth=width*.16;c.beginPath();c.arc(x,y,r-width*.16,from,to);c.stroke();};line(a0,a1,color);if (gene) {c.globalAlpha=gene;line(-Math.PI/2-.62,-Math.PI/2+.62,'#ff7f5c');}c.restore();};
 export const insulin={id:'insulin',nav:'Insulin',title:'Bakterier som lager medisin',mount(ctx) {
   const {stage}=ctx;load(stage,'insulin','ecoli','bacterium');let mode='ring',open=0,goal=0,t=0,since=0,piece=null,wrong=0,task,cells=[],n=0;
   const ends=['AATT','GATC','TCGA'];ctx.describe('En ring av DNA fra en bakterie.');
