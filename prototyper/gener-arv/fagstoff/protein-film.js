@@ -64,7 +64,7 @@ export function film(ctx) {
   function copying(c,w,h) {
     backdrop(c,w,h,'#2a2150');const small=w<520,tile=small?22:Math.min(36,w/24),letter=tile*1.16,x=w*.54,y=h*(small?.52:.58),made=before.length-2+(gene.length-before.length-7)*Math.pow(clamp((time-6)/9.6),1.35);
     const place=drawCopying(c,w,h,{gene,made,x,y,tile,letter,time,lit:made%1>.15?Math.floor(made):-1}),size=small?12:15;
-    label(c,'DNA',small?24:w*.955,y-letter*1.55,{size,weight:750,color:'#c7d6e2'});
+    label(c,'DNA',small?w-24:w*.955,y-letter*1.55,{size,weight:750,color:'#c7d6e2'});
     const tail=place.spot(Math.max(0,Math.ceil(made)-11));label(c,'mRNA',tail[0]-tile*1.8,Math.max(20,tail[1]),{size,weight:750,color:'#ffc4ec'});
     label(c,'RNA-polymerase',x-tile*.6,Math.min(h-14,y+tile*6.4),{size,weight:700,color:'#d9c4ff'});
   }
@@ -80,7 +80,7 @@ export function film(ctx) {
     if (time>22.6&&time<28) label(c,'ribosom',at(0,0)[0],h-16,{size,weight:750,color:'#b9ccff',alpha:smooth(24.8,25.6,time)*(1-smooth(26.4,27.4,time))});
   }
   function fold(c,w,h) {
-    const k=time-54,s=Math.min(w/68,h/60)*lerp(.6,1,smooth(.6,6,k)),four=smooth(65.2,66.8,time),view=record.show(Math.min(k,record.seconds)),x=w/2,y=h*.5;
+    const k=time-54,s=Math.min(w/68,h/60)*lerp(w<520?.51:.6,1,smooth(.6,6,k)),four=smooth(65.2,66.8,time),view=record.show(Math.min(k,record.seconds)),x=w/2,y=h*.5;
     backdrop(c,w,h,'#12384f');glow(c,x,y,s*40,'#3a8fc0',.16*smooth(2,6,k));
     if (four<1) view.draw(c,x,y,s*lerp(1,.6,four),{heme:smooth(8.4,10,k),alpha:1-four});
     const red=smooth(68.4,70,time),size=Math.min(w*.74,h*.9);

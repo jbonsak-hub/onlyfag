@@ -52,6 +52,7 @@ export const styles=`<style>
 .g-spot.round{border-radius:50%}
 .g-spot:hover:not(:disabled){filter:none;border-color:#ffffff66;background:#ffffff12}
 .g-spot[data-no]{border-color:#ff8d86;background:#ff5d5d22}
+[data-solved] .g-spot{pointer-events:none}[data-solved] .g-spot:not([data-ok]){opacity:0}
 .g-spot:disabled{opacity:1;pointer-events:none}
 .g-list{counter-reset:n;display:grid;gap:5px;margin:0;padding:0;list-style:none;font-size:14.5px}
 .g-ends{display:grid;gap:9px;justify-items:start}

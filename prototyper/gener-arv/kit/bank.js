@@ -130,11 +130,11 @@ function player(host,{onDone,onNext}) {
   });
   const fresh=(name,html)=>{const old=slot(name),box=old.cloneNode(false);box.innerHTML=html;old.replaceWith(box);return box;};
   function open(source,topic) {
-    for (const p of parts) (p.end??p.leave)?.();parts=[];overlay.replaceChildren();for (const flag of ['grab','tap']) delete canvas.dataset[flag];
+    for (const p of parts) (p.end??p.leave)?.();parts=[];overlay.replaceChildren();delete overlay.dataset.solved;for (const flag of ['grab','tap']) delete canvas.dataset[flag];
     const q=now={...source,...source.make?.()};let judged=false,helped=false,tries=0;
     const say=text=>{$('.bk-say').textContent=text??'';};
     const first=ok=>{if (judged) return;judged=true;if (!helped) store.record(topic.id,ok);};
-    const solved=()=>{ctx.solved=true;store.done(q.id);say('');if (q.why) slot('why').innerHTML=`<div class="r2-learn"><p>${q.why}</p></div>`;$('[data-hint]').hidden=$('[data-show]').hidden=true;$('[data-again]').hidden=!source.make;$('[data-next]').toggleAttribute('data-ready',true);stage.wake();onDone?.(q);};
+    const solved=()=>{ctx.solved=true;overlay.dataset.solved='';slot('controls').querySelector('.cy-tray')?.remove();store.done(q.id);say('');if (q.why) slot('why').innerHTML=`<div class="r2-learn"><p>${q.why}</p></div>`;$('[data-hint]').hidden=$('[data-show]').hidden=true;$('[data-again]').hidden=!source.make;$('[data-next]').toggleAttribute('data-ready',true);stage.wake();onDone?.(q);};
     ctx={
       stage,overlay,solved:false,typed:'',get t(){return t;},
       describe:text=>canvas.setAttribute('aria-label',text),say,
