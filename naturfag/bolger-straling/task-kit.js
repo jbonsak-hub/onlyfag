@@ -1,6 +1,6 @@
 // Shared parts for exercises that are solved by doing something: chips that
 // can be placed on targets, and small lists of goals.
-import {iconSvg} from './figures.js?v=20261230-ra5';
+import {iconSvg} from './figures.js?v=20261230-bs1';
 
 const shuffled=list=>{const a=[...list];for (let i=a.length-1;i>0;i--) {const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 export const chip=(id,text,icon='')=>`<button type="button" class="pl-chip" data-pl-chip="${id}" aria-pressed="false">${icon?iconSvg(icon):''}<span>${text}</span></button>`;

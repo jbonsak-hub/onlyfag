@@ -75,6 +75,8 @@ Primærressurser: NASA om EM-spekter, stjerner og universet; DSA om stråling, d
 - Diagrammer har kortere viewBox og strammere geometri, begrenset visningshøyde og samlede kontroller. Lange modellmerknader og det store kjernefeltet i halveringsmodellen ligger i åpne/lukke-felt. Temafaner følger med ved rulling.
 - `wave-basics.js` eier bølgegrunnlaget. Begreper står i rader ved siden av formler, forklaring og regneeksempel. Modusvelgeren viser tversbølge, langsbølge, stående bølge, drevet/dempet huske, lyd fra membran til trommehinne og vannpartikkelbaner som avtar med dybden.
 - `waves.js` eier bølgefenomener. Interferens har to uavhengige bølgelengder, startfase og tydelige enkeltbølger/sum. Med felles fart gir ulike bølgelengder ulike frekvenser og svevning. Bøyning har sammenhengende fronter med adskilte klippeområder ved spalten; figuren er en kvalitativ Huygens-modell.
+- Oppgavebanken for bølgefenomener ligger i `phenomena-tasks.js`. `phenomena-light.js` har speil, hegre og fisk, stoffer og lys inn i glass. `phenomena-waves.js` har havn, dør, stillhet og to høyttalere. `phenomena-sound.js` har huske, vinglass, sirene, ringer og den samlende oppgaven. `phenomena-kit.js` har felles oppsett, bølgefelt og lyd. Hver oppgave er en modell eleven bruker, med ett delmål om gangen, tastaturstyring og svar som kan finnes uten lyd. `tests/bolgefenomener-oppgaver.cjs` løser alle oppgavene i nettleseren (`SHARD=1/5` deler den opp).
+- Lydfarten er 340 m/s i alle modeller og oppgaver.
 - Nederst i atomtemaet finnes en modell av fotoionisering av hydrogen i grunntilstanden. Velg fotonenergi og send fotonet. Ionisering krever minst 13,6 eV; overskuddet vises som kinetisk energi. Andre eksitasjons-/spredningsprosesser og absorpsjonssannsynlighet er avgrenset eksplisitt.
 - De opprinnelige 123 oppgavene og identitetene deres er beholdt. Datatesten kontrollerer også bølgesummer, bøyningsgeometri, alle seks bølgemoduser og ioniseringsterskelen.
 
@@ -178,3 +180,28 @@ Avsnittet erstatter notatet fra 29. desember om Radioaktivitet2 og to utgaver av
 - Tallene er avrundet: bitene fra en fisjon får rundt 10 000 km/s og nøytronene rundt 20 000 km/s, ett gram uran-235 gir omtrent like mye varme som tre tonn kull, og sola mister fire millioner tonn i sekundet. Tallene for Hiroshima er 64 kg uran, under ett kilo spaltet og 15 000 tonn sprengstoff.
 
 `tests/radioaktivitet-start.cjs` kontrollerer kapitlene, adressene, reaksjonslikningene, trinnene i fisjon og fusjon, og løser alle oppgavene om ioniserende stråling. `WAVES_SHARD=1/4 node tests/bolger-straling.cjs` kjører en fjerdedel av de øvrige nettleserkontrollene, slik at fire deler kan kjøres samtidig.
+
+## Kom i gang for Stråling fra atomet, 30. desember 2026
+
+- Rutene er `atomer/kom-i-gang[/<kapittel>]`, og et klikk på emnet i menyen åpner Kom i gang. Fagstoff beholder de opprinnelige modellene.
+- De ti kapitlene ligger i `atomer-start/`: stjernelys, energinivåer, fotonet, absorpsjon, nordlys, linjespekter, usynlig lys, fingeravtrykk, mørke linjer og «Les stjerna». Det første kapitlet stiller spørsmålet som det siste svarer på: Hva er en stjerne laget av?
+- `lesson-kit.js` er den felles motoren for alle Kom i gang-emner (brett, kapittelrad, oppgaver, forklaring). `lesson-style.js` har den felles stilen. Et nytt emne trenger bare kapitler og et kall til `createLesson`.
+- Energitrappa er ikke tegnet i riktig målestokk. De øverste nivåene er trukket fra hverandre så eleven kan se dem. Bølgelengdene regnes ut med hydrogenformelen og er riktige.
+- I kapitlet om absorpsjon starter hydrogen i grunntilstanden. Fotonene er derfor ultrafiolette, og fargen i tegningen viser bare hvor mye energi de har.
+- `elements.js` har de sterkeste synlige linjene for 16 grunnstoffer og seks stoffer i stjernelys, fra NIST-tabellen i `element-spectra-data.js`. Testen godtar et avvik på 0,15 nm. Kalsium i stjerner er et ion, så linjene er andre enn i lampa.
+- Lyset fra stjernene er forenklet: Bare noen få av linjene til hvert stoff er tegnet.
+- Tall i teksten er avrundet: Sirius 8,6 lysår (80 000 milliarder km), Rigel rundt 860 lysår, Procyon 11,5 lysår. Den gule linja i sola ble sett i 1868 og helium funnet på jorda i 1895.
+- Høydene i nordlyset: rødt fra oksygen over omtrent 200 km, grønt fra oksygen mellom 100 og 200 km, og rosa fra nitrogen rundt 100 km og lavere.
+
+`SHARD=1/4 node tests/atomer-start.cjs` løser alle kapitlene på bærbar PC og mobil og sjekker linjene mot NIST-tabellen.
+
+## Kom i gang og ny oppgavebank for Bølger og svingninger, 30. desember 2026
+
+- Rutene er `bolger/kom-i-gang[/<kapittel>]`, og et klikk på emnet i menyen åpner Kom i gang. Fagstoff beholder de opprinnelige modellene med definisjoner og formler.
+- De sju kapitlene ligger i `bolger-start/`: et rykk i et tau, amplitude og bølgelengde, en havbølge som måles med klokke og målebånd, lyd i luft, toner dyr og mennesker hører, en gitarstreng, og regning på ekte bølger. Regningen har nye oppgaver så lenge eleven vil, og det som er ukjent, skifter.
+- `wave-kit.js` har `Track`, som husker hva kilden gjorde. Bølgen på et sted er det kilden gjorde litt tidligere. `Tone` lager toner og stopper når kapitlet forlates. Lyd starter bare når eleven trykker.
+- Tall: lydfart 340 m/s i luft, 1500 m/s i vann og 5000 m/s i stål. Havbølgen er 10 m lang med periode 2,5 s, som passer med dypt vann. Høreområder: elefant 17–10 500 Hz, hund 67–45 000 Hz og flaggermus 10 300–115 000 Hz (Heffner og Heffner), menneske 20–20 000 Hz.
+- Oppgavebanken ligger i `bolger-tasks.js`. `bolger-shape.js` har målepilen, sortering av tverr- og langsbølger, bånd på tauet, badeanda, bølgebassenget og tsunamien. `bolger-sound.js` har lyder og bølger, kappløpet, rørene, tordenen, ekkoloddet og strikken. Regnetreningen `wv-b14` og vanndybden `wv-b17` er beholdt.
+- Tsunamien bruker farten √(g · dybde). Rørene er lukket i bunnen og gir bølgelengden 4 · luftsøylen.
+
+`SHARD=1/5 node tests/bolger-start.cjs` løser kapitlene, og `SHARD=1/5 node tests/bolger-oppgaver.cjs` løser oppgavene. `tests/lesson-checks.cjs` er det felles oppsettet for tester av Kom i gang.

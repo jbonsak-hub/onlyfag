@@ -1,6 +1,8 @@
 import { drawSpatialWave, mountSoundExample, soundMarkup, spatialMarkup, waveVisualStyle } from './wave-visuals.js?v=20261125-wave-views';
 import {waterDepthQuestion} from './wave-water-depth-question.js?v=20261128-hydrogenoppgaver';
 import {waveTopicIntro} from './wave-topic-intro.js?v=20261201-kompakte-introer';
+import {waveLesson} from './bolger-start/lesson.js?v=20261230-bs1';
+import {waveTasks} from './bolger-tasks.js?v=20261230-bs1';
 
 const C={wave:'#16879b',amber:'#d28a16',purple:'#8260b4',grid:'#d6e1e6',muted:'#78929e'};
 const fmt=(n,d=2)=>n.toLocaleString('nb-NO',{maximumFractionDigits:d});
@@ -64,7 +66,7 @@ function wavePracticeFigure(){
 
 const basics={
   id:'bolger',title:'Bølger og svingninger',kicker:'',summary:'Se sammenhengen mellom amplitude, bølgelengde, frekvens og fart. Se bevegelsen bak lyd og vannbølger.',
-  intro:waveTopicIntro('bolger'),
+  intro:waveTopicIntro('bolger'),start:waveLesson,
   sections:[
     {title:'Bølgeegenskaper',body:`${style}${waveVisualStyle}<div class="wb-scope"><p>En <strong>bølge</strong> er svingninger som brer seg og overfører energi. I mekaniske bølger svinger partiklene lokalt.</p><div class="wb-concept-layout"><dl class="wb-definitions"><div><dt>Amplitude A</dt><dd>Største utslag fra likevekt.</dd></div><div><dt>Bølgelengde λ</dt><dd>Avstand mellom nabotopper.</dd></div><div><dt>Frekvens f</dt><dd>Antall svingninger per sekund (Hz).</dd></div><div><dt>Periode T</dt><dd>Tid per svingning (s).</dd></div><div><dt>Bølgefart v</dt><dd>Farten bølgen brer seg med (m/s).</dd></div></dl><div class="wb-relations"><div class="wb-equations"><div><span class="wb-words">Bølgefart = frekvens · bølgelengde</span><strong>v = f · λ</strong></div><div><span class="wb-words">Frekvens = ${fraction(1,'periode')}</span><strong>f = ${fraction(1,'T')}</strong></div></div><div class="wb-example-prompt"><p>En bølge beveger seg med en fart på <strong>4 m/s</strong>. Avstanden mellom bølgetoppene er <strong>2 m</strong>.</p><p><strong>a)</strong> Hvor mange bølgetopper passerer et punkt i sekundet?<br><strong>b)</strong> Hvor lang tid går det mellom hver bølgetopp?</p></div><details class="wb-calculation"><summary>Se forklaring og utregning</summary><div class="wb-worked-columns"><div><p><strong>a) Frekvens</strong><br>Farten forteller hvor mange meter bølgen brer seg per sekund. Del på avstanden mellom toppene:</p><div class="calc-lines">${calc('f',fraction('v','λ'))}${calc('',fraction('4 m/s','2 m'))}${calc('','<strong>2 Hz</strong>')}</div><p>Det passerer <strong>to bølgetopper per sekund</strong>.</p></div><div><p><strong>b) Periode</strong><br>To topper per sekund betyr at tiden mellom hver topp er et halvt sekund:</p><div class="calc-lines">${calc('T',fraction(1,'f'))}${calc('',fraction(1,'2 Hz'))}${calc('','<strong>0,50 s</strong>')}</div><p>Det går <strong>0,50 s mellom bølgetoppene</strong>.</p></div></div></details></div></div><div class="model">${diagram('wv-travel','En løpende tversbølge','En bølge brer seg mot høyre. Den oransje prikken svinger på et fast sted. Likevektslinja er den rette linja midt i diagrammet. Endre amplitude, bølgelengde og fart med gliderne.',300,810)}<div class="wb-controls">${slider('wv-amplitude','Amplitude A',.2,1.2,.6,.1)}${slider('wv-wavelength','Bølgelengde λ',1,8,4,.1)}${slider('wv-speed','Bølgefart v',.5,12,4,.1)}</div><div class="readout wb-travel-calculation"><details><summary>Vis utregning</summary><div id="wv-travel-readout"></div></details></div></div></div>`},
     {title:'Tversbølger og langsbølger',body:`<div class="wb-scope"><p>I en <strong>tversbølge</strong> svinger partiklene på tvers av bølgeretningen. I en <strong>langsbølge</strong> svinger de langs bølgeretningen. Følg den oransje partikkelen.</p><div class="model">${particleStage}<div class="wb-mode-buttons" role="group" aria-label="Velg bølgetype">${modes.map(([mode,label,id])=>`<button type="button" id="${id}" data-wb-mode="${mode}" aria-pressed="${mode==='transverse'}">${label}</button>`).join('')}</div><div id="wb-particle-controls" class="wb-controls">${slider('wb-particle-frequency','Frekvens i modellen',.3,1.2,.65,.05)}</div><div id="wb-mode-readout" class="readout" aria-live="polite"></div><p id="wv-particles-caption" class="wb-caption">${descriptions.transverse}</p></div>
@@ -123,26 +125,7 @@ const basics={
     }
   ],
   questions:[
-    {id:'wv-b1',type:'mcq',level:'Start',prompt:'En lydbølge går gjennom luft. Hva gjør luftpartiklene?',choices:['Følger lyden hele veien fra høyttaleren til øret.','Svinger fram og tilbake omkring sine egne likevektsstillinger.','Står helt stille mens energien passerer.'],correct:1,answer:'Luftpartiklene svinger lokalt. Det er trykkvariasjonen og energien som brer seg gjennom lufta.'},
-    {id:'wv-b2',type:'open',level:'Start',prompt:'Tegn en bølge. Marker likevektslinje, bølgetopp, bølgebunn, amplitude og bølgelengde.',answer:'Amplitude måles fra likevektslinjen til en topp eller bunn. Bølgelengden måles mellom to nabotopper eller to nabobunner. Avstanden fra bunn til topp er 2A.'},
-    {id:'wv-b3',type:'number',level:'Bruk',prompt:'En bølge har fart 5 m/s og bølgelengde 2 m. Finn frekvensen.',value:2.5,tolerance:.02,unit:'Hz',hint:'Bruk v = f · λ og isoler f.',answer:'f = v / λ = 5 m/s / 2 m = <strong>2,5 Hz</strong>.'},
-    {id:'wv-b4',type:'number',level:'Bruk',prompt:'En bølge har frekvens 2,5 Hz. Hva er perioden?',value:.4,tolerance:.005,unit:'s',hint:'Perioden er tiden per svingning.',answer:'T = 1 / f = 1 / 2,5 Hz = <strong>0,40 s</strong>.'},
-    {id:'wv-b5',type:'number',level:'Bruk',prompt:'En A-tone har frekvens 440 Hz. Lydfarten er 345 m/s. Finn bølgelengden.',value:345/440,tolerance:.01,unit:'m',answer:'λ = v / f = 345 / 440 m ≈ <strong>0,784 m</strong>.'},
-    {id:'wv-b6',type:'number',level:'Bruk',prompt:'Du står på stranda. Bølgene går med fart 4 m/s, og to bølgetopper passerer deg hvert sekund. Hvor langt er det mellom nabotoppene?',value:2,tolerance:.02,unit:'m',answer:'f = 2 Hz. λ = v / f = 4 / 2 m = <strong>2 m</strong>.'},
-    {id:'wv-b7',type:'mcq',level:'Start',prompt:'Hva kjennetegner en langsbølge?',choices:['Partiklene svinger vinkelrett på retningen bølgen brer seg.','Partiklene svinger parallelt med retningen bølgen brer seg.','Bølgelengden er alltid større enn én meter.'],correct:1,answer:'I en langsbølge svinger partiklene langs bølgeretningen. Lyd i luft er et eksempel.'},
-    {id:'wv-b9',type:'number',level:'Bruk',prompt:'Det går 3,0 s fra du ser et lyn til du hører tordenen. Regn med lydfart 340 m/s og se bort fra lysets reisetid. Hvor langt unna er lynet?',value:1020,tolerance:10,unit:'m',answer:'s = v · t = 340 m/s · 3,0 s = <strong>1020 m</strong>, omtrent 1 km.'},
-    {id:'wv-b10',type:'mcq',level:'Bruk',prompt:'Frekvensen dobles mens bølgefarten holdes uendret. Hva skjer med bølgelengden?',choices:['Den dobles.','Den halveres.','Den er uendret.'],correct:1,answer:'λ = v / f. Når frekvensen dobles ved samme bølgefart, halveres bølgelengden.'},
-    {"id":"wv-b11","type":"open","level":"Bruk","prompt":"To like bølger går i motsatt retning på en streng og danner en stående bølge. En elev sier: «Stående bølge betyr at hele strengen står stille.» Har eleven rett? Forklar hva som står stille, og hva som beveger seg.","answer":"Nei. Selve svingemønsteret blir på samme sted, men de fleste punktene på strengen svinger opp og ned. Enkelte punkter står stille fordi bølgene hele tiden har motsatt utslag der."},
-    {id:'wv-b12',type:'open',level:'Utfordring',prompt:'En elev sier: «Når vi sender mer energi inn i en fjær, må bølgelengden bli kortere.» Vurder påstanden.',answer:'Ikke nødvendigvis. Mer energi kan gi større amplitude. Bølgelengden bestemmes av bølgefart og frekvens gjennom λ = v/f. Holder vi disse uendret, er bølgelengden uendret.'},
-    {
-      id:'wv-b13',type:'number',level:'Start',
-      prompt:'<p><strong>En kork på vannet</strong></p><p>En kork dupper opp og ned og gjør 15 hele svingninger på 10 s. Regn ut perioden og frekvensen til bølgene.</p>',
-      fields:[
-        {label:'Periode T',value:10/15,tolerance:.005,unit:'s'},
-        {label:'Frekvens f',value:15/10,unit:'Hz'}
-      ],
-      answer:'Én svingning tar omtrent 0,67 s. Korken gjør i gjennomsnitt 1,5 svingninger per sekund, så frekvensen er 1,5 Hz.'
-    },
+    ...waveTasks,
     {
       id:'wv-b14',type:'number',level:'Bruk',
       prompt:`<p><strong>Regnetrening med bølger</strong></p>

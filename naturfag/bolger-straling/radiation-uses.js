@@ -1,5 +1,5 @@
-import {createStage,addPauseButton,backdrop,glow,streak,photon,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-ra5';
-import {rays,drawRay} from './rays.js?v=20261230-ra5';
+import {createStage,addPauseButton,backdrop,glow,streak,photon,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-bs1';
+import {rays,drawRay} from './rays.js?v=20261230-bs1';
 
 const tau=Math.PI*2,beam=rays.xray.color;
 export const usesHtml=`<style>
