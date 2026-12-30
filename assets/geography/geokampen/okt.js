@@ -11,7 +11,7 @@ export async function api(sti, kropp, nokkel, signal) {
 }
 export const nyNokkel = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), x => x.toString(16).padStart(2, '0')).join('');
 // Hva serveren kan. En eldre server kjenner bare de ti første øvelsene, uten område og nivå.
-let kan; export const evner = () => kan ||= api('/evner').then(d => d, () => ({ eldre: true }));
+let kan; export const evner = () => kan ||= api('/evner').catch(e => { if (e.code !== 'not_found') kan = null; return { eldre: true }; });
 
 export const motor = (() => { let p; return () => p ||= import('./motor.js?v=1').catch(e => { p = null; throw e; }); })();
 

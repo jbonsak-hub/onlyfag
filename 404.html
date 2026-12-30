@@ -6,15 +6,10 @@
     document.documentElement.style.visibility = 'hidden';
     return location.replace('/fysikk2.html#trivia-quiz/' + physics.toUpperCase());
   }
-  const monster = location.pathname.match(/^\/(M[23456789A-HJ-NP-Z]{5})\/?$/i)?.[1];
+  const monster = location.pathname.match(/^\/([MG][23456789A-HJ-NP-Z]{5})\/?$/i)?.[1];
   if (monster) {
     document.documentElement.style.visibility = 'hidden';
     return location.replace('/geokampen/?spill=' + monster.toUpperCase());
-  }
-  const geokamp = location.pathname.match(/^\/(G[23456789A-HJ-NP-Z]{5})\/?$/i)?.[1];
-  if (geokamp) {
-    document.documentElement.style.visibility = 'hidden';
-    return location.replace('/prototyper/geokampen/?spill=' + geokamp.toUpperCase());
   }
   const slug = location.pathname.match(/^\/(quiz[a-z0-9-]{1,32})\/?$/)?.[1];
   if (slug) location.replace('/quiz/?id=' + encodeURIComponent(slug));

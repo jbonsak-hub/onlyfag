@@ -121,10 +121,10 @@ const lag = {
     });
   },
   kart(g, n, o, niva, r) {
-    const sett = new Set(), ut = [], region = o === 'norge' ? ['fylker'] : o === 'verden' ? stokk([...Object.values(REGION), 'rivers', 'mountains', 'lakes', 'seas', 'fylker', 'statle'], r) : null, egen = KODE[o]?.[0];
+    const sett = new Set(), ut = [], region = o === 'norge' ? ['fylker', 'bydeler'] : o === 'verden' ? stokk([...Object.values(REGION), 'rivers', 'mountains', 'lakes', 'seas', 'fylker', 'statle'], r) : null, egen = KODE[o]?.[0];
     const natur = { rivers: 'e a f n s o', lakes: 'e a f n s', mountains: 'e a f n s o' };
     const pool = navn => {
-      if (navn === 'fylker') return data.fylker.map(x => ({ n: x, v: 0 })); if (navn === 'statle') return data.statle.map(x => ({ n: x, v: g.navneniva.get(x) ?? 1 }));
+      if (navn === 'fylker') return data.fylker.map(x => ({ n: x, v: 0 })); if (navn === 'bydeler') return data.bydeler.map(x => ({ n: x, v: data.bydelerLegacy.includes(x) ? 1 : 2 })); if (navn === 'statle') return data.statle.map(x => ({ n: x, v: g.navneniva.get(x) ?? 1 }));
       if (REGION[Object.keys(REGION).find(k => REGION[k] === navn)]) return data.kart[navn].filter(x => g.etter.has(x)).map(x => ({ n: x, v: g.etter.get(x).f.k < 1200 ? 2 : g.etter.get(x).v }));
       return fysisk.pools[navn].map(x => ({ n: x, v: g.navneniva.get(x) ?? 1 }));
     };
@@ -199,7 +199,7 @@ const lag = {
 export function tilbud(omrade, nivaer) {
   const g = grunnlag(nivaer), land = landI(g, omrade), o = omrade, kap = v => Math.min(30, v), byer = g.jb.targets.filter(t => iOmrade(o, t.d) && ['capitals', 'cities', 'place:Norge'].includes(t.type)).length;
   const b = Object.entries(omrader.bilder).filter(([d]) => iOmrade(o, d)).reduce((s, [, k]) => s + k.split(' ').length, 0), norge = o === 'norge';
-  return { mapwiz: 30, flagg: norge ? 0 : kap(land.length), hovedsteder: norge ? 0 : kap(land.length - 1), kart: norge ? 15 : kap(o === 'verden' ? 30 : data.kart[REGION[KODE[o][0]]].filter(x => g.etter.has(x)).length), steder: kap(g.jb.items.filter(t => t.d && iOmrade(o, t.d) && t.type !== 'flags').length >> 1), ovenfra: kap(ovenfra.filter(s => iOmrade(o, s.d)).length), streetview: kap(b > 8 ? b : 0), worldle: norge ? 0 : kap(land.filter(l => !UTEN_OMRISS.has(l.flagCode)).length), avstand: kap(byer >> 2), ranger: norge ? 4 : kap(Math.min(12, land.length >> 2)), tradle: norge ? 0 : kap(land.filter(l => l.f.t).length >> 1), travle: norge || o === 'oseania' ? 0 : o === 'verden' ? 30 : 4, geogrid: o === 'verden' ? 30 : 0 };
+  return { mapwiz: 30, flagg: norge ? 0 : kap(land.length), hovedsteder: norge ? 0 : kap(land.length - 1), kart: norge ? 30 : kap(o === 'verden' ? 30 : data.kart[REGION[KODE[o][0]]].filter(x => g.etter.has(x)).length), steder: kap(g.jb.items.filter(t => t.d && iOmrade(o, t.d) && t.type !== 'flags').length >> 1), ovenfra: kap(ovenfra.filter(s => iOmrade(o, s.d)).length), streetview: kap(b > 8 ? b : 0), worldle: norge ? 0 : kap(land.filter(l => !UTEN_OMRISS.has(l.flagCode)).length), avstand: kap(byer >> 2), ranger: norge ? 4 : kap(Math.min(12, land.length >> 2)), tradle: norge ? 0 : kap(land.filter(l => l.f.t).length >> 1), travle: norge || o === 'oseania' ? 0 : o === 'verden' ? 30 : 4, geogrid: o === 'verden' ? 30 : 0 };
 }
 export function lagDeck({ counts, omrade = 'verden', niva = 'blandet' }, random = Math.random, nivaer) {
   if (!counts || typeof counts !== 'object' || Array.isArray(counts) || !Object.hasOwn(OMRADER, omrade) || !Object.hasOwn(NIVAER, niva) || Object.keys(counts).some(k => !OVELSER.includes(k))) feil();

@@ -16,7 +16,9 @@ export const MODUL = {
   travle: { navn: 'Travle', regel: 'Bind landene sammen med land som grenser til hverandre.', vekt: 1, tegn: s(`<path d="M6 25 13 15l8 5 5-13" fill="none" stroke="${L}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="25" r="4.2" fill="${A}"/><circle cx="13" cy="15" r="3.2" fill="${N}"/><circle cx="21" cy="20" r="3.2" fill="${N}"/><circle cx="26" cy="7" r="4.2" fill="${R}"/>`) },
   geogrid: { navn: 'GeoGrid', regel: 'Fyll tre ruter. Mindre kjente land gir flere poeng.', vekt: 1, tegn: s(`<g fill="${L}"><rect x="3" y="3" width="7.6" height="7.6" rx="1.8"/><rect x="12.2" y="3" width="7.6" height="7.6" rx="1.8"/><rect x="3" y="21.4" width="7.6" height="7.6" rx="1.8"/><rect x="12.2" y="21.4" width="7.6" height="7.6" rx="1.8"/><rect x="21.4" y="12.2" width="7.6" height="7.6" rx="1.8"/><rect x="3" y="12.2" width="7.6" height="7.6" rx="1.8"/></g><rect x="21.4" y="3" width="7.6" height="7.6" rx="1.8" fill="${G}"/><rect x="12.2" y="12.2" width="7.6" height="7.6" rx="1.8" fill="${N}"/><rect x="21.4" y="21.4" width="7.6" height="7.6" rx="1.8" fill="${A}"/>`) }
 };
-export const info = m => MODUL[m];
+// Globle er tatt ut av nye runder, men finnes i eldre koder.
+const GLOBLE = { navn: 'Globle', regel: 'Finn landet. Fargen viser hvor nær du er.', vekt: 1, tegn: s(`<circle cx="16" cy="16" r="12" fill="${A}"/><path d="M5 12q5-1 8 2t5 1q3 3-1 6t-4 7a12 12 0 0 1-8-16ZM19 4a12 12 0 0 1 8 9q-5 2-8-2t0-7Z" fill="${R}"/>`) };
+export const info = m => m === 'globle' ? GLOBLE : MODUL[m];
 export const REKKE = Object.keys(MODUL);
 export const OMRADE = { verden: 'Hele verden', europa: 'Europa', asia: 'Asia', afrika: 'Afrika', 'nord-amerika': 'Nord-Amerika', 'sor-amerika': 'Sør-Amerika', oseania: 'Oseania', norge: 'Norge' };
 export const NIVA = { blandet: 'Blandet', normal: 'Normal', vanskelig: 'Vanskelig', hjertera: 'Hjerterå' };
