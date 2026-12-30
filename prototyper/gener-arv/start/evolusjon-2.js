@@ -53,7 +53,7 @@ export const hare={id:'haren',nav:'Haren',title:'Hvit hare uten snø',mount(ctx)
 
 // ---------- 5. New species ----------
 const birds=[['finch-thick','tykt nebb'],['finch-thin','spisst, tynt nebb'],['finch-mid','lite, kort nebb']];
-function food(c,kind,x,y,s) {
+export function food(c,kind,x,y,s) {
   const r=seeded(kind+4);
   if (kind===0) for (let i=0;i<5;i++) {const px=x+(i-2)*s*.34,py=y+(i%2?-.12:.1)*s;ball(c,px,py,s*.17,'#8a5a2c');c.strokeStyle='#5b3716';c.lineWidth=2;c.beginPath();c.arc(px,py,s*.17,.4,2.6);c.stroke();}
   if (kind===1) {roundRect(c,x-s*.85,y-s*.2,s*1.7,s*.4,s*.2);c.fillStyle='#6b4a2f';c.fill();for (let i=0;i<4;i++) {const px=x+(i-1.5)*s*.4;c.fillStyle='#1d120a';c.beginPath();c.ellipse(px,y,s*.075,s*.13,0,0,tau);c.fill();ball(c,px+s*.02,y+s*.02,s*.055,'#f0e2b8');ball(c,px+s*.02,y-s*.05,s*.05,'#f7edcf');}}

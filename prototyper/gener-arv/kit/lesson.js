@@ -1,7 +1,7 @@
 // The stepwise lessons share their engine with the waves modules.
 import {createLesson as create} from '/naturfag/bolger-straling/lesson-kit.js?v=20261230-bf1';
 import {clamp,smooth,lerp,near,bases} from './paint.js?v=20261230-ga1';
-const styles=`<style>
+export const styles=`<style>
 .r2-board{min-height:clamp(470px,calc(100svh - 143px),800px)}
 .r2-path button{font-size:12.5px}
 .r2 input[type=range]{accent-color:var(--green)}
@@ -30,7 +30,7 @@ const styles=`<style>
 .g-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .g-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g-grid button{min-height:44px;padding:6px 8px;font-size:14px;line-height:1.2}
-:is(.g-grid,.g-row) button[aria-pressed=true]{border-color:var(--green);background:var(--green);color:var(--surface)}
+:is(.g-grid,.g-row,.g-ends) button[aria-pressed=true]{border-color:var(--green);background:var(--green);color:var(--surface)}
 .g-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .g-row button{min-height:44px;padding:7px 16px;font-size:14.5px}
 .g-score{display:flex;gap:5px}.g-score i{width:13px;height:13px;border-radius:50%;border:2px solid var(--line)}.g-score i[data-ok]{border-color:var(--green);background:var(--green)}

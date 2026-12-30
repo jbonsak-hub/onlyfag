@@ -180,7 +180,7 @@ export const biotechPractice={id:'ov-biotek',nav:'Øv',title:'Finn metoden',moun
       const small=w<520;
       if (q.kind==='tool') {backdrop(c,w,h,'#22485a');const u=easeOut(run);label(c,q.icon,w/2,h*.36+Math.sin(t*1.4)*4,{size:Math.min(w,h)*.3*(.7+.3*u),halo:false});const size=small?16:23;wrap(q.text,small?32:36).forEach((line,i)=>label(c,line,w/2,h*.66+i*size*1.3,{size,weight:700}));return;}
       if (q.kind==='gel') {backdrop(c,w,h,'#132a4f');drawGel(c,frame(w,h),q.lanes,{run:easeInOut(run),size:small?13:17,hint:reveal?q.lanes[0].bands:null});return;}
-      backdrop(c,w,h,'#123a4a');const tile=Math.min(w/14.6,h*.12),L=tile*1.3,x=w/2-7*tile,y=h*.55;drawStrand(c,q.dna,x,y,{w:tile,h:L,up:true,back:'#c7d6e2',ends:false});c.strokeStyle='#ffe08a';c.lineWidth=3;roundRect(c,x+q.from*tile,y-2,6*tile,L+4,7);c.stroke();
+      backdrop(c,w,h,'#123a4a');const tile=Math.min(w/14.6,h*.12),L=tile*1.3,x=w/2-7*tile,y=h*.55;drawStrand(c,q.dna,x,y+L,{w:tile,h:L,up:true,back:'#c7d6e2',ends:false});c.strokeStyle='#ffe08a';c.lineWidth=3;roundRect(c,x+q.from*tile,y-2,6*tile,L+4,7);c.stroke();
       const u=reveal?easeOut(clamp(run)):0;for (let i=0;i<6;i++) {const xx=x+(q.from+i)*tile;if (reveal) {c.fillStyle='#ff9f4a';c.fillRect(xx,y-L-8,tile+1,8);drawBase(c,q.good[i],xx+1.5,y-L,tile-3,L,{});}else {c.setLineDash([5,5]);c.strokeStyle='#ffc48a88';c.lineWidth=2;roundRect(c,xx+3,y-L,tile-6,L-3,5);c.stroke();c.setLineDash([]);}}
       label(c,'guide',x+(q.from+3)*tile,y-L-26,{size:small?13:16,weight:700,color:'#ffc48a'});label(c,'DNA',x+tile*1.2,y+L+30,{size:small?13:16,weight:700,color:'#c7d6e2'});
     }};

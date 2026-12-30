@@ -4,12 +4,13 @@ import {carry} from './carry.js?v=20261230-ga1';
 export const wrap=(text,most)=>{const out=[];for (const word of text.split(' ')) {const last=out.at(-1);if (last&&(last+' '+word).length<=most) out[out.length-1]+=' '+word;else out.push(word);}return out;};
 // groups: [[name, colour]], items: [[id, text, group, hint]]. onHint gets the hint, onDone runs when all are placed.
 export function sorting(ctx,{groups,items,onHint,onDone,name='Utsagn',columns=2}) {
+  items=items.map(([id,text,to,hint])=>[id,text,typeof to==='number'?groups[to][0]:to,hint]);
   const placed=[],n=groups.length,zone=(k,w,h)=>{const gap=w*.02,bw=(w-gap*(n+1))/n;return [gap+k*(bw+gap),h*.06,bw,h*.88];};
   const move=carry(ctx,{label:name,columns,chips:shuffled(items).map(([id,html])=>({id,html})),
     spots:groups.map(([id],k)=>({id,label:id,rect:(w,h)=>zone(k,w,h)})),
     onDrop(id,place){const item=items.find(q=>q[0]===id);if (item[2]!==place) {onHint(item[3]);return false;}
       placed.push([id,place,0]);onHint('');if (placed.length===items.length) {move.end();onDone();}return true;}});
-  return {end:()=>move.end(),place:(w,h)=>move.place(w,h),
+  return {all(){for (const [id,,place] of items) if (!placed.some(p=>p[0]===id)) placed.push([id,place,0]);move.end();},end:()=>move.end(),place:(w,h)=>move.place(w,h),
     step(dt){for (const p of placed) p[2]=Math.min(1,p[2]+dt*3);},
     draw(c,w,h) {
       const small=w<520;

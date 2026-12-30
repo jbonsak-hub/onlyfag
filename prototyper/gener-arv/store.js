@@ -1,5 +1,5 @@
 // Results and bookmarks are kept in this browser only.
-const key='onlyfag-gener-v2',empty=()=>({results:{},seen:[],marked:[],last:{}});
+const key='onlyfag-gener-v2',empty=()=>({results:{},seen:[],marked:[],done:[],last:{}});
 let data=empty();
 try {data={...data,...JSON.parse(localStorage.getItem(key))};} catch {}
 const save=()=>{try {localStorage.setItem(key,JSON.stringify(data));} catch {}};
@@ -11,6 +11,8 @@ export const store={
   get seen(){return data.seen;},
   marked:id=>data.marked.includes(id),
   mark(id) {data.marked=data.marked.includes(id)?data.marked.filter(other=>other!==id):[...data.marked,id];save();},
+  isDone:id=>data.done.includes(id),
+  done(id) {if (!data.done.includes(id)) {data.done=[...data.done,id];save();}},
   last:topic=>data.last[topic],
   setLast(topic,id) {data.last[topic]=id;save();},
   clear() {data=empty();save();}
