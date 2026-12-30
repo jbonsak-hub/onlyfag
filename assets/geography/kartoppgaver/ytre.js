@@ -1,5 +1,5 @@
 // Kartoppgaver til ytre krefter: nye deloppgaver til oppgavene som finnes, og nye oppgaver.
-import { p } from './utsnitt.js?v=k5';
+import { p } from './utsnitt.js?v=k6';
 
 const linje = (kart, ...punkter) => punkter.map(([lo, la]) => p(kart, lo, la));
 
@@ -29,11 +29,11 @@ const flyplass = kart => ({ pos: p(kart, 11.085, 60.195), navn: '', klasse: 'pri
 const morenebue = [[29, 52], [34, 61], [39, 68], [45, 74.5], [51, 74], [56, 69], [60, 63], [62, 57]];
 
 // Bildet er regnet ut fra ett av punktene. De gule feltene i kartet viser hva man ser fra hvert av dem.
-const utsikt = (kart, bilde, bildeAlt, jord, steder, riktig, forklaring, prompt, lag = []) => {
+const utsikt = (kart, bilde, intro, bildeAlt, jord, steder, riktig, forklaring, prompt, lag = []) => {
   const pins = steder.map(([lengde, bredde]) => p(kart, lengde, bredde)), blikk = i => [...pins[i], steder[i][2], 27];
   return {
     prompt,
-    kart: { id: kart, bilde, bildeAlt, jord, jordSkjult: true, alt: 'Kart med tre mulige utsiktspunkter. Et gult felt viser hva man ser fra hvert av dem.', lag: [...steder.map((_, i) => ({ blikk: blikk(i) })), ...lag] },
+    kart: { id: kart, bilde, intro: [1000, intro], bildeAlt, jord, jordSkjult: true, alt: 'Kart med tre mulige utsiktspunkter. Et gult felt viser hva man ser fra hvert av dem.', lag: [...steder.map((_, i) => ({ blikk: blikk(i) })), ...lag] },
     choices: ['A', 'B', 'C'], correct: riktig, kartvalg: pins.map((pos, i) => ({ pos, navn: 'ABC'[i] })),
     fasitlag: [{ blikk: blikk(riktig), riktig: true }],
     answer: forklaring,
@@ -55,8 +55,8 @@ export const deler = {
     label: 'Kroksjøen ved Leira',
     sist: [{
       label: 'Gamle løp langs Mississippi',
-      prompt: 'Zoom inn på den røde firkanten ved Mississippi i USA. Klikk på en kroksjø.',
-      kart: { ...mississippi, ute: 3500 },
+      prompt: 'Her svinger Mississippi seg over ei flat slette. Klikk på en kroksjø.',
+      kart: mississippi,
       pek: {
         mal: [
           { linje: [[41, 19], [38, 11], [31, 10.5], [24, 18], [21.5, 28], [23, 36], [30, 41], [38, 41], [44, 39]] },
@@ -68,8 +68,8 @@ export const deler = {
       answer: 'De buede innsjøene er gamle elvesvinger som er kuttet av. Du ser også mange tørre, buede spor på sletta. De viser hvor elva har gått før. Hele sletta er bygd opp av sand og leire fra elva.',
     }, {
       label: 'Hvor kommer snarveien?',
-      prompt: 'Elva Juruá i Amazonas flytter seg raskt. Zoom inn på den røde firkanten, og klikk der du tror elva snart bryter gjennom og lager en ny kroksjø.',
-      kart: { ...jurua, ute: 4500 },
+      prompt: 'Elva Juruá flytter seg raskt. Klikk der du tror den snart bryter gjennom og lager en ny kroksjø.',
+      kart: jurua,
       pek: {
         mal: [{ flate: [[48, 45], [52, 44], [58, 49], [63.5, 53], [64, 58], [60, 58], [54, 53.5], [47, 50.5]] }, { flate: [[65, 27], [68, 26.5], [70.5, 31], [70.5, 43], [63, 46.5], [65.5, 38]] }],
         innen: .12, tips: [{ flate: [[39, 46], [45.5, 45], [45, 52], [39, 59]], tekst: 'Her er svingen allerede nesten kuttet av.' }],
@@ -127,8 +127,8 @@ export const deler = {
     label: 'Isen i Nord-Europa',
     sist: [{
       label: 'Breen som rant ut på sletta',
-      prompt: 'I siste istid rant en stor bre fra Alpene ut på sletta i Nord-Italia. Zoom inn på den røde firkanten. Klikk der du mener kanten av breen lå da breen var størst.',
-      kart: { id: 'ivrea', alt: 'Relieffkart over Alpene og Posletta ved Ivrea, med lange rygger ut fra en dalmunning.', jord: [7.9, 45.42, 60000, 45, 330], ute: 430 },
+      prompt: 'I siste istid rant en stor bre fra Alpene ut på sletta ved Ivrea. Klikk der du mener kanten av breen lå da breen var størst.',
+      kart: { id: 'ivrea', alt: 'Relieffkart over Alpene og Posletta ved Ivrea, med lange rygger ut fra en dalmunning.', jord: [7.9, 45.42, 60000, 45, 330] },
       pek: {
         mal: { linje: morenebue }, innen: 2.2, navn: 'den ytterste morenebuen', tips: [
           { flate: [[42, 22], [47, 24], [57, 34], [68, 43], [66, 48], [56, 42], [43, 28]], tekst: 'Dette er en sidemorene som ble lagt igjen langs siden av breen.' },
@@ -187,24 +187,29 @@ export const oppgaver = [
   } },
   { etter: 'tre-dalprofiler', oppgave: {
     id: 'hvor-star-du', title: 'Hvor står du?',
-    parts: [{ label: 'En spiss topp', ...utsikt('zermatt', 'matterhorn', 'Utsikt mot en spiss, pyramideformet fjelltopp. Foran ligger brune lier, med en bre til venstre og grønne skråninger til høyre.', [7.66, 45.976, 9000, 68, 262],
+    parts: [{ label: 'En spiss topp', ...utsikt('zermatt', 'matterhorn', 'Zermatt ligger i Sveits, like ved grensa til Italia. Fjellet du skal finne, var i mange år på pakken til sjokoladen Toblerone.',
+      'Utsikt mot en spiss, pyramideformet fjelltopp. Foran ligger brune lier, med en bre til venstre og grønne skråninger til høyre.', [7.66, 45.976, 9000, 68, 262],
       [[7.75, 46.032, 228], [7.785, 45.984, 262], [7.638, 45.932, 17]], 1,
       'B. Bare derfra har du breen til venstre og de grønne skråningene til høyre. Toppen er Matterhorn. Breer har gravd fra flere sider av fjellet, og en spiss tind har blitt stående igjen.',
       'De gule feltene i kartet viser hva du ser fra hvert punkt. Alle ser mot den spisse toppen ▲. Hvor står du når den ser ut som på bildet?',
       [{ topp: p('zermatt', 7.6585, 45.9764) }]) },
-    { label: 'En smal arm av havet', ...utsikt('geiranger', 'geiranger', 'Utsikt ned mot en smal fjord som svinger mellom høye, bratte fjell.', [7.15, 62.11, 14000, 65, 284],
+    { label: 'En smal arm av havet', ...utsikt('geiranger', 'geiranger', 'Geiranger på Sunnmøre er et av Norges mest besøkte steder. Hundretusener av turister kommer hit hvert år, mange med cruiseskip.',
+      'Utsikt ned mot en smal fjord som svinger mellom høye, bratte fjell.', [7.15, 62.11, 14000, 65, 284],
       [[6.915, 62.1, 42], [7.015, 62.04, 95], [7.262, 62.103, 284]], 2,
       'C. Vi ser vestover langs Geirangerfjorden. Fra A ville du sett den brede hovedfjorden. Fjorden er en U-dal som isen gravde dypt under havnivå. Da isen smeltet, strømmet havet inn.',
       'Du ser en smal fjord som svinger bort mellom fjellene. Hvor står du?') },
-    { label: 'Vifter ved fjellfoten', ...utsikt('dodsdalen', 'dodsdalen', 'Utsikt over en flat, lys dalbunn mot en tørr fjellkjede der vifteformede avsetninger brer seg ut fra kløftene.', [-116.95, 36.2, 24000, 66, 275],
+    { label: 'Vifter ved fjellfoten', ...utsikt('dodsdalen', 'dodsdalen', 'Dødsdalen i California har verdens varmerekord: 56,7 grader. Det regner nesten aldri her. Likevel er det vann som har formet mye av landskapet.',
+      'Utsikt over en flat, lys dalbunn mot en tørr fjellkjede der vifteformede avsetninger brer seg ut fra kløftene.', [-116.95, 36.2, 24000, 66, 275],
       [[-117.0, 36.265, 112], [-116.86, 36.29, 176], [-116.70, 36.18, 275]], 2,
       'C. Vi ser mot vest over Dødsdalen i California. Viftene ligger på vestsiden av dalen. Sjeldne, kraftige regnskyll sender vann og stein ut gjennom kløftene. Når flommen når den flate dalbunnen, sprer vannet seg, mister fart og legger fra seg grus og sand.',
       'Du ser over en flat, hvit dalbunn. På andre siden brer grus og sand seg ut fra fjellene i vifter. Hvor står du?') },
-    { label: 'Trinn i dalsiden', ...utsikt('canyon', 'grandcanyon', 'Utsikt ned i en stor kløft med røde og lyse berglag som danner trinn. En lang, rett sidekløft går bort fra deg.', [-112.1, 36.1, 16000, 66, 35],
+    { label: 'Trinn i dalsiden', ...utsikt('canyon', 'grandcanyon', 'Over fire millioner mennesker besøker Grand Canyon i USA hvert år. Nederst i dalen er de eldste bergartene rundt 1,8 milliarder år gamle.',
+      'Utsikt ned i en stor kløft med røde og lyse berglag som danner trinn. En lang, rett sidekløft går bort fra deg.', [-112.1, 36.1, 16000, 66, 35],
       [[-112.13, 36.055, 35], [-112.03, 36.045, 300], [-112.205, 36.155, 175]], 0,
       'A. Vi ser mot nordøst, rett inn i en sidekløft i Grand Canyon. Coloradoelva har skåret seg ned mens landet ble hevet. Harde berglag danner stup, mens mykere lag gir slakere skråninger. Derfor blir dalsidene til trinn.',
       'Midt på bildet går det en lang, rett kløft bort fra deg. Hvor står du?') },
-    { label: 'Smal rygg mellom to vann', ...utsikt('besseggen', 'besseggen', 'Utsikt langs en smal fjellrygg med en lang innsjø dypt nede til venstre og et mindre vann høyere oppe til høyre.', [8.735, 61.503, 7000, 66, 262],
+    { label: 'Smal rygg mellom to vann', ...utsikt('besseggen', 'besseggen', 'Besseggen i Jotunheimen er en av Norges mest kjente fjellturer. Titusener av mennesker går den hvert år.',
+      'Utsikt langs en smal fjellrygg med en lang innsjø dypt nede til venstre og et mindre vann høyere oppe til høyre.', [8.735, 61.503, 7000, 66, 262],
       [[8.80, 61.523, 250], [8.765, 61.480, 335], [8.745, 61.5035, 262]], 2,
       'C. Du ser vestover langs Besseggen i Jotunheimen. Til venstre ligger Gjende, til høyre Bessvatnet, nesten 400 meter høyere. Breer gravde på begge sider, og ryggen mellom dem ble stående igjen som en smal egg.',
       'Du går på en smal fjellrygg. Den lange innsjøen til venstre ligger mye lavere enn vannet til høyre. Hvor står du?') }],

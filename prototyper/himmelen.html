@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Se solas vei over himmelen, årstidene, månefasene og formørkelsene fra rommet og fra bakken samtidig.">
+  <title>Jord, måne og sol | OnlyFag</title>
+  <script>
+    document.documentElement.classList.toggle('innfelt', parent !== window);
+    try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || (localStorage.getItem('geoDarkMode') === '1' ? 'dark' : 'light'); } catch {}
+  </script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
+  <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+  <link rel="stylesheet" href="../assets/geography/himmelen/stil.css?v=1">
+  <script src="/assets/site-nav.js?v=20261229-milankovitch" defer></script>
+  <script defer src="/assets/usage.js?v=1" referrerpolicy="no-referrer"></script>
+  <link rel="modulepreload" href="/assets/geography/romlab-vendor/three-0.165.0.module.min.js">
+  <script type="module" src="../assets/geography/himmelen/app.js?v=2"></script>
+</head>
+<body data-subject="geografi" data-page-name="Jord, måne og sol" data-page-description="Se hvordan solas gang over himmelen, månefasene og formørkelsene henger sammen med jorda og månen i rommet.">
+<main data-modus="dognet">
+  <header>
+    <div class="trail"><a href="/" data-site-back>OnlyFag</a><span aria-hidden="true">/</span><a href="./">Prototyper</a></div>
+    <h1>Jord, måne og sol</h1>
+    <div class="modus" role="group" aria-label="Velg del">
+      <button type="button" data-modus="dognet" aria-pressed="true">Døgnet</button>
+      <button type="button" data-modus="aret" aria-pressed="false">Året</button>
+      <button type="button" data-modus="manen" aria-pressed="false">Månen</button>
+      <button type="button" data-modus="formorkelser" aria-pressed="false">Formørkelser</button>
+      <button type="button" data-modus="oppdrag" aria-pressed="false">Oppdrag</button>
+    </div>
+    <div class="tools">
+      <button type="button" id="kilder" aria-label="Kilder og modell" title="Kilder og modell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 21H20"/></svg></button>
+      <button type="button" id="tema" aria-label="Mørk modus" title="Mørk modus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+      <button type="button" id="full" aria-label="Fullskjerm" title="Fullskjerm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5"/></svg></button>
+      <button type="button" data-info-trigger aria-label="Om siden"></button>
+    </div>
+  </header>
+
+  <section class="kort">
+    <div class="scene" id="scene" role="img" aria-labelledby="rom-t bakke-t">
+      <svg class="strek" aria-hidden="true"></svg>
+      <div class="merker" aria-hidden="true"></div>
+      <p class="naa" id="naa"></p>
+      <dl class="tall" id="tall" hidden><div><dt>Dagens lengde</dt><dd id="t-dag"></dd></div><div><dt>Solhøyde kl. 12</dt><dd id="t-hoyde"></dd></div></dl>
+      <figure class="kikkert" id="kikkert" hidden><canvas width="150" height="150"></canvas><figcaption id="fasenavn"></figcaption></figure>
+      <div class="oye" role="group" aria-label="Se himmelen"><button type="button" data-oye="0" aria-pressed="true">Utenfra</button><button type="button" data-oye="1" aria-pressed="false">Med egne øyne</button></div>
+      <p class="melding" id="melding" role="status">Laster …</p>
+    </div>
+
+    <div class="tekst" id="tekst"><p id="rom-t"></p><p id="bakke-t"></p></div>
+
+    <div class="oppdrag" id="oppdrag" hidden>
+      <div class="prikker" id="prikker" role="img"></div>
+      <p class="spm" id="spm"></p>
+      <div class="valg" id="valg"></div>
+      <p class="svar" id="svar" role="status"></p>
+      <div class="knapper"><button type="button" id="hint">Hint</button><button type="button" id="igjen" hidden>Se igjen</button><button type="button" id="neste" class="hoved" hidden>Neste</button></div>
+    </div>
+
+    <div class="styring" id="styring">
+      <div class="spaker" id="spaker">
+        <div class="spak" data-spak="tid"><button type="button" data-spill="tid" aria-pressed="false" aria-label="Spill av"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="spill" d="M6 3.5v13l10.5-6.5z"/><path class="pause" d="M5 3.5h3.4v13H5zm6.6 0H15v13h-3.4z"/></svg></button><label for="s-tid">Klokka</label><output for="s-tid" id="v-tid"></output><input type="range" id="s-tid" min="0" max="24" step="0.05"><div class="ender" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>
+        <div class="spak" data-spak="dag"><button type="button" data-spill="dag" aria-pressed="false" aria-label="Spill av"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="spill" d="M6 3.5v13l10.5-6.5z"/><path class="pause" d="M5 3.5h3.4v13H5zm6.6 0H15v13h-3.4z"/></svg></button><label for="s-dag">Dato</label><output for="s-dag" id="v-dag"></output><input type="range" id="s-dag" min="0" max="365" step="0.5"><div class="ender mnd" aria-hidden="true"><span>jan</span><span>feb</span><span>mars</span><span>april</span><span>mai</span><span>juni</span><span>juli</span><span>aug</span><span>sep</span><span>okt</span><span>nov</span><span>des</span></div></div>
+        <div class="spak" data-spak="fase"><button type="button" data-spill="fase" aria-pressed="false" aria-label="Spill av"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="spill" d="M6 3.5v13l10.5-6.5z"/><path class="pause" d="M5 3.5h3.4v13H5zm6.6 0H15v13h-3.4z"/></svg></button><label for="s-fase">Månens runde</label><output for="s-fase" id="v-fase"></output><input type="range" id="s-fase" min="0" max="29.53" step="0.1"><div class="ender faser" aria-hidden="true"><span data-mfase="0">nymåne</span><span data-mfase="90">halvmåne</span><span data-mfase="180">fullmåne</span><span data-mfase="270">halvmåne</span><span data-mfase="360">nymåne</span></div></div>
+        <div class="spak" data-spak="u"><button type="button" data-spill="u" aria-pressed="false" aria-label="Spill av"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="spill" d="M6 3.5v13l10.5-6.5z"/><path class="pause" d="M5 3.5h3.4v13H5zm6.6 0H15v13h-3.4z"/></svg></button><label for="s-u" id="u-navn"></label><output for="s-u" id="v-u"></output><input type="range" id="s-u" min="-2.4" max="2.4" step="0.01"></div>
+        <div class="spak" data-spak="nt"><button type="button" data-spill="nt" aria-pressed="false" aria-label="Spill av"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="spill" d="M6 3.5v13l10.5-6.5z"/><path class="pause" d="M5 3.5h3.4v13H5zm6.6 0H15v13h-3.4z"/></svg></button><label for="s-nt">Nymånene i 2027</label><output for="s-nt" id="v-nt"></output><input type="range" id="s-nt" min="0" max="12" step="1"><div class="ender ny" aria-hidden="true"><span>7. jan</span><span>6. feb</span><span>8. mars</span><span>7. april</span><span>6. mai</span><span>4. juni</span><span>4. juli</span><span>2. aug</span><span>31. aug</span><span>30. sep</span><span>29. okt</span><span>28. nov</span><span>27. des</span></div></div>
+      </div>
+      <div class="rad">
+        <div class="steder" id="steder" role="group" aria-label="Velg sted"><button type="button" data-sted="nordpolen">Nordpolen</button><button type="button" data-sted="tromso">Tromsø</button><button type="button" data-sted="oslo">Oslo</button><button type="button" data-sted="kairo">Kairo</button><button type="button" data-sted="ekvator">Ekvator</button><button type="button" data-sted="cape">Cape Town</button></div>
+        <div class="gruppe" id="steg" role="group" aria-label="Velg formørkelse" hidden><button type="button" data-steg="sol">Solformørkelse</button><button type="button" data-steg="maane">Måneformørkelse</button><button type="button" data-steg="hvorfor">Hvorfor ikke hver måned?</button></div>
+        <div class="gruppe" id="akse" role="group" aria-label="Jordaksen" hidden><span>Jordaksen</span><button type="button" data-akse="23.44">heller 23,4°</button><button type="button" data-akse="0">står rett opp</button></div>
+        <div class="brytere"><button type="button" id="flat" aria-pressed="false" hidden>Flat månebane</button><button type="button" id="ekte" aria-pressed="false" hidden>Ekte avstand</button></div>
+      </div>
+    </div>
+  </section>
+  <noscript>Slå på JavaScript for å bruke modellen.</noscript>
+</main>
+
+<dialog id="om" aria-labelledby="om-t">
+  <form method="dialog"><button aria-label="Lukk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+  <h2 id="om-t">Kilder og modell</h2>
+  <p><b>Stillingene</b> til sola og månen er regnet ut fra dato, klokkeslett og breddegrad. Avviket fra en nøyaktig astronomisk beregning er omtrent 0,3° for sola. Dagens lengde regnes fra solranden kommer til syne til den forsvinner.</p>
+  <p><b>Klokka viser soltid.</b> Da står sola høyest klokka 12. Med norsk sommertid er sola høyest omtrent klokka 13.20 i Oslo. I delen om formørkelser brukes vanlig klokketid på stedet.</p>
+  <p><b>Størrelser og avstander</b> er ikke i samme målestokk. Sola er tegnet for liten og for nær i rommet. På himmelen er sola og månen forstørret flere ganger. Månen er tegnet for nær jorda, bortsett fra når du velger «Ekte avstand». For at skyggen skal bomme på jorda i den tegningen, heller månebanen mer enn de virkelige 5,1°.</p>
+  <p><b>Månens gang</b> i delen «Månen» er forenklet til en flat, rund bane, og datoen er vårjevndøgn. Virkelige tider for måneoppgang varierer med årstida.</p>
+  <ul>
+    <li><a href="https://science.nasa.gov/eclipses/future-eclipses/" target="_blank" rel="noopener">Kommende formørkelser: NASA</a></li>
+    <li><a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener">Kontroll av stillinger og formørkelser: Astronomy Engine</a></li>
+    <li><a href="https://science.nasa.gov/moon/moon-phases/" target="_blank" rel="noopener">Månefasene: NASA</a></li>
+    <li><a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/" target="_blank" rel="noopener">Landfarger: NASA Blue Marble</a> og <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></li>
+    <li><a href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/" target="_blank" rel="noopener">Bylys om natta: NASA Black Marble 2016</a></li>
+    <li><a href="https://svs.gsfc.nasa.gov/4720" target="_blank" rel="noopener">Måneoverflaten: NASA/LRO</a></li>
+  </ul>
+</dialog>
+</body>
+</html>

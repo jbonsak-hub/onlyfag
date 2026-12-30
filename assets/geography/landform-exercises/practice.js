@@ -1,6 +1,6 @@
-import { Terrengkart } from '../kartoppgaver/kart.js?v=k5';
-import { Tegning } from '../kartoppgaver/tegning.js?v=k5';
-import { renderResponse, tynn } from '../kartoppgaver/svar.js?v=k5';
+import { Terrengkart } from '../kartoppgaver/kart.js?v=k6';
+import { Tegning } from '../kartoppgaver/tegning.js?v=k6';
+import { renderResponse, tynn } from '../kartoppgaver/svar.js?v=k6';
 
 function element(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
@@ -48,8 +48,11 @@ function reconstructionFigure(options) {
   return surface;
 }
 
+// Hvert sted introduseres én gang: hvor det er og hvorfor det er interessant. Eleven zoomer inn selv, og så kommer spørsmålet.
+const introdusert = new Set();
+
 export function renderPracticeQuestion(question, parts, states, sectionId, choosePart) {
-  const prompt = element('p', { class: 'land-practice-prompt' });
+  const prompt = element('p', { class: 'land-practice-prompt', tabindex: '-1' });
   const heading = element('div', { class: 'land-practice-heading' },
     element('h3', { tabindex: '-1' }, question.title));
   const partTitle = element('h4', { class: 'land-practice-part-title', 'aria-live': 'polite' });
@@ -95,6 +98,28 @@ export function renderPracticeQuestion(question, parts, states, sectionId, choos
     const kart = partMedia.kart ? map : null;
     kart?.rydd();
     work.replaceChildren(...renderResponse(part, states[index], sectionId, kart, renderFigure));
+    layout.classList.remove('introduserer', 'introdusert'); prompt.style.minHeight = '';
+    if (kart?.introtekst && !introdusert.has(kart.introtekst)) introduser(kart, prompt.textContent);
+  }
+
+  // Kartet står stille på siden mens introduksjonen byttes ut med spørsmålet.
+  function introduser(kart, sporsmal) {
+    const inn = element('button', { type: 'button', class: 'land-action land-primary' }, 'Zoom inn på firkanten');
+    const boks = element('div', { class: 'land-practice-intro' }, inn);
+    inn.addEventListener('click', () => { inn.setAttribute('aria-disabled', 'true'); kart.inn(); });
+    let venter = true;
+    layout.classList.add('introduserer'); work.prepend(boks);
+    const hoyder = [sporsmal, tynn(kart.introtekst)].map(tekst => { prompt.textContent = tekst; return prompt.offsetHeight; });
+    // På smale skjermer står kartet under teksten, så høyden må være den samme før og etter.
+    if (!getComputedStyle(layout).gridTemplateColumns.includes(' ')) prompt.style.minHeight = Math.max(...hoyder) + 'px';
+    kart.introduser(() => {
+      if (!venter || !boks.isConnected) return;
+      venter = false; introdusert.add(kart.introtekst);
+      const fokus = boks.contains(document.activeElement);
+      boks.remove(); prompt.textContent = sporsmal;
+      layout.classList.replace('introduserer', 'introdusert');
+      if (fokus) prompt.focus({ preventScroll: true });
+    });
   }
 
   return { layout, get map() { return map; }, selectPart };

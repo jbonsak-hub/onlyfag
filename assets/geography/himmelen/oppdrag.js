@@ -1,0 +1,25 @@
+/* Spørsmål der modellen viser svaret etterpå. start og vis er tilstander i app.js. fast: svarene står i tidsrekkefølge. */
+export const OPPDRAG = [
+  { del: 'dognet', start: { sted: 'oslo', dag: 171.5, tid: 1.4 }, skjul: ['bue'], spm: 'Det er midtsommer i Oslo, og sola er snart på vei opp. Hvor på horisonten kommer den?', svar: ['I nordøst', 'I øst', 'I sørøst'], rett: 0,
+    hint: 'Se på kloden. Nordpolen heller mot sola. Når Oslo dreier inn i sollyset, er sola på nordsiden.', fasit: 'I nordøst. Rett i øst står den opp bare ved jevndøgn, i mars og september.', vis: [{ tid: 4.2 }, 5, { tid: 12 }, 5] },
+  { del: 'dognet', start: { sted: 'kairo', dag: 79.5, tid: 15.5 }, spm: 'Personen ser sola synke mot horisonten i vest. Hva skjer sett fra rommet?', svar: ['Sola går rundt jorda', 'Jorda dreier personen ut av sollyset', 'Jorda flytter seg bort fra sola'], rett: 1,
+    hint: 'Sammenlikn den lille kuppelen på kloden med den store til høyre.', fasit: 'Jorda dreier. Den lille kuppelen flytter seg inn i skyggen, og fra bakken ser det ut som om sola synker.', vis: [{ tid: 20 }, 7] },
+  { del: 'dognet', start: { sted: 'cape', dag: 79.5, tid: 4.6 }, skjul: ['bue'], spm: 'I Cape Town i Sør-Afrika er det snart morgen. Hvor står sola midt på dagen?', svar: ['Høyt i sør', 'Høyt i nord', 'Høyt i øst'], rett: 1,
+    hint: 'Cape Town ligger sør for ekvator. Hvilken vei må du snu deg for å se mot ekvator?', fasit: 'I nord. Sør for ekvator går sola over nordhimmelen, fra høyre mot venstre.', vis: [{ tid: 12 }, 7] },
+  { del: 'aret', start: { sted: 'oslo', dag: 354.5, tid: 12 }, straale: true, spm: 'I desember varmer sola lite i Oslo. Hva er hovedgrunnen?', svar: ['Sollyset spres over et stort område', 'Jorda er lengst unna sola', 'Sola lyser svakere om vinteren'], rett: 0,
+    hint: 'Se på flekken solstrålen lager på bakken.', fasit: 'Lyset kommer lavt inn, og dagen er kort. Jorda er faktisk nærmest sola i begynnelsen av januar.', vis: [{ dag: 536.5 }, 8] },
+  { del: 'aret', start: { sted: 'ekvator', dag: 354.5, tid: 12 }, skjul: ['arc', 'tall'], spm: 'Du står på ekvator hele året. Når står sola rett over hodet midt på dagen?', svar: ['I juni', 'I desember', 'I mars og september'], rett: 2,
+    hint: 'Når heller aksen verken mot eller bort fra sola?', fasit: 'I mars og september. I juni står sola litt mot nord og i desember litt mot sør.', vis: [{ dag: 444.5 }, 5, { dag: 536.5 }, 4, { dag: 630 }, 4] },
+  { del: 'aret', start: { sted: 'oslo', dag: 354.5, tid: 12 }, spm: 'Tenk deg at jordaksen sto rett opp. Hvordan ville året blitt i Oslo?', svar: ['Det ville vært sommer hele året', 'Dagen ville vart omtrent 12 timer hele året', 'Vinteren ville blitt lengre'], rett: 1,
+    hint: 'Årstidene kommer av at nordpolen heller mot sola i juni og bort fra den i desember.', fasit: 'Solbanen ville vært lik hver dag. Uten helning blir det ingen årstider.', vis: [{ helning: 0 }, 2.5, { dag: 719.5 }, 8] },
+  { del: 'manen', start: { sted: 'oslo', fase: 90, tid: 18, oye: true }, skjul: ['tid', 'kuppel'], spm: 'Halvmånen står i sør og lyser på høyre side. Omtrent hva er klokka?', fast: true, svar: ['6 om morgenen', '12 på dagen', '18 om kvelden'], rett: 2,
+    hint: 'Den lyse siden vender alltid mot sola. Når du ser mot sør, er vest til høyre.', fasit: 'Omtrent 18. Sola er i vest og lyser på månen fra høyre.', vis: [{ oye: false }, 1.5, { tid: 23 }, 5] },
+  { del: 'manen', start: { sted: 'oslo', fase: 180, tid: 17.2 }, skjul: ['maane'], spm: 'Det er fullmåne, og sola er på vei ned i vest. Hvor er månen?', svar: ['Ved siden av sola i vest', 'På vei opp i øst', 'Høyt i sør'], rett: 1,
+    hint: 'Ved fullmåne står månen på motsatt side av jorda fra sola.', fasit: 'På vei opp i øst. Fullmånen står rett overfor sola og er oppe hele natta.', vis: [{ tid: 24 }, 8] },
+  { del: 'manen', start: { sted: 'oslo', fase: 45, tid: 18 }, spm: 'Noen dager etter nymåne ser vi bare en smal sigd. Hvorfor?', svar: ['Jorda skygger for månen', 'Månen er lenger unna', 'Vi ser lite av den lyse siden'], rett: 2,
+    hint: 'Se på månen sett fra rommet. Hvor mye av den lyse halvdelen er innenfor den blå ringen?', fasit: 'Det meste av den lyse siden vender bort fra oss. Vi ser mer av den etter hvert som månen går rundt jorda.', vis: [{ fase: 180 }, 7] },
+  { del: 'manen', start: { sted: 'oslo', fase: 135, tid: 18 }, skjul: ['kikkert'], spm: 'Når kan det bli solformørkelse?', svar: ['Ved nymåne', 'Ved halvmåne', 'Ved fullmåne'], rett: 0,
+    hint: 'Månen må stå mellom sola og jorda.', fasit: 'Bare ved nymåne. Da kan månen kaste skygge på jorda.', vis: [{ fase: 360 }, 5, { del: 'sol', u: -2.2 }, 1.2, { u: 0 }, 6] },
+  { del: 'hvorfor', start: { nt: 2 }, spm: 'Det er nymåne hver måned. Hvorfor er det ikke solformørkelse hver måned?', svar: ['Månen er for liten', 'Månebanen heller', 'Månen er for langt unna'], rett: 1,
+    hint: 'Følg skyggen bak månen. Treffer den jorda?', fasit: 'Månebanen heller, så skyggen går vanligvis over eller under jorda. Den treffer minst to ganger i året.', vis: [{ nt: 7 }, 9] }
+];

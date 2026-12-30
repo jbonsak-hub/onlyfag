@@ -1,8 +1,9 @@
 // Terrengkart til oppgavene: zoom, punkter, linjer, profil, linjal og fasit tegnet rett i kartet.
 // Posisjoner er prosent av kartet: [0, 0] er øverst til venstre, [100, 100] nederst til høyre.
-import { Omland } from './omland.js?v=k5';
+import { Omland } from './omland.js?v=k6';
+import { intro } from './intro.js?v=k6';
 
-const V = 'k5';
+const V = 'k6';
 const mappe = new URL('./kart/', import.meta.url);
 const url = navn => new URL(navn + '?v=' + V, mappe).href;
 const NS = 'http://www.w3.org/2000/svg';
@@ -106,9 +107,9 @@ class Rute {
     this.rot.addEventListener('click', e => { if (e.target.closest('button')) return; const mal = this.rot.querySelector('.svar-mal.venter'); if (mal) mal.click(); else apne(); });
   }
 
-  // Kartet kan starte langt ute, så eleven ser hvor i verden det er før zoomingen inn på den røde firkanten.
+  // Kartet starter langt ute når stedet skal introduseres, så eleven ser hvor i verden det er før zoomingen inn på den røde firkanten.
   start() {
-    const km = this.eier.spec.ute;
+    const km = this.eier.venter && this.eier.ute;
     if (!km || this.startet || !this.data || !this.rot.clientWidth || !this.omland) return;
     this.startet = true; this.zoom(klem(this.bredde() / km, this.minK, 1));
   }
@@ -145,7 +146,7 @@ class Rute {
   }
 
   flytt() {
-    if (this.eier.spec.ute && !this.startet) this.start();
+    if (this.eier.venter && !this.startet) this.start();
     const b = this.rot.clientWidth, h = this.rot.clientHeight;
     if (this.k < 1 && b) [this.x, this.y] = this.omland.klem(this.k, this.x, this.y, b, h);
     else { this.x = klem(this.x, b * (1 - this.k), 0); this.y = klem(this.y, h * (1 - this.k), 0); }
@@ -169,7 +170,7 @@ class Rute {
   }
   gli(til, ms = 420 + 260 * Math.abs(Math.log(til / this.k))) {
     const mal = klem(til, this.minK, 1), fra = this.k, start = performance.now(), nr = this.gliing = (this.gliing ?? 0) + 1;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.zoom(mal / fra); return; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.zoom(mal / fra); if (mal === 1) this.nullstill(); return; }
     const bilde = na => {
       if (nr !== this.gliing) return;
       const t = klem((na - start) / ms, 0, 1), e = t * t * (3 - 2 * t);
@@ -218,7 +219,7 @@ class Rute {
       if (!var_ || e.type !== 'pointerup' || flyttet >= 8 || fingre.size) return;
       const r = this.innhold.getBoundingClientRect(), slakk = this.k < .6 ? 22 : 0;
       if (e.clientX < r.left - slakk || e.clientX > r.right + slakk || e.clientY < r.top - slakk || e.clientY > r.bottom + slakk) return;
-      if (this.k < .6) this.gli(1); else this.eier.klikk?.(this, this.prosent(e));
+      if (this.k < .6) this.eier.inn(); else this.eier.klikk?.(this, this.prosent(e));
     };
     this.rot.addEventListener('pointerup', slipp);
     this.rot.addEventListener('pointercancel', slipp);
@@ -360,6 +361,7 @@ function tekst(x, y, innhold, anker = 'start', klasse = '') {
 export class Terrengkart {
   constructor(spec) {
     this.spec = spec;
+    [this.ute, this.introtekst] = spec.intro ?? (spec.ruter ? [] : intro[spec.id] ?? []);
     const liste = spec.ruter ?? [{ id: spec.id, forhold: spec.forhold }];
     this.ruter = liste.map((r, i) => new Rute(this, r, i));
     const kol = spec.kol ?? 1, rad = Math.ceil(liste.length / kol);
@@ -399,7 +401,7 @@ export class Terrengkart {
     r.maal = el('span', { class: 'kart-maal', 'aria-hidden': 'true' });
     const inn = el('button', { type: 'button', 'aria-label': 'Zoom inn' }, '+'), ut = el('button', { type: 'button', 'aria-label': 'Zoom ut' }, '−');
     this.hjem = el('button', { type: 'button', 'aria-label': 'Vis hele kartet', hidden: true }, '⌂');
-    inn.addEventListener('click', () => r.steg(true)); ut.addEventListener('click', () => r.steg(false)); this.hjem.addEventListener('click', () => r.k < 1 ? r.gli(1) : r.nullstill());
+    inn.addEventListener('click', () => r.steg(true)); ut.addEventListener('click', () => r.steg(false)); this.hjem.addEventListener('click', () => r.k < 1 ? this.inn() : r.nullstill());
     this.ut = ut;
     r.rot.append(r.maal, el('div', { class: 'kart-zoom', role: 'group', 'aria-label': 'Kartutsnitt' }, inn, ut, this.hjem));
   }
@@ -408,11 +410,32 @@ export class Terrengkart {
     const { k, minK } = this.ruter[0];
     this.hjem.hidden = k === 1; this.ut.disabled = k <= minK * 1.001;
     if (this.verden) this.verden.textContent = k < .6 ? 'Zoom inn på firkanten' : 'Vis hvor i verden';
+    if (this.venter && this.ruter[0].startet && k >= 1) { this.venter = false; this.vedInne?.(); }
+  }
+  // Introduksjonen: kartet ligger langt ute til eleven zoomer inn. `ferdig` kalles når kartet er inne, eller med en gang hvis det ikke går an å zoome ut.
+  introduser(ferdig) {
+    const r = this.ruter[0];
+    if (!this.hjem || !this.ute || r.minK > .75) return ferdig();
+    this.vedInne = ferdig;
+    if (this.klar) return;
+    this.venter = true; r.start();
+    this.klar = r.info.then(() => { r.start(); return r.omland.last(); });
+    this.klar.catch(() => { this.venter = false; this.vedInne(); });
+  }
+  // Én rolig bevegelse fra verden og inn til stedet. Kartene hentes først, så bildet ikke hakker underveis.
+  async inn() {
+    const r = this.ruter[0];
+    if (!this.venter) return r.gli(1);
+    if (this.zoomerInn) return;
+    this.zoomerInn = true; this.surface.classList.add('zoomer-inn');
+    try { await r.info; } catch { return; }
+    await Promise.race([this.klar, new Promise(videre => setTimeout(videre, 2500))]);
+    if (this.venter) r.gli(1, 900 + 430 * Math.log(1 / r.k));
   }
   // Glir ut til et kart der byer og land har navn, og tilbake igjen.
   visVerden() {
     const r = this.ruter[0]; if (!r.data) return;
-    r.gli(r.k < .6 ? 1 : Math.min(.4, r.bredde() / (this.spec.ute ?? (r.bredde() > 300 ? 6000 : 1000))));
+    r.gli(r.k < .6 ? 1 : Math.min(.4, r.bredde() / (this.ute ?? (r.bredde() > 300 ? 6000 : 1000))));
   }
 
   bunntekst() {

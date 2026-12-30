@@ -38,28 +38,32 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
       const i = valg.findIndex(t => t.endsWith('. ' + tittel)); assert.ok(i >= 0, 'finner ' + tittel);
       await page.locator(`#landform-${tema} .land-task-picker`).selectOption(String(i));
       await page.locator(`#landform-${tema} .land-practice-part`).nth(del).click();
-      return page.locator('#landform-' + tema);
+      const rot = page.locator('#landform-' + tema); await inn(rot);
+      return rot;
     };
+    // Første gang et sted vises, leser eleven en kort introduksjon og zoomer inn selv.
+    const inn = async rot => { const knapp = rot.locator('.land-practice-intro button'); if (await knapp.count()) { await knapp.click(); await knapp.waitFor({ state: 'detached' }); } };
 
     // 1. Dataene: alle kart finnes, og hver oppgave kan besvares.
     const page = await side({ width: 1366, height: 768 });
     await page.goto(base + '/geografi.html');
     const oversikt = await page.evaluate(async v => {
       const { practiceQuestions } = await import('/assets/geography/landform-exercises/practice-data.js?v=' + v);
-      const { steder } = await import('/assets/geography/kartoppgaver/steder.js?v=k5');
+      const { steder } = await import('/assets/geography/kartoppgaver/steder.js?v=k6');
+      const { intro, kjent } = await import('/assets/geography/kartoppgaver/intro.js?v=k6');
       const ut = [];
       for (const [tema, liste] of [['indre', practiceQuestions.indre], ['ytre', practiceQuestions.ytre], ['indre', steder.indre], ['ytre', steder.ytre]])
         for (const q of liste) for (const [i, del] of (q.parts ?? [q]).entries()) {
           const kart = del.kart ?? (del.map || del.figure || del.reconstruction ? null : q.kart);
           ut.push({ navn: `${tema}/${q.id}/${i}`, prompt: del.prompt, flere: (q.parts?.length ?? 1) > 1, label: del.label, fasit: Boolean(del.answer || del.sjekk?.length),
-            ids: kart && !kart.tegning ? (kart.ruter ?? [kart]).map(r => r.id) : [], foto: (kart?.ruter ?? []).map(r => r.foto).filter(Boolean), bilde: kart?.bilde, alt: kart && !kart.tegning ? kart.alt : 'x', skyv: kart?.skyv,
+            ids: kart && !kart.tegning ? (kart.ruter ?? [kart]).map(r => r.id) : [], foto: (kart?.ruter ?? []).map(r => r.foto).filter(Boolean), bilde: kart?.bilde, alt: kart && !kart.tegning ? kart.alt : 'x', intro: !kart || kart.ruter || kart.tegning || kjent.includes(kart.id) || (kart.intro ?? intro[kart.id])?.[1]?.length > 40, skyv: kart?.skyv,
             brikker: del.plasser && [del.plasser.brikker.length, del.plasser.mal.length], valg: del.choices?.length, riktig: del.choices && [del.correct].flat() });
         }
       return ut;
     }, data);
     const mappe = path.join(root, 'assets/geography/kartoppgaver');
     for (const d of oversikt) {
-      assert.ok(d.prompt, d.navn + ' har spørsmål'); assert.ok(d.fasit, d.navn + ' har fasit'); assert.ok(d.alt, d.navn + ' har alternativ tekst');
+      assert.ok(d.prompt, d.navn + ' har spørsmål'); assert.ok(d.fasit, d.navn + ' har fasit'); assert.ok(d.alt, d.navn + ' har alternativ tekst'); assert.ok(d.intro, d.navn + ' introduserer stedet (intro.js)');
       if (d.flere) assert.ok(d.label, d.navn + ' har navn på deloppgaven');
       for (const id of d.ids) for (const e of ['webp', 'json', 'bin']) assert.ok(fs.existsSync(path.join(mappe, 'kart', id + '.' + e)), d.navn + ' mangler ' + id + '.' + e);
       for (const n of d.foto) for (const e of ['.webp', '-l.webp']) assert.ok(fs.existsSync(path.join(mappe, 'bilder', n + e)), d.navn + ' mangler bildet ' + n + e);
@@ -73,12 +77,30 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
       if (d > 1) for (let i = 0; i < d * d; i++) assert.ok(fs.existsSync(path.join(mappe, 'kart', fil.replace('.json', `-d${Math.floor(i / d)}${i % d}.webp`))), fil + ' mangler flis ' + i);
     }
 
+    // Introduksjonen: kartet starter langt ute, spørsmålet venter, og kartet står stille på siden mens det zoomes inn. Bare første gang.
+    for (const [viewport, valg] of [[{ width: 1120, height: 640 }, {}], [{ width: 390, height: 844 }, { hasTouch: true, isMobile: true }]]) {
+      const p = await side(viewport, { reducedMotion: 'no-preference', ...valg }); await apne(p, 'ytre', 'data-land-practice');
+      const r = p.locator('#landform-ytre'), nr = (await r.locator('.land-task-picker option').allTextContents()).findIndex(t => t.endsWith('. Hvor står du?'));
+      await r.locator('.land-task-picker').selectOption(String(nr));
+      const knapp = r.locator('.land-practice-intro button'), kart = r.locator('.kart-rute'), skala = () => kart.locator('.kart-innhold').evaluate(n => n.getBoundingClientRect().width / n.parentElement.clientWidth);
+      await knapp.waitFor(); await p.waitForFunction(() => document.querySelector('#landform-ytre .kart-ramme')?.offsetWidth > 0);
+      assert.ok(await skala() < .03, 'kartet starter langt ute'); assert.match(await r.locator('.land-practice-prompt').innerText(), /Zermatt ligger i Sveits/);
+      for (const skjult of ['.kart-utsikt', '.land-practice-choices', '.land-primary[aria-controls]']) assert.equal(await r.locator(skjult).isVisible(), false, skjult + ' venter til eleven har zoomet inn');
+      const for_ = await kart.boundingBox(); await knapp.click(); const under = [];
+      while (await knapp.count()) { under.push(await skala()); await p.waitForTimeout(60); }
+      assert.ok(under.filter(k => k > .03 && k < .95).length >= 2, 'innzoomingen går gradvis'); assert.ok(under.every((k, i) => !i || k >= under[i - 1] - 1e-6), 'innzoomingen går bare én vei');
+      const etter = await kart.boundingBox(); for (const s of ['x', 'y', 'width', 'height']) assert.ok(Math.abs(for_[s] - etter[s]) < 1, 'kartet flytter seg ikke på siden');
+      assert.ok(Math.abs(await skala() - 1) < .01); assert.ok(await r.locator('.kart-utsikt').isVisible() && await r.locator('.land-practice-choices').isVisible()); assert.match(await r.locator('.land-practice-prompt').innerText(), /Hvor står du når/);
+      await r.locator('.land-practice-part').nth(1).click(); assert.ok(await knapp.isVisible(), 'nytt sted får ny introduksjon');
+      await r.locator('.land-practice-part').nth(0).click(); assert.equal(await knapp.count(), 0, 'samme sted introduseres bare én gang'); assert.ok(Math.abs(await skala() - 1) < .01);
+      await p.context().close();
+    }
+
     // 2. Klikk i kartet: riktige steder godtas, gale gir hint.
     const pek = async (tema, tittel, del, [u, v]) => {
       const rot = await ga(page, tema, tittel, del), kart = rot.locator('.kan-pekes');
       await kart.locator('img').first().evaluate(i => i.decode());
       await page.waitForTimeout(250);
-      const inn = rot.getByText('Zoom inn på firkanten'); if (await inn.isVisible()) { await inn.click(); await page.waitForTimeout(250); }
       const b = await kart.boundingBox();
       await kart.click({ position: { x: b.width * u / 100, y: b.height * v / 100 } });
       await rot.locator('.land-primary[aria-controls]').click();
@@ -131,7 +153,7 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
     const stor = page.locator('dialog.stor-dialog'); await stor.waitFor();
     const midt = await stor.boundingBox(); assert.ok(Math.abs(midt.x + midt.width / 2 - 683) < 12, 'det store bildet står midt på');
     await stor.locator('.stor-faner button', { hasText: 'Kart' }).click(); await stor.locator('.kart-rute').waitFor();
-    await page.keyboard.press('Escape'); assert.equal(await page.locator('dialog.stor-dialog').count(), 0);
+    await page.keyboard.press('Escape'); await stor.waitFor({ state: 'detached', timeout: 3000 });
 
     // «Vis hvor i verden» fram og tilbake, og skarpere fliser når eleven zoomer inn.
     rot = await ga(page, 'ytre', 'Besseggen i Jotunheimen', 2);
@@ -216,6 +238,7 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
         for (let i = 0; i < 11; i++) {
           sett.push(await r.locator('h3').innerText());
           if (i === 0) {
+            assert.ok(await r.locator('.land-practice-intro').count(), 'fagsamtalen begynner med hvor stedet er'); await inn(r);
             await r.locator('.land-practice-part').nth(1).click();
             assert.equal(await r.locator('a', { hasText: 'Google Earth' }).isVisible(), false, 'lenka røper ikke stedet');
             await r.locator('summary').click(); assert.ok(await r.locator('.svar-begreper li').count() >= 3);
