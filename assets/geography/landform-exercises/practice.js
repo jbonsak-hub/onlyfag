@@ -1,6 +1,6 @@
-import { Terrengkart } from '../kartoppgaver/kart.js?v=k6';
-import { Tegning } from '../kartoppgaver/tegning.js?v=k6';
-import { renderResponse, tynn } from '../kartoppgaver/svar.js?v=k6';
+import { Terrengkart } from '../kartoppgaver/kart.js?v=k7';
+import { Tegning } from '../kartoppgaver/tegning.js?v=k7';
+import { renderResponse, tynn } from '../kartoppgaver/svar.js?v=k7';
 
 function element(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
@@ -89,7 +89,7 @@ export function renderPracticeQuestion(question, parts, states, sectionId, choos
     if (source !== currentMedia) {
       map?.dispose();
       currentMedia = source;
-      map = partMedia.kart ? source.tegning ? new Tegning(source) : new Terrengkart(source) : partMedia.map ? mapFrame(partMedia.map) : null;
+      map = partMedia.kart ? new (source.klasse ?? (source.tegning ? Tegning : Terrengkart))(source) : partMedia.map ? mapFrame(partMedia.map) : null;
       const visual = map?.surface ?? (partMedia.reconstruction ? reconstructionFigure(source) : source && renderFigure(source));
       media.replaceChildren(...(visual ? [visual] : []));
       media.hidden = !source;
@@ -112,7 +112,7 @@ export function renderPracticeQuestion(question, parts, states, sectionId, choos
     const hoyder = [sporsmal, tynn(kart.introtekst)].map(tekst => { prompt.textContent = tekst; return prompt.offsetHeight; });
     // På smale skjermer står kartet under teksten, så høyden må være den samme før og etter.
     if (!getComputedStyle(layout).gridTemplateColumns.includes(' ')) prompt.style.minHeight = Math.max(...hoyder) + 'px';
-    kart.introduser(() => {
+    const maate = kart.introduser(() => {
       if (!venter || !boks.isConnected) return;
       venter = false; introdusert.add(kart.introtekst);
       const fokus = boks.contains(document.activeElement);
@@ -120,6 +120,7 @@ export function renderPracticeQuestion(question, parts, states, sectionId, choos
       layout.classList.replace('introduserer', 'introdusert');
       if (fokus) prompt.focus({ preventScroll: true });
     });
+    if (maate === 'uten zoom') inn.textContent = 'Vis oppgaven';
   }
 
   return { layout, get map() { return map; }, selectPart };

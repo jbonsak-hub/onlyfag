@@ -8,7 +8,7 @@
 .geo-landform-grid .test-mode-card strong { font-size: 1rem; margin-bottom: .25rem; }
 .geo-landform-grid .test-mode-card span { font-size: .86rem; line-height: 1.4; }
 
-#indre-sporsmal:has(.geo-landform-grid) > h2, #ytre-sporsmal:has(.geo-landform-grid) > h2 {
+#indre-sporsmal:has(.geo-landform-grid) > h2, #ytre-sporsmal:has(.geo-landform-grid) > h2, #klima-sporsmal:has(.geo-landform-grid) > h2 {
   margin-bottom: .4rem;
 }
 

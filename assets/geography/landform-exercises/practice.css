@@ -283,7 +283,7 @@ body.dark-mode .geo-flash-open, [data-theme="dark"] .geo-flash-open {
   color: var(--land-ink);
   font: inherit;
 }
-.land-task-picker { width: clamp(9rem, 19vw, 17rem); text-overflow: ellipsis; }
+.land-task-picker { width: clamp(9rem, 17.5vw, 17rem); text-overflow: ellipsis; }
 .land-practice-media { min-width: 0; }
 .land-practice-media[hidden] { display: none; }
 .land-practice-matches {

@@ -86,4 +86,18 @@ K = {
  'dodsdalen': dict(p=(-116.86, 36.20), km=34, over=1.5, skarp=1, sat=.33, d=3),
  'canyon': dict(p=(-112.1, 36.1), km=24, over=1.1, skarp=1, sat=.42, d=3),
  'besseggen': dict(p=(8.735, 61.50), km=14, lav=950, topp=2300, skarp=1, kilde='ark', d=3),
+ # Vær og klima
+ 'k-verden': dict(boks=(-180, -58, 180, 78), w=2400, over=40, topp=5600, ne=True),
+ 'k-nordatlanteren': dict(boks=(-97, 12, 37, 79), w=1900, over=20, topp=3600, ne=True, land=True),
+ 'k-norden': dict(boks=(-27, 51.5, 35, 74), w=1900, over=13, topp=2600, ne=True, land=True),
+ 'k-stillehav': dict(boks=(118, -40, 292, 42), w=2200, over=26, topp=5200, ne=True, land=True),
+ 'k-india': dict(p=(79, 14), km=6600, w=1900, over=20, topp=6000, ne=True, land=True),
+ 'k-florida': dict(p=(-81.6, 27.6), km=900, over=20, lav=-10, topp=160, ne=True),
+ 'k-hawaii': dict(p=(-155.6, 19.62), km=230, over=3, topp=4200, ne=True),
+ 'k-bengal': dict(p=(90.2, 22.9), km=640, over=30, lav=-2, topp=90, ne=True),
+ 'k-lytton': dict(p=(-121.6, 50.35), km=420, over=4, lav=0, topp=2900, ne=True),
+ 'k-perth': dict(p=(116.0, -31.95), km=250, over=9, lav=0, topp=520, ne=True),
+ 'k-peru': dict(p=(-81, -8), km=2900, over=14, topp=5400, ne=True, land=True),
+ 'k-rondonia': dict(p=(-62.9, -10.1), km=170, sat=.3, skarp=1, d=2, kilde='glo', **{'is': False}),
+ 'k-batagaika': dict(p=(134.77, 67.58), km=9, sat=.3, skarp=1, kilde='ark', d=2, **{'is': False}),
 }

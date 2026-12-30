@@ -1,5 +1,5 @@
 // Omlandet: når eleven zoomer ut forbi kanten av et kart, legges større kart rundt det.
-import { omland, utsnitt } from './utsnitt.js?v=k6';
+import { omland, utsnitt } from './utsnitt.js?v=k7';
 
 // Navn, lengde- og breddegrad. Lista står etter prioritet, så de første vinner når det blir trangt.
 const steder = [
@@ -27,7 +27,7 @@ const minst = m => Math.max(1 / (m.o - m.v), 1 / (m.u - m.n));
 function rundt(id) {
   const [x0, x1, y0, y1] = utsnitt[id], b = x1 - x0, h = y1 - y0, ut = [];
   for (const navn of omland) {
-    if (navn === id) continue;
+    if (navn === id || navn === 'k-verden' && !id.startsWith('k-')) continue; // verdenskartet med hele Arktis brukes rundt værkartene
     const [a, c, d, e] = utsnitt[navn];
     for (const s of [0, 1, -1]) {
       const v = (a - s - x0) / b, o = (c - s - x0) / b, n = (d - y0) / h, u = (e - y0) / h;

@@ -2,7 +2,7 @@
 import glob, json, os
 M = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../assets/geography/kartoppgaver')
 D = {os.path.basename(f)[:-5]: json.load(open(f)) for f in sorted(glob.glob(f'{M}/kart/*.json'))}
-OMLAND = [k for k in D if k.startswith('u-')] + ['fk-alpene', 'fk-skandinavia', 'indonesia', 'island', 'japan', 'romerike', 'sornorge', 'verden']
+OMLAND = [k for k in D if k.startswith('u-')] + ['fk-alpene', 'fk-skandinavia', 'indonesia', 'island', 'japan', 'romerike', 'sornorge', 'verden', 'k-verden']
 L = [f"  '{k}': [{', '.join(str(round(v, 8)) for v in d['x'] + d['y'])}]," for k, d in D.items() if 'x' in d]
 open(f'{M}/utsnitt.js', 'w').write("""// Laget av scripts/kartoppgaver/bokser.py. Kartutsnitt i normalisert Web Mercator: vest, øst, nord, sør.
 export const utsnitt = {

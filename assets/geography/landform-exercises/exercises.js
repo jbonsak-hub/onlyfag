@@ -1,8 +1,8 @@
 import { earthFigure, earthLabels } from './earth.js?v=20261203-1';
 import { plateColumns, plateRows } from './plates.js?v=20261206-2';
 import { landscapeFigure, landscapeTimeline, landformSorts } from './outer.js?v=20261207-2';
-import { renderFigure, renderPracticeQuestion } from './practice.js?v=20261230-1';
-import { practiceQuestions } from './practice-data.js?v=20261230-1';
+import { renderFigure, renderPracticeQuestion } from './practice.js?v=20261230-2';
+import { practiceQuestions } from './practice-data.js?v=20261230-2';
 
 const make = (tag, attrs = {}, ...children) => {
   const node = document.createElement(tag);
@@ -561,3 +561,9 @@ function mount(topic, interactiveTasks, setTestMode) {
 mount('indre', [['Jordas oppbygning', earthExercise], ['De store landformene', platesExercise]], mode => window.showIndreTestMode(mode));
 mount('ytre', [['Norges landskap gjennom tidene', orderExercise], ...landformSorts.map(exercise => [exercise.title, () => buildSort(exercise)])],
   mode => window.showYtreTestMode(mode));
+// Oppgavene til vær og klima lastes for seg, så de andre temaene er klare med en gang.
+import('../klimaoppgaver/oppgaver.js?v=v1').then(({ oppgaver }) => {
+  practiceQuestions.klima = oppgaver;
+  mount('klima', [], mode => window.showKlimaTestMode(mode));
+  if (document.getElementById('klima-test-interaktiv')?.classList.contains('active')) document.querySelector('[data-land-practice="klima"]').click();
+});
