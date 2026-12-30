@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>π-utforskeren – OnlyFag</title>
-    <meta name="description" content="Undersøk desimalene i π som tall, graf, siffervev og virrevandring.">
+    <meta name="description" content="Undersøk desimalene i π som tall, graf, siffervev og virrevandring, og se en kurve som aldri lukker seg.">
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
     <link rel="stylesheet" href="/assets/standalone-nav.css">
@@ -41,7 +41,7 @@
         body{display:grid;grid-template-rows:auto minmax(0,1fr)}
         main{width:100%;height:100%}
       }
-      @media(min-width:861px) and (max-width:980px){
+      @media(min-width:861px) and (max-width:1120px){
         header{flex-wrap:wrap;gap:8px 12px}
         .spacer{display:none}
         .range{margin-inline-start:auto}
@@ -61,7 +61,7 @@
     }
 
       [hidden]{display:none!important}
-      #virrevandring{scroll-margin-block-start:15rem}
+      #virrevandring,#spirograf{scroll-margin-block-start:15rem}
       .walk-speed{gap:8px}
       .walk-speed output{min-width:6.5em;font-variant-numeric:tabular-nums}
       .walk-panel{height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(212px,21vw,238px);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#10131b;color:#f1f2f8;color-scheme:dark}
@@ -109,10 +109,39 @@
         .walk-actions{grid-column:1/-1;justify-content:flex-end}
       }
       @media(min-width:621px) and (max-height:600px){.walk-guide{gap:10px;padding:10px 14px}.walk-dial{width:86px;font-size:11px}.walk-stats{padding:8px 0;gap:4px}}
+      #spirograf .walk-panel{grid-template-columns:minmax(0,1fr) clamp(236px,23vw,264px)}
+      .spiro-guide .walk-stats div{flex-wrap:nowrap;white-space:nowrap}
+      .spiro-plot{position:relative;min-width:0;min-height:0}
+      .spiro-plot canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
+      .spiro-plot canvas:focus-visible{outline:2px solid #b884ff;outline-offset:-3px}
+      .spiro-whole{position:absolute;inset-block-start:12px;inset-inline-start:12px;min-height:36px;padding:6px 12px;border:1px solid #4b4357;border-radius:8px;background:rgba(34,33,44,.92);color:#f2ecf8;font:600 .91rem/1.3 inherit;font-family:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
+      .spiro-guide{gap:16px}
+      .spiro-rule{display:grid;gap:9px;color:#c2c9d6;font-size:.94rem;line-height:1.4}
+      .spiro-choices{display:grid;grid-template-columns:repeat(4,auto);gap:5px}
+      .spiro-choices button{min-height:38px;padding:4px 2px;border:1px solid #4b4357;border-radius:8px;background:#22212c;color:#d8d0e2;font-family:inherit;font-size:.94rem;font-weight:650;cursor:pointer}
+      .spiro-choices button[aria-pressed=true]{border-color:#b884ff;background:#392849;color:#fff}
+      .spiro-choices button:hover,.spiro-whole:hover{border-color:#ba99df}
+      .spiro-choices button:focus-visible,.spiro-whole:focus-visible{outline:2px solid #b884ff;outline-offset:2px}
+      .spiro-guide dt::before{content:"";display:inline-block;width:14px;height:3px;margin-inline-end:8px;border-radius:2px;vertical-align:middle;background:#d9c4ff}
+      .spiro-guide dt.spiro-outer::before{background:#94dcf3}
+      .spiro-guide [data-spiro=play]{border-color:#8360a9;background:#392849}
+      .walk-guide .spiro-message{min-height:10.5em;color:#e6e1ee}
+      @media(max-width:860px){.spiro-plot{min-height:320px}}
+      @media(max-width:620px){
+        #spirograf .walk-panel{grid-template-columns:minmax(0,1fr)}
+        .spiro-guide .walk-stats div{display:grid;justify-content:start}
+        .spiro-plot{min-height:0;height:min(92vw,52svh)}
+        .walk-guide.spiro-guide{grid-template-columns:minmax(0,1fr);gap:12px}
+        .spiro-choices{grid-template-columns:repeat(4,minmax(0,1fr))}
+        .spiro-choices button,.spiro-guide .walk-actions button{min-height:44px}
+        .spiro-guide .walk-stats{grid-template-columns:1fr 1fr;gap:4px 18px;border-top:1px solid #323646;padding-top:10px}
+        .walk-guide .spiro-message{min-height:5.8em;font-size:.94rem}
+      }
+      @media(min-width:621px) and (max-height:600px){.spiro-guide{gap:9px}.walk-guide .spiro-message{min-height:0}}
     </style>
 <script defer src="/assets/usage.js?v=1" referrerpolicy="no-referrer"></script>
 </head>
-<body class="of-standalone-page" data-subject="matematikk" data-page-name="π-utforskeren" data-page-description="Undersøk desimalene i π som tall, graf, siffervev og virrevandring.">
+<body class="of-standalone-page" data-subject="matematikk" data-page-name="π-utforskeren" data-page-description="Undersøk desimalene i π som tall, graf, siffervev og virrevandring, og se en kurve som aldri lukker seg.">
     <header data-math-toolbar>
       <nav class="of-tool-links" aria-label="Navigasjon">
         <a data-subject-home href="/matematikk.html">Matematikk</a>
@@ -125,10 +154,12 @@
         <button data-view="graph">Graf</button>
         <button data-view="web">Siffervev</button>
         <button data-view="virrevandring">Virrevandring</button>
+        <button data-view="spirograf">Spirograf</button>
       </div>
       <div class="spacer"></div>
       <label class="range" id="digit-range"><span><strong class="count" id="nLabel">500</strong> sifre</span><input id="n" type="range" min="50" step="50" value="500"></label>
       <label class="range walk-speed" id="walk-speed-row" hidden><strong>Fart</strong><input id="walk-speed" type="range" min="0" max="8" step="1" value="2" aria-label="Fart i virrevandringen"><output id="walk-rate" for="walk-speed">4 steg/s</output></label>
+      <label class="range walk-speed" id="spiro-speed-row" hidden><strong>Fart</strong><input id="spiro-speed" type="range" min="-2" max="4" step="1" value="0" aria-label="Fart i spirografen" aria-valuetext="1 ganger normal fart"><output id="spiro-rate" for="spiro-speed">1×</output></label>
     </header>
     <main>
       <section class="view active" id="digits"><div class="digits" id="digitsText"></div></section>
@@ -157,15 +188,47 @@
           </div>
         </div>
       </section>
+      <section class="view" id="spirograf" aria-label="Spirograf">
+        <div class="walk-panel">
+          <div class="spiro-plot">
+            <canvas data-spiro="canvas" tabindex="0" role="img" aria-label="Kurven to snurrende armer tegner. Ringen er startpunktet. Rull eller bruk pluss og minus for å zoome, og piltastene for å flytte utsnittet."></canvas>
+            <button type="button" class="spiro-whole" data-spiro="whole" hidden></button>
+          </div>
+          <div class="walk-guide spiro-guide">
+            <div class="spiro-rule" role="group" aria-label="Hvor fort den ytre armen snurrer">
+              <span>Den ytre armen snurrer</span>
+              <div class="spiro-choices">
+                <button type="button" data-ratio="3" aria-pressed="false">3</button>
+                <button type="button" data-ratio="22/7" aria-pressed="false">22/7</button>
+                <button type="button" data-ratio="355/113" aria-pressed="false">355/113</button>
+                <button type="button" data-ratio="π" aria-pressed="true">π</button>
+              </div>
+              <span>ganger så fort som den indre.</span>
+            </div>
+            <dl class="walk-stats">
+              <div><dt class="spiro-inner">Indre arm</dt><dd><span data-spiro="inner">0</span> runder</dd></div>
+              <div><dt class="spiro-outer">Ytre arm</dt><dd><span data-spiro="outer">0</span> runder</dd></div>
+            </dl>
+            <p class="spiro-message" data-spiro="message" aria-live="polite"></p>
+            <div class="walk-actions">
+              <button type="button" data-spiro="play">Pause</button>
+              <button type="button" data-spiro="reset">Fra start</button>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
     <script src="/assets/matematikk/pi-desimaler.js"></script>
     <script src="/assets/matematikk/pi-virrevandring.js?v=20261213"></script>
+    <script src="/assets/matematikk/pi-spirograf.js"></script>
     <script>
       const DIGITS=piDesimaler;
-      const openWalk=location.hash==='#virrevandring';
+      const HASH_VIEWS=['virrevandring','spirograf'];
+      const hashView=()=>HASH_VIEWS.find(view=>location.hash==='#'+view);
+      const openView=hashView();
       if(window.opener){
         history.replaceState({piExplorerBase:true},'',location.pathname);
-        history.pushState({piExplorer:true},'',openWalk?'#virrevandring':'#pi');
+        history.pushState({piExplorer:true},'',openView?'#'+openView:'#pi');
         addEventListener('popstate',()=>{
           if(!window.opener.closed)window.opener.focus();
           window.close();
@@ -179,6 +242,7 @@
       const get = id => document.getElementById(id);
       const walkCanvas = get('walk-canvas');
       const walk = createPiWalk(walkCanvas, DIGITS);
+      const spirograph = startPiSpirograph(get('spirograf'));
       const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
       const playButton = get('walk-play');
       const speedInput = get('walk-speed');
@@ -248,26 +312,28 @@
       }
       function showView(view) {
         mode = view;
-        const isWalk = mode === 'virrevandring';
+        const isWalk = mode === 'virrevandring', isSpiro = mode === 'spirograf';
         tabs.forEach(button => {
           const active = button.dataset.view === mode;
           button.classList.toggle('active', active);
           button.setAttribute('aria-pressed', String(active));
         });
         document.querySelectorAll('.view').forEach(panel => panel.classList.toggle('active', panel.id === mode));
-        get('digit-range').hidden = isWalk;
+        get('digit-range').hidden = isWalk || isSpiro;
         get('walk-speed-row').hidden = !isWalk;
+        get('spiro-speed-row').hidden = !isSpiro;
         render();
+        isSpiro ? spirograph.show() : spirograph.hide();
         syncPlayback();
       }
       tabs.forEach(button => button.addEventListener('click', () => {
         const view = button.dataset.view;
-        if (!window.opener && (view === 'virrevandring' || location.hash === '#virrevandring')) {
-          history.replaceState(history.state, '', view === 'virrevandring' ? '#virrevandring' : location.pathname + location.search);
+        if (!window.opener && (HASH_VIEWS.includes(view) || hashView())) {
+          history.replaceState(history.state, '', HASH_VIEWS.includes(view) ? '#' + view : location.pathname + location.search);
         }
         showView(view);
       }));
-      if (!window.opener) addEventListener('hashchange', () => showView(location.hash === '#virrevandring' ? 'virrevandring' : 'digits'));
+      if (!window.opener) addEventListener('hashchange', () => showView(hashView() || 'digits'));
       speedInput.addEventListener('input', () => {
         speed = 2 ** Number(speedInput.value);
         get('walk-rate').textContent = speed + ' steg/s';
@@ -304,7 +370,7 @@
       function renderGraph(n){const seq=piSequence(n),[c,w,h]=setup(document.getElementById('line')),pad={l:42,r:16,t:18,b:34},iw=w-pad.l-pad.r,ih=h-pad.t-pad.b;c.clearRect(0,0,w,h);c.strokeStyle=COLORS.grid;c.lineWidth=1;c.fillStyle=COLORS.axis;c.font='12px Segoe UI';for(let y=0;y<=9;y+=1){const py=pad.t+ih-(y/9)*ih;if(y%3===0){c.beginPath();c.moveTo(pad.l,py);c.lineTo(w-pad.r,py);c.stroke();c.fillText(String(y),14,py+4)}}c.strokeStyle=COLORS.graph;c.lineWidth=1.15;c.beginPath();for(let i=0;i<seq.length;i++){const x=pad.l+(i/Math.max(1,seq.length-1))*iw,y=pad.t+ih-(Number(seq[i])/9)*ih;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();c.fillStyle=COLORS.axis;c.fillText('1',pad.l,h-10);c.fillText(String(seq.length),w-pad.r-String(seq.length).length*7,h-10)}
       function renderWeb(n){const seq=piSequence(n),[c,w,h]=setup(document.getElementById('weave'));const cx=w/2,cy=h/2,baseR=Math.min(w,h)*.33,order=[3,2,1,0,9,8,7,6,5,4],sector=Math.PI*2/10,arcSpan=sector*.78;const nodes=new Map();order.forEach((digit,i)=>{const a=-Math.PI/2+i*sector;nodes.set(digit,{digit,a});});const outCount=Array(10).fill(0),inCount=Array(10).fill(0),steps=[];for(let i=0;i<seq.length-1;i++){const a=+seq[i],b=+seq[i+1];steps.push([a,b]);outCount[a]++;inCount[b]++;}const outSeen=Array(10).fill(0),inSeen=Array(10).fill(0);const outerR=baseR+42,attachR=baseR+22;c.clearRect(0,0,w,h);c.lineCap='round';order.forEach(d=>{const node=nodes.get(d);c.strokeStyle=COLORS.digit[d];c.lineWidth=22;c.beginPath();c.arc(cx,cy,outerR,node.a-arcSpan/2,node.a+arcSpan/2);c.stroke();});function slotAngle(center,span,index,total){if(total<=1)return center;const t=(index+.5)/total;return center-span/2+t*span}function pt(angle,r){return [cx+Math.cos(angle)*r,cy+Math.sin(angle)*r]}steps.forEach(([a,b])=>{const na=nodes.get(a),nb=nodes.get(b);const sa=slotAngle(na.a,arcSpan*.92,outSeen[a]++,outCount[a]);const ta=slotAngle(nb.a,arcSpan*.92,inSeen[b]++,inCount[b]);const [sx,sy]=pt(sa,attachR),[tx,ty]=pt(ta,attachR);c.strokeStyle=COLORS.digit[a];c.globalAlpha=COLORS.lineAlpha;c.lineWidth=COLORS.lineWidth;c.beginPath();if(a===b){const [mx,my]=pt(sa,attachR-34);c.moveTo(sx,sy);c.bezierCurveTo(mx,my,mx,my,tx,ty)}else{c.moveTo(sx,sy);c.quadraticCurveTo(cx,cy,tx,ty)}c.stroke();});c.globalAlpha=1;order.forEach(d=>{const node=nodes.get(d);const [lx,ly]=pt(node.a,outerR+26);c.fillStyle=d===9?'#f4f4f4':COLORS.digit[d];c.font='700 19px Georgia, serif';c.textAlign='center';c.textBaseline='middle';c.fillText(String(d),lx,ly)})}
       function render(){const n=+range.value;if(mode==='digits')renderDigits(n);if(mode==='graph')renderGraph(n);if(mode==='web')renderWeb(n);if(mode==='virrevandring')drawWalk()}
-      showView(openWalk ? 'virrevandring' : 'digits');
+      showView(openView || 'digits');
     </script>
 </body>
 </html>
