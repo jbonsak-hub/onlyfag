@@ -5,7 +5,7 @@ import * as maps from './monster-maps.mjs';
 import * as classic from './monster-classics.mjs';
 import * as puzzles from './monster-puzzles.mjs';
 import {data} from './rules.mjs';
-import {lagDeck,rett,fasit,lagHint,visHint,HINT,OVELSER} from './geokamp-motor.mjs';
+import {lagDeck,velgFro,rett,fasit,lagHint,visHint,HINT,OVELSER} from './geokamp-motor.mjs';
 
 const modes = new Map([
   ['flagg', classic], ['hovedsteder', classic], ['kart', maps],
@@ -71,6 +71,13 @@ const small = row => {
   const saved=JSON.parse(row.layout);
   return {code:row.code,title:row.title,created:row.created,...(Array.isArray(saved) ? {layout:saved} : saved)};
 };
+// The host's latest rounds, newest first, so a shared quiz avoids what they have just seen.
+function recent(rounds) {
+  if(rounds===undefined) return [];
+  if(!Array.isArray(rounds) || rounds.length>12 || rounds.some(r=>!Array.isArray(r) || r.some(s=>typeof s!=='string' || s.length>80))) fail('invalid_config');
+  if(rounds.reduce((n,r)=>n+r.length,0)>700) fail('invalid_config');
+  return rounds;
+}
 async function create(db,input,now,key) {
   const existing=await db.prepare('SELECT code,title,layout,created FROM monster_quiz WHERE creation=?').bind(key).first();
   if(existing) return small(existing);
@@ -79,7 +86,10 @@ async function create(db,input,now,key) {
   const modern=input.omrade!==undefined || input.niva!==undefined;
   const useJB=modern || ['mapwiz','steder','flagg','hovedsteder'].some(mode=>input.counts?.[mode]>0);
   const pools=useJB?splitLevels(await readCatalog()):undefined;
-  const {deck,layout}=modern ? lagDeck(input,Math.random,pools) : buildDeck(input.counts,Math.random,pools);
+  if(modern && (!input.counts || typeof input.counts!=='object' || Array.isArray(input.counts))) fail('invalid_config');
+  // The seed stays on the server. Few tries are enough, and keep the request short.
+  const seen=recent(input.sett);
+  const {deck,layout}=modern ? lagDeck(input,velgFro(input,crypto.randomUUID().replaceAll('-',''),seen,pools,{forsok:8}),pools) : buildDeck(input.counts,Math.random,pools);
   const saved=JSON.stringify(modern ? {layout,omrade:input.omrade ?? 'verden',niva:input.niva ?? 'blandet'} : layout);
   const serialized=JSON.stringify(deck);
   if(new TextEncoder().encode(serialized).length>1800000) fail('invalid_config');
@@ -110,9 +120,12 @@ async function dashboard(db,code,now,live) {
 function state(row,deck,withCountries=false) {
   const next=deck[row.idx], last=row.last ? JSON.parse(row.last) : null;
   const pending=last?.pending;
-  const question=pending?.hint ? {...next.public,hint:visHint(pending.hint,pending.guesses)}
-    : pending?.guesses ? {...next.public,guesses:pending.guesses}
-    : pending?.hintMoves ? {...next.public,hintMoves:pending.hintMoves}
+  const extra={
+    ...(pending?.hint ? {hint:visHint(pending.hint)} : {}),
+    ...(pending?.guesses ? {guesses:pending.guesses} : {}),
+    ...(pending?.hintMoves ? {hintMoves:pending.hintMoves} : {})
+  };
+  const question=Object.keys(extra).length ? {...next.public,...extra}
     : next?.public.kind==='descriptions' ? globalThis.OnlyFagPlaces.asNames(next.public,data.places)
     : next?.public;
   return {
@@ -136,6 +149,8 @@ async function play(db,code,action,input,now,id) {
   if(action==='start'||action==='status') return state(row,deck,true);
   if(!Number.isInteger(input.index) || input.index<0) fail('invalid_answer');
   const pending=(row.last && JSON.parse(row.last).pending) || {};
+  // A hint from before an update had ten points on the map. The player can ask for the new one.
+  if(pending.hint?.punkter) for(const k of ['hint','guesses','hintUsed']) delete pending[k];
   if(action==='answer' && input.index===row.idx-1 && !pending.guesses && !pending.hintUsed) return state(row,deck); // a lost reply is safe to retry
   if(row.finished || row.idx!==input.index) fail('retry');
   // Existing codes keep their full deck, including the retired Globle round.
@@ -159,11 +174,12 @@ async function play(db,code,action,input,now,id) {
       grid.validateHint(q,input.moves);
       return savePending({hintUsed:true,hintMoves:input.moves});
     }
-    if(HINT.includes(q.mode)) return pending.hint ? state(row,deck) : savePending({hintUsed:true,hint:lagHint(q)});
+    // MapWiz and Street View zoom in on the right area. Flag-only questions reveal the name.
+    if(HINT.includes(q.mode) || q.public.skjult) return pending.hint ? state(row,deck) : savePending({...pending,hintUsed:true,hint:lagHint(q,input.forhold)});
     if(q.mode!=='travle' || !q.public.hints) fail('invalid_answer');
     return savePending({hintUsed:true});
   }
-  if((q.mode==='kart' && q.public.attempts===5 || pending.hint) && input.skip!==true){
+  if((q.mode==='kart' && q.public.attempts===5 || q.mode==='steder' && q.public.attempts) && input.skip!==true){
     const guesses=pending.guesses || [], answer=input.answer;
     if(!Array.isArray(answer)) fail('invalid_answer');
     if(guesses.length && JSON.stringify(answer)===JSON.stringify(guesses)) return state(row,deck);
@@ -191,7 +207,7 @@ export async function monster(request,env,{cors,now,json,hash}) {
     const db=env.DB;
     await ensure(db);
     // The page asks what this server supports before it offers regions, levels and new exercises.
-    if(request.method==='GET' && path==='/monster/evner') return reply({ovelser:OVELSER,omrader:true,hint:HINT});
+    if(request.method==='GET' && path==='/monster/evner') return reply({ovelser:OVELSER,omrader:true,utsnitt:HINT,sett:true});
     if(request.method==='GET' && route) {
       if(route[2]==='scores') return reply(await dashboard(db,route[1],now,new URL(request.url).searchParams.get('live')==='1'));
       if(!route[2]) {
