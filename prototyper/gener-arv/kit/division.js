@@ -17,7 +17,7 @@ export class Division {
   get thick(){return .115;}
   set(phase) {
     this.phase=phase;const n=this.pairs.length,row=i=>(i-(n-1)/2)*(1.45/Math.max(2,n)),only=(...cells)=>{while (this.cells.length<cells.length) {const from=this.cells[this.cells.length%Math.max(1,this.cells.length/1)]??this.cells[0];this.cells.push({...from,seen:0,to:{}});}this.cells.forEach((cell,i)=>{cell.to={seen:cells[i]?1:0,n:0,pull:0,pinch:0,r:1,x:0,y:0,...cells[i]};});};
-    this.spindleTo=0;
+    this.spindleTo=0;for (const t of this.threads) t.show=1;
     if (phase==='start'||phase==='kopi') {
       const spots=[[-.26,-.17,.5],[.24,.2,-.4],[.2,-.24,1.1],[-.2,.26,-1.2],[.02,.02,.2],[-.02,-.36,1.6]];
       this.pairs.forEach((_,p)=>[0,1].forEach(side=>{const [x,y,a]=spots[(p*2+side)%6];this.put(p,side,x,y,a);if (phase==='start') {const t=this.of(p,side,0);Object.assign(t.to,{x,y,a,b:.1});}}));

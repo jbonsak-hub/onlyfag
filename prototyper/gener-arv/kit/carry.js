@@ -50,7 +50,7 @@ export function carry(ctx,{chips,spots,onDrop,label='Brikker',columns=2}) {
     if (place) drop(b.dataset.chip,place.dataset.spot);else pick(null);
   };
   addEventListener('pointerup',end,{signal});addEventListener('pointercancel',end,{signal});
-  return {
+  const api={
     box,layer,get picked(){return picked;},
     // Moves the places when the stage gets a new size.
     place(w,h) {for (const {id,rect} of spots) {const r=rect(w,h),s=spot(id);if (!r) {s.hidden=true;continue;}s.hidden=false;s.style.left=r[0]+'px';s.style.top=r[1]+'px';s.style.width=r[2]+'px';s.style.height=r[3]+'px';}},
@@ -58,4 +58,6 @@ export function carry(ctx,{chips,spots,onDrop,label='Brikker',columns=2}) {
     done(id) {spot(id).disabled=true;},
     end() {life.abort();ghost?.remove();layer.remove();}
   };
+  if (stage.width) api.place(stage.width,stage.height);
+  return api;
 }

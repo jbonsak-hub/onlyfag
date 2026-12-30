@@ -21,7 +21,7 @@ export const oneLetter={id:'en-bokstav',nav:'Én bokstav',title:'Én feil boksta
   ctx.describe('Blod strømmer gjennom en trang blodåre. Blodcellene er bøyde og setter seg fast.');
   ctx.say('<p>Noen får plutselig sterke smerter i armer, bein eller mage. Blodcellene deres er bøyd som en <strong>sigd</strong>. De setter seg fast i de trangeste blodårene, og da får ikke kroppen oksygen.</p>');
   on(ctx.controls('<div class="g-row"><button type="button" data-go>Se på genet</button></div>'),'[data-go]',()=>{
-    mode='gene';letter='A';ctx.heading('Genet for hemoglobin');ctx.describe('Øverst strømmer runde blodceller. Under er en bit av genet for hemoglobin med én markert bokstav.');
+    mode='gene';letter='A';for (const q of cells) {q.x=random()*1.2-.1;q.l=random()*1.7-.85;}ctx.heading('Genet for hemoglobin');ctx.describe('Øverst strømmer runde blodceller. Under er en bit av genet for hemoglobin med én markert bokstav.');
     ctx.say('<p>Slik ser genet ut hos de fleste, og blodcellene er runde. Under hver gruppe på tre bokstaver står aminosyren den gir.</p>');
     on(ctx.controls(letterButtons('ATGC')),'[data-base]',b=>change(b.dataset.base));
     task=ctx.task('Bytt ut den markerte bokstaven. Hvilken bokstav gjør blodcellene bøyde?');stage.wake();
