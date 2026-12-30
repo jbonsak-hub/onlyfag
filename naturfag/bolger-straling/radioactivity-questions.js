@@ -1,4 +1,4 @@
-import {createReactionVariant, missingReactions, neptuniumChain, ionisation} from './reaction-practice.js?v=20261230-bf1';
+import {createReactionVariant, missingReactions, neptuniumChain, ionisation} from './reaction-practice.js?v=20261230-bs1';
 import {leadQuestion, uraniumQuestion, chainVariants, isotopeUsesQuestion} from './chart-practice.js?v=20261215-oksygen18';
 import {smokeDetectorQuestion} from './smoke-detector-question.js?v=20261213-nuklidekart';
 import {nuclideChartFigure} from './nuclide-chart-figure.js?v=20261215-bank';
@@ -7,10 +7,10 @@ import {rotation} from './practice-isotopes.js?v=20261215-bank';
 import {
   firstCountingQuestion, nextCountingQuestion, firstSymbolQuestion, nextSymbolQuestion, firstChartQuestion, nextChartQuestion
 } from './isotope-practice.js?v=20261215-bank';
-import {isotopeGroupingFigure, mountIsotopeGrouping} from './isotope-grouping.js?v=20261230-bf1';
+import {isotopeGroupingFigure, mountIsotopeGrouping} from './isotope-grouping.js?v=20261230-bs1';
 
-import {sceneFigure,mountGammaScene,mountElectronOrigins} from './atom-scenes.js?v=20261230-bf1';
-import {buildTask,mapMoveTask,balanceTask,halfLifeTask} from './nucleus-tasks.js?v=20261230-bf1';
+import {sceneFigure,mountGammaScene,mountElectronOrigins} from './atom-scenes.js?v=20261230-bs1';
+import {buildTask,mapMoveTask,balanceTask,halfLifeTask} from './nucleus-tasks.js?v=20261230-bs1';
 
 const ink='var(--ink,#20352e)', muted='var(--muted,#52685f)', grid='var(--line,#cddbd1)';
 const background='var(--bg,#edf1eb)', surface='var(--surface,#fff)';

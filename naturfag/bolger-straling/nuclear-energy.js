@@ -1,6 +1,6 @@
-import {createStage,addPauseButton} from './nucleon-engine.js?v=20261230-bf1';
-import {createNuclearScene} from './nuclear-scenes.js?v=20261230-bf1';
-import {createCore,steady} from './nuclear-core.js?v=20261230-bf1';
+import {createStage,addPauseButton} from './nucleon-engine.js?v=20261230-bs1';
+import {createNuclearScene} from './nuclear-scenes.js?v=20261230-bs1';
+import {createCore,steady} from './nuclear-core.js?v=20261230-bs1';
 
 // Each step plays one stretch of the timeline, from the end of the previous
 // step to its own end. The action is the text on the button that starts it, and

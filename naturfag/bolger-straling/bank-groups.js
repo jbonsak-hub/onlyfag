@@ -2,10 +2,10 @@
 // that set the theme on the questions themselves are not listed here.
 const groups={
   bolger:[
-    ['Slik svinger en bølge','wv-b1 wv-b7 wv-b2'],
-    ['Frekvens og periode','wv-b13 wv-b4'],
-    ['Fart og bølgelengde','wv-b6 wv-b3 wv-b5 wv-b9 wv-b14'],
-    ['Når bølgen endrer seg','wv-b10 wv-b12 wv-b11 wv-b17']
+    ['Se på bølgen','bw-mal bw-sorter bw-band'],
+    ['Fart og bølgelengde','bw-and bw-basseng wv-b14'],
+    ['Lyd','bw-lyder bw-kapplop bw-flasker bw-torden bw-sonar'],
+    ['Når bølgen endrer seg','bw-streng bw-tsunami wv-b17']
   ],
   fenomener:[
     ['Refleksjon','wf-speil wf-helspeil'],

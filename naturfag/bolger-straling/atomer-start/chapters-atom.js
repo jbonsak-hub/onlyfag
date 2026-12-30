@@ -1,5 +1,5 @@
-import {backdrop,glow,label,clamp,lerp,smooth,easeInOut,easeOut} from '../nucleon-engine.js?v=20261230-bf1';
-import {Atom,Rays,arrange,drawAtom,drawLadder,drawSpectrum,drawElectron,electronDrag,energyOf,ringOf,heightOf,arrow,across,hue,wavelength,wavePacket,colourName,top} from './atom-kit.js?v=20261230-bf1';
+import {backdrop,glow,label,clamp,lerp,smooth,easeInOut,easeOut} from '../nucleon-engine.js?v=20261230-bs1';
+import {Atom,Rays,arrange,drawAtom,drawLadder,drawSpectrum,drawElectron,electronDrag,energyOf,ringOf,heightOf,arrow,across,hue,wavelength,wavePacket,colourName,top} from './atom-kit.js?v=20261230-bs1';
 
 // A short message at the bottom of the picture.
 export function speaker(ctx) {

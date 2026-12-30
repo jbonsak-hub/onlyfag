@@ -1,12 +1,12 @@
 // Shared parts for the exercises about wave phenomena: layout, dragging in a
 // scene, a series of goals, water-like wave fields and simple tones.
-import {createStage,clamp} from './nucleon-engine.js?v=20261230-bf1';
-import {goalsHtml,tickGoal,speak} from './task-kit.js?v=20261230-bf1';
+import {createStage,clamp} from './nucleon-engine.js?v=20261230-bs1';
+import {goalsHtml,tickGoal,speak} from './task-kit.js?v=20261230-bs1';
 
 export const tau=2*Math.PI;
 export const soundSpeed=340;
 export const capital=text=>text[0].toUpperCase()+text.slice(1);
-export const numberText=(value,digits=0)=>value.toLocaleString('nb-NO',{minimumFractionDigits:digits,maximumFractionDigits:digits}).replace('-','−');
+export const numberText=(value,digits=0)=>value.toLocaleString('nb-NO',{minimumFractionDigits:digits,maximumFractionDigits:digits,useGrouping:Math.abs(value)>=10000}).replace('-','−');
 
 export const range=(name,text,{min=0,max=100,step=1,value=50}={})=>`<label class="ph-range"><span>${text}</span><input type="range" data-ph="${name}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;
 export const buttons=(name,text,list)=>`<div class="rt-buttons ph-buttons" role="group" aria-label="${text}">${list.map(([id,label])=>`<button type="button" data-${name}="${id}">${label}</button>`).join('')}</div>`;
@@ -26,7 +26,7 @@ export function goalRunner(card,{onCheck},count,{onDone}={}) {
     },
     // A choice that belongs to the current goal.
     choose(options,correct,right,wrong) {
-      ask.innerHTML=`<div class="nt-choices">${options.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('')}</div>`;
+      ask.innerHTML=`<div class="nt-choices"${options.every(o=>o.length<9)?' data-row':''}>${options.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('')}</div>`;
       ask.firstElementChild.addEventListener('click',event=>{
         const b=event.target.closest('button');if (!b) return;
         const i=Number(b.dataset.i);

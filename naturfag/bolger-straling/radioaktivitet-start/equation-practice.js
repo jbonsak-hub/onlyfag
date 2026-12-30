@@ -1,6 +1,6 @@
-import {Nucleus,backdrop,glow,drawBall,photon,alphaParticle,label,clamp,easeOut,palette} from '../nucleon-engine.js?v=20261230-bf1';
-import {elementName,symbolOf} from './chart.js?v=20261230-bf1';
-import {createDeck,particles,totals} from './reactions.js?v=20261230-bf1';
+import {Nucleus,backdrop,glow,drawBall,photon,alphaParticle,label,clamp,easeOut,palette} from '../nucleon-engine.js?v=20261230-bs1';
+import {elementName,symbolOf} from './chart.js?v=20261230-bs1';
+import {createDeck,particles,totals} from './reactions.js?v=20261230-bs1';
 
 const symbols={n:[1,0,'n'],p:[1,1,'p'],'α':[4,2,'He']};
 const stack=(top,bottom,symbol,name)=>`<span class="r2-nuclide" role="img" aria-label="${name}"><sup>${top}</sup><sub>${bottom}</sub><span>${symbol}</span></span>`;

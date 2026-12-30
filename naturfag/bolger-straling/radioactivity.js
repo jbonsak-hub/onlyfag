@@ -1,19 +1,19 @@
 import {halfLifeHtml, mountHalfLife} from './half-life.js?v=20261213-kjerne';
-import {startLesson} from './radioaktivitet-start/lesson.js?v=20261230-bf1';
-import {nuclearEnergyHtml, mountNuclearEnergy} from './nuclear-energy.js?v=20261230-bf1';
+import {startLesson} from './radioaktivitet-start/lesson.js?v=20261230-bs1';
+import {nuclearEnergyHtml, mountNuclearEnergy} from './nuclear-energy.js?v=20261230-bs1';
 import {isotopeBuilderHtml, mountIsotopeBuilder} from './isotope-builder.js?v=20261214-kartlayout';
-import {decayLessonHTML, mountDecayLesson} from './decay-lesson.js?v=20261230-bf1';
-import {radiationQuestions} from './radiation-tasks.js?v=20261230-bf1';
-import {radioactivityQuestions} from './radioactivity-questions.js?v=20261230-bf1';
-import {radonSeriesHtml} from './radon-series.js?v=20261230-bf1';
-import {backgroundHtml, mountBackground} from './background-radiation.js?v=20261230-bf1';
-import {radonCellarHtml, mountRadonCellar} from './radon-cellar.js?v=20261230-bf1';
-import {ionisationIntroHtml, mountIonisationModels} from './ionisation-models.js?v=20261230-bf1';
-import {shieldingHtml, mountShielding} from './shielding.js?v=20261230-bf1';
-import {doseSourceHtml, mountDoseSource} from './dose-source.js?v=20261230-bf1';
-import {doseScaleHtml, mountDoseScale} from './dose-scale.js?v=20261230-bf1';
-import {usesHtml, mountUses} from './radiation-uses.js?v=20261230-bf1';
-import {internalExposureHtml, mountDoseModel} from './dose-model.js?v=20261230-bf1';
+import {decayLessonHTML, mountDecayLesson} from './decay-lesson.js?v=20261230-bs1';
+import {radiationQuestions} from './radiation-tasks.js?v=20261230-bs1';
+import {radioactivityQuestions} from './radioactivity-questions.js?v=20261230-bs1';
+import {radonSeriesHtml} from './radon-series.js?v=20261230-bs1';
+import {backgroundHtml, mountBackground} from './background-radiation.js?v=20261230-bs1';
+import {radonCellarHtml, mountRadonCellar} from './radon-cellar.js?v=20261230-bs1';
+import {ionisationIntroHtml, mountIonisationModels} from './ionisation-models.js?v=20261230-bs1';
+import {shieldingHtml, mountShielding} from './shielding.js?v=20261230-bs1';
+import {doseSourceHtml, mountDoseSource} from './dose-source.js?v=20261230-bs1';
+import {doseScaleHtml, mountDoseScale} from './dose-scale.js?v=20261230-bs1';
+import {usesHtml, mountUses} from './radiation-uses.js?v=20261230-bs1';
+import {internalExposureHtml, mountDoseModel} from './dose-model.js?v=20261230-bs1';
 
 const style = `<style>
 .sv-graphic{display:block;width:100%;height:auto;color:var(--ink,#17233b)}

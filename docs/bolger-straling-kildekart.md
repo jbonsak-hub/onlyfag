@@ -194,3 +194,14 @@ Avsnittet erstatter notatet fra 29. desember om Radioaktivitet2 og to utgaver av
 - Høydene i nordlyset: rødt fra oksygen over omtrent 200 km, grønt fra oksygen mellom 100 og 200 km, og rosa fra nitrogen rundt 100 km og lavere.
 
 `SHARD=1/4 node tests/atomer-start.cjs` løser alle kapitlene på bærbar PC og mobil og sjekker linjene mot NIST-tabellen.
+
+## Kom i gang og ny oppgavebank for Bølger og svingninger, 30. desember 2026
+
+- Rutene er `bolger/kom-i-gang[/<kapittel>]`, og et klikk på emnet i menyen åpner Kom i gang. Fagstoff beholder de opprinnelige modellene med definisjoner og formler.
+- De sju kapitlene ligger i `bolger-start/`: et rykk i et tau, amplitude og bølgelengde, en havbølge som måles med klokke og målebånd, lyd i luft, toner dyr og mennesker hører, en gitarstreng, og regning på ekte bølger. Regningen har nye oppgaver så lenge eleven vil, og det som er ukjent, skifter.
+- `wave-kit.js` har `Track`, som husker hva kilden gjorde. Bølgen på et sted er det kilden gjorde litt tidligere. `Tone` lager toner og stopper når kapitlet forlates. Lyd starter bare når eleven trykker.
+- Tall: lydfart 340 m/s i luft, 1500 m/s i vann og 5000 m/s i stål. Havbølgen er 10 m lang med periode 2,5 s, som passer med dypt vann. Høreområder: elefant 17–10 500 Hz, hund 67–45 000 Hz og flaggermus 10 300–115 000 Hz (Heffner og Heffner), menneske 20–20 000 Hz.
+- Oppgavebanken ligger i `bolger-tasks.js`. `bolger-shape.js` har målepilen, sortering av tverr- og langsbølger, bånd på tauet, badeanda, bølgebassenget og tsunamien. `bolger-sound.js` har lyder og bølger, kappløpet, rørene, tordenen, ekkoloddet og strikken. Regnetreningen `wv-b14` og vanndybden `wv-b17` er beholdt.
+- Tsunamien bruker farten √(g · dybde). Rørene er lukket i bunnen og gir bølgelengden 4 · luftsøylen.
+
+`SHARD=1/5 node tests/bolger-start.cjs` løser kapitlene, og `SHARD=1/5 node tests/bolger-oppgaver.cjs` løser oppgavene. `tests/lesson-checks.cjs` er det felles oppsettet for tester av Kom i gang.
