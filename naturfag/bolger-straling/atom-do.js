@@ -1,8 +1,8 @@
 // Exercises about light from atoms where the learner changes something and sees what happens.
-import {glow,label,clamp,lerp,smooth,easeInOut,seeded} from './nucleon-engine.js?v=20261230-at1';
-import {workHtml,range,buttons,goalRunner,scene,inputs,numberText} from './phenomena-kit.js?v=20261230-at1';
-import {tau,Atom,Rays,arrange,arrow,drawAtom,drawLadder,drawSpectrum,drawElectron,across,energyOf,heightOf,hue,ringOf,wavelength,wavePacket,zoneOf,colourName} from './atomer-start/atom-kit.js?v=20261230-at1';
-import {elementById} from './atomer-start/elements.js?v=20261230-at1';
+import {glow,label,clamp,lerp,smooth,easeInOut,seeded} from './nucleon-engine.js?v=20261230-bf1';
+import {workHtml,range,buttons,goalRunner,scene,inputs,numberText} from './phenomena-kit.js?v=20261230-bf1';
+import {tau,Atom,Rays,arrange,arrow,drawAtom,drawLadder,drawSpectrum,drawElectron,across,energyOf,heightOf,hue,ringOf,wavelength,wavePacket,zoneOf,colourName} from './atomer-start/atom-kit.js?v=20261230-bf1';
+import {elementById} from './atomer-start/elements.js?v=20261230-bf1';
 
 const pickOne=list=>list[Math.floor(Math.random()*list.length)];
 const dark=(c,w,h,a='#123044',b='#07131d')=>{const g=c.createRadialGradient(w*.42,h*.4,0,w*.5,h*.5,Math.max(w,h)*.75);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,w,h);};

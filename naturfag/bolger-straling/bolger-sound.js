@@ -1,9 +1,9 @@
 // Exercises about sound: which wave belongs to which sound, how fast sound
 // travels, tones from tubes, echo, thunder and standing waves.
-import {backdrop,glow,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-at1';
-import {chip,placeHtml,mountPlace,shuffled} from './task-kit.js?v=20261230-at1';
-import {tau,soundSpeed,workHtml,range,buttons,goalRunner,scene,inputs,numberText} from './phenomena-kit.js?v=20261230-at1';
-import {Tone,span} from './bolger-start/wave-kit.js?v=20261230-at1';
+import {backdrop,glow,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-bf1';
+import {chip,placeHtml,mountPlace,shuffled} from './task-kit.js?v=20261230-bf1';
+import {tau,soundSpeed,workHtml,range,buttons,goalRunner,scene,inputs,numberText} from './phenomena-kit.js?v=20261230-bf1';
+import {Tone,span} from './bolger-start/wave-kit.js?v=20261230-bf1';
 
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 // ---------- Which sound makes this wave? ----------

@@ -1,7 +1,7 @@
-import {glow,label,clamp,lerp,smooth,seeded} from '../nucleon-engine.js?v=20261230-at1';
-import {num,slider} from '../bolger-start/wave-kit.js?v=20261230-at1';
-import {hue} from '../atomer-start/atom-kit.js?v=20261230-at1';
-import {tau,mix,starColor,drawStar,drawGalaxy,ball,makeSky,paintSky,years} from './star-kit.js?v=20261230-at1';
+import {glow,label,clamp,lerp,smooth,seeded} from '../nucleon-engine.js?v=20261230-bf1';
+import {num,slider} from '../bolger-start/wave-kit.js?v=20261230-bf1';
+import {hue} from '../atomer-start/atom-kit.js?v=20261230-bf1';
+import {tau,mix,starColor,drawStar,drawGalaxy,ball,makeSky,paintSky,years} from './star-kit.js?v=20261230-bf1';
 
 // ---------- Towards us or away from us ----------
 export const starLines=[434,486,589,656];

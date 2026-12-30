@@ -1,7 +1,7 @@
-import {label,clamp,lerp,smooth,easeOut,glow} from '../nucleon-engine.js?v=20261230-at1';
-import {num,slider,Track,span} from '../bolger-start/wave-kit.js?v=20261230-at1';
-import {ball} from '../universet-start/star-kit.js?v=20261230-at1';
-import {tau,byteOf,words,carrier,drawWave,hills} from './radio-kit.js?v=20261230-at1';
+import {label,clamp,lerp,smooth,easeOut,glow} from '../nucleon-engine.js?v=20261230-bf1';
+import {num,slider,Track,span} from '../bolger-start/wave-kit.js?v=20261230-bf1';
+import {ball} from '../universet-start/star-kit.js?v=20261230-bf1';
+import {tau,byteOf,words,carrier,drawWave,hills} from './radio-kit.js?v=20261230-bf1';
 
 // ---------- Read the wave ----------
 export const waveChapter={id:'bolgen',nav:'Bølgen',title:'Les bølgen',mount(ctx) {
