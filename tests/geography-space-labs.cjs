@@ -9,7 +9,8 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:58390';
     ...(process.env.BROWSER_EXECUTABLE ? { executablePath: process.env.BROWSER_EXECUTABLE } : {})
   });
   try {
-    for (const viewport of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }, { width: 390, height: 844 }]) {
+    // An optional width runs one size, so the sizes can run side by side.
+    for (const viewport of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }, { width: 390, height: 844 }].filter(v => !process.argv[2] || v.width === +process.argv[2])) {
       const page = await browser.newPage({ viewport });
       const errors = [];
       page.on('pageerror', err => errors.push(err.message));
@@ -71,7 +72,7 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:58390';
 
       const again = await pick('himmelen');
       assert.equal(await again.locator('#t-dag').textContent(), '18 t 50 min');
-      assert.equal(await page.locator('[data-space-tab]').count(), 3);
+      assert.equal(await page.locator('[data-space-tab]').count(), 4);
       // «Hva varmer verden?» keeps its old address and its place when students switch topics.
       await page.evaluate(() => { location.hash = 'klima-oppvarming'; });
       await page.waitForFunction(() => document.querySelector('#geo-space-lab-frame').title === 'Hva varmer verden?');
@@ -82,6 +83,17 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:58390';
       await fits(warming);
       assert.equal(await page.locator('.submenu-item.active').textContent(), 'Hva varmer verden?');
       assert.equal(await page.locator('#klima-romlab iframe:visible').count(),1);
+      // «Havstrømmer» keeps its step when students look at another topic and come back.
+      const sea = await pick('havstrommer');
+      await sea.waitForFunction(() => window.havstrom?.sted[0], null, { timeout: 45000 });
+      await fits(sea);
+      await sea.locator('#modus [data-del=golf]').evaluate(b => b.click());
+      await sea.waitForFunction(() => havstrom.sted[0] === 'golf');
+      await fits(sea);
+      await pick('klima-oppvarming');
+      assert.deepEqual(await (await pick('havstrommer')).evaluate(() => havstrom.sted), ['golf', 0]);
+      assert.equal(await page.locator('.submenu-item.active').textContent(), 'Havstrømmer');
+      assert.equal(await page.locator('#klima-romlab iframe:visible').count(), 1);
       assert.deepEqual(errors, []);
       await page.close();
     }

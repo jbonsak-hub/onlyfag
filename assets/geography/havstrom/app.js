@@ -6,8 +6,8 @@ import driv from './del-driv.js?v=1';
 import verden from './del-verden.js?v=1';
 import golf from './del-golf.js?v=1';
 import dypet from './del-dypet.js?v=1';
-import nino from './del-nino.js?v=1';
-import oppdrag from './del-oppdrag.js?v=1';
+import nino from './del-nino.js?v=2';
+import oppdrag from './del-oppdrag.js?v=2';
 
 const $ = id => document.getElementById(id), DELER = { ender, driv, verden, golf, dypet, nino, oppdrag }, REKKE = Object.keys(DELER);
 const SPILL = '<svg viewBox="0 0 20 20" aria-hidden="true"><path class="spill" d="M6 3.5v13l10.5-6.5z"/><path class="pause" d="M5 3.5h3.4v13H5zm6.6 0H15v13h-3.4z"/></svg>';

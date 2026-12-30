@@ -1,6 +1,6 @@
 # Havstrømmer
 
-Modul om havstrømmer for geografi, foreløpig på `/prototyper/havstrommer.html`. Koden ligger i `assets/geography/havstrom/`, dataskriptene i `scripts/havstrom/` og testen i `tests/havstrommer.cjs`.
+Modul om havstrømmer: `geografi/havstrommer.html`, vist under Vær og klima på `/geografi#havstrommer` gjennom `assets/geography/romlab-embed.js`. Koden ligger i `assets/geography/havstrom/`, dataskriptene i `scripts/havstrom/` og testen i `tests/havstrommer.cjs`.
 
 ## Hva elevene skal sitte igjen med
 
@@ -55,7 +55,7 @@ Skriptene kjøres fra en arbeidsmappe med undermappene `raa/` og `ut/`. `python 
 ## Test
 
 ```
-BASE_URL=http://localhost:8123 node tests/havstrommer.cjs [pc|bred|mobil] [1|2|3]
+BASE_URL=http://localhost:8123 node tests/havstrommer.cjs [pc|bred|mobil|innfelt|innmobil] [1|2|3]
 ```
 
-Testen åpner alle trinn, løser oppgavene og kontrollerer at tekst og knapper får plass i tre størrelser. Den trenger nettleser med WebGL 2 (programvaretegning er nok). `LOGG=1` skriver ut resultatene av simuleringene.
+Testen åpner alle trinn, løser oppgavene og kontrollerer at tekst og knapper får plass i tre størrelser, og slik modulen vises på `/geografi` (`innfelt` og `innmobil`). Den trenger nettleser med WebGL 2 (programvaretegning er nok). `LOGG=1` skriver ut resultatene av simuleringene.

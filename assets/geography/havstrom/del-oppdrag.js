@@ -1,7 +1,7 @@
 import { hent, fart, km, tall } from './data.js?v=1';
 import { Ender } from './ender.js?v=1';
 import { kystnavn } from './navn.js?v=1';
-import { STILLE, indeks } from './del-nino.js?v=1';
+import { STILLE, indeks } from './del-nino.js?v=2';
 const klem = (v, p, q) => Math.max(p, Math.min(q, v)), $ = id => document.getElementById(id), RETT = '<span class="rett">Riktig.</span> ', stokk = L => L.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
 /** Seilskip som driver med vinden. Rutene er gjettet på forhånd, vinden er den virkelige. */
 const UT = [['A', '#8fe0ff', [[-7, 36.8], [-20, 42], [-38, 43], [-55, 38], [-74, 24.5]]], ['B', '#ffd65a', [[-7, 36.8], [-16.5, 28], [-32, 24], [-52, 22.5], [-74, 24]]]];

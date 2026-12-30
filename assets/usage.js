@@ -64,7 +64,7 @@
     const page = path.slice('/geografi/'.length);
     if (/^(plategrenser|hotspot|tsunami|geologiske-kart)$/.test(page)) return ['geografi', 'indre', ''];
     if (/^(marin-grense|vassdrag)$/.test(page)) return ['geografi', 'ytre', ''];
-    if (/^(lokal-sirkulasjon|global-sirkulasjon|himmelen|hva-varmer-verden|milankovitch)$/.test(page)) return ['geografi', 'klima', ''];
+    if (/^(lokal-sirkulasjon|global-sirkulasjon|havstrommer|himmelen|hva-varmer-verden|milankovitch)$/.test(page)) return ['geografi', 'klima', ''];
     if (page === 'ressursatlas') return ['geografi', 'ressurs', ''];
     if (page === 'mapwiz-steder') return ['geografi', 'verden', ''];
     if (page === 'kart') {
