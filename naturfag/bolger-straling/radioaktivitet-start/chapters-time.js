@@ -1,6 +1,6 @@
-import {Nucleus,backdrop,glow,drawBall,streak,photon,alphaParticle,label,clamp,lerp,smooth,easeOut,easeInOut,palette} from '../nucleon-engine.js?v=20261230-ra5';
-import {drawFind,pointsInside,visibleShare} from './finds.js?v=20261230-ra5';
-import {capital,nucleusUnit} from './chapters-nucleus.js?v=20261230-ra5';
+import {Nucleus,backdrop,glow,drawBall,streak,photon,alphaParticle,label,clamp,lerp,smooth,easeOut,easeInOut,palette} from '../nucleon-engine.js?v=20261230-at1';
+import {drawFind,pointsInside,visibleShare} from './finds.js?v=20261230-at1';
+import {capital,nucleusUnit} from './chapters-nucleus.js?v=20261230-at1';
 
 const number=(value,digits=0)=>value.toLocaleString('nb-NO',{maximumFractionDigits:digits,useGrouping:value>=10000});
 const kinds={

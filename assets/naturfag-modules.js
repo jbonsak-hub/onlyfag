@@ -10,7 +10,7 @@
  ];
  const waveViews=[['kom-i-gang','Kom i gang'],['fagstoff','Fagstoff'],['oppgaver','Oppgavebank'],['begreper','Begreper']];
  // Topics that begin with a guided introduction.
- const guidedWaves=['radioaktivitet'];
+ const guidedWaves=['atomer','radioaktivitet'];
  const hasWaveView=(topic,view)=>waveViews.some(([key])=>key===view)&&(view!=='kom-i-gang'||guidedWaves.includes(topic));
  const firstWaveView=topic=>guidedWaves.includes(topic)?'kom-i-gang':'fagstoff';
  const validWaveTopics=new Set(waveEntries.map(([key])=>key));
@@ -67,14 +67,17 @@
   radioaktivitet:['bygg-en-isotop','nuklidekart','ladning','halveringstid'],
   stralevern:['bakgrunnsstraling','straledoser','kjerneenergi']
  };
- const guidedAnchors=['kjernen','isotoper','stabil','nuklidekart','henfall','likninger','veien','ladning','halveringstid','karbonklokka'];
- function waveAnchor(topic,view,section){return (view==='kom-i-gang'?guidedAnchors:view==='fagstoff'?waveAnchors[topic]:undefined)?.includes(section)?section:undefined;}
+ const guidedAnchors={
+  atomer:['stjernelys','nivaer','foton','treff','nordlys','linjer','usynlig','fingeravtrykk','skygge','stjerna'],
+  radioaktivitet:['kjernen','isotoper','stabil','nuklidekart','henfall','likninger','veien','ladning','halveringstid','karbonklokka']
+};
+ function waveAnchor(topic,view,section){return (view==='kom-i-gang'?guidedAnchors[topic]:view==='fagstoff'?waveAnchors[topic]:undefined)?.includes(section)?section:undefined;}
  function sendWavesDesired(){if(wavesReady){wavesAwaitingState=true;wavesFrame.contentWindow.postMessage({type:'onlyfag:waves:topic',...wavesDesired},location.origin);}}
  function sendWavesVisibility(){if(wavesReady)wavesFrame.contentWindow.postMessage({type:'onlyfag:waves:visibility',visible:document.body.classList.contains('nf-waves-active')&&!document.hidden},location.origin);}
  function ensureWavesFrame(){
   if(wavesStarted){sendWavesDesired();sendWavesVisibility();return;}
   wavesStarted=true;
-  wavesFrame.src='naturfag/bolger-straling.html?embedded=1&topic='+encodeURIComponent(wavesDesired.topic)+'&view='+encodeURIComponent(wavesDesired.view)+(wavesDesired.section?'&section='+encodeURIComponent(wavesDesired.section):'')+'&v=20261230-ra5';
+  wavesFrame.src='naturfag/bolger-straling.html?embedded=1&topic='+encodeURIComponent(wavesDesired.topic)+'&view='+encodeURIComponent(wavesDesired.view)+(wavesDesired.section?'&section='+encodeURIComponent(wavesDesired.section):'')+'&v=20261230-at1';
  }
  wavesFrame.addEventListener('load',()=>{
   if(!wavesStarted)return;

@@ -178,3 +178,17 @@ Avsnittet erstatter notatet fra 29. desember om Radioaktivitet2 og to utgaver av
 - Tallene er avrundet: bitene fra en fisjon får rundt 10 000 km/s og nøytronene rundt 20 000 km/s, ett gram uran-235 gir omtrent like mye varme som tre tonn kull, og sola mister fire millioner tonn i sekundet. Tallene for Hiroshima er 64 kg uran, under ett kilo spaltet og 15 000 tonn sprengstoff.
 
 `tests/radioaktivitet-start.cjs` kontrollerer kapitlene, adressene, reaksjonslikningene, trinnene i fisjon og fusjon, og løser alle oppgavene om ioniserende stråling. `WAVES_SHARD=1/4 node tests/bolger-straling.cjs` kjører en fjerdedel av de øvrige nettleserkontrollene, slik at fire deler kan kjøres samtidig.
+
+## Kom i gang for Stråling fra atomet, 30. desember 2026
+
+- Rutene er `atomer/kom-i-gang[/<kapittel>]`, og et klikk på emnet i menyen åpner Kom i gang. Fagstoff beholder de opprinnelige modellene.
+- De ti kapitlene ligger i `atomer-start/`: stjernelys, energinivåer, fotonet, absorpsjon, nordlys, linjespekter, usynlig lys, fingeravtrykk, mørke linjer og «Les stjerna». Det første kapitlet stiller spørsmålet som det siste svarer på: Hva er en stjerne laget av?
+- `lesson-kit.js` er den felles motoren for alle Kom i gang-emner (brett, kapittelrad, oppgaver, forklaring). `lesson-style.js` har den felles stilen. Et nytt emne trenger bare kapitler og et kall til `createLesson`.
+- Energitrappa er ikke tegnet i riktig målestokk. De øverste nivåene er trukket fra hverandre så eleven kan se dem. Bølgelengdene regnes ut med hydrogenformelen og er riktige.
+- I kapitlet om absorpsjon starter hydrogen i grunntilstanden. Fotonene er derfor ultrafiolette, og fargen i tegningen viser bare hvor mye energi de har.
+- `elements.js` har de sterkeste synlige linjene for 16 grunnstoffer og seks stoffer i stjernelys, fra NIST-tabellen i `element-spectra-data.js`. Testen godtar et avvik på 0,15 nm. Kalsium i stjerner er et ion, så linjene er andre enn i lampa.
+- Lyset fra stjernene er forenklet: Bare noen få av linjene til hvert stoff er tegnet.
+- Tall i teksten er avrundet: Sirius 8,6 lysår (80 000 milliarder km), Rigel rundt 860 lysår, Procyon 11,5 lysår. Den gule linja i sola ble sett i 1868 og helium funnet på jorda i 1895.
+- Høydene i nordlyset: rødt fra oksygen over omtrent 200 km, grønt fra oksygen mellom 100 og 200 km, og rosa fra nitrogen rundt 100 km og lavere.
+
+`SHARD=1/4 node tests/atomer-start.cjs` løser alle kapitlene på bærbar PC og mobil og sjekker linjene mot NIST-tabellen.

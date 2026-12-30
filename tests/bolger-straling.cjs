@@ -2329,6 +2329,8 @@ function assertMatrixQuestion(q,correct){
   const nav=page.locator('[data-waves-toggle="atomer"]');
   assert.equal(await nav.innerText(),'Stråling fra atomet');
   await nav.click();
+  await page.waitForURL(/#waves\/atomer\/kom-i-gang$/);
+  await page.locator('[data-waves-topic="atomer"][data-waves-view="fagstoff"]').click();
   await page.waitForURL(/#waves\/atomer\/fagstoff$/);
   const atom=page.frameLocator('#waves-module-frame');
   const firstSection=atom.locator('.content-section').first();

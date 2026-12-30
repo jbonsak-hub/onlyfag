@@ -1,4 +1,4 @@
-import {createStage,addPauseButton,stageStyles,backdrop,glow,streak,photon,drawBall,alphaParticle,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-ra5';
+import {createStage,addPauseButton,stageStyles,backdrop,glow,streak,photon,drawBall,alphaParticle,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-at1';
 
 const lanes=[
   {key:'alpha',name:'Alfa',symbol:'α',color:'#edab71'},

@@ -1,7 +1,7 @@
-import {Nucleus,backdrop,glow,drawBall,streak,photon,alphaParticle,label,clamp,lerp,smooth,easeOut,easeInOut,palette} from '../nucleon-engine.js?v=20261230-ra5';
-import {ChartView,chartPointer,isotopeName,shortName,elementName,kindAt,kindColors,modeOf,moves,stableCount,tiles,wholeArea} from './chart.js?v=20261230-ra5';
-import {capital,nucleusUnit,turning} from './chapters-nucleus.js?v=20261230-ra5';
-import {equation} from './chapters-equations.js?v=20261230-ra5';
+import {Nucleus,backdrop,glow,drawBall,streak,photon,alphaParticle,label,clamp,lerp,smooth,easeOut,easeInOut,palette} from '../nucleon-engine.js?v=20261230-at1';
+import {ChartView,chartPointer,isotopeName,shortName,elementName,kindAt,kindColors,modeOf,moves,stableCount,tiles,wholeArea} from './chart.js?v=20261230-at1';
+import {capital,nucleusUnit,turning} from './chapters-nucleus.js?v=20261230-at1';
+import {equation} from './chapters-equations.js?v=20261230-at1';
 
 const kindText={s:'Stabil',m:'Radioaktiv · for mange nøytroner',p:'Radioaktiv · for få nøytroner',a:'Radioaktiv · sender ut alfastråling',o:'Radioaktiv'};
 const colorKey=(...parts)=>parts.map(([color,text])=>`<span><i class="sq" style="--c:${color}"></i>${text}</span>`).join('');
