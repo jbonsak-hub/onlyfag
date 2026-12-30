@@ -1,6 +1,6 @@
 # Hva varmer verden?
 
-`prototyper/hva-varmer-verden.html` shows what has warmed the earth since 1880, with real measurements and real climate model runs. It is meant to replace «Hva varmer verden?» in `geografi.html`, where the model curves are drawn from formulas.
+`geografi/hva-varmer-verden.html` shows what has warmed the earth since 1880, with real measurements and real climate model runs. It is embedded under Vær og klima on `/geografi#klima-oppvarming` by `assets/geography/romlab-embed.js`. On 30 December 2026 it replaced the earlier module in `geografi.html`, where the model curves were drawn from formulas.
 
 ## Parts
 
@@ -33,4 +33,4 @@
 3. `python -I scripts/varmer/gistemp.py gistemp1200_GHCNv4_ERSSTv5.nc.gz GLB.Ts+dSST.csv` (from `data.giss.nasa.gov`)
 4. `python -I scripts/varmer/kyst.py land-110m.json` (npm `world-atlas`)
 
-Test: `node tests/varmer.cjs`.
+Test: `node tests/varmer.cjs`. `tests/geography-space-labs.cjs` checks the page inside the geography menu.

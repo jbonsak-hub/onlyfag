@@ -1,6 +1,6 @@
-import { Graf, tall } from './graf.js?v=1';
-import { Kart, fargestripe } from './kart.js?v=1';
-import { faktorer, steg, svar } from './steg.js?v=1';
+import { Graf, tall } from './graf.js?v=2';
+import { Kart, fargestripe } from './kart.js?v=2';
+import { faktorer, steg, svar } from './steg.js?v=2';
 const $ = s => document.querySelector(s), rolig = matchMedia('(prefers-reduced-motion: reduce)');
 const BYGG = ['sol', 'vulkan', 'ozon', 'areal', 'partikler', 'drivhus'], NULL = Array(141).fill(0);
 const snitt = (s, a, b) => s.slice(a - 1880, b - 1879).reduce((x, y) => x + y, 0) / (b - a + 1);

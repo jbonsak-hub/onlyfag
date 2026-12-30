@@ -1,6 +1,6 @@
 // Verdenskart (Robinson) med temperaturendring, tegnet fra et rutenett på fem grader.
 import { RX, RY, kyst } from './kyst.js?v=1';
-import { tall } from './graf.js?v=1';
+import { tall } from './graf.js?v=2';
 const B = 72, H = 36, K = 4, BB = B * K, HH = H * K, CB = 480, CH = 244;
 const SKALA = [[-4, '#0b2461'], [-2.6, '#1f56a8'], [-1.4, '#5f9fd6'], [-.5, '#bcd8ea'], [0, '#f1f0ec'], [.5, '#f8d9b8'], [1.2, '#f2a26a'], [2, '#dd5a3a'], [3, '#a81c2c'], [4, '#5c0a1e']];
 const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));

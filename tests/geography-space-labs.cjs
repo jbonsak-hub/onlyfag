@@ -71,7 +71,16 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:58390';
 
       const again = await pick('himmelen');
       assert.equal(await again.locator('#t-dag').textContent(), '18 t 50 min');
-      assert.equal(await page.locator('[data-space-tab]').count(), 2);
+      assert.equal(await page.locator('[data-space-tab]').count(), 3);
+      // «Hva varmer verden?» keeps its old address and its place when students switch topics.
+      await page.evaluate(() => { location.hash = 'klima-oppvarming'; });
+      await page.waitForFunction(() => document.querySelector('#geo-space-lab-frame').title === 'Hva varmer verden?');
+      const warming = await activeFrame();
+      await warming.locator('#steg button').nth(5).click();
+      await warming.locator('#kjor').click();
+      await warming.waitForFunction(() => /over/.test(document.querySelector('#tekst').textContent));
+      await fits(warming);
+      assert.equal(await page.locator('.submenu-item.active').textContent(), 'Hva varmer verden?');
       assert.equal(await page.locator('#klima-romlab iframe:visible').count(),1);
       assert.deepEqual(errors, []);
       await page.close();

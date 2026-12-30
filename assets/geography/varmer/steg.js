@@ -9,7 +9,7 @@ export const steg = [
     tekst: ['Værstasjoner, skip og bøyer viser at de siste ti årene har vært {tall:malt10} °C varmere enn rundt 1900. I Norge er økningen nesten dobbelt så stor.', 'Klimamodeller kan regne ut hva som ville skjedd hvis bare <b>én</b> ting hadde endret seg. Prøv én mulig årsak om gangen.'] },
   { id: 'sol', navn: 'Sola', tittel: 'Hva om bare sola hadde endret seg?',
     for: 'Sola lyser litt sterkere noen år og litt svakere andre år. Tenk deg at alt annet var som i 1880.',
-    tekst: ['Nesten ingen endring. Solstrålingen svinger i takt på omtrent elleve år, men forskjellen er bare rundt én tusendel.', 'Siden 1980 har sola ikke blitt sterkere, mens jorda har blitt mye varmere.'] },
+    tekst: ['Nesten ingen endring. Solstrålingen svinger i takt på omtrent elleve år, men forskjellen er bare rundt én tusendel.', 'Siden 1980 har sola ikke blitt sterkere, mens jorda har blitt mye varmere. Jordas bane endrer seg også, men så sakte at det ikke merkes på 150 år.'] },
   { id: 'vulkan', aar: 1992, navn: 'Vulkaner', tittel: 'Hva om bare vulkanene hadde virket?',
     for: 'Store utbrudd sender gass og støv høyt opp i lufta. Gjør det jorda varmere eller kaldere?',
     tekst: ['Hvert dykk i kurven er et stort utbrudd. Svovelgass fra vulkanen blir et tynt slør som stenger ute litt sollys.', 'Etter to–tre år er sløret borte, og temperaturen er tilbake. Kartet viser 1992, året etter Pinatubo på Filippinene.'] },
