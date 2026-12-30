@@ -15,8 +15,6 @@ const pages = {
   '/fysikk1.html': {subject: 'fysikk', bar: 'body > header', before: 'header > span', home: 'header .brand'},
   '/irrasjonal.html': {subject: 'matematikk', bar: '[data-math-toolbar]'},
   '/matte/derivert/index.html': {subject: 'matematikk', bar: '.page-header', before: '.page-header .title'},
-  '/prototyper/arstider-solbane.html': {subject: 'geografi', bar: '.site-head', before: '.site-head .brand'},
-  '/prototyper/jord-mane-sol.html': {subject: 'geografi', bar: '.site-head', subjectLink: '.site-head .brand', before: '.prototype-nav'},
   '/prototyper/michelson-morley.html': {subject: 'fysikk', bar: '.top', home: '.top .brand', before: '.top .back'},
   '/prototyper/relativistisk-akselerasjon.html': {subject: 'fysikk', bar: '.header', before: '.header .heading'},
   '/prototyper/relativitetslab.html': {subject: 'fysikk', bar: '.site-header', before: '.site-header .brand'},
@@ -138,10 +136,6 @@ export function prepareStandaloneNavigation() {
     contextualLink.removeAttribute('aria-label');
     contextualLink.replaceChildren(...before.childNodes);
     before.append(contextualLink);
-  }
-  if (path === '/prototyper/arstider-solbane.html') {
-    // This original link opens the climate chapter in the geography menu.
-    document.querySelector('.site-head .brand').firstChild.textContent = 'Klima ';
   }
   if (before) before.before(group);
   else bar.append(group);

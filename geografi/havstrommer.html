@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Følg badeender, bøyer og vind over verdenshavene, og se hva Golfstrømmen og El Niño gjør med været.">
+  <title>Havstrømmer | OnlyFag</title>
+  <script>
+    document.documentElement.classList.toggle('innfelt', parent !== window);
+    try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || (localStorage.getItem('geoDarkMode') === '1' ? 'dark' : 'light'); } catch {}
+  </script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/page-theme.css?v=20261122-canvas">
+  <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+  <link rel="stylesheet" href="../assets/geography/havstrom/stil.css?v=2">
+  <script src="/assets/site-nav.js?v=20261229-milankovitch" defer></script>
+  <script defer src="/assets/usage.js?v=1" referrerpolicy="no-referrer"></script>
+  <script type="module" src="../assets/geography/havstrom/app.js?v=2"></script>
+</head>
+<body data-subject="geografi" data-page-name="Havstrømmer" data-page-description="Følg badeender, bøyer og vind over verdenshavene, og se hva Golfstrømmen og El Niño gjør med været.">
+<main>
+  <header>
+    <div class="trail"><a href="/" data-site-back>OnlyFag</a><span aria-hidden="true">/</span><a href="../geografi.html#klima-fagstoff">Vær og klima</a></div>
+    <h1>Havstrømmer</h1>
+    <div class="modus" id="modus" role="group" aria-label="Velg del">
+      <button type="button" data-del="ender" aria-pressed="true">Badeendene</button>
+      <button type="button" data-del="driv" aria-pressed="false">Drivkreftene</button>
+      <button type="button" data-del="verden" aria-pressed="false">Verdenskartet</button>
+      <button type="button" data-del="golf" aria-pressed="false">Golfstrømmen</button>
+      <button type="button" data-del="dypet" aria-pressed="false">Dypet</button>
+      <button type="button" data-del="nino" aria-pressed="false">El Niño</button>
+      <button type="button" data-del="oppdrag" aria-pressed="false">Oppdrag</button>
+    </div>
+    <div class="tools">
+      <button type="button" id="kilder" aria-label="Kilder og modell" title="Kilder og modell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 21H20"/></svg></button>
+      <button type="button" id="tema" aria-label="Mørk modus" title="Mørk modus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>
+      <button type="button" id="full" aria-label="Fullskjerm" title="Fullskjerm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5"/></svg></button>
+      <button type="button" data-info-trigger aria-label="Om siden"></button>
+    </div>
+  </header>
+
+  <section class="kort">
+    <div class="scene" id="scene">
+      <div class="kart" id="kart" tabindex="0" role="application" aria-label="Kart. Piltaster flytter kartet, pluss og minus zoomer, Enter velger midten."></div>
+      <canvas class="flate" id="flate" hidden></canvas>
+      <div class="naa" id="naa" hidden></div>
+      <div class="forklaring" id="forklaring" hidden></div>
+      <button type="button" class="hjem" id="hjem" hidden>Vis hele utsnittet</button>
+      <p class="melding" id="melding" role="status">Laster kartet …</p>
+    </div>
+    <div class="panel" id="panel">
+      <div class="tekst" id="tekst" aria-live="polite"></div>
+      <div class="valg" id="valg"></div>
+      <div class="nav"><button type="button" id="forrige" aria-label="Forrige"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="prikker" id="prikker" role="img"></div><button type="button" id="neste" class="hoved">Neste</button></div>
+    </div>
+  </section>
+  <noscript>Slå på JavaScript for å bruke kartet.</noscript>
+</main>
+
+<dialog id="om" aria-labelledby="om-t">
+  <form method="dialog"><button aria-label="Lukk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+  <h2 id="om-t">Kilder og modell</h2>
+  <p><b>Havstrømmene</b> på kartene er gjennomsnittet for 1994–2015 fra havmodellen HYCOM, som bruker målinger fra satellitter, bøyer og skip. På grunn av stor forskjell i fart er de svake strømmene tegnet raskere enn de er. Vinden er gjennomsnittet for 1990–2019 fra ERA5.</p>
+  <p><b>Badeendene</b> er en beregning. Hver and følger gjennomsnittsstrømmen og får i tillegg 1 prosent av vindens fart og små tilfeldige sidesprang. Virkelige ender møtte skiftende vær og kunne havne andre steder.</p>
+  <p><b>Bøyene</b> er virkelige målinger. Ferden fra Florida til Norge er satt sammen av to bøyer. Den andre ble sluppet omtrent 250 kilometer fra der den første var etter 27 døgn.</p>
+  <p><b>«Bygg et hav»</b> bruker en enkel teori for vinddrevne strømmer i et firkantet hav (Stommel, 1948). Karet i «Dypet» viser bare om vannet er tyngre eller lettere enn vannet rundt.</p>
+  <p><b>Oppvellingen ved Peru</b> er en forenklet tegning. Der blåser vinden mest langs kysten, og jordrotasjonen gjør at vannet føres ut fra land.</p>
+  <p><b>El Niño-kartene</b> viser målt havtemperatur (OISST) sammenlignet med gjennomsnittet for 1991–2020, og vind og nedbør fra ERA5.</p>
+  <ul>
+    <li><a href="https://www.hycom.org/dataserver/gofs-3pt1/reanalysis" target="_blank" rel="noopener">Havstrømmer og temperatur i dypet: HYCOM GOFS 3.1</a></li>
+    <li><a href="https://www.ncei.noaa.gov/products/optimum-interpolation-sst" target="_blank" rel="noopener">Havtemperatur og sjøis: NOAA OISST</a></li>
+    <li><a href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels" target="_blank" rel="noopener">Vind, nedbør og lufttemperatur: ERA5, Copernicus</a></li>
+    <li><a href="https://www.aoml.noaa.gov/global-drifter-program/" target="_blank" rel="noopener">Drivende bøyer: NOAA Global Drifter Program</a></li>
+    <li><a href="https://science.nasa.gov/earth/earth-observatory/global-maps/chlorophyll/" target="_blank" rel="noopener">Alger i havet: NASA</a></li>
+    <li><a href="https://pcmdi.llnl.gov/CMIP6/" target="_blank" rel="noopener">Framtidig omvelting i Atlanteren: klimamodeller fra CMIP6</a></li>
+    <li><a href="https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-9/" target="_blank" rel="noopener">Hvor sikker svekkelsen er: FNs klimapanel, AR6 kapittel 9</a></li>
+    <li><a href="https://www.sciencenews.org/article/flotsam-science" target="_blank" rel="noopener">Badeendene: Science News</a></li>
+    <li><a href="https://oceanservice.noaa.gov/facts/bfranklin.html" target="_blank" rel="noopener">Franklins kart over Golfstrømmen: NOAA</a></li>
+    <li><a href="https://bjerknes.uib.no/laer-om-klima-2/faktasider/golfstrommen" target="_blank" rel="noopener">Golfstrømmen og klimaet i Norge: Bjerknessenteret</a></li>
+    <li><a href="https://snl.no/oppvelling" target="_blank" rel="noopener">Oppvelling: Store norske leksikon</a></li>
+    <li><a href="https://www.climate.gov/enso" target="_blank" rel="noopener">El Niño: NOAA Climate.gov</a></li>
+    <li><a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/" target="_blank" rel="noopener">Landfarger: NASA Blue Marble</a> og <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">kystlinjer: Natural Earth</a></li>
+  </ul>
+</dialog>
+</body>
+</html>

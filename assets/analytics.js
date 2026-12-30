@@ -28,7 +28,7 @@
 if (self === top && !window.__onlyfagRedirecting && location.hostname === 'onlyfag.no' &&
     /^\/(?:$|(?:index|fysikk[12]|matematikk(?:_phi)?|irrasjonal|mandelbrot|naturfag|geografi)(?:\.html)?$|(?:geografi|naturfag|matematikk|matte|data\/fysikk2)\/)/.test(location.pathname)) {
   const usage = document.createElement('script');
-  usage.src = '/assets/usage.js?v=g44-42116216';
+  usage.src = '/assets/usage.js?v=20261230-tradle';
   usage.referrerPolicy = 'no-referrer';
   document.head.appendChild(usage);
 }

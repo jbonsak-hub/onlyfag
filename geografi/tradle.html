@@ -1,74 +1,64 @@
-<!DOCTYPE html>
-<html lang="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tradle – Geografi – Onlyfag</title>
-<link rel="stylesheet" href="../assets/geography/quiz-assets/geography-88ede487462f.css"><link rel="stylesheet" href="../assets/geography/quiz-assets/quiz-page-88081d56afde.css">
-<script src="../assets/geography/quiz-assets/routes-82958073e925.js"></script><script src="../assets/analytics.js" defer></script>
-<link rel="stylesheet" data-quiz-layout href="../assets/geography/quiz-assets/quiz-meny.css?v=1"><script src="../assets/geography/quiz-assets/panel-resize-9acef6de9c33.js?v=2"></script>
-<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
-<link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
-<script src="/assets/site-nav.js?v=20261201-2" defer></script>
-</head><body data-quiz="tradle">
-<header class="quiz-page-header"><button class="quiz-page-menu" type="button" onclick="toggleQuizSidebar()">☰ Meny</button><strong class="quiz-page-title">Tradle</strong><button class="quiz-page-theme" type="button" aria-label="Bytt mellom lys og mørk modus" title="Lys/mørk modus">◐</button><a class="quiz-page-back" href="../geografi.html#verden-quiz">← Oversikt</a></header>
-<nav class="sidebar">
-<h1>🌍 Geografi</h1>
-<div class="menu-item"><div class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Kart</div><div class="submenu">
-<div class="submenu-item maplab-menu-item" onclick="location.href='../geografi.html#projection'">Kartprojeksjoner</div>
-<div class="submenu-item maplab-menu-item" onclick="location.href='../geografi.html#coordinates'">Koordinater</div>
-<div class="submenu-item maplab-menu-item maplab-subitem" onclick="location.href='../geografi.html#coordinatequiz'">↳ Test deg selv</div>
-<div class="submenu-item maplab-menu-item" onclick="location.href='../geografi.html#routes'">Flyruter</div>
-<div class="submenu-item maplab-menu-item" onclick="location.href='../geografi.html#antipodes'">Antipoder</div>
-<div class="submenu-item maplab-menu-item" onclick="location.href='../geografi.html#scale'">Målestokk</div>
-<div class="submenu-item maplab-menu-item" onclick="location.href='../geografi.html#terrain'">Høydekurver og terreng</div>
-<div class="submenu-item maplab-menu-item" onclick="location.href='../geografi.html#daynight'">Hvor er sola?</div>
-</div></div>
-<div class="menu-item"><div class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Indre krefter og landformer</div><div class="submenu">
-<div class="submenu-item" onclick="location.href='../geografi.html#indre-fagstoff'">Fagstoff</div>
-<div class="submenu-item" onclick="location.href='../geografi.html#indre-begreper'">Begrepsliste</div>
-<div class="submenu-item" onclick="location.href='../geografi.html#indre-sporsmal'">Test deg selv</div>
-</div></div>
-<div class="menu-item"><div class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Ytre krefter og landformer</div><div class="submenu">
-<div class="submenu-item" onclick="location.href='../geografi.html#ytre-fagstoff'">Fagstoff</div>
-<div class="submenu-item" onclick="location.href='../geografi.html#ytre-marin-grense'">Marin grense</div>
-<div class="submenu-item" onclick="location.href='../geografi.html#ytre-begreper'">Begrepsliste</div>
-<div class="submenu-item" onclick="location.href='../geografi.html#ytre-sporsmal'">Test deg selv</div>
-</div></div>
-<div class="menu-item"><div class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Vær og klima</div><div class="submenu">
-<div class="submenu-item" onclick="location.href='../geografi.html#klima-fagstoff'">Fagstoff</div>
-<div class="submenu-item" onclick="location.href='../geografi.html#klima-lokal-sirkulasjon'">Lokal sirkulasjon</div>
-<div class="submenu-item" onclick="location.href='../geografi.html#klima-sirkulasjon'">Global sirkulasjon</div>
-<div class="submenu-item" onclick="location.href='../geografi.html#himmelen'">Himmelen over deg</div>
-<div class="submenu-item" onclick="location.href='../geografi.html#milankovitch'">Milankovitch-sykluser</div>
-<div class="submenu-item" onclick="location.href='../geografi.html#klima-oppvarming'">Hva varmer verden?</div>
-<div class="submenu-item" onclick="location.href='../geografi.html#klima-begreper'">Begrepsliste</div>
-<div class="submenu-item" onclick="location.href='../geografi.html#klima-sporsmal'">Test deg selv</div>
-</div></div>
-<div class="menu-item"><div class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Ressurser, næring, lokalisering og interessekonflikter</div><div class="submenu">
-<div class="submenu-item" onclick="location.href='../geografi.html#ressurs-fagstoff'">Fagstoff</div>
-<div class="submenu-item" onclick="location.href='../geografi.html#ressurs-begreper'">Begrepsliste</div>
-<div class="submenu-item" onclick="location.href='../geografi.html#ressurs-sporsmal'">Test deg selv</div>
-</div></div>
-<div class="menu-item"><div class="menu-header" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Demografi</div><div class="submenu">
-<div class="submenu-item" onclick="location.href='../geografi.html#demografi-fagstoff'">Fagstoff</div>
-<div class="submenu-item" onclick="location.href='../geografi.html#demografi-overgang'">Demografisk overgang</div>
-<div class="submenu-item" onclick="location.href='../geografi.html#demografi-pyramider'">Befolkningspyramider</div>
-<div class="submenu-item" onclick="location.href='../geografi.html#demografi-begreper'">Begrepsliste</div>
-<div class="submenu-item" onclick="location.href='../geografi.html#demografi-sporsmal'">Test deg selv</div>
-</div></div>
-<div class="menu-item"><div class="menu-header world" onclick="toggleMenu(this)"><span class="menu-icon">▶</span>Fakta og quiz</div><div class="submenu world-sub">
-<div class="submenu-item" onclick="location.href='../geografi.html#verden-land'">Verdens land</div>
-<div class="submenu-item" onclick="location.href='/geografi/mapwiz-steder.html'">Kjente steder</div>
-<div class="submenu-item" onclick="location.href='../geografi.html#verden-quiz'">Geo-quiz</div>
-</div></div>
-<div aria-label="Sideverktøy" class="sidebar-tools">
-<button aria-label="Lagre som PDF" class="tool-button" title="Lagre som PDF" type="button" data-nav-tool="print" data-icon-only></button>
-<button aria-label="Fullskjerm" class="tool-button" title="Fullskjerm" type="button" data-nav-tool="fullscreen" data-icon-only></button>
-<button aria-label="Mørk modus" class="tool-button" id="dark-mode-toggle" title="Mørk modus" type="button">◐</button>
-</div>
-<div class="sidebar-resizer" id="sidebar-resizer" title="Dra for å endre bredden på menyen"></div>
-<a class="onlyfag-back-arrow" href="../index.html" aria-label="Tilbake til hovedsiden" title="Tilbake til hovedsiden">←</a>
-</nav>
-<main class="content"><div id="welcome" hidden></div><section class="page-section active maplab-page-section" id="kart-laboratorium"><iframe class="maplab-frame" id="maplab-frame" title="Tradle" src="../assets/geography/maplab.html?quiz=tradle&amp;v=trade3"></iframe></section></main>
+<!doctype html>
+<html lang="nb">
+<head>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("geoDarkMode")==="1"?"dark":"light"}catch(_){}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tradle – Geografi – Onlyfag</title>
+  <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
+  <link rel="stylesheet" href="/assets/geography/quiz-assets/kart-meny.css?v=2">
+  <link rel="stylesheet" href="../assets/geography/tradle/stil.css?v=1">
+  <link rel="preload" as="fetch" crossorigin href="../assets/geography/tradle/data/data.json?v=1">
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+  <script src="../assets/analytics.js" defer></script>
+  <script src="/assets/geography/quiz-assets/kart-meny.js?v=5" defer></script>
+  <script src="/assets/site-nav.js?v=20261222-kart" defer></script>
+  <script src="../assets/geography/quiz-assets/quiz-language-d24c071dddae.js" defer></script>
+  <script type="module" src="../assets/geography/tradle/app.js?v=1"></script>
+</head>
+<body data-quiz="tradle" data-phase="ready">
 
-<script src="../assets/geography/quiz-assets/quiz-page-048100c1583b.js"></script>
-<script src="../assets/geography/quiz-assets/quiz-layout-42a834aa2a4f.js?v=2"></script><script src="../assets/geography/quiz-assets/quiz-language-5d96b4aee271.js"></script>
-<script src="../assets/geography/trade-route.js?v=trade3"></script></body></html>
+<dialog id="geoMenu" class="geo-menu" aria-label="Geografimeny">
+  <div class="geo-menu-head"><a href="../geografi.html">🌍 Geografi</a><button id="geoMenuClose" type="button" aria-label="Lukk geografimenyen">Lukk ×</button></div>
+  <nav aria-label="Geografimeny">
+    <details><summary>Kart</summary><a href="../geografi.html#projection">Kartprojeksjoner</a><a href="../geografi.html#coordinates">Koordinater</a><a href="../geografi.html#coordinatequiz">↳ Test deg selv</a><a href="../geografi.html#routes">Flyruter</a><a href="../geografi.html#antipodes">Antipoder</a><a href="../geografi.html#scale">Målestokk</a><a href="../geografi.html#terrain">Høydekurver og terreng</a><a href="../geografi.html#daynight">Hvor er sola?</a></details>
+    <details><summary>Indre krefter og landformer</summary><a href="../geografi.html#indre-fagstoff">Fagstoff</a><a href="plategrenser.html">Plategrenser</a><a href="tsunami.html">Tsunami</a><a href="../geografi.html#indre-begreper">Begrepsliste</a><a href="../geografi.html#indre-sporsmal">Test deg selv</a></details>
+    <details><summary>Ytre krefter og landformer</summary><a href="../geografi.html#ytre-fagstoff">Fagstoff</a><a href="../geografi.html#ytre-marin-grense">Marin grense</a><a href="../geografi.html#ytre-begreper">Begrepsliste</a><a href="../geografi.html#ytre-sporsmal">Test deg selv</a></details>
+    <details><summary>Vær og klima</summary><a href="../geografi.html#klima-fagstoff">Fagstoff</a><a href="../geografi.html#klima-lokal-sirkulasjon">Lokal sirkulasjon</a><a href="../geografi.html#klima-sirkulasjon">Global sirkulasjon</a><a href="../geografi.html#havstrommer">Havstrømmer</a><a href="../geografi.html#himmelen">Himmelen over deg</a><a href="../geografi.html#milankovitch">Milankovitch-sykluser</a><a href="../geografi.html#klima-oppvarming">Hva varmer verden?</a><a href="../geografi.html#klima-begreper">Begrepsliste</a><a href="../geografi.html#klima-sporsmal">Test deg selv</a></details>
+    <details><summary>Ressurser, næring, lokalisering og interessekonflikter</summary><a href="../geografi.html#ressurs-fagstoff">Fagstoff</a><a href="../geografi.html#ressurs-begreper">Begrepsliste</a><a href="../geografi.html#ressurs-sporsmal">Test deg selv</a></details>
+    <details><summary>Demografi</summary><a href="../geografi.html#demografi-fagstoff">Fagstoff</a><a href="../geografi.html#demografi-overgang">Demografisk overgang</a><a href="../geografi.html#demografi-pyramider">Befolkningspyramider</a><a href="../geografi.html#demografi-begreper">Begrepsliste</a><a href="../geografi.html#demografi-sporsmal">Test deg selv</a></details>
+    <details><summary>Fakta og quiz</summary><a href="../geografi.html#verden-land">Verdens land</a><a href="/geografi/mapwiz-steder.html">Kjente steder</a><a href="../geografi.html#verden-quiz">Geo-quiz</a></details>
+  </nav>
+<div class="geo-menu-tools"><button type="button" data-nav-tool="print" data-icon-only title="Lagre som PDF" aria-label="Lagre som PDF"></button><button type="button" data-nav-tool="fullscreen" data-icon-only title="Fullskjerm" aria-label="Fullskjerm"></button><button type="button" data-nav-theme data-language-anchor title="Lys eller mørk modus" aria-label="Lys eller mørk modus"></button></div>
+</dialog>
+
+<main id="tradle" class="t" data-no-translate>
+  <aside class="t-panel">
+    <header class="panel-header"><div class="map-toolbar"><button id="geoMenuButton" class="geo-menu-toggle" type="button" aria-haspopup="dialog" aria-controls="geoMenu" aria-expanded="false">☰ Meny</button><button type="button" class="map-theme-toggle" aria-label="Bytt mellom lys og mørk modus">◐</button></div></header>
+    <div class="t-modus" role="group" aria-label="Tradle"></div>
+    <div class="t-spill-felt">
+      <h1 class="t-spm"></h1>
+      <div class="t-niva" role="group" hidden></div>
+      <form class="t-felt" autocomplete="off" hidden>
+        <input type="text" role="combobox" aria-autocomplete="list" aria-controls="t-liste" aria-expanded="false" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+        <button type="submit" disabled></button>
+        <ul class="t-liste" id="t-liste" role="listbox" hidden></ul>
+      </form>
+      <p class="t-meld" role="status" hidden></p>
+      <p class="t-les" role="status"></p>
+      <div id="tradleHistory"></div>
+      <div class="t-under"></div>
+    </div>
+    <div class="t-globusplass"><div class="t-globus"></div><div class="t-kunder" hidden></div></div>
+    <footer><a class="t-tilbake" href="../geografi.html#verden-quiz"></a><button type="button" id="kilder-knapp"></button></footer>
+  </aside>
+  <section class="t-scene">
+    <header class="t-topp"></header>
+    <div class="t-kart"></div>
+    <div class="t-tid" hidden></div>
+  </section>
+</main>
+<dialog id="kilder" aria-labelledby="kilder-tittel" data-no-translate><h2 id="kilder-tittel"></h2><div></div><button type="button"></button></dialog>
+</body>
+</html>

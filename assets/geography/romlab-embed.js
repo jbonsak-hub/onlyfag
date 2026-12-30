@@ -3,6 +3,7 @@
   const section = document.getElementById('klima-romlab');
   const modules = {
     'klima-oppvarming': ['hva-varmer-verden.html?v=20261230', 'Hva varmer verden?'],
+    havstrommer: ['havstrommer.html?v=20261230', 'Havstrømmer'],
     himmelen: ['himmelen.html?v=20261230', 'Himmelen over deg'],
     milankovitch: ['milankovitch.html?v=20261229-istid', 'Milankovitch-sykluser']
   };

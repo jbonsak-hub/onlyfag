@@ -192,6 +192,8 @@ Bygg språkpakken med node scripts/build-quiz-language.cjs før node scripts/bui
 
 ### Mobile Worldle/Tradle and frame startup (22 October 2026)
 
+`geografi/tradle.html` ble et eget spill 30. desember 2026, se `docs/tradle.md`. Tradle-delene under gjelder nå bare maplab-versjonen, som Geokampen fortsatt bruker.
+
 Mobile Worldle and Tradle now have four stable choices per question, automatic next question on a correct answer, a correct-answer streak, and a result/restart after one miss. Distance, directions, typed guesses and hint histories remain in desktop only. Tradle uses the local embedded export profiles on mobile to avoid per-question network waits. Worldle keeps the local country shape and satellite-image fallback. The shared navigation moves into the mobile quiz card and returns to the desktop sidebar on resize. There is no new highscore list for these games.
 
 Maplab quiz documents hide the default module before first paint and select the requested quiz before revealing it. Globle no longer initializes unrelated Tradle requests. Navigation JS is versioned with its content hash so a cached older script cannot leave a new document hidden. The unframed map laboratory retains its normal default projection.
