@@ -1,5 +1,5 @@
 // Omlandet: når eleven zoomer ut forbi kanten av et kart, legges større kart rundt det.
-import { omland, utsnitt } from './utsnitt.js?v=k5';
+import { omland, utsnitt } from './utsnitt.js?v=k6';
 
 // Navn, lengde- og breddegrad. Lista står etter prioritet, så de første vinner når det blir trangt.
 const steder = [
@@ -67,6 +67,20 @@ export class Omland {
       return { fra, til, node, u: (x - x0) / (x1 - x0), v: (y - y0) / (y1 - y0), b: tekst.length * 3.7 + 6 };
     }));
   }
+  lagBilde(m) {
+    const b = this.rute.rot.clientWidth, h = this.rute.rot.clientHeight;
+    m.bilde = this.el('img', { src: this.url(m.navn + '.webp'), alt: '', draggable: 'false', decoding: 'async', class: m === this.ytterst ? '' : 'myk', style: `aspect-ratio:${(m.o - m.v) * b / ((m.u - m.n) * h)}` });
+    this.flate.prepend(m.bilde);
+    // Større kart skal ligge underst.
+    for (const n of this.kart) if (n.bilde) this.flate.prepend(n.bilde);
+  }
+  // Henter alle kartene mellom stedet og utsnittet som vises nå, før zoomingen inn.
+  last() {
+    if (!this.flate) return;
+    for (const m of this.kart) if (!m.bilde) this.lagBilde(m);
+    this.flytt();
+    return Promise.all([this.rute.bilde, ...this.kart.map(m => m.bilde)].map(b => b.decode().catch(() => {})));
+  }
   flytt() {
     const { rute } = this, ute = rute.k < 1;
     if (!this.kart.length || !ute && !this.flate) return;
@@ -77,12 +91,7 @@ export class Omland {
     const { k, x, y } = rute, b = rute.rot.clientWidth, h = rute.rot.clientHeight;
     let dekket = false;
     for (const m of this.kart) {
-      if (!dekket && !m.bilde) {
-        m.bilde = this.el('img', { src: this.url(m.navn + '.webp'), alt: '', draggable: 'false', class: m === this.ytterst ? '' : 'myk', style: `aspect-ratio:${(m.o - m.v) * b / ((m.u - m.n) * h)}` });
-        this.flate.prepend(m.bilde);
-        // Større kart skal ligge underst.
-        for (const n of this.kart) if (n.bilde) this.flate.prepend(n.bilde);
-      }
+      if (!dekket && !m.bilde) this.lagBilde(m);
       if (!m.bilde) continue;
       m.bilde.hidden = dekket;
       const X = x + m.v * b * k, Y = y + m.n * h * k, B = (m.o - m.v) * b * k, H = (m.u - m.n) * h * k, kant = m === this.ytterst ? 0 : .07;

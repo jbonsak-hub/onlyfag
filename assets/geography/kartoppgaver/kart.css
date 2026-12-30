@@ -362,3 +362,24 @@ span.kart-valg { pointer-events: none; }
   .tegning-serie { grid-template-columns: minmax(0, 1fr); }
   .tegning-serie figure { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); align-items: center; gap: .8rem; }
 }
+
+/* Introduksjonen til et sted: bare teksten, kartet og knappen vises til eleven har zoomet inn. */
+.introduserer { .land-practice-work > :not(.land-practice-intro), .kart-utsikt, .kart-verden, .kart-flate > :not(.kart-ruter, .kart-del, .kart-kilde) { display: none !important; } }
+.introduserer .kart-ramme::after { content: ''; position: absolute; inset: -2px; border: 2px solid #c4124f; border-radius: 4px; animation: kart-puls 1.8s ease-out infinite; }
+.introduserer .zoomer-inn .kart-ramme::after { display: none; }
+.land-practice-intro { margin-top: .35rem; }
+.geo-landforms .land-practice-intro [aria-disabled="true"] { opacity: .55; cursor: default; }
+.land-practice-prompt:focus { outline: none; }
+.introdusert :is(.land-practice-prompt, .land-practice-work > *, .kart-utsikt) { animation: kart-inn .45s ease-out; }
+@keyframes kart-puls { from { inset: -2px; opacity: 1; } 70%, to { inset: -16px; opacity: 0; } }
+@keyframes kart-inn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .introduserer .kart-ramme::after, .introdusert :is(.land-practice-prompt, .land-practice-work > *, .kart-utsikt) { animation: none; } }
+/* Smale skjermer: kartet står rett under teksten, og bildet kommer under det når eleven har zoomet inn. */
+@container (max-width: 43rem) {
+  .med-utsikt { display: flex; flex-direction: column; }
+  .med-utsikt > .kart-utsikt { order: 2; margin: .5rem 0 0; }
+}
+@container (min-width: 43rem) {
+  .introduserer:has(.med-utsikt) { .land-practice-intro { grid-area: bilde; } }
+  .land-practice-layout.has-media.introduserer:has(.med-utsikt) { grid-template-rows: auto 1fr auto; }
+}

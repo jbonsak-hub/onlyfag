@@ -1,5 +1,5 @@
 // Kartoppgaver til indre krefter: nye deloppgaver til oppgavene som finnes, og nye oppgaver.
-import { p } from './utsnitt.js?v=k5';
+import { p } from './utsnitt.js?v=k6';
 
 const linje = (kart, ...punkter) => punkter.map(([lo, la]) => p(kart, lo, la));
 
@@ -134,8 +134,8 @@ export const deler = {
     kart: island, label: 'Følg ryggen',
     sist: [{
       label: 'Sprekkene i Þingvellir',
-      prompt: 'Ved Þingvellir på Island ligger midthavsryggen på land. Zoom inn på den røde firkanten, og følg sprekkene i terrenget. Hvilke piler viser retningen jordskorpa strekkes i?',
-      kart: { ...thingvellir, ute: 640 }, choices: ['A', 'B'], correct: 1,
+      prompt: 'Ved Þingvellir ligger midthavsryggen på land. Følg sprekkene i terrenget. Hvilke piler viser retningen jordskorpa strekkes i?',
+      kart: thingvellir, choices: ['A', 'B'], correct: 1,
       kartvalg: [{ pos: [29, 67], navn: 'A' }, { pos: [68, 44.8], navn: 'B' }],
       answer: 'B. Sprekkene åpner seg på tvers av strekkretningen. Når jordskorpa strekkes fra nordvest mot sørøst, sprekker den langs linjer fra sørvest mot nordøst. Bakken mellom sprekkene synker og danner riftdalen der innsjøen ligger.',
     }],

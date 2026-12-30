@@ -31,9 +31,28 @@ Utsnittene står i `kartene.py`. `bokser.py` må kjøres etter hver endring av e
 
 Oppløsning: Eleven skal kunne avgjøre svaret ved å se på kartet. Bruk `skarp=1` for nye kart. `kilde='ark'` gir 2 m nord for 60 grader (ArcticDEM), `kilde='glo'` gir 30 m i hele verden (Copernicus GLO-30), og uten `kilde` brukes Terrain Tiles, som er best i USA. `d=3` lager 3 × 3 detaljfliser som lastes når eleven zoomer inn. `sat` gir satellittfarger, men vanlig relieff viser som regel landformene bedre. Se på kartet i den størrelsen det får i oppgaven før det tas i bruk.
 
-## Vise hvor i verden
+## Først hvor i verden, så inn til stedet
 
-Alle kart har knappen «Vis hvor i verden». Med `ute: 430` starter kartet 430 km bredt med stedet i en rød firkant, og oppgaven ber eleven zoome inn. Bruk det når eleven kan kjenne igjen området rundt.
+Alle oppgaver med kart over ett sted begynner slik: Kartet ligger langt ute med stedet i en rød firkant. Ved siden av står to–tre korte setninger om hvor stedet er, og hvorfor det er verdt å kjenne til. Eleven trykker «Zoom inn på firkanten», kartet glir rolig inn, og først da kommer spørsmålet. Stedet introduseres bare første gang det vises i en økt.
+
+- Tekstene ligger i `intro.js` som `[bredde i km, tekst]` per kart. Et enkelt kart kan ha sin egen med `intro: [km, tekst]`, slik «Hvor står du?» har. Testen feiler hvis et nytt kart mangler introduksjon. Områder elevene kjenner igjen uten hjelp, står i `kjent`.
+- Velg noe elevene kan ha hørt om eller bry seg om: folk som bor der, en hendelse, et rekordtall, noe fra film eller reiser. Bruk hverdagsord.
+- Ikke røp svaret eller landformen. I Fagsamtale skal heller ikke stedsnavnet røpe den.
+- Velg bredden så eleven kjenner igjen området: rundt 1000 km i Norge og Alpene, 3500–6000 km i land elevene kjenner dårligere, og hele verdensdelen for store kart.
+- Kartet skal stå på samme sted på siden før og etter. Med redusert bevegelse hopper det rett inn.
+
+«Vis hvor i verden» under kartet går ut til det samme utsnittet igjen.
+
+### Grunnlag for faktaene i introduksjonene
+
+- Tonga uten internett i fem uker i 2022: [NPR](https://www.npr.org/2022/02/22/1082483555/tongas-internet-restored-5-weeks-after-big-eruption)
+- Dødsdalen og varmerekorden på 56,7 °C (10. juli 1913): [National Park Service](https://nps.gov/deva/naturescience/weather-and-climate.htm)
+- Grand Canyon, besøk og bergartenes alder: [National Park Service](https://www.nps.gov/grca/learn/management/statistics.htm)
+- Geiranger, 402 000 cruisepassasjerer i 2019: [Géoconfluences](https://geoconfluences.ens-lyon.fr/programmes/dnl/dnl-hg-anglais/fjord-geiranger-norway)
+- Tolkien i Lauterbrunnen i 1911: [Princeton University Press](https://press.princeton.edu/node/44590)
+- Li-elva på 20-yuanseddelen: [China Highlights](https://www.chinahighlights.com/travelguide/article-six-tourist-attractions-banknotes.htm)
+- Delstatsgrensa som ligger igjen der Mississippi rant før: [Arkansas v. Tennessee, 246 U.S. 158](https://supreme.justia.com/cases/federal/us/246/158/case.html)
+- Juruá som ferdselsåre: [Portal Amazônia](https://portalamazonia.com/meio-ambiente/danca-dos-rios-sinuosidade-rio-jurua/)
 
 ## Nye begreper
 
