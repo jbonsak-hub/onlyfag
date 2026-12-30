@@ -31,10 +31,11 @@ const groups={
     ['Fysikk 1','atom-05 atom-12 atom-13']
   ],
   universet:[
-    ['Stjerner og galakser','ce-u-01 ce-u-02 ce-u-03 ce-u-04'],
+    ['Lys og avstand','un-sted un-avstand un-romvesen'],
     ['Farge og temperatur','ce-u-05 ce-u-17 ce-u-15'],
-    ['Linjer i stjernelyset','ce-u-07 wv-f13 ce-u-08 ce-u-10 ce-u-18'],
-    ['Big Bang','ce-u-11 ce-u-16 ce-u-14 ce-u-13 ce-u-12']
+    ['Stjernelivet','un-kjerne un-liv'],
+    ['Linjer i stjernelyset','ce-u-18 ce-u-07 ce-u-08 un-ferd'],
+    ['Big Bang','un-utvid ce-u-16 un-antenne un-kalender un-spor']
   ],
   kommunikasjon:[
     ['Fra melding til bølge','com-01 com-02 com-03 com-04 com-05'],

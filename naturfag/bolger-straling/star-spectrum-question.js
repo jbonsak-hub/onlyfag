@@ -63,11 +63,12 @@ function starSpectrumFigure(){
 
 export const starSpectrumQuestion={
   id:'ce-u-07',
-  type:'open',
+  type:'mcq',
   level:'Bruk',
   figure:starSpectrumFigure(),
-  prompt:`<p>Figuren viser utvalgte linjer i to stjernespektre og i emisjonsspekteret til helium. Bølgelengdene er korrigert for stjernenes bevegelse.</p>
-    <p>Hvilket spekter gir best grunnlag for å påvise helium i stjernas ytre lag? Vis til minst to linjer i figuren. Forklar hva du kan slutte hvis bare én linje stemmer.</p>`,
+  prompt:'Øverst er linjene fra helium, målt i laboratoriet. Hvilken av de to stjernene kan du være sikrest på at har helium?',
+  choices:['Stjerne B, fordi fire linjer passer','Stjerne A, fordi linja ved 588 nm passer','Begge, fordi begge har linja ved 588 nm','Ingen, fordi stjernelinjene er mørke'],
+  correct:0,
   answer:`<p><strong>Stjerne B.</strong> Der ligger mørke linjer ved omtrent 447, 502, 588 og 668 nm, på samme bølgelengder som de lyse heliumlinjene fra laboratoriet. Helium kan absorbere og sende ut fotoner med de samme energiene.</p>
     <p>Stjerne A har bare én linje som stemmer, ved 588 nm. Den alene gir svakt belegg, siden en linje fra et annet grunnstoff kan ligge like ved. De andre mørke linjene i stjerne B kan komme fra andre grunnstoffer.</p>`
 };

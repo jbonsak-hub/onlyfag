@@ -220,3 +220,20 @@ Tallene i modellene:
 - `goalRunner.choose` i `phenomena-kit.js` stokker svarene. Svar med tall beholder rekkefølgen.
 
 `tests/em-start.cjs` og `tests/em-oppgaver.cjs` løser alle kapitlene og oppgavene. `tests/bank-checks.cjs` er felles for nye oppgavebanker.
+
+## Stjerner og universet: Kom i gang og ny oppgavebank (30. desember 2026)
+
+Kom i gang ligger i `naturfag/bolger-straling/universet-start/` og har sju kapitler: fargene på stjernene i Orion, strålingskurven, lysår, livet til en stjerne eleven velger massen til, linjene som røper en planet, utvidelsen av universet og det eldste lyset. `star-kit.js` har stjernefarger fra temperatur, stjernehimmel, jord og galakser, og brukes også i oppgavene.
+
+Oppgavene ligger i `universet-tasks.js` (`universet-see.js` og `universet-do.js`). De erstatter de åpne oppgavene og de korte flervalgsoppgavene. `ce-u-07` og `ce-u-15` har samme figur som før, men eleven velger svar og får respons med en gang.
+
+Tallene i modellene:
+
+- Betelgeuse er omtrent 600 lysår unna og 3500 K. Rigel er 12 100 K. Sirius er 8,6 lysår unna og 9900 K, Altair 16,7 lysår, Vega 25 lysår og Proxima Centauri 4,24 lysår.
+- Levetiden går fra omtrent 7 millioner år ved 25 solmasser til 10 milliarder år for sola. Under 8 solmasser blir det igjen en hvit dverg, fra 8 til omtrent 25 en nøytronstjerne, og over det et sort hull. Grensene er omtrentlige.
+- 51 Pegasi b går rundt stjerna på fire døgn. Den ble funnet i 1995 og ga Nobelprisen i 2019.
+- Kosmisk bakgrunnsstråling: 3000 K ved 380 000 år, strukket 1100 ganger til 2,7 K.
+- Kalenderen i `un-kalender` regner 13,8 milliarder år som 365 døgn: sola og jorda (4,57 milliarder år siden) 2. september, dinosaurene (66 millioner år siden) 30. desember, de første menneskene (300 000 år siden) kl. 23.48 og vikingtida 2 sekunder før midnatt.
+- Forskyvningen av linjene i `un-ferd` og `un-spor` er tegnet større enn i virkeligheten. Det står i forklaringen til `un-ferd`.
+
+`tests/universet-start.cjs` og `tests/universet-oppgaver.cjs` løser alle kapitlene og oppgavene.

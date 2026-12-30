@@ -10,7 +10,7 @@
  ];
  const waveViews=[['kom-i-gang','Kom i gang'],['fagstoff','Fagstoff'],['oppgaver','Oppgavebank'],['begreper','Begreper']];
  // Topics that begin with a guided introduction.
- const guidedWaves=['bolger','em','atomer','radioaktivitet'];
+ const guidedWaves=['bolger','em','atomer','universet','radioaktivitet'];
  const hasWaveView=(topic,view)=>waveViews.some(([key])=>key===view)&&(view!=='kom-i-gang'||guidedWaves.includes(topic));
  const firstWaveView=topic=>guidedWaves.includes(topic)?'kom-i-gang':'fagstoff';
  const validWaveTopics=new Set(waveEntries.map(([key])=>key));
@@ -70,6 +70,7 @@
  const guidedAnchors={
   bolger:['tauet','maal','havet','lyd','tone','gitar','regn'],
   em:['kamera','storrelse','lysfart','fotoner','farger','sjokolade'],
+  universet:['orion','kurve','lysar','livet','fart','utvidelse','eldste-lys'],
   atomer:['stjernelys','nivaer','foton','treff','nordlys','linjer','usynlig','fingeravtrykk','skygge','stjerna'],
   radioaktivitet:['kjernen','isotoper','stabil','nuklidekart','henfall','likninger','veien','ladning','halveringstid','karbonklokka']
 };
@@ -79,7 +80,7 @@
  function ensureWavesFrame(){
   if(wavesStarted){sendWavesDesired();sendWavesVisibility();return;}
   wavesStarted=true;
-  wavesFrame.src='naturfag/bolger-straling.html?embedded=1&topic='+encodeURIComponent(wavesDesired.topic)+'&view='+encodeURIComponent(wavesDesired.view)+(wavesDesired.section?'&section='+encodeURIComponent(wavesDesired.section):'')+'&v=20261230-em1';
+  wavesFrame.src='naturfag/bolger-straling.html?embedded=1&topic='+encodeURIComponent(wavesDesired.topic)+'&view='+encodeURIComponent(wavesDesired.view)+(wavesDesired.section?'&section='+encodeURIComponent(wavesDesired.section):'')+'&v=20261230-un1';
  }
  wavesFrame.addEventListener('load',()=>{
   if(!wavesStarted)return;

@@ -1,11 +1,13 @@
 import {universeTimelineHtml, mountUniverseTimeline} from './cosmology-timeline.js?v=20261213-kosmos';
 import {bigBangEvidenceHtml, mountBigBangEvidence} from './bigbang-evidence.js?v=20261213-kosmos';
-import {greenStarQuestion,recombinationTemperatureQuestion} from './green-star-question.js?v=20261230-em1';
+import {greenStarQuestion,recombinationTemperatureQuestion} from './green-star-question.js?v=20261230-un1';
 import {starDopplerQuestion} from './star-doppler-question.js?v=20261129-stjerneoppgaver';
-import {starSpectrumQuestion} from './star-spectrum-question.js?v=20261129-stjerneoppgaver';
+import {starSpectrumQuestion} from './star-spectrum-question.js?v=20261230-un1';
+import {universeTasks} from './universet-tasks.js?v=20261230-un1';
 import {starColorQuestion,starlightInformationQuestion,starTemperatureQuestion} from './star-temperature-question.js?v=20261215-planck';
 import {stellarLifecycleHtml, mountStellarLifecycle} from './stellar-lifecycle.js?v=20261129-stjerner-univers';
 import {solarSpectraHtml, stellarMotionHtml, mountSolarSpectra, mountStellarMotion} from './stellar-spectra.js?v=20261129-universet';
+import {universeLesson} from './universet-start/lesson.js?v=20261230-un1';
 
 import {blackbodyLabHtml as ceBlackbodyModel, mountBlackbodyLab} from './blackbody-lab.js?v=20261215-planck';
 
@@ -72,23 +74,14 @@ const universeSections = [
 ];
 
 const universeQuestions = [
-  {"id":"wv-f13","type":"open","level":"Bruk","prompt":"Absorpsjonslinjene i lyset fra en stjerne er flyttet mot lengre bølgelengder sammenlignet med samme grunnstoff målt i laboratoriet. Hva kaller vi dette, og hva kan det fortelle om bevegelsen?","answer":"Det er <strong>rødforskyvning</strong>. For en stjerne kan det skyldes at stjernen beveger seg fra oss langs synslinjen. For fjerne galakser må universets utvidelse også tas med i forklaringen."},
-  {id:'ce-u-01',type:'mcq',level:'Start',prompt:'Hva er et lysår?',choices:['Tiden lyset bruker fra sola til jorda','Avstanden lys tilbakelegger på ett år','Alderen til en stjerne','Hastigheten til lyset i et vakuum'],correct:1,answer:'Et lysår er en <strong>avstand</strong>, omtrent 9,46 billioner kilometer. Lysets reisetid gjør samtidig at vi ser fjerne objekter slik de var tidligere.'},
-  {id:'ce-u-02',type:'open',level:'Start',prompt:'Forklar forskjellen på en stjerne og en galakse. Bruk sola og Melkeveien som eksempler.',hint:'Hva produserer lys, og hva er en samling av mange slike objekter?',answer:'Sola er en stjerne: en varm kule av gass/plasma som i hovedserien lager energi ved fusjon. Melkeveien er galaksen sola tilhører: et gravitasjonsbundet system av svært mange stjerner, gass, støv og mørk materie.'},
-  {id:'ce-u-03',type:'mcq',level:'Start',prompt:'Hva er hovedkilden til solas energi nå?',choices:['Forbrenning av hydrogen med oksygen','Kjernespalting av uran','Fusjon der hydrogenkjerner bygger helium','Reflektert lys fra andre stjerner'],correct:2,answer:'Hydrogenkjerner fusjonerer til helium i solas indre. Litt av massen omdannes til energi. Dette er en kjernereaksjon, ikke vanlig forbrenning.'},
-  {id:'ce-u-04',type:'open',level:'Bruk',prompt:'En elev sier: «Alle stjerner eksploderer og blir sorte hull.» Rett påstanden og beskriv to ulike hovedforløp.',answer:'Stjerner omtrent som sola blir røde kjemper, støter fra seg ytre lag og etterlater en hvit dverg. Massive stjerner kan ende i supernova og etterlate en nøytronstjerne eller et sort hull. Startmasse og massetap er avgjørende.'},
+  ...universeTasks,
   starTemperatureQuestion,
   starColorQuestion,
   greenStarQuestion,
   starSpectrumQuestion,
   starDopplerQuestion,
-  {id:'ce-u-10',type:'open',level:'Utfordring',prompt:'«De røde stjernene er på vei bort fra oss, og de blå er på vei mot oss.» Hvorfor kan vi ikke bruke stjernens samlede farge på denne måten?',answer:'Stjernens samlede farge avhenger sterkt av overflatetemperaturen og kan også påvirkes av støv. Bevegelse bestemmes ved å sammenlikne <strong>plasseringen til kjente spektrallinjer</strong> med laboratoriets linjer. En naturlig blå stjerne kan ha et rødforskjøvet linjemønster.'},
   starlightInformationQuestion,
-  {id:'ce-u-11',type:'mcq',level:'Start',prompt:'Hva skjedde omtrent 380 000 år etter Big Bang?',choices:['Solsystemet ble dannet','Universet ble kaldt nok til at nøytrale atomer kunne dannes og lyset kunne reise langt','De første protonene ble til jern','Alle galakser sluttet å bevege seg'],correct:1,answer:'Elektroner ble bundet til atomkjerner. Dermed ble det langt færre frie elektroner som spredte lyset. Universet ble gjennomsiktig; vi observerer den gamle strålingen som kosmisk bakgrunnsstråling.'},
-  recombinationTemperatureQuestion,
-  {id:'ce-u-12',type:'open',level:'Bruk',prompt:'Nevn tre observasjoner som støtter Big Bang-modellen, og forklar kort hva hver av dem viser.',answer:'<strong>Rødforskyvning:</strong> På store skalaer utvider universet seg. <strong>Kosmisk bakgrunnsstråling:</strong> Gammelt, avkjølt lys passer med et varmt tidlig univers. <strong>Lette grunnstoffer:</strong> Mengdene hydrogen og helium samsvarer med kjernedannelse i den tidlige varme fasen.'},
-  {id:'ce-u-13',type:'open',level:'Utfordring',prompt:'Bakgrunnsstrålingen ble sendt ut da universet var omtrent 3000 K. Hvorfor observeres den i dag som kald mikrobølgestråling?',answer:'Universet har utvidet seg mens fotonene har reist. Bølgelengdene er strukket og energien per foton er blitt lavere. Hele strålingsspekteret er rødforskjøvet og svarer i dag til omtrent 2,7 K.'},
-  {id:'ce-u-14',type:'open',level:'Bruk',prompt:'Lyset fra en fjern galakse har vært på vei til oss i milliarder av år. På reisen har universet utvidet seg, og fjerne galakser har kommet lenger fra hverandre. Hva skjer da med bølgelengden til lyset? Blir jorda også større?',answer:'Når rommet utvider seg, strekkes bølgene i lyset. Lengre bølgelengde kalles rødforskyvning. Jorda holder omtrent samme størrelse, fordi tyngdekraften og kreftene mellom atomene holder den sammen.'}
+  recombinationTemperatureQuestion
 ];
 
 function mountUniverse(root, api) {
@@ -101,7 +94,7 @@ function mountUniverse(root, api) {
   return ()=>{disposeLifecycle?.();disposeSolar?.();disposeMotion?.();disposeBlackbody?.();disposeTimeline?.();disposeEvidence?.();};
 }
 
-export const universeTopic = {id:'universet',title:'Stjerner og universet',kicker:'Lys som budbringer',summary:'Les stjernelys: temperatur, grunnstoffer og bevegelse. Følg stjerneliv og sporene etter et varmt, ungt univers.',sections:universeSections,terms:[
+export const universeTopic = {id:'universet',title:'Stjerner og universet',kicker:'Lys som budbringer',summary:'Les stjernelys: temperatur, grunnstoffer og bevegelse. Følg stjerneliv og sporene etter et varmt, ungt univers.',start:universeLesson,sections:universeSections,terms:[
     {term:'Fusjon',definition:'Lette atomkjerner bindes sammen til tyngre kjerner. I stjerner kan dette frigjøre energi.'},
     {term:'Lysår',definition:'Avstanden lys tilbakelegger på ett år, omtrent 9,46 billioner kilometer.'},
     {term:'Galakse',definition:'Et gravitasjonsbundet system av stjerner, gass, støv og mørk materie.'},

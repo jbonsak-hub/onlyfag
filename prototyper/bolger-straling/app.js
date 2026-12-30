@@ -1,4 +1,4 @@
-import {startCourse} from '../../naturfag/bolger-straling/app.js?v=20261230-em1';
+import {startCourse} from '../../naturfag/bolger-straling/app.js?v=20261230-un1';
 import {topics as atmosphereTopics} from './cosmos-environment.js?v=20261129-universet';
 const publishedTopics = ['bolger', 'fenomener', 'em', 'atomer', 'universet', 'kommunikasjon', 'radioaktivitet', 'stralevern'];
 const anchors = {

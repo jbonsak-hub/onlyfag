@@ -1,7 +1,7 @@
 // Exercises where the learner sends radiation, listens, heats and drives.
-import {glow,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-em1';
-import {placeHtml,mountPlace} from './task-kit.js?v=20261230-em1';
-import {tau,workHtml,range,buttons,goalRunner,scene,inputs,tones,glide,numberText} from './phenomena-kit.js?v=20261230-em1';
+import {glow,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-un1';
+import {placeHtml,mountPlace} from './task-kit.js?v=20261230-un1';
+import {tau,workHtml,range,buttons,goalRunner,scene,inputs,tones,glide,numberText} from './phenomena-kit.js?v=20261230-un1';
 
 // ---------- Photons with more and more energy ----------
 const photons=[['ir',1000,'#a8432f'],['rod',680,'#f0392f'],['gronn',530,'#25a84a'],['fiolett',410,'#8a4be0'],['uv',250,'#5b3b8f']];

@@ -1,8 +1,8 @@
 // Exercises where the shape and the motion of a wave are measured, read or changed.
-import {label,clamp,lerp,smooth,glow} from './nucleon-engine.js?v=20261230-em1';
-import {bin,placeHtml,mountPlace,shuffled} from './task-kit.js?v=20261230-em1';
-import {tau,workHtml,range,goalRunner,scene,inputs,numberText} from './phenomena-kit.js?v=20261230-em1';
-import {ropeLine,span,meadow} from './bolger-start/wave-kit.js?v=20261230-em1';
+import {label,clamp,lerp,smooth,glow} from './nucleon-engine.js?v=20261230-un1';
+import {bin,placeHtml,mountPlace,shuffled} from './task-kit.js?v=20261230-un1';
+import {tau,workHtml,range,goalRunner,scene,inputs,numberText} from './phenomena-kit.js?v=20261230-un1';
+import {ropeLine,span,meadow} from './bolger-start/wave-kit.js?v=20261230-un1';
 
 const pick=list=>list[Math.floor(Math.random()*list.length)];
 // ---------- Measure a wave ----------

@@ -1,6 +1,6 @@
-import {backdrop,glow,label,clamp,lerp,smooth,seeded} from '../nucleon-engine.js?v=20261230-em1';
-import {tau,num,slider,span,setTask} from '../bolger-start/wave-kit.js?v=20261230-em1';
-import {bands,bandAt,spectrumStrip,place,lengthAt,rainbow} from './em-kit.js?v=20261230-em1';
+import {backdrop,glow,label,clamp,lerp,smooth,seeded} from '../nucleon-engine.js?v=20261230-un1';
+import {tau,num,slider,span,setTask} from '../bolger-start/wave-kit.js?v=20261230-un1';
+import {bands,bandAt,spectrumStrip,place,lengthAt,rainbow} from './em-kit.js?v=20261230-un1';
 
 // ---------- How long is the wave? ----------
 const ball=(c,x,y,r,a,b)=>{const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,tau);c.fill();};

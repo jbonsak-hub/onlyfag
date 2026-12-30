@@ -168,9 +168,11 @@ function mountFigure(figureRoot) {
 
 export const greenStarQuestion = {
   id:'ce-u-15',
-  type:'open',
-  level:'Forklar',
-  prompt:'Finnes det grønne stjerner? Endre temperaturen i animasjonen og se utstrålingen ved ulike bølgelengder. Klarer du å lage en grønn stjerne? Hvordan forklarer du det du ser?',
+  type:'mcq',
+  level:'Bruk',
+  prompt:'Flytt toppen på kurven til det grønne. Hvorfor blir ikke stjerna grønn?',
+  choices:['Den sender ut rødt og blått lys samtidig, og øyet blander fargene','Den er for varm til å sende ut grønt lys','Det grønne lyset når ikke fram til jorda'],
+  correct:0,
   figure:planckFigure('ce-u-15',{minimum:2900,maximum:8500,initial:3150}),
   mountFigure,
   answer:'Ved omtrent 5 000 °C (5 300 K) ligger toppen rundt 550 nm, i det grønne området. Stjernen sender samtidig ut mye lys i resten av det synlige spekteret, også i det røde og blå området. Øyet oppfatter blandingen av alle disse bølgelengdene som nesten hvitt lys. Derfor ser en vanlig stjerne ikke grønn ut selv når den stråler sterkest ved en grønn bølgelengde.'

@@ -1,10 +1,10 @@
 // Exercises about ionising radiation, solved by testing, sorting and planning.
-import {createStage,backdrop,glow,photon,label,clamp,lerp,smooth,drawBall} from './nucleon-engine.js?v=20261230-em1';
-import {rays,drawRay} from './rays.js?v=20261230-em1';
-import {drawPerson,drawIcon,iconSvg} from './figures.js?v=20261230-em1';
-import {sceneFigure,ionisingScene} from './atom-scenes.js?v=20261230-em1';
-import {countsAt} from './background-radiation.js?v=20261230-em1';
-import {chip,bin,placeHtml,mountPlace,goalsHtml,tickGoal,speak,shuffled} from './task-kit.js?v=20261230-em1';
+import {createStage,backdrop,glow,photon,label,clamp,lerp,smooth,drawBall} from './nucleon-engine.js?v=20261230-un1';
+import {rays,drawRay} from './rays.js?v=20261230-un1';
+import {drawPerson,drawIcon,iconSvg} from './figures.js?v=20261230-un1';
+import {sceneFigure,ionisingScene} from './atom-scenes.js?v=20261230-un1';
+import {countsAt} from './background-radiation.js?v=20261230-un1';
+import {chip,bin,placeHtml,mountPlace,goalsHtml,tickGoal,speak,shuffled} from './task-kit.js?v=20261230-un1';
 
 const stageHtml=(text,attributes='')=>`<div class="nk-stage rt-stage"><canvas role="img" aria-label="${text}"${attributes}></canvas></div>`;
 const say=(text='')=>`<p class="tk-say" role="status">${text}</p>`;
