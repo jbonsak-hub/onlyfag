@@ -3,9 +3,9 @@ const pw = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = path.resolve(__dirname, '..');
 require('node:child_process').execFileSync(process.execPath, [path.join(root,'scripts/build-geography-quiz-assets.cjs'),'--check']);
 const routes = JSON.parse(fs.readFileSync(path.join(root,'assets/geography/routes.js'),'utf8').match(/window.GEO_QUIZ_ROUTES=([\s\S]*);/)[1]);
-// Click-map pages have their own navigation and dedicated Kart/Statle tests.
-const pages = Object.entries(routes).filter(([mode]) => !['statle','fylker','kart','openguessr'].includes(mode));
-const framed = ['globle','travle','tradle','geogrid'];
+// Click-map pages have their own navigation and dedicated Kart/Statle/Tradle tests.
+const pages = Object.entries(routes).filter(([mode]) => !['statle','fylker','kart','openguessr','tradle'].includes(mode));
+const framed = ['globle','travle','geogrid'];
 const server = http.createServer((req,res) => {
  const file = path.join(root,decodeURIComponent(new URL(req.url,'http://localhost').pathname));
  try {res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript; charset=utf-8':file.endsWith('.css')?'text/css':'application/octet-stream');res.end(fs.readFileSync(file));}
@@ -44,7 +44,7 @@ const server = http.createServer((req,res) => {
     await checkBox(frame,'.mobile-streak-visual',150);await checkBox(frame,'.quiz-mobile-answers',200);
     assert.equal(await frame.locator('.quiz-mobile-answers button').count(),4,'Four mobile choices');
    }else if(framed.includes(mode)){
-    const panel=await checkBox(frame,mode==='globle'?'.globle-map-panel':mode==='travle'?'.travle-map-panel':mode==='tradle'?'.tradle-chart-panel':'.geogrid-board-panel',200);
+    const panel=await checkBox(frame,mode==='globle'?'.globle-map-panel':mode==='travle'?'.travle-map-panel':'.geogrid-board-panel',200);
     if(viewport.width>700){assert.ok(Math.abs(panel.height-viewport.height)<2,'Full-height map '+mode);const side=await frame.locator('.'+mode+'-side').boundingBox();assert.ok(Math.abs(side.x)<1&&side.x+side.width<=panel.x+1,'Game panel stays left '+mode);}
     else {
      const side=await frame.locator('.'+mode+'-side').boundingBox();

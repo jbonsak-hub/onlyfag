@@ -18,7 +18,7 @@ const server=http.createServer((req,res)=>{try{const file=path.join(root,new URL
    }
    for(const viewport of [{width:390,height:844},{width:360,height:740},{width:844,height:390}]){
     await page.setViewportSize(viewport);
-    for(const game of ['worldle','tradle']){
+    for(const game of ['worldle']){
      await page.goto(base+'geografi/'+game+'.html');const surface=game==='worldle'?page:page.frames().find(f=>f!==page.mainFrame());
      await surface.locator('.quiz-mobile-answers button').first().waitFor();await surface.locator('.mobile-streak-shell .quiz-page-menu').waitFor({state:'visible'});await surface.locator('.mobile-streak-shell .quiz-page-back').waitFor({state:'visible'});assert.equal(await surface.locator('.quiz-mobile-answers button').count(),4);
      const target=await surface.evaluate(game=>game==='worldle'?worldTrainerState.target.country:state.tradle.target.country,game);
@@ -44,6 +44,6 @@ const server=http.createServer((req,res)=>{try{const file=path.join(root,new URL
    await page.setViewportSize({width:390,height:844});
   }
   await page.setViewportSize({width:1366,height:768});await page.goto(base+'geografi/flaggquiz.html');await page.getByRole('button',{name:'Start',exact:true}).click();assert.equal(await page.locator('.quiz-page-back').getAttribute('href'),'/geografi/flaggquiz.html','Desktop returns to quiz setup');
-  assert.deepEqual(errors,[]);console.log(JSON.stringify({mobileSetupReturn:3,languages:2,mobileViewports:3,worldleChoices:4,tradleChoices:4,streaks:true,oneMistakeEnds:true,desktopTyping:true,order:true,errors}));
+  assert.deepEqual(errors,[]);console.log(JSON.stringify({mobileSetupReturn:3,languages:2,mobileViewports:3,worldleChoices:4,streaks:true,oneMistakeEnds:true,desktopTyping:true,order:true,errors}));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>server.close());

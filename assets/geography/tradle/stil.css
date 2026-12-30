@@ -1,0 +1,174 @@
+/* Tradle. Panelet til venstre har spillet, varekartet fyller resten. */
+:root{--energi:#4b3a30;--mat:#e5a823;--fisk:#008a9c;--metall:#b84a28;--kjemi:#8560dc;--skog:#38803a;--tekstil:#d14c8c;--teknologi:#2457b8;--tjeneste:#7c8892;--t-bak:#e9ede6;--t-flate:#fff;--t-gronn:#1f7a4d}
+:root[data-theme=dark]{--energi:#6d4f3c;--mat:#c4881a;--fisk:#00899a;--metall:#b84f2c;--kjemi:#8462d8;--skog:#3c823d;--tekstil:#c74e88;--teknologi:#3a6fd6;--tjeneste:#66727b;--t-bak:#141c18;--t-flate:#212c26;--t-gronn:#2f9b66;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--t-bak);color:var(--of-ink);font:15px/1.4 var(--of-ui);overflow:hidden}
+[hidden]{display:none!important}
+body :where(.t button,.t input){font:inherit;color:inherit}
+.t button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.t :focus-visible,#kilder :focus-visible{outline:3px solid #2f80ed;outline-offset:2px}
+.t{display:grid;grid-template-columns:clamp(330px,33vw,420px) minmax(0,1fr);height:100dvh}
+.t-panel{display:flex;flex-direction:column;gap:10px;min-height:0;padding:12px 14px 8px 30px;background:var(--t-flate);border-right:1px solid var(--of-line);overflow:hidden auto;scrollbar-width:thin}
+.t-scene{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;padding:8px 10px 10px;gap:6px}
+.t-kart{position:relative;flex:1;min-height:0}
+.t-kart:empty{border-radius:12px;background:var(--of-tint);animation:venter 1.2s ease-in-out infinite alternate}@keyframes venter{to{opacity:.45}}
+/* spillmåter */
+.t-modus,.t-faner,.t-niva,.t-aar{display:flex;gap:3px;padding:3px;border-radius:11px;background:var(--of-tint)}
+.t-modus{flex:none}
+.t-modus button,.t-faner button,.t-niva button,.t-aar button{flex:1;border:0;background:none;border-radius:8px;padding:6px 4px;font-weight:600;font-size:13.5px;white-space:nowrap;color:var(--of-muted)}
+.t-modus button:hover,.t-faner button:hover,.t-niva button:hover,.t-aar button:hover{color:var(--of-ink)}
+.t [aria-pressed=true]:is(.t-modus *,.t-faner *,.t-niva *,.t-aar *){background:var(--t-flate);color:var(--of-accent);box-shadow:0 1px 3px #0002}
+.t-spill-felt{display:flex;flex-direction:column;gap:9px;flex:none}
+.t-spm{margin:2px 0 0;font-size:17px;line-height:1.28;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.t-niva{align-self:flex-start}.t-niva button{padding:4px 12px;font-size:13px}.t-niva small{margin-left:5px;opacity:.65;font-weight:500}
+/* svarfelt */
+.t-felt{position:relative;display:flex;gap:7px}
+.t-felt input{flex:1;min-width:0;height:42px;padding:0 12px;border:1.5px solid var(--of-line);border-radius:10px;background:var(--t-flate);font-size:16px}
+.t-felt input:focus{outline:0;border-color:var(--of-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--of-accent) 22%,transparent)}
+.t-felt>button,.t-neste,.t-hint,.t-del,.t-spill{flex:none;border:0;border-radius:10px;font-weight:700;background:var(--t-gronn);color:#fff;padding:0 16px}
+.t-felt>button:disabled{background:var(--of-tint);color:var(--of-muted);cursor:default}
+.t-felt>button.puls{animation:puls .5s}
+@keyframes puls{40%{transform:scale(1.09)}}
+.t-liste{position:absolute;z-index:20;inset:46px 0 auto;margin:0;padding:4px;list-style:none;background:var(--t-flate);border:1px solid var(--of-line);border-radius:11px;box-shadow:0 10px 30px #0003}
+.t-liste li{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;cursor:pointer}
+.t-liste li:hover,.t-liste li[aria-selected=true]{background:var(--of-tint)}
+.t-meld{margin:-3px 0 0;font-size:13.5px;color:#b3422d}:root[data-theme=dark] .t-meld{color:#ff9c86}
+.t-les{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.flagg{flex:none;display:inline-block;width:30px;height:20px;background-image:var(--flagg);background-size:420px auto;background-position:calc(var(--x)*-30px) calc(var(--y)*-20px)}
+/* forslag */
+#tradleHistory{display:flex;flex-direction:column;gap:4px}
+.t-hode{display:grid;grid-template-columns:1fr auto 62px;gap:26px;font-size:12px;color:var(--of-muted);padding:0 5px;text-align:right}.t-hode :first-child{text-align:left}
+.tradle-row{display:grid;align-items:center;text-align:left;border:1px solid transparent;background:var(--of-canvas);border-radius:9px;min-height:32px;padding:3px 6px}
+#tradleHistory>.tradle-row{grid-template-columns:21px 30px minmax(0,1fr) auto 18px 50px;gap:6px}
+#tradleHistory>.tradle-row:hover{border-color:var(--of-line)}
+#tradleHistory>.tradle-row[aria-pressed=true]{border-color:var(--of-accent);background:var(--of-tint)}
+#tradleHistory>.tradle-row.ny{animation:rad .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes rad{from{opacity:0;transform:translateY(-8px) scale(.97)}}
+.nr{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--c,var(--of-tint));color:var(--k,inherit);font-size:12px;font-weight:700}
+.navn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14px}
+.km{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pil svg{display:block;width:18px;height:18px;fill:var(--of-ink);transform:rotate(var(--g));transition:transform .6s}
+.lik{position:relative;height:19px;border-radius:5px;background:var(--of-line);overflow:hidden}
+.lik i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--teknologi) 62%,var(--t-flate));border-radius:5px;animation:vokse .8s}
+@keyframes vokse{from{width:0}}
+.lik b{position:relative;display:block;text-align:right;padding-right:5px;font-size:12px;line-height:19px;font-variant-numeric:tabular-nums}
+.t-under{display:flex;flex-direction:column;gap:7px}.t-under:empty,#tradleHistory:empty{display:none}
+.t-hint{align-self:flex-start;background:var(--of-tint);color:var(--of-ink);padding:6px 13px;font-size:13.5px}
+.t-hint:hover,.t-del:hover{background:var(--of-line)}
+.t-hintlinje{margin:0;font-size:13.5px;line-height:1.25;padding-left:9px;border-left:3px solid var(--mat)}.t-hintlinje+.t-hintlinje{margin-top:-2px}
+/* globus */
+.t-globusplass{flex:1 1 200px;min-height:150px;display:flex;flex-direction:column;gap:5px}
+.t-globus{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden}
+.t-globus canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.t-globus canvas+canvas{cursor:grab;border-radius:14px}.t-globus canvas+canvas:active{cursor:grabbing}
+.t-globus.stor{border-radius:14px}
+.gl-navn{position:absolute;left:0;top:0;pointer-events:none;padding:3px 9px;border-radius:8px;background:#10211cE6;color:#fff;font-size:13px;font-weight:600;white-space:nowrap}
+.t-kunder{flex:none;display:flex;flex-wrap:wrap;gap:2px 9px;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.t-kunder small{width:100%;text-align:center;font-size:11.5px;font-weight:500;color:var(--of-muted)}
+.t-kunder span{display:inline-flex;gap:4px;align-items:center}.t-kunder .flagg{transform:scale(.8);margin:0 -3px}
+.t-panel footer{flex:none;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.t-panel footer>*{border:0;background:none;padding:5px 0;color:var(--of-muted);text-decoration:none;font-size:13px}.t-panel footer>:hover{color:var(--of-ink);text-decoration:underline}
+/* linja over varekartet */
+.t-topp{flex:none;display:flex;align-items:center;gap:12px;min-height:32px;padding:0 2px}
+.t-sum{font-size:14px;color:var(--of-muted)}.t-sum b{color:var(--of-ink);font-size:17px;margin-left:3px;font-variant-numeric:tabular-nums}
+.t-faner button{padding:5px 14px}.t-faner+.t-sum{margin-left:auto}
+.t-se{border:1px solid var(--of-line);background:var(--t-flate);border-radius:9px;padding:5px 12px;font-weight:600;font-size:13.5px}
+.t-felles{margin-left:auto;font-size:13px;color:var(--of-muted)}
+.t-hvem{display:flex;gap:8px;align-items:center;font-size:16px}
+.t-tid{flex:none;display:flex;gap:8px;align-items:center}.t-aar{flex:1}.t-aar button{font-variant-numeric:tabular-nums}.t-spill{height:35px;min-width:92px;font-size:13.5px}
+/* varekart */
+.vk{position:absolute;inset:0;overflow:hidden;border-radius:12px}
+.rute{position:absolute;left:0;top:0;border:0;margin:0;padding:6px 7px;border-radius:7px;overflow:hidden;text-align:left;color:#fff;background:linear-gradient(150deg,color-mix(in srgb,var(--f1) 88%,#fff),var(--f1) 55%,color-mix(in srgb,var(--f1) 90%,#000));display:flex;flex-direction:column;align-items:flex-start;font-size:var(--f);line-height:1.1;transition:transform .65s cubic-bezier(.3,.8,.3,1),width .65s cubic-bezier(.3,.8,.3,1),height .65s cubic-bezier(.3,.8,.3,1),opacity .35s,filter .35s;will-change:transform}
+.rute[data-kat=mat]{color:#2d2003}
+.rute.inn{animation:inn .5s cubic-bezier(.2,1.2,.4,1) both;animation-delay:var(--d)}
+@keyframes inn{from{opacity:0;scale:.6}}
+.rute.ut{opacity:0;pointer-events:none}.rute.svak{opacity:.3;filter:saturate(.4)}
+.rute.valgt,.rute:hover{box-shadow:inset 0 0 0 2.5px #fff,0 3px 14px #0005;z-index:3;opacity:1}
+.rn{font-weight:700;letter-spacing:-.01em;overflow-wrap:break-word;max-width:100%;position:relative}
+.rp{position:relative;white-space:nowrap;margin-top:auto;font-size:1.06em;font-weight:600;font-variant-numeric:tabular-nums;opacity:.95}
+.ri,.rb{line-height:0}.rute svg{fill:currentColor}
+.ri{position:relative;order:-1;margin-bottom:4px}.ri svg{width:var(--i);height:var(--i)}
+.rb{position:absolute;right:calc(var(--s)*-.13);bottom:calc(var(--s)*-.13);opacity:.13}.rb svg{width:var(--s);height:var(--s)}
+.rute[data-vis=tekst] .ri,.rute[data-vis=tekst] .rb,.rute[data-vis=ikon] :is(.rn,.rp,.rb),.rute[data-vis=tom]>*{display:none}
+.rute[data-vis=ikon]{align-items:center;justify-content:center;padding:0}.rute[data-vis=ikon] .ri{margin:0}
+[data-kat=energi]{--f1:var(--energi)}[data-kat=mat]{--f1:var(--mat)}[data-kat=fisk]{--f1:var(--fisk)}[data-kat=metall]{--f1:var(--metall)}[data-kat=kjemi]{--f1:var(--kjemi)}[data-kat=skog]{--f1:var(--skog)}[data-kat=tekstil]{--f1:var(--tekstil)}[data-kat=teknologi]{--f1:var(--teknologi)}[data-kat=tjeneste],[data-kat=annet]{--f1:var(--tjeneste)}
+.vk-kort{position:absolute;z-index:6;left:0;top:0;width:max-content;max-width:min(268px,calc(100% - 8px));padding:9px 12px 10px;border-radius:11px;background:var(--t-flate);color:var(--of-ink);box-shadow:0 8px 28px #0005,0 0 0 1px var(--of-line);pointer-events:none;font-size:13.5px;display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:baseline}
+.vk-kort strong{font-size:15px}.vk-kort b{font-size:15px;font-variant-numeric:tabular-nums}.vk-kort p{grid-column:1/-1;margin:2px 0 0;color:var(--of-muted);line-height:1.35}
+.ik{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--f1);color:#fff}.ik[data-kat=mat]{color:#2d2003}.ik svg{width:20px;height:20px;fill:currentColor}
+/* fasit og bonus */
+.t-spm.fasit{display:flex;align-items:center;gap:12px;font-size:24px;line-height:1.1}
+.fasit small{display:block;font-size:13.5px;font-weight:600;color:var(--of-muted);letter-spacing:0;margin-bottom:2px}.fasit.vant small{color:var(--t-gronn)}
+.stortflagg{height:44px;max-width:80px;border-radius:5px;box-shadow:0 1px 5px #0004}.vant .stortflagg{animation:flagg .7s cubic-bezier(.2,1.5,.4,1)}
+@keyframes flagg{from{scale:.3;rotate:-14deg;opacity:0}}
+.t-spor{display:flex;gap:5px;align-items:center}
+.spor{padding:3px 4px;min-height:0;background:var(--t-flate);border:0;border-bottom:4px solid var(--c);border-radius:6px}.spor[aria-pressed=true]{background:var(--of-tint)}
+.t-del{margin-left:auto;background:var(--of-tint);color:var(--of-ink);padding:6px 13px;font-size:13.5px}
+.t-hvorfor{margin:0;font-size:14.5px}
+.t-bonus{border-top:1px solid var(--of-line);padding-top:8px;display:grid;gap:7px}
+.t-bhode{display:flex;justify-content:space-between;align-items:baseline;color:var(--of-muted);font-size:12.5px}.t-hopp{border:0;background:none;padding:0;text-decoration:underline;font-size:12.5px;color:var(--of-muted)}
+.t-bonus strong{font-size:15px;line-height:1.28}
+.t-valg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.t-valg.tall{grid-template-columns:repeat(3,1fr)}
+.t-valg button{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 8px;border:1.5px solid var(--of-line);background:var(--t-flate);border-radius:10px;font-size:13.5px;font-weight:600;line-height:1.15;text-align:left}
+.t-valg.tall button{justify-content:center;font-size:16px}.t-valg .ik{width:28px;height:28px}
+.t-valg span{min-width:0;overflow-wrap:anywhere;hyphens:auto}.t-valg:has(.ik) button{padding:4px 6px;gap:7px;font-size:13px}.t-valg:has(.ik) .ik{width:26px;height:26px}
+.t-valg button:enabled:hover{border-color:var(--of-accent);background:var(--of-tint)}.t-valg button:disabled{cursor:default}
+.t-valg .rett{border-color:var(--t-gronn);background:color-mix(in srgb,var(--t-gronn) 20%,var(--t-flate))}.t-valg .feil{border-color:#c0392b;background:color-mix(in srgb,#c0392b 17%,var(--t-flate))}.t-valg .ute{opacity:.5}
+.t-bsvar{display:flex;gap:10px;align-items:center}.t-bsvar p{margin:0;flex:1;font-size:14px}
+.t-neste{min-height:38px;font-size:14px;align-self:center}.t-neste:hover,.t-felt>button:enabled:hover,.t-spill:hover{filter:brightness(1.1)}
+.t-slutt{display:flex;gap:10px;align-items:center;border-top:1px solid var(--of-line);padding-top:9px}.t-slutt p{flex:1;margin:0;font-size:13.5px;font-weight:600}.t-imorgen{margin:-2px 0 0;font-size:12.5px;color:var(--of-muted);text-align:right}
+/* på rad */
+.t-poeng{display:flex;gap:18px;font-size:13.5px;color:var(--of-muted)}.t-poeng b{font-size:19px;color:var(--of-ink);margin-left:3px}
+.fire{margin-top:3px}.fire button{min-height:46px;font-size:14px}
+.fire kbd{font:700 12px var(--of-ui);display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--of-tint);flex:none}
+.fire span{hyphens:manual}.t-valg.fire button{position:relative;padding:4px 5px 4px 15px;gap:7px}.t-valg.fire kbd{position:absolute;left:3px;top:3px;width:17px;height:17px}
+/* topp 5 */
+.t-spm.vare{display:flex;gap:11px;align-items:center}.t-spm.vare .ik{width:44px;height:44px;border-radius:11px}.t-spm.vare svg{width:29px;height:29px}
+.t-fem{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.t-fem li{display:grid;grid-template-columns:21px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.t-fem .sl{position:relative;display:flex;align-items:center;gap:8px;height:34px;padding:0 9px;border-radius:8px;background:var(--of-canvas);overflow:hidden}
+.t-fem .sl>*{position:relative}.t-fem .sl>i:first-child{position:absolute;inset:0 auto 0 0;width:var(--a);background:var(--of-line);transition:background .4s}
+.t-fem .funnet .sl>i:first-child{background:color-mix(in srgb,var(--t-gronn) 45%,var(--t-flate))}.t-fem .glapp .sl>i:first-child{background:color-mix(in srgb,#d65a3c 40%,var(--t-flate))}
+.t-fem .ny .sl{animation:rad .5s}.t-fem b{font-variant-numeric:tabular-nums;font-size:13.5px;text-align:right}
+.t-bom{margin:0;display:flex;flex-wrap:wrap;gap:5px 12px;font-size:13px}.t-bom span{display:inline-flex;gap:5px;align-items:center}.t-bom small{color:var(--of-muted)}.t-bom .flagg{transform:scale(.8);margin:0 -2px}
+.t-liv{margin:0;font-size:13.5px;color:var(--of-muted)}
+body[data-modus=topp] .t-globusplass{display:none}body[data-modus=topp] .t-panel footer{margin-top:auto}
+.t-feil{margin:40px auto;max-width:300px;text-align:center}
+#kilder{max-width:min(520px,calc(100vw - 32px));border:0;border-radius:16px;padding:20px 24px;background:var(--of-paper);color:var(--of-ink);box-shadow:0 20px 60px #0006}#kilder::backdrop{background:#0b1613a6}
+#kilder h2{margin:0 0 8px;font-size:19px}#kilder p{margin:0 0 9px;font-size:14.5px}#kilder a{color:var(--of-accent)}#kilder button{border:0;border-radius:9px;padding:8px 18px;background:var(--t-gronn);color:#fff;font:700 14px var(--of-ui);cursor:pointer}
+/* fagmenyen på smale skjermer */
+.geo-menu{border:0;padding:0;margin:0;height:100dvh;max-height:none;width:min(340px,92vw);max-width:none;background:var(--of-paper);color:var(--of-ink)}.geo-menu::backdrop{background:#0b1613a6}
+.geo-menu-head{display:flex;align-items:center;gap:8px;padding:12px 14px;position:sticky;top:0;background:var(--of-paper)}
+.panel-header{flex:none}.map-toolbar{display:flex;gap:8px}
+@media(min-width:861px){body.atlas-nav .t-scene{padding-left:10px}}
+@media(max-width:860px) and (min-width:761px){.t-panel{position:relative;padding-left:14px}.panel-header{position:absolute;top:10px;left:14px}.t-modus{margin-left:42px}.t-modus button{font-size:13px}.t-valg.fire button{font-size:13px}}
+@media(min-width:761px) and (max-height:640px){.t-panel{gap:7px;padding-top:9px}.t-globusplass{min-height:118px}.t-under{gap:5px}.t-valg button{min-height:36px}.t-panel footer>*{padding:2px 0}}
+@media(max-width:760px){
+ body{overflow:auto}html,body{height:auto}
+ .t{display:flex;flex-direction:column;height:auto;min-height:100dvh}
+ .t-panel{display:contents}
+ .t-panel>*{margin-inline:10px}
+ .panel-header{position:absolute;top:8px;left:10px;margin:0;z-index:3}
+ .t-modus{order:0;margin:8px 10px 0 52px;height:34px}.t-modus button{padding:4px 2px;font-size:13px}
+ .t-scene{order:2;height:clamp(250px,46dvh,440px);padding:6px 10px 0;gap:3px;flex:none}
+ .t-spill-felt{order:1;margin-top:9px}
+ .t-topp{min-height:27px}.t-sum b{font-size:15px}.t-faner button{padding:4px 9px;font-size:13px}
+ .t-spm{font-size:16px}
+ .t-globusplass{order:4;height:300px;flex:none;margin-top:8px}
+ .t-panel footer{order:5;padding-bottom:12px}
+ /* Skjemaet og svarene ligger under varekartet, spørsmålet over. */
+ .t-spill-felt{display:contents}
+ .t-spill-felt>*{margin-inline:10px}
+ .t-spm{order:1;margin-top:9px}.t-niva{order:1;margin-top:6px}
+ .t-felt,.t-meld,#tradleHistory,.t-under{order:3;margin-top:8px}
+ .t-felt{z-index:8}
+ body[data-modus=topp] .t-scene{order:4;height:340px}
+ body[data-ferdig="1"] .t-under{order:3}
+ .fire button{min-height:50px}
+ .t-tid .t-aar button{font-size:12px;padding:6px 1px}.t-spill{min-width:74px;padding:0 9px}
+ #tradleHistory>.tradle-row{min-height:38px;background:var(--t-flate)}#tradleHistory>.tradle-row[aria-pressed=true]{background:var(--of-tint)}
+ .t-faner+.t-sum .merke{display:none}.t-fem .sl{background:var(--t-flate)}
+ body:not([data-modus=topp]) .t-liste{inset:auto 0 46px}
+ .t-felles{font-size:12px}.t-hvem{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){.t *,.t *::before{animation:none!important;transition:none!important}}

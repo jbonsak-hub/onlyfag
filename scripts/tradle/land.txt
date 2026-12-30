@@ -1,0 +1,199 @@
+# ISO | nivå (1 = kjent land, 2 = resten, 0 = kan gjettes, men er aldri fasit) | andre navn | hvorfor (norsk) | hvorfor (engelsk)
+AFG|2||Tørre daler med mye sol passer for druer, nøtter og tørket frukt. Lite industri gjør at jordbruk dominerer.|Dry, sunny valleys suit grapes, nuts and dried fruit. With little industry, farming dominates.
+AGO|1||Olja ligger under havbunnen utenfor kysten, og diamantene i gamle vulkanrør i innlandet.|The oil lies under the seabed off the coast, and the diamonds in old volcanic pipes inland.
+ALB|2||Strender ved Adriaterhavet og lave priser har gjort turisme til den viktigste inntekten.|Adriatic beaches and low prices have made tourism the main source of income.
+AND|0|||
+ARE|1|Emiratene,UAE,Dubai|Landet startet med olje, men har bygd store havner og flyplasser midt mellom Europa og Asia.|The country began with oil but has built huge ports and airports midway between Europe and Asia.
+ARG|1||Pampas er en av verdens beste jordbrukssletter. Her dyrkes soya og mais, og kyrne beiter.|The Pampas is one of the best farming plains in the world, with soya, maize and cattle.
+ARM|2||Mye gull og elektronikk blir kjøpt inn og solgt videre til andre land.|Much of the gold and electronics is bought in and sold on to other countries.
+ATG|0|||
+AUS|1||Jernmalm og kull ligger nær overflaten og graves ut i enorme dagbrudd. Kina er den største kunden.|Iron ore and coal lie close to the surface and are dug from huge open pits. China is the biggest customer.
+AUT|1||Alpene trekker turister hele året, og industrien leverer deler og maskiner til Tyskland.|The Alps draw tourists all year, and industry supplies parts and machines to Germany.
+AZE|2|Azerbaijan|Olje og gass fra Det kaspiske hav går i rør til Europa.|Oil and gas from the Caspian Sea are piped to Europe.
+BDI|0|||
+BEL|1||Antwerpen har en av Europas største havner, med store fabrikker for medisin, kjemi og diamanthandel.|Antwerp has one of Europe's largest ports, with big medicine and chemical plants and a diamond trade.
+BEN|2||Bomull trives i den tørre delen av landet og er viktigste inntekt for mange småbønder.|Cotton thrives in the drier part of the country and is the main income for many small farmers.
+BFA|2||Gullgruvene står for nesten alt. Landet har ingen kyst, og jorda er tørr.|Gold mines account for almost everything. The country has no coast and its soil is dry.
+BGD|1||Mange mennesker og lave lønninger har gjort landet til en av verdens største produsenter av klær.|A large population and low wages have made the country one of the world's biggest clothing producers.
+BGR|2||Kobbergruver, strender ved Svartehavet og fabrikker som leverer til resten av EU.|Copper mines, Black Sea beaches and factories supplying the rest of the EU.
+BHR|2||Billig gass gir billig strøm, og det trengs for å lage aluminium. Banker er også viktige.|Cheap gas gives cheap electricity, which aluminium needs. Banking is also important.
+BHS|1|Bahamas|Hundrevis av øyer med strender ligger like ved USA. Nesten alt handler om turister.|Hundreds of islands with beaches lie just off the USA. Almost everything is about tourists.
+BIH|2|Bosnia|Skoger og metallverk gir møbler, planker og ståldeler til nabolandene.|Forests and metalworks provide furniture, timber and steel parts for the neighbours.
+BLR|0|Hviterussland|||
+BLZ|2||Et langt korallrev trekker dykkere, og det varme klimaet passer for sukkerrør og bananer.|A long coral reef attracts divers, and the hot climate suits sugar cane and bananas.
+BOL|2||Gass i lavlandet, og sølv, tinn og sink i Andesfjellene, der det har vært gruver i nesten 500 år.|Gas in the lowlands, and silver, tin and zinc in the Andes, mined for almost 500 years.
+BRA|1||Stort land med plass til soya, sukkerrør og kveg. Olja kommer fra dypt vann utenfor Rio.|A huge country with room for soya, sugar cane and cattle. The oil comes from deep water off Rio.
+BRB|2||Rom lages av sukkerrør, som har vært dyrket på øya siden 1600-tallet.|Rum is made from sugar cane, grown on the island since the 1600s.
+BRN|2||Et lite land på Borneo som lever av olje og gass under havbunnen.|A small country on Borneo that lives off oil and gas beneath the seabed.
+BTN|2||Bratte fjell og mye regn gir vannkraft. Strømmen brukes til å lage metaller som selges til India.|Steep mountains and heavy rain give hydropower, used to make metals sold to India.
+BWA|2||Noen av verdens rikeste diamantgruver ligger i Kalahari. Safari er også viktig.|Some of the world's richest diamond mines lie in the Kalahari. Safaris matter too.
+CAF|2||Regnskogen i sør gir tømmer, og diamanter vaskes ut av elvegrus.|Rainforest in the south gives timber, and diamonds are washed out of river gravel.
+CAN|1||Landet har enorme mengder olje i sand, mye skog og bilfabrikker like ved USA.|The country has vast oil sands, large forests and car factories right beside the USA.
+CHE|1||Lite land uten råvarer, men med dyre produkter: medisiner, klokker og gull som renses her.|A small country without raw materials but with costly products: medicines, watches and refined gold.
+CHL|1||Atacamaørkenen har verdens største kobbergruver. Fjordene i sør har lakseoppdrett.|The Atacama Desert has the world's largest copper mines. The fjords in the south have salmon farms.
+CHN|1||Verdens største fabrikkland. Mange deler lages og settes sammen i de samme byene langs kysten.|The world's biggest factory nation. Many parts are made and assembled in the same coastal cities.
+CIV|1|Côte d'Ivoire,Cote d'Ivoire|Varmt og vått hele året. Ingen land dyrker mer kakao.|Hot and wet all year. No country grows more cocoa.
+CMR|2||Olje fra havet og kakao og tømmer fra regnskogen.|Oil from the sea, and cocoa and timber from the rainforest.
+COD|1|DR Kongo,Kongo-Kinshasa,DRC|Kobberbeltet i sør har noe av den rikeste malmen i verden. Der finnes også kobolt til batterier.|The Copperbelt in the south has some of the richest ore in the world, plus cobalt for batteries.
+COG|2|Kongo-Brazzaville,Republikken Kongo|Olje pumpes opp utenfor kysten. Kobberet er ofte fraktet inn fra nabolandet og sendt videre.|Oil is pumped offshore. The copper is often brought in from the neighbour and shipped on.
+COL|1||Olje og kull i lavlandet, kaffe i passe varme fjellsider i Andes.|Oil and coal in the lowlands, coffee on mild mountainsides in the Andes.
+COM|2||Vulkanjord og fuktig varme på øyene passer for nellik, vanilje og ylang-ylang til parfyme.|Volcanic soil and humid heat on the islands suit cloves, vanilla and ylang-ylang for perfume.
+CPV|2|Cabo Verde|Tørre øyer i Atlanterhavet med sol hele året. Tunfisk legges på boks.|Dry Atlantic islands with sun all year. Tuna is canned here.
+CRI|1||Kjent for ananas og bananer, men i dag tjener landet mest på fabrikker for medisinsk utstyr.|Known for pineapples and bananas, but today factories making medical equipment earn the most.
+CUB|1||Tobakk fra Pinar del Río blir til verdens mest kjente sigarer.|Tobacco from Pinar del Río becomes the world's most famous cigars.
+CYP|2||Lave skatter har trukket til seg IT-selskaper, banker og rederier. Turistene kommer for sola.|Low taxes have attracted IT firms, banks and shipping companies. Tourists come for the sun.
+CZE|1|Den tsjekkiske republikk,Czech Republic|Lang industritradisjon midt i Europa. Škoda og mange delefabrikker leverer til Tyskland.|A long industrial tradition in the middle of Europe. Škoda and many parts factories supply Germany.
+DEU|1||Europas største industriland. Store bilmerker, maskiner og kjemi selges over hele verden.|Europe's largest industrial country. Big car brands, machines and chemicals sell worldwide.
+DJI|2||Ligger ved innløpet til Rødehavet. Havna betjener nabolandet Etiopia, som ikke har kyst.|Lies at the entrance to the Red Sea. Its port serves neighbouring Ethiopia, which has no coast.
+DMA|0|||
+DNK|1||Mærsk er et av verdens største rederier. Flatt og fruktbart land gir mye svinekjøtt.|Maersk is one of the world's largest shipping lines. Flat, fertile land gives a lot of pork.
+DOM|2|Dominikanske republikk|Strender i Karibia, sigarer og fabrikker som lager medisinsk utstyr til USA.|Caribbean beaches, cigars and factories making medical equipment for the USA.
+DZA|1||Store gassfelt ligger under Sahara. Rørledninger går under Middelhavet til Spania og Italia.|Large gas fields lie under the Sahara. Pipelines run beneath the Mediterranean to Spain and Italy.
+ECU|1||Ingen selger mer bananer. Reker oppdrettes i dammer langs den varme kysten.|No one sells more bananas. Prawns are farmed in ponds along the warm coast.
+EGY|1||Pyramidene trekker turister, og skip betaler for å bruke Suezkanalen.|The pyramids draw tourists, and ships pay to use the Suez Canal.
+ERI|2||Noen få store gruver i høylandet står for nesten all eksport.|A few big mines in the highlands account for almost all exports.
+ESP|1||Et av verdens mest besøkte land. Bilfabrikker og store jordbruksområder i sør leverer til Europa.|One of the world's most visited countries. Car plants and large farms in the south supply Europe.
+EST|2||Et lite land med mange IT-selskaper og mye skog.|A small country with many IT companies and a lot of forest.
+ETH|1||Kaffen stammer herfra. Ethiopian Airlines er Afrikas største flyselskap.|Coffee originated here. Ethiopian Airlines is Africa's largest airline.
+FIN|1||Tre firedeler av landet er skog. Papir og maskiner har fått følge av IT og spill.|Three quarters of the country is forest. Paper and machines have been joined by IT and games.
+FJI|2||Øyer med korallrev i Stillehavet. Vann på flaske selges helt til USA.|Pacific islands with coral reefs. Bottled water is sold as far away as the USA.
+FRA|1||Airbus bygger fly i Toulouse. Vin, parfyme og vesker er kjente merkevarer.|Airbus builds aircraft in Toulouse. Wine, perfume and handbags are famous brands.
+FRO|1|Færøyane|Øyene ligger midt i rikt hav og har lakseoppdrett i fjordene. Nesten alt er fisk.|The islands lie in rich seas and farm salmon in the fjords. Almost everything is fish.
+FSM|0|Mikronesia||
+GAB|2||Olje utenfor kysten, mangan i gruver i innlandet og tømmer fra regnskogen.|Oil offshore, manganese mines inland and timber from the rainforest.
+GBR|1|UK,England,Great Britain,Britain|London er et av verdens største finanssentre. Rolls-Royce lager flymotorer.|London is one of the world's biggest financial centres. Rolls-Royce makes aircraft engines.
+GEO|2||Bruktbiler fra USA blir solgt videre i regionen. Vin har vært laget her i 8000 år.|Used cars from the USA are sold on in the region. Wine has been made here for 8,000 years.
+GHA|1||Kolonimakten kalte landet Gullkysten. Gull er fortsatt viktigst, sammen med kakao og olje.|The colonial power called it the Gold Coast. Gold is still the most important, with cocoa and oil.
+GIN|2|Guinea-Conakry|Landet har verdens største forekomster av bauksitt. Malmen sendes til Kina og blir til aluminium.|The country has the world's largest bauxite deposits. The ore goes to China and becomes aluminium.
+GMB|2||Smal landstripe langs en elv, med strender som trekker europeere om vinteren.|A narrow strip of land along a river, with beaches that attract Europeans in winter.
+GNB|2||Cashewtrær tåler den lange tørketida. De fleste familier på landet lever av nøttene.|Cashew trees survive the long dry season. Most rural families live off the nuts.
+GNQ|2||Olje og gass fra havbunnen gjorde landet rikt på papiret, men pengene er ujevnt fordelt.|Oil and gas from the seabed made the country rich on paper, but the money is unevenly shared.
+GRC|1||Øyer, sol og historie trekker turister. Greske redere eier noen av verdens største flåter.|Islands, sun and history draw tourists. Greek shipowners own some of the world's largest fleets.
+GRD|0|||
+GRL|1||Bare kysten er isfri. Havet utenfor er rikt på reker og kveite.|Only the coast is ice-free. The sea outside is rich in prawns and halibut.
+GTM|2||Fruktbar vulkanjord og ulike høyder gir kaffe i fjellet og bananer i lavlandet.|Fertile volcanic soil at different heights gives coffee in the hills and bananas in the lowlands.
+GUY|2||Olje ble funnet utenfor kysten i 2015. Siden har økonomien vokst raskere enn nesten alle andre.|Oil was found offshore in 2015. Since then the economy has grown faster than almost any other.
+HKG|0|Hong Kong||
+HND|2||Kaffe fra fjellene, og klær og bilkabler fra fabrikker som leverer til USA.|Coffee from the mountains, and clothes and car wiring from factories supplying the USA.
+HRV|1||Over tusen øyer og gamle byer som Dubrovnik gjør turisme viktigere enn i nesten hele resten av EU.|Over a thousand islands and old cities such as Dubrovnik make tourism more important than almost anywhere else in the EU.
+HTI|2||Klær sys på fabrikker nær hovedstaden og selges tollfritt til USA.|Clothes are sewn in factories near the capital and sold duty-free to the USA.
+HUN|1||Bilfabrikker for tyske merker og store batterifabrikker eid av asiatiske selskaper.|Car plants for German brands and big battery factories owned by Asian companies.
+IDN|1||Verdens største produsent av palmeolje. Kull graves ut på Borneo.|The world's largest palm oil producer. Coal is dug out on Borneo.
+IND|1||Mange unge med utdanning og god engelsk gjør at IT-tjenester er størst.|Many young, educated English speakers make IT services the biggest export.
+IRL|1||Lav skatt har fått Google, Apple og store medisinselskaper til å legge hovedkontor her.|Low tax has led Google, Apple and big drug companies to set up headquarters here.
+IRN|1||Straffetiltak fra andre land gjør at mye oljesalg ikke vises i tallene. Plast og metanol lages av gass.|Sanctions mean much of the oil trade is missing from the figures. Plastic and methanol are made from gas.
+IRQ|1||Noen av verdens største oljefelt ligger nær overflaten og er billige å utvinne.|Some of the world's largest oil fields lie near the surface and are cheap to tap.
+ISL|1||Billig strøm fra elver og varme kilder brukes til aluminium. Havet gir fisk, og naturen gir turister.|Cheap power from rivers and hot springs makes aluminium. The sea gives fish, and nature brings tourists.
+ISR|1||Mange teknologiselskaper lager programvare og databrikker. Diamanter slipes i Tel Aviv.|Many technology companies make software and chips. Diamonds are cut in Tel Aviv.
+ITA|1||Mange familiebedrifter lager maskiner. Klær, møbler og mat er sterke merkevarer.|Many family firms make machines. Clothes, furniture and food are strong brands.
+JAM|1||Strender og musikk trekker turister. Den røde jorda er full av bauksitt.|Beaches and music draw tourists. The red soil is full of bauxite.
+JOR|2||Petra og Dødehavet trekker turister. Fra ørkenen kommer fosfat til kunstgjødsel.|Petra and the Dead Sea draw tourists. The desert provides phosphate for fertiliser.
+JPN|1||Lite råvarer, men verdensledende på biler og maskiner. Toyota er blant de største bilmerkene i verden.|Few raw materials, but world-leading in cars and machines. Toyota is one of the largest car makers.
+KAZ|1||Et enormt innland med olje, kobber og mest uran av alle land.|A vast inland country with oil, copper and more uranium production than any other country.
+KEN|1||Høylandet ligger ved ekvator, men er kjølig. Det passer for te og for roser som flys til Europa.|The highlands lie on the equator but are cool, ideal for tea and for roses flown to Europe.
+KGZ|2|Kirgistan|En stor gullgruve ligger over 4000 meter over havet i Tian Shan-fjellene.|A large gold mine lies over 4,000 metres above sea level in the Tian Shan mountains.
+KHM|1||Klær, sko og vesker sys på fabrikker rundt Phnom Penh. Tempelbyen Angkor trekker turister.|Clothes, shoes and bags are sewn around Phnom Penh. The temples of Angkor draw tourists.
+KIR|0|||
+KNA|0|||
+KOR|1||Samsung lager databrikker, og Hyundai lager biler. Landet har nesten ingen råvarer.|Samsung makes chips and Hyundai makes cars. The country has almost no raw materials.
+KWT|2||Et lite land over et av verdens største oljefelt.|A small country on top of one of the world's largest oil fields.
+LAO|2||Demninger i Mekong og sideelvene lager strøm som selges til Thailand.|Dams on the Mekong and its tributaries make electricity sold to Thailand.
+LBN|2||Etter økonomisk krise og krig er mye av eksporten brukte biler, gull og skrap.|After economic crisis and war, much of the export is used cars, gold and scrap.
+LBR|2||Mange skip er registrert her uten å være eid her. Fra landet selv kommer gull, jernmalm og gummi.|Many ships are registered here without being owned here. The land itself gives gold, iron ore and rubber.
+LBY|1||Olja under Sahara er av god kvalitet og ligger nær kundene i Europa.|The oil under the Sahara is high quality and close to customers in Europe.
+LCA|0|Saint Lucia||
+LKA|1||Fuktige fjellsider gir te. Undertøy sys for store klesmerker.|Wet mountainsides give tea. Underwear is sewn for big clothing brands.
+LSO|2||Hele landet ligger høyere enn 1400 meter over havet. Sauene gir ull, og gruvene gir diamanter.|The whole country lies above 1,400 metres. Sheep give wool, and mines give diamonds.
+LTU|2||Tusenvis av trailere fra Litauen kjører varer for resten av Europa.|Thousands of Lithuanian lorries carry goods for the rest of Europe.
+LUX|1||Verdens nest største senter for investeringsfond, etter USA.|The world's second-largest centre for investment funds, after the USA.
+LVA|2||Halve landet er skog, så tømmer og planker er viktige.|Half the country is forest, so logs and timber are important.
+MAC|0|Macau||
+MAR|1||Har mesteparten av verdens fosfat. Renault lager biler her og sender dem over til Europa.|Holds most of the world's phosphate. Renault makes cars here and ships them to Europe.
+MDA|2||Svart, fruktbar jord gir solsikker, korn og vindruer.|Black, fertile soil gives sunflowers, grain and grapes.
+MDG|1||Ingen dyrker mer vanilje. En stor gruve gir nikkel.|No one grows more vanilla. A large mine provides nickel.
+MDV|1||Over tusen små koralløyer, ofte med ett hotell på hver øy.|Over a thousand small coral islands, often with one hotel per island.
+MEX|1||Mange fabrikker ligger rett sør for grensa og leverer biler og elektronikk til USA.|Many factories just south of the border supply cars and electronics to the USA.
+MHL|0|||
+MKD|2|Makedonia,Macedonia|En stor fabrikk lager katalysatorer til europeiske bilfabrikker.|A large factory makes catalytic converters for European car plants.
+MLI|2||Et av Afrikas største gullproduserende land. Bomull dyrkes langs elva Niger.|One of Africa's largest gold producers. Cotton is grown along the Niger River.
+MLT|2||Liten øystat med nettspill, IT, rederier og turister.|A small island state with online gaming, IT, shipping and tourists.
+MMR|1|Burma|Gass fra havet går til Thailand og Kina. Bønner sendes til India.|Gas from the sea goes to Thailand and China. Beans go to India.
+MNE|2||Fjell rett ved Adriaterhavet gir både turisme og vannkraft.|Mountains right beside the Adriatic give both tourism and hydropower.
+MNG|1||Store kull- og kobbergruver i Gobiørkenen ligger like ved grensa til Kina.|Large coal and copper mines in the Gobi Desert lie close to the border with China.
+MOZ|2||Kull fra innlandet, gass fra havet og et stort aluminiumsverk ved hovedstaden.|Coal from inland, gas from the sea and a large aluminium smelter near the capital.
+MRT|2||Noen av verdens lengste tog frakter jernmalm gjennom Sahara til kysten. Havet utenfor er fullt av fisk.|Some of the world's longest trains carry iron ore across the Sahara to the coast. The sea is full of fish.
+MUS|2||Øya lever av strender, sukkerrør og tunfisk på boks.|The island lives off beaches, sugar cane and canned tuna.
+MWI|2||Tobakk har vært hovedinntekten i over hundre år. Få land er så avhengige av én plante.|Tobacco has been the main income for over a century. Few countries depend so much on one plant.
+MYS|1||Penang er et av verdens viktigste steder for å teste og pakke databrikker.|Penang is one of the world's key places for testing and packaging chips.
+NAM|1||Ørkenen har uran, og diamanter hentes opp fra havbunnen med spesialskip.|The desert has uranium, and diamonds are lifted from the seabed by special ships.
+NER|2||Urangruver i Sahara og en ny oljeledning til kysten av Benin. I sør dyrkes sesam.|Uranium mines in the Sahara and a new oil pipeline to the coast of Benin. Sesame is grown in the south.
+NGA|1||Olje og gass fra deltaet til elva Niger står for nesten alt.|Oil and gas from the Niger River delta account for almost everything.
+NIC|2||Gull, storfekjøtt og klær som sys for butikker i USA.|Gold, beef and clothes sewn for shops in the USA.
+NLD|1|Holland|Rotterdam er Europas største havn. Drivhusene gir blomster og grønnsaker, og ASML lager maskinene bak databrikker.|Rotterdam is Europe's largest port. Greenhouses give flowers and vegetables, and ASML makes the machines behind chips.
+NOR|1||Olje og gass fra Nordsjøen og Norskehavet, og mest oppdrettslaks av alle land.|Oil and gas from the North Sea and Norwegian Sea, and more farmed salmon than any other country.
+NPL|2||Fjellturister og tepper som knyttes for hånd.|Trekking tourists and carpets knotted by hand.
+NRU|0|||
+NZL|1||Gras hele året gir mye melk. Nesten ingen land selger mer melkepulver og lammekjøtt.|Grass all year gives plenty of milk. Hardly any country sells more milk powder and lamb.
+OMN|2||Olje og gass, og naturen ved havet trekker stadig flere turister.|Oil and gas, while the coast attracts more and more tourists.
+PAK|1||Bomull dyrkes langs Indus og blir til håndklær, sengetøy og bukser.|Cotton is grown along the Indus and becomes towels, bed linen and trousers.
+PAN|1||Skip betaler for å seile gjennom Panamakanalen. Flyplassen er et knutepunkt i Amerika.|Ships pay to sail through the Panama Canal. The airport is a hub for the Americas.
+PER|1||Andesfjellene er fulle av kobber og gull. Tørr kystørken med vann fra elver gir avokado og blåbær.|The Andes are full of copper and gold. The dry coast, watered by rivers, gives avocados and blueberries.
+PHL|1|Filipinene|Kundesentre for engelskspråklige selskaper og fabrikker for databrikker.|Call centres for English-speaking companies and factories for computer chips.
+PLW|0|||
+PNG|2||Gass, gull og kobber fra fjellene, palmeolje og tømmer fra regnskogen.|Gas, gold and copper from the mountains, palm oil and timber from the rainforest.
+POL|1||Lavere lønninger enn i Tyskland har gjort landet til fabrikk for bildeler og møbler.|Lower wages than in Germany have made the country a factory for car parts and furniture.
+PRK|2||Straffetiltak stopper nesten all handel. Parykker og kunstige øyevipper sys av hår fra Kina.|Sanctions block almost all trade. Wigs and false eyelashes are made with hair from China.
+PRT|1||Sol og kyst trekker turister. Landet er størst i verden på kork.|Sun and coast draw tourists. The country leads the world in cork.
+PRY|2||Soya og kveg på store sletter. Itaipú er et av verdens største vannkraftverk, og strømmen går til Brasil.|Soya and cattle on wide plains. Itaipú is one of the world's largest hydropower plants, supplying Brazil.
+PSE|0|||
+QAT|1||Verdens største gassfelt ligger under havet her. Gassen kjøles ned og sendes med skip.|The world's largest gas field lies under the sea here. The gas is cooled and sent by ship.
+ROU|1||Dacia lager biler her, og mange programmerere jobber for utenlandske selskaper.|Dacia makes cars here, and many programmers work for foreign companies.
+RUS|1||Olje, gass og kull fra Sibir. Etter 2022 har mye av salget flyttet seg fra Europa til Kina og India.|Oil, gas and coal from Siberia. Since 2022 much of the trade has shifted from Europe to China and India.
+RWA|2||Turister betaler mye for å se fjellgorillaene. Høylandet gir kaffe og te.|Tourists pay a lot to see the mountain gorillas. The highlands give coffee and tea.
+SAU|1||Enorme oljefelt nær overflaten. Millioner av pilegrimer reiser til Mekka hvert år.|Huge oil fields near the surface. Millions of pilgrims travel to Mecca every year.
+SDN|2||Gjetere driver sauer og kameler. Sesam og peanøtter tåler den korte regntida.|Herders keep sheep and camels. Sesame and peanuts cope with the short rainy season.
+SEN|1||Olje fra havet kom i gang i 2024. Fosfat, gull og fisk har vært viktige lenge.|Offshore oil started in 2024. Phosphate, gold and fish have long been important.
+SGP|1||Liten bystat ved en av verdens travleste skipsleder. Lever av havn, bank og databrikker.|A small city state beside one of the world's busiest shipping lanes. It lives off its port, banks and chips.
+SLB|2||Mesteparten er tømmer fra regnskogen. Tunfisk legges på boks.|Most of it is timber from the rainforest. Tuna is canned.
+SLE|2||Jernmalm, titanmalm og diamanter graves ut. Nesten alt sendes råt ut av landet.|Iron ore, titanium ore and diamonds are mined. Nearly everything leaves the country raw.
+SLV|2||Surfestrender og trygghet har gitt mange flere turister. T-skjorter sys for USA.|Surf beaches and better safety have brought many more tourists. T-shirts are sewn for the USA.
+SMR|0|||
+SOM|2||Tørt land der mange lever av å gjete. Sauer og geiter sendes levende over havet til Saudi-Arabia.|Dry land where many are herders. Sheep and goats are shipped alive to Saudi Arabia.
+SRB|2||Fiat og mange delefabrikker, kobbergruver og en voksende IT-bransje.|Fiat and many parts factories, copper mines and a growing IT sector.
+SSD|2|Sudsudan|Verdens yngste land. Olja sendes i rør gjennom Sudan til Rødehavet.|The world's youngest country. Its oil is piped through Sudan to the Red Sea.
+STP|0|Sao Tome||
+SUR|2||Gull vaskes og graves ut i regnskogen, ofte i små gruver.|Gold is washed and dug out in the rainforest, often in small mines.
+SVK|1||Lager flere biler per innbygger enn noe annet land.|Makes more cars per person than any other country.
+SVN|2||Medisin går gjennom store lagre her på vei til resten av Europa. Landet lager også mye medisin selv.|Medicines pass through large warehouses here on their way to Europe. The country also makes many itself.
+SWE|1||Volvo, Ericsson og Spotify. Skogen gir papir og planker, og Kiruna gir jernmalm.|Volvo, Ericsson and Spotify. Forests give paper and timber, and Kiruna gives iron ore.
+SWZ|2|Swaziland|En fabrikk lager konsentrat til Coca-Cola for store deler av Afrika. Sukkerrør dyrkes i lavlandet.|A factory makes Coca-Cola concentrate for much of Africa. Sugar cane is grown in the lowlands.
+SYC|2||Strender og tunfisk. En av verdens største fabrikker for tunfisk på boks ligger her.|Beaches and tuna. One of the world's largest tuna canneries is here.
+SYR|2||Oliven og krydder klarer seg med lite regn. Krigen ødela mye av industrien.|Olives and spices cope with little rain. The war destroyed much of the industry.
+TCD|2||Nesten alt er olje, som må gå i rør 1000 kilometer gjennom Kamerun for å nå havet.|Almost everything is oil, piped 1,000 kilometres through Cameroon to reach the sea.
+TGO|2||Fosfat graves ut nær kysten. Havna i Lomé sender varer videre til land uten kyst.|Phosphate is mined near the coast. The port of Lomé sends goods on to landlocked countries.
+THA|1||Strender og templer trekker turister. Landet lager også biler, datautstyr og mye gummi.|Beaches and temples draw tourists. The country also makes cars, computer equipment and lots of rubber.
+TJK|2||Vannkraft fra høye fjell driver et stort aluminiumsverk. Gruvene gir gull, sink og antimon.|Hydropower from high mountains runs a large aluminium smelter. Mines give gold, zinc and antimony.
+TKM|2||Et av verdens største gassfelt ligger under ørkenen. Rørledningen går til Kina.|One of the world's largest gas fields lies under the desert. The pipeline runs to China.
+TLS|2|Timor-Leste|Olja under havet tar slutt. Kaffe fra fjellene er den viktigste varen på land.|The oil under the sea is running out. Coffee from the hills is the main product on land.
+TON|0|||
+TTO|2|Trinidad|Naturgass blir til kunstgjødsel og metanol i store fabrikker ved kysten.|Natural gas becomes fertiliser and methanol in large coastal plants.
+TUN|1||Oliventrær dekker store deler av landet. Bilkabler og klær går til Europa.|Olive trees cover much of the country. Car wiring and clothes go to Europe.
+TUR|1|Türkiye,Turkiye|Istanbul er bindeleddet mellom Europa og Asia. Fabrikkene lager biler, klær og hvitevarer.|Istanbul links Europe and Asia. Factories make cars, clothes and household appliances.
+TUV|0|||
+TWN|1||TSMC lager de fleste av verdens mest avanserte databrikker.|TSMC makes most of the world's most advanced computer chips.
+TZA|1||Safari i Serengeti, strender på Zanzibar og gullgruver ved Victoriasjøen.|Safaris in the Serengeti, beaches on Zanzibar and gold mines near Lake Victoria.
+UGA|1||Høyland ved ekvator gir kaffe. Mye gull fra nabolandene renses og selges herfra.|Highlands on the equator give coffee. Much gold from the neighbours is refined and sold from here.
+UKR|1||Svart, fruktbar jord gir solsikkeolje, mais og hvete til store deler av verden.|Black, fertile soil gives sunflower oil, maize and wheat to much of the world.
+URY|1||Flate beiter med kveg, og store plantasjer av eukalyptus som blir papirmasse.|Flat pastures with cattle, and large eucalyptus plantations turned into wood pulp.
+USA|1|Amerika,Forente stater,United States of America|Verdens største økonomi. Google, Microsoft og Hollywood selger tjenester overalt, og landet har mye olje og gass.|The world's largest economy. Google, Microsoft and Hollywood sell services everywhere, and it has plenty of oil and gas.
+UZB|2||Muruntau er en av verdens største gullgruver. Bomull vannes med elver som før rant til Aralsjøen.|Muruntau is one of the world's largest gold mines. Cotton is watered by rivers that once fed the Aral Sea.
+VAT|0|||
+VCT|0|Saint Vincent||
+VEN|1||Har noen av verdens største oljereserver, men produksjonen har falt kraftig.|Has some of the world's largest oil reserves, but production has fallen sharply.
+VNM|1||Samsung lager mobiler her, og mange fabrikker har flyttet hit fra Kina.|Samsung makes phones here, and many factories have moved here from China.
+VUT|2||Fiskebåter fra andre land er registrert her, så fangsten og båtene telles med.|Fishing boats from other countries are registered here, so their catch and the boats are counted.
+WSM|2||Øyer i Stillehavet som lever mest av turister og slektninger på besøk.|Pacific islands that live mostly off tourists and visiting relatives.
+YEM|0|||
+ZAF|1||Fjellene ved Johannesburg har gull. Landet har også mest platina i verden.|The rocks near Johannesburg hold gold. The country also has the most platinum in the world.
+ZMB|1||Kobberbeltet på grensa til DR Kongo gir landet nesten alle inntektene.|The Copperbelt on the border with DR Congo provides almost all of the income.
+ZWE|2||En lang fjellrygg er full av gull og platina. Tobakk er den viktigste planten.|A long ridge is full of gold and platinum. Tobacco is the main crop.

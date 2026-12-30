@@ -120,7 +120,7 @@
       observer.observe(node, options);
       check();
     }
-    if (/^(kart|kart-.+|oslo-bydeler|kommuner|fylker|statle)$/.test(quiz)) {
+    if (/^(kart|kart-.+|oslo-bydeler|kommuner|fylker|statle|tradle)$/.test(quiz)) {
       watch(document.body, {attributeFilter: ['data-phase']}, () => document.body.dataset.phase === 'playing');
       return;
     }
@@ -132,7 +132,6 @@
     // Auto-loaded puzzles only count when the visitor guesses or requests a hint.
     const puzzle = {
       globle: ['globleHistory', '.globle-row'],
-      tradle: ['tradleHistory', '.tradle-row'],
       travle: ['travleHistory', '.travle-guess-chip'],
       geogrid: ['geogrid', '.geogrid-cell.correct, .geogrid-cell.flash-wrong, #geogridPopupHintText:not([hidden])']
     }[quiz];

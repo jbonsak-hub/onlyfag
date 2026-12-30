@@ -17,10 +17,10 @@ const modes=[
  ['kommuner','kommuner',['.municipality-county-option[data-county="31"]']],
  ['worldle','worldle',['.quiz-mobile-answers button:last-child','.mobile-streak-shell .quiz-page-back']],
  ['globle','globle',['#globleStartRandom']],
- ['tradle','tradle',['.quiz-mobile-answers button:last-child','.mobile-streak-shell .quiz-page-back']],
+ ['tradle','tradle',['.t-valg.fire button:last-child']],
  ['travle','travle',['#travleGuess']],['geogrid','geogrid',['.geogrid-cell']]
 ];
-const framed=new Set(['globle','tradle','travle','geogrid']);
+const framed=new Set(['globle','travle','geogrid']);
 (async()=>{
  const {create,publicQuestion}=await import('../services/geography-scores/rules.mjs');
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port;

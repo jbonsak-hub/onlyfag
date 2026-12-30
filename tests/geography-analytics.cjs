@@ -318,7 +318,8 @@ const server = http.createServer((req, res) => {
   await page.goto(base + 'geografi/travle.html');
   await page.frameLocator('#maplab-frame').locator('#travleHintNext').click();
   await page.goto(base + 'geografi/tradle.html');
-  await page.frameLocator('#maplab-frame').locator('#tradleNew').click();
+  await page.waitForFunction(() => window.__tradle?.S);
+  await page.evaluate(() => { __tradle.velgModus('fritt'); __tradle.gjett(__tradle.land('NOR')); });
   await page.goto(base + 'geografi/geogrid.html');
   await page.frameLocator('#maplab-frame').locator('#geogridNew').click();
   // Nested pages must resolve runtime navigation against the site root.

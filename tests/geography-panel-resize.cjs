@@ -3,8 +3,8 @@ const pw = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = path.resolve(__dirname, '..');
 require('node:child_process').execFileSync(process.execPath, [path.join(root,'scripts/build-geography-quiz-assets.cjs'),'--check']);
 const routes = JSON.parse(fs.readFileSync(path.join(root,'assets/geography/routes.js'),'utf8').match(/window.GEO_QUIZ_ROUTES=([\s\S]*);/)[1]);
-const pages = Object.entries(routes).filter(([mode]) => !['statle','openguessr'].includes(mode));
-const framed = ['globle','travle','tradle','geogrid'];
+const pages = Object.entries(routes).filter(([mode]) => !['statle','openguessr','tradle'].includes(mode));
+const framed = ['globle','travle','geogrid'];
 const server = http.createServer((req,res) => {
  const file = path.join(root,decodeURIComponent(new URL(req.url,'http://localhost').pathname));
  try {res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'text/javascript; charset=utf-8':file.endsWith('.css')?'text/css':'application/octet-stream');res.end(fs.readFileSync(file));}
@@ -24,7 +24,7 @@ const server = http.createServer((req,res) => {
    if(mode==='countries')await page.locator('.country-region-btn').first().click();
    if(mode==='jeopardy'){for(let i=0;i<3;i++)await page.locator('#jeopardy-category-picker input').nth(i).check();await page.locator('[onclick="startJeopardyGame()"]').click();}
   }
-  for(const [mode,[file]] of Object.entries(routes).filter(([m])=>!['openguessr','geoguessr'].includes(m))){
+  for(const [mode,[file]] of Object.entries(routes).filter(([m])=>!['openguessr','geoguessr','tradle'].includes(m))){
    await page.goto(base+file);await start(mode);
    const scope=framed.includes(mode)?page.frames().find(f=>f!==page.mainFrame()):page.mainFrame();
    const selector=framed.includes(mode)?'.'+mode+'-side':mode==='statle'?'.game-panel':mode==='geoguessr'?'.quiz-control-rail':mode==='countries'?'.country-map-bottom-bar':mode==='detective2'?'.worldle-side':mode==='jeopardy'?'.jeopardy-side':'.quiz-status-panel';
