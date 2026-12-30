@@ -1,8 +1,10 @@
-// Run with node tests/vektorfelt-kontakt.mjs. Measure the rendered tube, including after a fast pointer jump.
+// Run with node tests/vektorfelt-kontakt.mjs [prototyper/trekloverknute]. Measure the rendered tube, including after a fast pointer jump.
 import assert from 'node:assert/strict';
 import {buildField, coreLines, lineCount} from '../assets/matematikk/vektorfelt/geometry.js';
-import {createInteraction} from '../assets/matematikk/vektorfelt/interaction.js';
-import {createProjection} from '../assets/matematikk/vektorfelt/projection.js';
+
+const folder = process.argv[2] || 'assets/matematikk/vektorfelt';
+const {createInteraction} = await import(`../${folder}/interaction.js`);
+const {createProjection} = await import(`../${folder}/projection.js`);
 
 globalThis.window = new EventTarget();
 globalThis.matchMedia = () => ({matches: true});

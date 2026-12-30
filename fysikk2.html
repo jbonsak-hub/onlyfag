@@ -842,7 +842,8 @@ body.dark .mc-size-value{color:#c99bea}
     home.append(document.getElementById('solar-motif').content.cloneNode(true));
     await import('./prototyper/solsystem/solsystem.js');
   } else {
-    await import('./data/fysikk2/saturn/scene.js');
+    const test = new URLSearchParams(location.search).get('forside') === 'saturn';
+    await import(test ? './prototyper/saturn/scene.js' : './data/fysikk2/saturn/scene.js');
   }
 </script>
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">

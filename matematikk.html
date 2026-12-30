@@ -1590,7 +1590,7 @@ window.JuniperGreen=(()=>{
       document.querySelector('[data-subject-home]').setAttribute('aria-current','page');
       document.body.classList.add('math-home');
       document.getElementById('welcome').hidden=false;
-      import('/assets/matematikk/vektorfelt/scene.js');
+      import(new URLSearchParams(location.search).get('forside')==='knute'?'/prototyper/trekloverknute/scene.js':'/assets/matematikk/vektorfelt/scene.js');
       window.JuniperGreen?.leave();
     }
   };
