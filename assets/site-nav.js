@@ -79,7 +79,7 @@
     hurtigfaktorisering: ['Hurtigfaktorisering', 'Øv på å skrive andregradsuttrykk som et produkt av faktorer.'],
     'juniper-green': ['Juniper Green', 'Velg et ubrukt tall som er en faktor eller et multiplum av forrige trekk. Spill mot datamaskinen eller en annen spiller.'],
     ellipse: ['Ellipser', 'Undersøk hvordan brennpunktene og aksene bestemmer ellipsens form.'],
-    mandelbrot: ['Mandelbrotmengden', 'Zoom inn i fraktalen og undersøk hvordan iterasjon av komplekse tall danner Mandelbrotmengden.'],
+    mandelbrot: ['Mandelbrotmengden', 'Hvert punkt på skjermen er et tall c. Start med z = 0 og regn ut z² + c om og om igjen. Hvis tallene aldri vokser seg store, er punktet med i den svarte mengden. Fargene viser hvor fort de andre slipper unna.'],
     solsystem: ['Solsystemet', 'Roter solsystemet og se nærmere på planetene og asteroidebeltet.'],
     geogrid: ['GeoGrid', 'Fyll rutenettet med land som passer til både raden og kolonnen.'],
     geoguessr: ['GeoGuessr', 'Bruk det du ser i et landskap til å plassere det på kartet.'],
