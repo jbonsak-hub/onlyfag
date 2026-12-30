@@ -4,7 +4,7 @@ import {spectraLabSection,mountSpectraLab} from './spectra-lab.js?v=20261129-uni
 import {atomQuestions} from './atom-questions.js?v=20261129-stjerner-prototype';
 import {elementSpectraHtml,mountElementSpectra} from './element-spectra.js?v=20261129-gassfarge';
 import {spectraLabElements} from './spectra-lab-data.js?v=20261126-absorpsjon';
-import {atomLesson} from './atomer-start/lesson.js?v=20261230-at1';
+import {atomLesson} from './atomer-start/lesson.js?v=20261230-bf1';
 import {waveTopicIntro} from './wave-topic-intro.js?v=20261201-kompakte-introer';
 
 const C = 299792458, H = 6.62607015e-34, AJ = 1e-18;

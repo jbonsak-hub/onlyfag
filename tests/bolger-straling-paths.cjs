@@ -6,7 +6,7 @@ const radiationModules=['radioactivity','radioactivity-questions','chart-practic
 const publishedIds=['bolger','fenomener','em','atomer','universet','kommunikasjon',...radiationIds];
 const canonicalModules=new Set(['bank-groups','wave-basics','wave-visuals','waves','waves-rainbow','refraction-lab','refraction-examples','examples-dialog','diffraction-lab','resonance-swing','resonance-tuning-forks','flight-doppler','light-doppler','animation-clock','math-presentation','em-spectrum','absorption','light-duality','atom-topic','atom-lab','hydrogen-series','hydrogen-series-quiz','element-spectra','element-spectra-data','spectra-lab','spectra-lab-data',
  'universe-topic','blackbody-viewport','blackbody-lab','cosmology-timeline','cosmology-timeline-visuals','cosmic-plasma','cosmic-solar-system','cosmic-web','redshift-lab','bigbang-evidence','background-radiation-lab','primordial-elements-lab','stellar-lifecycle','stellar-spectra','solar-spectrum-data','green-star-question','star-doppler-question','star-spectrum-question','star-temperature-question',
- 'communication','communication-questions','antenna','binart','electron-field','range','lesson-kit','lesson-style',...radiationModules]);
+ 'communication','communication-questions','antenna','binart','electron-field','range','lesson-kit','lesson-style','phenomena-kit','phenomena-tasks','phenomena-light','phenomena-waves','phenomena-sound',...radiationModules]);
 const modulePath=name=>path.join(root,canonicalModules.has(name)?'naturfag/bolger-straling':'prototyper/bolger-straling',name+'.js');
 const moduleUrl=name=>pathToFileURL(modulePath(name)).href;
 const browserModuleUrl=name=>'/'+(canonicalModules.has(name)?'naturfag/bolger-straling':'prototyper/bolger-straling')+'/'+name+'.js';

@@ -8,12 +8,13 @@ const groups={
     ['Når bølgen endrer seg','wv-b10 wv-b12 wv-b11 wv-b17']
   ],
   fenomener:[
-    ['Refleksjon','wv-f1 wv-f2 wv-f14'],
-    ['Brytning','wv-f4 wv-f5'],
-    ['Bøyning','wv-f8 wv-f9'],
-    ['Interferens','wv-f6 wv-f7'],
-    ['Resonans','wv-f10 wv-f11'],
-    ['Doppler','wv-f12']
+    ['Refleksjon','wf-speil wf-helspeil'],
+    ['Brytning','wf-hegre wf-stoff wf-overgang'],
+    ['Bøyning','wf-havn wf-dor'],
+    ['Interferens','wf-stille wf-hoyttalere'],
+    ['Resonans','wf-huske wf-vinglass'],
+    ['Doppler','wf-sirene wf-ringer'],
+    ['Alt sammen','wf-fenomener']
   ],
   em:[
     ['Spekteret','em-15 em-02 em-05 wv-b8'],

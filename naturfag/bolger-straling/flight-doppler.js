@@ -1,6 +1,6 @@
 // A finite, constant-velocity flyby. Every displayed/heard frequency uses the
 // same retarded emission event as the received wavefront.
-export const FLIGHT_SOUND_SPEED = 343;
+export const FLIGHT_SOUND_SPEED = 340;
 export const FLIGHT_SOURCE_HZ = 100;
 // Slow the complete scene together: wave speed/source speed still give the same Mach number.
 // The audio oscillator retains the physical, displayed pitch while the flyby is shown slowly.

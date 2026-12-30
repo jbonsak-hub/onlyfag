@@ -1,4 +1,4 @@
-import {glow,clamp,lerp,seeded} from '../nucleon-engine.js?v=20261230-at1';
+import {glow,clamp,lerp,seeded} from '../nucleon-engine.js?v=20261230-bf1';
 
 // Bodies are built from tapering limbs, in a box of 200 x 90 units.
 function limb(c,points,color) {

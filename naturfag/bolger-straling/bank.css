@@ -333,3 +333,29 @@ button.nt-cell:not(:disabled):hover{filter:brightness(1.1);transform:scale(1.05)
   #question-list.bank-step .q-choice.incorrect{animation:bank-no .3s}
   @keyframes bank-no{25%{transform:translateX(-5px)}60%{transform:translateX(4px)}}
 }
+
+/* Wave phenomena: a large scene with goals and controls beside it. */
+.ph-work{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.ph-stage{height:clamp(270px,52svh,440px)}
+.ph-stage canvas{outline-offset:-4px}.ph-stage canvas:focus-visible{outline:4px solid #7fe3b0;border-radius:16px}
+.ph-stage canvas[data-holding]{cursor:grabbing!important}
+.ph-wide{height:clamp(250px,35svh,400px)}.ph-low{height:clamp(136px,20svh,220px)}
+.ph-three{position:absolute;inset:auto 0 9px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2%;padding-inline:2%}
+.ph-top{display:grid;grid-template-columns:minmax(0,auto) minmax(180px,320px);justify-content:space-between;align-items:center;gap:12px 30px}
+.ph-bins .pl-bin{min-height:112px}
+.ph-controls{display:grid;gap:14px}.ph-controls:empty,.ph-controls[hidden],.ph-ask:empty,.ph-side p:empty{display:none}
+.ph-controls [hidden]{display:none}
+.ph-range{display:grid;gap:5px;font-size:14.5px;font-weight:650}
+.ph-range input{width:100%;min-height:30px;margin:0}
+.ph-controls .tk-check{justify-self:start}
+.ph-push{min-width:150px;min-height:54px!important;border-radius:27px!important;font-size:17px!important;touch-action:manipulation}
+.ph-sound{justify-self:start;min-height:42px;padding:7px 18px;border:1.5px solid var(--line);border-radius:21px;background:var(--surface);color:var(--ink);font-size:14.5px;font-weight:650}
+.ph-sound[aria-pressed=true]{border-color:var(--green);background:var(--green-soft)}
+.ph-work .nt-choices{display:grid;gap:9px}.ph-work .nt-choices button{text-align:left}
+.ph-work .nt-choices button[data-ok=false]{border-color:var(--red)}
+.ph-work .tk-say{min-height:3em}
+.ph-spots button{position:absolute;width:56px;height:56px;margin:-28px;padding:0;border:0;border-radius:50%;background:none}
+.ph-spots button:focus-visible{outline:3px solid #fff;outline-offset:1px}
+.ph-slots{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.ph-slots .pl-slot{grid-template-columns:minmax(0,1fr) minmax(150px,176px)}
+@media(max-width:760px){.ph-work{grid-template-columns:minmax(0,1fr)}.ph-stage{height:clamp(240px,37svh,330px)}.ph-wide{height:270px}.ph-low{height:150px}.ph-top,.ph-slots{grid-template-columns:minmax(0,1fr)}.ph-slots .pl-slot{grid-template-columns:minmax(0,1fr)}.ph-work .tk-say{min-height:0}}
