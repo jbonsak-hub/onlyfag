@@ -1,5 +1,5 @@
-import {backdrop,glow,label,clamp,lerp,smooth,seeded} from '../nucleon-engine.js?v=20261230-ko2';
-import {tau,num,slider,span,setTask} from '../bolger-start/wave-kit.js?v=20261230-ko2';
+import {backdrop,glow,label,clamp,lerp,smooth,seeded} from '../nucleon-engine.js?v=20261230-at1';
+import {tau,num,slider,span,setTask} from '../bolger-start/wave-kit.js?v=20261230-at1';
 
 // ---------- Photons and skin ----------
 const lamps={ir:{name:'Infrarød',color:'#ff7a4d',waves:1.2},rodt:{name:'Rødt lys',color:'#ff3b30',waves:2},uv:{name:'UV',color:'#b58bff',waves:5}};

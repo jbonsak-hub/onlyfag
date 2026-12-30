@@ -1,8 +1,8 @@
 // Exercises about resonance and the Doppler effect, and one that brings all
 // the phenomena together.
-import {backdrop,glow,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-ko2';
-import {chip,slot,placeHtml,mountPlace,shuffled} from './task-kit.js?v=20261230-ko2';
-import {tau,soundSpeed,workHtml,range,buttons,goalRunner,scene,inputs,numberText,tones,glide} from './phenomena-kit.js?v=20261230-ko2';
+import {backdrop,glow,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-at1';
+import {chip,slot,placeHtml,mountPlace,shuffled} from './task-kit.js?v=20261230-at1';
+import {tau,soundSpeed,workHtml,range,buttons,goalRunner,scene,inputs,numberText,tones,glide} from './phenomena-kit.js?v=20261230-at1';
 
 const degrees=Math.PI/180;
 // ---------- The swing ----------

@@ -1,6 +1,6 @@
 // Shared parts for wireless communication: the code for letters, the wave that
 // carries it, and drawings of phones, masts and people.
-import {clamp,smooth} from '../nucleon-engine.js?v=20261230-ko2';
+import {clamp,smooth} from '../nucleon-engine.js?v=20261230-at1';
 export const tau=2*Math.PI;
 export const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ';
 // The eight bits a phone uses for a capital letter. The last five are the number of the letter.

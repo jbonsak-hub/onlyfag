@@ -1,7 +1,7 @@
 // Shared parts for the exercises about wave phenomena: layout, dragging in a
 // scene, a series of goals, water-like wave fields and simple tones.
-import {createStage,clamp} from './nucleon-engine.js?v=20261230-ko2';
-import {goalsHtml,tickGoal,speak,shuffled} from './task-kit.js?v=20261230-ko2';
+import {createStage,clamp} from './nucleon-engine.js?v=20261230-at1';
+import {goalsHtml,tickGoal,speak,shuffled} from './task-kit.js?v=20261230-at1';
 
 export const tau=2*Math.PI;
 export const soundSpeed=340;

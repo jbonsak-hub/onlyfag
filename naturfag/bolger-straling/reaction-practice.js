@@ -1,5 +1,5 @@
 import {elementNames, rotation, shuffled} from './practice-isotopes.js?v=20261215-bank';
-import {sceneFigure,ionisingScene} from './atom-scenes.js?v=20261230-ko2';
+import {sceneFigure,ionisingScene} from './atom-scenes.js?v=20261230-at1';
 import {periodicTableFigure} from './periodic-table-figure.js?v=20261213-kjerne';
 
 const styles = `<style>

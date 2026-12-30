@@ -1,22 +1,32 @@
 import {atomDrawing} from './atom-lab.js?v=20261129-hydrogenintro';
 import {wavelengthColor} from './element-spectra.js?v=20261129-gassfarge';
 import {spectraLabElements} from './spectra-lab-data.js?v=20261126-absorpsjon';
-import {atomTransitionQuestion} from './atom-transition-question.js?v=20261128-hydrogenoppgaver';
-import {balmerMatchQuestion,rankHydrogenQuestion,comparePhotonQuestion} from './atom-practice-questions.js?v=20261129-fire-spektrallinjer';
-import {atomDiagramQuestion,atomWhiteLightQuestion} from './atom-diagram-question.js?v=20261129-stjerner-prototype';
+import {atomTransitionQuestion} from './atom-transition-question.js?v=20261230-at1';
+import {balmerMatchQuestion,rankHydrogenQuestion,comparePhotonQuestion} from './atom-practice-questions.js?v=20261230-at1';
+import {atomDiagramQuestion,atomWhiteLightQuestion} from './atom-diagram-question.js?v=20261230-at1';
+import {seeTasks} from './atom-see.js?v=20261230-at1';
+import {doTasks} from './atom-do.js?v=20261230-at1';
 
-const {arrow, line, wavePacket}=atomDrawing;
-const ink='var(--ink,#20352e)', exposed='var(--green,#236448)', muted='var(--muted,#52685f)';
-const grid='var(--line,#cddbd1)', surface='var(--surface,#fff)', bg='var(--bg,#edf1eb)';
-const blue='var(--blue,#2677a0)', warm='var(--orange,#a86b22)';
+const {arrow, line}=atomDrawing;
+// The figures use the same dark scene as the lesson, in both themes.
+const ink='#e9f2f5', exposed='#7fe3b0', muted='#8fb0c0', grid='#3d596a', blue='#76eea4', warm='#ffcf5c', absent='#ff9a9a';
 const label=(x,y,text,attrs='')=>`<text x="${x}" y="${y}" ${attrs}>${text}</text>`;
-const point=(x,y,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${blue}" stroke="${surface}" stroke-width="1.5"/>`;
+const electron=(id,x,y,r=7)=>`<circle cx="${x}" cy="${y}" r="${r*2.6}" fill="url(#${id}-glow-e)"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}-e)"/><path d="M${x-r*.42} ${y}h${r*.84}" stroke="#06301c" stroke-width="1.7" stroke-linecap="round"/>`;
+const nucleus=(id,x,y,r=11)=>`<circle cx="${x}" cy="${y}" r="${r*3}" fill="url(#${id}-glow-p)"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${id}-p)"/><path d="M${x-r*.4} ${y}h${r*.8}M${x} ${y-r*.4}v${r*.8}" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+// A photon as a short wave with a soft light around it.
+function photon(x,y,length,color,{turn=0,waves=3.5,tall=.17}={}) {
+  const path=Array.from({length:61},(_,i)=>{const u=i/30-1;return `${i?'L':'M'}${(u*length/2).toFixed(1)} ${(Math.sin(u*Math.PI*waves)*length*tall*Math.cos(u*Math.PI/2)**1.2).toFixed(1)}`;}).join('');
+  return `<g transform="translate(${x} ${y}) rotate(${turn})" fill="none" stroke="${color}" stroke-linecap="round" stroke-linejoin="round"><path d="${path}" stroke-width="9" opacity=".22"/><path d="${path}" stroke-width="3"/></g>`;
+}
 
-function figure(id,title,description,content,height=146) {
-  return `<svg class="aq-svg" data-atom-figure="${id}" viewBox="0 0 360 ${height}" role="img" aria-labelledby="${id}-figure-title ${id}-figure-description">
+function figure(id,title,description,content,height=190) {
+  const ball=(name,a,b,c)=>`<radialGradient id="${id}-${name}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
+  const halo=(name,color)=>`<radialGradient id="${id}-${name}"><stop offset="0" stop-color="${color}" stop-opacity=".75"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
+  return `<svg class="aq-svg aq-night" data-atom-figure="${id}" viewBox="0 0 360 ${height}" role="img" aria-labelledby="${id}-figure-title ${id}-figure-description">
     <title id="${id}-figure-title">${title}</title>
     <desc id="${id}-figure-description">${description}</desc>
-    <rect width="360" height="${height}" rx="9" fill="${bg}"/>
+    <defs><radialGradient id="${id}-night" cx=".42" cy=".38" r=".8"><stop offset="0" stop-color="#17405a"/><stop offset="1" stop-color="#0a1b27"/></radialGradient>${ball('e','#d9ffe8','#5fe39a','#1f8a55')}${ball('p','#ffd2b0','#ef7d4a','#a03d22')}${halo('glow-e','#76eea4')}${halo('glow-p','#ff9a5c')}</defs>
+    <rect width="360" height="${height}" rx="12" fill="url(#${id}-night)"/>
     <g fill="${ink}" font-family="system-ui,sans-serif" font-size="14">${content}</g>
   </svg>`;
 }
@@ -26,7 +36,7 @@ const end='text-anchor="end"';
 const bold='font-weight="700"';
 
 function levelRows(rows,left,right) {
-  return rows.map(([y,name])=>line(left,y,right,y,muted,'stroke-width="1.25"')
+  return rows.map(([y,name])=>line(left,y,right,y,muted,'stroke-width="1.8"')
     + label(right+10,y+5,name)).join('');
 }
 
@@ -34,11 +44,7 @@ function energyAxis(x,top,bottom) {
   return arrow(x,bottom,x,top,muted,1.7) + label(x,top-6,'E',`fill="${muted}" ${center}`);
 }
 
-function atom(cx,cy) {
-  return [14,28,41].map(r=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${muted}" opacity=".55" stroke-width="1.2"/>`).join('')
-    + `<circle cx="${cx}" cy="${cy}" r="8" fill="#a75045"/>`
-    + label(cx,cy+4,'+',`fill="white" ${center} font-size="12"`);
-}
+const atom=(id,cx,cy,radii=[26,50,74])=>radii.map(r=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#6f96a9" stroke-width="1.5"/>`).join('')+nucleus(id,cx,cy);
 
 const knownLines=symbol=>spectraLabElements.find(element=>element.symbol===symbol).lines.map(([nm])=>[nm,wavelengthColor(nm)]);
 const hydrogen=knownLines('H');
@@ -47,32 +53,15 @@ const spectralX=nm=>spectrumLeft+(nm-380)/400*spectrumWidth;
 const spectralColors=[['0%','#5330a6'],['12%','#493de0'],['25%','#1f9eca'],['39%','#2bae72'],
   ['56%','#dfcf39'],['66%','#f88b38'],['76%','#e74d3c'],['100%','#a2222c']];
 
+const spectralBand=(id,y,lines,dark,height=20)=>`<rect x="${spectrumLeft}" y="${y}" width="${spectrumWidth}" height="${height}" rx="4" fill="${dark?`url(#${id}-spectrum-gradient)`:'#02070b'}" stroke="${grid}"/>`
+  +lines.map(([nm,color])=>{const x=spectralX(nm);return dark?`<rect x="${x-3.2}" y="${y}" width="6.4" height="${height}" fill="#03070c" opacity=".4"/>`+line(x,y,x,y+height,'#03070c','stroke-width="2.6"')
+    :`<rect x="${x-4.5}" y="${y}" width="9" height="${height}" fill="${color}" opacity=".26"/>`+line(x,y,x,y+height,color,'stroke-width="2.6"');}).join('');
+const spectralGradient=id=>`<defs><linearGradient id="${id}-spectrum-gradient">${spectralColors.map(([offset,color])=>`<stop offset="${offset}" stop-color="${color}"/>`).join('')}</linearGradient></defs>`;
+const spectralScale=y=>[400,500,600,700].map(nm=>{const x=spectralX(nm);return line(x,y,x,y+4,muted)+label(x,y+17,nm,`${center} font-size="12" fill="${muted}"`);}).join('')+label(336,y+17,'nm',`${end} font-size="12" fill="${muted}"`);
+
 function spectrumRows(id,title,description,rows) {
-  const annotationSpace=rows.some(row=>row.lines.some(([, , printed])=>printed))?20:0;
-  const height=rows.length*47+36+annotationSpace;
-  const gradient=rows.some(row=>row.dark && row.lines.length)
-    ? `<defs><linearGradient id="${id}-spectrum-gradient">${spectralColors.map(([offset,color])=>`<stop offset="${offset}" stop-color="${color}"/>`).join('')}</linearGradient></defs>`
-    : '';
-  const bands=rows.map(({name,lines,dark},index)=>{
-    const y=31+index*47;
-    const fill=dark ? `url(#${id}-spectrum-gradient)` : '#0a1220';
-    return label(spectrumLeft,y-7,name,bold)
-      + `<rect x="${spectrumLeft}" y="${y}" width="${spectrumWidth}" height="16" rx="3" fill="${fill}"/>`
-      + lines.map(([nm,color,printed])=>{
-        const x=spectralX(nm);
-        return line(x,y,x,y+16,dark?'#050810':color||'#f0f4ff',
-          'stroke-width="2" vector-effect="non-scaling-stroke"')
-          + (printed?label(x,y+31,printed,`${center} font-size="12"`):'');
-      }).join('');
-  }).join('');
-  const base=rows.length*47+3+annotationSpace;
-  const ticks=[400,500,600,700].map(nm=>{
-    const x=spectralX(nm);
-    return line(x,base,x,base+4,muted)
-      + label(x,base+17,nm,`${center} font-size="12" fill="${muted}"`);
-  }).join('');
-  return figure(id,title,description,gradient+bands+line(spectrumLeft,base,spectrumLeft+spectrumWidth,base,grid)
-    +ticks+label(336,base+17,'nm',`${end} font-size="12" fill="${muted}"`),height);
+  const step=43,base=rows.length*step+7;
+  return figure(id,title,description,spectralGradient(id)+rows.map(({name,lines,dark},i)=>label(spectrumLeft,20+i*step,name,`${bold} font-size="13"`)+spectralBand(id,26+i*step,lines,dark)).join('')+spectralScale(base),base+25);
 }
 
 function starSpectrumComparison() {
@@ -90,45 +79,33 @@ function starSpectrumComparison() {
 }
 
 function firstTransition() {
-  const levels=[[34,'n = 3'],[68,'n = 2'],[111,'n = 1']];
-  return figure('atom-01','Elektronsprang i et atom','Pila peker fra n = 1 opp til n = 3.',
-    energyAxis(72,30,116)+levelRows(levels,87,253)+arrow(172,109,172,37,blue,3),134);
-}
-
-function boundAndFree() {
-  return figure('atom-02','To mulige utfall når hydrogen får energi',
-    'I A ligger den blå elektronprikken på en ring. I B er elektronet utenfor ringene og fortsetter bort fra atomet.',
-    label(88,23,'A',`${center} ${bold}`)+label(253,23,'B',`${center} ${bold}`)
-    +line(179,24,179,118,grid)+atom(88,76)+atom(253,76)+point(113,64)+point(309,49)
-    +arrow(316,46,340,35,blue,1.9),133);
+  const levels=[[40,'nivå 3'],[84,'nivå 2'],[160,'nivå 1']];
+  return figure('atom-01','Elektronsprang i et atom','Et atom og en energitrapp. Pilene går fra nivå 1 opp til nivå 3.',
+    atom('atom-01',92,96)+`<circle cx="112" cy="79" r="6" fill="none" stroke="${blue}" stroke-dasharray="3 3"/>`+arrow(118,74,141,55,warm,3.2)+electron('atom-01',149,48)
+    +energyAxis(206,34,164)+levelRows(levels,220,300)+arrow(262,152,262,50,warm,3.2)+electron('atom-01',262,40));
 }
 
 function emittedPhoton() {
-  return figure('atom-03','Elektron og utsendt lysbølge',
-    'Pila peker inn fra en ytre ring til en indre ring. En kort bølge går ut til høyre.',
-    atom(120,67)+arrow(156,48,145,54,blue,2.8)+point(144,53)
-    +wavePacket(227,66,0,0,warm,62)+arrow(262,66,279,66,muted,1.5),133);
+  return figure('atom-03','Et elektron faller, og et foton sendes ut',
+    'Pila peker inn fra den ytterste ringen til ringen innenfor. En kort bølge går ut til høyre.',
+    atom('atom-03',118,96)+`<circle cx="175" cy="49" r="6" fill="none" stroke="${blue}" stroke-dasharray="3 3"/>`+arrow(170,53,163,59,warm,3.2)+electron('atom-03',156,64)
+    +photon(268,70,86,'#ff9d3c',{turn:-12})+arrow(318,59,337,55,'#ff9d3c',2.4));
+}
+
+function hydrogenLines() {
+  const lines=[[434,'blå'],[486.1,'turkis'],[656.3,'rød']].map(([nm,name])=>[nm,wavelengthColor(nm),name]),id='atom-04';
+  return figure(id,'Lyset fra et rør med hydrogen','Et rør med lysende hydrogen og tre linjer i spekteret. Den blå ligger ved 434 nm, den turkise ved 486 nm og den røde ved 656 nm.',
+    `<defs><linearGradient id="${id}-tube" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff8fd0" stop-opacity=".35"/><stop offset=".5" stop-color="#ffd9f1"/><stop offset="1" stop-color="#ff8fd0" stop-opacity=".35"/></linearGradient><radialGradient id="${id}-shine"><stop offset="0" stop-color="#ff6fc4" stop-opacity=".6"/><stop offset="1" stop-color="#ff6fc4" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="180" cy="38" rx="150" ry="36" fill="url(#${id}-shine)"/><rect x="82" y="29" width="196" height="18" rx="9" fill="url(#${id}-tube)" stroke="#cfe3ec" stroke-width="1.4"/><rect x="66" y="26" width="20" height="24" rx="5" fill="#5d717e"/><rect x="274" y="26" width="20" height="24" rx="5" fill="#5d717e"/>`
+    +label(180,20,'hydrogen',`${center} font-size="13"`)+lines.map(([nm,,name])=>label(spectralX(nm),96,name,`${center} ${bold} font-size="14"`)).join('')+spectralBand(id,104,lines,false,40)+spectralScale(148),176);
 }
 
 function levelDifference() {
-  const levels=[[42,'−0,24 aJ'],[107,'−0,54 aJ']];
+  const levels=[[50,'−0,24 aJ'],[142,'−0,54 aJ']];
   return figure('atom-05','Energidiagram med to nivåer',
-    'Pila peker ned fra −0,24 aJ til −0,54 aJ.',
-    energyAxis(53,29,114)+levelRows(levels,67,231)+arrow(145,44,145,105,blue,3),132);
-}
-
-function dischargeTube() {
-  return figure('atom-08','Gass i et utladningsrør',
-    'En spenningskilde sender strøm gjennom en gass. Figuren viser et elektron på vei mot et atom i røret.',
-    `<path d="M45 79V29H147M313 79V29H213" stroke="${muted}" fill="none" stroke-width="2"/>
-    <rect x="147" y="15" width="66" height="28" rx="5" fill="${surface}" stroke="${muted}"/>
-    ${label(180,34,'−    +',`${center} ${bold}`)}
-    <rect x="43" y="61" width="272" height="47" rx="22" fill="${surface}" stroke="${muted}" stroke-width="1.5"/>
-    <path d="M43 84H70M288 84H315" stroke="${muted}" stroke-width="4"/>
-    <circle cx="183" cy="84" r="13" fill="none" stroke="${muted}"/><circle cx="183" cy="84" r="4.5" fill="#a75045"/>
-    <circle cx="240" cy="83" r="8" fill="none" stroke="${muted}" opacity=".65"/>
-    ${point(102,84)}${label(102,73,'e⁻',center)}${arrow(116,84,158,84,blue,2)}
-    ${label(180,129,'Gass i røret',center)}`,143);
+    'Pila peker ned fra −0,24 aJ til −0,54 aJ. Et foton går ut til høyre.',
+    energyAxis(42,36,158)+levelRows(levels,58,182)+arrow(112,52,112,130,warm,3.4)+electron('atom-05',112,142)
+    +photon(296,96,84,'#ff5a4a',{turn:-14})+label(296,140,'?',`${center} ${bold} font-size="24"`));
 }
 
 const drawingLevels=[4,3,2,1];
@@ -179,7 +156,7 @@ function mountTransitionDrawing(figure,{onCheck}={}) {
       if(!count&&!checked) return '';
       const x=76+32*index;
       const y1=drawingY[upper]+1, y2=drawingY[lower]-1;
-      if(!count) return arrow(x,y1,x,y2,'var(--red,#b13e44)',2.8,
+      if(!count) return arrow(x,y1,x,y2,absent,2.8,
         `data-energy-missing="${key}" stroke-dasharray="5 3"`);
       const duplicate=count>1?` data-energy-duplicate="${key}"`:'';
       return arrow(x,y1,x,y2,duplicate?warm:exposed,2.8,`data-energy-arrow="${key}"${duplicate}`)
@@ -249,103 +226,65 @@ function mountTransitionDrawing(figure,{onCheck}={}) {
 }
 
 function detectorReadout() {
-  return figure('atom-12','Frekvensmåler for lys',
-    'Avlesningen er 5,0 ganger 10 opphøyd i 14 hertz.',
-    wavePacket(73,62,0,0,exposed,62)+arrow(112,62,130,62,muted,1.6)
-    +`<rect x="144" y="25" width="181" height="74" rx="7" fill="${surface}" stroke="${muted}"/>`
-    +label(234,49,'Frekvens',center)+label(234,76,'5,0 · 10¹⁴ Hz',`${center} font-size="22" ${bold}`),125);
+  const id='atom-12';
+  return figure(id,'Frekvensmåler for lys',
+    'En lysbølge går inn i et måleinstrument. Avlesningen er 5,0 ganger 10 opphøyd i 14 hertz.',
+    `<defs><linearGradient id="${id}-case" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#667a88"/><stop offset="1" stop-color="#394954"/></linearGradient></defs>`
+    +photon(66,84,92,'#ffa43c',{waves:4})+arrow(116,84,133,84,'#ffa43c',2.4)
+    +`<rect x="140" y="66" width="16" height="36" rx="4" fill="#2a3a45"/><rect x="152" y="26" width="190" height="118" rx="13" fill="url(#${id}-case)" stroke="#8ba0ad"/><rect x="166" y="42" width="162" height="56" rx="7" fill="#06141a"/>`
+    +label(247,78,'5,0 · 10¹⁴ Hz',`${center} font-size="22" ${bold} fill="#8dffb8"`)+label(247,124,'frekvens',`${center} font-size="14"`),168);
 }
 
 function startLevels() {
-  const levels=[[30,'−0,14 aJ'],[57,'−0,24 aJ'],[88,'−0,54 aJ'],[128,'−2,18 aJ']];
-  return figure('atom-13','Samme fotonenergi, ulike startnivåer',
+  const rows=[[36,'−0,14 aJ'],[66,'−0,24 aJ'],[108,'−0,54 aJ'],[172,'−2,18 aJ']],id='atom-13';
+  const side=(x,name,y)=>rows.map(([q,text])=>line(x+54,q,x+112,q,muted,'stroke-width="2"')+label(x+118,q+4.5,text,'font-size="12.5"')).join('')
+    +electron(id,x+82,y)+photon(x+24,100,40,'#ff5a4a',{waves:3,tall:.22})+label(x+24,132,'0,30 aJ',`${center} ${bold} font-size="12.5"`)+label(x+24,40,name,`${center} ${bold} font-size="20"`);
+  return figure(id,'Samme fotonenergi, ulike startnivåer',
     'I atom A starter elektronet på nivået −2,18 aJ. I atom B starter det på −0,54 aJ. Hvert atom møter ett foton på omtrent 0,30 aJ.',
-    energyAxis(127,28,134)+levelRows(levels,142,256)
-    +wavePacket(59,72,0,0,warm,49)+label(59,100,'≈ 0,30 aJ',`${center} ${bold}`)
-    +point(166,128)+label(178,122,'A',bold)+point(166,88)+label(178,82,'B',bold),150);
-}
-
-function viewingDirections() {
-  return figure('atom-15','Gassen sett rett fram og fra siden',
-    'Lampen sender lys inn i gassrøret. Detektor A står i forlengelsen av strålen. Detektor B står på siden av røret.',
-    `<circle cx="50" cy="69" r="15" fill="#ffe998" stroke="#ad763d" stroke-width="1.5"/>
-    <path d="M44 83v8h12v-8" fill="#728890"/>
-    ${label(50,111,'Lampe',center)}
-    ${arrow(71,69,117,69,warm,2.7)}
-    <rect x="124" y="55" width="98" height="29" rx="14.5" fill="${surface}" stroke="${muted}" stroke-width="1.4"/>
-    ${label(173,74,'Gass',center)}
-    <rect x="278" y="49" width="34" height="40" rx="5" fill="${surface}" stroke="${muted}" stroke-width="1.5"/>
-    <rect x="153" y="111" width="40" height="29" rx="5" fill="${surface}" stroke="${muted}" stroke-width="1.5"/>
-    ${label(295,75,'A',`${center} ${bold}`)}${label(173,131,'B',`${center} ${bold}`)}`,151);
-}
-
-function cascadePaths() {
-  const rows=[[44,'n = 4'],[65,'n = 3'],[87,'n = 2'],[125,'n = 1']];
-  return figure('atom-16','To elektronveier mellom de samme nivåene',
-    'A viser ett sprang fra n = 4 til n = 1. B viser først spranget fra n = 4 til n = 2 og deretter fra n = 2 til n = 1.',
-    label(78,24,'A',`${center} ${bold}`)+label(237,24,'B',`${center} ${bold}`)
-    +line(180,22,180,135,grid)+levelRows(rows,20,122)+levelRows(rows,196,302)
-    +arrow(74,46,74,123,blue,2.6)+arrow(221,46,221,85,blue,2.6)+arrow(267,89,267,123,blue,2.6),147);
+    side(4,'A',172)+line(182,22,182,184,grid)+side(184,'B',108),200);
 }
 
 export const atomQuestions=[
   {
     id:'atom-01',type:'mcq',level:'Start',figure:firstTransition(),
     prompt:'Pila viser hva elektronet gjør. Hva skjer med atomet?',
-    choices:['En elektronovergang øker atomets energi','Atomkjernen mister et proton','Atomet blir et annet grunnstoff','Elektronet får null energi'],
-    correct:0,answer:'Atomet får mer energi fordi elektronet går til et høyere bundet energinivå. Det kalles <strong>eksitasjon</strong>.'
-  },{
-    id:'atom-02',type:'open',level:'Start',figure:boundAndFree(),
-    prompt:'Hva har skjedd med hydrogenatomet i A og i B? Forklar forskjellen på de to utfallene.',
-    answer:'I A har atomet blitt <strong>eksitert</strong>. Elektronet har fått større energi og er fremdeles bundet til atomet. I B har atomet blitt <strong>ionisert</strong>. Elektronet er frigjort, og det som står igjen, er et positivt hydrogenion.'
-  },{
+    choices:['Atomet får mer energi','Atomet mister energi','Atomkjernen mister et proton','Atomet blir et annet grunnstoff'],
+    correct:0,answer:'Atomet får mer energi fordi elektronet går til et høyere nivå. Det kalles <strong>eksitasjon</strong>.'
+  },seeTasks.sorting,
+  seeTasks.cartoon,{
     id:'atom-03',type:'mcq',level:'Start',figure:emittedPhoton(),
     prompt:'Elektronet skifter nivå og atomet sender ut et foton. Hva bestemmer hvor stor energi fotonet får?',
     choices:['Atomets fart gjennom rommet','Forskjellen mellom energinivåene','Hvor mange atomer det finnes i gassen','Hvor sterkt øyet oppfatter fargen'],
     correct:1,answer:'Fotonet får energien som atomet mister, altså <strong>forskjellen mellom energinivåene</strong>. Fotonenergien er ΔE = hf.'
   },{
-    id:'atom-04',type:'open',level:'Bruk',
-    figure:spectrumRows('atom-04','To synlige hydrogenlinjer','A ligger ved 486 nm. B ligger ved 656 nm.',
-      [{name:'A',lines:[[486,'#57e9ff','486 nm']]},{name:'B',lines:[[656,'#ff6359','656 nm']]}]),
-    prompt:'Hvilken av hydrogenlinjene A og B kommer fra overgangen med størst energiforskjell? Begrunn.',
-    answer:'<strong>A ved 486 nm</strong> har kortere bølgelengde og dermed høyere frekvens enn B. Fotonet i A har derfor større energi, som svarer til en større energiforskjell i hydrogenatomet.'
-  },{
-    id:'atom-06',type:'open',level:'Bruk',
-    figure:spectrumRows('atom-06','Lyse og mørke linjer fra samme gass',
-      'Det øvre spekteret har to lyse linjer. De to mørke linjene i det nedre spekteret ligger ved de samme bølgelengdene.',
-      [{name:'Lys fra gassen',lines:[[447.1479,'#7794ff'],[587.56148,'#ffda61']]},{name:'Lys gjennom gassen',lines:[[447.1479],[587.56148]],dark:true}]),
-    prompt:'Hvorfor ligger de mørke og lyse linjene fra samme gass ved de samme bølgelengdene?',
-    answer:'De tillatte energiforskjellene er de samme begge veier. Atomet kan <strong>absorbere</strong> et foton ved overgangen opp og <strong>sende ut</strong> et foton med samme energi ved overgangen ned. Lik fotonenergi gir lik bølgelengde.'
-  },{
+    id:'atom-04',type:'mcq',level:'Start',figure:hydrogenLines(),
+    prompt:'Hydrogen lyser med disse tre fargene. Hvilken linje kommer fra det lengste fallet mellom to nivåer?',
+    choices:['Den blå','Den turkise','Den røde','Alle fallene er like lange'],
+    correct:0,answer:'<strong>Den blå linja</strong> har kortest bølgelengde. Det betyr at fotonet har mest energi. Da må elektronet ha falt lengst.'
+  },seeTasks.kinds,
+  doTasks.shadow,{
     id:'atom-07',type:'mcq',level:'Bruk',figure:starSpectrumComparison(),
     prompt:`<p>Vi har målt lyset fra en ukjent stjerne og fått absorpsjonsspekteret øverst. Under ser du emisjonsspektre fra fire grunnstoffer målt i laboratoriet.</p>
       <p>Sammenlign plasseringen av linjene. Hvilke to grunnstoffer i stjernas ytre lag forklarer alle de mørke linjene?</p>`,
     choices:['Hydrogen og helium','Hydrogen og neon','Helium og natrium','Neon og natrium'],
     correct:0,answer:'<strong>Hydrogen og helium</strong> forklarer til sammen alle de mørke linjene. Linjene ved for eksempel 434, 486 og 656 nm passer med hydrogen. Linjene ved 447, 502 og 668 nm passer med helium. Gassen i stjernas ytre lag kan absorbere lys ved de samme bølgelengdene som atomene sender ut i laboratoriet.'
-  },{
-    id:'atom-08',type:'open',level:'Bruk',figure:dischargeTube(),
-    prompt:'Når det går strøm gjennom gassen i røret, begynner den å lyse. Forklar hvorfor. Bruk ordene kollisjon, eksitasjon og foton.',
-    answer:'Elektroner får fart og <strong>kolliderer</strong> med partikler i gassen. Kollisjonene kan overføre energi og <strong>eksitere</strong> partiklene. Når de eksiterte partiklene går tilbake til lavere energinivåer, sendes det ut <strong>fotoner</strong>.'
-  },
+  },seeTasks.sign,
   atomTransitionQuestion,
   {
     id:'atom-10',type:'diagram',level:'Utfordring',figure:availableLevels(),mountFigure:mountTransitionDrawing,hideExplanation:true,
     prompt:'Et atom eksiteres til nivå 4. Tegn alle ulike overganger nedover som kan forekomme på veien tilbake til grunntilstanden.',
     answer:'Mulighetene er 4→3, 4→2, 4→1, 3→2, 3→1 og 2→1, altså <strong>seks</strong>. Ett atom følger én vei ned gjennom nivåene. I mange atomer kan ulike veier gi alle de seks fotontypene til sammen.'
-  },{
-    id:'atom-15',type:'open',level:'Utfordring',figure:viewingDirections(),
-    prompt:'Lampa sender et sammenhengende spekter mot et rør med kjøligere gass. A ser langs lysstrålen, mens B ser på gassen fra siden. Hva slags linjer kan de to detektorene måle? Forklar.',
-    answer:'A kan måle <strong>mørke absorpsjonslinjer</strong> i lyset fra lampa. Gassen tar opp lys ved bestemte bølgelengder. Atomene kan sende ut lys ved de samme bølgelengdene i andre retninger. B kan da måle <strong>lyse emisjonslinjer</strong> fra gassen mot en mørk bakgrunn.'
-  },{
-    id:'atom-16',type:'open',level:'Utfordring',figure:cascadePaths(),
-    prompt:'Figuren viser to mulige veier ned gjennom energinivåene. Hvilken vei gir mest energi til fotonene til sammen? Hvor mange fotoner sendes ut på hver vei?',
-    answer:'Begge veier gir <strong>samme totale fotonenergi</strong>. Atomet starter på n = 4 og ender på n = 1 i begge tilfeller. A gir ett foton. B gir to fotoner, og energiene deres summerer seg til den samme forskjellen mellom n = 4 og n = 1.'
-  },
+  },seeTasks.cameras,doTasks.ways,
+  doTasks.trail,
   balmerMatchQuestion,
+  doTasks.rocket,
   atomDiagramQuestion,
   atomWhiteLightQuestion,
+  doTasks.copy,
+  seeTasks.duel,
   rankHydrogenQuestion,
   comparePhotonQuestion,
+  doTasks.ceiling,
   {
     id:'atom-05',course:'Fysikk 1',type:'number',level:'Bruk',figure:levelDifference(),
     prompt:`<div class="q-physics-note">
@@ -366,5 +305,6 @@ export const atomQuestions=[
     prompt:'Hydrogenatomene A og B starter på ulike energinivåer. Hvert atom møter ett foton med energien i figuren. Hvilket atom kan ta opp fotonet og hoppe til et høyere nivå?',
     choices:['Bare A','Bare B','Begge','Ingen av dem'],
     correct:1,answer:'<strong>B</strong> kan gå fra −0,54 aJ til −0,24 aJ. Det krever 0,30 aJ. I A krever selv det korteste hoppet opp omtrent 1,64 aJ.'
-  }
+  },
+  doTasks.trace
 ];

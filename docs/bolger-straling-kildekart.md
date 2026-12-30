@@ -195,6 +195,21 @@ Avsnittet erstatter notatet fra 29. desember om Radioaktivitet2 og to utgaver av
 
 `SHARD=1/4 node tests/atomer-start.cjs` løser alle kapitlene på bærbar PC og mobil og sjekker linjene mot NIST-tabellen.
 
+## Oppgavene til Stråling fra atomet, 30. desember 2026
+
+Alle de 19 oppgavene er beholdt. Figurene har fått det mørke uttrykket fra Kom i gang, og de seks åpne «forklar»-oppgavene er gjort om til oppgaver med svar med en gang. Åtte oppgaver er nye. Banken har nå 27 oppgaver: 8 Start, 11 Bruk og 8 Utfordring.
+
+- `atom-questions.js` har de faste figurene og rekkefølgen, `atom-see.js` bildene som sorteres og sammenlignes, og `atom-do.js` modellene som eleven styrer.
+- **Neonskilt:** elektroner i strømmen gir energien når de kolliderer med atomene. Neon lyser rødoransje.
+- **Flammen med skygge:** natriumatomer i flammen tar opp lyset fra en natriumlampe (589 nm). De sender det ut igjen i alle retninger, så lite når fram til veggen. Litiumsalt og hvitt eller rødt lys gir ikke skygge. En virkelig hvit lampe gir en smal, mørk linje i spekteret, men skyggen er for svak til å se.
+- **Fyrverkeri:** linjene er de samme som i Kom i gang (NIST). I ekte raketter kommer mye av fargen fra molekyler som SrCl og BaCl. Det står i forklaringen.
+- **Samme linjer fra to trapper:** modellen regner bølgelengden som 124 000 delt på energien i vilkårlige enheter. Tre nivåer gir to korte hopp og summen av dem, så de korte hoppene kan bytte plass.
+- **Selvlysende stjerner:** grensen for å lade er satt til 490 nm. Rødt og gult lys lader ikke, blått og UV gjør det. Virkelige stoffer har ikke en helt skarp grense.
+- **Fotonduellen:** de fem første parene blir gradvis vanskeligere. Etterpå er alle typene blandet uten stopp.
+- **Fysikk 1, `at-linje`:** nivåene er avrundet til to desimaler i attojoule, så forskjellen mellom nivåene kan avvike med 0,01 aJ fra E = hc/λ.
+
+`tests/atomer-oppgaver.cjs` løser alle de 13 interaktive oppgavene i nettleseren. De andre blir kontrollert i `tests/bolger-straling.cjs`.
+
 ## Kom i gang og ny oppgavebank for Bølger og svingninger, 30. desember 2026
 
 - Rutene er `bolger/kom-i-gang[/<kapittel>]`, og et klikk på emnet i menyen åpner Kom i gang. Fagstoff beholder de opprinnelige modellene med definisjoner og formler.

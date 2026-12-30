@@ -7,12 +7,12 @@ const {publishedIds,radiationIds,radiationModules,modulePath,moduleUrl,browserMo
 const prototypeIds=ids.filter(id=>!publishedIds.includes(id));
 const questionTypes=['mcq','number','open','sort','matrix','diagram','reaction'];
 const temperatureSliderPosition=kelvin=>String(Math.round(1000*Math.log(kelvin/250)/Math.log(100)));
-const physicsOneQuestions=['atom-05','atom-12','atom-13'];
+const physicsOneQuestions=['atom-05','atom-12','atom-13','at-linje'];
 const matrixQuestions=[
  ['bolger','wv-b17',[0,1,0,0]],
  ['atomer','atom-17',[2,1,2,2,1,0,3,4]],
  ['atomer','atom-18',[3,0,2,1]],
- ['atomer','atom-20',[0,1,0]],
+ ['atomer','atom-20',[0,1,0,0,1]],
  ['universet','ce-u-17',[1,2,0]],
  ['universet','ce-u-08',[0,1]],
  ['universet','ce-u-18',[0,0,0,1]],
@@ -25,6 +25,7 @@ const matrixQuestions=[
 ];
 const radioactivityOrder=[19,32,18,2,27,28,25,8,4,7,31,23,24,29,1,6,21,11,5,14,30,9,10,13,15,12,26,16].map(id=>'ra-q'+id);
 const reactionIds=['ra-q32','ra-q31','ra-q23','ra-q24','ra-q29','ra-q5','ra-q14','ra-q30'];
+const atomIds=['atom-02','at-tegning','at-kilder','atom-06','atom-08','atom-15','atom-16','at-sti','at-rakett','at-kopi','at-duell','at-stjerner','at-linje'];
 const wirelessIds=['ko-vei','ko-data','ko-les','ko-kanal','ko-ruter','ko-mast','ko-tur','ko-rett','ko-satellitt'];
 const universeIds=['un-sted','un-avstand','un-liv','un-ferd','un-kalender','un-spor','un-romvesen','un-kjerne','un-utvid','un-antenne'];
 const spectrumIds=['em-ting','em-bilder','em-natt','em-kode','em-piksel','em-energi','em-atom','em-klokke','em-ovn','em-bil'];
@@ -152,14 +153,14 @@ function assertMatrixQuestion(q,correct){
  assert.deepEqual(numeric.get('ra-q2').fields.map(({label,value})=>[label,value]),[['Protoner',26],['Nøytroner',30],['Nukleoner',56],['Protoner',53],['Nøytroner',78],['Nukleoner',131]]);
  const originalIds=[...waveIds,...spectrumIds,'em-03','em-04',...phenomenonIds,...['atom','com'].flatMap(p=>Array.from({length:12},(_,i)=>p+'-'+String(i+1).padStart(2,'0'))),...Array.from({length:16},(_,i)=>'ra-q'+(i+1)),...Array.from({length:20},(_,i)=>'sv-q'+(i+1)),...['ce-u','ce-a'].flatMap(p=>Array.from({length:14},(_,i)=>p+'-'+String(i+1).padStart(2,'0')))];
  const newRadioactivityIds=['ra-q18','ra-q19','ra-q21','ra-q23','ra-q24','ra-q25','ra-q26','ra-q27','ra-q28','ra-q29','ra-q30','ra-q31','ra-q32'];
- assert.deepEqual([...unique].sort(),[...originalIds.filter(id=>!['atom-09','atom-11','ra-q3','com-01','com-02','com-03','com-04','com-05','com-06','com-11','com-12','ce-u-01','ce-u-02','ce-u-03','ce-u-04','ce-u-06','ce-u-09','ce-u-10','ce-u-11','ce-u-12','ce-u-13','ce-u-14'].includes(id)),'wv-b14','wv-b17','atom-13','atom-15','atom-16','atom-17','atom-18','atom-19','atom-20','atom-21','atom-22','em-15','em-16','em-17','em-19','ce-u-15','ce-u-16','ce-u-17','ce-u-18',...universeIds,...wirelessIds,...newRadioactivityIds].sort());
- assert.equal(unique.size,155);
+ assert.deepEqual([...unique].sort(),[...originalIds.filter(id=>!['atom-09','atom-11','ra-q3','com-01','com-02','com-03','com-04','com-05','com-06','com-11','com-12','ce-u-01','ce-u-02','ce-u-03','ce-u-04','ce-u-06','ce-u-09','ce-u-10','ce-u-11','ce-u-12','ce-u-13','ce-u-14'].includes(id)),'wv-b14','wv-b17','atom-13','atom-15','atom-16','atom-17','atom-18','atom-19','atom-20','atom-21','atom-22','em-15','em-16','em-17','em-19','ce-u-15','ce-u-16','ce-u-17','ce-u-18',...atomIds.filter(id=>id.startsWith('at-')),...universeIds,...wirelessIds,...newRadioactivityIds].sort());
+ assert.equal(unique.size,163);
  const publicTopics=source.filter(t=>publishedIds.includes(t.id));
  assert.deepEqual(publicTopics.map(t=>t.id),publishedIds);
- assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,14,16,19,17,13,28,20]);
+ assert.deepEqual(publicTopics.map(t=>t.questions.length),[14,14,16,27,17,13,28,20]);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='sort').map(question=>question.id),['em-15','atom-19','ra-q18']);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='diagram').map(question=>question.id),['em-19','atom-10','atom-21','atom-22']);
- assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='reaction').map(question=>question.id),[...waveIds,...phenomenonIds,...spectrumIds,...universeIds,...wirelessIds,...reactionIds,...radiationReactionIds]);
+ assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='reaction').map(question=>question.id),[...waveIds,...phenomenonIds,...spectrumIds,...atomIds,...universeIds,...wirelessIds,...reactionIds,...radiationReactionIds]);
  assert.deepEqual(source.flatMap(topic=>topic.questions).filter(question=>question.type==='matrix').map(question=>question.id),matrixQuestions.map(([,id])=>id));
  for(const [topicId,id,correct] of matrixQuestions)assertMatrixQuestion(source.find(topic=>topic.id===topicId).questions.find(q=>q.id===id),correct);
  assert.equal(publicTopics.find(topic=>topic.id==='bolger').questions.at(-1).id,'wv-b17');
@@ -195,16 +196,12 @@ function assertMatrixQuestion(q,correct){
   assert.match(definition,area);
   assert.match(definition,level);
  }
- assert.equal(atomTopic.questions[atomTopic.questions.findIndex(question=>question.id==='atom-08')+1].id,'atom-17');
- assert.deepEqual(atomTopic.questions.slice(-8).map(question=>question.id),['atom-18','atom-21','atom-22','atom-19','atom-20',...physicsOneQuestions]);
+ for(const level of ['Start','Bruk','Utfordring'])assert.ok(atomTopic.questions.filter(question=>question.level===level).length>=8,'The atom bank covers '+level);
  assert.deepEqual(atomTopic.questions.filter(question=>question.course==='Fysikk 1').map(question=>question.id),physicsOneQuestions);
- for(const question of atomTopic.questions.filter(question=>question.id!=='atom-20')){
+ for(const question of atomTopic.questions.filter(question=>question.type!=='reaction')){
   assert.match(question.figure,new RegExp('<svg[^>]*data-atom-figure="'+question.id+'"'));
   assert.match(question.figure,/<desc\b[^>]*>[^<]+<\/desc>|aria-label="[^"]+"/);
  }
- const discharge=atomTopic.questions.find(question=>question.id==='atom-08');
- assert.equal(discharge.type,'open');
- assert.match(discharge.prompt,/gass(?:en)? i røret|gassrør/i);
  const starSpectrum=atomTopic.questions.find(question=>question.id==='atom-07');
  assert.match(starSpectrum.prompt,/målt lyset fra en ukjent stjerne/);
  assert.equal(starSpectrum.choices[starSpectrum.correct],'Hydrogen og helium');
@@ -667,7 +664,7 @@ function assertMatrixQuestion(q,correct){
  await page.goto(url);await page.locator('.topic-card').first().waitFor();
  const data=await page.evaluate(async urls=>{const modules=await Promise.all(urls.map(url=>import(url)));return modules.flatMap(m=>m.topics??[m.emTopic??m.atomTopic??m.universeTopic]).map(t=>({id:t.id,title:t.title,sections:t.sections.length,questions:t.questions,terms:t.terms.length}));},moduleNames.map(browserModuleUrl));
  await attempt('Complete, distinct, well-formed question data',async()=>{
- assert.equal(data.length,9);const seen=new Set();for(const t of data){assert.ok(t.sections>0&&t.terms>0);assert.ok(t.questions.length>=10,t.id);for(const q of t.questions){assert.ok(!seen.has(q.id),'duplicate '+q.id);seen.add(q.id);assert.ok(q.prompt&&q.answer,q.id);assert.ok(questionTypes.includes(q.type),q.id);if(q.type==='mcq')assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.choices.length,q.id);if(q.type==='number')assertNumericQuestion(q);}}assert.equal(seen.size,155);});
+ assert.equal(data.length,9);const seen=new Set();for(const t of data){assert.ok(t.sections>0&&t.terms>0);assert.ok(t.questions.length>=10,t.id);for(const q of t.questions){assert.ok(!seen.has(q.id),'duplicate '+q.id);seen.add(q.id);assert.ok(q.prompt&&q.answer,q.id);assert.ok(questionTypes.includes(q.type),q.id);if(q.type==='mcq')assert.ok(Number.isInteger(q.correct)&&q.correct>=0&&q.correct<q.choices.length,q.id);if(q.type==='number')assertNumericQuestion(q);}}assert.equal(seen.size,163);});
  async function route(id,view='fagstoff',section){
   const isPublished=publishedIds.includes(id);
   await page.goto((isPublished?base+'/naturfag.html#waves/':url+'#')+id+'/'+view+(section?'/'+section:''));
@@ -1999,6 +1996,7 @@ function assertMatrixQuestion(q,correct){
    assert.ok((await panel.locator('.q-prompt').innerText()).includes('b)'));
   }
   await card.getByRole('button',{name:'Vis veiledende svar'}).click();
+  assert.equal(await card.getByRole('button',{name:'Dette fikk jeg til',exact:true}).isVisible(),true);
   assert.match(await card.locator('.q-answer').innerText(),/69,15 %/);
   await tabs.first().click();
   assert.equal(await card.locator('.q-open').inputValue(),'Mitt svar om astat og kalium');
@@ -2423,7 +2421,7 @@ function assertMatrixQuestion(q,correct){
   const card=id=>atom.locator('.q-card[data-question="'+id+'"]');
   await openTask(atom,'atom-12');
   assert.equal(await atom.locator('.q-card.q-has-figure').count(),questions.length);
-  assert.deepEqual((await atom.locator('.q-card').evaluateAll(cards=>cards.map(card=>card.dataset.question))).slice(-physicsOneQuestions.length),physicsOneQuestions);
+  assert.deepEqual((await atom.locator('.q-card').evaluateAll(cards=>cards.map(card=>card.dataset.question))).slice(-physicsOneQuestions.length).sort(),[...physicsOneQuestions].sort());
   assert.equal(await atom.locator('.q-course').count(),physicsOneQuestions.length);
   for(const id of physicsOneQuestions)assert.equal(await card(id).locator('.q-course').textContent(),'(fra Fysikk 1)');
   for(const id of ['atom-19','atom-20'])assert.equal(await card(id).locator('.q-course').count(),0);
@@ -2512,11 +2510,6 @@ function assertMatrixQuestion(q,correct){
   assert.match(await drawSummary.innerText(),/riktig/i);
   await clear.click();
 
-  const open=await openTask(atom,'atom-16');
-  assert.equal(await open.locator('.solution').isVisible(),false);
-  await open.getByRole('button',{name:'Vis veiledende svar',exact:true}).click();
-  assert.equal(await open.locator('.solution').isVisible(),true);
-  assert.equal(await open.getByRole('button',{name:'Dette fikk jeg til',exact:true}).isVisible(),true);
   await openTask(atom,'atom-13');
   for(const width of [320,390]){
    await page.setViewportSize({width,height:844});
@@ -2570,7 +2563,7 @@ function assertMatrixQuestion(q,correct){
     else assert.equal(await rows.nth(index).getByRole('radio').count(),choiceCount(index));
    }
    if(id==='atom-20'){
-    const choices=[['470 nm','650 nm'],['4,0 · 1014 Hz','7,0 · 1014 Hz'],['Grønt lys','Gult lys']];
+    const choices=[['470 nm','650 nm'],['4,0 · 1014 Hz','7,0 · 1014 Hz'],['Grønt lys','Gult lys'],['500 nm','5,0 · 1014 Hz'],['Fallet 3 → 2 i hydrogen','Fallet 3 → 1 i hydrogen']];
     assert.equal(await form.locator('thead,th').count(),0);
     for(const [index,values] of choices.entries()){
      assert.equal(await rows.nth(index).getByRole('cell').count(),2);

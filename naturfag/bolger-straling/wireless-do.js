@@ -1,9 +1,9 @@
 // Exercises about wireless communication where the learner changes something and sees what happens.
-import {glow,label,clamp,lerp,smooth,easeInOut,seeded} from './nucleon-engine.js?v=20261230-ko2';
-import {tau,workHtml,range,goalRunner,scene,inputs,numberText,tones,glide} from './phenomena-kit.js?v=20261230-ko2';
-import {drawEarth,makeSky,paintSky} from './universet-start/star-kit.js?v=20261230-ko2';
-import {byteOf,letterOf,phone,mast,rings,router,bars,hills} from './kommunikasjon-start/radio-kit.js?v=20261230-ko2';
-import {Heat,strength,barsOf,fit,drawHouse} from './kommunikasjon-start/house.js?v=20261230-ko2';
+import {glow,label,clamp,lerp,smooth,easeInOut,seeded} from './nucleon-engine.js?v=20261230-at1';
+import {tau,workHtml,range,goalRunner,scene,inputs,numberText,tones,glide} from './phenomena-kit.js?v=20261230-at1';
+import {drawEarth,makeSky,paintSky} from './universet-start/star-kit.js?v=20261230-at1';
+import {byteOf,letterOf,phone,mast,rings,router,bars,hills} from './kommunikasjon-start/radio-kit.js?v=20261230-at1';
+import {Heat,strength,barsOf,fit,drawHouse} from './kommunikasjon-start/house.js?v=20261230-at1';
 
 // ---------- Three stations in the same air ----------
 const stations=[{name:'Radio Fjord',mhz:91.2,color:'#ffcf5c',beat:.42,wave:'triangle',notes:[262,330,392,523,392,330]},{name:'Radio Fjell',mhz:94.8,color:'#7fd6ff',beat:.2,wave:'square',notes:[110,110,165,110,196,165,147,131]},{name:'Radio Skog',mhz:98.6,color:'#a6ec8c',beat:.62,wave:'sine',notes:[440,392,349,294,330,392]}];

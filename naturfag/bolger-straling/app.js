@@ -1,6 +1,6 @@
-import {bankPathHtml, mountBankPath} from './bank-path.js?v=20261230-ko2';
-import {arrangeQuestions} from './bank-groups.js?v=20261230-ko2';
-import {solutionHtml} from './math-presentation.js?v=20261230-ko2';
+import {bankPathHtml, mountBankPath} from './bank-path.js?v=20261230-at1';
+import {arrangeQuestions} from './bank-groups.js?v=20261230-at1';
+import {solutionHtml} from './math-presentation.js?v=20261230-at1';
 import {createAnimationClock} from './animation-clock.js?v=20261116-naturfag1';
 
 export function startCourse(topicList,{prototype=false,embedded=false}={}){

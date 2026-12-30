@@ -24,11 +24,11 @@ const groups={
     ['Regn med lys','em-03 em-04 em-17']
   ],
   atomer:[
-    ['Elektroner skifter nivå','atom-01 atom-02 atom-03 atom-08 atom-17 atom-16 atom-10'],
-    ['Spektrallinjer','atom-04 atom-06 atom-07 atom-15 atom-18'],
-    ['Lag lyset selv','atom-21 atom-22'],
-    ['Fotonenergi','atom-19 atom-20'],
-    ['Fysikk 1','atom-05 atom-12 atom-13']
+    ['Elektroner skifter nivå','atom-01 atom-02 at-tegning atom-03 atom-08 atom-16 atom-17 atom-10 at-sti'],
+    ['Spektrallinjer','atom-04 at-kilder atom-07 atom-18 atom-06 atom-15'],
+    ['Lag lyset selv','at-rakett atom-21 atom-22 at-kopi'],
+    ['Fotonenergi','at-duell atom-19 atom-20 at-stjerner'],
+    ['Fysikk 1','atom-05 atom-13 atom-12 at-linje']
   ],
   universet:[
     ['Lys og avstand','un-sted un-avstand un-romvesen'],

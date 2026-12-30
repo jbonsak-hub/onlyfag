@@ -1,7 +1,7 @@
 // Exercises about waves that spread through openings and waves that meet.
-import {backdrop,glow,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-ko2';
-import {drawPerson,drawIcon} from './figures.js?v=20261230-ko2';
-import {tau,workHtml,range,buttons,goalRunner,scene,inputs,numberText,WaveField,openingField,strength,colorScale,tones,glide} from './phenomena-kit.js?v=20261230-ko2';
+import {backdrop,glow,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-at1';
+import {drawPerson,drawIcon} from './figures.js?v=20261230-at1';
+import {tau,workHtml,range,buttons,goalRunner,scene,inputs,numberText,WaveField,openingField,strength,colorScale,tones,glide} from './phenomena-kit.js?v=20261230-at1';
 
 const sea=colorScale([[0,'#0b3f63'],[.32,'#125f86'],[.5,'#1c7fa3'],[.68,'#3aa6bd'],[.86,'#a5e2e4'],[1,'#ffffff']]);
 const air=colorScale([[0,'#4f7dff'],[.3,'#4f7dff66'],[.5,'#4f7dff00'],[.5001,'#ffb45a00'],[.7,'#ffb45a66'],[1,'#ffb45a']]);

@@ -15,9 +15,9 @@ const whiteLightLevels=[0,22,40,59,78];
 const transitionGroups=[['UV','UV'],['Synlig','Synlig lys'],['IR','Infrarødt']];
 const groupWidth=(graphRight-graphLeft)/transitionGroups.length;
 const transitionDuration=940;
-const muted='var(--muted,#52685f)';
-const ink='var(--ink,#20352e)';
-const grid='var(--line,#cddbd1)';
+const muted='#8fb0c0';
+const ink='#e9f2f5';
+const grid='#3d596a';
 const neutralRay='#edf1f5';
 const neutralPhoton='#8593a1';
 const diagramHeight=white=>white?302:326;
@@ -25,11 +25,11 @@ const bandY=white=>white?239:225;
 
 const style=`<style>
 .atom-diagram-question{min-width:0;padding:2px}
-.atom-diagram-question svg{border-radius:8px;background:var(--surface,#fff);font:14px system-ui,sans-serif;fill:var(--ink,#20352e)}
+.atom-diagram-question svg{border-radius:12px;background:radial-gradient(circle at 42% 34%,#17405a,#0a1b27 82%);font:14px system-ui,sans-serif;fill:#e9f2f5}
 .atom-diagram-question .adq-stage{position:relative}
-.atom-diagram-question .adq-handle{position:absolute;left:${handleX/svgWidth*100}%;top:var(--adq-level-y);display:grid;place-items:center;inline-size:24px;block-size:24px;min-height:0;transform:translate(-50%,-50%);padding:0;border:2px solid var(--surface,#fff);border-radius:50%;background:var(--green,#236448);color:white;font-size:13px;line-height:1;cursor:ns-resize;touch-action:none;user-select:none}
+.atom-diagram-question .adq-handle{position:absolute;left:${handleX/svgWidth*100}%;top:var(--adq-level-y);display:grid;place-items:center;inline-size:24px;block-size:24px;min-height:0;transform:translate(-50%,-50%);padding:0;border:2px solid #0a1b27;border-radius:50%;background:#9fe9c6;color:#0b2a1c;font-size:13px;line-height:1;cursor:ns-resize;touch-action:none;user-select:none}
 .atom-diagram-question .adq-check{min-height:36px;padding:6px 10px;margin-top:7px;font-size:.84rem}
-.atom-diagram-question [data-adq-arrow][data-adq-colored]{filter:drop-shadow(0 0 .8px var(--muted,#52685f))}
+.atom-diagram-question [data-adq-arrow][data-adq-colored]{filter:drop-shadow(0 0 2.5px #ffffff66)}
 .atom-diagram-question [data-adq-status]{min-height:2.7em;margin:6px 0 0;font-size:.82rem;line-height:1.4}
 .atom-diagram-question[data-adq-state="correct"] [data-adq-status]{font-weight:650;color:var(--green,#236448)}
 .atom-diagram-question .adq-color-results{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;min-height:56px;margin-top:10px;align-items:center;font-size:.82rem}
