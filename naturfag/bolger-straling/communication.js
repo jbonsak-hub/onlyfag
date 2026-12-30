@@ -1,7 +1,9 @@
 import {renderAntenna, bindAntenna} from './antenna.js?v=20261202-radiobolger';
 import {renderElectronField, bindElectronField} from './electron-field.js?v=20261210-elektronboks';
 import {rangeMarkup, bindRange} from './range.js?v=20261210-wifi-bluetooth';
-import {binaryQuestion, wifiQuestion, wallQuestion, linkQuestion, streamQuestion} from './communication-questions.js?v=20261210-oppgaver';
+import {wifiQuestion, wallQuestion, linkQuestion, streamQuestion} from './communication-questions.js?v=20261230-ko1';
+import {wirelessTasks} from './wireless-tasks.js?v=20261230-ko1';
+import {wirelessLesson} from './kommunikasjon-start/lesson.js?v=20261230-ko1';
 import {binaryExerciseHtml, mountBinaryExercise} from './binart.js?v=20261210-binaer-dialog';
 
 const fmt = (x, digits = 2) => x.toLocaleString('nb-NO', {maximumFractionDigits: digits});
@@ -464,7 +466,7 @@ export const topics = [
   {
     id:'kommunikasjon',title:'Trådløs kommunikasjon',kicker:'Fra melding til radiobølge',
     summary:'Informasjon kodes i elektromagnetiske bølger. Følg en byte gjennom sender, bærebølge og mottaker.',
-    sections:[
+    start:wirelessLesson,sections:[
       {title:'Fra melding til mottaker',anchor:'digital-koding',body:sharedStyle+`<p>En antenne sender ut elektromagnetiske bølger. Ved å endre bølgen på en kontrollert måte kan vi overføre lyd, bilder og data. Denne endringen kalles <strong>modulasjon</strong>.</p>`+communicationFlow+`<div class="key"><strong>Digital informasjon</strong> er bygd av biter, 0 og 1. De kan kodes med ulike amplituder, frekvenser eller faser. «Digital» betyr ikke at selve radiobølgen er firkantet.</div>`+binaryDialog},
       {title:'Slik sendes bytene i en melding',body:byteTransmissionLesson()+`<h3 class="ema-communication-heading">Hvordan lager antennen radiobølgen?</h3>`+renderAntenna()+renderElectronField()},
       {title:'Fra A til B via satellitt',body:networkModel},
@@ -481,18 +483,11 @@ export const topics = [
       {term:'Støy',definition:'Uønskede signaler og tilfeldige variasjoner som kan gjøre informasjon vanskeligere å lese.'}
     ],
     questions:[
-      {id:'com-01',type:'mcq',level:'Start',prompt:'Hva overfører informasjonen fra en mobil til en basestasjon?',choices:['Lydbølger i lufta','Elektromagnetiske bølger','Elektroner som flyr hele veien fra mobilen','Bare infrarødt lys'],correct:1,answer:'Mobiltelefonen kommuniserer med basestasjonen ved hjelp av <strong>elektromagnetiske radiobølger</strong>.'},
-      {id:'com-02',type:'open',level:'Start',prompt:'Forklar kjeden melding → sender → bølge → mottaker med et konkret eksempel.',answer:'For eksempel: En tekstmelding blir kodet som digitale data. Senderen endrer en bærebølge etter dataene, antennen sender bølgen ut, og mottakeren registrerer og dekoder signalet til informasjon igjen.'},
-      {id:'com-03',type:'mcq',level:'Start',prompt:'Hva betyr modulasjon?',choices:['At alle bølger fjernes fra signalet','At informasjon kodes ved å endre en egenskap ved bølgen','At signalet alltid forsterkes','At bølgens fart endres i vakuum'],correct:1,answer:'Modulasjon betyr at for eksempel <strong>amplitude, frekvens eller fase</strong> endres slik at bølgen bærer informasjon.'},
-      {id:'com-04',type:'number',level:'Bruk',prompt:'En melding består av 5 byter. Hvor mange biter er det, uten ekstra data for kontroll og adressering?',value:40,tolerance:0,unit:'biter',hint:'Én byte er åtte biter.',answer:'5 · 8 = <strong>40 biter</strong>.'},
-      binaryQuestion,
-      {id:'com-06',type:'mcq',level:'Bruk',prompt:'Hvilket utsagn om mobiltelefoner og radio er riktig?',choices:['En mobil mottar bare, akkurat som en vanlig radiomottaker','En mobil både sender til og mottar fra mobilnettet','En basestasjon sender lyd gjennom lufta til øret','Mobilen må se basestasjonen direkte for å ha dekning'],correct:1,answer:'En mobil har <strong>toveiskommunikasjon</strong>. En vanlig kringkastingsradio mottar fra en sender uten selv å sende en tilsvarende melding tilbake.'},
+      ...wirelessTasks,
+      linkQuestion,
       wifiQuestion,
       wallQuestion,
-      linkQuestion,
-      streamQuestion,
-      {id:'com-11',type:'open',level:'Utfordring',prompt:'«En høyere radiofrekvens gir alltid bedre dekning og raskere internett.» Vurder påstanden.',answer:'Påstanden er for enkel. <strong>Datahastigheten</strong> påvirkes blant annet av båndbredde, koding og signal/støy. <strong>Dekningen</strong> påvirkes av antenner, senderstyrke, terreng, absorpsjon og bøyning. Frekvens er én av flere faktorer.'},
-      {id:'com-12',type:'open',level:'Bruk',prompt:'Hvorfor kan dårlig mobildekning føre til at batteriet går fortere tomt?',answer:'Telefonen kan måtte bruke <strong>mer sendeeffekt</strong>, forsøke overføringer på nytt og søke etter nett. Dermed kan energibruken øke, men batteribruken avhenger også av annen aktivitet på telefonen.'}
+      streamQuestion
     ],
     resources:[
       {label:'NASA: Spekteret og kommunikasjon',url:'https://www.nasa.gov/directorates/somd/space-communications-navigation-program/spectrum-overview/'},

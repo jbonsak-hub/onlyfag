@@ -1,4 +1,4 @@
-import {createStage,addPauseButton,backdrop,glow,streak,photon,drawBall,alphaParticle,label,clamp,lerp,seeded} from './nucleon-engine.js?v=20261230-un1';
+import {createStage,addPauseButton,backdrop,glow,streak,photon,drawBall,alphaParticle,label,clamp,lerp,seeded} from './nucleon-engine.js?v=20261230-ko1';
 
 const kinds=[
   {key:'alpha',name:'Alfa',color:'#edab71'},

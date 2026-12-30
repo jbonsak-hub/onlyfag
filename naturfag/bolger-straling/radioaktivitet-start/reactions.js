@@ -1,4 +1,4 @@
-import {tiles,symbolOf,elementName} from './chart.js?v=20261230-un1';
+import {tiles,symbolOf,elementName} from './chart.js?v=20261230-ko1';
 
 // Nuclear reactions for the endless practice. Written as «before > after | what
 // the reaction is known for». The text is shown once the equation is complete.

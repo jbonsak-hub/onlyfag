@@ -1,4 +1,4 @@
-import {photon,drawBall,alphaParticle,glow,streak} from './nucleon-engine.js?v=20261230-un1';
+import {photon,drawBall,alphaParticle,glow,streak} from './nucleon-engine.js?v=20261230-ko1';
 
 // Name, symbol and colour of each kind of radiation, shared by the models
 // and the exercises about ionising radiation.

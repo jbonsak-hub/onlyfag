@@ -1,5 +1,5 @@
-import {createStage,addPauseButton,glow,streak,photon,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-un1';
-import {rays} from './rays.js?v=20261230-un1';
+import {createStage,addPauseButton,glow,streak,photon,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-ko1';
+import {rays} from './rays.js?v=20261230-ko1';
 
 // A landscape of 1000 x 440 units. The counter can be moved anywhere in it.
 const places={

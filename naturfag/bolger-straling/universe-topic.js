@@ -1,13 +1,13 @@
 import {universeTimelineHtml, mountUniverseTimeline} from './cosmology-timeline.js?v=20261213-kosmos';
 import {bigBangEvidenceHtml, mountBigBangEvidence} from './bigbang-evidence.js?v=20261213-kosmos';
-import {greenStarQuestion,recombinationTemperatureQuestion} from './green-star-question.js?v=20261230-un1';
+import {greenStarQuestion,recombinationTemperatureQuestion} from './green-star-question.js?v=20261230-ko1';
 import {starDopplerQuestion} from './star-doppler-question.js?v=20261129-stjerneoppgaver';
-import {starSpectrumQuestion} from './star-spectrum-question.js?v=20261230-un1';
-import {universeTasks} from './universet-tasks.js?v=20261230-un1';
+import {starSpectrumQuestion} from './star-spectrum-question.js?v=20261230-ko1';
+import {universeTasks} from './universet-tasks.js?v=20261230-ko1';
 import {starColorQuestion,starlightInformationQuestion,starTemperatureQuestion} from './star-temperature-question.js?v=20261215-planck';
 import {stellarLifecycleHtml, mountStellarLifecycle} from './stellar-lifecycle.js?v=20261129-stjerner-univers';
 import {solarSpectraHtml, stellarMotionHtml, mountSolarSpectra, mountStellarMotion} from './stellar-spectra.js?v=20261129-universet';
-import {universeLesson} from './universet-start/lesson.js?v=20261230-un1';
+import {universeLesson} from './universet-start/lesson.js?v=20261230-ko1';
 
 import {blackbodyLabHtml as ceBlackbodyModel, mountBlackbodyLab} from './blackbody-lab.js?v=20261215-planck';
 

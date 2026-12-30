@@ -1,6 +1,6 @@
 // Shared parts for the lesson about waves: a record of what the source did, and
 // drawings that are used in several chapters.
-import {clamp} from '../nucleon-engine.js?v=20261230-un1';
+import {clamp} from '../nucleon-engine.js?v=20261230-ko1';
 export const tau=2*Math.PI;
 export const num=(value,digits=0)=>value.toLocaleString('nb-NO',{minimumFractionDigits:digits,maximumFractionDigits:digits,useGrouping:Math.abs(value)>=10000}).replace('-','−');
 

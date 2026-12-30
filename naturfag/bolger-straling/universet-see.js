@@ -1,18 +1,18 @@
 // Exercises about stars and the universe where pictures are placed or sorted.
-import {glow,label,clamp,seeded} from './nucleon-engine.js?v=20261230-un1';
-import {placeHtml,mountPlace} from './task-kit.js?v=20261230-un1';
-import {tau,drawStar,drawEarth,drawGalaxy,ball,starColor,makeSky,paintSky} from './universet-start/star-kit.js?v=20261230-un1';
-import {hue} from './atomer-start/atom-kit.js?v=20261230-un1';
-import {starLines} from './universet-start/chapters-motion.js?v=20261230-un1';
+import {glow,label,clamp,seeded} from './nucleon-engine.js?v=20261230-ko1';
+import {placeHtml,mountPlace} from './task-kit.js?v=20261230-ko1';
+import {tau,drawStar,drawEarth,drawGalaxy,ball,starColor,makeSky,paintSky} from './universet-start/star-kit.js?v=20261230-ko1';
+import {hue} from './atomer-start/atom-kit.js?v=20261230-ko1';
+import {starLines} from './universet-start/chapters-motion.js?v=20261230-ko1';
 
 const sky=makeSky(46,7);
 // Small still pictures that follow the size of their card.
-function pictures(card,paint) {
+export function pictures(card,paint) {
   const watch=new ResizeObserver(entries=>{for (const {target:canvas} of entries) {const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio||1);if (!w) continue;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);const c=canvas.getContext('2d');c.scale(d,d);paint[canvas.dataset.pic](c,w,h);}});
   for (const canvas of card.querySelectorAll('[data-pic]')) watch.observe(canvas);return ()=>watch.disconnect();
 }
-const pic=(id,text='')=>`<canvas data-pic="${id}"${text?` role="img" aria-label="${text}"`:' aria-hidden="true"'}></canvas>`;
-const picChip=(id,name)=>`<button type="button" class="pl-chip un-pic" data-pl-chip="${id}" aria-pressed="false">${pic(id)}<span>${name}</span></button>`;
+export const pic=(id,text='')=>`<canvas data-pic="${id}"${text?` role="img" aria-label="${text}"`:' aria-hidden="true"'}></canvas>`;
+export const picChip=(id,name)=>`<button type="button" class="pl-chip un-pic" data-pl-chip="${id}" aria-pressed="false">${pic(id)}<span>${name}</span></button>`;
 const night=(c,w,h)=>paintSky(c,w,h,sky,{alpha:.7});
 const planets=[[.22,.022,'#b9b0a6'],[.32,.032,'#f1d9a3'],[.43,.034,'#6fb7ff'],[.54,.026,'#e07a4f'],[.74,.06,'#e6c08e'],[.94,.052,'#ead9a5']];
 const paint={

@@ -31,18 +31,6 @@ function router(x,y){
   </g>`;
 }
 
-const bitsFigure=figure('com-05','Bitrekke, sender og mottaker',
-  'Bitrekken 1, 0, 1, 1 går inn i senderen. Et spørsmålstegn står mellom sender og mottaker.',
-  `<g fill="${surface}" stroke="${muted}" stroke-width="1.5">
-    <rect x="17" y="38" width="96" height="35" rx="5"/>
-    <rect x="135" y="38" width="72" height="35" rx="5"/>
-    <rect x="248" y="38" width="95" height="35" rx="5"/>
-  </g>
-  <text x="65" y="61" font-family="ui-monospace,monospace" font-weight="700">1 0 1 1</text>
-  ${text(171,61,'Sender')}${text(295,61,'Mottaker')}
-  ${arrow(117,130,55,muted)}${arrow(212,243,55,blue)}
-  <text x="226" y="37" fill="${blue}" font-size="21" font-weight="700">?</text>`,107);
-
 const networksFigure=figure('com-07','Mobil, ruter og internett',
   'Mobilen har en Wi-Fi-forbindelse til ruteren. Et spørsmålstegn markerer forbindelsen mellom ruteren og internett.',
   `<path d="M65 51H143" stroke="${green}" stroke-width="2.5" stroke-dasharray="5 4"/>
@@ -92,23 +80,20 @@ const lectureFigure=figure('com-10','To veier fra foreleseren til eleven',
   ${text(173,38,'Direkte lyd')}${text(173,87,'Via direktesending')}
   ${text(48,134,'Foreleser')}${text(310,134,'Eleven')}`,152);
 
-export const binaryQuestion={
-  id:'com-05',type:'open',level:'Bruk',
-  prompt:'Vi bruker det binære tallsystemet, som består av 1-tall og 0-er, når vi sender digitale signaler. Hvordan kan vi bruke elektromagnetiske bølger til å «snakke» med dette språket?',
-  figure:bitsFigure,
-  answer:'Senderen kan for eksempel bruke <strong>høy amplitude for 1 og lav amplitude for 0</strong>, eller to ulike frekvenser. Mottakeren følger endringene i bølgen og leser bitene i samme rekkefølge. Å endre bølgen slik kalles modulasjon.'
-};
-
 export const wifiQuestion={
-  id:'com-07',type:'open',level:'Bruk',
-  prompt:'Telefonen viser at den er koblet til Wi-Fi. Likevel kommer du ikke på internett. Se på forbindelsene i figuren. Hvordan er det mulig?',
+  id:'com-07',type:'mcq',level:'Bruk',
+  prompt:'Telefonen viser fullt Wi-Fi-signal, men ingen nettsider åpner seg. Hva kan være galt?',
+  choices:['Ruteren har mistet forbindelsen videre til internett','Mobilen står for langt unna ruteren','Mobilen kan ikke motta radiobølger'],
+  correct:0,
   figure:networksFigure,
   answer:'<strong>Wi-Fi er den lokale radioforbindelsen</strong> mellom mobilen og ruteren. Ruteren trenger også en fungerende forbindelse videre til internett. Hvis den forbindelsen faller ut, kan mobilen fortsatt være koblet til ruteren.'
 };
 
 export const wallQuestion={
-  id:'com-08',type:'open',level:'Bruk',
-  prompt:'Figuren viser to veier som signalet fra ruteren kan følge til mobilen. Hva skjer med signalet ved de to veggene, og hvordan kan det påvirke mottaket?',
+  id:'com-08',type:'mcq',level:'Utfordring',
+  prompt:'Signalet følger to veier fra ruteren til mobilen. Hva kan skje når bølgene møtes ved mobilen?',
+  choices:['De kan forsterke eller svekke hverandre','De spretter tilbake til ruteren','De blir til én bølge med dobbel frekvens'],
+  correct:0,
   figure:wallsFigure,
   answer:'Noe av signalet går gjennom innerveggen og blir svakere, blant annet fordi veggen <strong>absorberer</strong> noe av energien. En annen del <strong>reflekteres</strong> fra ytterveggen. Når bølgene møtes ved mobilen, kan de forsterke eller svekke hverandre. Det kalles interferens.'
 };

@@ -1,7 +1,7 @@
-import {glow,label,clamp,lerp,smooth,seeded} from '../nucleon-engine.js?v=20261230-un1';
-import {num,slider} from '../bolger-start/wave-kit.js?v=20261230-un1';
-import {hue} from '../atomer-start/atom-kit.js?v=20261230-un1';
-import {tau,hex,mix,starColor,drawStar,makeSky,paintSky,curve,peakOf} from './star-kit.js?v=20261230-un1';
+import {glow,label,clamp,lerp,smooth,seeded} from '../nucleon-engine.js?v=20261230-ko1';
+import {num,slider} from '../bolger-start/wave-kit.js?v=20261230-ko1';
+import {hue} from '../atomer-start/atom-kit.js?v=20261230-ko1';
+import {tau,hex,mix,starColor,drawStar,makeSky,paintSky,curve,peakOf} from './star-kit.js?v=20261230-ko1';
 
 // ---------- The colours in Orion ----------
 // Positions from the HYG catalogue, the same as on the maps in the main lesson.

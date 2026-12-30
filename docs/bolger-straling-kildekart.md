@@ -237,3 +237,21 @@ Tallene i modellene:
 - Forskyvningen av linjene i `un-ferd` og `un-spor` er tegnet større enn i virkeligheten. Det står i forklaringen til `un-ferd`.
 
 `tests/universet-start.cjs` og `tests/universet-oppgaver.cjs` løser alle kapitlene og oppgavene.
+
+## Trådløs kommunikasjon: Kom i gang og oppgaver (30. desember 2026)
+
+Kom i gang ligger i `naturfag/bolger-straling/kommunikasjon-start/` og følger én melding, «HEI», fra mobil til mobil: meldingen, 0 og 1, bølgen, antenna, støy og huset. Oppgavene ligger i `wireless-see.js` (bilder og bokstaver som plasseres) og `wireless-do.js` (modeller som eleven styrer). `com-07`, `com-08`, `com-09` og `com-10` er beholdt. De åpne «forklar»-oppgavene er erstattet av oppgaver med svar med en gang.
+
+Tall og forenklinger:
+
+- **Veien:** 2 km til masta, 500 km til datasenteret, 300 000 km/s i luft og 200 000 km/s i fiber.
+- **Bokstaver:** åtte biter for hver bokstav. De store bokstavene A–Z følger ASCII og begynner med 010. De fem siste bitene er nummeret i alfabetet.
+- **Antenna:** 2 GHz gir 15 cm bølgelengde og 7,5 cm halv bølgelengde. En virkelig mobilantenne er ofte brettet og kan være kortere.
+- **Støy:** signalet avtar med avstanden, mens støyen er like sterk hele veien. Støyen har faste startverdier, slik at alle får samme feil ved 8 km.
+- **Huset:** signalet avtar med avstanden, og hver vegg tar et fast tillegg i desibel, mer for mur og mer ved 5 GHz enn ved 2,4 GHz. Refleksjoner er utelatt. En forsterker kan ikke sende bedre enn den selv hører.
+- **Data:** tekstmelding 100 byte, talemelding 30 kB, bilde 3 MB, ett minutt video 100 MB og film 4 GB. Dette er runde, typiske størrelser.
+- **Fjell:** masta dekker det den har fri sikt til. Bøyning rundt fjellet vises først når eleven har svart på spørsmålet om lange bølger.
+- **Batteri:** timene er eksempler som viser retningen, ikke målinger. Sendestyrken øker med kvadratet av avstanden til den når full styrke ved 12 km.
+- **Satellitt:** omløpstiden følger Keplers tredje lov med jordradius 6371 km. 35 786 km gir ett døgn. Svaret går fire ganger høyden, altså omtrent 0,5 s.
+
+`tests/kommunikasjon-start.cjs` og `tests/kommunikasjon-oppgaver.cjs` løser alt i nettleseren og kontrollerer tallene.

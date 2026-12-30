@@ -38,9 +38,10 @@ const groups={
     ['Big Bang','un-utvid ce-u-16 un-antenne un-kalender un-spor']
   ],
   kommunikasjon:[
-    ['Fra melding til bølge','com-01 com-02 com-03 com-04 com-05'],
-    ['Mobil og trådløst nett','com-06 com-09 com-07 com-08 com-10'],
-    ['Dekning','com-12 com-11']
+    ['Fra melding til bølge','ko-vei ko-data ko-les'],
+    ['Radio og Wi-Fi','com-09 ko-kanal com-07 ko-ruter'],
+    ['Dekning og støy','ko-mast ko-tur com-08 ko-rett'],
+    ['Forsinkelse','ko-satellitt com-10']
   ]
 };
 

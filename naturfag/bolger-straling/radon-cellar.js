@@ -1,4 +1,4 @@
-import {createStage,addPauseButton,glow,streak,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-un1';
+import {createStage,addPauseButton,glow,streak,label,clamp,lerp,smooth,seeded} from './nucleon-engine.js?v=20261230-ko1';
 
 const limit=100;
 export const radonCellarHtml=`<style>
