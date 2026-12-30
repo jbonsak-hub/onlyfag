@@ -137,9 +137,6 @@ export function prepareStandaloneNavigation() {
     contextualLink.replaceChildren(...before.childNodes);
     before.append(contextualLink);
   }
-    // This original link opens the climate chapter in the geography menu.
-    document.querySelector('.site-head .brand').firstChild.textContent = 'Klima ';
-  }
   if (before) before.before(group);
   else bar.append(group);
 }

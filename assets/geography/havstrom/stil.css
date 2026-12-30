@@ -1,0 +1,104 @@
+*{box-sizing:border-box}
+:root{--ink:#172f2c;--green:#185b4a;--muted:#4f6862;--line:#d6e0dc;--tint:#e4f2eb;--soft:#f3f7f4;--paper:#fff;--page:var(--onlyfag-page-bg,#e9ede6);color-scheme:light;font:16px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--page)}
+:root[data-theme=dark]{--ink:#e6eeea;--green:#7fd0b0;--muted:#a3b8b0;--line:#2c3d39;--tint:#1d3a32;--soft:#1a2826;--paper:#14201f;--page:#0d1615;color-scheme:dark}
+body,h1,h2,p,dl,dd,figure{margin:0}
+body{background:var(--page);-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+button,input,a{touch-action:manipulation;color:inherit;font:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:650;font-size:14px;border:1px solid transparent;background:none;border-radius:9px;padding:6px 12px;line-height:1.2;min-height:38px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #d9771f;outline-offset:2px}
+input[type=range]:focus-visible{outline-offset:-3px}
+button.hoved{background:var(--green);color:#fff}[data-theme=dark] button.hoved{color:#0d1f19}
+svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;width:19px;height:19px;flex:none}
+/* Geografisiden setter --lab-viewport til høyden modulen har til rådighet. */
+:root:fullscreen{--lab-viewport:100svh!important}
+.innfelt :is(.trail,#tema,[data-info-trigger]){display:none}
+/* Geografisiden setter --lab-viewport til høyden modulen har til rådighet. */
+:root:fullscreen{--lab-viewport:100svh!important}
+.innfelt :is(.trail,#tema,[data-info-trigger]){display:none}
+main{display:grid;grid-template-rows:auto minmax(0,1fr);width:min(100% - 28px,1500px);height:var(--lab-viewport,100svh);min-height:540px;max-height:1040px;margin:0 auto;padding:8px 0 12px;gap:8px}
+header{display:flex;align-items:center;gap:14px;min-height:40px}
+.trail{white-space:nowrap;display:flex;gap:9px;align-items:center;font-size:13px;font-weight:600;color:var(--muted)}
+.trail a:not([data-site-back]){text-decoration:none}.trail [aria-hidden]{opacity:.5}
+.trail [data-site-back]{display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none}
+h1{font-size:23px;font-weight:730;letter-spacing:-.03em;line-height:1.15;white-space:nowrap}
+.modus{display:flex;gap:2px;margin-left:auto;padding:3px;border-radius:11px;background:var(--paper);border:1px solid var(--line)}
+.modus button{min-height:34px;color:var(--muted);padding:6px 10px;white-space:nowrap}
+:is(.modus,.gruppe,.brikker) [aria-pressed=true]{background:var(--green);color:#fff}
+[data-theme=dark] :is(.modus,.gruppe,.brikker) [aria-pressed=true]{color:#0d1f19}
+.tools{display:flex;gap:2px;align-items:center}.tools button{padding:6px 8px;color:var(--muted)}
+
+.kort{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:0;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.scene{position:relative;min-height:0;background:#0b1a2b;color:#e8f1f5;overflow:hidden;user-select:none;-webkit-user-select:none}
+.kart,.flate{position:absolute;inset:0;width:100%;height:100%;display:block}
+.kart{cursor:grab;touch-action:none;outline-offset:-4px}.kart:active{cursor:grabbing}.kart.velg{cursor:crosshair}
+.kart>canvas,.navn{position:absolute;inset:0;width:100%;height:100%;display:block}.navn,.kart>canvas+canvas{pointer-events:none}
+.delt .kart{height:58%}.delt .flate{inset:auto 0 0;height:42%}
+.navn>*{position:absolute;left:0;top:0;white-space:nowrap;font-size:13px;font-weight:650;line-height:1.2;text-shadow:0 0 4px #04101c,0 0 4px #04101c,0 1px 2px #04101c;color:#f2f7f9;transition:opacity .3s}
+.navn>.borte{opacity:0;pointer-events:none!important}
+.navn>button{pointer-events:auto;min-height:0;padding:3px 9px;border-radius:20px;background:#0a1a2ad0;border:1px solid #ffffff38;font-size:13px;font-weight:650;text-shadow:none;gap:6px}
+.navn>button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--prikk,#dfe9ee)}
+.navn>button.liten{font-size:12px;padding:2px 7px}
+.navn>button:hover,.navn>button.valgt{background:#f4f8fa;color:#10222f}
+.navn .varm{--prikk:#ff7a45}.navn .kald{--prikk:#5cb4ff}.navn .gronn{--prikk:#74d65a}.navn .sted::before{content:none}
+.navn .svak{color:#bccdd8;font-weight:600}.navn .vind{font-size:14px;letter-spacing:.02em;color:#fff}.navn .stor{font-size:15.5px;font-weight:700}
+.navn .tallpil{width:28px;height:28px;border-radius:50%;padding:0;justify-content:center;font-size:14px;font-weight:750;background:#ffd257;color:#1b2a33;border:0}.navn .tallpil::before{content:none}.navn .tallpil.satt{width:auto;height:auto;border-radius:20px;padding:4px 11px;font-size:13px}
+.naa{position:absolute;left:12px;top:10px;font-size:15px;font-weight:680;line-height:1.3;font-variant-numeric:tabular-nums;pointer-events:none;background:#081624cc;border-radius:10px;padding:6px 12px}
+.naa small{font-size:13px;font-weight:600;color:#c5d5df}.naa table{border-spacing:0}.naa td{padding:0 0 0 12px;text-align:right}.naa td:first-child{padding:0;text-align:left;font-weight:600;color:#c5d5df;font-size:13.5px}
+.forklaring{position:absolute;right:12px;bottom:10px;font-size:12.5px;font-weight:600;line-height:1.25;pointer-events:none;background:#081624cc;border-radius:10px;padding:6px 11px 7px;max-width:min(370px,calc(100% - 24px))}
+.forklaring i{display:block;height:8px;border-radius:5px;margin:4px 0 3px;min-width:170px}.forklaring div{display:flex;justify-content:space-between;gap:14px}.forklaring p{font-weight:650}
+.hjem{position:absolute;right:10px;top:10px;background:#081624d9;border-color:#ffffff33;font-size:13px;min-height:34px;color:#fff}
+.melding{position:absolute;inset:auto 0 46%;text-align:center;color:#c3d3dd;font-size:15px;padding:0 20px;pointer-events:none}.melding:empty{display:none}
+
+.panel{display:grid;grid-template:"t t" minmax(0,1fr) "v n" auto/minmax(0,1fr) auto;gap:8px 18px;padding:11px 18px 11px;height:141px}
+.tekst{grid-area:t;font-size:16px;line-height:1.42;text-wrap:pretty;max-width:1180px;overflow:auto;scrollbar-width:thin}
+.tekst p+p{margin-top:5px}.tekst b{font-weight:700}.tekst .rett{color:var(--green);font-weight:680}.tekst .feil{font-weight:680;color:#b2492b}[data-theme=dark] .tekst .feil{color:#ffab86}
+.valg{grid-area:v;display:flex;gap:8px;align-items:center;flex-wrap:wrap;align-content:end;min-height:42px}
+.nav{grid-area:n;display:flex;gap:10px;align-items:center;align-self:end;min-height:42px}
+.nav button{min-height:42px}#forrige{padding:6px 8px;color:var(--muted)}#neste{padding:8px 18px;font-size:15px;white-space:nowrap}button.hoved#neste.vent{background:none;border-color:var(--line);color:var(--muted)}
+.prikker{display:flex;gap:6px}.prikker i{width:8px;height:8px;border-radius:50%;background:var(--line)}.prikker .na{background:var(--green)}
+.brikker{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.brikker button,.valg>button:not(.hoved){border-color:var(--line);background:var(--paper);min-height:40px;line-height:1.25;text-align:left}
+.brikker [aria-pressed=true]{border-color:var(--green)}
+.gruppe{display:flex;gap:3px;align-items:center;padding:3px;border:1px solid var(--line);border-radius:11px;font-size:14px}.gruppe>span{padding:0 5px 0 9px;font-weight:650}.gruppe button{min-height:32px;padding:5px 10px}
+.brikker button.rett{background:var(--green)!important;color:#fff;border-color:var(--green)!important;opacity:1}[data-theme=dark] .brikker button.rett{color:#0d1f19}.brikker button.feil{text-decoration:line-through;opacity:.6}
+.brikker .prikk{width:11px;height:11px;border-radius:50%;flex:none}
+.brikker .dra{cursor:grab;font-size:13px;padding:6px 8px;touch-action:none;background:var(--tint)}.brikker .dra.lofta{outline:3px solid #d9771f;outline-offset:1px}.dra.flyr{position:fixed;z-index:9;pointer-events:none;left:0;top:0;box-shadow:0 5px 16px #0006;background:var(--tint);border-color:var(--green)}
+.spak{display:grid;grid-template:"b l s" auto "b o s" auto/auto auto minmax(110px,1fr);column-gap:10px;align-items:center;flex:1 1 260px;max-width:560px;padding:3px 12px 3px 8px;border:1px solid var(--line);border-radius:11px;background:var(--soft)}
+.spak label{grid-area:l;align-self:end;font-weight:680;font-size:14px;line-height:1.2}.spak output{grid-area:o;align-self:start;color:var(--muted);line-height:1.25;font-size:13.5px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spak:not(:has(>button)){padding-left:12px;grid-template-columns:auto minmax(110px,1fr);grid-template-areas:"l s" "o s"}
+.spak input{grid-area:s}.spak>button{grid-area:b;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:var(--green);color:#fff}.spak>button svg{width:14px;height:14px}[data-theme=dark] .spak>button{color:#0d1f19}
+.spill,.pause{fill:currentColor;stroke:none}[aria-pressed=true]>svg .spill,[aria-pressed=false]>svg .pause{display:none}
+input[type=range]{appearance:none;-webkit-appearance:none;margin:0;width:100%;height:30px;background:transparent;cursor:pointer;border-radius:8px;--spor:var(--line)}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:7px;background:var(--spor)}
+input[type=range]::-moz-range-track{height:10px;border-radius:7px;background:var(--spor)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-7px;border-radius:50%;background:#fff;border:3px solid #1d3b35;box-shadow:0 1px 5px #0006}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #1d3b35;box-shadow:0 1px 5px #0006}
+@media(hover:hover){button:not(:disabled,.hoved,[aria-pressed=true],.navn button,.spak button,.hjem,.rett):hover{background:var(--tint)}.hjem:hover{background:#17324a}}
+
+dialog{max-width:680px;width:calc(100% - 28px);max-height:calc(100% - 28px);border:0;border-radius:16px;padding:22px 24px;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#07131299}
+dialog form{float:right}dialog h2{font-size:21px;margin-bottom:10px}dialog p{font-size:15px;margin-bottom:9px}dialog ul{margin:0;padding-left:20px}dialog li{font-size:14.5px;margin:4px 0}
+
+@media(min-width:701px){.innfelt main{width:100%;padding:0}}
+@media(min-width:1250px){.tekst{font-size:17px}.panel{height:149px}}
+@media(max-width:1180px){.modus button{padding:6px 8px;font-size:13.5px}h1{font-size:20px}header{gap:10px}.trail a:last-child,.trail>[aria-hidden]{display:none}#full{display:none}}
+@media(max-width:1010px){.panel{height:164px}}
+@media(max-width:920px){.innfelt h1{display:none}.innfelt .modus{margin:0}.innfelt .tools{margin-left:auto}.panel{padding:10px 14px 11px}}
+@media(max-width:920px){html:not(.innfelt) header{flex-wrap:wrap}html:not(.innfelt) .modus{order:5;width:100%;margin:0}html:not(.innfelt) .modus button{flex:1 1 auto}html:not(.innfelt) .tools{margin-left:auto}}
+@media(max-width:700px){
+  .trail [data-site-back]{width:32px;padding:0;justify-content:center}.trail [data-site-back] span{display:none}
+  main{display:block;width:100%;height:auto;min-height:0;max-height:none;padding:6px 0 14px}
+  header{flex-wrap:wrap;gap:4px 8px;padding:0 10px;margin-bottom:6px}h1,.innfelt h1{display:block;font-size:18px;margin-right:auto}.tools{gap:0}.tools button{padding:6px 5px}
+  .modus,.innfelt .modus{order:5;width:100%;margin:0;overflow-x:auto;scrollbar-width:none}.modus button{flex:1 0 auto;padding:6px 9px;font-size:13.5px}
+  .kort{display:block;border-radius:0;border-width:1px 0;overflow:visible}
+  /* Kartet blir stående øverst mens teksten rulles fram. */
+  .scene{position:sticky;top:0;z-index:1;height:min(calc(var(--lab-viewport,100svh)*.48),500px);min-height:300px}
+  .innfelt body{height:var(--lab-viewport,100svh);overflow:hidden}.innfelt main{height:100%;overflow-y:auto;overscroll-behavior:contain;padding-top:0}.innfelt header{padding-top:6px}
+  .panel{height:auto;display:flex;flex-direction:column;gap:10px;padding:11px 13px 14px}.tekst{overflow:visible;min-height:92px}.valg:empty{display:none}.nav{align-self:stretch;justify-content:space-between}#neste{white-space:normal;min-width:0;line-height:1.25}
+  .navn>*{font-size:12px}.navn>button,.navn>button.liten{font-size:12px;padding:4px 8px}.naa{font-size:14px;left:8px;top:8px;padding:5px 10px}.forklaring{right:8px;bottom:8px;font-size:12px}
+  .brikker{width:100%}.spak{flex:1 1 100%;max-width:none}.gruppe{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.scene[data-del=dypet] .naa{top:auto;bottom:12px;left:70px}
