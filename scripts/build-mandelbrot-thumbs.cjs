@@ -8,7 +8,7 @@ const server = http.createServer((q, s) => fs.readFile(path.join(root, q.url.spl
   await new Promise(r => server.listen(0, r));
   const browser = await chromium.launch({executablePath: process.env.BROWSER_EXECUTABLE || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']}), base = `http://localhost:${server.address().port}`;
   const page = await browser.newPage({viewport: {width: 800, height: 500}}); await page.route(u => !u.href.startsWith(base) && !/^(data|blob):/.test(u.href), r => r.abort());
-  await page.goto(base + '/mandelbrot.html'); await page.waitForFunction(() => window.fraktal); await page.keyboard.press('f');
+  await page.goto(base + '/prototyper/mandelbrot.html'); await page.waitForFunction(() => window.fraktal); await page.keyboard.press('f');
   const {GALLERY} = await import('../assets/matematikk/mandelbrot/gallery.js');
   for (const g of GALLERY.filter(g => !wanted.length || wanted.includes(g.id))) {
     await page.evaluate(async g => { const {parse} = await import('/assets/matematikk/mandelbrot/math.js?v=1'); fraktal.setLook({palette: g.palette, phase: 0, density: 1, relief: .6}); fraktal.jump({formula: g.formula, re: parse(g.re), im: parse(g.im), span: +g.span, juliaRe: +(g.juliaRe || 0), juliaIm: +(g.juliaIm || 0)}, g.iterations, g.period); }, g);
