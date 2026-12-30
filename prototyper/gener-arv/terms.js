@@ -1,0 +1,140 @@
+// The concepts of the module. The list, the cards and the search all use this file.
+const list=`
+# celler
+Celle = Den minste delen av kroppen som er levende. Alle organismer er bygd av én eller flere celler.
+Cellemembran = Den tynne hinnen rundt cellen. Den bestemmer hva som slipper inn og ut.
+Cellevegg = Et stivt lag utenpå cellemembranen hos planter og de fleste bakterier. Dyreceller har det ikke.
+Cellekjerne = Rommet der nesten alt DNA-et ligger i celler hos dyr, planter og sopp.
+Cytoplasma = Alt som er inne i cellen, men utenfor cellekjernen.
+Organell = En del av cellen med sin egen oppgave, for eksempel et mitokondrium.
+Ribosom = Den lille maskinen i cellen som leser mRNA og bygger proteiner.
+Mitokondrium = Her bruker cellen oksygen til å få energi ut av næringsstoffer. Det kalles celleånding.
+Kloroplast = Den grønne delen av plantecellen der fotosyntesen foregår.
+Vakuole = Et stort rom fylt med væske i planteceller. Det holder cellen stiv.
+Eukaryot celle = En celle med cellekjerne. Dyr, planter og sopp har slike celler.
+Prokaryot celle = En celle uten cellekjerne. Bakterier har slike celler.
+DNA = Det lange molekylet som inneholder arvestoffet. Det har oppskriftene cellen trenger for å lage proteiner.
+Dobbelspiral = Formen til DNA: to tråder som er snodd rundt hverandre.
+Base = En av «bokstavene» i DNA eller RNA. DNA har basene A, T, C og G.
+Basepar = To baser som passer sammen midt i DNA. A hører sammen med T, og C med G.
+Nukleotid = Byggesteinen i DNA og RNA. Den består av en base, et sukkermolekyl og en fosfatgruppe.
+Gen = Et stykke av DNA som har oppskriften på ett eller flere proteiner, eller på et RNA-molekyl cellen trenger.
+Genom = Alt arvestoffet til en organisme, både genene og det som ligger mellom dem.
+Kromosom = Et DNA-molekyl som er pakket sammen med proteiner. Vi har 46 kromosomer i de fleste cellene våre.
+Kromosompar = To kromosomer med de samme genene, ett fra mor og ett fra far. Vi har 23 par.
+Kjønnskromosomer = Kromosomene X og Y. De fleste jenter har XX, og de fleste gutter har XY.
+Genuttrykk = At et gen er i bruk. Cellene i kroppen har samme gener, men bruker ulike deler av dem.
+# protein
+Protein = Et molekyl av aminosyrer i en lang, foldet kjede. Proteiner gjør det meste av arbeidet i cellen.
+Aminosyre = Byggesteinen i proteiner. Det er 20 vanlige slag.
+Enzym = Et protein som får en kjemisk reaksjon til å gå mye raskere, uten selv å bli brukt opp.
+Proteinsyntese = Hele prosessen der cellen lager et protein etter oppskriften i et gen.
+RNA = Et molekyl som ligner DNA, men som oftest har bare én tråd. Det har basen U i stedet for T.
+mRNA = En kopi av et gen. Den frakter oppskriften fra cellekjernen til ribosomet.
+tRNA = Et lite RNA-molekyl som kommer til ribosomet med riktig aminosyre.
+Uracil = Basen U. Den finnes i RNA og hører sammen med A.
+Transkripsjon = Det første steget i proteinsyntesen: Et gen blir kopiert til mRNA.
+RNA-polymerase = Enzymet som åpner DNA og lager RNA-kopien.
+Maltråd = Den av de to DNA-trådene som blir lest når cellen lager mRNA.
+Translasjon = Det andre steget i proteinsyntesen: Ribosomet leser mRNA og setter sammen aminosyrene.
+Kodon = Tre baser etter hverandre på mRNA. De står for en aminosyre eller for stopp.
+Antikodon = De tre basene på tRNA som passer sammen med et kodon.
+Startkodon = Kodonet der ribosomet begynner å lese. Det er nesten alltid AUG.
+Stoppkodon = Kodonet som avslutter kjeden: UAA, UAG eller UGA.
+Den genetiske koden = Reglene for hvilket kodon som gir hvilken aminosyre. Nesten alt liv på jorda bruker de samme.
+Folding = At kjeden av aminosyrer krøller seg til den formen proteinet må ha for å virke.
+Denaturering = At et protein mister formen sin, for eksempel av varme. Da virker det ikke lenger.
+# deling
+DNA-kopiering = At DNA blir til to like molekyler før cellen deler seg. Kalles også replikasjon.
+Kromatid = En av de to like kopiene i et kopiert kromosom. De to kalles søsterkromatider.
+Sentromer = Stedet der de to kopiene i et kromosom henger sammen.
+Mitose = Deling som gir to celler med samme arvestoff. Kroppen bruker den når vi vokser, og når sår gror.
+Meiose = Delingen som lager kjønnsceller. Cellen deler seg to ganger, og hver ny celle får halvparten av kromosomene.
+Overkrysning = At to kromosomer i et par bytter biter med hverandre under meiosen.
+Kjønnscelle = Eggcelle eller sædcelle. Hos mennesker har den 23 kromosomer, ett fra hvert par.
+Befruktning = At en eggcelle og en sædcelle smelter sammen til én celle.
+Zygote = Den befruktede eggcellen, før den har delt seg.
+Diploid = Med to av hvert kromosom, slik som i kroppscellene våre.
+Haploid = Med ett av hvert kromosom, slik som i kjønnscellene.
+Eneggede tvillinger = Tvillinger som kommer fra den samme befruktede eggcellen. De har likt DNA.
+Toeggede tvillinger = Tvillinger som kommer fra to eggceller og to sædceller. De er like mye i slekt som andre søsken.
+Stamcelle = En celle som kan dele seg mange ganger og bli til flere typer celler.
+Telomer = Enden på et kromosom. Den verner DNA-et og blir ofte kortere for hver gang cellen deler seg.
+# mutasjon
+Mutasjon = En varig endring i DNA. Den kan være uten betydning, skadelig eller nyttig.
+Genmutasjon = En endring i rekkefølgen av baser i et gen.
+Basebytte = At én base er byttet ut med en annen.
+Innsetting = At én eller flere baser har kommet inn i tillegg.
+Delesjon = At én eller flere baser er borte. Også et større stykke av et kromosom kan mangle.
+Leseramme = Hvordan basene deles inn i grupper på tre. Når én base mangler, forskyves alle gruppene etterpå.
+Kromosommutasjon = En endring i et stort stykke av et kromosom, eller i antallet kromosomer.
+Trisomi = At cellen har tre av ett kromosom i stedet for to. Tre av nummer 21 gir Downs syndrom.
+Mutagen = Noe som kan skade DNA og gi mutasjoner, for eksempel UV-stråling eller tobakksrøyk.
+DNA-reparasjon = At enzymer i cellen finner og retter feil i DNA.
+Kreft = Sykdom der celler deler seg uten kontroll, fordi flere gener som styrer celledelingen, er skadet.
+Sigdcellesykdom = Arvelig sykdom der ett basebytte gjør at røde blodceller kan bli stive og sigdformede.
+# arv
+Allel = En utgave av et gen. For hvert gen har vi oftest to, én fra mor og én fra far.
+Genotype = Hvilke alleler et individ har, for eksempel Ee.
+Fenotype = Egenskapen vi kan se eller måle, for eksempel gule erter.
+Homozygot = Med to like alleler av et gen, for eksempel EE eller ee.
+Heterozygot = Med to ulike alleler av et gen, for eksempel Ee.
+Dominant = Et allel er dominant når det er nok med ett for at egenskapen skal vises.
+Recessiv = Et allel er recessivt når det må være to av dem for at egenskapen skal vises.
+Krysningsskjema = En tabell som viser hvilke genotyper barna kan få, og hvor sannsynlige de er.
+Bærer = En person som har ett allel for en recessiv sykdom, og som selv er frisk.
+Stamtavle = En figur som viser hvem som er i slekt, og hvem som har en bestemt egenskap.
+Kjønnsbundet arv = Arv av gener som ligger på et kjønnskromosom, oftest X. Fargeblindhet er et eksempel.
+Arvelig sykdom = En sykdom som skyldes en genvariant som kan gå i arv.
+Miljø = Alt som påvirker oss, og som ikke er gener, for eksempel mat, trening og sollys.
+Epigenetikk = Merker på DNA som påvirker hvilke gener som er i bruk, uten at rekkefølgen av baser endres.
+Medfødt = Noe vi har fra fødselen av. Det kan komme av gener, av miljøet i livmoren eller av begge deler.
+# evolusjon
+Art = En gruppe organismer som kan få unger med hverandre, der også ungene kan få unger.
+Populasjon = Individer av samme art som lever i samme område og kan få avkom med hverandre.
+Genetisk variasjon = At individene i en populasjon har ulike utgaver av genene.
+Evolusjon = At arvelige egenskaper i en populasjon endrer seg over generasjoner.
+Naturlig utvalg = At individer med gunstige egenskaper får flere avkom enn andre. Da blir egenskapene vanligere.
+Tilpasning = En arvelig egenskap som er blitt vanlig fordi den gir en fordel i miljøet.
+Kamuflasje = Farge eller form som gjør dyret vanskelig å oppdage.
+Varselfarge = En sterk farge som viser andre dyr at dette er giftig eller farlig.
+Seleksjonspress = Noe i miljøet som avgjør hvem som får flest avkom, for eksempel rovdyr, kulde eller antibiotika.
+Avl = At mennesker velger hvilke dyr eller planter som skal få avkom. Kalles også kunstig utvalg.
+Antibiotika = Medisiner som dreper bakterier eller hindrer dem i å vokse. De virker ikke på virus.
+Antibiotikaresistens = At bakterier tåler et antibiotikum som ellers ville drept dem.
+Kjønnet formering = Formering der arvestoff fra to foreldre blandes. Det gir ulike avkom.
+Ukjønnet formering = Formering med én forelder. Avkommet får nesten nøyaktig samme arvestoff.
+Artsdannelse = At én art blir til to, for eksempel når en gruppe er delt i svært lang tid.
+Slektstre = En figur som viser hvilke arter som er nærmest i slekt.
+Felles stamfar = En art som to eller flere nålevende arter stammer fra.
+Biologisk mangfold = Variasjonen i naturen: ulike gener, ulike arter og ulike typer natur.
+# biotek
+Bioteknologi = Å bruke levende organismer, eller deler av dem, til å lage noe eller løse en oppgave.
+Genteknologi = Metoder for å undersøke, kopiere eller endre DNA.
+Fermentering = At mikroorganismer omdanner stoffer i maten. Det gir oss blant annet yoghurt, brød og øl.
+Plasmid = En liten ring av DNA i bakterier. Den kan brukes til å sette inn et nytt gen.
+Restriksjonsenzym = Et enzym som kutter DNA der det står en bestemt rekkefølge av baser.
+DNA-ligase = Et enzym som limer DNA-biter sammen.
+Genspleising = Å sette sammen DNA fra ulike kilder.
+GMO = Genmodifisert organisme. En levende organisme der DNA er endret med genteknologi.
+PCR = En metode som lager millioner av kopier av en liten DNA-bit.
+Gelelektroforese = En metode som sorterer DNA-biter etter lengde. De korteste går lengst gjennom gelen.
+DNA-profil = Et mønster av DNA-biter som er forskjellig fra person til person. Brukes blant annet i politisaker.
+Sekvensering = Å lese rekkefølgen av baser i DNA.
+Gentest = Undersøkelse av en persons DNA, for eksempel for å finne en genvariant som gir sykdom.
+Genredigering = Å endre DNA på et bestemt sted i en celle.
+CRISPR = En metode for genredigering. En RNA-bit finner stedet, og et enzym kutter DNA der.
+Genterapi = Behandling av sykdom ved å endre eller tilføre gener i pasientens celler.
+Kloning = Å lage en genetisk kopi av en celle eller en organisme.
+Embryo = Den tidligste delen av utviklingen etter befruktningen, før vi kaller det et foster.
+Assistert befruktning = Hjelp til å bli gravid, for eksempel ved at egget befruktes i et laboratorium (IVF).
+PGT = Genetisk undersøkelse av embryoer før ett av dem settes inn i livmoren.
+Fosterdiagnostikk = Undersøkelser av fosteret under svangerskapet, for eksempel ultralyd eller blodprøve av den gravide.
+Bioteknologiloven = Den norske loven som bestemmer hva som er lov å gjøre med blant annet gentester, embryoer og genterapi på mennesker.
+`;
+let topic='';
+export const terms=[];
+for (const line of list.trim().split('\n')) {
+  if (line[0]==='#') {topic=line.slice(2);continue;}
+  const [term,text]=line.split(' = ');terms.push({topic,term,text});
+}
