@@ -1,6 +1,6 @@
 # Mandelbrot
 
-The new version is at `/prototyper/mandelbrot.html` while the owner tests it. The old version stays at `/mandelbrot.html`, linked from the mathematics menu, until the owner approves the replacement. When it is approved, move the page to `/mandelbrot.html`, and remove the timer (`#time`), the prototype entry and the `/prototyper/` paths in the test and the thumbnail script. The page was rebuilt on 30 December 2026, when the owner asked for better resolution, loading speed and colours, and for it to become the ultimate Mandelbrot page. The page is one full-screen picture with a small tool row and a side panel: Steder, Farger and Mer.
+`mandelbrot.html` is linked from the mathematics menu. The owner tested the new version and approved it on 30 December 2026. The page was rebuilt on 30 December 2026, when the owner asked for better resolution, loading speed and colours, and for it to become the ultimate Mandelbrot page. The page is one full-screen picture with a small tool row and a side panel: Steder, Farger and Mer.
 
 ## What the visitor can do
 
@@ -32,4 +32,4 @@ The new version is at `/prototyper/mandelbrot.html` while the owner tests it. Th
 
 ## Tests
 
-`node tests/mandelbrot-math.mjs` and `node tests/mandelbrot.cjs [regning|dypt|styring|lenker|farger|mobil|reserve]`. The parts are independent and can run at the same time. Headless tests use software rendering, so their times say nothing about a real graphics card. In software rendering the new page is slower than the old one at the same places (seahorse valley: 1.3 s against 0.6 s for a first picture); the gain depends on a real graphics card and must be measured there. The timer in the prototype is for that.
+`node tests/mandelbrot-math.mjs` and `node tests/mandelbrot.cjs [regning|dypt|styring|lenker|farger|mobil|reserve]`. The parts are independent and can run at the same time. Headless tests use software rendering, so their times say nothing about a real graphics card. In software rendering the new page is slower than the old one at the same places (seahorse valley: 1.3 s against 0.6 s for a first picture); the gain depends on a real graphics card and must be measured there.

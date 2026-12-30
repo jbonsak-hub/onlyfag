@@ -16,7 +16,7 @@ const server = http.createServer((q, s) => fs.readFile(path.join(root, decodeURI
     p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (/error|warning/.test(m.type()) && !/Failed to load|GPU stall|GL Driver Message/.test(m.text())) errors.push(m.text()); });
     p.on('response', r => { if (r.status() > 399) errors.push(`${r.status()} ${r.url()}`); });
     await p.route(u => !u.href.startsWith(base) && !/^(data|blob):/.test(u.href), r => r.abort());
-    await p.goto(`${base}/prototyper/mandelbrot.html${query}${hash}`); await p.waitForFunction(() => window.fraktal); return p;
+    await p.goto(`${base}/mandelbrot.html${query}${hash}`); await p.waitForFunction(() => window.fraktal); return p;
   };
   const rest = (p, time = 45000) => p.waitForFunction(() => !fraktal.busy && fraktal.layers.length, null, {timeout: time});
   const view = p => p.evaluate(() => { const v = fraktal.view, k = 2 ** -1200, n = x => Number(x >> 1100n) * 2 ** -100; return {formula: v.formula, re: n(v.re), im: n(v.im), span: v.span}; });
