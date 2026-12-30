@@ -1,10 +1,10 @@
 import {atomDrawing,atomLabSection,customAtomSection,mountAtomLab,HYDROGEN_GROUND_AJ} from './atom-lab.js?v=20261203-bohr-markering';
 import {hydrogenSeriesSection,mountHydrogenSeries} from './hydrogen-series.js?v=20261129-hydrogenintro';
 import {spectraLabSection,mountSpectraLab} from './spectra-lab.js?v=20261129-universet-live';
-import {atomQuestions} from './atom-questions.js?v=20261230-at1';
+import {atomQuestions} from './atom-questions.js?v=20261230-bf1';
 import {elementSpectraHtml,mountElementSpectra} from './element-spectra.js?v=20261129-gassfarge';
 import {spectraLabElements} from './spectra-lab-data.js?v=20261126-absorpsjon';
-import {atomLesson} from './atomer-start/lesson.js?v=20261230-at1';
+import {atomLesson} from './atomer-start/lesson.js?v=20261230-bf1';
 import {waveTopicIntro} from './wave-topic-intro.js?v=20261201-kompakte-introer';
 
 const C = 299792458, H = 6.62607015e-34, AJ = 1e-18;

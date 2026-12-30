@@ -1,11 +1,11 @@
 import {atomDrawing} from './atom-lab.js?v=20261129-hydrogenintro';
 import {wavelengthColor} from './element-spectra.js?v=20261129-gassfarge';
 import {spectraLabElements} from './spectra-lab-data.js?v=20261126-absorpsjon';
-import {atomTransitionQuestion} from './atom-transition-question.js?v=20261230-at1';
-import {balmerMatchQuestion,rankHydrogenQuestion,comparePhotonQuestion} from './atom-practice-questions.js?v=20261230-at1';
-import {atomDiagramQuestion,atomWhiteLightQuestion} from './atom-diagram-question.js?v=20261230-at1';
-import {seeTasks} from './atom-see.js?v=20261230-at1';
-import {doTasks} from './atom-do.js?v=20261230-at1';
+import {atomTransitionQuestion} from './atom-transition-question.js?v=20261230-bf1';
+import {balmerMatchQuestion,rankHydrogenQuestion,comparePhotonQuestion} from './atom-practice-questions.js?v=20261230-bf1';
+import {atomDiagramQuestion,atomWhiteLightQuestion} from './atom-diagram-question.js?v=20261230-bf1';
+import {seeTasks} from './atom-see.js?v=20261230-bf1';
+import {doTasks} from './atom-do.js?v=20261230-bf1';
 
 const {arrow, line}=atomDrawing;
 // The figures use the same dark scene as the lesson, in both themes.

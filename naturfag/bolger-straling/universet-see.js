@@ -1,9 +1,9 @@
 // Exercises about stars and the universe where pictures are placed or sorted.
-import {glow,label,clamp,seeded} from './nucleon-engine.js?v=20261230-at1';
-import {placeHtml,mountPlace} from './task-kit.js?v=20261230-at1';
-import {tau,drawStar,drawEarth,drawGalaxy,ball,starColor,makeSky,paintSky} from './universet-start/star-kit.js?v=20261230-at1';
-import {hue} from './atomer-start/atom-kit.js?v=20261230-at1';
-import {starLines} from './universet-start/chapters-motion.js?v=20261230-at1';
+import {glow,label,clamp,seeded} from './nucleon-engine.js?v=20261230-bf1';
+import {placeHtml,mountPlace} from './task-kit.js?v=20261230-bf1';
+import {tau,drawStar,drawEarth,drawGalaxy,ball,starColor,makeSky,paintSky} from './universet-start/star-kit.js?v=20261230-bf1';
+import {hue} from './atomer-start/atom-kit.js?v=20261230-bf1';
+import {starLines} from './universet-start/chapters-motion.js?v=20261230-bf1';
 
 const sky=makeSky(46,7);
 // Small still pictures that follow the size of their card.

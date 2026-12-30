@@ -1,8 +1,8 @@
 // Exercises about wireless communication where pictures or letters are placed.
-import {glow,lerp,seeded} from './nucleon-engine.js?v=20261230-at1';
-import {placeHtml,mountPlace} from './task-kit.js?v=20261230-at1';
-import {pictures,pic,picChip} from './universet-see.js?v=20261230-at1';
-import {tau,byteOf,alphabet,carrier,drawWave,phone,mast,rings,hills} from './kommunikasjon-start/radio-kit.js?v=20261230-at1';
+import {glow,lerp,seeded} from './nucleon-engine.js?v=20261230-bf1';
+import {placeHtml,mountPlace} from './task-kit.js?v=20261230-bf1';
+import {pictures,pic,picChip} from './universet-see.js?v=20261230-bf1';
+import {tau,byteOf,alphabet,carrier,drawWave,phone,mast,rings,hills} from './kommunikasjon-start/radio-kit.js?v=20261230-bf1';
 
 const still=.35;
 const night=(c,w,h,a='#12263c',b='#22455a')=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,w,h);};

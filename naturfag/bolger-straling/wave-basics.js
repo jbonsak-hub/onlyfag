@@ -1,8 +1,8 @@
 import { drawSpatialWave, mountSoundExample, soundMarkup, spatialMarkup, waveVisualStyle } from './wave-visuals.js?v=20261125-wave-views';
 import {waterDepthQuestion} from './wave-water-depth-question.js?v=20261128-hydrogenoppgaver';
 import {waveTopicIntro} from './wave-topic-intro.js?v=20261201-kompakte-introer';
-import {waveLesson} from './bolger-start/lesson.js?v=20261230-at1';
-import {waveTasks} from './bolger-tasks.js?v=20261230-at1';
+import {waveLesson} from './bolger-start/lesson.js?v=20261230-bf1';
+import {waveTasks} from './bolger-tasks.js?v=20261230-bf1';
 
 const C={wave:'#16879b',amber:'#d28a16',purple:'#8260b4',grid:'#d6e1e6',muted:'#78929e'};
 const fmt=(n,d=2)=>n.toLocaleString('nb-NO',{maximumFractionDigits:d});

@@ -1,5 +1,5 @@
-import {label,clamp,lerp} from '../nucleon-engine.js?v=20261230-at1';
-import {tau,num,span} from './wave-kit.js?v=20261230-at1';
+import {label,clamp,lerp} from '../nucleon-engine.js?v=20261230-bf1';
+import {tau,num,span} from './wave-kit.js?v=20261230-bf1';
 
 // Real waves with rounded values. Speed in m/s, frequency in Hz, wavelength in m.
 export const waveExamples=[

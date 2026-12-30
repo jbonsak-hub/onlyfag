@@ -270,3 +270,26 @@ Tall og forenklinger:
 - **Satellitt:** omløpstiden følger Keplers tredje lov med jordradius 6371 km. 35 786 km gir ett døgn. Svaret går fire ganger høyden, altså omtrent 0,5 s.
 
 `tests/kommunikasjon-start.cjs` og `tests/kommunikasjon-oppgaver.cjs` løser alt i nettleseren og kontrollerer tallene.
+
+## Kom i gang for Bølgefenomener (30. desember 2026)
+
+Rutene er `fenomener/kom-i-gang[/<kapittel>]`, og et klikk på emnet i menyen åpner Kom i gang. Fagstoff beholder de opprinnelige modellene. Kapitlene ligger i `naturfag/bolger-straling/fenomener-start/`:
+
+- `chapters-bounce.js`: ekko i fjellet og ekkolodd, og katten som jager lysflekken fra et speil (refleksjonsloven).
+- `chapters-bend.js`: mynten i koppen (brytning), hjulene som svinger i sanda (farten bestemmer retningen), og regnbuen (fargespredning).
+- `chapters-meet.js`: naboens bass rundt hjørnet (bøyning), to bølger på et tau, og fargene i en såpeboble (interferens).
+- `chapters-rhythm.js`: hus i et jordskjelv (resonans) og racerbilen (dopplereffekten).
+- `chapters-harbour.js`: eleven finner sju fenomener i ett bilde. Navnene er de samme som i Begreper.
+
+Tall og forenklinger:
+
+- **Ekko:** 340 m/s i luft, og fjellet er 510 m unna. Ekkoloddet bruker 1500 m/s. Dybdene og plassen til vraket er funnet på, og vraket flytter seg fra gang til gang.
+- **Hjulene:** farten i sand er en fast del av farten på asfalt. Svingen følger brytningsloven.
+- **Mynten:** strålen er regnet ut med brytningsindeks 1,33 for vann.
+- **Regnbuen:** buen er tegnet bredere enn i virkeligheten, og fargene er trukket fra hverandre inne i dråpen.
+- **Bassen:** tonene er 100, 500 og 1700 Hz, og døra er 1 m bred. Lydstyrken i hagen er regnet ut for åpningen i en tynn vegg. Lyd gjennom veggen er utelatt i modellen og nevnt i teksten.
+- **Såpebobla:** brytningsindeks 1,33, og bølgen som snur foran, blir vendt opp ned. Fargene er regnet ut fra tykkelsen med like sterkt lys for alle bølgelengder.
+- **Husene:** det høye huset svinger 0,5 ganger i sekundet og det lave 2,4. Virkelige hus varierer. Bakken rister med samme fart uansett rytme. Kula i Taipei 101 veier 660 tonn.
+- **Racerbilen:** 300 km/t. Forholdet mellom tonene er regnet ut fra farten til bilen og lyden.
+
+Lyd starter bare når eleven trykker. `SHARD=1/5 node tests/fenomener-start.cjs` løser alle kapitlene på bærbar PC og mobil og kontrollerer tallene.

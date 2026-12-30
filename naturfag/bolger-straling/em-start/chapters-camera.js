@@ -1,6 +1,6 @@
-import {glow,label,clamp,lerp,smooth,seeded} from '../nucleon-engine.js?v=20261230-at1';
-import {tau} from '../bolger-start/wave-kit.js?v=20261230-at1';
-import {heat} from './em-kit.js?v=20261230-at1';
+import {glow,label,clamp,lerp,smooth,seeded} from '../nucleon-engine.js?v=20261230-bf1';
+import {tau} from '../bolger-start/wave-kit.js?v=20261230-bf1';
+import {heat} from './em-kit.js?v=20261230-bf1';
 
 export const cameras=[['radio','Radio'],['ir','Infrarød'],['synlig','Synlig'],['uv','UV'],['rontgen','Røntgen']];
 // Temperatures in the room, in degrees Celsius.

@@ -1,6 +1,6 @@
 // Shared drawing for the atom chapters: the atom with its rings, the energy
 // ladder, photons as short waves, and the spectrum they land in.
-import {glow,drawBall,label,clamp,lerp,easeInOut,palette} from '../nucleon-engine.js?v=20261230-at1';
+import {glow,drawBall,label,clamp,lerp,easeInOut,palette} from '../nucleon-engine.js?v=20261230-bf1';
 import {wavelengthColor} from '../element-spectra.js?v=20261129-gassfarge';
 
 export const tau=2*Math.PI;

@@ -1,5 +1,5 @@
-import {backdrop,glow,label,clamp,lerp,smooth,seeded} from '../nucleon-engine.js?v=20261230-at1';
-import {tau,num,Track,Tone,span,slider,setTask} from './wave-kit.js?v=20261230-at1';
+import {backdrop,glow,label,clamp,lerp,smooth,seeded} from '../nucleon-engine.js?v=20261230-bf1';
+import {tau,num,Track,Tone,span,slider,setTask} from './wave-kit.js?v=20261230-bf1';
 
 // ---------- Sound in air ----------
 export const soundChapter={id:'lyd',nav:'Lyd',title:'Lyd er luft som dytter',mount(ctx) {

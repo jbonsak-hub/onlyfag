@@ -1,8 +1,8 @@
 // Exercises about light from atoms where pictures are sorted, placed or compared.
-import {glow,label,clamp,lerp,seeded,drawBall,streak} from './nucleon-engine.js?v=20261230-at1';
-import {placeHtml,mountPlace,speak} from './task-kit.js?v=20261230-at1';
-import {pictures,pic,picChip} from './universet-see.js?v=20261230-at1';
-import {tau,Atom,arrow,drawAtom,drawLadder,drawSpectrum,drawElectron,energyOf,heightOf,hue,ringOf,wavePacket} from './atomer-start/atom-kit.js?v=20261230-at1';
+import {glow,label,clamp,lerp,seeded,drawBall,streak} from './nucleon-engine.js?v=20261230-bf1';
+import {placeHtml,mountPlace,speak} from './task-kit.js?v=20261230-bf1';
+import {pictures,pic,picChip} from './universet-see.js?v=20261230-bf1';
+import {tau,Atom,arrow,drawAtom,drawLadder,drawSpectrum,drawElectron,energyOf,heightOf,hue,ringOf,wavePacket} from './atomer-start/atom-kit.js?v=20261230-bf1';
 
 const night=(c,w,h,a='#14364a',b='#07131d')=>{const g=c.createRadialGradient(w*.45,h*.4,0,w*.5,h*.5,Math.max(w,h)*.7);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,w,h);};
 const still=(level,angle=-.7)=>{const a=new Atom(level);a.angle=angle;a.still=true;return a;};

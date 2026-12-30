@@ -1,9 +1,9 @@
 import {renderAntenna, bindAntenna} from './antenna.js?v=20261202-radiobolger';
 import {renderElectronField, bindElectronField} from './electron-field.js?v=20261210-elektronboks';
 import {rangeMarkup, bindRange} from './range.js?v=20261210-wifi-bluetooth';
-import {wifiQuestion, wallQuestion, linkQuestion, streamQuestion} from './communication-questions.js?v=20261230-at1';
-import {wirelessTasks} from './wireless-tasks.js?v=20261230-at1';
-import {wirelessLesson} from './kommunikasjon-start/lesson.js?v=20261230-at1';
+import {wifiQuestion, wallQuestion, linkQuestion, streamQuestion} from './communication-questions.js?v=20261230-bf1';
+import {wirelessTasks} from './wireless-tasks.js?v=20261230-bf1';
+import {wirelessLesson} from './kommunikasjon-start/lesson.js?v=20261230-bf1';
 import {binaryExerciseHtml, mountBinaryExercise} from './binart.js?v=20261210-binaer-dialog';
 
 const fmt = (x, digits = 2) => x.toLocaleString('nb-NO', {maximumFractionDigits: digits});

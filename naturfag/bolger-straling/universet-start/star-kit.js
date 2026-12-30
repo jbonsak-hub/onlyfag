@@ -1,5 +1,5 @@
 // Shared parts for the lesson about stars and the universe.
-import {glow,clamp,lerp,seeded} from '../nucleon-engine.js?v=20261230-at1';
+import {glow,clamp,lerp,seeded} from '../nucleon-engine.js?v=20261230-bf1';
 import {apparentColor} from '../stellar-color.js?v=20261215-planck';
 export const tau=2*Math.PI,year=31557600;
 export const hex=rgb=>'#'+rgb.map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,'0')).join('');
