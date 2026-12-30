@@ -5,6 +5,7 @@ import * as maps from './monster-maps.mjs';
 import * as classic from './monster-classics.mjs';
 import * as puzzles from './monster-puzzles.mjs';
 import {data} from './rules.mjs';
+import {lagDeck,rett,fasit,OVELSER} from './geokamp-motor.mjs';
 
 const modes = new Map([
   ['flagg', classic], ['hovedsteder', classic], ['kart', maps],
@@ -30,8 +31,8 @@ export async function cleanupMonster(db, now) {
 }
 const fail = message => { throw new Error(message) };
 const codeAlphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-function makeCode() {
-  return 'M' + Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>codeAlphabet[n%32]).join('');
+function makeCode(first) {
+  return first + Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>codeAlphabet[n%32]).join('');
 }
 function clean(text,max) {
   if(typeof text!=='string') fail('invalid_name');
@@ -65,22 +66,28 @@ export function buildDeck(counts, random=Math.random, difficulties) {
   if(!deck.length) fail('invalid_config');
   return {layout,deck};
 }
-const small = row => ({code:row.code,title:row.title,created:row.created,layout:JSON.parse(row.layout)});
+// Codes starting with G belong to the new Geokampen. They also store the region and the level.
+const small = row => {
+  const saved=JSON.parse(row.layout);
+  return {code:row.code,title:row.title,created:row.created,...(Array.isArray(saved) ? {layout:saved} : saved)};
+};
 async function create(db,input,now,key) {
   const existing=await db.prepare('SELECT code,title,layout,created FROM monster_quiz WHERE creation=?').bind(key).first();
   if(existing) return small(existing);
   const title=clean(input.title || 'Geokampen',52);
   // Only this path can draw tasks. Store even the option order and map locations.
-  const useJB=['mapwiz','steder','flagg','hovedsteder'].some(mode=>input.counts?.[mode]>0);
+  const modern=input.omrade!==undefined || input.niva!==undefined;
+  const useJB=modern || ['mapwiz','steder','flagg','hovedsteder'].some(mode=>input.counts?.[mode]>0);
   const pools=useJB?splitLevels(await readCatalog()):undefined;
-  const {deck,layout}=buildDeck(input.counts,Math.random,pools);
+  const {deck,layout}=modern ? lagDeck(input,Math.random,pools) : buildDeck(input.counts,Math.random,pools);
+  const saved=JSON.stringify(modern ? {layout,omrade:input.omrade ?? 'verden',niva:input.niva ?? 'blandet'} : layout);
   const serialized=JSON.stringify(deck);
   if(new TextEncoder().encode(serialized).length>1800000) fail('invalid_config');
   for(let i=0;i<5;i++){
-    const code=makeCode();
+    const code=makeCode(modern ? 'G' : 'M');
     const write=await db.prepare('INSERT OR IGNORE INTO monster_quiz (code,creation,title,layout,deck,created) VALUES (?,?,?,?,?,?)')
-      .bind(code,key,title,JSON.stringify(layout),serialized,now).run();
-    if(write.meta.changes) return {code,title,layout,created:now};
+      .bind(code,key,title,saved,serialized,now).run();
+    if(write.meta.changes) return small({code,title,layout:saved,created:now});
     const prior=await db.prepare('SELECT code,title,layout,created FROM monster_quiz WHERE creation=?').bind(key).first();
     if(prior) return small(prior);
   }
@@ -131,7 +138,9 @@ async function play(db,code,action,input,now,id) {
   if(action==='answer' && input.index===row.idx-1 && !pending.guesses && !pending.hintUsed) return state(row,deck); // a lost reply is safe to retry
   if(row.finished || row.idx!==input.index) fail('retry');
   // Existing codes keep their full deck, including the retired Globle round.
-  const q=deck[row.idx], engine=q.mode==='globle' ? puzzles : modes.get(q.mode);
+  const q=deck[row.idx];
+  const engine=code[0]==='G' ? {grade:(_,...args)=>rett(...args),skip:(_,question)=>fasit(question)}
+    : q.mode==='globle' ? puzzles : modes.get(q.mode);
   // The same conditional write guards guesses, hints and scoring, even in two tabs.
   // Only the current run changes. The shared question is never modified.
   async function savePending(value) {
@@ -173,11 +182,13 @@ async function play(db,code,action,input,now,id) {
   return state({...row,...update},deck);
 }
 export async function monster(request,env,{cors,now,json,hash}) {
-  const path=new URL(request.url).pathname, route=path.match(/^\/monster\/(M[23456789A-HJ-NP-Z]{5})(?:\/(start|status|answer|hint|scores))?$/);
+  const path=new URL(request.url).pathname, route=path.match(/^\/monster\/([MG][23456789A-HJ-NP-Z]{5})(?:\/(start|status|answer|hint|scores))?$/);
   const reply=(value,status=200)=>json(value,status,cors);
   try {
     const db=env.DB;
     await ensure(db);
+    // The page asks what this server supports before it offers regions, levels and new exercises.
+    if(request.method==='GET' && path==='/monster/evner') return reply({ovelser:OVELSER,omrader:true});
     if(request.method==='GET' && route) {
       if(route[2]==='scores') return reply(await dashboard(db,route[1],now,new URL(request.url).searchParams.get('live')==='1'));
       if(!route[2]) {
