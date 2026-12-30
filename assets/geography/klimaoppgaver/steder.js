@@ -1,5 +1,5 @@
 // Stedene i «Fagsamtale» om vær og klima. Overskriften sier bare hvor vi er, så eleven må lese været ut av kartet.
-import { S, foto, graf, kart, maliregn, manedsakse, p, sted } from './felles.js?v=v1';
+import { S, foto, graf, kart, maliregn, manedsakse, p, sted } from './felles.js?v=v2';
 
 const samtale = (id, title, figur, beskriv, forklar, videre) => ({ id: 'klima-' + id, title, kart: figur, parts: [{ label: 'Beskriv', ...beskriv }, { label: 'Forklar', ...forklar }, { label: 'Gå videre', ...videre }] });
 const vis = (id, alt, spec) => kart(id, { alt, jordSkjult: true, ...spec });
@@ -7,7 +7,7 @@ const prikk = (id, lo, la) => sted(id, lo, la, '', { klasse: 'prikk' });
 const N = (lo, la) => p('k-norden', lo, la), A = (lo, la) => p('k-nordatlanteren', lo, la), V = (lo, la) => p('k-verden', lo, la), Q = (lo, la) => p('k-stillehav', lo, la);
 
 export const steder = [
-  samtale('lavtrykk', 'Nord-Atlanteren', vis('k-nordatlanteren', 'Værkart over Nord-Atlanteren.', { intro: [15000, 'I oktober 2026 krysset restene av en orkan Atlanterhavet. Flyplasser og veier på Island ble stengt da uværet kom.'], vaer: { navn: 'isaias', isobarer: 5, terskel: 5, vind: true, start: 0 }, tid: {} }), {
+  samtale('lavtrykk', 'Nord-Atlanteren', vis('k-nordatlanteren', 'Værkart over Nord-Atlanteren.', { intro: [15000, 'I oktober 2026 krysset restene av en orkan Atlanterhavet. På Island ble det målt vindkast på over 200 kilometer i timen.'], vaer: { navn: 'isaias', isobarer: 5, terskel: 5, vind: true, start: 0 }, tid: {} }), {
     prompt: 'Spill av kartet. Beskriv hvordan uværet flytter og endrer seg, og hvordan vinden blåser rundt det.',
     sjekk: ['Lavtrykket flytter seg fra vest mot øst over havet.', 'Strekene med likt lufttrykk blir flere og ligger tettere. Lavtrykket blir dypere.', 'Vinden blåser mot klokka og litt innover mot midten.'],
   }, {

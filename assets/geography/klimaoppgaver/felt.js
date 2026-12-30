@@ -1,7 +1,7 @@
 // Værfelt i kartet: fargelag, isobarer og vind som beveger seg, regnet ut i nettleseren fra målte og beregnede verdier i data/.
 import { el, hentHoyder, hoydeVed, tall } from '../kartoppgaver/kart.js?v=k7';
 
-export const V = 'v1';
+export const V = 'v2';
 const NS = 'http://www.w3.org/2000/svg';
 const klem = (v, a, b) => Math.max(a, Math.min(b, v));
 const adresse = navn => new URL('./data/' + navn + '?v=' + V, import.meta.url).href;

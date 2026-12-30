@@ -562,7 +562,7 @@ mount('indre', [['Jordas oppbygning', earthExercise], ['De store landformene', p
 mount('ytre', [['Norges landskap gjennom tidene', orderExercise], ...landformSorts.map(exercise => [exercise.title, () => buildSort(exercise)])],
   mode => window.showYtreTestMode(mode));
 // Oppgavene til vær og klima lastes for seg, så de andre temaene er klare med en gang.
-import('../klimaoppgaver/oppgaver.js?v=v1').then(({ oppgaver }) => {
+import('../klimaoppgaver/oppgaver.js?v=v2').then(({ oppgaver }) => {
   practiceQuestions.klima = oppgaver;
   mount('klima', [], mode => window.showKlimaTestMode(mode));
   if (document.getElementById('klima-test-interaktiv')?.classList.contains('active')) document.querySelector('[data-land-practice="klima"]').click();

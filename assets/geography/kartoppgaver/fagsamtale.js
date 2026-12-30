@@ -49,7 +49,7 @@ function monter(tema, visModus) {
 
 monter('indre', modus => window.showIndreTestMode(modus));
 monter('ytre', modus => window.showYtreTestMode(modus));
-import('../klimaoppgaver/steder.js?v=v1').then(({ steder: klima }) => {
+import('../klimaoppgaver/steder.js?v=v2').then(({ steder: klima }) => {
   steder.klima = klima; monter('klima', modus => window.showKlimaTestMode(modus));
   if (document.getElementById('klima-test-fagsamtale')?.classList.contains('active')) document.querySelector('[data-fagsamtale="klima"]').click();
 });

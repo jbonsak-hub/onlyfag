@@ -1,6 +1,6 @@
 // Oppgaver om vær, klima og energien fra sola: fagstoffets punkt 1–8.
-import { MND, S, aarsakse, foto, graf, kart, klimadiagram, manedsakse, p, skisse, sted, timeakse, vedVerdi } from './felles.js?v=v1';
-import { bris, byge, drivhus, fronter, fønluft, okklusjon, solstråle, system, trykk } from './skisser.js?v=v1';
+import { MND, S, aarsakse, foto, graf, kart, klimadiagram, manedsakse, p, skisse, sted, timeakse, vedVerdi } from './felles.js?v=v2';
+import { bris, byge, drivhus, fronter, fønluft, okklusjon, solstråle, system, trykk } from './skisser.js?v=v2';
 
 const snitt = (d, a, b) => { const v = d.filter(q => q[0] >= a && q[0] <= b).map(q => q[1]); return v.reduce((x, y) => x + y, 0) / v.length; };
 const rad = Math.PI / 180;
@@ -57,10 +57,10 @@ const ingunnaks = { min: 0, maks: 54, merker: [[5, '18'], [11, '00'], [17, '06']
 const sklinnamaling = graf({ alt: 'Lufttrykk og vind målt på Sklinna fyr fra 30. januar til 1. februar 2024.', grafer: [{ x: ingunnaks, felt: [{ y: [955, 1020], steg: 20, enhet: 'hPa', navn: 'Lufttrykk', serier: [{ data: S.ingunn.map(q => [q[0], q[1]]), farge: 'p', tykk: 2.6 }] }, { y: [0, 40], steg: 10, enhet: 'm/s', navn: 'Vind', linjer: [{ y: 32.6, tekst: 'Orkan', anker: 'start' }], serier: [{ data: S.ingunn.map(q => [q[0], q[2]]), farge: 't', tykk: 2.6 }] }] }] });
 
 // 8 ─ Høytrykk og lavtrykk
-const HETE = [6200, 'Juli 2018 var den varmeste som er målt i Oslo. Gress og åkre ble gule, og bøndene slapp opp for fôr. Hvorfor gav ikke varmen seg?'];
+const HETE = [6200, 'Juli 2018 var den varmeste siden målingene på Blindern i Oslo startet i 1937. Gress og åkre ble gule, og bøndene slapp opp for fôr. Hvorfor gav ikke varmen seg?'];
 const hoytrykk = kart('k-norden', { alt: 'Værkart over Norden 27. juli 2018.', intro: HETE, vaer: { navn: 'hoytrykk', farge: 'temp', isobarer: 4, vind: true, senter: false } });
 const trykktegning = skisse('To luftsøyler. I den ene synker lufta, i den andre stiger den.', trykk, 560);
-const ISLAND = [15000, 'Restene av orkanen Isaias krysset Atlanterhavet i oktober 2026. Sør for Island vokste den til et uvær som stengte flyplasser og veier.'];
+const ISLAND = [15000, 'Restene av orkanen Isaias krysset Atlanterhavet i oktober 2026. Sør for Island vokste de til et kraftig uvær. Der ble det målt vindkast på over 200 kilometer i timen.'];
 const islandKart = kart('k-nordatlanteren', { alt: 'Kart over Nord-Atlanteren.', intro: ISLAND, vaer: { navn: 'isaias', isobarer: 5, terskel: 5, vind: true, start: 0 }, tid: {} });
 const lavtrykkfoto = foto('lavtrykk', 1.2, { alt: 'Satellittbilde av et stort lavtrykk mellom Grønland, Island og Storbritannia.', kilde: 'NASA', kildelenke: 'https://science.nasa.gov/earth/earth-observatory/extratropical-cyclone-whips-past-iceland/' });
 const virvler = { klasse: lavtrykkfoto.klasse, fast: true, kol: 2, forhold: 1, kilde: 'NASA', alt: 'To satellittbilder av lavtrykk med skyer i spiral.', ruter: [{ src: new URL('../local-circulation/cyclone-south.webp', import.meta.url).href, navn: 'A', forhold: 1 }, { src: new URL('../local-circulation/cyclone-north.webp', import.meta.url).href, navn: 'B', forhold: 1 }] };

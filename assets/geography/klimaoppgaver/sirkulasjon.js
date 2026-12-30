@@ -1,6 +1,6 @@
 // Oppgaver om vindbelter, regnbelter, klimasoner og havstrømmer: fagstoffets punkt 9–11.
-import { S, graf, kart, klimadiagram, maliregn, manedsakse, mnd, p, skisse, sted, vedVerdi } from './felles.js?v=v1';
-import { celle, dypvann, stillehav } from './skisser.js?v=v1';
+import { S, graf, kart, klimadiagram, maliregn, manedsakse, mnd, p, skisse, sted, vedVerdi } from './felles.js?v=v2';
+import { celle, dypvann, stillehav } from './skisser.js?v=v2';
 
 const V = (lo, la) => p('k-verden', lo, la), A = (lo, la) => p('k-nordatlanteren', lo, la), I = (lo, la) => p('k-india', lo, la), Q = (lo, la) => p('k-stillehav', lo, la);
 const verden = (alt, spec) => kart('k-verden', { alt, ...spec });

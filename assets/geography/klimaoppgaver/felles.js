@@ -1,8 +1,8 @@
 // Byggeklosser som oppgavene og Fagsamtale deler.
 import { utsnitt, p } from '../kartoppgaver/utsnitt.js?v=k7';
-import { Graffigur, Klimafigur, bilde } from './klima.js?v=v1';
-import { MND, klimadiagram } from './graf.js?v=v1';
-import { serier as S } from './serier.js?v=v1';
+import { Graffigur, Klimafigur, bilde } from './klima.js?v=v2';
+import { MND, klimadiagram } from './graf.js?v=v2';
+import { serier as S } from './serier.js?v=v2';
 
 export { MND, S, bilde, klimadiagram, p };
 export const kart = (id, spec) => { const [a, b, c, d] = utsnitt[id]; return { klasse: Klimafigur, id, forhold: (b - a) / (d - c), ...spec }; };

@@ -51,6 +51,7 @@ Testen sjekker at alle begrepene i begrepslista for klima er brukt i minst én o
 - Tall, kurver og værkart skal være målt eller fra ERA5. Skisser er bare til for å vise en prosess, og skal ikke ha tall på aksene.
 - Stedene begynner med hvor i verden de er. Kart som allerede viser et helt hav eller hele verden, har samme introduksjon med knappen «Vis oppgaven».
 - Introduksjonen vises i vanlige kartfarger. Bakgrunnen dempes (`dempet` eller `lyst`) når været legges oppå. Bruk aldri begge på samme kart.
+- Hendelser og tall i teksten skal ha en kilde i `KILDER.html`. Makrellen ved Island er tatt ut som eksempel på oppvarming: Forskning peker på at bestanden vokste, mens temperaturen satte grensa. Torsk i Barentshavet er brukt i stedet.
 - Sjekk at bilder ikke har årstall eller navn som røper svaret, også på store skjermer. Originalene fra Rondônia hadde det.
 - Figuren blir stående mens eleven ruller i en lang forklaring.
 
