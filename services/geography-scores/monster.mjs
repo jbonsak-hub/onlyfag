@@ -5,7 +5,7 @@ import * as maps from './monster-maps.mjs';
 import * as classic from './monster-classics.mjs';
 import * as puzzles from './monster-puzzles.mjs';
 import {data} from './rules.mjs';
-import {lagDeck,rett,fasit,OVELSER} from './geokamp-motor.mjs';
+import {lagDeck,rett,fasit,lagHint,visHint,HINT,OVELSER} from './geokamp-motor.mjs';
 
 const modes = new Map([
   ['flagg', classic], ['hovedsteder', classic], ['kart', maps],
@@ -110,7 +110,8 @@ async function dashboard(db,code,now,live) {
 function state(row,deck,withCountries=false) {
   const next=deck[row.idx], last=row.last ? JSON.parse(row.last) : null;
   const pending=last?.pending;
-  const question=pending?.guesses ? {...next.public,guesses:pending.guesses}
+  const question=pending?.hint ? {...next.public,hint:visHint(pending.hint,pending.guesses)}
+    : pending?.guesses ? {...next.public,guesses:pending.guesses}
     : pending?.hintMoves ? {...next.public,hintMoves:pending.hintMoves}
     : next?.public.kind==='descriptions' ? globalThis.OnlyFagPlaces.asNames(next.public,data.places)
     : next?.public;
@@ -158,17 +159,19 @@ async function play(db,code,action,input,now,id) {
       grid.validateHint(q,input.moves);
       return savePending({hintUsed:true,hintMoves:input.moves});
     }
+    if(HINT.includes(q.mode)) return pending.hint ? state(row,deck) : savePending({hintUsed:true,hint:lagHint(q)});
     if(q.mode!=='travle' || !q.public.hints) fail('invalid_answer');
     return savePending({hintUsed:true});
   }
-  if(q.mode==='kart' && q.public.attempts===5 && input.skip!==true){
+  if((q.mode==='kart' && q.public.attempts===5 || pending.hint) && input.skip!==true){
     const guesses=pending.guesses || [], answer=input.answer;
     if(!Array.isArray(answer)) fail('invalid_answer');
     if(guesses.length && JSON.stringify(answer)===JSON.stringify(guesses)) return state(row,deck);
     if(answer.length!==guesses.length+1 || guesses.some((g,i)=>g!==answer[i])) fail('retry');
   }
-  const result=input.skip===true ? {...engine.skip?.(q.mode,q),points:0,skipped:true} : engine.grade(q.mode,q,input.answer,q.mode==='geogrid' ? pending.hintMoves : !!pending.hintUsed);
-  if(result.retry) return savePending({guesses:input.answer});
+  const result=input.skip===true ? {...engine.skip?.(q.mode,q),points:0,skipped:true} : pending.hint ? rett(q,input.answer,pending.hint)
+    : engine.grade(q.mode,q,input.answer,q.mode==='geogrid' ? pending.hintMoves : !!pending.hintUsed);
+  if(result.retry) return savePending({...pending,guesses:input.answer});
   if(!Number.isFinite(result.points) || result.points<0 || result.points>100) fail('invalid_answer');
   result.points=Math.round(result.points);
   const splits=JSON.parse(row.splits);
@@ -188,7 +191,7 @@ export async function monster(request,env,{cors,now,json,hash}) {
     const db=env.DB;
     await ensure(db);
     // The page asks what this server supports before it offers regions, levels and new exercises.
-    if(request.method==='GET' && path==='/monster/evner') return reply({ovelser:OVELSER,omrader:true});
+    if(request.method==='GET' && path==='/monster/evner') return reply({ovelser:OVELSER,omrader:true,hint:HINT});
     if(request.method==='GET' && route) {
       if(route[2]==='scores') return reply(await dashboard(db,route[1],now,new URL(request.url).searchParams.get('live')==='1'));
       if(!route[2]) {

@@ -4,7 +4,7 @@
 import { flight, turn } from '../physical-globe/camera.js?v=g50';
 const RAD = Math.PI / 180, TAU = 2 * Math.PI, klem = (v, a, b) => Math.max(a, Math.min(b, v)), glatt = t => t * t * (3 - 2 * t), ut3 = t => 1 - (1 - t) ** 3;
 const ANDEL = .3728, MAKS = 2400;
-const vek = (lon, lat) => { const c = Math.cos(lat * RAD); return [c * Math.cos(lon * RAD), c * Math.sin(lon * RAD), Math.sin(lat * RAD)]; };
+export const vek = (lon, lat) => { const c = Math.cos(lat * RAD); return [c * Math.cos(lon * RAD), c * Math.sin(lon * RAD), Math.sin(lat * RAD)]; };
 export const vinkel = (a, b) => { const x = Math.sin((b.lat - a.lat) * RAD / 2), y = Math.sin((b.lon - a.lon) * RAD / 2); return 2 * Math.asin(Math.min(1, Math.sqrt(x * x + Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * y * y))); };
 export const km = (a, b) => vinkel(a, b) * 6371;
 // Tar bort punkter som ikke synes. Toleransen er i jordradier.
@@ -58,7 +58,7 @@ export function lesFormer(j) {
 
 export class Klode {
   constructor(el, { verden, klikk, sveip }) {
-    Object.assign(this, { el, verden, klikk, sveip, lat: 22, lon: 12, zoom: 1, felt: { v: 0, t: 0, h: 0, b: 0 }, former: [], farger: new Map(), nåler: [], linjer: [], rolig: matchMedia('(prefers-reduced-motion: reduce)'), grenser: 1, visGrenser: 1, lys: 1, visLys: 1, maske: null, visMaske: 0, laast: false });
+    Object.assign(this, { el, verden, klikk, sveip, lat: 22, lon: 12, zoom: 1, felt: { v: 0, t: 0, h: 0, b: 0 }, former: [], farger: new Map(), nåler: [], linjer: [], rolig: matchMedia('(prefers-reduced-motion: reduce)'), grenser: 1, visGrenser: 1, tykk: false, lys: 1, visLys: 1, maske: null, visMaske: 0, laast: false });
     this.kart = document.createElement('canvas'); this.lag = document.createElement('canvas'); this.lag.tabIndex = 0; this.lag.setAttribute('role', 'application'); this.lag.setAttribute('aria-label', 'Globus. Dra eller bruk piltastene for å flytte, pluss og minus for å zoome, og Enter for å velge midt i bildet.');
     this.kart.className = 'kl-kart'; this.lag.className = 'kl-lag'; el.append(this.kart, this.lag); this.c = this.lag.getContext('2d'); this.styring();
     this.vakt = new ResizeObserver(() => { this.maal(); this.be(); }); this.vakt.observe(el); this.maal(); this.klar = this.start();
@@ -82,10 +82,13 @@ export class Klode {
     this.dpr = Math.min(2, devicePixelRatio || 1); const b = Math.round(W * this.dpr), h = Math.round(H * this.dpr); if (this.lag.width !== b || this.lag.height !== h) { this.lag.width = b; this.lag.height = h; }
   }
   // Kortene dekker litt av kanten. Sentrum glir til den synlige delen.
-  sett(felt, ms = 700) { const til = { v: 0, t: 0, h: 0, b: 0, ...felt }; if ('vthb'.split('').every(k => Math.abs(til[k] - (this.feltmaal?.til || this.felt)[k]) < 2)) return; if (this.rolig.matches || !ms || !this.tegnet) { this.felt = til; this.feltmaal = null; this.maal(); } else this.feltmaal = { fra: { ...this.felt }, til, t0: performance.now(), ms }; this.be(); }
+  sett(felt, ms = 700) { this.ledig = null; const til = { v: 0, t: 0, h: 0, b: 0, ...felt }; if ('vthb'.split('').every(k => Math.abs(til[k] - (this.feltmaal?.til || this.felt)[k]) < 2)) return; if (this.rolig.matches || !ms || !this.tegnet) { this.felt = til; this.feltmaal = null; this.maal(); } else this.feltmaal = { fra: { ...this.felt }, til, t0: performance.now(), ms }; this.be(); }
+  // Når spilleren har zoomet inn og kortet flyttes eller vokser, ligger kartet i ro. `ledig` er det synlige feltet, og sentrum rettes ved neste flytur.
+  settStille(felt, ms) { if (!this.brukt || this.zoom < 2.5 || this.reise || this.feltmaal) return this.sett(felt, ms); this.ledig = { v: 0, t: 0, h: 0, b: 0, ...felt }; this.be(); }
+  get fri() { return this.ledig || this.felt; }
   // ---- kamera ----
   fly(til, { ms, etter, tak = 1900 } = {}) {
-    this.stopp(); const m = { lat: klem(til.lat ?? this.lat, -88, 88), lon: til.lon ?? this.lon, zoom: klem(til.zoom ?? this.zoom, .5, MAKS) }; this.maalzoom = null;
+    this.stopp(); this.brukt = false; if (this.ledig) this.sett(this.ledig, ms === 0 ? 0 : 700); const m = { lat: klem(til.lat ?? this.lat, -88, 88), lon: til.lon ?? this.lon, zoom: klem(til.zoom ?? this.zoom, .5, MAKS) }; this.maalzoom = null;
     if (this.rolig.matches || ms === 0) { Object.assign(this, m); this.be(); etter?.(); return Promise.resolve(); }
     const f = flight({ lat: this.lat, lon: this.lon, zoom: this.zoom }, m, { pace: 460, least: 450, most: tak }); return new Promise(ok => { this.reise = { ...f, ms: ms || f.duration, t0: performance.now(), ferdig: () => { etter?.(); ok(); } }; this.be(); });
   }
@@ -96,7 +99,12 @@ export class Klode {
   tilForm(f, { andel = .62, maks = 60, min = 1 } = {}) { return { ...f.midt, zoom: klem(this.plass(f.vidde || .02, andel), min, maks) }; }
   // Et utsnitt som viser alle punktene. Er de spredt over halve kloden, vises så mye som mulig.
   tilPunkter(p, { andel = .72, maks = 40, min = 1 } = {}) { const s = [0, 0, 0]; for (const q of p) vek(q.lon, q.lat).forEach((v, i) => s[i] += v); const l = Math.hypot(...s); if (l < .02) return { ...p[0], zoom: 1 }; const m = { lat: Math.asin(s[2] / l) / RAD, lon: Math.atan2(s[1], s[0]) / RAD }; return { ...m, zoom: klem(this.plass(Math.max(...p.map(q => vinkel(m, q))), andel), min, maks) }; }
-  synlig({ lat, lon }, marg = 26) { const [x, y, z] = this.pro(...vek(lon, lat)); return z > .12 && x > this.felt.v + marg && x < this.W - this.felt.h - marg && y > this.felt.t + marg && y < this.H - this.felt.b - marg; }
+  piksler(a, b) { this.retning(); const p = this.pro(...vek(a.lon, a.lat)), q = this.pro(...vek(b.lon, b.lat)); return Math.hypot(p[0] - q[0], p[1] - q[1]); }
+  vis(p, { marg = 60, maks = Math.max(12, this.zoom * 6), min = 1.2, minst = 30, andel = .7 } = {}) {
+    this.retning(); const alle = p.every(q => this.synlig(q, marg)), tett = p.length > 1 && Math.max(...p.map(q => this.piksler(p[0], q))) < minst; if (alle && !tett) return Promise.resolve();
+    const m = p.length > 1 ? this.tilPunkter(p, { andel: tett ? .25 : andel, maks: 2000, min }) : { ...p[0], zoom: this.zoom }; return this.fly({ ...m, zoom: alle ? Math.max(this.zoom, Math.min(m.zoom, maks)) : Math.min(m.zoom, Math.max(this.zoom, maks)) });
+  }
+  synlig({ lat, lon }, marg = 26) { const [x, y, z] = this.pro(...vek(lon, lat)), f = this.fri; return z > .12 && x > f.v + marg && x < this.W - f.h - marg && y > f.t + marg && y < this.H - f.b - marg; }
   get skarp() { return !this.fliser || this.fliser.complete; }
   // ---- geometri ----
   retning() { const a = this.lat * RAD, b = this.lon * RAD, sa = Math.sin(a), ca = Math.cos(a), sb = Math.sin(b), cb = Math.cos(b); this.m = [-sb, cb, -sa * cb, -sa * sb, ca, ca * cb, ca * sb, sa]; this.R = this.R0 * this.zoom; }
@@ -110,19 +118,19 @@ export class Klode {
   styring() {
     const l = this.lag, pk = new Map(); let start = null, flyttet = false, spor = [], tid = 0; const pos = e => { const r = l.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     const midt = () => { const [a, b] = [...pk.values()]; return b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.hypot(a[0] - b[0], a[1] - b[1])] : [a[0], a[1], 0]; };
-    l.addEventListener('pointerdown', e => { if (e.button) return; l.setPointerCapture(e.pointerId); if (!pk.size) { start = pos(e); flyttet = false; tid = e.timeStamp; } else flyttet = true; pk.set(e.pointerId, pos(e)); spor = []; if (!this.laast) this.stopp(); this.spinn = 0; });
+    l.addEventListener('pointerdown', e => { if (e.button) return; l.setPointerCapture(e.pointerId); if (!pk.size) { start = pos(e); flyttet = false; tid = e.timeStamp; } else flyttet = true; pk.set(e.pointerId, pos(e)); spor = []; if (!this.laast) this.stopp(); this.brukt = true; this.spinn = 0; });
     l.addEventListener('pointermove', e => {
       const p = pos(e); if (!pk.has(e.pointerId)) { if (e.pointerType === 'mouse') this.pek(p); return; }
-      if (!flyttet && Math.hypot(p[0] - start[0], p[1] - start[1]) < (e.pointerType === 'mouse' ? 4 : 8)) return; if (!flyttet) { flyttet = true; this.pek(null); } const a = midt(); pk.set(e.pointerId, p); const b = midt(); if (this.laast) return;
-      this.flytt(b[0] - a[0], b[1] - a[1]); if (a[2] && b[2]) this.zoomTil(this.zoom * b[2] / a[2], [b[0], b[1]]); else { spor.push([this.lat, this.lon, e.timeStamp]); if (spor.length > 6) spor.shift(); } this.rort?.(); this.be();
+      if (!flyttet && Math.hypot(p[0] - start[0], p[1] - start[1]) < (e.pointerType === 'mouse' ? 6 : 10)) return; if (!flyttet) { flyttet = true; this.pek(null); } const a = midt(); pk.set(e.pointerId, p); const b = midt(); if (this.laast) return;
+      if (a[2] && b[2]) { this.retning(); this.zoomTil(this.zoom * b[2] / a[2], [b[0], b[1]], this.inv(a[0], a[1])); } else { this.flytt(b[0] - a[0], b[1] - a[1]); spor.push([this.lat, this.lon, e.timeStamp]); if (spor.length > 6) spor.shift(); } this.rort?.(); this.be();
     });
     const opp = e => {
       const p = pk.get(e.pointerId); if (!p) return; pk.delete(e.pointerId); if (e.type !== 'pointerup') return;
-      if (!flyttet && e.timeStamp - tid < 650) { const q = this.inv(...p); if (q) this.klikk?.(q, p, e); else this.klikk?.(null, p, e); return; }
-      const a = spor[0], b = spor.at(-1); if (!pk.size && a && b && b[2] - a[2] > 12 && e.timeStamp - b[2] < 45 && !this.rolig.matches && !this.laast) { const t = b[2] - a[2], g = .16 / this.zoom; this.fart = [klem((b[0] - a[0]) / t, -g, g), klem(turn(b[1] - a[1]) / t, -g, g)]; this.be(); }
+      if (!flyttet && e.timeStamp - tid < 1200) { const q = this.inv(...p); if (q) this.klikk?.(q, p, e); else this.klikk?.(null, p, e); return; }
+      const a = spor[0], b = spor.at(-1); const t = b && b[2] - a[2]; if (!pk.size && t > 12 && e.timeStamp - b[2] < 35 && !this.rolig.matches && !this.laast && Math.hypot(b[0] - a[0], b[1] - a[1]) * RAD * this.R / t > .5) { const g = .16 / this.zoom; this.fart = [klem((b[0] - a[0]) / t, -g, g), klem(turn(b[1] - a[1]) / t, -g, g)]; this.be(); }
     };
     l.addEventListener('pointerup', opp); l.addEventListener('pointercancel', opp); l.addEventListener('pointerleave', () => this.pek(null));
-    l.addEventListener('wheel', e => { e.preventDefault(); if (this.laast) return; const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 300 : 1), g = Math.exp(klem(-d * (e.ctrlKey ? .011 : .0026), -.7, .7)); this.reise && this.stopp(); this.spinn = 0; this.maalzoom = { z: klem((this.maalzoom?.z || this.zoom) * g, .8, MAKS), p: pos(e) }; this.rort?.(); if (this.rolig.matches) { this.zoomTil(this.maalzoom.z, this.maalzoom.p); this.maalzoom = null; } this.be(); }, { passive: false });
+    l.addEventListener('wheel', e => { e.preventDefault(); if (this.laast) return; const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 300 : 1), g = Math.exp(klem(-d * (e.ctrlKey ? .011 : .0026), -.7, .7)); this.reise && this.stopp(); this.brukt = true; this.spinn = 0; this.fart = null; const p = pos(e), m = this.maalzoom, samme = m && (m.z > this.zoom) === (g > 1) && Math.hypot(p[0] - m.p[0], p[1] - m.p[1]) < 3; this.retning(); this.maalzoom = { z: klem((m?.z || this.zoom) * g, .8, MAKS), p: samme ? m.p : p, g: samme ? m.g : this.inv(...p) }; this.rort?.(); if (this.rolig.matches) { const n = this.maalzoom; this.zoomTil(n.z, n.p, n.g); this.maalzoom = null; } this.be(); }, { passive: false });
     l.addEventListener('keydown', e => {
       const s = 9 / this.zoom, d = { ArrowLeft: [0, -s], ArrowRight: [0, s], ArrowUp: [s, 0], ArrowDown: [-s, 0] }[e.key];
       if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); e.stopPropagation(); this.klikk?.({ lat: this.lat, lon: this.lon }, [this.cx, this.cy], e); return; } if (this.laast) return;
@@ -131,7 +139,12 @@ export class Klode {
     l.addEventListener('focus', () => this.be()); l.addEventListener('blur', () => this.be());
   }
   flytt(dx, dy) { const k = 1 / (RAD * this.R0 * this.zoom); this.lon = turn(this.lon - dx * k / Math.max(.35, Math.cos(this.lat * RAD))); this.lat = klem(this.lat + dy * k, -88, 88); this.retning(); }
-  zoomTil(z, p) { z = klem(z, .8, MAKS); this.retning(); const a = p && this.inv(...p); this.zoom = z; this.retning(); if (a && z > 1.02) { const b = this.inv(...p); if (b) { this.lat = klem(this.lat + a.lat - b.lat, -88, 88); this.lon = turn(this.lon + turn(a.lon - b.lon)); this.retning(); } } }
+  // Zoomer slik at stedet g blir liggende i punktet p på skjermen. Uten g zoomes det rett inn mot midten.
+  zoomTil(z, p, g) { const ut = z < this.zoom; this.zoom = klem(z, .8, MAKS); if (g && !(ut && z < 2.2)) this.fest(g, p); else this.retning(); }
+  fest(g, [px, py]) {
+    this.R = this.R0 * this.zoom; const x = (px - this.cx) / this.R, y = (this.cy - py) / this.R, r = x * x + y * y; if (r > .97) return this.retning(); const z = Math.sqrt(1 - r), A = Math.hypot(y, z), s = Math.sin(g.lat * RAD) / A;
+    if (Math.abs(s) <= 1) { const a = klem((Math.asin(s) - Math.atan2(y, z)) / RAD, -88, 88) * RAD; this.lat = a / RAD; this.lon = turn(g.lon - Math.atan2(x, z * Math.cos(a) - y * Math.sin(a)) / RAD); } this.retning();
+  }
   pek(p) { const q = p && this.inv(...p); this.sveip?.(q, p); }
   // ---- det spillet viser ----
   /* farger: Map(form → { fyll, strek, flagg, puls }). Fargene tones inn. */
@@ -151,7 +164,7 @@ export class Klode {
     if (!this.W || !this.el.isConnected) return; const dt = Math.min(60, t - (this.sist || t - 16)); this.sist = t; let mer = false, rorer = false;
     if (this.feltmaal) { const f = this.feltmaal, u = klem((t - f.t0) / f.ms, 0, 1), s = glatt(u); for (const k of 'vthb') this.felt[k] = f.fra[k] + (f.til[k] - f.fra[k]) * s; if (u === 1) this.feltmaal = null; this.maal(); mer = rorer = true; }
     if (this.reise) { const r = this.reise, u = klem((t - r.t0) / r.ms, 0, 1), v = r.view(u); this.lat = v.lat; this.lon = turn(v.lon); this.zoom = v.zoom; mer = rorer = true; if (u === 1) { this.reise = null; r.ferdig(); } }
-    else if (this.maalzoom) { const m = this.maalzoom, k = 1 - Math.exp(-dt / 85), z = this.zoom * Math.pow(m.z / this.zoom, k); if (Math.abs(Math.log(m.z / z)) < .003) { this.zoomTil(m.z, m.p); this.maalzoom = null; } else this.zoomTil(z, m.p); mer = rorer = true; }
+    else if (this.maalzoom) { const m = this.maalzoom, k = 1 - Math.exp(-dt / 85), z = this.zoom * Math.pow(m.z / this.zoom, k); if (Math.abs(Math.log(m.z / z)) < .003) { this.zoomTil(m.z, m.p, m.g); this.maalzoom = null; } else this.zoomTil(z, m.p, m.g); mer = rorer = true; }
     else if (this.fart) { const k = Math.exp(-dt / 330); this.lat = klem(this.lat + this.fart[0] * dt, -88, 88); this.lon = turn(this.lon + this.fart[1] * dt); this.fart[0] *= k; this.fart[1] *= k; if (Math.hypot(...this.fart) < .0006 / this.zoom) this.fart = null; mer = rorer = true; }
     else if (this.spinn && !this.rolig.matches) { this.lon = turn(this.lon + this.spinn * dt / 1000); mer = true; }
     for (const [n, m] of [['visGrenser', 'grenser'], ['visLys', 'lys']]) if (this[n] !== this[m]) { const d = this[m] - this[n]; this[n] = Math.abs(d) < .02 || this.rolig.matches ? this[m] : this[n] + d * (1 - Math.exp(-dt / 130)); mer = true; }
@@ -178,7 +191,7 @@ export class Klode {
   overlegg(t) {
     const c = this.c; c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, this.W, this.H); c.lineJoin = c.lineCap = 'round'; let mer = false;
     if (!this.fliser && this.visLys > .01) { c.globalAlpha = this.visLys; c.beginPath(); c.arc(this.cx, this.cy, this.R, 0, TAU); c.fillStyle = '#2f6f8f'; c.fill(); c.fillStyle = '#8fae7c'; for (const l of [...this.verden.land, ...this.verden.andre]) { this.sti(c, l); c.fill('evenodd'); } c.globalAlpha = 1; }
-    const g = this.visGrenser * this.visLys; if (g > .01) { c.beginPath(); for (const s of this.verden.grenser) if (this.synes(s)) this.aapen(c, s); c.strokeStyle = `rgba(10,26,38,${.3 * g})`; c.lineWidth = 2.6; c.stroke(); c.strokeStyle = `rgba(255,255,255,${.78 * g})`; c.lineWidth = klem(.55 + this.zoom * .06, .7, 1.3); c.stroke(); }
+    const g = this.visGrenser * this.visLys; if (g > .01) { c.beginPath(); for (const s of this.verden.grenser) if (this.synes(s)) this.aapen(c, s); c.strokeStyle = `rgba(10,26,38,${(this.tykk ? .8 : .3) * g})`; c.lineWidth = this.tykk ? 5.6 : 2.6; c.stroke(); c.strokeStyle = this.tykk ? `rgba(255,236,150,${g})` : `rgba(255,255,255,${.78 * g})`; c.lineWidth = this.tykk ? 2.8 : klem(.55 + this.zoom * .06, .7, 1.3); c.stroke(); }
     // Maska dekker alt utenfor ett land. Når den slippes, tones resten av verden inn.
     if (this.maske) this.maskeform = this.maske; const mm = this.maske ? 1 : 0; if (this.visMaske !== mm) { const d = mm - this.visMaske; this.visMaske = Math.abs(d) < .012 || this.rolig.matches ? mm : klem(this.visMaske + Math.sign(d) * (t - (this.maskeT || t - 16)) / 900, 0, 1); this.maskeT = t; mer = true; }
     else this.maskeT = 0;
@@ -219,13 +232,14 @@ export class Klode {
       const f = 1 - ut3(u), yy = y - f * 34; hoyde = 36; c.beginPath(); c.ellipse(x, y, 5 - f * 2, 2.2, 0, 0, TAU); c.fillStyle = 'rgba(6,18,28,.45)'; c.fill();
       c.beginPath(); c.moveTo(x, yy); c.bezierCurveTo(x - 3, yy - 10, x - 12, yy - 14, x - 12, yy - 24); c.arc(x, yy - 24, 12, Math.PI, 0); c.bezierCurveTo(x + 12, yy - 14, x + 3, yy - 10, x, yy); c.closePath(); c.fillStyle = n.farge; c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke(); c.beginPath(); c.arc(x, yy - 24, 4.4, 0, TAU); c.fillStyle = '#fff'; c.fill();
     } else if (n.type === 'ring') { c.beginPath(); c.arc(x, y, 12 + (1 - u) * 26, 0, TAU); c.lineWidth = 5.5; c.strokeStyle = 'rgba(6,18,28,.5)'; c.stroke(); c.lineWidth = 3; c.strokeStyle = n.farge; c.stroke(); hoyde = 16; }
+    else if (n.type === 'punkt') { const r = (n.valgt ? 12 : 9.5) * (.4 + .6 * ut3(u)); c.globalAlpha *= n.dus ? .55 : 1; c.beginPath(); c.arc(x, y, r + 1.5, 0, TAU); c.fillStyle = 'rgba(6,18,28,.55)'; c.fill(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.arc(x, y, r - 3.2, 0, TAU); c.fillStyle = n.farge; c.fill(); c.globalAlpha = 1; hoyde = r + 5; }
     else if (n.type === 'tall') { const r = 11.5 * (.4 + .6 * ut3(u)); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = n.farge; c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke(); c.fillStyle = n.blekk || '#fff'; c.font = '800 12px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n.tekst, x, y + .5); hoyde = 15; }
     else { const r = (n.r || 6) * (.3 + .7 * ut3(u)); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = n.farge; c.fill(); c.lineWidth = 2; c.strokeStyle = '#fff'; c.stroke(); hoyde = r + 4; }
     if (n.navn) {
       // Navnet flyttes hvis det dekker et annet navn. Finnes det ingen ledig plass, utelates det.
-      c.font = '700 14px system-ui,-apple-system,"Segoe UI",sans-serif'; const b = c.measureText(n.navn).width + 16, H = 23, merke = hoyde < 0 ? 0 : hoyde, kant = x => klem(x, Math.max(6, this.felt.v + 4), Math.max(6, this.W - this.felt.h - b - 6));
+      c.font = '700 14px system-ui,-apple-system,"Segoe UI",sans-serif'; const b = c.measureText(n.navn).width + 16, H = 23, merke = hoyde < 0 ? 0 : hoyde, kant = x => klem(x, Math.max(6, this.fri.v + 4), Math.max(6, this.W - this.fri.h - b - 6));
       const over = [kant(x - b / 2), hoyde < 0 ? y - 12 : y - merke - 25], steder = [over, [kant(x - b / 2), y + (n.type === 'nål' ? 8 : merke || 13)], [kant(x + (merke || 4) + 6), y - 12], [kant(x - (merke || 4) - b - 6), y - 12], [kant(x - b / 2), y - merke - 50], [kant(x - b / 2), y + merke + 38]];
-      const fri = ([a, e]) => e > this.felt.t + 2 && e + H < this.H - this.felt.b && !this.opptatt.some(o => a < o[0] + o[2] + 2 && a + b + 2 > o[0] && e < o[1] + H + 1 && e + H + 1 > o[1]), p = steder.find(fri) || (this.opptatt.length ? null : over);
+      const fri = ([a, e]) => e > this.fri.t + 2 && e + H < this.H - this.fri.b && !this.opptatt.some(o => a < o[0] + o[2] + 2 && a + b + 2 > o[0] && e < o[1] + H + 1 && e + H + 1 > o[1]), p = steder.find(fri) || (this.opptatt.length ? null : over);
       if (p) { const [xx, yy] = p; this.opptatt.push([xx, yy, b]); c.beginPath(); c.roundRect ? c.roundRect(xx, yy, b, H, 7) : c.rect(xx, yy, b, H); c.fillStyle = n.god ? '#1f7a4d' : 'rgba(9,26,38,.86)'; c.fill(); c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(n.navn, xx + 8, yy + 12); }
     }
     c.globalAlpha = 1; return u < 1;

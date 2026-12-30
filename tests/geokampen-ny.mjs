@@ -5,7 +5,7 @@ process.env.MONSTER_PREVIEW = '1';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 const { fixture } = await import('./monsterquiz.mjs');
-const { OMRADER, OVELSER, tilbud, lagDeck, rett, fasit, fro } = await import('../services/geography-scores/geokamp-motor.mjs');
+const { OMRADER, OVELSER, tilbud, lagDeck, rett, fasit, fro, lagHint, visHint, HINTPOENG } = await import('../services/geography-scores/geokamp-motor.mjs');
 test.beforeEach(t => { t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 404 })); });
 
 const riktig = q => q.mode === 'ovenfra' ? { valg: q.secret.correctIndex, steg: 0 }
@@ -19,7 +19,7 @@ const riktig = q => q.mode === 'ovenfra' ? { valg: q.secret.correctIndex, steg: 
 
 test('Serveren forteller hva den kan', async () => {
   const { call } = fixture(), kan = await call('evner');
-  assert.deepEqual(kan, { ovelser: OVELSER, omrader: true });
+  assert.deepEqual(kan, { ovelser: OVELSER, omrader: true, hint: ['mapwiz', 'streetview'] });
 });
 
 test('En kode med område og nivå gir alle de samme oppgavene, og full pott for riktige svar', async () => {
@@ -70,4 +70,39 @@ test('Samme frø gir samme oppgaver, og ulike frø gir ulike', () => {
   const lag = f => lagDeck({ counts: { flagg: 3, mapwiz: 3, ranger: 2, avstand: 2 }, omrade: 'europa', niva: 'blandet' }, fro(f));
   assert.deepEqual(lag('abc'), lag('abc')); assert.notDeepEqual(lag('abc').deck, lag('abd').deck);
   const { deck } = lag('abc'); for (const q of deck) assert.equal(rett(q, riktig(q)).points, 100);
+});
+
+test('Hintet i MapWiz og Street View gir ti punkter i nærheten av svaret, og de samme hver gang', () => {
+  for (const omrade of ['verden', 'europa', 'asia', 'norge']) {
+    const { deck } = lagDeck({ counts: omrade === 'norge' ? { mapwiz: 20 } : { mapwiz: 12, streetview: 8 }, omrade, niva: 'blandet' }, fro('hint' + omrade));
+    for (const q of deck) {
+      const hint = lagHint(q), { punkter, rett: i } = hint, navn = JSON.stringify(q.public) + ' ' + q.secret.lat;
+      assert.deepEqual(lagHint(JSON.parse(JSON.stringify(q))), hint, navn);
+      assert.equal(punkter.length, 10, navn); assert.equal(new Set(punkter.map(p => p.lat + ' ' + p.lon)).size, 10, navn); assert.equal(new Set(punkter.map(p => p.n)).size, 10, navn);
+      assert.ok(Math.abs(punkter[i].lat - q.secret.lat) < .001 && Math.abs(punkter[i].lon - q.secret.lon) < .001, navn);
+      const vist = visHint(hint, [0]); assert.ok(vist.punkter[0].n && vist.punkter.slice(1).every(p => Object.keys(p).join() === 'lat,lon'), navn); assert.ok(!('rett' in vist));
+      // Hvert feil punkt koster ti poeng, og etter fem feil er det slutt.
+      const feil = punkter.map((_, j) => j).filter(j => j !== i);
+      HINTPOENG.forEach((poeng, n) => { const svar = [...feil.slice(0, n), i], r = rett(q, svar, hint); assert.equal(r.points, poeng, navn); if (n) assert.deepEqual(rett(q, svar.slice(0, -1), hint), { retry: true }); });
+      assert.equal(rett(q, feil.slice(0, 5), hint).points, 0);
+      for (const u of [[], [10], [i, feil[0]], [feil[0], feil[0]], feil.slice(0, 6), 'x', { lat: 1, lon: 2 }]) assert.throws(() => rett(q, u, hint));
+    }
+  }
+});
+
+test('Hintet teller på serveren, og svaret røpes ikke', async () => {
+  for (const ekstra of [{ omrade: 'europa', niva: 'normal' }, {}]) {
+    const { call, db } = fixture(), { quiz: { code } } = await call('create', { counts: { mapwiz: 2, streetview: 1 }, ...ekstra }, 'a', 201), deck = JSON.parse(db.prepare('SELECT deck FROM monster_quiz WHERE code=?').get(code).deck);
+    await call(code + '/start', { nickname: 'Hinter' }, 'b');
+    for (const [index, q] of deck.entries()) {
+      const h = lagHint(q), feil = h.punkter.map((_, j) => j).filter(j => j !== h.rett), svar = (answer, status = 200) => call(code + '/answer', { index, answer }, 'b', status);
+      let r = await call(code + '/hint', { index }, 'b'); assert.deepEqual(r.next.question.hint, visHint(h, [])); assert.ok(!JSON.stringify(r.next).includes('"n"'));
+      assert.deepEqual((await call(code + '/hint', { index }, 'b')).next, r.next); assert.equal(code[0], ekstra.omrade ? 'G' : 'M');
+      await svar({ lat: q.secret.lat, lon: q.secret.lon }, 400); await svar([99], 400);
+      r = await svar([feil[0]]); assert.equal(r.next.question.hint.punkter[feil[0]].n, h.punkter[feil[0]].n); assert.deepEqual(r.next.question.hint.gjett, [feil[0]]);
+      // Et prøvd punkt kan ikke tas tilbake.
+      await svar([h.rett], 409); assert.deepEqual((await call(code + '/start', { nickname: 'Hinter' }, 'b')).next, r.next);
+      r = await svar([feil[0], h.rett]); assert.equal(r.last.points, 40); assert.equal(r.last.hint.gjett.length, 2);
+    }
+  }
 });

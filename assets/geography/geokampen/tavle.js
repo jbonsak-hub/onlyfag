@@ -1,11 +1,11 @@
 // Resultatlista for en felles quiz. Den oppdateres mens laget spiller, og radene glir på plass.
-import { h, tall, tid, ikon, poengklasse } from './felles.js?v=1';
-import { info } from './moduler.js?v=1';
+import { h, tall, tid, ikon, poengklasse } from './felles.js?v=2';
+import { info } from './moduler.js?v=2';
 import { scoreUpdates } from '/geokampen/score-updates.js?v=1';
-export async function tavle({ el, kode, spiller, signal, api, url, qr, storQR, gå }) {
+export async function tavle({ el, kode, spiller, signal, api, url, spillknapp, qr, storQR, gå }) {
   const { quiz } = await api('/' + kode), n = quiz.layout.reduce((a, b) => a + b.count, 0); if (signal.aborted) return; document.title = quiz.title + ' · Resultater'; let data = null, lest = 0, valgt = null, forrige = '';
   const ol = h('ol', { class: 'tavle-liste', 'aria-label': 'Resultater' }), status = h('button', { type: 'button', class: 'lenke direkte' }), filter = h('select', { class: 'felt', 'aria-label': 'Ranger etter' }, h('option', { value: '' }, 'Alle øvelser'), quiz.layout.map(b => h('option', { value: b.mode }, info(b.mode)?.navn || b.mode))), antall = h('p', { class: 'k-liten' }), kv = h('button', { type: 'button', class: 'qr', 'aria-label': 'Vis stor QR-kode', on: { click: () => storQR(quiz.title, url, kode) } });
-  el.append(h('header', { class: 'tavle-hode' }, h('h1', {}, quiz.title), filter, status), h('div', { class: 'tavle-rute' }, ol, h('aside', {}, kv, h('p', { class: 'stor-kode' }, kode), antall, h('button', { type: 'button', class: 'knapp', on: { click: () => gå('?spill=' + kode) } }, 'Åpne quizen'), h('button', { type: 'button', class: 'lenke', on: { click: () => gå('') } }, 'Ny quiz')))); qr(kv, url);
+  el.append(h('header', { class: 'tavle-hode' }, h('h1', {}, quiz.title), filter, status), h('div', { class: 'tavle-rute' }, ol, h('aside', {}, kv, h('p', { class: 'stor-kode' }, kode), antall, spillknapp, h('button', { type: 'button', class: 'lenke', on: { click: () => gå('') } }, 'Ny quiz')))); qr(kv, url);
   const rader = new Map(), tegn = () => {
     if (!data) return; const f = filter.value, mulig = (f ? quiz.layout.find(b => b.mode === f).count : n) * 100, p = r => f ? r.splits[f] || 0 : r.score, alle = [...data.rows.map(r => ({ ...r, ferdig: true })), ...(data.playing || [])].sort((a, b) => p(b) - p(a) || (b.ferdig || 0) - (a.ferdig || 0) || a.elapsed - b.elapsed);
     antall.textContent = data.rows.length + ' ferdig' + (data.active ? ' · ' + data.active + ' spiller' : ''); const for_ = new Map([...rader].map(([k, r]) => [k, r.getBoundingClientRect().top]));

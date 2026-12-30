@@ -10,7 +10,7 @@ import * as gaater from './monster-puzzles.mjs';
 import gaatedata from './monster-puzzles.json' with { type: 'json' };
 import * as gate from './monster-streetview.mjs';
 import * as rutenett from './grid.mjs';
-import { active as bilder, featured, entries } from '../../prototyper/gateblikk-360/selection.js';
+import { active as bilder, featured, entries, nameOf } from '../../prototyper/gateblikk-360/selection.js';
 import { steder as ovenfra } from './geokamp-ovenfra.mjs';
 import omrader from './geokamp-omrader.json' with { type: 'json' };
 import fakta from './geokamp-land.json' with { type: 'json' };
@@ -211,6 +211,31 @@ export function lagDeck({ counts, omrade = 'verden', niva = 'blandet' }, random 
   if (!deck.length || deck.length > 120) feil(); return { layout, deck };
 }
 
+// ---- hint: ti punkter ----
+/* Svaret og ni andre steder i samme del av verden. De er helst av samme slag som det det spørres om.
+   Samme oppgave gir alltid de samme punktene. Navnene vises først når spilleren har gjettet. */
+export const HINT = ['mapwiz', 'streetview'], HINTPOENG = [50, 40, 30, 20, 10];
+const SLAG = Object.fromEntries(Object.entries({ by: 'hovedsteder verdensbyer temabyer byer landemerker oldtid byggverk norskeAnlegg', hav: 'hav stred fjorder', vann: 'elver norskeElver innsjøer norskeVann fosser', fjell: 'fjellkjeder fjell vulkaner norskeFjellområder norskeTopper norskeTurmål', øy: 'øyer øygrupper norskeØyer', land: 'land rikene historiskeNavn regioner halvøyer landskap norskeLandskap ørkener fylker delstater' }).flatMap(([k, v]) => v.split(' ').map(g => [g, k])));
+// Et spørsmål som «Europas lengste elv?» skal ha elver som punkter, ikke byer.
+const SPOR = [[/delstat/i, 'delstater'], [/elv(a|en)?\b/i, 'elver'], [/innsjø/i, 'innsjøer'], [/fjord/i, 'fjorder'], [/fjell(et|kjede)?\b|vulkan/i, 'fjell'], [/havgrop|\bhav(et)?\b|korallrev|sank/i, 'hav'], [/\bøy(a)?\b/i, 'øyer'], [/(hvilket|minste|største|styrte|folkerikeste) land\b|stat\b/i, 'land'], [/vatikan|\bby(en)?\b|bane|stadion/i, 'verdensbyer']], tema = t => t.group === 'temasteder' || t.group === 'temabyer';
+export function lagHint(q) {
+  if (!HINT.includes(q.mode)) ugyldig(); const s = q.secret, navn = s.name || s.city || q.public.name || '', svar = { lat: s.lat, lon: s.lon, n: navn }, r = fro(['hint', navn, s.lat, s.lon].join('|')), norsk = distance(s, { lat: 64.5, lon: 14 }) < 900 && landI(grunnlag(), 'norge') && grunnlag().jb.targets.some(t => t.d === 'N' && distance(t, s) < 60);
+  let alle; if (q.mode === 'streetview') { const sett = new Set(); alle = [...entries.values()].map(e => ({ n: nameOf(e), lat: e[3], lon: e[4], u: 0 })).filter(t => !sett.has(t.n) && sett.add(t.n)); }
+  else { const mal = grunnlag().jb.targets, denne = mal.map(t => [distance(t, s), t]).filter(x => x[0] < 1).sort((a, b) => a[0] - b[0] || (JSON.parse(b[1].key)[1] === q.public.name) - (JSON.parse(a[1].key)[1] === q.public.name)).map(x => x[1]), gruppe = t => t.type === 'flags' ? 'land' : t.group, min = denne.find(t => JSON.parse(t.key)[1] === q.public.name) || denne[0], gr = !min ? '' : tema(min) ? SPOR.find(x => x[0].test(q.public.name))?.[1] || (min.group === 'temabyer' ? 'verdensbyer' : 'landskap') : gruppe(min), sl = SLAG[gr]; const sett = new Set(); alle = mal.filter(t => (t.type !== 'flags' || sl === 'land') && t.lat <= 78.5 && t.lat >= -58.8).map(t => ({ n: t.place, lat: t.lat, lon: t.lon, u: tema(t) ? 3 : gruppe(t) === gr ? 0 : SLAG[gruppe(t)] === sl ? 1 : (sl === 'hav') === (SLAG[gruppe(t)] === 'hav') ? 2 : 3 })).sort((a, b) => a.u - b.u).filter(t => !sett.has(t.n) && sett.add(t.n)); }
+  alle = alle.filter(t => t.n !== navn).map(t => ({ ...t, km: distance(t, s) })); const minst = norsk ? 220 : q.mode === 'streetview' ? 1300 : 900, tak = norsk ? 1500 : 6000; let ut;
+  // Midten legges litt til siden for svaret, så svaret ikke alltid ligger i midten.
+  for (let u = 0; u < 4; u++) {
+    const kand = alle.filter(t => t.u <= u && t.km > minst * .06).sort((a, b) => a.km - b.km); if (kand.length < 9) continue; const vidde = Math.min(tak, Math.max(minst, kand[Math.min(kand.length - 1, 13)].km));
+    const midt = velg([{ ...svar, km: 0 }, ...kand.filter(t => t.km > vidde * .3 && t.km < vidde * .78)], r), naer = stokk(kand.filter(t => distance(t, midt) < vidde), r); ut = [];
+    for (let luft = vidde * .4; ut.length < 9 && luft > vidde * .05; luft *= .82) for (const t of naer) if (ut.length < 9 && !ut.includes(t) && t.km > luft && ut.every(o => distance(o, t) > luft)) ut.push(t);
+    if (ut.length === 9) break;
+  }
+  if (ut?.length !== 9) { ut = []; for (const luft of [120, 40, 0]) for (const t of alle.sort((a, b) => a.km - b.km)) if (ut.length < 9 && !ut.includes(t) && t.km > luft && ut.every(o => distance(o, t) > luft)) ut.push(t); }
+  const punkter = stokk([svar, ...ut], r).map(t => ({ lat: +t.lat.toFixed(4), lon: +t.lon.toFixed(4), n: t.n })); return { punkter, rett: punkter.findIndex(t => t.n === navn) };
+}
+// Det spilleren får se: alle punktene, men bare navnet på dem som er prøvd.
+export const visHint = (hint, gjett = []) => ({ punkter: hint.punkter.map(({ lat, lon, n }, i) => gjett.includes(i) ? { lat, lon, n } : { lat, lon }), gjett });
+
 // ---- retting ----
 const ugyldig = () => { throw Error('invalid_answer'); }, tusen = n => Math.round(n).toLocaleString('nb-NO').replace(/ /g, '\u00a0');
 const motorer = { flagg: klassisk, hovedsteder: klassisk, steder: klassisk, kart, mapwiz: kart, worldle: kart, tradle: gaater, travle: gaater, globle: gaater, geogrid: rutenett, streetview: gate };
@@ -219,6 +244,10 @@ const isoer = new Set(fakta.isoer);
 export const avstandspoeng = (gjett, km) => { const f = Math.abs(Math.log(gjett / km)); return Math.round(100 * Math.max(0, Math.min(1, 1 - (f - Math.log(1.05)) / (Math.log(2.1) - Math.log(1.05))))); };
 export function rett(q, svar, hint) {
   const { mode, public: p, secret: s } = q;
+  if (hint?.punkter) {
+    if (!Array.isArray(svar) || !svar.length || svar.length > HINTPOENG.length || new Set(svar).size !== svar.length || svar.some(i => !Number.isInteger(i) || !hint.punkter[i])) ugyldig(); const i = svar.indexOf(hint.rett); if (i >= 0 && i !== svar.length - 1) ugyldig();
+    return i < 0 && svar.length < HINTPOENG.length ? { retry: true } : { ...fasit(q), points: i < 0 ? 0 : HINTPOENG[i], hint: visHint(hint, svar) };
+  }
   if (mode === 'ovenfra') { const { valg, steg } = svar || {}; if (!Number.isInteger(valg) || !p.options[valg] || !Number.isInteger(steg) || steg < 0 || steg >= p.steg) ugyldig(); return { points: valg === s.correctIndex ? 100 - 20 * steg : 0, ...fasit(q) }; }
   if (mode === 'avstand') { if (!Number.isFinite(svar) || svar < 1 || svar > 20038) ugyldig(); return { points: avstandspoeng(svar, s.km), ...fasit(q) }; }
   if (mode === 'ranger') { if (!Array.isArray(svar) || svar.length !== p.options.length || new Set(svar).size !== svar.length || svar.some(i => !Number.isInteger(i) || !p.options[i])) ugyldig(); let ok = 0, alle = 0; for (let i = 0; i < svar.length; i++) for (let j = i + 1; j < svar.length; j++) { alle++; if (s.verdier[svar[i]] >= s.verdier[svar[j]]) ok++; } return { points: Math.round(100 * Math.max(0, (ok / alle - .5) * 2)), ...fasit(q) }; }

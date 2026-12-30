@@ -57,7 +57,7 @@ Latest placement and practical task preferences (November 2026): use visible dra
 
 Landquiz defaults (3 November 2026): start new region rounds in 3D-globus. Use the minimal left control panel shown by the owner, with 425 px as the desktop default and a country-quiz-specific saved width. Remove the +/− zoom buttons while retaining mouse-wheel zoom and manual map/globe movement. Center both projections on each newly found country, using its main landmass or its small-state marker; incorrect and duplicate answers do not move the camera.
 
-Geokampen (30 December 2026): one complete geography challenge that combines the site's quiz modules on a shared globe, with area, level and modules chosen at the start and the same sharing as before. The owner asked for it live at `/geokampen/`. See `docs/geokampen.md`.
+Geokampen (30 December 2026): one complete geography challenge that combines the site's quiz modules on a shared globe, with area, level and modules chosen at the start and the same sharing as before. The owner asked for it live at `/geokampen/`. See `docs/geokampen.md`. In map answers, keep the map still so the player can study pin and answer; zoom out only on «Neste», and only a little. The place under the pointer must stay put while zooming. Offer a hint that costs points where a player may have no idea.
 
 # Prototype locations
 

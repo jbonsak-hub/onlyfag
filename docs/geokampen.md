@@ -4,11 +4,21 @@
 
 ## Spillet
 
-- Oppstart: område (hele verden, seks verdensdeler, Norge), nivå (Blandet, Normal, Vanskelig, Hjerterå), øvelser og lengde. «Velg antall selv» gir et eget antall for hver øvelse. Valgene huskes.
+- Oppstart: område (hele verden, seks verdensdeler, Norge), nivå (Blandet, Normal, Vanskelig, Hjerterå), øvelser og lengde. Pilene over og under tallet på hver øvelse endrer antallet med en gang, og tallet kan også skrives. Kort, Middels og Lang setter tallene tilbake. Middels gir minst fire MapWiz, Flagg, Hovedsteder og Kart og tre Street View (`MINST` i `moduler.js`). Valgene huskes.
 - 13 øvelser: MapWiz, Flagg, Hovedsteder, Kart, Kjente steder, Sett ovenfra, Street View, Worldle, Avstand, Ranger, Tradle, Travle og GeoGrid. Hver oppgave gir 0–100 poeng. Globle finnes bare i eldre koder.
 - «Spill nå» lager runden i nettleseren av et frø, så lenken `?fro=…&omrade=…&niva=…&antall=…` gir alle de samme oppgavene. `&slo=<poeng>.<sekunder>` er en utfordring.
 - «Lag felles quiz» lager en kode med resultatliste på serveren. `onlyfag.no/<kode>` går via `404.html`.
+- Den som lager en felles quiz, spiller selv i en ny fane. Fanen med koden går over til resultatlista. De som kommer inn med kode, spiller i samme fane.
+- Hint i MapWiz og Street View: ti punkter i samme del av verden, der ett er svaret. Riktig på første forsøk gir 50 poeng, og hvert feil punkt koster 10. `lagHint` i motoren velger punkter av samme slag som svaret (elver til en elv, fylker til et fylke) og gir alltid de samme punktene for samme oppgave. Navnene vises først når et punkt er prøvd.
+- GeoGrid viser på en skala hvor mye ekstra et lite kjent land gir, og fasiten viser poengene for hvert land.
+- Oppgaveboksen kan dras i toppen, eller flyttes med piltastene. Dobbeltklikk setter den tilbake. Plassen huskes.
 - En påbegynt runde kan fortsettes. Nøklene begynner med `geokamp:`. De gamle nøklene `monster:run:<kode>` og `monster:recent` leses fortsatt.
+
+## Kartet skal ligge i ro
+
+- Når man zoomer, blir stedet under pekeren liggende nøyaktig der det var (`fest` i `klode.js`).
+- Etter et svar står kartet stille så lenge både nåla og fasiten synes (`vis`). Det zoomes først ut når man går til neste oppgave, og da bare litt.
+- Flyttes boksen over et innzoomet kart, blir kartet liggende. Sentrum rettes ved neste flytur (`settStille`).
 
 ## Filer
 
@@ -35,7 +45,7 @@ Pakk på nytt når `geokamp-*.mjs`, `data.json`, stedene i JB eller Gateblikk en
 
 - `M…` er quizer fra den forrige utgaven eller laget mot en eldre server. `G…` er nye, med område, nivå og de tre nye øvelsene. Begge spilles på samme side.
 - Worker rulles ikke ut fra repoet: `wrangler deploy --config services/geography-scores/wrangler.jsonc`. Ingen ny tabell trengs.
-- Siden spør `GET /monster/evner`. Svarer serveren `not_found`, er den eldre. Da får hele verden, blandet nivå og de ti gamle øvelsene resultatliste som før. Andre valg kan deles som lenke uten resultatliste, eller forenkles i dialogen.
+- Siden spør `GET /monster/evner`. Svarer serveren `not_found`, er den eldre. Da får hele verden, blandet nivå og de ti gamle øvelsene resultatliste som før. Andre valg kan deles som lenke uten resultatliste, eller forenkles i dialogen. `hint` i svaret sier hvilke øvelser som har de ti punktene. Mangler det, skjules knappen i felles quizer.
 
 ## Nye steder i Sett ovenfra
 
