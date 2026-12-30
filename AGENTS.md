@@ -91,3 +91,5 @@ Waves and radiation (updated 30 December 2026): every exercise bank in the waves
 Exercise banks (30 December 2026): the owner was already happy with many of the atom exercises and asked to keep them, improve the visuals where needed, develop them somewhat, and add more creative types with a wider range of difficulty. Treat an existing bank this way by default instead of replacing it.
 
 Gener og arv (30 December 2026): `/prototyper/gener-arv.html` is a complete vg1 module with Kom i gang, Fagstoff, Oppgavebank and Begreper for seven topics. The owner asked for it to be the model other modules strive for: thorough groundwork in what students are meant to learn, and visually better than Viten's animations. Use real molecular structures and original illustrations in the shared colours. See `docs/gener-arv.md`.
+
+Mandelbrot (30 December 2026): the owner found the old colours harsh compared with good fractal zooms and asked for the ultimate Mandelbrot page: high resolution, fast loading and refined colours. Keep the picture dominant and the tools few. See `docs/mandelbrot.md`.
