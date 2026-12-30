@@ -99,7 +99,7 @@ const build=(id,list)=>({id,look:'build',weight:1.6,make() {
     e:`${eq(e)}. På begge sider er det ${tallyText(e)}.`,after:root=>root.querySelectorAll('.kx-stepper button').forEach(b=>b.disabled=true)};
 }});
 const missing=(id,list)=>({id,look:'formula',quiz:true,make() {
-  const e=pick(list),all=[...e.left,...e.right],i=pick(all.map((t,k)=>t[1]>1?k:-1).filter(k=>k>=0)),show=side=>side.map(t=>t===all[i]?`<span class="kx-gap">?</span>${chem(t[0])}`:term(t)).join(' + '),n=all[i][1],set=new Set([n]);
+  const e=pick(list),all=[...e.left,...e.right],i=pick(all.map((t,k)=>t[1]>1?k:-1).filter(k=>k>=0)),show=side=>side.map(t=>t===all[i]?`<span class="kx-part"><span class="kx-gap">?</span>${chem(t[0])}</span>`:term(t)).join(' + '),n=all[i][1],set=new Set([n]);
   while (set.size<4) {const x=n+pick([-3,-2,-1,1,2,3]);if (x>0) set.add(x);}
   return {form:'choice',top:true,q:'Hvilket tall mangler?',key:eq(e)+i,figure:`<div class="kx-formula is-equation">${show(e.left)} → ${show(e.right)}</div>`,options:[...set].sort((a,b)=>a-b).map(String),keep:true,a:String(n),e:`På begge sider er det ${tallyText(e)}.`};
 }});

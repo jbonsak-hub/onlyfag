@@ -202,12 +202,10 @@ const topicOrder=['carbs','protein','fat','micro','digestion','energy','all','fl
   await page.locator('#page-atom.active').waitFor();
   assert.equal(await page.locator('#nutrition-module-frame').isVisible(),false);
   assert.equal(await page.evaluate(()=>localStorage.getItem('chemistryProgressV18')),chemistryBefore,'switching modules never resets chemistry history');
-  const start=page.locator('#atomArea button').filter({hasText:/Start/});if(await start.count())await start.first().click();
-  const atomOption=page.locator('#atomArea .option').first();
-  if(await atomOption.count()){
-   await atomOption.click();
-   assert.ok(await page.evaluate(()=>localStorage.getItem('chemistryProgressV18')),'a native chemistry answer still records its history');
-  }else throw Error('No native chemistry answer control found');
+  // The atom page draws from many kinds: «Vis svar» where there is one, otherwise the first answer or cell.
+  const solve=page.locator('#atomArea [data-solve]');
+  await (await solve.count()?solve:page.locator('#atomArea :is(.option,button.kx-cell:not(:disabled))').first()).click();
+  assert.ok(await page.evaluate(()=>localStorage.getItem('chemistryProgressV18')),'a native chemistry answer still records its history');
   await pickTopic(page,'fat');
   assert.equal((await state(page)).recentResults.carbs.length,1,'chemistry does not reset nutrition history');
   await context.close();

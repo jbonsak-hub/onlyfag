@@ -207,7 +207,7 @@ button.kx-cell:disabled{cursor:default}
 .kx-count{margin:16px 0 0;color:var(--muted)}.kx-count b{color:var(--text);font-size:19px}
 .kx-formula{font-size:46px;font-weight:800;letter-spacing:.01em;padding:4px 18px;color:var(--text);display:flex;align-items:center;white-space:pre-wrap;flex-wrap:wrap;justify-content:center}
 .kx-formula mark{background:color-mix(in srgb,#f2b632 55%,transparent);color:inherit;border-radius:8px;padding:0 5px;margin:0 1px}
-.kx-formula .kx-gap{width:62px;height:62px}
+.kx-formula .kx-gap{width:62px;height:62px}.kx-part{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
 .kx-change{display:flex;align-items:center;gap:18px}.kx-change .kx-svg{width:210px}.kx-arrowtext{font-size:38px;font-weight:700;color:var(--accent)}
 .kx-chargerow{display:grid;grid-template-columns:44px 44px 62px minmax(0,1fr);gap:8px;align-items:center;max-width:640px;margin:0 auto 12px}
 .kx-round{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel2);color:var(--accent2);font:inherit;font-size:21px;font-weight:700;cursor:pointer}.kx-round:hover{background:var(--soft)}
@@ -289,7 +289,7 @@ button.kx-cell:disabled{cursor:default}
 .kx-choices button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--panel)}.kx-choices button:disabled:not([aria-pressed=true]){opacity:.4;cursor:default}
 @media(max-width:900px){.kx.has-wide{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.kx-picks.is-round .kx-svg{width:min(38vw,170px)}.kx-react{gap:6px}.kx-bag{padding:8px 4px;gap:6px;min-height:104px;zoom:.86}.kx-picks.is-bags .kx-bag{width:130px}.kx-formula.is-equation{font-size:22px}.is-equation .kx-numbers.is-inline{flex-wrap:wrap}.is-two .kx-options{grid-template-columns:minmax(0,1fr)}
-  .kx-equation{flex-wrap:wrap;font-size:18px;gap:5px}.kx-equation .kx-spot{width:88px;padding:4px}.kx-choices{grid-template-columns:repeat(6,minmax(0,1fr))}.kx-choices span{grid-column:1/-1;text-align:center}.kx-picks.is-molecules{grid-template-columns:repeat(2,minmax(0,1fr))}.kx-picks.is-molecules .kx-svg{height:84px}
+  .kx-equation{flex-wrap:wrap;font-size:18px;gap:5px}.kx-equation .kx-spot{width:92px;padding:4px}.kx-equation .kx-hold .kx-chip{padding-inline:6px;font-size:14.5px}.kx-choices{grid-template-columns:repeat(6,minmax(0,1fr))}.kx-choices span{grid-column:1/-1;text-align:center}.kx-picks.is-molecules{grid-template-columns:repeat(2,minmax(0,1fr))}.kx-picks.is-molecules .kx-svg{height:84px}
   .is-steps .kx-place.is-row .kx-spots{flex-direction:column;align-items:center}.is-steps .kx-place.is-row .kx-spot{width:min(100%,250px)}.is-steps .kx-place.is-row .kx-hold{min-height:46px}.is-ionpairs .kx-place.is-row .kx-spot{width:31%}.is-ionpairs .kx-chip .kx-svg{width:84px}.is-forms .kx-spot>.kx-svg{width:128px;height:108px}.is-states .kx-spot>.kx-svg{width:134px}}
 .kx-glass-back{fill:color-mix(in srgb,var(--panel) 80%,transparent)}.kx-glass{fill:none;stroke:color-mix(in srgb,var(--muted) 70%,var(--panel));stroke-width:4;stroke-linecap:round}.kx-shine{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;opacity:.45}
 .kx-liquid.is-water{fill:var(--kx-water)}.kx-liquid.is-oil{fill:var(--kx-oil)}.kx-liquid.is-mixed{fill:var(--kx-mixed)}
@@ -297,7 +297,7 @@ button.kx-cell:disabled{cursor:default}
 .kx-fig [data-model]{width:100%;display:grid;place-items:center}.kx-fig .kx-hydrated{width:min(100%,340px);max-height:none}
 .kx-place.is-slots .kx-spot{gap:8px}
 #page-carbon .kx.has-side .question,.kx.has-side .question{text-align:left;margin-inline:0}.kx-carbon.has-focus :is(.kx-catom:not(.is-near),.kx-cbond:not(.is-on)){opacity:.3}
-:is(.kx,#kx).has-wide .kx-options{display:grid;grid-template-columns:repeat(5,minmax(0,62px));gap:9px}:is(.kx,#kx).has-wide .kx-options .option{min-width:0;width:auto;padding-inline:0}
+:is(.kx,#kx).has-wide .kx-options{display:grid;grid-template-columns:repeat(5,minmax(0,62px));gap:9px;max-width:100%}:is(.kx,#kx).has-wide .kx-options .option{min-width:0;width:auto;padding-inline:0;box-sizing:border-box}
 /* Front page of chemistry, quiz and the original tasks */
 #homeGrid .home-card{padding:0 0 13px;overflow:hidden;cursor:pointer;transition:transform .16s,box-shadow .16s,border-color .16s}#homeGrid .home-card:is(:hover,:focus-visible){transform:translateY(-2px);border-color:var(--accent)}#homeGrid .home-card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #homeGrid .home-card>:is(strong,.mini){display:block;padding-inline:15px}#homeGrid .home-card>.mini{margin-top:3px}
@@ -309,3 +309,38 @@ button.kx-cell:disabled{cursor:default}
 .kx.is-quiz{display:block}.is-quiz .kx-fig{margin:0 auto 16px}.is-quiz .kx-picks{display:flex}
 .is-quiz .kx-fig>.kx-svg{width:min(var(--w),320px,100%);height:auto}.is-quiz.has-wide .kx-fig>.kx-svg{width:520px;max-width:100%}.is-quiz.has-wide .kx-fig{max-width:520px}
 :is(#atomArea,#periodicArea,#ionSaltArea,#bindingArea,#polarArea,#solArea,#balanceArea,#carbonArea,#combustionArea):not(.is-kx)>.question{text-align:center;max-width:780px;margin-inline:auto}
+/* Phones: figures keep inside the card, and picture answers share a row in pairs */
+@media(max-width:560px){
+  .kx-fig,.kx.has-top .kx-ask,.kx.is-plain .kx-ask,.has-side .kx-ask{grid-template-columns:minmax(0,1fr)}
+  .kx-fig{padding:14px 12px;min-height:0}.kx-fig>.kx-atom{width:min(100%,264px)}
+  .kx-fig .kx-table{--cell:min(32px,calc((100vw - 134px)/8))}
+  .kx-fig:has(>:is(.kx-react,.kx-change)){width:100%}
+  .kx-change{justify-content:center;gap:8px;width:100%}.kx-change .kx-svg{width:calc(50% - 22px)}.kx-change .kx-arrowtext{font-size:28px}
+  .kx-bag{zoom:1;min-width:0;min-height:96px;padding:6px 3px;gap:6px 5px}.kx-bag .kx-svg{width:calc(var(--w)*.66)}
+  .kx-picks:not(.is-wide,.is-molecules){display:grid!important;grid-template-columns:repeat(2,minmax(0,150px))}
+  :is(.kx,#kx) .kx-picks .option.kx-pick{min-width:0;width:100%;padding:10px 6px!important}:is(.kx,#kx) .kx-picks .option.kx-pick:has(.kx-tile){width:auto;justify-self:center;padding:0!important}
+  .kx-picks:not(.is-wide,.is-molecules) .kx-svg{width:100%;max-width:140px}
+  .kx-picks:is(.is-flat,.is-structures):not(.x){grid-template-columns:minmax(0,290px)}.kx-picks.is-flat .kx-svg{max-width:250px}.kx-picks.is-structures .kx-svg{width:auto;max-width:210px}
+  .kx-picks .kx-carbon{height:130px}.kx-picks.is-bags .kx-bag{width:100%}
+  .kx-place.is-row .kx-spots{width:100%}.kx-place.is-row .kx-spot{flex:0 1 76px;width:auto;min-width:0}.kx-place.is-row .kx-end{flex:none}
+  .kx-picks:not(.is-wide,.is-molecules) .kx-pick:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:min(100%,150px)}
+  .kx-picks.is-bags .kx-svg{width:calc(var(--w)*.62)}
+  .kx-place:not(.is-row,.is-slots,.is-grid) .kx-spot:last-child:nth-child(odd){grid-column:1/-1}.kx-place:not(.is-row,.is-slots,.is-grid) .kx-hold{min-height:62px}
+  .kx-series{flex-wrap:nowrap;gap:5px}.kx-series .kx-tile,.kx-series .kx-gap{width:clamp(44px,13vw,60px);height:clamp(44px,13vw,60px)}.kx-series .kx-tile b{font-size:21px}.kx-series i{font-size:16px}
+  #page-periodic .periodic-card:has(.is-kx){padding:16px 14px 22px!important}
+  .is-balls .kx-place.is-slots .kx-spots{flex-wrap:nowrap;align-items:stretch}.is-balls .kx-place.is-slots .kx-spot{flex:1 1 0;min-width:0;padding:6px 4px}.is-balls .kx-place.is-slots .kx-hold{min-width:0}.is-balls .kx-spot .kx-svg{width:calc(var(--w)*.54)}
+}
+/* The original tasks line up with the new ones: question, answers, check button and feedback on the same axis. */
+.option:has(.term-tip){display:block!important}
+:is(#periodicArea,#ionSaltArea,#bindingArea,#polarArea,#solArea,#balanceArea,#carbonArea,#combustionArea,#atomArea:not(:has(.atom-layout))):not(.is-kx){
+  >:is(.equation,.module-tools){justify-content:center}
+  >.feedback,>*>.feedback{text-align:center}
+  >.explain,>*>.explain{width:fit-content;max-width:min(100%,780px);margin-inline:auto}
+}
+#quizArea :is(.quiz-big,.feedback){text-align:center}#quizArea .quiz-big{max-width:780px;margin-inline:auto}#quizArea .explain{width:fit-content;max-width:min(100%,780px);margin-inline:auto}
+@media(max-width:560px){#quizArea .kx-picks:not(.is-wide,.is-molecules,.is-flat,.is-structures){grid-template-columns:repeat(2,minmax(0,150px))!important}#quizArea .kx-picks.is-molecules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important}#quizArea .kx-picks:is(.is-flat,.is-structures){grid-template-columns:minmax(0,290px)!important}}
+@media(min-width:901px) and (max-height:720px){.kx-homefig{height:76px;margin-bottom:8px}.kx-homefig .kx-svg{height:64px}.kx-homefig .kx-hydrated{height:92px}.kx-homefig .kx-atom{height:72px}.kx-homefig .kx-minitable{zoom:.8}.kx-homefig .kx-tiles{zoom:.78}#homeGrid .home-card>.home-score{top:81px}#homeGrid .home-card{padding-bottom:9px}}
+/* Rankings on phones: the end words sit under the row, so the places are wide enough for the chips. */
+@media(max-width:560px){.kx:not(.is-steps) .kx-place.is-row .kx-spots{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,92px));justify-content:center;gap:6px;align-items:end}.kx-place.n4{--n:4}.kx-place.n5{--n:5}
+  .kx:not(.is-steps) .kx-place.is-row .kx-spot{grid-row:1;width:auto;padding:5px}.kx:not(.is-steps) .kx-place.is-row .kx-end{grid-row:2;font-size:13px}.kx:not(.is-steps) .kx-place.is-row .kx-end:first-child{grid-column:1;justify-self:start}.kx:not(.is-steps) .kx-place.is-row .kx-end:last-child{grid-column:-2/-1;justify-self:end}
+  .kx-place.is-row .kx-hold .kx-chip:not(.has-picture){padding-inline:7px}.kx-place.is-row .kx-hold .kx-chip:has(.kx-tile){width:min(58px,100%);padding:4px}.kx-place.is-row .kx-hold .kx-chip .kx-tile{width:100%;height:48px}.kx-place.is-row .kx-grown{width:calc(var(--w)*.66);height:calc(var(--w)*.66)}}

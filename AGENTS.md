@@ -94,6 +94,8 @@ Exercise banks (30 December 2026): the owner was already happy with many of the 
 
 Gener og arv (30 December 2026): `/prototyper/gener-arv.html` is a complete vg1 module with Kom i gang, Fagstoff, Oppgavebank and Begreper for seven topics. The owner asked for it to be the model other modules strive for: thorough groundwork in what students are meant to learn, and visually better than Viten's animations. Use real molecular structures and original illustrations in the shared colours. See `docs/gener-arv.md`.
 
+Kjemi in Naturfag (30 December 2026): a pure exercise bank for drilling patterns in reactions, formulas and periodic trends. The owner likes the original tasks: keep them, adjust lightly, and add new variants. Vary the type of task from one to the next, never the same kind many times in a row. Keep each task short and purely chemical, without everyday stories and without new subject content. See `docs/kjemi-oppgaver.md`.
+
 Mandelbrot (30 December 2026): the owner found the old colours harsh compared with good fractal zooms and asked for the ultimate Mandelbrot page: high resolution, fast loading and refined colours. Keep the picture dominant and the tools few. The owner is especially interested in loading time. See `docs/mandelbrot.md`.
 
 Front page (30 December 2026): onlyfag.no is dark for everyone by default, with no visible theme control. The O in the title is a hidden switch, an easter egg: the other theme grows out of the letter, and the choice is remembered in that browser. Do not add a label, a button or a pointer cursor that gives it away.

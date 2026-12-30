@@ -49,7 +49,7 @@ const same={id:'ion-same',look:'ticks',make() {
 const block=(e,named)=>`<i class="kx-block ${chargeOf(e)>0?'is-plus':'is-minus'}" style="--q:${named?1:Math.abs(chargeOf(e))}">${named?e.s:ion(e)}</i>`;
 const weigh=(id,hidden)=>({id,look:'build',weight:1.4,make() {
   const s=anySalt();if (s.nc+s.na>5) return this.make();
-  return {form:'custom',q:hidden?`Finn det minste antallet ioner som gir et nøytralt salt av ${lower(s.c.n)} og ${lower(s.a.n)}.`:`Bygg det nøytrale saltet av ${ion(s.c)} og ${ion(s.a)}.`,key:s.formula,cls:'kx-weigh',e:`${s.nc} ${ion(s.c)} og ${s.na} ${ion(s.a)} gir ${s.nc*chargeOf(s.c)} positive og ${s.nc*chargeOf(s.c)} negative ladninger. Formelen er ${s.formula}, ${s.name}.`,
+  return {form:'custom',q:hidden?`Finn det minste antallet ioner som gir et nøytralt salt av ${lower(s.c.n)} og ${lower(s.a.n)}.`:`Bygg det nøytrale saltet av ${ion(s.c)} og ${ion(s.a)}.`,key:s.formula,cls:'kx-weigh',e:`${s.nc} ${ion(s.c)} og ${s.na} ${ion(s.a)} gir ${s.nc*chargeOf(s.c)===1?'én positiv og én negativ ladning':`${s.nc*chargeOf(s.c)} positive og ${s.nc*chargeOf(s.c)} negative ladninger`}. Formelen er ${s.formula}, ${s.name}.`,
     mount(kit) {
       const have=[0,0],both=[s.c,s.a];
       kit.answer.innerHTML=both.map((e,i)=>`<div class="kx-chargerow"><button type="button" class="kx-round" data-i="${i}" data-by="-1" aria-label="Ta bort ${e.n}">−</button><button type="button" class="kx-round" data-i="${i}" data-by="1" aria-label="Legg til ${e.n}">+</button><b class="kx-ionname">${hidden?e.s:ion(e)}</b><div class="kx-lane" aria-live="polite"></div></div>`).join('');
@@ -64,7 +64,7 @@ const grid=(id,hidden)=>({id,look:'grid',weight:1.1,make() {
   return {form:'place',look:'grid',q:'Plasser formlene i tabellen.',key:all.map(x=>x.f).sort().join(),chips:all.map(x=>({text:x.f,to:x.id})),places:all.map(x=>({id:x.id,name:x.id})),grid:`<div class="kx-grid"><span></span>${a.map(head).join('')}${c.map(x=>head(x)+a.map(y=>`<div data-place="${x.s+y.s}"></div>`).join('')).join('')}</div>`,e:'Summen av ladningene må bli null. Tallet nede til høyre forteller hvor mange ioner det er av hver type.'};
 }});
 const liar=(id,pool)=>({id,look:'formulas',quiz:true,make() {
-  const four=[];while (four.length<4) {const s=salt(pick(pool[0]),pick(pool[1]));if (!four.some(x=>x.formula===s.formula)) four.push(s);}
+  const four=[];while (four.length<4) {const s=salt(pick(pool[0]),pick(pool[1]));if (s.a.s==='N'&&['Na','K'].includes(s.c.s)) continue;if (!four.some(x=>x.formula===s.formula)) four.push(s);}
   const bad=four[0],near=wrongSalts(bad).filter(f=>!/[₄₅]/.test(f)),wrong=near[Math.floor(Math.random()*Math.min(4,near.length))];
   return {form:'choice',q:'Tre av formlene er riktige. Hvilken er feil?',key:four.map(s=>s.formula).sort().join()+wrong,options:[wrong,...four.slice(1).map(s=>s.formula)],a:wrong,e:`${bad.c.s} danner ${ion(bad.c)} og ${bad.a.s} danner ${ion(bad.a)}. Da blir formelen ${bad.formula}.`};
 }});
