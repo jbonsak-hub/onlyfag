@@ -97,6 +97,7 @@ export function film(ctx) {
     slider.setAttribute('aria-valuetext',steps[i][1]);
     if (i===now) return;now=i;caption.innerHTML=`<p>${steps[i][2]}</p>`;ctx.describe(steps[i][2].replace(/<[^>]+>/g,''));
     for (const b of box.querySelectorAll('[data-step]')) b.toggleAttribute('data-on',Number(b.dataset.step)===i);
+    const row=box.querySelector('.ov-steps'),b=row.children[i];row.scrollTo({left:b.offsetLeft-row.offsetLeft-(row.clientWidth-b.offsetWidth)/2,behavior:stage.reduced?'instant':'smooth'});
   }
   const jump=s=>{time=clamp(s,0,length);tell();icon();stage.wake();};
   play.onclick=()=>{if (time>=length) time=0;playing=!playing;icon();tell();stage.wake();};

@@ -46,7 +46,7 @@
 .bk-rows button{min-height:38px;padding:5px 11px;border-color:var(--line);background:var(--bg);color:var(--ink);font-size:13.5px}
 .bk-rows button[aria-pressed=true]{border-color:var(--green);background:var(--green);color:var(--surface);opacity:1}
 .bk-rows.three span{gap:3px}.bk-rows.three button{padding-inline:8px;font-size:13px}
-.bk-rows.solved button:not([aria-pressed=true]){display:none}
+.bk-rows.solved button{min-height:30px;padding-block:3px}.bk-rows.solved button:not([aria-pressed=true]){display:none}
 .bk-rows small{grid-column:1/-1;color:var(--muted);font-size:13px;line-height:1.4}.bk-rows small:empty{display:none}
 .bk-number{display:flex;align-items:center;gap:9px;padding-left:4px}
 .bk-number input{width:112px;min-height:48px;padding:6px 12px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:20px;font-weight:700;text-align:center}

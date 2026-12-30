@@ -12,7 +12,8 @@ const server=http.createServer((req,res)=>{try {const file=path.join(root,decode
 // Puzzles where trying at random takes too long.
 const letter=n=>`[aria-label="Bokstav ${n}"]`,known={
   'mutasjon/tre-og-tre':[letter(2),'[data-next]',letter(1),'[data-next]',letter(1),letter(1),'[data-pick="1"]'],
-  'mutasjon/endre':[letter(6),'[data-base="A"]','[data-next]',letter(19),'[data-base="T"]','[data-next]',letter(4),'[data-cut]']
+  'mutasjon/endre':[letter(6),'[data-base="A"]','[data-next]',letter(19),'[data-base="T"]','[data-next]',letter(4),'[data-cut]'],
+  'biotek/gjær':[36,'[data-run]']
 };
 // Chooses the next thing to press, and marks it with data-walk.
 function choose(memory) {
@@ -33,14 +34,14 @@ function choose(memory) {
 (async()=>{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}/prototyper/gener-arv.html`,browser=await chromium.launch(),problems=[],log=[];let count=0;
   const chapters=Object.fromEntries(wanted.map(w=>w.split('/')[0]).map(t=>[t,[]]));
-  const open=async()=>{const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:size[0],height:size[1]},hasTouch:mobile,isMobile:mobile,deviceScaleFactor:1,reducedMotion:flag('reduced')?'reduce':'no-preference'}),page=await context.newPage();await page.route(u=>!u.href.startsWith('http://127.0.0.1'),r=>r.abort());if (flag('dark')) await page.addInitScript(()=>localStorage.setItem('chemTheme','dark'));return page;};
+  const open=async()=>{const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:size[0],height:size[1]},hasTouch:mobile,isMobile:mobile,deviceScaleFactor:1,reducedMotion:flag('reduced')?'reduce':'no-preference'}),page=await context.newPage();await page.route(u=>!u.href.startsWith('http://127.0.0.1'),r=>r.abort());if (flag('dark')) await page.addInitScript(()=>{if (location.protocol!=='about:') localStorage.setItem('chemTheme','dark');});return page;};
   try {
     const first=await open();for (const t of Object.keys(chapters)) {await first.goto(`${base}#${t}/kom-i-gang`);await first.reload();await first.waitForSelector('[data-chapter]');chapters[t]=await first.$$eval('[data-chapter]',l=>[...new Set(l.map(b=>b.dataset.chapter))]);}await first.context().close();
     const jobs=Object.entries(chapters).flatMap(([t,list])=>list.map(id=>[t,id])).filter(([t,id])=>wanted.includes(t)||wanted.includes(t+'/'+id));
     const work=async()=>{const page=await open();let at='';page.on('pageerror',e=>problems.push(`${at}: ${e.message}`));
       for (let job;job=jobs.shift();) {
         const [topic,id]=job;at=`${topic}/${id}`;count++;await page.goto('about:blank');await page.goto(`${base}#${topic}/kom-i-gang`);await page.waitForSelector('[data-chapter]');await page.locator(`[data-chapter="${id}"]`).first().click();await page.waitForTimeout(500);
-        for (const selector of known[at]??[]) {await page.locator(`.r2-board ${selector}`).first().click({timeout:2500}).catch(e=>problems.push(`${at}: ${selector} ${e.message.split('\n')[0]}`));await page.waitForTimeout(350);}
+        for (const selector of known[at]??[]) {if (typeof selector==='number') {await page.locator('.r2-board input[type=range]').evaluate((b,v)=>{b.value=v;b.dispatchEvent(new Event('input',{bubbles:true}));},selector);continue;}await page.locator(`.r2-board ${selector}`).first().click({timeout:2500}).catch(e=>problems.push(`${at}: ${selector} ${e.message.split('\n')[0]}`));await page.waitForTimeout(350);}
         let memory={},done=false,steps=0,worst={},last='',same=0;const start=Date.now();
         while (!done&&steps<600&&Date.now()-start<95000) {
           const r=await page.evaluate(([source,memory])=>{const move=eval('('+source+')')(memory);return {move,memory,done:document.querySelector(`[data-chapter][aria-current]`)?.hasAttribute('data-done'),tall:document.documentElement.scrollHeight-innerHeight,wide:document.documentElement.scrollWidth-innerWidth,title:document.querySelector('.r2-panel h2').textContent};},[choose.toString(),memory]);

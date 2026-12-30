@@ -1,0 +1,7 @@
+#define SPAN 2.15
+#define CAM vec3(0.,.0,6.)
+float quad(vec2 p,vec2 a,vec2 b,vec2 c,vec2 d){vec2 v[4]=vec2[4](a,b,c,d);float m=dot(p-v[0],p-v[0]),s=1.;for(int i=0,j=3;i<4;j=i,i++){vec2 e=v[j]-v[i],w=p-v[i],q=w-e*clamp(dot(w,e)/dot(e,e),0.,1.);m=min(m,dot(q,q));bvec3 k=bvec3(p.y>=v[i].y,p.y<v[j].y,e.x*w.y>e.y*w.x);if(all(k)||all(not(k)))s=-s;}return s*sqrt(m);}
+vec2 wings(vec3 p){vec2 q=vec2(abs(p.x),p.y);q+=.018*vec2(sin(q.y*17.),sin(q.x*15.));float f=quad(q,vec2(-.1,.33),vec2(.84,.36),vec2(.76,-.12),vec2(.0,-.02))-.085;float h=quad(q,vec2(-.1,.05),vec2(.56,-.05),vec2(.46,-.52),vec2(.04,-.50))-.10;return vec2(f,h);}
+vec2 map(vec3 p){vec2 w=wings(p);float x=abs(p.x);float zf=abs(p.z-.09+.10*x*x)-.012,zh=abs(p.z-.03+.09*x*x)-.012;float W=min(max(w.x,zf),max(w.y,zh))*.6;
+ float b=ell(p-vec3(0,-.02,.12),vec3(.10,.44,.10));b=smin(b,ell(p-vec3(0,.33,.13),vec3(.14,.16,.12)),.05);b+=.010*fbm(p*vec3(12.,26.,12.));b=min(b,ell(p-vec3(0,.51,.12),vec3(.075,.06,.06)));vec3 q=p;q.x=x;float an=min(cap(q,vec3(.03,.55,.12),vec3(.16,.72,.13),.013),cap(q,vec3(.16,.72,.13),vec3(.34,.80,.11),.010));b=min(b,an);return W<b?vec2(W,1.):vec2(b,2.);}
+vec4 mat(float id,vec3 p,vec3 n){vec2 w=wings(p);bool hind=w.x>0.;float x=abs(p.x);vec3 c=mix(vec3(.050,.046,.045),vec3(.135,.125,.12),fbm(p*9.));float y=hind?p.y+.32-.12*x:p.y-.06-.18*x;float l=smoothstep(.024,.006,abs(y-.030*sin(x*23.)));c=mix(c,vec3(.018),l*.8);c=mix(c,vec3(.20,.19,.18),smoothstep(-.03,.0,hind?w.y:w.x)*.35);if(id>1.5)c=vec3(.10,.095,.09);return vec4(c,.10);}

@@ -1,0 +1,7 @@
+#define SPAN 1.75
+#define CAM vec3(-1.4,1.5,5.4)
+#define STEPS 150
+vec2 map(vec3 p){p.x+=.28;vec3 q=vec3(p.xy,abs(p.z));float L=.46;float a=ell(p-vec3(.30+L*.5,-.05,0),vec3(.40+L*.5,.225,.225));a+=.010*sin((p.x-.1)*44./(1.+L*1.1));vec2 r=vec2(a*.75,1.);float t=sph(p-vec3(-.18,.04,0),.235)-.018*noise(p*50.);r=U(r,vec2(t*.8,2.));float h=ell(p-vec3(-.50,-.01,0),vec3(.13,.165,.18));r=U(r,vec2(h,3.));r=U(r,vec2(ell(q-vec3(-.53,.03,.135),vec3(.07,.11,.055)),4.));
+ float g=min(cap(q,vec3(-.58,.12,.05),vec3(-.70,.22,.09),.014),cap(q,vec3(-.70,.22,.09),vec3(-.84,.14,.14),.013));for(int i=0;i<3;i++){float k=float(i);vec3 s=vec3(-.28+.11*k,-.13,.13),m=vec3(-.36+.22*k,-.20,.38),e=vec3(-.40+.30*k,-.46,.44);g=min(g,min(cap(q,s,m,.024),cap(q,m,e,.018)));}r=U(r,vec2(g,3.));
+ vec3 w=q-vec3(-.10,.22,.10);w.xy*=rot(.32);w.yz*=rot(.42);float wi=ell(w-vec3(.36,.0,.17),vec3(.46,.012,.165));r=U(r,vec2(wi*.5,5.));return r;}
+vec4 mat(float id,vec3 p,vec3 n){p.x+=.28;if(id<1.5){float s=smoothstep(-.12,.12,sin((p.x-.02)*17.));return vec4(mix(vec3(.13,.09,.06),vec3(.80,.42,.12),s),.45);}if(id<2.5)return vec4(vec3(.72,.50,.20)*(.8+.4*fbm(p*20.)),.05);if(id<3.5)return vec4(.13,.09,.07,.4);if(id<4.5)return vec4(.06,.05,.06,1.);return vec4(.80,.88,.94,.8);}

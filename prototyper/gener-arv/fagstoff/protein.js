@@ -15,8 +15,8 @@ export const page=overview([
     scene(ctx){let at=0;const show=i=>{at=i;const k=codons[i],dna=complement(k,{A:'T',U:'A',G:'C',C:'G'});line.innerHTML=`${letters(dna)} i DNA blir til kodonet ${letters(k)} i mRNA. Det betyr <strong>${aminoName(translate(k))}</strong>.`;ctx.describe(line.textContent);ctx.stage.wake();};
       const buttons=choice(ctx.controls,'Kodon',codons.map((k,i)=>[i,k]),v=>show(Number(v))),line=note(ctx.controls);show(0);
       const grid=(w,h)=>{const g=twoStrands(w,h,15,{wide:46,share:.94,group:.4,y:.3});return {...g,y0:h*.07,step:Math.min(g.L*2.1,h*.232)};};
-      const spots=ctx.spots(codons.map((k,i)=>({id:String(i),label:`Kodon ${i+1}: ${k}`,rect:(w,h)=>{const g=grid(w,h);return [g.x(3*i)-3,g.y0-10,g.tile*3+6,h*.86];}})),id=>{buttons.set(id);show(Number(id));});
-      return {end:()=>spots.end(),draw(c,w,h){backdrop(c,w,h,'#12385a');const g=grid(w,h),s=size(w,12,14.5),x=g.x(3*at)-5;roundRect(c,x,g.y0-12,g.tile*3+10,h*.88,14);c.fillStyle='#ffe08a1f';c.fill();c.lineWidth=2;c.strokeStyle='#ffe08a';c.stroke();
+      const spots=ctx.spots(codons.map((k,i)=>({id:String(i),label:`Kodon ${i+1}: ${k}`,rect:(w,h)=>{const g=grid(w,h);return [g.x(3*i)-3,g.y0,g.tile*3+6,3*g.step+g.L*1.9];}})),id=>{buttons.set(id);show(Number(id));});
+      return {end:()=>spots.end(),draw(c,w,h){backdrop(c,w,h,'#12385a');const g=grid(w,h),s=size(w,12,14.5),x=g.x(3*at)-5;roundRect(c,x,g.y0+s*1.1-9,g.tile*3+10,3*g.step+g.L*.42+Math.min(g.tile*1.05,g.L*.8)+18,14);c.fillStyle='#ffe08a1f';c.fill();c.lineWidth=2;c.strokeStyle='#ffe08a';c.stroke();
         const dna=complement(rna,{A:'T',U:'A',G:'C',C:'G'}),y=k=>g.y0+k*g.step+s*1.1;
         [[dna,'dna','DNA, tråden som blir lest'],[rna,'rna','mRNA'],[complement(rna,rnaPair),'rna','tRNA']].forEach(([text,kind,name],k)=>{drawRow(c,g,text,y(k),{kind,s});label(c,name,g.x(0),y(k)-s*1.35,{size:s,weight:700,align:'left',color:kind==='rna'?'#f2b3e3':'#c7d6e2'});});
         codons.forEach((k,i)=>acid(c,translate(k),g.x(3*i)+g.tile*1.5,y(3)+g.L*.42,Math.min(g.tile*1.05,g.L*.8)));}};}},
