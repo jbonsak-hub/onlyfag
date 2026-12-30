@@ -1,4 +1,4 @@
-/* Jord, måne og sol: himmelgeometri, deler og spaker, bevegelse, oppdrag og oppsett.
+/* Himmelen over deg: himmelgeometri, deler og spaker, bevegelse, oppdrag og oppsett.
    node tests/himmelen.cjs [geometri|deler|bevegelse|oppdrag1|oppdrag2|visning|visning2]   (uten argument: alt; delene kan kjøres samtidig) */
 const assert = require('assert'), http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -16,7 +16,7 @@ const tjener = http.createServer((q, s) => {
     const k = await nettleser.newContext({ viewport: { width: 1120, height: 640 }, reducedMotion: 'reduce', ...valg }), s = await k.newPage();
     s.on('pageerror', e => feil.push(e.message)); s.on('console', m => { if (m.type() === 'error' && !/Failed to load/.test(m.text())) feil.push(m.text()); });
     s.on('request', r => { if (!r.url().startsWith(base) && !/^(data|blob):/.test(r.url()) && !/\/\/(static\.cloudflareinsights|[^/]*onlyfag)\./.test(r.url())) ute.push(r.url()); }); s.on('response', r => { if (r.status() > 399) feil.push(`${r.status()} ${r.url()}`); });
-    await s.goto(`${base}/prototyper/himmelen.html${hash}`); await s.waitForFunction(() => window.himmelen?.scene?.klar, null, { timeout: 30000 }); return s;
+    await s.goto(`${base}/geografi/himmelen.html${hash}`); await s.waitForFunction(() => window.himmelen?.scene?.klar, null, { timeout: 30000 }); return s;
   };
   const dra = (s, id, v) => s.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, [id, v]);
   const tekst = (s, id) => s.textContent('#' + id), synlig = (s, id) => s.locator('#' + id).isVisible(), vent = (s, f, a) => s.waitForFunction(f, a, { timeout: 25000 });
@@ -88,7 +88,9 @@ const tjener = http.createServer((q, s) => {
       await klikk(s, '[data-steg=maane]'); await dra(s, 's-u', 0); await oppdater(s); assert.match(await tekst(s, 'bakke-t'), /Månen blir rød/); assert.match(await tekst(s, 'naa'), /20\. desember 2029 kl\. 23\.42/);
       await klikk(s, '[data-steg=hvorfor]'); const ut = []; for (let i = 0; i < 13; i++) { await dra(s, 's-nt', i); await spol(s, 1); ut.push(/solformørkelse/.test(await tekst(s, 'bakke-t'))); } assert.deepEqual(ut.map((v, i) => v ? i : -1).filter(i => i >= 0), [1, 7]); await klikk(s, '#flat'); await oppdater(s); assert.match(await tekst(s, 'rom-t'), /treffer alltid/);
       await klikk(s, '#kilder'); assert(await synlig(s, 'om')); await s.keyboard.press('Escape'); assert(!await synlig(s, 'om')); assert.match(s.url(), /#formorkelser$/); await s.context().close();
-      const l = await aapne({}, '#manen'); assert.equal(await l.getAttribute('.modus [data-modus=manen]', 'aria-pressed'), 'true'); await l.context().close();
+      const l = await aapne({}, '#manen'); assert.equal(await l.getAttribute('.modus [data-modus=manen]', 'aria-pressed'), 'true');
+      // Lenker inn i en side som alt er åpen, og adressene til de to gamle modulene
+      await l.evaluate(() => { location.hash = 'aret'; }); await vent(l, () => himmelen.s.modus === 'aret'); for (const [gammel, m] of [['jord-mane-sol', 'manen'], ['arstider-solbane', 'aret']]) { await l.goto(`${base}/geografi/${gammel}.html`); await l.waitForURL(`**/geografi/himmelen.html#${m}`); await vent(l, m => window.himmelen?.s.modus === m, m); } await l.context().close();
     },
     async bevegelse() {
       const s = await aapne({ reducedMotion: 'no-preference' }), v = k => s.evaluate(k => himmelen.s[k], k);

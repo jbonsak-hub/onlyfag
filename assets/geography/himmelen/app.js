@@ -1,5 +1,5 @@
 import * as A from './astro.js?v=1';
-import { Scene, fasebane } from './scene.js?v=1';
+import { Scene, fasebane } from './scene.js?v=2';
 import { landVed } from './landskap.js?v=1';
 import { OPPDRAG } from './oppdrag.js?v=1';
 
@@ -184,7 +184,7 @@ if (!document.documentElement.requestFullscreen) $('full').hidden = true; $('ful
 rolig.addEventListener('change', () => { if (rolig.matches) spill(null); });
 alle('[data-mfase]').forEach(e => { const f = +e.dataset.mfase; e.insertAdjacentHTML('afterbegin', `<svg viewBox="-10 -10 20 20" aria-hidden="true"><circle r="8.5"/>${f % 360 ? `<path d="${f === 180 ? 'M-8.5 0a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0' : fasebane(f, 8.5)}"/>` : ''}</svg>`); });
 
-const m0 = location.hash.slice(1); velgModus(['dognet', 'aret', 'manen', 'formorkelser', 'oppdrag'].includes(m0) ? m0 : 'dognet'); q = stilling(); bilder(); skriv();
+const fraLenke = () => { const m = location.hash.slice(1); return alle('.modus button').some(b => b.dataset.modus === m) && m; }; velgModus(fraLenke() || 'dognet'); addEventListener('hashchange', () => { const m = fraLenke(); if (m && m !== s.modus) velgModus(m); }); q = stilling(); bilder(); skriv();
 try { scene = new Scene(sceneEl, rolig.matches); scene.vedBredde = bredde; await scene.last(); sett('melding', ''); } catch (e) { console.error(e); sett('melding', 'Nettleseren klarer ikke å vise 3D-figuren.'); }
 requestAnimationFrame(t => { sist = t; steg(t); });
 window.himmelen = { s, A, NY, OPPDRAG, get scene() { return scene; }, get q() { return q; }, get kjede() { return kjede; }, velgModus, visDel, visOppdrag, velgSted, bredde, spill, oye, bilde, skriv };

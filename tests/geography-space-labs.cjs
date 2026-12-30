@@ -33,24 +33,21 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:58390';
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       }
 
-      const system = await activeFrame();
-      await system.locator('#sysDay').filter({ hasText: /Dag/ }).waitFor();
-      const scales = system.locator('#sysScale button');
-      assert.deepEqual(await scales.allTextContents().then(arr => arr.map(s => s.trim())), ['Forstørret modell','Reelle størrelser']);
-      await scales.last().click();
-      assert.equal(await scales.last().getAttribute('aria-pressed'), 'true');
-      await system.locator('#realNote').waitFor();
-      await system.locator('#sysEarth').click();
-      await fits(system);
-
-      const season = await pick('seasons');
-      await season.locator('#seasonScene canvas').waitFor();
-      await season.locator('#seasonGround').click();
-      await season.locator('#seasonGroundPathKey').waitFor();
-      await season.locator('#seasonSpace').click();
-      await season.locator('#fluxDaily').click();
-      await season.locator('#seasonYearChart').waitFor();
-      await fits(season);
+      // The old addresses #system and #seasons open the matching part.
+      const pressed = (frame, part) => frame.waitForFunction(p => window.himmelen?.scene?.klar && document.querySelector('.modus [data-modus=' + p + ']').getAttribute('aria-pressed') === 'true', part);
+      const sky = await activeFrame();
+      await pressed(sky, 'manen');
+      await fits(sky);
+      await page.evaluate(() => { location.hash = 'seasons'; });
+      await pressed(sky, 'aret');
+      await fits(sky);
+      for (const part of ['dognet', 'formorkelser', 'oppdrag', 'aret']) {
+        await sky.locator('.modus [data-modus=' + part + ']').evaluate(b => b.click());
+        await pressed(sky, part);
+        await fits(sky);
+      }
+      await sky.locator('#s-dag').fill('171.5');
+      await sky.waitForFunction(() => document.querySelector('#t-dag').textContent === '18 t 50 min');
 
       const cycles = await pick('milankovitch');
       await cycles.waitForFunction(() => window.milankovitch?.scene?.klar && milankovitch.H);
@@ -68,12 +65,13 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:58390';
       await cycles.locator('#s-helning').fill('24.5');
       await cycles.waitForFunction(() => document.querySelector('#v-helning').textContent === '24,5°');
       await fits(cycles);
-      await pick('seasons');
+      await pick('himmelen');
       const back = await pick('milankovitch');
       assert.equal(await back.locator('#v-helning').textContent(), '24,5°');
 
-      const again = await pick('system');
-      assert.equal(await again.locator('#sysScale button').last().getAttribute('aria-pressed'), 'true');
+      const again = await pick('himmelen');
+      assert.equal(await again.locator('#t-dag').textContent(), '18 t 50 min');
+      assert.equal(await page.locator('[data-space-tab]').count(), 2);
       assert.equal(await page.locator('#klima-romlab iframe:visible').count(),1);
       assert.deepEqual(errors, []);
       await page.close();

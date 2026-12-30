@@ -30,7 +30,7 @@ export class Scene {
   }
   maal() {
     const { clientWidth: W, clientHeight: H } = this.el; if (!W || !H) return; this.W = W; this.H = H; this.r.setPixelRatio(this.tetthet); this.r.setSize(W, H, false); this.stM.uniforms.uT.value = this.bakke.stU.uT.value = this.tetthet;
-    const hoy = this.hoy = W / H < 1.2; if (hoy) { const h1 = Math.round(H * .43); this.a = { x: 0, y: 0, w: W, h: h1 }; this.b = { x: 0, y: h1, w: W, h: H - h1 }; } else { const v = Math.round(W * .455); this.a = { x: 0, y: 0, w: v, h: H }; this.b = { x: v, y: 0, w: W - v, h: H }; }
+    const hoy = this.hoy = W / H < 1.2; if (hoy) { const h1 = Math.round(H * .43); this.a = { x: 0, y: 20, w: W, h: h1 - 20 }; this.b = { x: 0, y: h1, w: W, h: H - h1 }; } else { const v = Math.round(W * .455); this.a = { x: 0, y: 0, w: v, h: H }; this.b = { x: v, y: 0, w: W - v, h: H }; }
     for (const [k, v] of [['--bx', this.b.x], ['--by', this.b.y]]) this.el.style.setProperty(k, v + 'px'); if (this.sist) this.tegn(0, ...this.sist);
   }
   dragging() {
