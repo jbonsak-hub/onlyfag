@@ -1,6 +1,6 @@
-import {createStage,addPauseButton,backdrop,glow,streak,photon,label,clamp,lerp} from './nucleon-engine.js?v=20261230-ra4';
-import {rays} from './rays.js?v=20261230-ra4';
-import {drawPerson} from './figures.js?v=20261230-ra4';
+import {createStage,addPauseButton,backdrop,glow,streak,photon,label,clamp,lerp} from './nucleon-engine.js?v=20261230-ra5';
+import {rays} from './rays.js?v=20261230-ra5';
+import {drawPerson} from './figures.js?v=20261230-ra5';
 
 const activity=50;
 export const doseSourceHtml=`<style>

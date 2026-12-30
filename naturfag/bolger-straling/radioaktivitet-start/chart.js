@@ -1,6 +1,6 @@
-import {nuclideRows} from '../nuclide-map-data.js?v=20261230-ra4';
+import {nuclideRows} from '../nuclide-map-data.js?v=20261230-ra5';
 import {elementNames} from '../practice-isotopes.js?v=20261215-bank';
-import {clamp,lerp,easeInOut,label,palette} from '../nucleon-engine.js?v=20261230-ra4';
+import {clamp,lerp,easeInOut,label,palette} from '../nucleon-engine.js?v=20261230-ra5';
 
 const rows=new Map(nuclideRows.map(([z,symbol,first,classes])=>[z,{symbol,first,classes}]));
 export const tiles=[];

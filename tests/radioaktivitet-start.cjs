@@ -54,6 +54,68 @@ const chapters=['kjernen','isotoper','stabil','nuklidekart','henfall','likninger
    await content.locator('#ri-shielding').waitFor();
    await close();
   },
+  async 'Reaction equations leave out a new part every time'(){
+   const {reactions,openings,totals,createDeck}=await import('../naturfag/bolger-straling/radioaktivitet-start/reactions.js');
+   assert.ok(reactions.length>=40);
+   for(const reaction of reactions){
+    for(const key of ['a','z']){const [before,after]=totals(reaction,key);assert.equal(before,after,reaction.id+' balances');}
+    assert.ok(reaction.fact.length>30&&openings(reaction).length>=3,reaction.id);
+   }
+   const deck=createDeck(),dealt=Array.from({length:200},()=>deck.next()),parts=new Set(dealt.map(({gap})=>gap.part));
+   dealt.forEach((reaction,i)=>{
+    assert.ok(!dealt.slice(Math.max(0,i-10),i).some(({id})=>id===reaction.id),'Ten other reactions come before a repeat.');
+    for(const key of ['a','z']){const [before,after]=totals(reaction,key);assert.equal(before,after,reaction.id);}
+   });
+   assert.deepEqual([...parts].sort(),['a','both','count','kind','z']);
+   assert.ok(dealt.filter(({decay})=>!decay).length>60,'Collisions, fission and fusion are part of the practice.');
+
+   for(const [width,height] of [[1092,614],[390,844]]){
+    const {page,content,close}=await open('radioaktivitet/kom-i-gang/likninger',{width,height});
+    const board=content.locator('.r2-eq'),task=content.locator('#r2-task'),next=content.locator('[data-next]'),even=board.locator('.sign[data-even="true"]');
+    const fits=async()=>{
+     assert.ok((await size(content)).wide<=0);
+     assert.equal(await board.evaluate(el=>{
+      const frame=el.getBoundingClientRect(),boxes=[...el.querySelectorAll('[data-term],[data-sign]')].map(part=>{const range=document.createRange();range.selectNodeContents(part);return range.getBoundingClientRect();});
+      return boxes[0].left>=frame.left&&boxes.at(-1).right<=frame.right&&boxes.every((box,i)=>!i||boxes[i-1].right<=box.left);
+     }),true,'The equation fits '+width);
+    };
+    if(width>760){
+     const [text,picture]=await Promise.all(['.r2-panel','.r2-stage'].map(name=>content.locator(name).evaluate(el=>el.getBoundingClientRect().width)));
+     assert.ok(text>=378&&text>picture*.7,'The text has room beside the picture.');
+    }
+    await content.locator('[data-round="4"]').click();
+    await task.getByRole('button',{name:/elektron/}).click();
+    assert.match(await task.innerText(),/210 før pila og 206 etter/);
+    await task.getByRole('button',{name:/alfapartikkel/}).click();
+    assert.equal(await even.count(),2);
+    assert.match(await content.locator('#r2-learn').innerText(),/210 − 206 = 4/);
+    await next.click();
+    const mass=board.locator('[data-in="a"]'),charge=board.locator('[data-in="z"]');
+    assert.equal(await task.getByRole('button',{name:'Sjekk'}).isDisabled(),true);
+    await mass.fill('32');await charge.fill('14');await charge.press('Enter');
+    assert.match(await task.innerText(),/Protontallene går ikke opp/);
+    assert.equal(await charge.getAttribute('aria-invalid'),'true');
+    assert.equal(await charge.evaluate(el=>el===document.activeElement),true);
+    await charge.fill('16');await charge.press('Enter');
+    assert.equal(await even.count(),2);
+    assert.match(await board.innerText(),/S/);
+    assert.match(await content.locator('.r2-count').innerText(),/2 løst/);
+    assert.equal(await next.evaluate(el=>el===document.activeElement),true,'Enter leads on to the next equation.');
+    for(let i=0;i<14;i++){
+     await next.press('Enter');
+     await fits();
+     const inputs=board.locator('input');
+     if(await inputs.count()){
+      for(const input of await inputs.all())await input.fill('1');
+      await task.getByRole('button',{name:'Sjekk'}).click();
+      if(await even.count()<2)await content.locator('[data-show]').click();
+     }else for(const choice of await task.locator('[data-pick]').all()){if(await even.count()<2)await choice.click();}
+     assert.equal(await even.count(),2,'The solution balances.');
+     await fits();
+    }
+    await close();
+   }
+  },
   async 'A deep link opens its chapter, and the earlier addresses lead to the lesson'(){
    const {page,content,close}=await open('radioaktivitet/kom-i-gang/nuklidekart',{width:390,height:844});
    await content.locator('[data-chapter="nuklidekart"][aria-current="step"]').waitFor();
@@ -101,7 +163,7 @@ const chapters=['kjernen','isotoper','stabil','nuklidekart','henfall','likninger
    await model.locator('canvas').scrollIntoViewIfNeeded();
    await model.getByRole('button',{name:'Send inn et nøytron'}).press('Enter');
    assert.equal(await next.getAttribute('aria-disabled'),'true','The next step waits for the animation.');
-   for(const result of [/Kjernen fanget nøytronet/,/Dette er fisjon/,/Bare ett får fortsette/,/én ny/]){
+   for(const result of [/svært ustabil/,/Dette er fisjon/,/siste nøytronet får fortsette/,/én ny/]){
     await text.getByText(result).or(text.filter({hasText:result})).first().waitFor();
     await next.click();
    }
@@ -121,7 +183,7 @@ const chapters=['kjernen','isotoper','stabil','nuklidekart','henfall','likninger
    const model=content.locator('.ne-energy'),text=model.locator('#ne-description'),next=model.locator('#ne-next');
    await model.locator('[data-ne-mode="runaway"]').click();
    await model.locator('canvas').scrollIntoViewIfNeeded();
-   for(const result of [/fanget nøytronet/,/tre nøytroner er på vei ut/,/Nå er ni på vei/,/Ni spaltinger/,/27 spaltinger/]){
+   for(const result of [/ustabil uran/,/Tre nøytroner farer ut/,/ni nøytroner er på vei/,/Ni spaltinger/,/27 spaltinger/]){
     await next.click();
     await text.filter({hasText:result}).waitFor();
    }

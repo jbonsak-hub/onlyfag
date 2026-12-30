@@ -15,8 +15,19 @@ export const styles=`<style>
 .r2-path [aria-current] b{background:var(--green);border-color:var(--green);color:var(--surface)}
 .r2-path [aria-current]{color:var(--green);font-weight:750}
 .r2-board{display:grid;grid-template-columns:minmax(292px,1fr) minmax(0,2.15fr);min-height:clamp(470px,calc(100svh - 176px),720px);border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+@media(min-width:761px){
+  .r2-board[data-shown=likninger]{grid-template-columns:minmax(380px,1fr) minmax(0,1.32fr)}
+  .r2-board[data-shown=likninger] .r2-panel{padding-inline:clamp(20px,2.2vw,32px)}
+  .r2-board[data-shown=likninger] .r2-panel :is(p,.r2-task,.r2-learn){font-size:15.5px}
+  .r2-board[data-shown=likninger] .r2-mode button{font-size:12px;padding-inline:1px;white-space:nowrap;letter-spacing:-.01em}
+  .r2-board[data-shown=likninger] .r2-pick button{font-size:14.5px}
+}
+@media(min-width:761px) and (max-height:740px){
+  .r2-board[data-shown=likninger] .r2-panel :is(p,.r2-task,.r2-learn){font-size:14.5px}
+}
 .r2-panel{display:flex;flex-direction:column;min-width:0;padding:clamp(14px,2.2svh,24px) clamp(16px,1.7vw,24px) 14px}
 .r2-body{display:flex;flex-direction:column;justify-content:center;gap:clamp(11px,2svh,19px);flex:1;padding-bottom:clamp(8px,2svh,20px)}
+.r2-board[data-steady] .r2-body{justify-content:flex-start;padding-top:clamp(0px,1.6svh,22px)}
 .r2-panel h2{margin:0;font-size:clamp(19px,1.75vw,23px);line-height:1.22;letter-spacing:-.015em;text-wrap:balance}
 .r2-panel h2:focus{outline:none}
 .r2-panel p{margin:0;font-size:14.5px;line-height:1.5;text-wrap:pretty}
@@ -72,7 +83,7 @@ export const styles=`<style>
 .r2-foot button[data-ready]{animation:r2-ready 1.1s ease-out 1}
 .r2-foot [hidden]{display:block;visibility:hidden}
 @keyframes r2-ready{40%{box-shadow:0 0 0 7px color-mix(in srgb,var(--green) 26%,transparent)}}
-.r2-stage{position:relative;min-width:0;background:var(--stage);color:#eaf4f6}
+.r2-stage{container-type:inline-size;position:relative;min-width:0;background:var(--stage);color:#eaf4f6}
 .topic-page .r2-stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;border-radius:0;touch-action:pan-y;outline-offset:-4px}
 .r2-stage canvas[data-grab]{touch-action:none;cursor:grab}
 .r2-stage canvas[data-tap]{cursor:pointer}
@@ -104,6 +115,29 @@ export const styles=`<style>
 .r2-eq :is(.eqname~span:not(.eqname),.eqname~b){font-size:clamp(16px,1.6vw,22px);font-weight:700}
 .r2-eq .sign[data-even=true]{color:#6fe0b0}
 .r2-eq .sign[data-even=false]{color:#ff9f86}
+.r2-eq.practice .eqterm{font-size:calc(var(--fit,1) * clamp(21px,min(4.4svw,calc(15cqi / (var(--n) - .4) * 1.5)),46px));display:inline-flex;align-items:center;justify-content:center;gap:.12em;white-space:nowrap}
+.r2-eq.practice.long{column-gap:clamp(1px,.5cqi,6px);padding-inline:clamp(6px,2cqi,20px)}
+.r2-eq.practice.long .eqterm{min-width:0;padding-inline:.08em}
+.r2-eq .many{font-size:.72em}
+.r2-eq .eqterm[data-write]{border-color:transparent;background:none;padding:0}
+.r2-eq .r2-nuclide.open{column-gap:.14em;row-gap:4px}
+.r2-eq input{width:calc(3ch + 14px);height:auto;margin:0;padding:2px 5px;border:1.5px solid #7fb0c6;border-radius:7px;background:#f4fbfd;color:#0b2636;font:inherit;font-size:max(16px,.5em);font-weight:750;line-height:1.25;text-align:center;pointer-events:auto;font-variant-numeric:tabular-nums}
+.r2-eq input[data-in=a],.r2-eq input[data-in=count]{grid-area:1/1}.r2-eq input[data-in=z]{grid-area:2/1;color:#a5420f}
+.r2-eq input:focus{outline:3px solid #ffd47f;outline-offset:1px}
+.r2-eq input[aria-invalid=true]{border-color:#ff8f76;background:#ffe9e3}
+.r2-eq .eqterm[data-found]{border-color:#4fc79a;background:#0f3a33;animation:r2-found .5s ease-out}
+@keyframes r2-found{0%{transform:scale(.86)}60%{transform:scale(1.05)}}
+@container (max-width:500px){
+  .r2-eq.practice.long .eqname{grid-column:1/-1;font-size:11px;line-height:1;margin-bottom:-3px}
+  .r2-eq.practice.long>span:first-child{display:none}
+}
+.r2-check{grid-column:2;margin-top:9px}
+.r2-check button{min-height:42px;min-width:104px;padding:8px 20px;font-size:14.5px}
+.r2-check button:disabled{opacity:.45}
+.r2-count{margin-left:auto;color:var(--green);font-size:14px;font-weight:700}
+.r2-sums{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-variant-numeric:tabular-nums}
+.r2-sums>:nth-child(odd){color:var(--muted)}
+.r2-sums+p{margin-top:8px}
 .r2-route{left:0;width:27%;top:calc(42% + clamp(76px,17svh,140px));display:grid;justify-items:center}
 .r2-route .r2-equation{font-size:clamp(14px,1.45vw,20px);flex-wrap:nowrap}
 .r2-stagebuttons{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -137,6 +171,6 @@ export const styles=`<style>
   .r2-stagebuttons button{padding:7px 14px;font-size:14px}
 }
 @media(max-width:420px){.r2-pick.wide{grid-template-columns:minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.r2-learn,.r2-foot button[data-ready]{animation:none}}
+@media(prefers-reduced-motion:reduce){.r2-eq .eqterm[data-found],.r2-learn,.r2-foot button[data-ready]{animation:none}}
 @media print{.r2-foot,.r2-path{display:none}}
 </style>`;

@@ -1,9 +1,9 @@
-import {createStage,clamp} from '../nucleon-engine.js?v=20261230-ra4';
-import {styles} from './style.js?v=20261230-ra4';
-import {coreChapter,isotopeChapter,stabilityChapter} from './chapters-nucleus.js?v=20261230-ra4';
-import {mapChapter,decayChapter,pathChapter} from './chapters-map.js?v=20261230-ra4';
-import {equationChapter} from './chapters-equations.js?v=20261230-ra4';
-import {chargeChapter,halfLifeChapter,clockChapter} from './chapters-time.js?v=20261230-ra4';
+import {createStage,clamp} from '../nucleon-engine.js?v=20261230-ra5';
+import {styles} from './style.js?v=20261230-ra5';
+import {coreChapter,isotopeChapter,stabilityChapter} from './chapters-nucleus.js?v=20261230-ra5';
+import {mapChapter,decayChapter,pathChapter} from './chapters-map.js?v=20261230-ra5';
+import {equationChapter} from './chapters-equations.js?v=20261230-ra5';
+import {chargeChapter,halfLifeChapter,clockChapter} from './chapters-time.js?v=20261230-ra5';
 
 const chapters=[coreChapter,isotopeChapter,stabilityChapter,mapChapter,decayChapter,equationChapter,pathChapter,chargeChapter,halfLifeChapter,clockChapter];
 // Finished chapters are remembered until the page is reloaded, like the question bank.
@@ -34,7 +34,7 @@ const pageHtml=`${styles}
 
 function mountLesson(root,api,{section}={}) {
   const lesson=root.querySelector('#r2-lesson'),q=id=>lesson.querySelector('#r2-'+id);
-  const canvas=q('canvas'),overlay=q('overlay'),title=q('title'),forward=q('forward'),back=q('back');
+  const canvas=q('canvas'),board=lesson.querySelector('.r2-board'),overlay=q('overlay'),title=q('title'),forward=q('forward'),back=q('back');
   const slots=Object.fromEntries(['text','controls','task','learn','extra'].map(name=>[name,q(name)]));
   const links=[...lesson.querySelectorAll('[data-chapter]')];
   let index=-1,scene={draw(){}},snapshot=null,fade=0;
@@ -87,6 +87,8 @@ function mountLesson(root,api,{section}={}) {
         slots.learn.firstElementChild.addEventListener('click',()=>ctx.reveal());
       },
       reveal() {if (explanation) {slots.learn.innerHTML=`<div class="r2-learn">${explanation}</div>`;explanation='';}},
+      explain(html) {slots.learn.innerHTML=`<div class="r2-learn">${whole(html)}</div>`;explanation='';},
+      extra(node) {slots.extra.replaceChildren(node);},
       clear(...names) {for (const name of names) slots[name].replaceChildren();},
       finish() {
         const first=!finished.has(chapter.id);
@@ -117,7 +119,7 @@ function mountLesson(root,api,{section}={}) {
     for (const slot of Object.values(slots)) slot.replaceChildren();
     overlay.replaceChildren();
     for (const flag of ['grab','tap']) delete canvas.dataset[flag];
-    title.textContent=chapter.title;
+    title.textContent=chapter.title;board.dataset.shown=chapter.id;delete board.dataset.steady;
     scene=chapter.mount(context(chapter));
     if (stage.width) scene.resize?.(stage.width,stage.height);
     back.hidden=index===0;

@@ -1,8 +1,8 @@
 // Gentle introductions to isotopes, the nuclide chart, decay equations and
 // half-life in the exercise bank.
-import {createStage,Nucleus,backdrop,glow,drawBall,label,clamp,lerp,smooth} from './nucleon-engine.js?v=20261230-ra4';
-import {kindAt,kindColors,symbolOf,elementName} from './radioaktivitet-start/chart.js?v=20261230-ra4';
-import {goalsHtml,tickGoal,speak} from './task-kit.js?v=20261230-ra4';
+import {createStage,Nucleus,backdrop,glow,drawBall,label,clamp,lerp,smooth} from './nucleon-engine.js?v=20261230-ra5';
+import {kindAt,kindColors,symbolOf,elementName} from './radioaktivitet-start/chart.js?v=20261230-ra5';
+import {goalsHtml,tickGoal,speak} from './task-kit.js?v=20261230-ra5';
 
 const capital=text=>text[0].toUpperCase()+text.slice(1);
 const nameOf=(p,n)=>`${elementName(p)}‑${p+n}`;

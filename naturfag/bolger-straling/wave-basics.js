@@ -149,8 +149,8 @@ const basics={
         <p>En bølge brer seg mot høyre med konstant fart.</p>
         <ul><li>Vannrett avstand fra en bølgetopp til nærmeste bølgebunn er 1 m.</li>
         <li>Avstanden fra likevektslinja til en bølgetopp er 3 m.</li>
-        <li>Et punkt på bølgen gjør fire hele svingninger på 16 s.</li></ul>
-        ${wavePracticeFigure()}`,
+        <li>Et punkt på bølgen gjør fire hele svingninger på 16 s.</li></ul>`,
+      figure:wavePracticeFigure(),
       fields:[
         {label:'Bølgelengde λ',value:2,unit:'m'},
         {label:'Amplitude A',value:3,unit:'m'},
