@@ -655,6 +655,7 @@ export class Terrengkart {
       c.putImageData(d, 0, 0);
     };
     glider.addEventListener('input', () => { if (!venter) { venter = true; requestAnimationFrame(tegn); } });
+    this.settHav = m => { glider.value = m; glider.dispatchEvent(new Event('input')); };
     tegn(); hentHoyder(rute.id).then(h => { rute.H = H = h; tegn(); }).catch(() => this.feil());
   }
 

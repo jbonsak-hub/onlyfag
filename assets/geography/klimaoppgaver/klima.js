@@ -49,7 +49,7 @@ export class Klimafigur extends Terrengkart {
   }
   tidtekst(v) { const t = this.vaer.d.tid, a = t[Math.round(v)]; if (!/^\d{4}-/.test(a)) return a; const d = new Date(new Date(t[0] + ':00Z').getTime() + v * (new Date(t[1] + ':00Z') - new Date(t[0] + ':00Z'))); return tidtekst(d.toISOString().slice(0, 13)); }
   nyttFelt(spec, rute = this.ruter[spec.r ?? 0]) { const f = new Feltlag(rute, spec, this); (this.felter ??= []).push(f); return f; }
-  settVerdi(v) { this.glider?.stopp(); this.glider?.sett(v); }
+  settVerdi(v) { this.glider?.stopp(); this.glider?.sett(v); if (!this.glider) this.settHav?.(v); }
   async tegnLag(lag, hvor = 'over') {
     if (lag.vaer) {
       const f = this.nyttFelt(lag.vaer), linje = this.surface.querySelector('.kart-kilde'), sk = linje && lag.vaer.farge && !this.surface.querySelector('.klima-skala') && f.skala(); if (sk) linje.prepend(sk);
