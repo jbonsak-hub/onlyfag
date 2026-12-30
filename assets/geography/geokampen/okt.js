@@ -23,7 +23,7 @@ export class LokalOkt {
   get ferdig() { return this.nr >= this.deck.length; }
   get ms() { return this.brukt + (this.pause ? 0 : Date.now() - this.startet); }
   get hintBrukt() { return !!this.hintTrekk; }
-  lagre() { lager.skriv('runde', this.ferdig ? null : { oppsett: this.oppsett, nr: this.nr, poeng: this.poeng, deler: this.deler, brukt: this.ms, logg: this.logg, hint: this.hintTrekk, utkast: this.utkast }); }
+  lagre() { lager.skriv('runde', this.ferdig ? null : { oppsett: this.oppsett, nr: this.nr, poeng: this.poeng, deler: this.deler, brukt: this.ms, logg: this.logg, slo: this.slo, hint: this.hintTrekk, utkast: this.utkast }); }
   lagreUtkast(v) { this.utkast = v; this.lagre(); }
   async hint(trekk) { this.hintTrekk = trekk || true; this.lagre(); return this.hintTrekk; }
   async svar(svar, hopp) {

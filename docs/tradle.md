@@ -1,6 +1,6 @@
 # Tradle
 
-`geografi/tradle.html` er et eget spill fra 30. desember 2026. Den gamle utgaven i `assets/geography/maplab.html` er beholdt fordi Geokampen bruker den.
+`geografi/tradle.html` er et eget spill fra 30. desember 2026. Den gamle utgaven ligger fortsatt i `assets/geography/maplab.html`. Geokampen bruker den ikke lenger.
 
 ## Spillet
 

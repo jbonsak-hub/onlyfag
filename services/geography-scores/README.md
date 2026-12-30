@@ -168,7 +168,7 @@ Kjente steder and Jeopardy use the same live IDs. Theme clues use the place
 represented by the pin as their answer. A named site may have several clues,
 but a round selects only one. Kjente steder includes every capital and skips
 flags and map-only instructions. Its study list uses the same filter.
-Geokampen omits all targets outside its map crop. On the flat map the South
+Geokampen codes starting with M omit all targets outside the old map crop. On the flat map the South
 Pole spans the bottom edge.
 
 Publish the settings Worker before the scores Worker so the latest level

@@ -21,7 +21,7 @@ let trade; const tradle = () => trade ||= Promise.all([import('../tradle/varekar
 // ---------- flaten ----------
 function kortfelt() {
   if (!k) return; const r = kort.getBoundingClientRect(), t = $('#topp').offsetHeight || 0; if (kart.classList.contains('liten') && !kart.classList.contains('stor')) return k.sett({}, 0);
-  if (kart.classList.contains('stor')) return k.sett({}, 0); kort.hidden ? k.sett({ t }) : smal.matches ? k.sett({ t, b: Math.max(0, innerHeight - r.top - 10) }) : k.sett({ t, v: r.right + 6 });
+  if (kart.classList.contains('stor')) return k.sett({}, 0); kort.hidden ? k.sett({ t }) : smal.matches ? k.sett({ t, b: Math.max(0, innerHeight - r.top - 10) }) : k.sett({ t, v: r.right - app.getBoundingClientRect().left + 6 });
 }
 const hoyde = () => document.documentElement.style.setProperty('--h', (window.visualViewport?.height || innerHeight) + 'px');
 hoyde(); window.visualViewport?.addEventListener('resize', hoyde); addEventListener('resize', hoyde); new ResizeObserver(() => kortfelt()).observe(kort); smal.addEventListener('change', () => kortfelt());
@@ -54,7 +54,7 @@ function start() {
 }
 function apneKode(t) { const m = String(t).trim().replace(/\/$/, ''), s = m.split(/[?&/=]/).find(x => KODE.test(x.toUpperCase())); if (!s) return varsle('Koden har seks tegn og begynner med M eller G.'); gå('?spill=' + s.toUpperCase()); }
 const oppsettNaa = () => ({ fro: nyNokkel().slice(0, 10), omrade: S.omrade, niva: S.niva, antall: antall() });
-async function nyRunde(o = oppsettNaa(), slo = null) { try { kort.inert = true; await tving(async () => { const ny = await LokalOkt.ny(o); ny.slo = slo; okt = ny; }); spill(okt); } catch (e) { console.warn(e); varsle('Klarte ikke å lage runden. Prøv igjen.'); } finally { kort.inert = false; } }
+async function nyRunde(o = oppsettNaa(), slo = null) { try { kort.inert = true; await tving(async () => { const ny = await LokalOkt.ny(o); ny.slo = slo; ny.lagre(); okt = ny; }); spill(okt); } catch (e) { console.warn(e); varsle('Klarte ikke å lage runden. Prøv igjen.'); } finally { kort.inert = false; } }
 async function fortsett(rest) { kort.inert = true; try { okt = await LokalOkt.ny(rest.oppsett, rest); okt.slo = rest.slo; spill(okt); } catch { lager.skriv('runde', null); varsle('Runden kunne ikke åpnes.'); start(); } finally { kort.inert = false; } }
 const tving = f => f();
 
@@ -145,6 +145,11 @@ async function rute() {
     const signal = fase('tavle'); k.rydd(); if (smal.matches) { k.fly({ lat: 18, zoom: 1 }); k.spinn = 5; } else k.spinn = 0; await tavle({ el: kort, kode: kode[1], spiller: p.get('spiller'), signal, api, url: kodelenke(kode[1]), qr, storQR, gå }); kort.hidden = false; kortfelt();
   } catch (e) { console.warn(e); fase('lobby'); kort.append(h('p', { role: 'alert' }, forklar(e)), h('div', { class: 'startknapper' }, e.code === 'not_found' ? null : knapp('Prøv igjen', () => rute(), 'hoved'), knapp('Til oppstarten', () => gå('')))); kort.hidden = false; kortfelt(); }
 }
+// Menyen og temaet er felles for geografisidene.
+const temaknapp = $('.map-theme-toggle'), meny = $('#geoMenu'), menyknapp = $('#geoMenuButton'), erMork = () => { try { return localStorage.getItem('geoDarkMode') === '1'; } catch { return false; } };
+const settTema = m => { document.documentElement.dataset.theme = m ? 'dark' : 'light'; document.body.classList.toggle('dark-mode', m); temaknapp.setAttribute('aria-pressed', String(m)); k?.be(); };
+temaknapp.addEventListener('click', () => { const m = document.documentElement.dataset.theme !== 'dark'; settTema(m); try { localStorage.setItem('geoDarkMode', m ? '1' : '0'); } catch {} }); addEventListener('storage', e => { if (e.key === 'geoDarkMode' || e.key === null) settTema(erMork()); }); settTema(erMork());
+menyknapp.addEventListener('click', () => { meny.showModal(); menyknapp.setAttribute('aria-expanded', 'true'); }); meny.addEventListener('close', () => menyknapp.setAttribute('aria-expanded', 'false')); meny.addEventListener('click', e => { if (e.target === meny || e.target.closest('#geoMenuClose')) meny.close(); });
 async function begynn() {
   try { const [j, t] = await Promise.all([hent('data/land.json?v=1'), hent('data/tilbud.json?v=1')]); v = verden(j); tilbud = t; } catch (e) { console.warn(e); $('#henter').textContent = 'Klarte ikke å laste spillet. Last inn siden på nytt.'; return; }
   k = new Klode(kart, { verden: v }); $('#henter').remove(); if (['localhost', '127.0.0.1'].includes(location.hostname)) Object.assign(window, { gk: { k, v, S, get okt() { return okt; }, hjem, info } }); await rute();
