@@ -2,7 +2,7 @@
    start() får et oppsett: steder, tema, kart, figurer og kartlag. krefter.js er oppsettet for indre og ytre krefter, klima/oppsett.js for vær og klima. Se docs/fagsamtale-globus.md. */
 import { h } from '../geokampen/felles.js?v=4';
 import { lesLand } from '../geokampen/klode.js?v=6';
-import { lagSteg } from './svar.js?v=3';
+import { lagSteg } from './svar.js?v=4';
 
 /* O: { steder, tema: [id …] (den siste er blandet), hjem(tema), lagring, Kart, figur, LAG, hekt(X), forklar(rad, r, kart) }.
    hekt gir egne kartlag: { visLag(bruker), forklar(), klikkLag(navn, bruker), sted(), etterStart() }. */
@@ -120,7 +120,7 @@ function lagre() { if (!na || na.fase !== 'steg') return; const f = na.steg.filt
 const nytt = () => visSted(trekk());
 
 // ---- tegning på kartet ----
-function tegneflate(st) { const f = $('tegneflate'), paa = !!st.tegner && !st.ferdig && !st.flytter; f.hidden = !paa; kart.strek = st.strek || null; kart.be(); }
+function tegneflate(st) { const f = $('tegneflate'), paa = !!st.tegner && !st.ferdig && !st.flytter; f.hidden = !paa; kart.strek = st.strek || null; kart.strekPil = !!st.q.vei; kart.be(); }
 { const f = $('tegneflate'); let id = null; const pkt = e => { const r = f.getBoundingClientRect(); return kart.inv(e.clientX - r.left, e.clientY - r.top); }, st = () => na.steg[na.i];
   f.addEventListener('pointerdown', e => { if (e.button || id != null) return; id = e.pointerId; f.setPointerCapture(id); const p = pkt(e); st().strek = p ? [p] : []; kart.strek = st().strek; kart.be(); });
   f.addEventListener('pointermove', e => { if (e.pointerId !== id) return; for (const c of e.getCoalescedEvents?.() || [e]) { const p = pkt(c); if (p) st().strek.push(p); } kart.be(); });

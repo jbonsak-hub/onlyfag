@@ -2,7 +2,7 @@
    Tegningene kommer fra klimaoppgaver/skisser.js og får bokstaver og forklaringer her. Resten tegnes i denne fila.
    klima:<a>[:<b>][:skjult] er klimadiagrammer fra målestasjoner, kurve:<navn> er måleserier, ring:<a|b|c> er en forsterkende sløyfe. */
 import * as S from '../../klimaoppgaver/skisser.js?v=v2';
-import { hentSerier, hentStasjoner, MND } from './felt.js?v=1';
+import { hentSerier, hentStasjoner, MND } from './felt.js?v=2';
 const BLEKK = '#1b3244', ROD = '#d6453d', BLA = '#2a6fc9', B = 360, ns = 'http://www.w3.org/2000/svg';
 const svg = (h, alt, inni) => `<svg viewBox="0 0 ${B} ${h}" role="img" aria-label="${alt}">${inni}</svg>`;
 const T = (x, y, t, k = '', a = 'middle') => `<text x="${x}" y="${y}" class="${k}" text-anchor="${a}">${t}</text>`, F = (...t) => `<g class="fasit">${t.join('')}</g>`;

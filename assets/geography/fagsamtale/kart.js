@@ -81,7 +81,7 @@ export class Kart extends Klode {
       for (const q of piler) { const [x, y, z] = this.pro(...q.v); if (z < .1 || x < -40 || y < -40 || x > W + 40 || y > H + 40) continue; const n = vek(q.lon, Math.min(89.9, q.lat + .1)), e = this.pro(...n); this.tegnPil(c, x, y, Math.atan2(e[0] - x, y - e[1]) + q.retning * RAD, k * (12 + q.fart * .32), '#fff', 3 * k); }
     }
     // Streken eleven tegner.
-    if (this.strek?.length > 1) { for (const [b, f] of [[8, 'rgba(8,20,30,.55)'], [4.6, '#ffffff'], [2.6, '#c92a5b']]) { c.beginPath(); this.strek.forEach((p, i) => { const [x, y] = this.pro(...vek(p.lon, p.lat)); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.lineWidth = b; c.strokeStyle = f; c.stroke(); } }
+    if (this.strek?.length > 1) { for (const [b, f] of [[8, 'rgba(8,20,30,.55)'], [4.6, '#ffffff'], [2.6, '#c92a5b']]) { c.beginPath(); this.strek.forEach((p, i) => { const [x, y] = this.pro(...vek(p.lon, p.lat)); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.lineWidth = b; c.strokeStyle = f; c.stroke(); } if (this.strekPil && this.strek.length > 5) { const P = this.strek.map(p => this.pro(...vek(p.lon, p.lat))), e = P.at(-1), a = P.findLast(p => Math.hypot(p[0] - e[0], p[1] - e[1]) > 14) || P[0]; this.tegnPil(c, e[0], e[1], Math.atan2(e[0] - a[0], a[1] - e[1]), 7, '#c92a5b', 4); } }
     if (this.boks && this.tegnBoks(c, t)) mer = true;
     return mer;
   }

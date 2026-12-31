@@ -4,7 +4,7 @@ Oppgavene med fysiske kart ligger i `assets/geography/kartoppgaver/`. De brukes 
 
 - **Oppgaver til temaet**: `indre.js` og `ytre.js` legger nye deloppgaver til oppgavene som finnes fra før (`deler`), og nye oppgaver mellom dem (`oppgaver`). Sammenslåingen skjer i `withMaps` nederst i `landform-exercises/practice-data.js`.
 - **Menyen «Test deg selv»** (alle temaene): stilen er i `assets/geography/test-meny/meny.css`, og bildene lages med `scripts/fagsamtale/lag-menybilder.cjs`.
-- **Fagsamtale med kart** for indre og ytre krefter er en egen side, se `docs/fagsamtale-globus.md`.
+- **Fagsamtale med kart** har egne sider, se `docs/fagsamtale-globus.md`.
 
 ## Filer
 

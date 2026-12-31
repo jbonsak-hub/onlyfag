@@ -19,4 +19,4 @@ const MUNN = {
   amazonas: ['Klikk der Amazonas renner ut i havet.', [0, -50], 420, 'Her ligger store øyer mellom elveløpene. Strømmen i havet fører mye av slammet bort, så landet vokser lite utover.', 'Vannet renner østover, bort fra Andesfjellene.'],
   kongo: ['Klikk der Kongo renner ut i havet.', [-6.05, 12.6], 150, 'Kongo har nesten ikke noe delta. En dyp kløft i havbunnen starter i selve munningen, og slammet raser ned i den.', 'Følg feltet dit det smalner av mot vestkysten.'],
 };
-export const munning = (hvilken, felt = {}) => { const [sp, p, km, svar, nei] = MUNN[hvilken]; return K(sp, { p: [p], km: Math.max(130, km * .75), nei }, svar, { kart: 'k', tegn: [{ f: 'felt-' + hvilken, farge: '#3fa9f5', dekk: .13, navn: 'Nedbørfeltet' }], fasit: { se: { p, km } }, ...felt }); };
+export const munning = (hvilken, felt = {}) => { const [sp, p, km, svar, nei] = MUNN[hvilken]; return K(sp, { p: [p], km: Math.max(90, km * .75), nei }, svar, { kart: 'k', tegn: [{ f: 'felt-' + hvilken, farge: '#3fa9f5', dekk: .13, navn: 'Nedbørfeltet' }], fasit: { se: { p, km } }, ...felt }); };

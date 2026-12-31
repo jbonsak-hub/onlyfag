@@ -1,5 +1,5 @@
 /* Steder om klimaendringer: årsaker, følger og tilpasning. */
-import { A, F, K, P, R, V, sted } from './mal.js?v=1';
+import { A, F, K, P, R, V, sted } from './mal.js?v=2';
 const ARS = sted('endring', 'Årsaker'), IS = sted('endring', 'Is og snø'), HAV = sted('endring', 'Havet stiger og endrer seg'), LEV = sted('endring', 'Skog og arealbruk'), FOR = sted('endring', 'Klimaet før i tida');
 const END = { farge: 'endring' }, ISK = t => ({ farge: 'is', d: 'havis', t });
 
@@ -10,7 +10,7 @@ export const endring = [
   ARS('maunaloa', 'Mauna Loa', 'Hawaii', [19.53, -155.58], 120, 'Siden 1958 har forskere målt lufta her, 3 400 meter over havet. Stedet ligger midt i Stillehavet, langt fra byer og fabrikker.', [
     F('Beskriv kurven. Hva skjer over lang tid, og hva skjer hvert år?', ['CO₂ har økt fra rundt 315 til nær 430 ppm.', 'Kurven blir brattere.', 'Hvert år går den litt opp og litt ned.'], { fig: 'kurve:co2' }),
     F('Hvorfor går kurven opp og ned hvert år?', ['Det meste av skogen på jorda ligger på den nordlige halvkula.', 'Om sommeren vokser plantene og tar opp CO₂.', 'Om høsten og vinteren råtner blader, og CO₂ kommer tilbake.'], { fig: 'kurve:co2' }),
-    F('Hvorfor øker mengden CO₂ år for år?', ['Vi brenner kull, olje og gass.', 'Vi hogger og brenner skog.', 'Havet og plantene klarer bare å ta opp omtrent halvparten av utslippene.', 'Resten blir i lufta i flere hundre år.'], { fig: 'karbon', ord: ['fossilt brensel', 'avskoging', 'havet', 'plantene'] }),
+    F('Hvorfor øker mengden CO₂ år for år?', ['Vi brenner fossile brensler: kull, olje og gass.', 'Vi hogger og brenner skog.', 'Havet og plantene klarer bare å ta opp omtrent halvparten av utslippene.', 'Resten blir i lufta i flere hundre år.'], { fig: 'karbon', ord: ['fossile brensler', 'avskoging', 'havet', 'plantene'] }),
   ]),
   ARS('oppvarming', 'Kart over oppvarmingen', 'Hele jorda', [42, 12], 12600, 'Fargene viser hvor mye varmere det er blitt fra tida da besteforeldrene dine var unge, 1961–1990, til 2015–2024.', [
     F('Snu på jorda. Hvor er det blitt mest og minst varmere?', ['Mest i Arktis, nesten seks grader på det meste.', 'Mer på land enn over havet.', 'Minst i et område i havet sør for Grønland.'], { fasit: { merk: [{ p: [79, 55], navn: 'Mest' }, { p: [54, -33], navn: 'Minst' }] } }),
@@ -50,7 +50,7 @@ export const endring = [
   // ---------- Havet ----------
   HAV('bangladesh', 'Bangladesh', '', [23.1, 90.4], 520, 'I Bangladesh bor det over 170 millioner mennesker på et område som er under halvparten så stort som Norge. Mange av dem bor bare en meter eller to over havet.', [
     F('Dra i linja nederst, så stiger havet i kartet. Hva skjer?', ['Landet er svært flatt.', 'Bare noen få meter høyere vann når langt inn i landet.', 'I øst er det fjell som ligger trygt.'], { vaer: { farge: 'flom', t: 0 } }),
-    F('Hvorfor stiger havet når jorda blir varmere?', ['Vann utvider seg når det blir varmere.', 'Isbreer og innlandsis på land smelter, og vannet renner ut i havet.'], { fig: 'kurve:hav', vaer: { farge: 'flom', t: 1 } }),
+    F('Hvorfor stiger havet når jorda blir varmere?', ['Vann utvider seg når det blir varmere.', 'Isbreer og innlandsis på land smelter, og vannet renner ut i havet.'], { fig: 'kurve:hav', vaer: { farge: 'flom', t: 1 }, ord: ['havnivåstigning', 'utvider seg', 'innlandsis'] }),
     F('Hvorfor er dette landet så utsatt?', ['Det er et lavt delta, bygd av slam fra store elver.', 'Sykloner i Bengalbukta presser havet inn over land.', 'Monsunen gir flom fra elvene samtidig.', 'Mange er fattige og lever av jorda.'], { vaer: { farge: 'flom', t: 2 } }),
     F('Sammenlign med Norge. Hvordan påvirker landskapet og økonomien hvordan de to landene kan tilpasse seg?', ['Norge har bratte kyster, og landet stiger fortsatt litt etter istida.', 'Norge har råd til flomvern, varsling og å flytte hus.', 'Bangladesh har bygd tilfluktsrom på høye påler og varsler folk tidlig. Det har reddet svært mange liv.', 'En person i Bangladesh slipper ut omtrent en tidel av en nordmann.'], { vaer: { farge: 'flom', t: 1 } }),
   ], { kart: 'k' }),
@@ -73,7 +73,7 @@ export const endring = [
   // ---------- Skog og arealbruk ----------
   LEV('rondonia', 'Rondônia', 'Amazonas i Brasil', [-10.2, -62.9], 240, 'I 1970 var dette nesten bare regnskog. Så ble det bygd en vei.', [
     F('Beskriv mønsteret. Hva er skog, og hva er det ikke?', ['Mørkegrønne områder er regnskog.', 'Lyse striper og firkanter er beite, åker og veier.', 'Stripene ligger på rekke langs rette veier, som bein på en fisk.']),
-    F('Forklar hvordan hogsten her påvirker klimaet på hele jorda.', ['Trærne har lagret mye karbon.', 'Når de brennes eller råtner, slippes CO₂ ut.', 'Færre trær tar opp mindre CO₂.', 'Mer CO₂ i lufta forsterker drivhuseffekten.'], { etter: 'karbon' }),
+    F('Forklar hvordan hogsten her påvirker klimaet på hele jorda.', ['Regnskogen er et stort karbonlager.', 'Når trærne brennes eller råtner, slippes CO₂ ut.', 'Færre trær tar opp mindre CO₂.', 'Mer CO₂ i lufta forsterker drivhuseffekten.'], { etter: 'karbon' }),
     F('Forskere frykter at Amazonas kan passere et vippepunkt. Hva betyr det?', ['Skogen lager mye av sitt eget regn. Vann fordamper fra bladene og faller ned igjen.', 'Mindre skog gir mindre regn, og da tørker mer skog.', 'Til slutt kan skogen fortsette å forsvinne av seg selv og bli til savanne.'], { etter: 'ring:Skog hogges|Mindre vann fordamper|Det regner mindre|Mer skog tørker ut' }),
   ], { kart: 's' }),
   LEV('sahelmur', 'Den grønne muren', 'Sahel i Afrika', [15, 3], 6200, 'Elleve land i Afrika prøver å lage et grønt belte tvers over kontinentet, 8 000 kilometer langt.', [

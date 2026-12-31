@@ -49,8 +49,8 @@ test('Klikk blir vurdert mot kartet', async () => {
 test('En strek langs den virkelige linja godtas, en annen ikke', async () => {
   const q = indre.find(s => s.id === 'soratlanteren').spm.find(q => q.t === 'tegn'), L = await fasitlinje(q.linje), god = [[1, -27], [-2, -14], [-10, -13.3], [-20, -12], [-30, -13.8], [-40, -16.5], [-48, -10]].map(([a, b]) => P(a, b)), daarlig = [[0, -33], [-10, -34], [-25, -44], [-40, -58]].map(([a, b]) => P(a, b));
   const tett = v => v.flatMap((p, i) => i ? Array.from({ length: 12 }, (_, k) => P(v[i - 1].lat + (p.lat - v[i - 1].lat) * (k + 1) / 12, v[i - 1].lon + (p.lon - v[i - 1].lon) * (k + 1) / 12)) : [p]);
-  const a = avvik(tett(god), L), b = avvik(tett(daarlig), L); assert.ok(a.snitt < q.km && a.dekket > .55, JSON.stringify(a)); assert.ok(b.snitt > q.km * 2, JSON.stringify(b));
-  const v = ytre.find(s => s.id === 'norskeskillet').spm.find(q => q.t === 'tegn'), [sk] = await fasitlinje(v.linje); assert.ok(avvik(sk.filter((_, i) => i % 6 === 0), [sk]).dekket > .9);
+  const a = avvik(tett(god), L, q.km), b = avvik(tett(daarlig), L, q.km); assert.ok(a.snitt < q.km && a.dekket > .55, JSON.stringify(a)); assert.ok(b.snitt > q.km * 2, JSON.stringify(b));
+  const v = ytre.find(s => s.id === 'norskeskillet').spm.find(q => q.t === 'tegn'), [sk] = await fasitlinje(v.linje); assert.ok(avvik(sk.filter((_, i) => i % 6 === 0), [sk], v.km).dekket > .9);
 });
 
 test('Subduksjonssonene ligger der platene går mot hverandre, og vulkanene på riktig side', async () => {
@@ -61,4 +61,15 @@ test('Subduksjonssonene ligger der platene går mot hverandre, og vulkanene på 
     const n = V.map(([lon, lat]) => P(lat, lon)).filter(p => { const e = km(p, P(...m)); return e > 60 && e < 480; }); if (n.length < 3) { feil.push(z.id + ' har få vulkaner'); continue; }
     const la = n.reduce((a, p) => a + p.lat - m[0], 0) / n.length, lo = n.reduce((a, p) => a + (p.lon - m[1] + 540) % 360 - 180, 0) / n.length * Math.cos(m[0] * rad), r = { nord: [1, 0], øst: [0, 1], vest: [0, -1], sør: [-1, 0], nordvest: [.7, -.7], nordøst: [.7, .7], sørøst: [-.7, .7], sørvest: [-.7, -.7] }[z.side], c = (la * r[0] + lo * r[1]) / Math.hypot(la, lo); if (c < .55) feil.push(`${z.id}: vulkanene ligger ikke mot ${z.side} (${c.toFixed(2)})`);
   } assert.deepEqual(feil, []);
+});
+
+test('Klikk godtas bare der svaret faktisk er', async () => {
+  const mal = (id, hent = q => q.t === 'klikk') => { const s = [...indre, ...ytre, ...finn].find(s => s.id === id); return (s.spm || s.bygg().spm).find(hent).mal; };
+  const ok = async (m, a, b) => (await treff(m, P(a, b))).ok;
+  // Subduksjonssonen ved Aleutene krysser datolinja. Avstanden dit må ikke regnes tvers over Europa.
+  const sub = mal('finn-subduksjon'); for (const [a, b] of [[51, 10], [52, 20], [45, -30], [0, -20], [48, 0], [22, 78]]) assert.equal(await ok(sub, a, b), false, `${a}, ${b} er ingen subduksjonssone`);
+  for (const [a, b] of [[51, 177], [50.8, -176], [-22, -71.3], [38, 144]]) assert.equal(await ok(sub, a, b), true, `${a}, ${b} er en subduksjonssone`);
+  const is = mal('finn-innlandsis'); for (const [a, b] of [[80, -45], [76, -40], [65, -45], [-80, 20], [-75, 100], [-72, 60]]) assert.equal(await ok(is, a, b), true, `${a}, ${b} ligger på innlandsisen`); for (const [a, b] of [[65, -19], [61, 8], [78, 16], [72, -10]]) assert.equal(await ok(is, a, b), false);
+  const istid = mal('istidnorge'); assert.equal(await ok(istid, 61, 9), true); assert.equal(await ok(istid, 72, -40), false, 'Grønland er ikke i Europa');
+  const skjelv = mal('fukushima'); assert.equal(await ok(skjelv, 38.3, 142.4), true); assert.equal(await ok(skjelv, 38.3, 140.9), false, 'skjelvet startet i havet');
 });

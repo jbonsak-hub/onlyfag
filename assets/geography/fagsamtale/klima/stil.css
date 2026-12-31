@@ -15,5 +15,5 @@
 /* På lave skjermer rykker svaret tettere sammen, så figur og svar får plass uten rulling. */
 @media(max-height:760px) and (min-width:761px){.steg:has(.fig) .punkter label{padding:2px 8px;font-size:14.5px;line-height:1.35}.steg:has(.fig) .punkter{gap:0}.steg:has(.fig){gap:9px}.steg:has(.fig) .svar{gap:5px;padding-top:8px;margin-top:8px!important}.har-etter .valg:not(.rett,.feil){display:none}}
 .korte{grid-template-columns:1fr 1fr}
-@media(max-width:430px){.topp{gap:4px;padding:0 6px}#tema button{padding:0 6px;font-size:13px}.topp>.pille{padding:0 9px;font-size:13px}#lagknapp{margin-left:auto}#lagknapp span{display:none}}
+@media(max-width:480px){.rampe{width:128px}.tegnforklaring{gap:2px;padding:5px 8px}.topp{gap:4px;padding:0 6px}#tema button{padding:0 6px;font-size:13px}.topp>.pille{padding:0 9px;font-size:13px}#lagknapp{margin-left:auto}#lagknapp span{display:none}}
 @media(max-width:374px){#tema button{padding:0 4px;font-size:12px}.topp>.pille{padding:0 7px;font-size:12px}.topp{gap:3px}}

@@ -2,9 +2,9 @@
    d: datasett (se felt.js), farge: feltet som skal ha farger, iso: avstand mellom isobarene i hPa, HL: vis høytrykk og lavtrykk,
    vind/strom: 1 for bevegelse, t: tidspunkt (måned eller nummer i datasettet), sol: tidspunkt i UTC for dag og natt, baner: orkanbaner, bare: 'hav' | 'land', alfa. */
 import { Strek, vek } from '../../geokampen/klode.js?v=6';
-import { Kart } from '../kart.js?v=3';
-import { hentBaner, hentKyst, hentVaer } from './felt.js?v=1';
-import { glattTrykk, SKALA, solretning, Vaerlag } from './vaerlag.js?v=1';
+import { Kart } from '../kart.js?v=4';
+import { hentBaner, hentKyst, hentVaer } from './felt.js?v=2';
+import { glattTrykk, SKALA, solretning, Vaerlag } from './vaerlag.js?v=2';
 const RAD = Math.PI / 180, TAU = 2 * Math.PI, klem = (v, a, b) => Math.max(a, Math.min(b, v));
 const FELT_AV = { temp: 'temp', regn: 'regn', aar: 'regn', sst: 'sst', avvik: 'ninotemp', regnendring: 'ninoregn', endring: 'endring', albedo: 'albedo', is: 'havis', flom: 'delta' };
 const skrift = (px, v = 700) => `${v} ${px}px system-ui,-apple-system,"Segoe UI",sans-serif`;

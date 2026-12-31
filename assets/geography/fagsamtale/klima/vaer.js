@@ -1,5 +1,5 @@
 /* Steder om vær. vaer på stedet gjelder alle spørsmålene, og et spørsmål kan endre det. Se docs/fagsamtale-globus.md. */
-import { A, F, K, P, R, T, V, senter, sted } from './mal.js?v=1';
+import { A, F, K, P, R, T, V, senter, sted } from './mal.js?v=2';
 const LH = sted('vaer', 'Lavtrykk og høytrykk'), FR = sted('vaer', 'Fronter og regn'), FJ = sted('vaer', 'Fjell og vind'), BR = sted('vaer', 'Vind mellom hav og land'), ORK = sted('vaer', 'Tropiske stormer'), EKS = sted('vaer', 'Ekstremvær');
 const paa = (v, x) => ({ vaer: { ...v, ...x } });
 
@@ -31,14 +31,14 @@ export const vaer = [
   ], { vaer: CIA }),
   LH('islandslavtrykket', 'Island og Asorene', 'Nord-Atlanteren', [48, -24], 6200, 'I værmeldinga hører du ofte om «lavtrykk ved Island» og «høytrykk ved Asorene». Kartet viser hvordan det vanligvis er i januar.', [
     K('Klikk der lufttrykket er lavest.', senter(true), 'Det ligger ofte et lavtrykk ved Island om vinteren. Ved Asorene er trykket høyt.', { vaer: { d: 'vind', iso: 4, vind: 1, HL: 0, t: 0, fast: 1 }, fasit: { vaer: { HL: 1 } } }),
-    T('Tegn hvordan vinden går fra havet og inn over Norge.', { l: [[50, -28], [53, -14], [57.5, -3], [62, 5]] }, 'den vanligste vinden', 520, 'Vinden går mot klokka rundt lavtrykket. Derfor kommer den som oftest fra sørvest når den når Norge.', { vaer: { d: 'vind', iso: 4, vind: 0, HL: 1, t: 0, fast: 1 }, fasit: { vaer: { vind: 1 }, tegn: [{ l: [[50, -28], [53, -14], [57.5, -3], [62, 5]], farge: '#ffd23c', pil: 1, navn: 'Vind mot Norge' }] } }),
+    T('Tegn hvordan vinden går fra havet og inn over Norge.', { l: [[50, -28], [53, -14], [57.5, -3], [62, 5]] }, 'vinden på kartet', 330, 'Vinden går mot klokka rundt lavtrykket. Derfor kommer den som oftest fra sørvest når den når Norge.', { vei: 1, se: { p: [57, -12], km: 5600 }, vaer: { d: 'vind', iso: 4, vind: 0, HL: 1, t: 0, fast: 1 }, fasit: { vaer: { vind: 1 }, tegn: [{ l: [[50, -28], [53, -14], [57.5, -3], [62, 5]], farge: '#ffd23c', pil: 1, navn: 'Vind mot Norge' }] } }),
     F('Hva betyr denne vinden for været på Vestlandet om vinteren?', ['Lufta har gått over et mildt hav og er fuktig.', 'Den gir milde vintre.', 'Når lufta stiger mot fjellene, gir den mye regn.']),
   ], { vaer: { d: 'vind', iso: 4, vind: 1, HL: 1, t: 0, fast: 1 } }),
 
   // ---------- Fronter og regn ----------
   FR('bergenfront', 'Bergen', '18. november 2020', [60.6, 5], 2100, 'Bergen er kjent for regn. Denne kvelden falt temperaturen fra 10 grader til nesten null på noen få timer.', [
     F('Spill av. Beskriv hva som skjer med temperaturen og vinden i Bergen.', ['Først er det mildt, med vind fra sør.', 'Så kommer kald luft inn fra nordvest.', 'Temperaturen faller brått, og vinden dreier til nord.'], paa(BER, { spill: 1 })),
-    T('Den kalde lufta er på vei mot kysten. Tegn en strek der den kalde lufta møter den varme.', { l: FRONT }, 'fronten', 190, 'Streken følger stedet der temperaturen endrer seg raskest. Grensa mellom kald og varm luft kalles en front.', { ...paa(BER, { t: 5, fast: 1 }), fasit: { fronter: [{ front: 'kald', side: -1, l: FRONT }] } }),
+    T('Den kalde lufta er på vei mot kysten. Tegn en strek der den kalde lufta møter den varme.', { l: FRONT }, 'fronten', 110, 'Den blå linja følger stedet der temperaturen endrer seg raskest. Grensa mellom kald og varm luft kalles en front.', { ...paa(BER, { t: 5, fast: 1 }), fasit: { fronter: [{ front: 'kald', side: -1, l: FRONT }] } }),
     V('Hva slags front er dette?', ['Kaldfront', 'Varmfront', 'Okklusjon', 'Ingen front'], 'Kald luft tar over for varm luft. Da er det en kaldfront. På værkart tegnes den blå med trekanter som peker dit fronten går.', { ...paa(BER, { t: 5, fast: 1 }), fasit: { fronter: [{ front: 'kald', side: -1, l: FRONT }] } }),
     F('Forklar hvorfor det regner der den kalde og den varme lufta møtes.', ['Kald luft er tyngst og skyver seg inn under den varme.', 'Den varme lufta løftes opp og avkjøles.', 'Kald luft holder på mindre fuktighet, så vanndampen blir til skyer og regn.'], { vaer: { d: 'bergen', farge: 'regn', vind: 1, t: 5, fast: 1 }, ord: ['tyngst', 'løftes', 'avkjøles', 'vanndamp'] }),
   ], { vaer: BER }),
@@ -60,7 +60,7 @@ export const vaer = [
     F('Hva kan endre seg på de to stedene når klimaet blir varmere?', ['Varm luft kan holde på mer vanndamp, så det kan komme mer regn på Vestlandet.', 'Det gir større fare for flom og skred.', 'I Skjåk kan mer vann fordampe, så behovet for vanning blir større.'], { merk: [{ p: [60.96, 5.43], navn: 'Brekke' }, { p: [61.9, 8.17], navn: 'Skjåk' }] }),
   ]),
   FJ('hawaii', 'Den store Hawaii-øya', 'USA', [19.6, -155.5], 300, 'Mange reiser til Hawaii for sol og bading. Men på denne øya finnes det en by der det regner nesten hver dag.', [
-    K('Vinden kommer fra nordøst nesten hele året. Klikk på den siden av øya du tror er våtest.', { soner: [{ id: 'ost', nar: 46, l: [[20.1, -155.5], [19.85, -155.1], [19.5, -154.95], [19.35, -155.1]] }], km: 46, nei: 'Tenk på hva som skjer når fuktig luft møter fjellene.' }, 'Byen Hilo i øst får over 3 000 mm i året. Kona i vest får bare rundt 250 mm. Se på fargene: Øya er grønn i øst.', { vaer: ENKEL(6), fasit: { merk: [{ p: [19.72, -155.08], navn: 'Hilo' }, { p: [19.64, -155.99], navn: 'Kona' }] } }),
+    K('Vinden kommer fra nordøst nesten hele året. Klikk på den siden av øya du tror er våtest.', { soner: [{ id: 'ost', nar: 30, l: [[20.1, -155.5], [19.85, -155.1], [19.5, -154.95], [19.35, -155.1]] }], km: 30, nei: 'Tenk på hva som skjer når fuktig luft møter fjellene.' }, 'Byen Hilo i øst får over 3 000 mm i året. Kona i vest får bare rundt 250 mm. Se på fargene: Øya er grønn i øst.', { vaer: ENKEL(6), fasit: { merk: [{ p: [19.72, -155.08], navn: 'Hilo' }, { p: [19.64, -155.99], navn: 'Kona' }] } }),
     F('Forklar hvorfor det regner tolv ganger så mye på den ene siden.', ['Passatvinden har gått lenge over varmt hav og er fuktig.', 'Den stiger mot fjellene i øst, avkjøles og gir regn.', 'I vest synker lufta. Den blir varmere og tørrere.'], { vaer: ENKEL(6), fig: 'fjell' }),
     V('På Vestlandet er det vestsida av fjellene som er våt. Hvorfor er det omvendt her?', ['Hawaii ligger i passatbeltet, Vestlandet i vestavindsbeltet', 'Hawaii ligger på den sørlige halvkula', 'Fjellene på Hawaii er vulkaner', 'Havet er kaldere ved Hawaii'], 'Hawaii ligger rundt 20 grader nord, der passatvinden blåser fra nordøst. Vestlandet ligger rundt 60 grader nord, der vinden oftest kommer fra vest.', { vaer: ENKEL(6), se: { p: [25, -150], km: 6500 }, etter: 'celler' }),
   ]),
@@ -85,7 +85,7 @@ export const vaer = [
   ], { vaer: SPA }),
   BR('perth', 'Perth', 'Australia', [-31.95, 115.9], 420, 'Om sommeren er det ofte over 30 grader midt på dagen i Perth. Da venter folk på en kjølig vind de kaller «Fremantle-doktoren».', [
     F('Se for deg en varm sommerdag her. Hvordan endrer temperaturen på land og i havet seg fra morgen til ettermiddag?', ['Bakken varmes raskt når sola står høyt.', 'Vannet holder bedre på varmen og endrer temperatur sakte.', 'Midt på dagen er det mye varmere over land enn over havet.']),
-    T('Tegn en pil som viser hvilken vei vinden blåser om ettermiddagen.', { l: [[-32.1, 114.9], [-32.05, 115.3], [-32, 115.7], [-31.95, 116.1], [-31.9, 116.5]] }, 'vinden fra havet', 60, 'Vinden kommer fra havet og går inn over land. Da synker temperaturen i byen flere grader.', { fasit: { tegn: [{ l: [[-32.1, 114.9], [-32.05, 115.3], [-32, 115.7], [-31.95, 116.1], [-31.9, 116.5]], farge: '#ffd23c', pil: 1, navn: 'Pålandsvind' }] }, etter: 'bris-dag' }),
+    T('Tegn en pil som viser hvilken vei vinden blåser om ettermiddagen.', { l: [[-32.7, 114.9], [-32.4, 115.3], [-32.05, 115.7], [-31.75, 116.1], [-31.45, 116.5]] }, 'vinden fra havet', 60, 'Vinden kommer fra havet i sørvest og går inn over land. Da synker temperaturen i byen flere grader.', { vei: 2, fasit: { tegn: [{ l: [[-32.7, 114.9], [-32.4, 115.3], [-32.05, 115.7], [-31.75, 116.1], [-31.45, 116.5]], farge: '#ffd23c', pil: 1, navn: 'Pålandsvind' }] }, etter: 'bris-dag' }),
     F('Hvorfor er slik vind vanligst om sommeren på dager uten uvær?', ['Da er sola sterk nok til å gjøre land mye varmere enn havet.', 'I uvær bestemmer lavtrykk og høytrykk hvilken vei det blåser.', 'Er det skyet, varmes ikke land så mye.']),
   ]),
 

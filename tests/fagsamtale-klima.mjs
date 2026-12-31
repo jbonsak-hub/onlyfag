@@ -82,3 +82,18 @@ test('Fasiten i «Hvilket klimadiagram»-spørsmålene peker på riktig sted', (
   let n = 0; for (const s of klima) for (const q of s.spm) { const m = q.fig?.match(/^klima:(\w+):(\w+):skjult$/); if (!m || q.t !== 'valg') continue; n++; const sokt = q.sp.match(/(?:til|fra) ([^?]+)\?/)[1], valgt = m[1 + 'AB'.indexOf(q.alt[q.rett || 0])], navn = { roros: 'Røros', stjohns: 'St. John’s', winnipeg: 'Winnipeg', tamanrasset: 'Sahara' }[valgt]; assert.deepEqual(q.alt, ['A', 'B'], s.id); assert.equal(navn, sokt, s.id); }
   assert.equal(n, 4);
 });
+
+test('En strek må følge linja, ikke bare ligge i nærheten av den', async () => {
+  const { vurderStrek, fasitlinje } = await import('../assets/geography/fagsamtale/svar.js'), P = l => l.map(([lat, lon]) => ({ lat, lon }));
+  const dom = async (id, strek) => { const s = vaer.find(x => x.id === id), q = s.spm.find(x => x.t === 'tegn'); return vurderStrek(P(strek), await fasitlinje(q.linje), q, q.se?.km || s.km).poeng; };
+  const front = [[62, 8], [60.5, 4], [59, 0], [57.2, -2.8]]; assert.equal(await dom('bergenfront', front), 1); assert.equal(await dom('bergenfront', [...front].reverse()), 1, 'fronten kan tegnes fra begge ender');
+  assert.equal(await dom('bergenfront', [[61.05, 4.9], [60.4, 5.1], [59.7, 5.5], [59, 6], [58.3, 6.1]]), 0, 'langs kysten er på tvers av fronten'); assert.ok(await dom('bergenfront', [[61.8, 7], [60.5, 4]]) < 1, 'en kort bit er ikke nok');
+  const vind = [[50, -28], [54, -12], [61, 4]]; assert.equal(await dom('islandslavtrykket', vind), 1); assert.equal(await dom('islandslavtrykket', [...vind].reverse()), 0, 'vinden har én retning');
+  assert.equal(await dom('perth', [[-32, 114.8], [-32, 116]]), 1); assert.equal(await dom('perth', [[-32, 116.3], [-32, 115]]), 0); assert.equal(await dom('perth', [[-31, 115.6], [-33, 115.6]]), 0);
+});
+
+test('Våt side av fjellene godtas, tørr side ikke', async () => {
+  const { treff } = await import('../assets/geography/fagsamtale/svar.js'), ok = async (liste, id, a, b) => (await treff(liste.find(s => s.id === id).spm.find(q => q.t === 'klikk').mal, P(a, b))).ok;
+  assert.equal(await ok(vaer, 'hawaii', 19.7, -155.1), true); for (const [a, b] of [[19.64, -155.95], [19.6, -155.6]]) assert.equal(await ok(vaer, 'hawaii', a, b), false);
+  assert.equal(await ok(klima, 'soramerika', -45.4, -72.8), true); for (const [a, b] of [[-45.5, -70.5], [-50.3, -72.2], [-41.1, -70.5]]) assert.equal(await ok(klima, 'soramerika', a, b), false, `${a}, ${b} ligger i regnskyggen`);
+});

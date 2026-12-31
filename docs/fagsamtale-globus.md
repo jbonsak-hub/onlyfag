@@ -1,6 +1,6 @@
-# Fagsamtale med kart (indre og ytre krefter)
+# Fagsamtale med kart
 
-`/geografi/fagsamtale.html` åpnes fra «Test deg selv» under Indre og Ytre krefter. Kortet lenker med `?tema=indre` eller `?tema=ytre`, og temaet blir stående til eleven selv bytter. Vær og klima har samme opplegg på `/prototyper/fagsamtale-klima.html` til utprøving, se nederst. Den gamle fagsamtalen for Vær og klima ligger fortsatt i `geografi.html` (`kartoppgaver/fagsamtale.js` og `klimaoppgaver/steder.js`).
+`/geografi/fagsamtale.html` åpnes fra «Test deg selv» under Indre og Ytre krefter. Kortet lenker med `?tema=indre` eller `?tema=ytre`, og temaet blir stående til eleven selv bytter. Vær og klima har samme opplegg på `/geografi/fagsamtale-klima.html`, se nederst.
 
 ## Slik virker den
 
@@ -17,6 +17,8 @@
   Motoren har kortet, valg av sted, tegning på kartet og stedslista. `kart.js`: bygger på `geokampen/klode.js` med terreng, plategrenser, piler, vulkaner og jordskjelv.
 - `svar.js`: svartypene. `forklar` (stikkord å krysse av), `valg`, `klikk`, `tegn`, `rekke`, `par` og `anslag`.
 - `indre.js`, `ytre.js`: faste steder. `finn.js`: finn-og-klikk, deltaer, vulkaner, jordskjelv, breer, fjordsjøer og elvesvinger, der spørsmålene trekkes på nytt hver gang.
+- En tegnet strek (`tegn`) vurderes av `vurderStrek` i `svar.js`: Den må ligge nær linja (`km`, omtrent 5 % av utsnittet), gå samme vei som linja og følge mer enn halvparten av den. `vei: 1` krever også at den er tegnet fra riktig ende, for eksempel for vind. `vei: 2` ser bare på retningen.
+- Et klikk (`klikk`) skal bare godtas der svaret faktisk er. Sett `km` eller `nar` så feil side av et fjell eller en kyst faller utenfor, og se på området i kartet før oppgaven legges ut. `er` på en sone og `bare` på et felt er egne tilleggskrav. Avstander regnes riktig over datolinja.
 - `mal.js`: korte skrivemåter. I flervalg står det riktige svaret først, eller `rett` peker på det.
 - `figurer.js`: figurer. `fasit`-delen vises først etter svaret. `snitt:<sone>` tegnes av virkelige jordskjelv.
 - `data/`: lages med skriptene i `scripts/fagsamtale/`. Kildene står bak i-knappen på siden.
@@ -48,7 +50,7 @@ Den første kontrollerer innhold, koordinater og retting. Den andre åpner alle 
 
 ## Vær og klima (`assets/geography/fagsamtale/klima/`)
 
-Prototypen har 64 faste steder om vær, klima og klimaendringer og 11 oppgaver der eleven finner stedet selv. Alle stedene fra den gamle fagsamtalen er med. Den skal først erstatte den gamle når eieren har prøvd den og sagt fra.
+64 faste steder om vær, klima og klimaendringer og 11 oppgaver der eleven finner stedet selv. Erstattet den gamle fagsamtalen i `geografi.html` 31. desember 2026.
 
 - `vaer.js`, `klima.js`, `endring.js`: faste steder. `finn.js`: eleven finner et lavtrykk, en ørken, passatvinden og lignende. Svaret regnes ut fra de samme dataene som kartet viser, og et feil klikk forklarer hva som finnes der.
 - `felt.js`: leser dataene. `vaerlag.js`: fargefelt, isobarer, natt og vindpartikler i et eget WebGL-lerret over kartet. `kart.js`: høytrykk, lavtrykk, fronter og stormbaner. `lag.js`: knappene øverst, tidslinja og tegnforklaringen.

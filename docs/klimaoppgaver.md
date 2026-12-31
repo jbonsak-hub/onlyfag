@@ -1,8 +1,8 @@
 # Oppgavene under Vær og klima
 
-«Test deg selv» under Vær og klima har samme oppsett som Indre og Ytre krefter: Oppgaver til temaet, Fagsamtale, Fagbegreper (flashcards) og Sjekk hva du kan. Oppgavene ligger i `assets/geography/klimaoppgaver/` og bruker kartmotoren og svartypene i `kartoppgaver/`. Les `docs/kartoppgaver.md` først.
+«Test deg selv» under Vær og klima har samme oppsett som Indre og Ytre krefter: Interaktive oppgaver, Fagsamtale med kart, Fagbegreper (flashcards), Finn en feil og Er du klar for prøven. Fagsamtalen er en egen side, se `docs/fagsamtale-globus.md`. Oppgavene ligger i `assets/geography/klimaoppgaver/` og bruker kartmotoren og svartypene i `kartoppgaver/`. Les `docs/kartoppgaver.md` først.
 
-33 oppgaver med 156 deloppgaver, og 21 steder i Fagsamtale. Målet er at eleven leser vær og klima ut av ekte målinger fra ekte steder.
+33 oppgaver med 156 deloppgaver. Målet er at eleven leser vær og klima ut av ekte målinger fra ekte steder.
 
 ## Filer
 
@@ -11,7 +11,6 @@
 | `vaer.js` | Oppgave 1–13: vær og klima, klimasystemet, energi, lavtrykk og høytrykk, lokale vinder, nedbør, fronter |
 | `sirkulasjon.js` | Oppgave 14–21: vindbelter, regnbeltet, monsun, polarfronten, klimasoner, havstrømmer, El Niño |
 | `klimaendring.js` | Oppgave 22–33: klimaet før oss, CO₂, karbonkretsløpet, utslipp, oppvarming, is, havnivå, ekstremvær, forsuring, kutt og tilpasning |
-| `steder.js` | Fagsamtale: beskriv, forklar, gå videre |
 | `klima.js` | `Klimafigur` (kart med vær, tid og glider) og `Graffigur` (diagrammer), begge bygd på `Terrengkart` |
 | `felt.js` | Værfelt på kartet: farger, isobarer, vindpartikler og tallskala |
 | `graf.js` | Kurver, søyler og prikker som svarene kan legges oppå |
@@ -21,27 +20,27 @@
 
 ## Hva i fagstoffet som er dekket
 
-| Fagstoff | Oppgaver | Fagsamtale |
-|---|---|---|
-| Vær og klima, klimasystemet, normal | 1, 2, 29d | varmerekorden |
-| Innstråling, energibalanse, albedo, drivhuseffekt | 3, 4, 5 | arktis, co2 |
-| Årstider og solhøyde | 6 | |
-| Lufttrykk, vind, Coriolis, lavtrykk, høytrykk | 7, 8, 29a | lavtrykk, hoytrykk |
-| Lokal sirkulasjon: pålandsvind, fralandsvind, føn | 9, 11 | havbris, varm-vintervind |
-| Nedbør: orografisk, konvektiv, frontnedbør, regnskygge | 10, 12, 13 | fjell-og-regn, vatt-og-tort, ettermiddagsbyger, front |
-| Global sirkulasjon: Hadley, passat, ITCZ, vestavind, polarfront, jetstrøm | 14, 15, 17 | orkenbeltet, regnbeltet |
-| Monsun | 16 | monsun |
-| Klimasoner | 18 | orkenbeltet |
-| Havstrømmer, dypvann | 19, 20 | to-kyster |
-| El Niño og La Niña | 21 | stillehavet |
-| Naturlige klimaendringer: Milanković, vulkaner, sola, plater | 22 | |
-| Klimagasser, karbonkretsløp, utslipp | 23, 24, 25 | co2, regnskogen |
-| Global oppvarming, klimamodeller | 26 | hvor-varmt |
-| Tilbakekoblinger, permafrost, vippepunkt | 27 | arktis, hullet |
-| Havnivå | 28 | deltaet |
-| Ekstremvær: styrtregn, hetebølge, tropiske stormer | 29, 30, 31 | varmerekorden, stormbanene |
-| Havforsuring, arter på flytting | 32 | |
-| Utslippskutt, tilpasning, rettferdighet | 25, 28d, 33 | deltaet |
+| Fagstoff | Oppgaver |
+|---|---|
+| Vær og klima, klimasystemet, normal | 1, 2, 29d |
+| Innstråling, energibalanse, albedo, drivhuseffekt | 3, 4, 5 |
+| Årstider og solhøyde | 6 |
+| Lufttrykk, vind, Coriolis, lavtrykk, høytrykk | 7, 8, 29a |
+| Lokal sirkulasjon: pålandsvind, fralandsvind, føn | 9, 11 |
+| Nedbør: orografisk, konvektiv, frontnedbør, regnskygge | 10, 12, 13 |
+| Global sirkulasjon: Hadley, passat, ITCZ, vestavind, polarfront, jetstrøm | 14, 15, 17 |
+| Monsun | 16 |
+| Klimasoner | 18 |
+| Havstrømmer, dypvann | 19, 20 |
+| El Niño og La Niña | 21 |
+| Naturlige klimaendringer: Milanković, vulkaner, sola, plater | 22 |
+| Klimagasser, karbonkretsløp, utslipp | 23, 24, 25 |
+| Global oppvarming, klimamodeller | 26 |
+| Tilbakekoblinger, permafrost, vippepunkt | 27 |
+| Havnivå | 28 |
+| Ekstremvær: styrtregn, hetebølge, tropiske stormer | 29, 30, 31 |
+| Havforsuring, arter på flytting | 32 |
+| Utslippskutt, tilpasning, rettferdighet | 25, 28d, 33 |
 
 Testen sjekker at alle begrepene i begrepslista for klima er brukt i minst én oppgave.
 
@@ -84,4 +83,4 @@ python3 bilder.py is && python3 bilder.py flater && python3 bilder.py nasa /mapp
 BROWSER_EXECUTABLE=/opt/pw-browsers/chromium node tests/climate-exercises.cjs
 ```
 
-Testen svarer riktig på alle deloppgavene gjennom skjermbildet i 1120 × 640 og sjekker at spørsmål, figur og svar får plass, at feil svar gir et hint, at værkartet spilles av, og at Fagsamtale fungerer på pc og mobil. `DEL=1/3` kjører en tredel, så tre kan kjøres samtidig. `SKUDD=<mappe>` lagrer bilde av hvert riktige svar.
+Testen svarer riktig på alle deloppgavene gjennom skjermbildet i 1120 × 640 og sjekker at spørsmål, figur og svar får plass, at feil svar gir et hint, at værkartet spilles av, og at menyen er lik den for Indre og Ytre krefter. `DEL=1/3` kjører en tredel, så tre kan kjøres samtidig. `SKUDD=<mappe>` lagrer bilde av hvert riktige svar.

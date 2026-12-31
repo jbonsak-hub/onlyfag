@@ -38,15 +38,15 @@ const former = { 'atmosfæren': ['atmosfær', 'lufta'], 'corioliseffekten': ['co
     // 1. Data: filer finnes, fasiten er gyldig, og alle begrepene i lista er brukt.
     const page = await side({ width: 1120, height: 640 }); await page.goto(base + '/geografi.html');
     const alt = await page.evaluate(async v => {
-      const [{ oppgaver }, { steder }] = await Promise.all(['oppgaver', 'steder'].map(f => import(`/assets/geography/klimaoppgaver/${f}.js?v=${v}`)));
+      const { oppgaver } = await import(`/assets/geography/klimaoppgaver/oppgaver.js?v=${v}`);
       const kopi = o => JSON.parse(JSON.stringify(o, (k, w) => typeof w === 'function' || k === 'data' || k === 'grafer' ? undefined : w));
       const plukk = (liste, type) => liste.map(q => ({ id: q.id, title: q.title, type, deler: q.parts.map(d => { const k = d.kart ?? q.kart, x = k?.grafer?.[0]?.x; return { ...kopi(d), kart: k && kopi(k), graf: x && [x.min, x.maks] }; }) }));
-      return { oppgaver: plukk(oppgaver, 'oppgave'), steder: plukk(steder, 'sted') };
+      return { oppgaver: plukk(oppgaver, 'oppgave') };
     }, V);
-    const { oppgaver, steder } = alt, finnes = (...p) => fs.existsSync(path.join(root, 'assets/geography', ...p));
-    assert.ok(oppgaver.length >= 30, 'minst 30 oppgaver'); assert.ok(steder.length >= 15, 'minst 15 steder');
-    assert.equal(new Set([...oppgaver, ...steder].map(q => q.id)).size, oppgaver.length + steder.length, 'unike id-er');
-    for (const q of [...oppgaver, ...steder]) for (const [i, d] of q.deler.entries()) {
+    const { oppgaver } = alt, finnes = (...p) => fs.existsSync(path.join(root, 'assets/geography', ...p));
+    assert.ok(oppgaver.length >= 30, 'minst 30 oppgaver');
+    assert.equal(new Set(oppgaver.map(q => q.id)).size, oppgaver.length, 'unike id-er');
+    for (const q of oppgaver) for (const [i, d] of q.deler.entries()) {
       const navn = q.id + '/' + i, k = d.kart;
       assert.ok(d.prompt && d.label, navn + ' har spørsmål og navn'); assert.ok(d.answer || d.sjekk?.length >= 2, navn + ' har fasit');
       assert.ok(d.prompt.length < 330, navn + ' har kort oppgavetekst'); assert.ok((d.answer ?? '').length < 330, navn + ' har kort forklaring');
@@ -61,7 +61,7 @@ const former = { 'atmosfæren': ['atmosfær', 'lufta'], 'corioliseffekten': ['co
       if (q.type === 'oppgave') assert.ok(d.choices || d.plasser || d.pek || d.matching || d.still || d.sjekk, navn + ' kan besvares');
     }
     for (const id of ['k-perth', 'k-hawaii', 'k-florida', 'k-bengal', 'k-lytton', 'k-rondonia', 'k-batagaika', 'sornorge']) assert.ok(oppgaver.some(q => q.deler.some(d => d.kart?.id === id && d.kart.intro)), id + ' blir introdusert');
-    const tekst = JSON.stringify(alt).toLowerCase(), liste = [...html.match(/id="klima-begreper"[\s\S]*?<\/table>/)[0].matchAll(/<tr><td>([^<]+)<\/td>/g)].map(m => m[1].toLowerCase());
+    const tekst = (JSON.stringify(alt) + ['vaer', 'klima', 'endring', 'finn'].map(f => fs.readFileSync(path.join(root, 'assets/geography/fagsamtale/klima', f + '.js'), 'utf8')).join(' ')).toLowerCase(), liste = [...html.match(/id="klima-begreper"[\s\S]*?<\/table>/)[0].matchAll(/<tr><td>([^<]+)<\/td>/g)].map(m => m[1].toLowerCase());
     assert.ok(liste.length > 70); const mangler = liste.filter(b => !(former[b] ?? [b]).some(f => tekst.includes(f))); assert.deepEqual(mangler, [], 'alle begrepene i lista er med');
 
     // 2. Riktig svar godtas i alle deloppgavene, og alt nødvendig er synlig på en vanlig bærbar skjerm.
@@ -101,26 +101,17 @@ const former = { 'atmosfæren': ['atmosfær', 'lufta'], 'corioliseffekten': ['co
     }));
     assert.deepEqual(lave, [], 'spørsmål, figur og knapper får plass i 640 px høyde');
 
-    // 3. Galt svar gir hint, tidslinja spiller av, og fagsamtalen gjentar ikke steder.
+    // 3. Galt svar gir hint, tidslinja spiller av, og menyen er lik den for indre og ytre krefter.
     if (delNr === 1) {
       await apne(page, 'data-land-practice'); const rot = page.locator('#landform-klima'), nr = oppgaver.findIndex(q => q.id === 'co2-kurven'); await rot.locator('.land-task-picker').selectOption(String(nr)); await rot.locator('.land-practice-part').nth(1).click();
       const g = await rot.locator('.graf-lag').boundingBox(); await page.mouse.click(g.x + g.width * .2, g.y + g.height * .5); await rot.locator('.land-primary[aria-controls]').click();
       assert.match(await rot.locator('.land-practice-feedback').innerText(), /Finn 400/); assert.equal(await rot.locator('.land-practice-answer').isVisible(), false);
       await rot.locator('.land-task-picker').selectOption(String(oppgaver.findIndex(q => q.id === 'hans'))); await rot.locator('.land-practice-part').first().click(); await inn(rot);
       const tid = rot.locator('.kart-glider input'), forst = Number(await tid.inputValue()); await rot.locator('.kart-glider button').click(); await page.waitForTimeout(900); assert.ok(Number(await tid.inputValue()) > forst, 'værkartet spiller av');
-      for (const [viewport, valg] of [[{ width: 1120, height: 640 }, {}], [{ width: 390, height: 844 }, { hasTouch: true, isMobile: true }]]) {
-        const p = await side(viewport, valg); await apne(p, 'data-fagsamtale'); const r = p.locator('#fagsamtale-klima'), sett = [];
-        for (let i = 0; i < 11; i++) {
-          sett.push(await r.locator('h3').innerText()); await inn(r);
-          if (!i) { await r.locator('.land-practice-part').nth(1).click(); await r.locator('summary').click(); assert.ok(await r.locator('.svar-begreper li').count() >= 2); await r.locator('.land-primary[aria-controls]').click(); await r.locator('.svar-sjekk input').first().check(); assert.match(await r.locator('.svar-antall').innerText(), /^1 av \d$/); }
-          assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'ingen sideveis rulling');
-          await r.locator('.land-session-navigation button', { hasText: 'Nytt sted' }).click();
-        }
-        assert.equal(new Set(sett).size, 11, 'elleve ulike steder på rad: ' + sett); await p.context().close();
-      }
       await page.goto('about:blank'); await page.goto(base + '/geografi.html#klima-sporsmal'); await page.locator('#klima-sporsmal button', { hasText: 'Er du klar' }).click(); assert.ok(await page.locator('[data-geo-readiness="klima"] input').count() >= 20, 'sjekklista er fylt');
+      const meny = await page.evaluate(() => ['indre', 'ytre', 'klima'].map(t => [...document.querySelectorAll(`#${t}-sporsmal .test-mode-card strong`)].map(e => e.textContent))); assert.deepEqual(meny[2], meny[0]); assert.deepEqual(meny[1], meny[0]); assert.match(await page.locator('[data-fagsamtale="klima"]').getAttribute('href'), /geografi\/fagsamtale-klima\.html$/);
     }
     assert.deepEqual([...new Set(feil)], []);
-    console.log(`Vær og klima: ${antall} deloppgaver besvart riktig, ${liste.length} begreper dekket, ${steder.length} steder i fagsamtalen.`);
+    console.log(`Vær og klima: ${antall} deloppgaver besvart riktig, ${liste.length} begreper dekket.`);
   } finally { await browser?.close(); server.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });
