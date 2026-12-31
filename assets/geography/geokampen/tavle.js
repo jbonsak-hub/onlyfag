@@ -1,6 +1,6 @@
 // Resultatlista for en felles quiz. Den oppdateres mens laget spiller, og radene glir på plass.
-import { h, tall, tid, ikon, poengklasse } from './felles.js?v=4';
-import { info } from './moduler.js?v=4';
+import { h, tall, tid, ikon, poengklasse } from './felles.js?v=6';
+import { info } from './moduler.js?v=6';
 import { scoreUpdates } from '/geokampen/score-updates.js?v=1';
 export async function tavle({ el, kode, spiller, signal, api, url, spillknapp, qr, storQR, gå }) {
   const { quiz } = await api('/' + kode), n = quiz.layout.reduce((a, b) => a + b.count, 0); if (signal.aborted) return; document.title = quiz.title + ' · Resultater'; let data = null, lest = 0, valgt = null, forrige = '';

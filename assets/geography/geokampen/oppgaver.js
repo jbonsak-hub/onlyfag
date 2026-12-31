@@ -1,8 +1,8 @@
 /* De tretten øvelsene. Hver funksjon tegner én oppgave i kortet og på globusen, og gir tilbake en funksjon som viser fasiten.
    ctx: { k: kloden, v: landene, el: feltet i kortet, q: oppgaven, svar(), knapp(), hjem(), … } se app.js */
-import { h, tall, norm, klem, vent, ikon, si, varsle, poengklasse, FARGE, retning, himmel, landfelt } from './felles.js?v=4';
-import { iForm, km } from './klode.js?v=4';
-import { landFor } from './stedsland.js?v=4';
+import { h, tall, norm, klem, vent, ikon, si, varsle, poengklasse, FARGE, retning, himmel, landfelt } from './felles.js?v=6';
+import { iForm, km } from './klode.js?v=6';
+import { landFor } from './stedsland.js?v=6';
 const RAD = Math.PI / 180, flaggbilde = l => l.f ? h('img', { src: l.f, alt: '', class: 'fl', draggable: 'false' }) : h('span');
 const kmtekst = d => (d < 1 ? tall(d * 1000) + ' m' : d < 10 ? tall(d, 1) + ' km' : tall(d) + ' km');
 const egg = { europe: 'europa', asia: 'asia', africa: 'afrika', northAmerica: 'nord-amerika', southAmerica: 'sor-amerika', oceania: 'oseania' };

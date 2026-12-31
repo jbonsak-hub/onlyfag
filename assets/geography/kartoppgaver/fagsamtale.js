@@ -1,17 +1,17 @@
-// «Fagsamtale»: ett sted om gangen – beskriv det du ser, forklar hvordan det ble til, og gå videre.
+// «Fagsamtale med kart» for Vær og klima: ett sted om gangen – beskriv det du ser, forklar hvordan det ble til, og gå videre.
 import { renderPracticeQuestion } from '../landform-exercises/practice.js?v=20261230-2';
 import { el } from './kart.js?v=k7';
-import { steder } from './steder.js?v=k7';
+import { steder } from '../klimaoppgaver/steder.js?v=v2';
 
 const PAUSE = 10;
 
 function monter(tema, visModus) {
   const rot = document.getElementById('fagsamtale-' + tema), kort = document.querySelector(`[data-fagsamtale="${tema}"]`);
   if (!rot || !kort) return;
-  const liste = steder[tema], nokkel = 'geo-fagsamtale-' + tema;
+  const liste = steder, nokkel = 'geo-fagsamtale-' + tema;
   const knapp = (tekst, klasse = 'land-action') => el('button', { type: 'button', class: klasse }, tekst);
 
-  const tittel = el('h2', { tabindex: '-1' }, 'Fagsamtale'), tilbake = knapp('← Tilbake til test deg selv', 'land-action land-session-back');
+  const tittel = el('h2', { tabindex: '-1' }, 'Fagsamtale med kart'), tilbake = knapp('← Tilbake til test deg selv', 'land-action land-session-back');
   const velger = el('select', { class: 'land-task-picker', 'aria-label': 'Velg sted', title: 'Velg sted' }, ...liste.map((s, i) => el('option', { value: i }, s.title)));
   const nytt = knapp('Nytt sted'), neste = knapp('', 'land-action land-primary');
   const scene = el('div');
@@ -47,9 +47,5 @@ function monter(tema, visModus) {
   tilbake.addEventListener('click', () => { visModus('intro'); window.scrollTo(0, 0); kort.focus({ preventScroll: true }); });
 }
 
-monter('indre', modus => window.showIndreTestMode(modus));
-monter('ytre', modus => window.showYtreTestMode(modus));
-import('../klimaoppgaver/steder.js?v=v2').then(({ steder: klima }) => {
-  steder.klima = klima; monter('klima', modus => window.showKlimaTestMode(modus));
-  if (document.getElementById('klima-test-fagsamtale')?.classList.contains('active')) document.querySelector('[data-fagsamtale="klima"]').click();
-});
+monter('klima', modus => window.showKlimaTestMode(modus));
+if (document.getElementById('klima-test-fagsamtale')?.classList.contains('active')) document.querySelector('[data-fagsamtale="klima"]').click();

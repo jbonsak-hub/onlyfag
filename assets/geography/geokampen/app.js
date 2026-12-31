@@ -1,11 +1,11 @@
 // Geokampen. Én globus er spillbrettet for alle øvelsene.
-import { h, tall, tid, norm, klem, vent, ikon, lager, si, varsle, poengklasse, FARGE } from './felles.js?v=4';
-import { MODUL, REKKE, OMRADE, NIVA, HJEM, fordel, info } from './moduler.js?v=4';
-import { Klode, lesLand, lesFormer, km } from './klode.js?v=4';
-import { OVELSE } from './oppgaver.js?v=4';
-import { LokalOkt, FellesOkt, api, evner, forklar, KODE, nyNokkel, motor } from './okt.js?v=4';
-import { tavle } from './tavle.js?v=4';
-import { kjennetegn, rader } from './spor.js?v=4';
+import { h, tall, tid, norm, klem, vent, ikon, lager, si, varsle, poengklasse, FARGE } from './felles.js?v=6';
+import { MODUL, REKKE, OMRADE, NIVA, HJEM, fordel, info } from './moduler.js?v=6';
+import { Klode, lesLand, lesFormer, km } from './klode.js?v=6';
+import { OVELSE } from './oppgaver.js?v=6';
+import { LokalOkt, FellesOkt, api, evner, forklar, KODE, nyNokkel, motor } from './okt.js?v=6';
+import { tavle } from './tavle.js?v=6';
+import { kjennetegn, rader } from './spor.js?v=6';
 const $ = s => document.querySelector(s), ROT = new URL('.', import.meta.url), hent = n => fetch(new URL(n, ROT)).then(r => { if (!r.ok) throw Error(n); return r.json(); });
 const app = $('#app'), kort = $('#kort'), kart = $('#kart'), scene = $('#scene'), smal = matchMedia('(max-width:820px)'), beroring = matchMedia('(pointer:coarse)');
 let k, v, tilbud, okt = null, avbryt = null, omrade = 'verden'; const S = Object.assign({ omrade: 'verden', niva: 'blandet', lengde: 'middels', valgt: REKKE.slice(), antall: null }, lager.les('oppsett', {})); S.valgt = S.valgt.filter(m => MODUL[m]);

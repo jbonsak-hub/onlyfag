@@ -10,7 +10,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'p
 const rot = new URL('..', import.meta.url).pathname, TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 const tjener = http.createServer(async (q, r) => { try { const f = normalize(join(rot, decodeURIComponent(new URL(q.url, 'http://x').pathname))); if (!f.startsWith(rot)) throw 0; const b = await readFile(f.endsWith('/') ? f + 'index.html' : f); r.writeHead(200, { 'content-type': TYPE[extname(f)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } });
 await new Promise(k => tjener.listen(0, '127.0.0.1', k));
-const adr = `http://127.0.0.1:${tjener.address().port}/prototyper/fagsamtale.html?utengl`, DELER = 4;
+const adr = `http://127.0.0.1:${tjener.address().port}/geografi/fagsamtale.html?utengl`, DELER = 4;
 const leser = await chromium.launch();
 test.after(async () => { await leser.close(); tjener.close(); });
 
@@ -33,7 +33,8 @@ const gjennom = async ([ider, galt]) => {
     for (let i = 0; i < fs.na.steg.length && i < 12; i++) {
       if (i) fs.visSteg(i); const st = fs.na.steg[i], q = st.q;
       if (!kort.querySelector('.sp')?.textContent) feil('mangler spørsmål');
-      if (q.fig && !await vent(() => st.fig?.querySelector('svg')?.childElementCount || st.fig?.querySelector('img')?.naturalWidth)) feil('tom figur ' + q.fig);
+      if (q.fig && !await vent(() => st.fig?.querySelector('canvas,svg > *') || st.fig?.querySelector('img')?.naturalWidth)) feil('tom figur ' + q.fig);
+      const etterfig = () => [...kort.querySelectorAll('figure.fig')].some(f => f.dataset.fig === q.etter); if (q.etter && etterfig()) feil('figuren vises før svaret');
       if (!q.t || q.t === 'forklar') hoved().click();
       else if (q.t === 'valg') { const v = [...kort.querySelectorAll('.valg')]; if (v.length !== q.alt.length) feil('feil antall svar'); const rett = q.alt[q.rett || 0]; v.find(b => (b.textContent.replace(/^\d/, '').trim() === rett) === !galt).click(); }
       else if (q.t === 'anslag') { const f = kort.querySelector('input'); f.value = galt ? q.min : q.riktig; f.dispatchEvent(new Event('input')); hoved().click(); }
@@ -45,6 +46,7 @@ const gjennom = async ([ider, galt]) => {
       if (!await vent(() => st.ferdig)) { feil(`${q.t} blir ikke ferdig`); break; }
       if (!galt && q.t !== 'forklar' && q.t && st.poeng() < .99) feil(`${q.t}: riktig svar gir ${st.poeng()}`);
       if (galt && ['valg', 'klikk'].includes(q.t) && st.poeng() > .5) feil(`${q.t}: galt svar gir ${st.poeng()}`);
+      if (q.etter && !etterfig()) feil('figuren mangler etter svaret');
       if (hoved().disabled) feil('kommer ikke videre'); if (kort.scrollWidth > kort.clientWidth + 1) feil('kortet er for smalt'); if (/undefined|\bNaN\b|\[object/.test(kort.textContent)) feil('feil i teksten: ' + kort.textContent.slice(0, 160));
     }
   }
@@ -54,6 +56,15 @@ test('alle spørsmål kan besvares riktig og galt', { timeout: 280000 }, async (
   const start = await side({ width: 1200, height: 640 }), ider = await start.p.evaluate(() => fs.STEDER.map(s => s.id)); await start.c.close(); assert.ok(ider.length > 150);
   const r = await Promise.all(Array.from({ length: DELER }, async (_, d) => { const s = await side(d % 2 ? { width: 390, height: 760 } : { width: 1200, height: 640 }); const mine = ider.filter((_, i) => i % DELER === d), a = await s.p.evaluate(gjennom, [mine, false]), b = await s.p.evaluate(gjennom, [mine.filter((_, i) => i % 2 === 0), true]); await s.c.close(); return [...a, ...b.map(x => 'galt svar: ' + x), ...s.feil]; }));
   assert.deepEqual(r.flat(), []);
+});
+test('temaet følger inngangen eleven brukte', { timeout: 60000 }, async () => {
+  for (const tema of ['ytre', 'indre']) {
+    const { p, c, feil } = await side({ width: 1200, height: 640 }); await p.evaluate(t => localStorage.setItem('fagsamtale:tema', JSON.stringify(t)), tema === 'ytre' ? 'indre' : 'ytre');
+    await p.goto(adr + '&tema=' + tema); await p.waitForFunction(() => window.fs?.na?.s);
+    assert.equal(await p.locator('#tema [aria-pressed=true]').getAttribute('data-tema'), tema); assert.match(await p.locator('#hjem').getAttribute('href'), new RegExp('#' + tema + '-sporsmal$'));
+    for (let i = 0; i < 5; i++) { assert.equal(await p.evaluate(() => fs.na.s.tema), tema); await p.locator('.bunn .lenke').first().click(); await p.waitForTimeout(80); }
+    await p.locator('#tema [data-tema=begge]').click(); assert.match(p.url(), /tema=begge/); assert.match(await p.locator('#hjem').getAttribute('href'), new RegExp('#' + tema + '-sporsmal$')); assert.deepEqual(feil, []); await c.close();
+  }
 });
 test('tastatur, stedsliste, kartlag og tema', { timeout: 60000 }, async () => {
   const { p, c, feil } = await side({ width: 1200, height: 640 }, '#marianene'); await p.keyboard.press('Enter'); await p.waitForFunction(() => fs.na.fase === 'steg');

@@ -4,21 +4,22 @@
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("geoDarkMode")==="1"?"dark":"light"}catch(_){}</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Fagsamtale på globusen · OnlyFag</title>
+  <title>Fagsamtale med kart · OnlyFag</title>
+  <link rel="canonical" href="https://onlyfag.no/geografi/fagsamtale.html">
   <meta name="description" content="Øv til fagsamtale om indre og ytre krefter. Kartet flyr til steder over hele verden, og du forklarer det du ser.">
   <link rel="stylesheet" href="/assets/site-nav.css?v=20261201-2">
-  <link rel="stylesheet" href="/assets/geography/fagsamtale/stil.css?v=1">
+  <link rel="stylesheet" href="/assets/geography/fagsamtale/stil.css?v=2">
   <link rel="preload" as="fetch" crossorigin href="/assets/geography/geokampen/data/land.json?v=1">
-  <link rel="modulepreload" href="/assets/geography/physical-globe/tiles.js?v=g55">
+  <link rel="modulepreload" href="/assets/geography/physical-globe/tiles.js?v=g56">
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
   <script src="/assets/analytics.js" defer></script>
   <script src="/assets/usage.js?v=1" defer referrerpolicy="no-referrer"></script>
-  <script type="module" src="/assets/geography/fagsamtale/app.js?v=1"></script>
+  <script type="module" src="/assets/geography/fagsamtale/app.js?v=2"></script>
 </head>
 <body>
 <main id="app" class="g">
-  <h1 class="skjult">Fagsamtale på globusen</h1>
+  <h1 class="skjult">Fagsamtale med kart</h1>
   <div id="kart" class="kart"></div>
   <div id="tegneflate" class="tegneflate" hidden></div>
   <header class="topp">
@@ -29,7 +30,7 @@
     <button type="button" class="pille" id="steder" aria-haspopup="dialog">Steder</button>
     <button type="button" class="pille" id="lagknapp" aria-expanded="false" aria-controls="lag">Kartlag</button>
     <div class="lag" id="lag">
-      <div class="seg" id="kartvalg" role="group" aria-label="Kart"><button type="button" data-kart="t">Terreng</button><button type="button" data-kart="s">Satellitt</button></div>
+      <div class="seg" id="kartvalg" role="group" aria-label="Kart"><button type="button" data-kart="k">Kombinert</button><button type="button" data-kart="t">Terreng</button><button type="button" data-kart="s">Satellitt</button></div>
       <button type="button" class="pille" data-lag="plater" aria-pressed="false">Plategrenser</button>
       <button type="button" class="pille" data-lag="vulkaner" aria-pressed="false">Vulkaner</button>
       <button type="button" class="pille" data-lag="skjelv" aria-pressed="false">Jordskjelv</button>
@@ -39,12 +40,13 @@
   </header>
   <section id="kort" class="kort" aria-live="polite"><p class="venter">Laster kartet …</p></section>
   <div id="tegnforklaring" class="tegnforklaring" hidden></div>
+  <p id="flyfoto" class="flyfoto" hidden>Flybilde: Esri, Maxar, Earthstar Geographics og GIS User Community</p>
   <div class="zoom"><button type="button" id="inn" aria-label="Zoom inn">+</button><button type="button" id="ut" aria-label="Zoom ut">−</button></div>
 </main>
 <dialog id="liste" class="dialog" aria-labelledby="liste-t"></dialog>
 <dialog id="om" class="dialog smal" aria-labelledby="om-t">
   <header><h2 id="om-t">Kilder</h2><button type="button" class="rund" data-lukk aria-label="Lukk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></button></header>
-  <p><b>Satellittbilder:</b> <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless 2024</a> fra EOX, med endrede Copernicus Sentinel-data.</p>
+  <p><b>Satellittbilder:</b> <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless 2024</a> fra EOX, med endrede Copernicus Sentinel-data. <b>Flybilder helt nær:</b> <a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9" target="_blank" rel="noopener">World Imagery</a> fra Esri, Maxar, Earthstar Geographics og GIS User Community.</p>
   <p><b>Høyder og havbunn:</b> <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">Terrain Tiles</a> (Mapzen, Kartverket, USGS, NASA, NOAA med flere). <b>Vann:</b> EC JRC/Google.</p>
   <p><b>Plategrenser:</b> Bird (2003), Nordpil, ODC-BY. <b>Plategrensenes fart:</b> UNAVCO/EarthScope. <b>Jordskjelv:</b> USGS, styrke 5 eller mer, 1994–2023. <b>Vulkaner:</b> Smithsonian Institution, Global Volcanism Program.</p>
   <p><b>Marin grense, løsmasser og berggrunn:</b> Inneholder data under Norsk lisens for offentlige data (NLOD) tilgjengeliggjort av Norges geologiske undersøkelse (NGU). Løsmassene er et detaljuttrekk fra Statens vegvesen og dekker ikke alt.</p>

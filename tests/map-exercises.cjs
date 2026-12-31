@@ -1,4 +1,4 @@
-/* Kartoppgavene under Indre og Ytre krefter: data, rettede svar, brikker med mus/trykk/tastatur og fagsamtalen. */
+/* Kartoppgavene under Indre og Ytre krefter: data, rettede svar, brikker med mus/trykk/tastatur og menyen. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { chromium } = require('playwright');
@@ -49,10 +49,9 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
     await page.goto(base + '/geografi.html');
     const oversikt = await page.evaluate(async v => {
       const { practiceQuestions } = await import('/assets/geography/landform-exercises/practice-data.js?v=' + v);
-      const { steder } = await import('/assets/geography/kartoppgaver/steder.js?v=k7');
       const { intro, kjent } = await import('/assets/geography/kartoppgaver/intro.js?v=k7');
       const ut = [];
-      for (const [tema, liste] of [['indre', practiceQuestions.indre], ['ytre', practiceQuestions.ytre], ['indre', steder.indre], ['ytre', steder.ytre]])
+      for (const [tema, liste] of [['indre', practiceQuestions.indre], ['ytre', practiceQuestions.ytre]])
         for (const q of liste) for (const [i, del] of (q.parts ?? [q]).entries()) {
           const kart = del.kart ?? (del.map || del.figure || del.reconstruction ? null : q.kart);
           ut.push({ navn: `${tema}/${q.id}/${i}`, prompt: del.prompt, flere: (q.parts?.length ?? 1) > 1, label: del.label, fasit: Boolean(del.answer || del.sjekk?.length),
@@ -229,32 +228,18 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
     assert.match(await brok('25'), /\? cm per år/); assert.match(await rot.locator('.land-practice-feedback').innerText(), /kyst til kyst/);
     assert.match(await brok('250'), /25 000 000 cm.*25 000 000 år.*1,0 cm per år/);
 
-    // 5. Fagsamtalen: skjult stedsnavn, sjekkliste og ingen gjentakelse på ti steder. Mobil uten sideveis rulling.
+    // 5. «Fagsamtale med kart» åpner med temaet eleven kom fra, og menyen får plass på mobil.
     for (const [viewport, valg] of [[{ width: 1366, height: 768 }, {}], [{ width: 390, height: 844 }, { hasTouch: true, isMobile: true }]]) {
       const p = await side(viewport, valg);
       for (const tema of ['indre', 'ytre']) {
-        await apne(p, tema, 'data-fagsamtale');
-        const r = p.locator('#fagsamtale-' + tema), sett = [];
-        for (let i = 0; i < 11; i++) {
-          sett.push(await r.locator('h3').innerText());
-          if (i === 0) {
-            assert.ok(await r.locator('.land-practice-intro').count(), 'fagsamtalen begynner med hvor stedet er'); await inn(r);
-            await r.locator('.land-practice-part').nth(1).click();
-            assert.equal(await r.locator('a', { hasText: 'Google Earth' }).isVisible(), false, 'lenka røper ikke stedet');
-            await r.locator('summary').click(); assert.ok(await r.locator('.svar-begreper li').count() >= 3);
-            await r.locator('.land-primary[aria-controls]').click();
-            await r.locator('.svar-sjekk input').first().check();
-            assert.match(await r.locator('.svar-antall').innerText(), /^1 av \d$/);
-            assert.match(await r.locator('a', { hasText: 'Google Earth' }).getAttribute('href'), /^https:\/\/earth\.google\.com\/web\/@/);
-          }
-          await r.locator('.land-session-navigation button', { hasText: 'Nytt sted' }).click();
-        }
-        assert.equal(new Set(sett).size, 11, 'elleve ulike steder på rad: ' + sett);
+        await p.goto(base + '/geografi.html#' + tema + '-sporsmal'); const kort = p.locator(`[data-fagsamtale="${tema}"]`); await kort.waitFor();
+        assert.match(await kort.getAttribute('href'), new RegExp(`geografi/fagsamtale\\.html\\?tema=${tema}$`));
+        for (const b of await p.locator(`#${tema}-sporsmal .test-meny img`).all()) { await b.scrollIntoViewIfNeeded(); await b.evaluate(e => e.decode()); }
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'ingen sideveis rulling');
       }
       await p.context().close();
     }
     assert.deepEqual(feil, []);
-    console.log(`Kartoppgaver: ${oversikt.length} spørsmål kontrollert, svar, brikker, glidere og fagsamtale virker.`);
+    console.log(`Kartoppgaver: ${oversikt.length} spørsmål kontrollert, svar, brikker, glidere og meny virker.`);
   } finally { await browser?.close(); server.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

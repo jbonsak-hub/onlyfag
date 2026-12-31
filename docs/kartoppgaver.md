@@ -3,7 +3,8 @@
 Oppgavene med fysiske kart ligger i `assets/geography/kartoppgaver/`. De brukes to steder i `geografi.html`:
 
 - **Oppgaver til temaet**: `indre.js` og `ytre.js` legger nye deloppgaver til oppgavene som finnes fra før (`deler`), og nye oppgaver mellom dem (`oppgaver`). Sammenslåingen skjer i `withMaps` nederst i `landform-exercises/practice-data.js`.
-- **Fagsamtale**: `steder.js` har stedene, `fagsamtale.js` viser dem. Hvert sted har tre spørsmål: beskriv, forklar, gå videre. Overskriften sier bare hvor i verden stedet ligger. Stedsnavn og lenka til Google Earth vises først sammen med fasiten. De ti siste stedene gjentas ikke.
+- **Menyen «Test deg selv»** (alle temaene): stilen er i `assets/geography/test-meny/meny.css`, og bildene lages med `scripts/fagsamtale/lag-menybilder.cjs`.
+- **Fagsamtale med kart** for indre og ytre krefter er en egen side, se `docs/fagsamtale-globus.md`.
 
 ## Filer
 

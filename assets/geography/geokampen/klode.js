@@ -68,7 +68,7 @@ export class Klode {
     const gl = new URLSearchParams(location.search).has('utengl') ? null : this.kart.getContext('webgl2', { alpha: true, depth: false, antialias: false, powerPreference: 'high-performance' });
     if (!gl) return this.be();
     try {
-      const [{ createTiles }, { composition }, { favourite: f }] = await Promise.all([import('../physical-globe/tiles.js?v=g55'), import('../physical-globe/lab.js?v=g54'), import('../physical-globe/settings.js?v=g39-5450ce57')]);
+      const [{ createTiles }, { composition }, { favourite: f }] = await Promise.all([import('../physical-globe/tiles.js?v=g56'), import('../physical-globe/lab.js?v=g54'), import('../physical-globe/settings.js?v=g39-5450ce57')]);
       this.fliser = createTiles(gl, { canvas: this.kart, radiusFraction: ANDEL, composition, effects: { layers: new Float32Array(f.slice(0, 4).map(v => v / 100)), landStyle: new Float32Array(f.slice(4).map(v => v / 100)), terrainOnly: false }, redraw: () => this.be(), detail: this.detalj });
       this.vedStart?.();
       this.kart.addEventListener('webglcontextlost', e => { e.preventDefault(); this.fliser = null; this.be(); });

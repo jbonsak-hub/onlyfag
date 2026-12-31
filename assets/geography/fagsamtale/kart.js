@@ -1,6 +1,6 @@
 /* Kartet i Fagsamtale: globusen fra Geokampen med terrengvisning og kartlag (plategrenser, vulkaner, jordskjelv, flater og linjer).
    Lagene ligger mellom kartet og nålene. Alt annet, også kamera og nåler, kommer fra Klode. */
-import { Klode, Strek, vek } from '../geokampen/klode.js?v=5';
+import { Klode, Strek, vek } from '../geokampen/klode.js?v=6';
 const RAD = Math.PI / 180, TAU = 2 * Math.PI, klem = (v, a, b) => Math.max(a, Math.min(b, v)), her = f => new URL('data/' + f, import.meta.url);
 export const GRENSER = { spredning: { farge: '#53e9ff', navn: 'Platene går fra hverandre' }, kollisjon: { farge: '#ff7055', navn: 'Platene går mot hverandre' }, glide: { farge: '#ffd557', navn: 'Platene glir sidelengs' } };
 export const DYBDE = [{ til: 70, farge: '#ffd84d', navn: '0–70 km' }, { til: 300, farge: '#ff7b35', navn: '70–300 km' }, { til: 999, farge: '#c13bd6', navn: '300–700 km' }];
@@ -14,7 +14,7 @@ export const last = {
   plater: () => lager.plater ??= hent(her('plater.json?v=1')).then(j => j.map((g, i) => ({ type: ['spredning', 'kollisjon', 'glide'][i], linjer: g.map(linje) }))),
   piler: () => lager.piler ??= hent(her('piler.json?v=1')).then(j => j.map(([lon, lat, retning, fart, par]) => ({ lon, lat, retning, fart, par, v: vek(lon, lat) }))),
   vulkaner: () => lager.vulkaner ??= hent(her('vulkaner.json?v=1')).then(j => j.map(([lon, lat, hoyde, type, navn]) => ({ lon, lat, hoyde, type, navn, v: vek(lon, lat) }))),
-  flater: () => lager.flater ??= hent(her('flater.json?v=1')).then(j => Object.fromEntries(Object.entries(j).map(([k, f]) => [k, { ...f, s: f.l ? f.p.map(linje) : f.p.map(p => p.map(linje)) }]))),
+  flater: () => lager.flater ??= hent(her('flater.json?v=2')).then(j => Object.fromEntries(Object.entries(j).map(([k, f]) => [k, { ...f, s: f.l ? f.p.map(linje) : f.p.map(p => p.map(linje)) }]))),
   skjelv: () => lager.skjelv ??= hent(her('skjelv.bin?v=1'), 'bin').then(b => {
     const n = new DataView(b).getUint32(0, true), lo = new Int16Array(b, 4, n), la = new Int16Array(b, 4 + 2 * n, n), d = new Uint16Array(b, 4 + 4 * n, n), m = new Uint8Array(b, 4 + 6 * n, n), v = new Float32Array(3 * n);
     for (let i = 0; i < n; i++) { const [x, y, z] = vek(lo[i] / 90, la[i] / 180); v[3 * i] = x; v[3 * i + 1] = y; v[3 * i + 2] = z; }
@@ -24,10 +24,13 @@ export const last = {
 for (const k in last) { const f = last[k]; last[k] = () => { const p = f(); p.catch(() => delete lager[k]); return p; }; }
 
 export class Kart extends Klode {
-  constructor(el, valg) { super(el, { ...valg, detalj: true }); this.data = {}; this.paaLag = { plater: false, piler: false, vulkaner: false, skjelv: false }; this.grenser = this.visGrenser = 0; this.figurer = []; this.boks = null; this.terreng = false; }
-  vedStart() { this.fliser.setTerrain(this.terreng, true); this.vedKlart?.(); }
+  constructor(el, valg) { super(el, { ...valg, detalj: true }); this.data = {}; this.paaLag = { plater: false, piler: false, vulkaner: false, skjelv: false }; this.grenser = this.visGrenser = 0; this.figurer = []; this.boks = null; this.visning = 'k'; this.naer = null; }
+  vedStart() { this.settKart(this.visning, true); this.skarpt(this.naer); this.vedKlart?.(); }
   get harTerreng() { return !!this.fliser?.detail; }
-  settTerreng(paa, straks) { this.terreng = paa; this.fliser?.setTerrain(paa, straks); this.be(); }
+  // k: satellittfarger med relieff, t: terreng i høydefarger, s: bare satellitt
+  settKart(k, straks) { this.visning = k; this.fliser?.setTerrain(k === 't', straks); this.fliser?.setJoined(k === 'k', straks); this.be(); }
+  // Flybilder nær steder der noe lite skal synes, med god margin rundt. null: bare satellittbilder.
+  skarpt(se) { this.naer = se; this.maks = se ? 32000 : 4800; this.fliser?.setClose?.(se && { lat: se.p[0] * Math.PI / 180, lon: se.p[1] * Math.PI / 180, km: Math.max(8, se.km * (se.foto ? 5 : 3)), max: 17, from: se.foto }); }
   hentFlater() { return last.flater(); }
   async settLag(navn, paa) {
     this.paaLag[navn] = paa; if (paa && !this.data[navn]) this.data[navn] = await last[navn](); this.lagT = performance.now(); this.be();
@@ -44,6 +47,7 @@ export class Kart extends Klode {
   }
   tegnPil(c, x, y, a, l, farge, b = 4) { const s = Math.sin(a), k = -Math.cos(a), X = x + s * l, Y = y + k * l, p = () => { c.beginPath(); c.moveTo(x - s * l * .0, y - k * l * .0); c.lineTo(X - s * b * 1.6, Y - k * b * 1.6); }; p(); c.lineWidth = b + 3; c.strokeStyle = 'rgba(8,20,30,.65)'; c.stroke(); const spiss = u => { c.beginPath(); c.moveTo(X + s * u, Y + k * u); c.lineTo(X - s * (b * 3 + u) - k * (b * 1.9 + u), Y - k * (b * 3 + u) + s * (b * 1.9 + u)); c.lineTo(X - s * (b * 3 + u) + k * (b * 1.9 + u), Y - k * (b * 3 + u) - s * (b * 1.9 + u)); c.closePath(); }; spiss(2); c.fillStyle = 'rgba(8,20,30,.65)'; c.fill(); p(); c.lineWidth = b; c.strokeStyle = farge; c.stroke(); spiss(0); c.fillStyle = farge; c.fill(); }
   egneLag(c, t) {
+    const fly = !!this.fliser?.aerial && this.visning !== 't'; if (fly !== this.flybilde) { this.flybilde = fly; this.vedFlybilde?.(fly); }
     let mer = false; const { plater, piler, vulkaner, skjelv } = this.data, m = this.m, R = this.R, X = this.cx, Y = this.cy, W = this.W, H = this.H;
     for (const f of this.figurer) {
       const u = this.rolig.matches ? 1 : klem((t - f.t0) / (f.ms || 450), 0, 1); if (u < 1) mer = true; if (u <= 0) continue; const syn = f.s.filter(s => this.synes(s)); if (!syn.length) continue;

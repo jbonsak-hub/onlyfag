@@ -14,7 +14,7 @@ test('Alle steder har det de trenger, og id-ene er unike', () => {
   assert.equal(new Set(STEDER.map(s => s.id)).size, STEDER.length); assert.ok(STEDER.length > 150);
   for (const s of STEDER) {
     assert.ok(['indre', 'ytre'].includes(s.tema) && s.emne && s.navn, s.id);
-    if (s.p) { assert.ok(Math.abs(s.p[0]) <= 90 && Math.abs(s.p[1]) <= 180 && s.km > 2, s.id); assert.ok(s.intro.length > 40, s.id + ' mangler innledning'); } else assert.ok(s.finn, s.id);
+    if (s.p) { assert.ok(Math.abs(s.p[0]) <= 90 && Math.abs(s.p[1]) <= 180 && s.km > 1.5, s.id); assert.ok(s.intro.length > 40, s.id + ' mangler innledning'); } else assert.ok(s.finn, s.id);
   }
 });
 
@@ -27,6 +27,7 @@ test('Spørsmålene har svar, og alt de viser til finnes', () => {
     if (q.t === 'anslag') assert.ok(q.riktig > q.min && q.riktig < q.max && q.slakk < q.max - q.min, her);
     if (q.t === 'rekke') assert.ok(q.ledd.length >= 3, her);
     if (q.t === 'par') assert.equal(new Set(q.par.map(p => p.svar)).size, q.par.length, her);
+    if (q.etter) assert.ok(FIGURER.includes(q.etter), her);
     if (q.fig) { const [a, b] = q.fig.split(/[:|]/); if (q.fig.startsWith('snitt:')) assert.ok(snitt[b], her); else if (a.includes('.')) assert.ok(existsSync(new URL('assets/geography/landform-exercises/practice-figures/' + a, ROT)), her); else assert.ok(FIGURER.includes(a), her); }
     for (const t of [...(q.tegn || []), ...(q.fasit?.tegn || []), ...(q.mal?.f ? [q.mal] : []), ...(q.linje?.f ? [q.linje] : [])]) assert.ok(t.l || flater[t.f], her + ' ' + t.f);
     for (const l of [...(q.lag || []), ...(q.fasit?.lag || [])]) assert.ok(['plater', 'piler', 'vulkaner', 'skjelv'].includes(l), her);

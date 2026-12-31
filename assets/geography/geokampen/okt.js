@@ -1,6 +1,6 @@
 /* En økt er én spillers runde. Den lokale økta trekker og retter i nettleseren,
    den felles økta snakker med quizserveren. Resten av spillet merker ikke forskjell. */
-import { lager } from './felles.js?v=4';
+import { lager } from './felles.js?v=6';
 const LOKAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname), API = LOKAL ? '/monster' : 'https://onlyfag-geography-scores.jack-bonsak.workers.dev/monster';
 export const MELDING = { not_found: 'Fant ikke quizen. Sjekk koden.', invalid_name: 'Bruk et kort navn uten lenker, @ eller vinkelparenteser.', invalid_config: 'Oppsettet kan ikke brukes. Velg færre oppgaver.', invalid_answer: 'Svaret kunne ikke registreres. Prøv igjen.', expired: 'Runden er utløpt. Start på nytt.', retry: 'Runden er åpen et annet sted. Last inn siden på nytt.', rate_limited: 'Mange spiller fra samme nett akkurat nå. Vent litt og prøv igjen.' };
 export const forklar = e => MELDING[e?.code] || 'Fikk ikke kontakt med quizserveren. Prøv igjen.';
@@ -13,7 +13,7 @@ export const nyNokkel = () => Array.from(crypto.getRandomValues(new Uint8Array(3
 // Hva serveren kan. En eldre server kjenner bare de ti første øvelsene, uten område og nivå.
 let kan; export const evner = () => kan ||= api('/evner').catch(e => { if (e.code !== 'not_found') kan = null; return { eldre: true }; });
 
-export const motor = (() => { let p; return () => p ||= import('./motor.js?v=4').catch(e => { p = null; throw e; }); })();
+export const motor = (() => { let p; return () => p ||= import('./motor.js?v=6').catch(e => { p = null; throw e; }); })();
 
 // Hint med innhold: et utsnitt, et navn eller en verdensdel. I GeoGrid er hintet en liste med trekk.
 const fast = t => !!t && typeof t === 'object' && !Array.isArray(t);

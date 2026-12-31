@@ -1,19 +1,19 @@
 /* Fagsamtale på globusen. Hvert sted starter langt ute med en kort innledning. Så zoomer kartet inn, og spørsmålene kommer ett om gangen.
    Stedene ligger i indre.js og ytre.js, og oppgavene der eleven finner stedet selv, i finn.js. Se docs/fagsamtale-globus.md. */
 import { h } from '../geokampen/felles.js?v=4';
-import { lesLand } from '../geokampen/klode.js?v=5';
-import { Kart, GRENSER, DYBDE } from './kart.js?v=1';
-import { figur } from './figurer.js?v=1';
-import { lagSteg } from './svar.js?v=1';
-import { indre } from './indre.js?v=1';
-import { ytre } from './ytre.js?v=1';
-import { finn } from './finn.js?v=1';
+import { lesLand } from '../geokampen/klode.js?v=6';
+import { Kart, GRENSER, DYBDE } from './kart.js?v=2';
+import { figur } from './figurer.js?v=2';
+import { lagSteg } from './svar.js?v=2';
+import { indre } from './indre.js?v=2';
+import { ytre } from './ytre.js?v=2';
+import { finn } from './finn.js?v=2';
 
 const $ = id => document.getElementById(id), app = $('app'), kort = $('kort'), PAUSE = 45;
 const lager = { les(k, r) { try { return JSON.parse(localStorage.getItem('fagsamtale:' + k)) ?? r; } catch { return r; } }, skriv(k, v) { try { localStorage.setItem('fagsamtale:' + k, JSON.stringify(v)); } catch { /* uten lagring */ } } };
 export const STEDER = [...indre, ...ytre, ...finn];
 const smal = matchMedia('(max-width:760px)'), sok = new URLSearchParams(location.search);
-let kart, tema = ['indre', 'ytre', 'begge'].includes(sok.get('tema')) ? sok.get('tema') : lager.les('tema', 'indre'), nylig = lager.les('nylig', []), resultat = lager.les('resultat', {}), na = null, bruker = {}, trekkNr = 0;
+let kart, hjemme = 'indre', tema = ['indre', 'ytre', 'begge'].includes(sok.get('tema')) ? sok.get('tema') : lager.les('tema', 'indre'), nylig = lager.les('nylig', []), resultat = lager.les('resultat', {}), na = null, bruker = {}, trekkNr = 0;
 
 // ---- små hjelpere ----
 const IKON = { ut: 'M14 4h6v6m0-6-8 8M10 5H5v14h14v-5', lukk: 'm6 6 12 12m0-12L6 18' };
@@ -36,7 +36,7 @@ function forklar() {
   for (const t of [...(st?.q.tegn || []), ...(st?.ferdig && st.q.fasit?.tegn || [])]) if (t.navn) rad.push(r(t.f && !/^(vei|vannskille)-/.test(t.f) ? 'fl' : '', t.farge, t.navn));
   $('tegnforklaring').replaceChildren(...rad); $('tegnforklaring').hidden = !rad.length;
 }
-function settKart(k) { kart.settTerreng(k === 't'); for (const b of $('kartvalg').children) b.setAttribute('aria-pressed', String(b.dataset.kart === k)); }
+function settKart(k) { kart.settKart(k); for (const b of $('kartvalg').children) b.setAttribute('aria-pressed', String(b.dataset.kart === k)); }
 const fly = (se, valg = {}) => kart.fly({ lat: se.p[0], lon: se.p[1], zoom: Math.max(1, kart.kmZoom(se.km)) }, { tak: 2600, ...valg });
 const nål = m => ({ lat: m.p[0], lon: m.p[1], farge: m.farge || '#c92a5b', navn: m.navn, ...(m.b ? { type: 'tall', tekst: m.b } : m.fjell ? { type: 'fjell', navn: m.fjell === true ? undefined : m.fjell } : { type: m.type || 'prikk' }), vent: m.vent });
 // Håndtegnede linjer får myke svinger. Lange elveløp fra kartdata har nok punkter fra før.
@@ -50,7 +50,7 @@ async function tegnKart() {
   kart.nål([...(q.merk || []), ...(f?.merk || []), ...(st.egne || [])].map(nål)); const flater = T.some(t => t.f) ? await kart.hentFlater().catch(() => ({})) : {}; if (na.steg[na.i] !== st) return;
   kart.tegnFigurer(T.flatMap(t => {
     if (!t.f) return [{ punkter: mykLinje(t.l).flatMap(([a, b]) => [b, a]), strek: t.farge || '#fff', bredde: t.bredde || 3.4, stiplet: t.stiplet, pil: t.pil, ms: t.ms || 900, vent: t.vent }];
-    const g = flater[t.f]; if (!g) return []; return g.l ? [{ punkter: g.s[0], strek: t.farge, bredde: t.bredde || 3, ms: t.ms || 2600, vent: t.vent, pil: t.pil }] : [{ ringer: g.s.flat(), fyll: t.farge, dekk: t.dekk ?? .38, strek: t.kant === false || /^(mg|leire|sand)-/.test(t.f) ? null : t.farge, bredde: 1.6, kant: false }];
+    const g = flater[t.f]; if (!g) return []; return g.l ? [{ punkter: g.s[0], strek: t.farge, bredde: t.bredde || 3, ms: t.ms || 2600, vent: t.vent, pil: t.pil }] : [{ ringer: g.s.flat(), fyll: t.farge, dekk: t.dekk ?? .38, strek: t.kant === false || /^(leire|sand)-/.test(t.f) ? null : /^mg-/.test(t.f) ? '#0b3f8f' : t.farge, bredde: /^mg-/.test(t.f) ? 1 : 1.6, kant: false }];
   })); forklar();
 }
 // Kartet ligger i ro mellom spørsmålene, men finner tilbake hvis eleven har flyttet det langt unna.
@@ -66,7 +66,8 @@ function trekk() {
   const letEtter = trekkNr % 4 === 3; let liste = alle.filter(s => !sperret.has(s.id) && !!s.finn === letEtter && !sist.includes(s.emne)); if (liste.length < 3) liste = alle.filter(s => !sperret.has(s.id));
   const vekt = s => { const r = resultat[s.id]; return r == null ? 4 : r < .5 ? 2.5 : 1; }; let t = Math.random() * liste.reduce((a, s) => a + vekt(s), 0); return liste.find(s => (t -= vekt(s)) <= 0) || liste[0];
 }
-function settTema(t) { tema = t; lager.skriv('tema', t); for (const b of $('tema').children) b.setAttribute('aria-pressed', String(b.dataset.tema === t)); $('hjem').href = '/geografi.html#' + (t === 'ytre' ? 'ytre' : 'indre') + '-sporsmal'; }
+// Temaet står i adressen (?tema=ytre), så det følger inngangen eleven brukte.
+function settTema(t) { tema = t; lager.skriv('tema', t); for (const b of $('tema').children) b.setAttribute('aria-pressed', String(b.dataset.tema === t)); if (t !== 'begge') hjemme = t; $('hjem').href = '/geografi.html#' + hjemme + '-sporsmal'; const u = new URL(location); if (u.searchParams.get('tema') !== t) { u.searchParams.set('tema', t); history.replaceState(history.state, '', u); } }
 
 // ---- kortet ----
 const hel = t => t.replace(/(\p{L})-(\p{L})/gu, '$1\u2011$2');
@@ -82,9 +83,9 @@ async function visSted(s, { straks } = {}) {
   lagre(); const v = s.bygg ? { ...s, ...s.bygg() } : s; nylig = [...nylig.filter(i => i !== s.id), s.id].slice(-60); lager.skriv('nylig', nylig); bruker = {};
   history.replaceState(null, '', location.pathname + location.search + '#' + s.id);
   na = { s: v, steg: v.spm.map(q => lagSteg(q, vert)), i: 0, lengst: 0, fase: v.p ? 'intro' : 'steg' }; delete app.dataset.velg; lavt(false); $('tegneflate').hidden = true;
-  kart.nål([]); kart.tegnFigurer([]); kart.linje([]); settKart(v.kart || (v.tema === 'indre' ? 't' : 's')); visLag();
+  kart.nål([]); kart.tegnFigurer([]); kart.linje([]); settKart(v.kart || 'k'); visLag();
   if (!v.p) { kart.visBoks(null); fly({ p: v.start || [kart.lat * .5 + 8, kart.lon], km: v.fra || 12800 }, { tak: 1500 }); return visSteg(0); }
-  const se = { p: v.p, km: v.km, ...v.spm[0].se }; kart.visBoks({ lat: se.p[0], lon: se.p[1], km: Math.max(se.km * 1.1, 1) });
+  const se = { p: v.p, km: v.km, ...v.spm[0].se }; kart.skarpt(se.km <= 80 && !v.grov ? { ...se, foto: v.foto } : null); kart.visBoks({ lat: se.p[0], lon: se.p[1], km: Math.max(se.km * 1.1, 1) });
   const inn = knapp('Zoom inn', () => zoomInn(se)), langt = { p: v.ute || [v.p[0] * .8, v.p[1]], km: v.fra || 11000 };
   kort.replaceChildren(hode(), h('div', { class: 'steg' }, h('p', { class: 'intro' }, v.intro), h('div', { class: 'bunn' }, knapp('Et annet sted', nytt, 'lenke svak'), inn))); tilTopps();
   await fly(langt, straks ? { ms: 0 } : { tak: 1700 }); await kart.klar; const her = na; setTimeout(() => { if (na === her && na.fase === 'intro') kart.forhent({ lat: se.p[0], lon: se.p[1], zoom: kart.kmZoom(se.km) }); }, 350);
@@ -96,9 +97,12 @@ function lavt(paa) { if (app.hasAttribute('data-lav') === paa) return; app.toggl
 function visSteg(i, framme) {
   const st = na.steg[i], q = st.q; na.fase = 'steg'; na.i = i; na.lengst = Math.max(na.lengst, i); lavt(!!(st.velger || st.tegner) && !st.ferdig && !q.fig && !q.fakta); if (q.kart) settKart(q.kart); if (q.lag || i === 0) bruker = {};
   const base = na.base || (na.s.p && { p: na.s.p, km: na.s.km }); if (!framme) { if (q.se) fly({ p: q.se.p || base.p, km: q.se.km || base.km }); else if (base && i > 0) sikte({ ...base, ...na.steg.slice(0, i).reverse().map(t => t.q.se).find(Boolean) }); }
-  app.toggleAttribute('data-velg', !!st.velger && !st.ferdig); tegneflate(st); st.el ||= bygg(st); oppdater(); tegnKart(); visLag(); tilTopps();
+  const her = { ...base, ...q.se }; kart.skarpt(her.p && her.km <= 80 && !na.s.grov ? { ...her, foto: na.s.foto } : null);
+  app.toggleAttribute('data-velg', !!st.velger && !st.ferdig); tegneflate(st); st.el ||= bygg(st); figurEtter(st); oppdater(); tegnKart(); visLag(); tilTopps();
 }
 function bygg(st) { const q = st.q; return h('div', { class: 'steg' }, q.fakta ? h('p', { class: 'fakta' }, q.fakta) : null, h('p', { class: 'sp', tabindex: '-1' }, q.sp), q.fig ? st.fig = figur(q.fig) : null, st.felt()); }
+// En figur som røper svaret, kommer først når eleven har svart.
+function figurEtter(st) { if (!st.ferdig || !st.q.etter || st.fig) return; st.fig = figur(st.q.etter); st.el.append(st.fig); st.el.classList.add('har-etter'); }
 function oppdater() {
   const st = na.steg[na.i], sist = na.i === na.steg.length - 1, s = na.s; st.fig?.classList.toggle('vis', !!st.ferdig);
   const hoved = st.ferdig ? knapp(sist ? 'Nytt sted' : 'Neste spørsmål', () => sist ? nytt() : visSteg(na.i + 1)) : st.knapp?.();
@@ -110,7 +114,7 @@ const vert = {
   get kart() { return kart; }, get na() { return na; }, oppdater: () => { oppdater(); },
   tegn: () => tegnKart(), rull: e => requestAnimationFrame(() => { const b = kort.getBoundingClientRect(), r = e.getBoundingClientRect(), bunn = kort.querySelector('.bunn')?.offsetHeight || 0; if (r.bottom > b.bottom - bunn) kort.scrollBy({ top: Math.min(r.top - b.top - 10, r.bottom - b.bottom + bunn + 6), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }),
   // Svaret er gitt: vis fasit i kart og figur.
-  ferdig(st) { st.ferdig = true; delete app.dataset.velg; lavt(false); tegneflate(st); oppdater(); tegnKart(); visLag(); if (st.q.fasit?.kart) settKart(st.q.fasit.kart); if (st.q.fasit?.se) fly({ ...(na.base || { p: na.s.p, km: na.s.km }), ...st.q.se, ...st.q.fasit.se }); if (st.svarEl) vert.rull(st.svarEl); },
+  ferdig(st) { st.ferdig = true; delete app.dataset.velg; lavt(false); tegneflate(st); figurEtter(st); oppdater(); tegnKart(); visLag(); if (st.q.fasit?.kart) settKart(st.q.fasit.kart); if (st.q.fasit?.se) fly({ ...(na.base || { p: na.s.p, km: na.s.km }), ...st.q.se, ...st.q.fasit.se }); if (st.svarEl) vert.rull(st.svarEl); },
   // Oppgavene i finn.js: stedet eleven fant, bestemmer resten av spørsmålene.
   videre(st, v) { na.s = { ...na.s, navn: v.navn, land: v.land }; na.base = { p: v.p, km: v.km }; na.steg.push(...v.spm.map(q => lagSteg(q, vert))); },
 };
@@ -136,7 +140,7 @@ function visListe() {
 // ---- start ----
 const verden = lesLand(await (await fetch('/assets/geography/geokampen/data/land.json?v=1')).json());
 kart = new Kart($('kart'), { verden, klikk: p => { const st = na?.fase === 'steg' && na.steg[na.i]; if (p && st && !st.ferdig) st.klikk?.(p); } });
-kart.sett(felt(), 0); kart.zoom = 1; addEventListener('resize', () => kart.sett(felt(), 0));
+kart.vedFlybilde = paa => { $('flyfoto').hidden = !paa; }; kart.sett(felt(), 0); kart.zoom = 1; addEventListener('resize', () => kart.sett(felt(), 0));
 settTema(tema);
 $('tema').addEventListener('click', e => { const t = e.target.closest('[data-tema]')?.dataset.tema; if (t && t !== tema) { settTema(t); if (!na || !passer(na.s)) nytt(); } });
 $('kartvalg').addEventListener('click', e => { const k = e.target.closest('[data-kart]')?.dataset.kart; if (k) settKart(k); });

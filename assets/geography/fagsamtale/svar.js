@@ -2,8 +2,8 @@
    forklar  si det høyt, og sammenlign med punktene   valg   flervalg            klikk   finn stedet i kartet
    tegn     tegn en strek i kartet                    rekke  sett i rekkefølge   par     sett navn på bokstavene i kartet   anslag  dra til et tall */
 import { h } from '../geokampen/felles.js?v=4';
-import { km, vek } from '../geokampen/klode.js?v=5';
-import { last } from './kart.js?v=1';
+import { km, vek } from '../geokampen/klode.js?v=6';
+import { last } from './kart.js?v=2';
 const stokk = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, tall = n => n.toLocaleString('nb-NO').replace(/\s/g, '\u00a0');
 const knapp = (t, f, k = 'hoved', av) => h('button', { type: 'button', class: k.includes('lenke') ? k : 'knapp ' + k, disabled: av, on: { click: f } }, t);
 const dom = (ok, t) => h('b', { class: 'dom ' + (ok ? 'god' : 'bom') }, t), avsnitt = t => t == null ? [] : (Array.isArray(t) ? t : [t]).map(x => h('p', {}, x));
@@ -41,8 +41,8 @@ const typer = {
       tegner: true, felt: () => boks, poeng: () => poeng,
       ekstra: () => [knapp(st.flytter ? 'Tegn' : 'Flytt kartet', () => { st.flytter = !st.flytter; const f = document.getElementById('tegneflate'); f.hidden = st.flytter; v.oppdater(); }, 'lenke')],
       knapp: () => knapp(st.strek ? 'Svar' : 'Tegn i kartet', async () => {
-        const L = await fasitlinje(q.linje, v.kart), d = avvik(st.strek, L), ok = d.snitt < q.km && d.dekket > .55; poeng = ok ? 1 : d.snitt < q.km * 2.2 ? .5 : 0;
-        boks.append(st.svarEl = h('div', { class: 'svar' }, dom(poeng > 0, ok ? 'Godt truffet' : poeng ? 'Nesten' : 'Et stykke unna'), h('p', {}, `Streken din ligger i snitt ${kmTekst(d.snitt)} fra ${q.hva}.` + (d.dekket < .55 && d.snitt < q.km * 2 ? ' Den dekker bare en del av linja.' : '')), ...avsnitt(q.svar))); v.ferdig(st);
+        const L = await fasitlinje(q.linje, v.kart), d = avvik(st.strek, L), krav = Math.max(q.km, .07 * (q.se?.km || v.na.s.km || 0)), ok = d.snitt < krav && d.dekket > .5; poeng = ok ? 1 : d.snitt < krav * 2 ? .5 : 0; // streken vurderes etter hvor stort utsnittet er
+        boks.append(st.svarEl = h('div', { class: 'svar' }, dom(poeng > 0, ok ? 'Godt truffet' : poeng ? 'Nesten' : 'Et stykke unna'), h('p', {}, `Streken din ligger i snitt ${kmTekst(d.snitt)} fra ${q.hva}.` + (d.dekket < .5 && d.snitt < krav * 2 ? ' Den dekker bare en del av linja.' : '')), ...avsnitt(q.svar))); v.ferdig(st);
       }, 'hoved', !st.strek),
     };
   },
@@ -102,5 +102,6 @@ export async function fasitlinje(l) {
 }
 export function avvik(strek, L) {
   const jevn = []; let sum = 0; for (let i = 1; i < strek.length; i++) sum += km(strek[i - 1], strek[i]); const steg = sum / 60; let r = 0; jevn.push(strek[0]); for (let i = 1; i < strek.length; i++) { r += km(strek[i - 1], strek[i]); if (r >= steg) { jevn.push(strek[i]); r = 0; } }
-  const snitt = jevn.reduce((a, p) => a + Math.min(...L.map(l => langs(p, l))), 0) / jevn.length; let tot = 0, dek = 0; const naer = Math.max(snitt * 2.5, sum * .06); for (const l of L) for (let i = 1; i < l.length; i++) { const w = km(l[i - 1], l[i]); tot += w; if (langs(l[i], jevn) < naer) dek += w; } return { snitt, dekket: tot ? dek / tot : 0 };
+  // En strek som fortsetter forbi enden av linja, trekker ikke ned.
+  const ender = L.flatMap(l => [l[0], l.at(-1)]), inne = jevn.filter(p => { const a = Math.min(...L.map(l => langs(p, l))); return !ender.some(e => km(p, e) < a * 1.001 + .001); }), maal = inne.length > jevn.length * .6 ? inne : jevn, snitt = maal.reduce((a, p) => a + Math.min(...L.map(l => langs(p, l))), 0) / maal.length; let tot = 0, dek = 0; const naer = Math.max(snitt * 2.5, sum * .06); for (const l of L) for (let i = 1; i < l.length; i++) { const w = km(l[i - 1], l[i]); tot += w; if (langs(l[i], jevn) < naer) dek += w; } return { snitt, dekket: tot ? dek / tot : 0 };
 }

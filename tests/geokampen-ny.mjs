@@ -161,7 +161,7 @@ test('Hintet i Worldle og Tradle gir verdensdelen og halverer poengene', async (
 });
 
 test('Fasiten sier hvilket land stedet ligger i', async () => {
-  const GEO = '../assets/geography/geokampen/', les = f => JSON.parse(readFileSync(new URL(GEO + 'data/' + f, import.meta.url))), { lesLand } = await import(GEO + 'klode.js?v=4'), { landFor } = await import(GEO + 'stedsland.js?v=4');
+  const GEO = '../assets/geography/geokampen/', les = f => JSON.parse(readFileSync(new URL(GEO + 'data/' + f, import.meta.url))), { lesLand } = await import(GEO + 'klode.js?v=6'), { landFor } = await import(GEO + 'stedsland.js?v=4');
   const D = lesLand(les('land.json')), v = { land: D.land, andre: D.andre, navn: new Map(D.land.map(l => [l.n, l])) }, sted = (navn, lat, lon) => landFor(v, navn, { lat, lon }).navn;
   // Hovedstedene på globusen skal havne i sitt eget land.
   for (const l of D.land) if (l.p) { const f = landFor(v, 'X', { lat: l.p[1], lon: l.p[0] }); assert.ok(f.land.includes(l) || ['Monaco', 'Vatikanstaten', 'Tuvalu', 'Kypros', 'Israel', 'Palestina', 'Jordan'].includes(l.n), l.n + ' ' + f.navn); }

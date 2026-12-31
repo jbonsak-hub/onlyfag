@@ -1,0 +1,28 @@
+/* Kortene under «Test deg selv»: to store med bilde, så de korte øvingene med ikon. */
+.test-meny { --kort: #fff; --kant: #d9e3de; --blekk: #16302a; --dus: #51625b; --farge: #b4472a; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 14px 0 4px; }
+.dark-mode .test-meny { --kort: #18212b; --kant: #2c3946; --blekk: #f1f6fa; --dus: #aebdc9; }
+.test-meny[data-tema="ytre"] { --farge: #14738f; }
+.test-meny[data-tema="klima"] { --farge: #2867c4; }
+.dark-mode .test-meny { --farge: #ff9a6b; }
+.dark-mode .test-meny[data-tema="ytre"] { --farge: #5cc8e6; }
+.dark-mode .test-meny[data-tema="klima"] { --farge: #7fb4ff; }
+.test-meny .test-mode-card, body.dark-mode .test-meny .test-mode-card { grid-column: span 2; display: grid; grid-template-columns: 46px minmax(0, 1fr); align-content: center; column-gap: 12px; min-height: 76px; padding: 10px 14px; border: 1px solid var(--kant); border-radius: 14px; background: var(--kort); color: var(--blekk); font: inherit; text-align: left; text-decoration: none; box-shadow: 0 1px 3px rgba(15, 35, 45, .06); transition: transform .18s, border-color .18s, box-shadow .18s; }
+.test-meny .test-mode-card img { grid-row: span 2; width: 46px; height: 46px; align-self: center; }
+.test-meny .test-mode-card strong, body.dark-mode .test-meny .test-mode-card strong { align-self: end; margin: 0; color: var(--blekk); font-size: 15.5px; font-weight: 700; line-height: 1.3; }
+.test-meny .test-mode-card span, body.dark-mode .test-meny .test-mode-card span { color: var(--dus); font-size: 13.5px; line-height: 1.4; }
+.test-meny .test-mode-card:not(:has(span)) strong { align-self: center; grid-row: span 2; }
+.test-meny .stor.test-mode-card, body.dark-mode .test-meny .stor.test-mode-card { grid-column: span 3; display: block; padding: 0 0 14px; overflow: hidden; border-radius: 18px; }
+.test-meny .stor.test-mode-card img { display: block; width: 100%; height: auto; aspect-ratio: 960 / 440; object-fit: cover; margin-bottom: 12px; border-bottom: 4px solid var(--farge); transition: filter .2s; }
+.test-meny .stor.test-mode-card strong, body.dark-mode .test-meny .stor.test-mode-card strong { padding: 0 16px; margin-bottom: 2px; font-size: 18.5px; letter-spacing: -.01em; }
+.test-meny .stor.test-mode-card span { display: block; padding: 0 16px; font-size: 14.5px; }
+.test-meny .test-mode-card:is(:hover, .active), body.dark-mode .test-meny .test-mode-card:is(:hover, .active) { transform: translateY(-2px); border-color: var(--farge); background: var(--kort); box-shadow: 0 8px 22px rgba(15, 35, 45, .16); }
+.test-meny .test-mode-card:focus-visible { outline: 3px solid var(--farge); outline-offset: 2px; }
+.test-meny .stor.test-mode-card:hover img { filter: brightness(1.07) saturate(1.06); }
+body .test-meny.to .test-mode-card, body.dark-mode .test-meny.to .test-mode-card { grid-column: span 3; }
+#indre-sporsmal, #ytre-sporsmal, #klima-sporsmal, #ressurs-sporsmal, #demografi-sporsmal { scroll-margin-top: 110px; }
+@media (max-width: 760px) {
+  .test-meny { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  body .test-meny.to .test-mode-card, body.dark-mode .test-meny.to .test-mode-card, .test-meny .test-mode-card, .test-meny .stor.test-mode-card, body.dark-mode .test-meny .test-mode-card, body.dark-mode .test-meny .stor.test-mode-card { grid-column: auto; }
+  .test-meny .stor.test-mode-card img { aspect-ratio: 960 / 400; }
+}
+@media (prefers-reduced-motion: reduce) { .test-meny .test-mode-card { transition: none; } .test-meny .test-mode-card:hover { transform: none; } }

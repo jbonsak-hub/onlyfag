@@ -7,6 +7,9 @@
 // Close-ups continue with EOX Sentinel-2, Mapzen terrain and the JRC map of
 // surface water in the same grid.
 const eox='https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/';
+// Aerial photos for chosen places, only below the finest satellite level.
+const aerial='https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/';
+const eoxUrl=(z,x,y)=>eox+z+'/'+y+'/'+x+'.jpg',aerialUrl=(z,x,y)=>aerial+z+'/'+y+'/'+x;
 const heightSource='https://elevation-tiles-prod.s3.amazonaws.com/terrarium/';
 const jrc='https://storage.googleapis.com/global-surface-water/tiles2021/occurrence/';
 // The water map ends at 78 degrees north and 59 south.
@@ -19,7 +22,7 @@ const fadeTime=260;
 // metres, slope and shade in half floats, so the view can be coloured by the
 // highest and lowest ground on screen, and flat land gets a stronger light.
 const terrainView={
-  uniforms:`uniform float terrain;uniform vec3 relief;   // lowest and highest metre, exaggeration
+  uniforms:`uniform float terrain,joined;uniform vec3 relief;   // lowest and highest metre, exaggeration
 vec3 tint(float t){
   vec3 c=mix(vec3(.420,.590,.390),vec3(.640,.735,.480),smoothstep(0.,.18,t));
   c=mix(c,vec3(.850,.810,.600),smoothstep(.14,.40,t));
@@ -35,17 +38,30 @@ vec3 sound(float d){
   return mix(c,vec3(.030,.120,.270),smoothstep(5600.,9500.,d));
 }
 float slopeLight(vec2 g,vec2 from){return max(0.,(dot(g,from)*.71+.71)/sqrt(1.+dot(g,g)));}
+float hillLight(vec2 g){return .62*slopeLight(g,vec2(.707,.707))+.2*slopeLight(g,vec2(1.,.1))+.18*slopeLight(g,vec2(.1,1.));}
 `,
   read:`vec4 fine=tile(heightMap,heightIndex,q,dx,dy,heightCell,heightAt);
   // The photo takes a softer shade than the bare ground, so cliffs do not glitter.
   float soften=terrain<1. ? mix(tile(heightMap,heightIndex,q,dx*2.6,dy*2.6,heightCell,heightAt).a,fine.a,terrain) : fine.a;
+  // The joined view keeps the full shade of the front page globe. The plain photo keeps little.
+  soften=mix(soften,mix(128./255.,fine.a,joined),(1.-terrain)*mix(.72*smoothstep(4.,9.,zoomLevel),1.,joined));
   vec2 height=vec2(soften,(128.+127.*sign(fine.r)*sqrt(min(1.,fine.r>0. ? fine.r/5000. : -fine.r/6000.)))/255.);
   vec3 atlasBed=ground.rgb;float atlasLake=ground.a;`,
   paint:`if(terrain<1.){
       // Dark forest and shaded valleys are lifted by how dark the wider area is.
       vec3 around=blurred(q,dx*24.,dy*24.);
       float lift=mix(1.,clamp(.27/max(.06,dot(around,vec3(.3,.59,.11))),1.,1.65),(1.-wet)*smoothstep(5.,9.,zoomLevel));
+      lift=1.+(lift-1.)*mix(.55,.34,joined);
       c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.-.42*(lift-1.))*lift;
+      // Close up, gentle slopes get the light of the terrain view, so ravines and terraces show.
+      if(joined>0.){
+        vec2 g=fine.gb*min(relief.z,2.2)*pow(length(fine.gb)+.012,-.33);
+        float light=clamp(hillLight(g)/.71*.8,0.,1.3),shown=joined*smoothstep(40.,260.,zoomLevel)*.7*(1.-wet);
+        c*=mix(vec3(1.),mix(vec3(.30,.34,.46),vec3(1.30,1.27,1.20),light),shown);
+      }
+      // Snow keeps its shape instead of turning into one white field.
+      float top=max(c.r,max(c.g,c.b));
+      if(top>.66)c*=mix(1.,(.66+.32*(1.-exp((.66-top)/.32)))/top,smoothstep(5.,9.,zoomLevel));
     }
     if(terrain>0.){
       float close=smoothstep(6.5,11.,zoomLevel);
@@ -53,7 +69,7 @@ float slopeLight(vec2 g,vec2 from){return max(0.,(dot(g,from)*.71+.71)/sqrt(1.+d
       if(close>0.){
         // Gentle slopes get more contrast than steep ones, so moraines and terraces show beside mountains.
         vec2 g=fine.gb*relief.z*pow(length(fine.gb)+.008,-.33);
-        float light=.62*slopeLight(g,vec2(.707,.707))+.2*slopeLight(g,vec2(1.,.1))+.18*slopeLight(g,vec2(.1,1.));
+        float light=hillLight(g);
         // Some satellite tiles have no clear sea colour. No dry land lies this deep.
         // Dark lava on steep slopes can be mistaken for water. The bottoms of the largest lakes are below sea level, but they are not sea.
         float slope=length(fine.gb),still=wet*(1.-smoothstep(.22,.42,slope)*smoothstep(6.,30.,fine.r));
@@ -202,6 +218,8 @@ void main(){
       wet=max(wet,fill*(1.-smoothstep(.36,.46,land.b))*(1.-smoothstep(.06,.12,level)));
       // Without the water map: below sea level and almost black in the photo.
       wet=max(wet,drought*smoothstep(-.002,-.02,level)*(1.-smoothstep(.09,.17,bright)));
+      // The water map has holes far out at sea. No dry land lies this deep.
+      wet=max(wet,1.-smoothstep(-.42,-.32,level));
       if(north>.9783||north<-.856)wet=smoothstep(-.004,-.016,level)*(1.-smoothstep(.3,.5,bright));
     }
     float drowned=mix(atlas,wet,near);
@@ -301,7 +319,7 @@ function uniforms(gl,program){
   return out;
 }
 
-const keyOf=(z,x,y)=>(z*16384+y)*16384+x;
+const keyOf=(z,x,y)=>(z*262144+y)*262144+x;
 const nodes=new Map();
 // Centre, bounding sphere and lowest latitude of a map tile.
 export function node(z,x,y){
@@ -325,8 +343,9 @@ export function node(z,x,y){
 }
 
 // Visible tiles, coarser towards the edge of the globe where they are seen
-// from the side. radius, width and height are in device pixels.
-export function select({lat,lon,radius,width,height},{sharp,max}){
+// from the side. radius, width and height are in device pixels. `close` is a
+// circle where finer tiles exist: {v,r,max}, with r as a chord on a unit globe.
+export function select({lat,lon,radius,width,height},{sharp,max,close}){
   const st=Math.sin(lat),ct=Math.cos(lat),sl=Math.sin(lon),cl=Math.cos(lon);
   const right=width/2/radius,top=height/2/radius,out=[];
   function visit(z,x,y){
@@ -336,7 +355,8 @@ export function select({lat,lon,radius,width,height},{sharp,max}){
     const dx=Math.abs(b*cl-a*sl),dy=Math.abs(c*ct-forward*st);
     if(dx-t.reach>right||dy-t.reach>top)return;
     const tilt=Math.min(1,Math.max(.05,depth+t.reach));
-    if(z<max && tau*radius*t.scale*Math.sqrt(tilt)>sharp*size*2**z){
+    const end=z<max||!close||Math.hypot(a-close.v[0],b-close.v[1],c-close.v[2])>close.r+t.reach?max:close.max;
+    if(z<end && tau*radius*t.scale*Math.sqrt(tilt)>sharp*size*2**z){
       for(let i=0;i<4;i++)visit(z+1,2*x+(i&1),2*y+(i>>1));
     }else{
       t.distance=dx*dx+dy*dy;
@@ -371,7 +391,7 @@ class Pyramid{
   choose(camera,frame){
     let sharp=this.sharp;
     // A very large screen asks for more tiles than there is room for.
-    do{this.leaves=select(camera,{sharp,max:this.max});sharp*=1.25;}while(this.leaves.length>this.layers-44);
+    do{this.leaves=select(camera,{sharp,max:this.max,close:this.close});sharp*=1.25;}while(this.leaves.length>this.layers-44);
     this.wanted.clear();
     for(let z=1;z<=2;z++)for(let i=0;i<4**z;i++)this.want(z,i%2**z,Math.floor(i/2**z),frame);
     for(const {z,x,y} of this.leaves){
@@ -413,7 +433,7 @@ class Pyramid{
     const list=[];
     let level=1,fading=false;
     const add=(z,x,y,deep)=>{
-      if(!this.tiles.has(keyOf(z,x,y))&&deep&&z<this.max){
+      if(!this.tiles.has(keyOf(z,x,y))&&deep&&z<(this.close?.max||this.max)){
         // While zooming out, keep finer tiles until the coarser one is ready.
         const children=[0,1,2,3].filter(i=>this.tiles.has(keyOf(z+1,2*x+(i&1),2*y+(i>>1))));
         if(children.length===4){for(const i of children)add(z+1,2*x+(i&1),2*y+(i>>1),false);return;}
@@ -571,6 +591,14 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
       worker.postMessage({id:job.id,z:job.n,x:job.x,y:job.y,detail});
     });
   }
+  // Above level 14 only aerial photos exist. A place can ask for them earlier where the satellite photo is poor.
+  function photoUrl(z,x,y){
+    const c=photo.close;
+    if(z>14)return aerialUrl(z,x,y);
+    if(!c||z<c.from)return eoxUrl(z,x,y);
+    const n=2**z,lon=(x+.5)/n*2*Math.PI-Math.PI,lat=Math.atan(Math.sinh(Math.PI*(1-2*(y+.5)/n))),k=Math.cos(lat);
+    return k*Math.cos(lon)*c.v[0]+k*Math.sin(lon)*c.v[1]+Math.sin(lat)*c.v[2]>Math.cos(c.r)?aerialUrl(z,x,y):eoxUrl(z,x,y);
+  }
   function begin(job){
     active++;
     job.state='loading';
@@ -578,7 +606,7 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
     const timer=setTimeout(()=>controller.abort(),15000);
     const {kind,n,x,y}=job;
     const load=kind==='height'?heights(job):image(
-      kind==='photo'?eox+n+'/'+y+'/'+x+'.jpg':kind==='water'?jrc+n+'/'+x+'/'+y+'.png':
+      kind==='photo'?photoUrl(n,x,y):kind==='water'?jrc+n+'/'+x+'/'+y+'.png':
         local+(kind==='bed'?'bed/':'')+n+'-'+x+'-'+y+'.webp'+version,signal,kind==='photo'||kind==='water');
     load.then(data=>{
       if(jobs.get(job.id)!==job){data.close?.();return;}
@@ -622,7 +650,7 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
     const economy=navigator.connection?.saveData?1.8:1;
     all.forEach((pyramid,i)=>{
       const kind=names[i];
-      pyramid.sharp=[1.12,1.35,detail&&wantTerrain?1.25:1.9,1.6][i]*economy;
+      pyramid.sharp=[1.12,1.35,detail&&(wantTerrain||wantJoined)?1.25:1.9,1.6][i]*economy;
       if(kind==='water')pyramid.max=zoom<3.5?5:12;
       pyramid.choose(camera,frame);
       const missing=(z,x,y,priority)=>{
@@ -671,7 +699,7 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
   }
   still('caps.webp',6);
   // The terrain view fades in, and its colours follow the ground on screen.
-  let terrain=0,wantTerrain=false;
+  let terrain=0,wantTerrain=false,joined=0,wantJoined=false;
   const range={lo:0,hi:1000,gain:2,set:false};
   function survey(step){
     const lows=[],highs=[],rough=[];
@@ -697,11 +725,11 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
     const turn=++coming,rest=Math.min(2,devicePixelRatio||1),width=canvas.clientWidth*rest,height=canvas.clientHeight*rest;
     if(navigator.connection?.saveData)return 0;
     const camera={lat,lon,radius:Math.min(width,height)*radiusFraction*zoom,width,height},list=new Map();
-    for(const [pyramid,source,flip,end] of [[photo,eox,true,'.jpg'],[all[names.indexOf('height')],heightSource,false,'.png']]){
-      for(const {z,x,y,distance} of select(camera,{sharp:pyramid.sharp,max:pyramid.max})){
+    for(const [pyramid,url] of [[photo,photoUrl],[height,(z,x,y)=>heightSource+z+'/'+x+'/'+y+'.png']]){
+      for(const {z,x,y,distance} of select(camera,pyramid)){
         for(const up of [2,0]){
           const n=z-up,a=x>>up,b=y>>up;
-          if(n>5&&!pyramid.tiles.has(keyOf(n,a,b)))list.set(source+n+'/'+(flip?b+'/'+a:a+'/'+b)+end,distance-up*4);
+          if(n>5&&!pyramid.tiles.has(keyOf(n,a,b)))list.set(url(n,a,b),distance-up*4);
         }
       }
     }
@@ -728,7 +756,16 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
       for(const [id,job] of jobs)if(job.state==='loading'){jobs.delete(id);job.controller.abort();}
     },
     get detail(){return detail;},
+    // Sharper photos within km of a place, or null. `aerial` tells when they are on screen.
+    setClose(place){
+      const c=place&&Math.cos(place.lat);
+      photo.close=place&&{v:[c*Math.cos(place.lon),c*Math.sin(place.lon),Math.sin(place.lat)],r:place.km/6371,max:place.max||17,from:place.from||15};
+      redraw();
+    },
+    get aerial(){return photo.level>=(photo.close?.from||15);},
     prime,
+    // The satellite photo lit by the terrain.
+    setJoined(on,now){wantJoined=on;if(now)joined=on?1:0;redraw();},
     setTerrain(on,now){wantTerrain=on;if(now)terrain=on?1:0;if(!on||now)range.set=false;redraw();},
     setNight(on){
       wantNight=on;
@@ -768,8 +805,10 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
       if(dayNight!==goal)dayNight=Math.abs(goal-dayNight)<.004?goal:dayNight+(goal-dayNight)*(1-Math.exp(-step/220));
       const relief=wantTerrain?1:0;
       if(terrain!==relief)terrain=Math.abs(relief-terrain)<.01?relief:terrain+(relief-terrain)*(1-Math.exp(-step/130));
-      const adapting=detail&&terrain>0&&zoom>5&&survey(step);
-      this.busy=more||!compiled||dayNight!==goal||terrain!==relief||adapting;
+      const lit=wantJoined?1:0;
+      if(joined!==lit)joined=Math.abs(lit-joined)<.01?lit:joined+(lit-joined)*(1-Math.exp(-step/130));
+      const adapting=detail&&(terrain>0||joined>0)&&zoom>4&&survey(step);
+      this.busy=more||!compiled||dayNight!==goal||terrain!==relief||joined!==lit||adapting;
       gl.clear(gl.COLOR_BUFFER_BIT);
       if(!ready)return radius;
       for(const [i,p] of all.entries()){
@@ -792,7 +831,7 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
       gl.uniform1f(at.terrainOnly,effects.terrainOnly?1:0);
       gl.uniform4fv(at.effects,effects.layers);
       gl.uniform2fv(at.landStyle,effects.landStyle);
-      if(detail){gl.uniform1f(at.terrain,terrain);gl.uniform3f(at.relief,range.lo,range.hi,range.gain);}
+      if(detail){gl.uniform1f(at.terrain,terrain);gl.uniform1f(at.joined,joined);gl.uniform3f(at.relief,range.lo,range.hi,range.gain);}
       const a=sunLon-lon,forward=Math.cos(sunLat)*Math.cos(a);
       sun[0]=Math.cos(sunLat)*Math.sin(a);
       sun[1]=Math.sin(sunLat)*ct-forward*st;

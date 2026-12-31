@@ -1,7 +1,10 @@
 /* Steder for ytre krefter. Se mal.js for skrivemåten og docs/fagsamtale-globus.md for feltene. */
-import { A, F, K, P, R, T, V, sted } from './mal.js?v=1';
+import { A, F, K, P, R, T, V, munning, sted } from './mal.js?v=2';
 const ELV = sted('ytre', 'Elver og elvesletter'), DEL = sted('ytre', 'Deltaer'), FELT = sted('ytre', 'Nedbørfelt og vannskiller'), BRE = sted('ytre', 'Isbreer'), IS = sted('ytre', 'Landformer fra is'), FJO = sted('ytre', 'Fjorder og fjordsjøer'), TID = sted('ytre', 'Istid og landheving'), RAS = sted('ytre', 'Leire og skred'), KYS = sted('ytre', 'Kontinentalsokkelen'), JOR = sted('ytre', 'Næringsrik jord'), FOR = sted('ytre', 'Forvitring og vind');
-const BLA = '#3fa9f5', GUL = '#ffcb3d', ROD = '#ff5a4d', LEI = '#6d9bff', SAN = '#ffb02e', ISF = '#e8f6ff';
+const BLA = '#3fa9f5', GUL = '#ffcb3d', ROD = '#ff5a4d', LEI = '#6d9bff', HAVB = '#1f7bf0', SAN = '#ffb02e', ISF = '#e8f6ff';
+// Skredet i Gjerdrum, avlest i Sentinel-2-bilder fra før (september 2020) og etter (april 2021). Bekken er tegnet etter flybilde.
+const SKRED = { l: [[60.0653, 11.03679],[60.06525, 11.03754],[60.0649, 11.03811],[60.06457, 11.03857],[60.06421, 11.03941],[60.06377, 11.03987],[60.0631, 11.03988],[60.06243, 11.03979],[60.06183, 11.03943],[60.06136, 11.03961],[60.06082, 11.03942],[60.06042, 11.03918],[60.06002, 11.03915],[60.05967, 11.03975],[60.05932, 11.04062],[60.05891, 11.04118],[60.0583, 11.04174],[60.05796, 11.04172],[60.05808, 11.04086],[60.05833, 11.03953],[60.05855, 11.0382],[60.05887, 11.03688],[60.05924, 11.03582],[60.05962, 11.03477],[60.06003, 11.03412],[60.06057, 11.03397],[60.06117, 11.03411],[60.06184, 11.03426],[60.06251, 11.03441],[60.06302, 11.03484],[60.06338, 11.03505],[60.06384, 11.03551],[60.06427, 11.03592],[60.06464, 11.03637],[60.06497, 11.0365],[60.0653, 11.03679]], farge: GUL, bredde: 2.4, stiplet: 1, navn: 'Her gikk skredet' };
+const BEKK = { l: [[60.06315, 11.03362],[60.06309, 11.03377],[60.06295, 11.03387],[60.06276, 11.03419],[60.06259, 11.03438],[60.06246, 11.03454],[60.06234, 11.0348],[60.06222, 11.03491],[60.0621, 11.03491],[60.06196, 11.03476],[60.06186, 11.03475],[60.06178, 11.03488],[60.06179, 11.03507],[60.0617, 11.03527],[60.06163, 11.03545],[60.06163, 11.03577],[60.06156, 11.03601],[60.0614, 11.03609],[60.06121, 11.03609],[60.06108, 11.03597],[60.06084, 11.03606],[60.06058, 11.03631],[60.06033, 11.03654],[60.05963, 11.03737],[60.05934, 11.03744],[60.05917, 11.03761],[60.05906, 11.03782],[60.05903, 11.03834],[60.05896, 11.03868],[60.05894, 11.03923],[60.05888, 11.03962],[60.0588, 11.04002],[60.05881, 11.04054],[60.0587, 11.04091],[60.05854, 11.04117],[60.0583, 11.04135],[60.058, 11.04157],[60.05782, 11.04174],[60.05754, 11.04196],[60.0572, 11.04209],[60.05699, 11.04222],[60.057, 11.04254],[60.05699, 11.0429],[60.05692, 11.04322],[60.05673, 11.04353],[60.05665, 11.04397],[60.05669, 11.04439],[60.05686, 11.04481],[60.05699, 11.04502]], farge: '#4db8ff', bredde: 2.6, navn: 'Bekken' };
 
 export const ytre = [
   // ---------- Elver ----------
@@ -58,7 +61,7 @@ export const ytre = [
     F('Dalen har form som en U, men bunnen er flat. Hvordan har det blitt slik?', ['En bre gravde ut dalen, brei og dyp.', 'Etterpå sto havet inn i dalen som en fjord.', 'Elva fylte fjorden med sand, grus og leire.', 'Landet hevet seg, og det ble en flat elveslette.'], { ord: ['isbre', 'havet', 'elva', 'landheving'] }),
     F('Hvorfor er jorda på en slik slette god å dyrke?', ['Elva har lagt igjen fin sand og slam med næring.', 'Jorda er dyp og nesten uten stein.', 'Den er flat, så maskiner kommer til.', 'Det er lett å hente vann fra elva.']),
     V('Hva er den største ulempen med å bo her nede?', ['Flom og skred fra fjellsidene', 'Vulkaner', 'Tørke hele året', 'For næringsrik jord'], 'Den flate bunnen er laget av flommer, og fjellsidene er bratte. Mange tun ligger der folk erfarte at det var trygt.'),
-  ]),
+  ], { grov: true }),
   ELV('dodsdalen', 'Death Valley', 'California i USA', [36.17, -116.9], 22, 'Den høyeste temperaturen som er målt på jorda, 56,7 grader, er herfra. Det regner nesten aldri, men når det først skjer, går det voldsomt for seg.', [
     F('Beskriv overgangen fra fjellene til sletta. Se særlig utenfor kløftene.', ['Fjellene er bratte og delt opp av trange kløfter.', 'Utenfor kløftene brer det seg ut slake vifter.', 'Tynne, grunne løp sprer seg utover viftene.', 'Bunnen av dalen er helt flat.']),
     F('Hvorfor legger vannet fra seg grus og sand akkurat her?', ['Kraftige regnskyll gir flom i kløftene.', 'I de bratte kløftene renner vannet fort og kan frakte grove steiner.', 'Når terrenget flater ut, sprer vannet seg og mister fart.', 'De groveste steinene blir liggende innerst, finere materiale lenger ut.']),
@@ -66,12 +69,12 @@ export const ytre = [
   ]),
   ELV('taklamakan', 'Vifta ved Kunlunfjellene', 'Kina', [37.45, 84.3], 90, 'Midt i Asia, langs den gamle Silkeveien, møter fjellene en av verdens tørreste ørkener. Oasene ligger på rekke langs foten av fjellet.', [
     F('En kjempestor form brer seg ut fra fjellet. Beskriv den, og si hva den heter.', ['Den er smal ved fjellet og blir bredere utover.', 'Mange tynne løp sprer seg fra ett punkt.', 'Det er en elvevifte.']),
-    V('Hvor på vifta er steinene størst?', ['Innerst, ved fjellet', 'Ytterst, mot ørkenen', 'Langs kantene', 'De er like store overalt'], 'Vannet mister farten først ved fjellfoten. Der slipper det de tyngste steinene.', { fig: 'sortering' }),
+    V('Hvor på vifta er steinene størst?', ['Innerst, ved fjellet', 'Ytterst, mot ørkenen', 'Langs kantene', 'De er like store overalt'], 'Vannet mister farten først ved fjellfoten. Der slipper det de tyngste steinene.', { etter: 'vifte' }),
     F('Grønne felter ligger ytterst på vifta. Hvorfor vokser det planter akkurat der?', ['Vannet synker ned i den grove grusen øverst.', 'Det renner under bakken og kommer fram igjen lenger nede.', 'Der bygde folk oaser.'], { se: { p: [37.45, 84.3], km: 90 } }),
   ]),
   // ---------- Nedbørfelt ----------
   FELT('norskeskillet', 'Vannskillet i Sør-Norge', '', [61.2, 8.2], 520, 'En regndråpe på Hardangervidda kan havne på Vestlandet eller i Drammen. Noen meter avgjør.', [
-    F('Hva er et vannskille?', ['Grensa mellom to nedbørfelt.', 'Det følger som regel de høyeste ryggene.', 'Vannet renner til hver sin elv på hver side.'], { fig: 'vannskille' }),
+    F('Hva er et vannskille?', ['Grensa mellom to nedbørfelt.', 'Det følger som regel de høyeste ryggene.', 'Vannet renner til hver sin elv på hver side.'], { etter: 'vannskille' }),
     T('Tegn vannskillet mellom elver som renner vestover, og elver som renner østover og sørover.', { f: 'vannskille-norge' }, 'vannskillet', 22, 'Vannskillet ligger nær vestkysten. Derfor er elvene mot vest korte og bratte, og de mot øst lange.', { fasit: { tegn: [{ f: 'vannskille-norge', farge: ROD, navn: 'Vannskillet' }] } }),
     F('Hvorfor ligger mye av vannkraften nær dette skillet?', ['Vestsiden får mye regn og snø.', 'Fjellet er høyt og faller bratt mot fjorden, så vannet får stor fallhøyde.', 'Innsjøer på fjellet kan brukes som magasin.'], { tegn: [{ f: 'vannskille-norge', farge: ROD, navn: 'Vannskillet' }] }),
   ], { kart: 't' }),
@@ -80,32 +83,37 @@ export const ytre = [
     F('En vanndråpe faller i Rondane. Følg den til havet. Hvilke steder passerer den?', ['Den renner til Gudbrandsdalslågen og ut i Mjøsa.', 'Fra Mjøsa går den i Vorma og ut i Glomma.', 'Den går gjennom Øyeren og ut i havet ved Fredrikstad.'], { tegn: [{ f: 'felt-glomma', farge: BLA, dekk: .22, navn: 'Nedbørfeltet' }], fasit: { tegn: [{ f: 'vei-rondane', farge: GUL, bredde: 4, navn: 'Vanndråpens vei', ms: 3200 }] } }),
     F('Når det regner mye i fjellet, kommer flommen til Lillestrøm først flere dager senere. Hvorfor?', ['Vannet har lang vei å renne.', 'Innsjøer som Mjøsa fylles opp først og bremser flommen.', 'Det gir tid til å varsle og sikre hus.'], { tegn: [{ f: 'felt-glomma', farge: BLA, dekk: .22, navn: 'Nedbørfeltet' }] }),
     F('Hva kan gjøre flommen verre?', ['Snøsmelting samtidig med kraftig regn.', 'Bakken er full av vann fra før.', 'Skog er hogd og myrer er drenert.', 'Asfalt i byer slipper ikke vannet ned.', 'Elva er stengt inne med voller.']),
-  ], { kart: 't' }),
+  ]),
   FELT('donau', 'Donau', 'Europa', [46.8, 18.8], 1900, 'Donau renner gjennom ti land og fire hovedsteder. Ingen annen elv i verden krysser så mange grenser.', [
     F('I Schwarzwald i Tyskland starter to store elver bare noen kilometer fra hverandre. Den ene er Donau. Hvor ender den, og hvor ender Rhinen?', ['Donau renner østover til Svartehavet.', 'Rhinen renner nordover til Nordsjøen.', 'Vannskillet mellom dem går gjennom Schwarzwald.'], { se: { p: [48.5, 17], km: 2300 }, merk: [{ p: [48.02, 8.3], farge: '#ffcb3d', navn: 'Schwarzwald' }], fasit: { tegn: [{ f: 'felt-donau', farge: BLA, navn: 'Nedbørfeltet til Donau' }, { f: 'felt-rhinen', farge: '#ff9f45', navn: 'Nedbørfeltet til Rhinen' }, { f: 'vei-schwarzwald-ost', farge: '#ffffff', vent: 500 }, { f: 'vei-schwarzwald-vest', farge: '#ffffff', vent: 500 }] } }),
     V('Hvor mange land har vann som renner ut i Donau?', ['19', '4', '10', '35'], 'Nedbørfeltet dekker deler av 19 land. Derfor må landene samarbeide om forurensning, flom og skipsfart.', { tegn: [{ f: 'felt-donau', farge: BLA, navn: 'Nedbørfeltet til Donau' }] }),
     F('En fabrikk i Østerrike slipper ut gift i elva. Hvem kan få problemer, og hvorfor?', ['Alle land nedover elva, som Slovakia, Ungarn, Serbia og Romania.', 'Vannet brukes til drikke, jordbruk og fiske.', 'Giften kan ende i deltaet og Svartehavet.', 'Landene høyere opp merker det ikke.'], { tegn: [{ f: 'felt-donau', farge: BLA, dekk: .25, navn: 'Nedbørfeltet til Donau' }] }),
-  ], { kart: 't' }),
+    munning('donau', { se: { p: [46.8, 20], km: 1900 } }),
+  ]),
   FELT('amazonas', 'Amazonas', 'Sør-Amerika', [-5, -62], 4400, 'En femdel av alt elvevann på jorda renner ut her. Ferskvannet kan merkes mange mil ut i havet.', [
     A('Hvor mange ganger får Norge plass i nedbørfeltet til Amazonas?', [1, 40, 1, 'ganger'], 15, 'Nedbørfeltet er nesten 6 millioner kvadratkilometer. Fastlands-Norge er rundt 324 000 og hele Norge 385 000.', { slakk: 5, start: 30, fasit: { tegn: [{ f: 'felt-amazonas', farge: BLA, navn: 'Nedbørfeltet til Amazonas' }] } }),
     F('To regndråper faller i Andesfjellene, bare noen kilometer fra hverandre. Den ene ender i Stillehavet, den andre i Atlanterhavet. Forklar.', ['Vannskillet ligger øverst i fjellene.', 'Vest for det er veien til Stillehavet kort og bratt.', 'Øst for det renner vannet over 6000 km gjennom regnskogen.'], { tegn: [{ f: 'felt-amazonas', farge: BLA, dekk: .22, navn: 'Nedbørfeltet' }], fasit: { tegn: [{ f: 'vei-atlanterhavet', farge: GUL, navn: 'Til Atlanterhavet', ms: 3600 }, { f: 'vei-stillehavet', farge: ROD, navn: 'Til Stillehavet', ms: 900 }] } }),
-    F('Elva faller bare 100 meter på de siste 4000 kilometerne. Hva betyr det for landskapet langs den?', ['Elva er bred og rolig.', 'Den svinger mye og lager kroksjøer.', 'Store områder står under vann hver flomtid.', 'Slam blir liggende igjen i skogen.'], { se: { p: [-3.3, -60.2], km: 130 }, kart: 's' }),
-  ], { kart: 't', fra: 13000 }),
+    F('Elva faller bare 100 meter på de siste 4000 kilometerne. Hva betyr det for landskapet langs den?', ['Elva er bred og rolig.', 'Den svinger mye og lager kroksjøer.', 'Store områder står under vann hver flomtid.', 'Slam blir liggende igjen i skogen.'], { se: { p: [-3.3, -60.2], km: 130 } }),
+    munning('amazonas', { se: { p: [-5, -62], km: 4400 } }),
+  ], { fra: 13000 }),
   FELT('kongo', 'Kongo', 'Afrika', [-2, 21.5], 3000, 'Kongo er verdens dypeste elv og krysser ekvator to ganger. Den har nest mest vann etter Amazonas.', [
     F('Hvordan ser landskapet rundt elva ut, som en skål eller en rygg? Bruk høydene.', ['Midten er lav og flat.', 'Landet er høyere på alle kanter.', 'Det ligner en stor skål der alt vann samles i midten.'], { fasit: { tegn: [{ f: 'felt-kongo', farge: BLA, navn: 'Nedbørfeltet til Kongo' }] } }),
     F('Vannføringen er nesten like stor hele året. Hvordan henger det sammen med at elva ligger på begge sider av ekvator?', ['Regntida flytter seg mellom nord og sør i løpet av året.', 'Når det er tørt på den ene siden, regner det på den andre.', 'Derfor får elva alltid vann fra minst én side.'], { tegn: [{ f: 'felt-kongo', farge: BLA, dekk: .25, navn: 'Nedbørfeltet til Kongo' }, { l: [[0, 8], [0, 20], [0, 34]], farge: GUL, navn: 'Ekvator', stiplet: 1 }] }),
+    munning('kongo', { svar: 'Munningen ligger på grensa mellom DR Kongo og Angola. Her stikker det ikke noe delta ut i havet.' }),
     V('Hvorfor har ikke elva noe stort delta?', ['Munningen går rett ut i en dyp kløft i havbunnen', 'Den frakter ingen slam', 'Den renner ut i en innsjø', 'Bølgene er for små'], 'En undersjøisk canyon starter i selve elvemunningen. Slammet raser ned i dypet i stedet for å samle seg ved kysten.', { se: { p: [-6.0, 12], km: 330 } }),
-  ], { kart: 't', fra: 13000 }),
+  ], { fra: 13000 }),
   FELT('missouri', 'Elvene i midten av USA', '', [39.5, -95], 3200, 'Nesten halvparten av USA har vann som ender i den samme elva. Derfor er byen ved munningen, New Orleans, så viktig.', [
     F('To dråper faller her, ved Rocky Mountains og nær grensa til Canada. Hvor møtes de, og hvor ender de?', ['Begge havner i Mississippi.', 'De møtes ved byen St. Louis.', 'De ender i Mexicogolfen.'], { merk: [{ p: [45.9, -111.5], farge: GUL, b: '1' }, { p: [47.24, -95.2], farge: GUL, b: '2' }], fasit: { tegn: [{ f: 'felt-mississippi', farge: BLA, navn: 'Nedbørfeltet til Mississippi' }, { f: 'vei-montana', farge: GUL, ms: 3400 }, { f: 'vei-itasca', farge: '#ffffff', ms: 2600 }] } }),
     F('Bøndene i Iowa bruker mye kunstgjødsel. Hvordan kan det skade fisk i havet 1500 km unna?', ['Regn vasker næringsstoffer ut i elvene.', 'Alle elvene samles og renner ut i Mexicogolfen.', 'Der vokser det enorme mengder alger.', 'Når algene råtner, brukes oksygenet opp, og fisk dør eller flykter.'], { tegn: [{ f: 'felt-mississippi', farge: BLA, dekk: .25, navn: 'Nedbørfeltet til Mississippi' }] }),
     V('Hvor ligger vannskillet mot Stillehavet?', ['Langs Rocky Mountains', 'Langs Appalachene', 'Langs elva', 'Ved De store sjøene'], 'Vannskillet følger de høyeste ryggene i vest. I USA kalles det The Continental Divide.', { tegn: [{ f: 'felt-mississippi', farge: BLA, dekk: .25, navn: 'Nedbørfeltet til Mississippi' }] }),
+    munning('mississippi'),
   ], { kart: 't' }),
   FELT('ganges', 'Ganges og Brahmaputra', 'India, Kina og Bangladesh', [26.5, 86.5], 2100, 'Over 600 millioner mennesker lever av vannet fra disse elvene. Begge starter i Himalaya, på hver sin side.', [
     F('Beskriv veien til de to elvene fra fjellene til havet.', ['Ganges renner sør for fjellene, østover over en flat slette.', 'Brahmaputra renner nord for fjellene og svinger rundt enden av dem.', 'De møtes i Bangladesh og renner ut i Bengalbukta.'], { fasit: { tegn: [{ f: 'felt-ganges', farge: BLA, navn: 'Nedbørfeltet til Ganges og Brahmaputra' }] } }),
     F('Elvene frakter mer slam enn nesten alle andre. Hvor kommer det fra?', ['Himalaya er høyt og bratt og løftes stadig.', 'Monsunregnet vasker med seg jord og stein.', 'Breer maler opp berggrunnen.', 'Skred fyller elvene med løsmasser.'], { tegn: [{ f: 'felt-ganges', farge: BLA, dekk: .22, navn: 'Nedbørfeltet' }] }),
+    munning('ganges'),
     F('Breene i Himalaya minker. Hva kan det bety for folk langs elvene?', ['Først kan det bli mer smeltevann og fare for flom.', 'Senere blir det mindre vann i den tørre tida.', 'Det rammer drikkevann, jordbruk og kraftverk.', 'Landene kan bli uenige om hvem som skal ha vannet.'], { tegn: [{ f: 'felt-ganges', farge: BLA, dekk: .22, navn: 'Nedbørfeltet' }] }),
-  ], { kart: 't' }),
+  ]),
   // ---------- Breer ----------
   BRE('aletsch', 'Aletsch', 'Sveits', [46.44, 8.06], 24, 'Alpenes største isbre er over to mil lang. Den har mistet mer enn tre kilometer siden 1870, og hvert år går turistene litt lenger for å nå kanten.', [
     F('Hva slags type bre er dette? Beskriv hvordan den ligger i landskapet.', ['Det er en dalbre.', 'Flere breer fra fjellene møtes og renner sammen.', 'Den følger dalen i en lang bue.']),
@@ -117,18 +125,18 @@ export const ytre = [
     F('Hva slags type bre er dette? Hvordan ser du det?', ['Det er en platåbre.', 'Den ligger oppå et høyt og nokså flatt fjellplatå.', 'Smale brearmer renner ned i dalene på alle kanter.'], { fig: 'bretype-plata.svg|Platåbre' }),
     F('Innsjøer og elver nær breen er grønne. Hva kommer fargen av?', ['Breen sliper berggrunnen til fint støv.', 'Støvet følger smeltevannet og svever i vannet.', 'Partiklene sprer lyset, så vannet ser grønt ut.'], { se: { p: [61.76, 7.0], km: 34 } }),
     F('Hva må til for at en bre skal vokse?', ['Det må falle mer snø om vinteren enn det som smelter om sommeren.', 'Snøen presses sammen til is over flere år.', 'Når isen blir tykk nok, begynner den å flyte.']),
-  ]),
-  BRE('nigardsbreen', 'Nigardsbreen', 'Jostedalen', [61.69, 7.24], 13, 'På 1700-tallet vokste denne brearmen og knuste gårder i dalen. Siden 1748 har den trukket seg tilbake nesten fem kilometer.', [
+  ], { grov: true }),
+  BRE('nigardsbreen', 'Nigardsbreen', 'Jostedalen', [61.678, 7.205], 9, 'På 1700-tallet vokste denne brearmen og knuste gårder i dalen. Siden 1748 har den trukket seg tilbake nesten fem kilometer.', [
     F('Finn brefronten, innsjøen og dalen utenfor. Hvilke spor viser at breen har vært større?', ['Dalen foran innsjøen har bart fjell og ung skog.', 'Buede rygger ligger på tvers av dalen. Det er endemorener.', 'Innsjøen ligger i en grop breen har gravd.']),
     V('Hvilken av morenene er eldst?', ['Den som ligger lengst fra breen', 'Den som ligger nærmest breen', 'Den som er høyest', 'De er like gamle'], 'Breen sto lengst ute først. Hver ny rygg viser et sted fronten stoppet på vei tilbake.', { fig: 'brefront-og-isbevegelse.svg|To målinger av en bre' }),
     F('Hvordan graver en bre? Nevn to måter.', ['Plukking: isen fryser fast i sprukket fjell og river løs stein.', 'Skuring: steiner i bunnen av isen sliper mot berget.', 'Skuringsstripene viser hvilken vei isen gikk.']),
-  ]),
+  ], { foto: 9 }),
   BRE('gronland', 'Grønlandsisen', 'Grønland', [72.5, -41], 2700, 'Isen her er over tre kilometer tykk på midten. Smeltet alt, ville havet steget med mer enn sju meter over hele verden.', [
     F('Hva slags type bre er dette, og hvor finnes det en til?', ['Det er en innlandsis.', 'Den dekker nesten hele landet, både fjell og daler.', 'Den andre er i Antarktis.'], { fig: 'bretype-innland.svg|Innlandsis' }),
     F('Norge var dekket av slik is for 20 000 år siden. Hva kan vi lære om Norge ved å studere Grønland?', ['Vi ser hvordan breer graver ut fjorder i dag.', 'Vi ser hvordan elver under isen legger fra seg sand og grus.', 'Vi kan måle hvordan landet heves når isen blir mindre.']),
     F('Hvorfor stiger havet når denne isen smelter, men ikke når isen på Nordpolen smelter?', ['Isen på Grønland ligger på land. Smeltevannet kommer i tillegg til det som er i havet.', 'Isen på Nordpolen flyter allerede i havet.', 'Flytende is tar opp like mye plass som vannet den blir til.']),
     F('Her er Ilulissat isfjord på vestkysten. Beskriv det du ser.', ['En bred isstrøm kommer fra innlandsisen og når havet.', 'Is brekker av og blir til isfjell.', 'Fjorden er full av is.', 'Breen kan flytte seg over 30 meter i døgnet.'], { se: { p: [69.15, -49.9], km: 80 }, kart: 's' }),
-  ], { kart: 't' }),
+  ], { grov: true }),
   BRE('malaspina', 'Malaspina', 'Alaska i USA', [59.92, -140.5], 95, 'Denne breen renner ut av fjellene og sprer seg utover en slette, omtrent som røre i en stekepanne. Den er større enn Vestfold.', [
     F('Beskriv formen på breen der den kommer ut på sletta.', ['Den er smal mellom fjellene.', 'På sletta brer den seg ut til en nesten rund flate.', 'Mørke bånd snirkler seg gjennom isen.']),
     F('Hva kan de mørke båndene være, og hvorfor er de foldet?', ['Det er morener, stein som breen frakter.', 'Isen presses sammen når den bremser på sletta.', 'Noen brearmer går plutselig raskere og skyver båndene i folder.']),
@@ -144,38 +152,38 @@ export const ytre = [
     F('Beskriv formen på hoveddalen. Hvor høyt munner sidedalene ut?', ['Dalen er rett og har flat bunn.', 'Sidene er svært bratte.', 'Sidedalene ender høyt over bunnen av hoveddalen.']),
     F('Forklar hvordan dalen har fått denne formen.', ['Dalen var trolig en elvedal først.', 'Under istidene fylte en bre hele dalen.', 'Breen plukket løs stein og skurte mot bunnen og sidene.', 'Løsmasser har senere fylt bunnen og gjort den flat.'], { ord: ['V-dal', 'isbre', 'plukking', 'skuring'] }),
     F('Hvordan henger de mange fossene sammen med breene?', ['Breen i hoveddalen var tykk og gravde dypt.', 'Sidebreene var mindre og gravde ikke like dypt.', 'Da isen smeltet, ble sidedalene hengende oppe i dalsiden.', 'Elvene faller derfor rett ned i hoveddalen.'], { fig: 'to-breer.svg|Sidedal som ender høyt over hoveddalen' }),
-  ], { kart: 't' }),
+  ]),
   IS('yosemite', 'Yosemite', 'California i USA', [37.735, -119.59], 15, 'Klatrere fra hele verden kommer hit for den loddrette veggen El Capitan. Den er 900 meter høy og slipt av is.', [
     F('Sammenlign Yosemitedalen med Lauterbrunnen eller en dal du kjenner i Norge.', ['Den har bratte sider og flat bunn, som en U.', 'Fosser faller fra kanten.', 'Det er en U-dal, gravd av en bre.']),
     P('Sett landformene på plass.', [{ p: [37.737, -119.61], svar: 'U-dal' }, { p: [37.715, -119.648], svar: 'Hengende dal' }, { p: [37.746, -119.533], svar: 'Avrundet fjelltopp' }], 'Bridalveil-fossen faller fra en hengende dal. Half Dome er avrundet på den ene siden og stupbratt på den andre.', { kart: 't' }),
     V('Dalbunnen er helt flat. Hva skjedde etter at breen smeltet?', ['En innsjø ble fylt igjen med sand og leire', 'Et platå ble løftet opp', 'Lava fylte dalen', 'Vinden slipte bunnen'], 'Breen gravde ut et basseng. Det ble en innsjø, som elva siden har fylt med løsmasser.'),
-  ], { kart: 't' }),
+  ]),
   IS('hurrungane', 'Hurrungane', 'Jotunheimen', [61.455, 7.88], 18, 'Store Skagastølstind er Norges tredje høyeste fjell. Dette er landets villeste fjellområde, og fjellet er formet av små breer.', [
     P('Sett landformene på plass.', [{ p: [61.4617, 7.8733], svar: 'Tind' }, { p: [61.4527, 7.8893], svar: 'Egg' }, { p: [61.4745, 7.857], svar: 'Botn' }], 'En tind er en spiss topp, en egg er en smal rygg, og en botn er en skålformet grop, ofte med en bre eller et vann i.', { kart: 't' }),
     F('Forklar hvordan små breer kan lage både botner, egger og tinder.', ['Snø samler seg i en grop og blir til is.', 'Breen glir og graver gropa dypere til en botn.', 'Når botner graver seg mot hverandre, blir det en egg mellom dem.', 'Graver de fra tre eller flere sider, blir en tind stående igjen.'], { fig: 'bretype-botn.svg|Botnbre' }),
     F('Mange fjell på Østlandet er runde, mens disse er spisse. Hva kan ha gjort forskjellen?', ['Østlandet var dekket av tykk innlandsis som gled over toppene.', 'De høyeste toppene her kan ha stukket opp av isen i perioder.', 'Botnbreer har arbeidet her lenge, også når innlandsisen var borte.', 'Berggrunnen i Jotunheimen er hard og tåler bratte former.']),
-  ], { kart: 't' }),
+  ]),
   IS('matterhorn', 'Matterhorn', 'Sveits og Italia', [45.976, 7.66], 11, 'Du kjenner kanskje fjellet fra Toblerone. Over 500 mennesker har dødd her siden det ble besteget første gang i 1865.', [
     F('Beskriv formen på toppen og eggene ut fra den.', ['Toppen har form som en pyramide med fire bratte sider.', 'Smale egger går ut fra toppen.', 'Det ligger breer rundt den.'], { fasit: { merk: [{ p: [45.9764, 7.6586], fjell: 'Matterhorn' }] } }),
     F('Hva har formet toppen? Både indre og ytre krefter har vært med.', ['Afrika og Europa kolliderte og løftet Alpene.', 'Breer har gravd botner på flere sider av fjellet.', 'Eggene mellom botnene møtes i en tind.', 'Frostforvitring løsner stein og holder sidene bratte.']),
     F('Breene i Alpene minker. Hva betyr det for folk i dalene?', ['Først kan det bli mer smeltevann, senere mindre om sommeren.', 'Det påvirker vannkraft, jordbruk og skiturisme.', 'Is som holdt fjellsidene på plass, forsvinner. Det kan gi flere steinsprang og skred.'], { kart: 's' }),
-  ], { kart: 't' }),
+  ]),
   IS('garda', 'Gardasjøen', 'Italia', [45.55, 10.7], 66, 'Millioner av feriegjester bader i Italias største innsjø. Bakkene med vinranker sør for den er laget av en isbre.', [
     F('Beskriv terrenget rundt sørenden av innsjøen.', ['Flere buede rygger ligger utenfor hverandre.', 'Ryggene ligger som en krans rundt innsjøen.', 'Utenfor ryggene er landet flatt.'], { se: { p: [45.44, 10.68], km: 40 } }),
     F('Hva har laget ryggene, og hvorfor er det flere av dem?', ['Ryggene er endemorener fra en stor dalbre.', 'Breen fraktet stein og grus fra Alpene og la det igjen ved fronten.', 'Hver rygg viser et sted der brefronten sto stille en stund.', 'De innerste er yngst, fordi breen trakk seg tilbake.'], { fasit: { tegn: [{ l: [[45.62, 10.5], [45.48, 10.49], [45.37, 10.58], [45.35, 10.7], [45.42, 10.8], [45.55, 10.78]], farge: ROD, navn: 'Omtrent her lå brefronten' }] } }),
     F('Sammenlign ryggene med Raet i Norge. Hva er likt, og hva er forskjellig?', ['Begge er endemorener og viser hvor iskanten har ligget.', 'Raet ble laget av en innlandsis og er mye lengre.', 'Bueformen her kommer av at én bretunge fløt ut på sletta.', 'Store deler av Raet ble dannet i havet.'], { fig: 'raet-utbredelse.svg|Kart over Raet på begge sider av Oslofjorden' }),
     V('Innsjøen er 346 meter dyp, og vannflaten ligger 65 meter over havet. Hva betyr det?', ['Bunnen ligger langt under havnivå', 'Innsjøen er en gammel vulkan', 'Bunnen ligger over havnivå', 'Vannet er salt'], 'Bunnen ligger 281 meter under havnivå. En bre kan grave dypere enn havet, for den dytter isen foran seg. En elv kan ikke det.', { se: { p: [45.65, 10.7], km: 80 } }),
-  ], { kart: 't' }),
+  ]),
   IS('longisland', 'Long Island', 'New York i USA', [40.9, -72.9], 220, 'Åtte millioner mennesker bor på denne øya, blant dem de fleste i Brooklyn og Queens. Øya er en kjempestor morene.', [
     F('Øya har to lange, lave rygger. Hva kan de være?', ['De er endemorener.', 'Kanten av innlandsisen lå her for rundt 20 000 år siden.', 'Isen skjøv og la igjen sand, stein og leire.'], { fasit: { tegn: [{ f: 'is-lgm', farge: ISF, dekk: .5, navn: 'Isen i siste istid' }] } }),
-    V('Sør for ryggene er øya flat og sandete. Hva har laget sletta?', ['Smeltevann fra isen som spredte sand utover', 'Vinden fra havet', 'Lava', 'En bre som slipte berget flatt'], 'Elver fra iskanten la fra seg sand og grus. Det samme skjer foran breene på Island i dag.', { fig: 'breelv' }),
+    V('Sør for ryggene er øya flat og sandete. Hva har laget sletta?', ['Smeltevann fra isen som spredte sand utover', 'Vinden fra havet', 'Lava', 'En bre som slipte berget flatt'], 'Elver fra iskanten la fra seg sand og grus. Det samme skjer foran breene på Island i dag.', { etter: 'breelv' }),
     F('Hvorfor finner du ikke slike morener lenger sør i USA?', ['Isen nådde aldri lenger sør.', 'Sør for grensa er landet formet av elver og vind.', 'Morenene viser hvor langt isen kom.'], { se: { p: [44, -88], km: 4200 }, tegn: [{ f: 'is-lgm', farge: ISF, dekk: .5, navn: 'Isen i siste istid' }] }),
   ], { kart: 't' }),
   IS('fingerlakes', 'Finger Lakes', 'New York i USA', [42.7, -76.8], 150, 'Irokeserne fortalte at en ånd la hånda si på landet, og at sjøene er merkene etter fingrene. Geologene har en annen forklaring.', [
     F('Beskriv innsjøene. Hvilken vei ligger de, og hva har de til felles?', ['De er lange, smale og nesten parallelle.', 'De går fra nord mot sør.', 'De ligger i daler med bratte sider.']),
     F('Hvordan kan de ha blitt til?', ['Det lå elvedaler her før istida.', 'Innlandsisen kom fra nord og presset seg inn i dalene.', 'Isen gravde dem dypere og bredere.', 'Morener i enden demmer opp vannet.'], { fasit: { se: { p: [44, -80], km: 2600 }, tegn: [{ f: 'is-lgm', farge: ISF, dekk: .5, navn: 'Isen i siste istid' }] } }),
     V('Hvilken norsk innsjø har blitt til på samme måte?', ['Mjøsa', 'En kroksjø i Leira', 'Et kratervann på Jan Mayen'], 'Mjøsa er også lang, smal og gravd ut av is.', { se: { p: [42.7, -76.8], km: 150 } }),
-  ], { kart: 't' }),
+  ]),
   IS('punkaharju', 'Saimaa', 'Finland', [61.78, 29.32], 26, 'Finland kalles de tusen sjøers land. Tvers over en av dem går en sju kilometer lang rygg der både veien og jernbanen får plass.', [
     F('Beskriv den smale ryggen. Hva skiller den fra en endemorene?', ['Den er lang, smal og svinger som en elv.', 'Den går samme vei som isen gjorde.', 'En endemorene ligger på tvers av isens retning.'], { fasit: { merk: [{ p: [61.79, 29.32], navn: 'Punkaharju' }] } }),
     F('Slike rygger kalles eskere. De består av sand og grus som er sortert. Hvordan kan de ha blitt til?', ['En elv rant i en tunnel under isen.', 'Elva la fra seg sand og grus i tunnelen.', 'Da isen smeltet, ble materialet liggende igjen som en rygg.'], { ord: ['tunnel', 'smeltevann', 'sortert', 'isen smeltet'] }),
@@ -185,7 +193,7 @@ export const ytre = [
     F('Forklar hvordan sjøene har blitt til.', ['Innlandsisen fylte gamle elvedaler i myk berggrunn.', 'Isen gravde dem brede og dype.', 'Da den smeltet, ble gropene fylt med smeltevann.'], { fasit: { tegn: [{ f: 'is-lgm', farge: ISF, dekk: .5, navn: 'Isen i siste istid' }] } }),
     F('Landet nord for sjøene hever seg, mens landet i sør synker litt. Hvordan henger det sammen med isen?', ['Isen var tykkest i nord og presset landet ned der.', 'Når isen er borte, stiger landet igjen.', 'Vannet i sjøene heller dermed sakte mot sør.'], { fig: 'landheving' }),
     V('Niagarafallene ligger mellom to av sjøene. Fossen flytter seg bakover. Hva skjer til slutt?', ['Den når Eriesjøen, og sjøen begynner å tømmes', 'Den blir dobbelt så høy', 'Den flytter seg til havet', 'Den stopper av seg selv nå'], 'Fossen har flyttet seg 11 km på 12 000 år. Med samme fart er det titusenvis av år igjen.', { se: { p: [43.1, -79.06], km: 50 }, kart: 's' }),
-  ], { kart: 't' }),
+  ]),
   // ---------- Fjorder ----------
   FJO('geiranger', 'Geirangerfjorden', 'Vestlandet', [62.1, 7.08], 34, 'Hundretusener av turister seiler inn hit hver sommer. Ett av fjellene ved fjorden overvåkes hvert sekund.', [
     F('Beskriv fjorden og landskapet rundt.', ['Fjorden er smal og svinger mellom høye fjell.', 'Fjellsidene er svært bratte og går rett ned i vannet.', 'Sidedaler munner ut både ved fjorden og høyere oppe.']),
@@ -197,41 +205,41 @@ export const ytre = [
     F('Beskriv landet mellom fjorden og innsjøen.', ['En smal, flat stripe land skiller dem.', 'Stripa er grønn og bebygd.', 'En elv renner fra innsjøen og ut i fjorden.', 'En høy, flat terrasse ligger ved siden av bygda.'], { fasit: { merk: [{ p: [60.4555, 7.115], navn: 'Eidfjordvatnet' }] } }),
     F('Hvordan har stripa av sand og grus havnet der?', ['Brefronten sto her en stund mot slutten av istida.', 'Elver under og foran breen la fra seg sand og grus i fjorden.', 'Det bygde seg opp til havflaten. Det er et isfrontdelta.', 'Landet hevet seg etterpå, så deltaet nå ligger tørt.'], { fig: 'fjordsjo', ord: ['brefronten', 'sand og grus', 'havflaten', 'landheving'] }),
     V('Hvorfor er det ferskvann i innsjøen når den en gang var en del av fjorden?', ['Landet hevet seg, og elva har skiftet ut vannet', 'Saltet fordampet', 'Innsjøen ble gravd ut av mennesker', 'Den har alltid vært fersk'], 'Innsjøen ligger nå 19 meter over havet. Den er en fjordsjø, en avsnørt del av fjorden.'),
-  ], { kart: 't' }),
+  ]),
   FJO('hornindalsvatnet', 'Hornindalsvatnet', 'Nordfjord', [61.93, 6.33], 40, 'Europas dypeste innsjø ligger på Vestlandet. Den er 514 meter dyp, dypere enn Nordsjøen er de fleste steder.', [
     A('Vannflaten ligger 53 meter over havet, og innsjøen er 514 meter dyp. Hvor langt under havnivå er bunnen?', [0, 1000, 10, 'm'], 461, '514 minus 53 er 461 meter.', { slakk: 40, start: 800 }),
     F('Elver kan ikke grave så dypt under havnivå. Hva har gravd, og hvorfor klarte det å komme så dypt?', ['En isbre har gravd ut dalen.', 'Isen var over tusen meter tykk og presset hardt mot bunnen.', 'En bre kan flyte ut av en grop, fordi isen bak dytter på.', 'En elv trenger fall hele veien til havet.']),
     F('Innsjøen ligger på linje med fjorden Nordfjord. Hva skiller dem i dag, og hvordan ble det slik?', ['En smal stripe land med løsmasser og fjell ligger mellom dem.', 'Breen la fra seg sand og grus der den stoppet.', 'Etter istida hevet landet seg, og havet ble stengt ute.'], { fig: 'fjordsjo', se: { p: [61.9, 6.1], km: 64 } }),
-  ], { kart: 't' }),
+  ]),
   FJO('mjosa', 'Mjøsa', 'Innlandet', [60.75, 11.0], 110, 'Norges største innsjø er rundt 450 meter dyp. Bunnen ligger langt under havnivå, 13 mil fra kysten.', [
     F('Beskriv formen på innsjøen. Hva kan den fortelle om hvordan den ble til?', ['Den er lang og smal og følger dalen.', 'Den er svært dyp, rundt 450 meter.', 'Den ble gravd ut av en bre som kom ned Gudbrandsdalen.']),
     F('Se på sørenden, ved Minnesund. Hva demmer opp vannet?', ['En brei rygg av sand og grus.', 'Brefronten sto der mot slutten av istida, og elver bygde opp et isfrontdelta.', 'Havet nådde helt hit den gangen.', 'Elva Vorma har siden skåret seg gjennom.'], { se: { p: [60.37, 11.2], km: 34 }, fig: 'fjordsjo' }),
     V('Rundt innsjøen ligger noe av Norges beste matjord. Hva kommer det av?', ['Breen malte opp kalkrik skifer til jord', 'Lava fra Oslofeltet', 'Innsjøen flommer over hvert år', 'Vinden har fraktet jord hit'], 'Berggrunnen på Hedmarken og Toten er kalkrik og myk. Morenejorda ble derfor næringsrik.', { se: { p: [60.75, 11.0], km: 80 }, kart: 's' }),
-  ], { kart: 't' }),
+  ]),
   FJO('milford', 'Milford Sound', 'New Zealand', [-44.62, 167.88], 26, 'På den andre siden av jorda ligger et landskap som ser ut som Vestlandet, bare med regnskog i fjellsiden.', [
     F('Hva har stedet til felles med Geirangerfjorden?', ['En smal arm av havet går inn mellom høye fjell.', 'Sidene er stupbratte.', 'Fosser faller fra hengende daler.', 'Begge er gravd ut av isbreer.']),
     K('Fjorder finnes bare noen steder på jorda. Klikk på et annet område med mange fjorder.', { p: [[61, 6], [65, 12], [69, 18], [-48, -74], [-53, -72], [52, -128], [58, -135], [61, -148], [70, -26], [67, -53], [73, -55], [57, -6], [65.6, -23], [78, 15], [50, -57], [68, -67], [-44.5, 168]], km: 420, nei: 'Tenk på steder langs kysten der det har vært store isbreer.' }, 'Norge, Grønland, Island, Skottland, Alaska, vestkysten av Canada og det sørlige Chile har mange fjorder.', { se: { p: [20, -20], km: 12800 }, kart: 't' }),
     F('Hva har alle disse områdene til felles?', ['De ligger ved kysten og langt mot nord eller sør.', 'De har fjell nær havet.', 'De var dekket av is under istidene.'], { se: { p: [35, -40], km: 12800 }, tegn: [{ f: 'is-lgm', farge: ISF, dekk: .5, navn: 'Isen på den nordlige halvkule i siste istid' }] }),
-  ], { kart: 't', fra: 12500 }),
+  ], { fra: 12500 }),
   FJO('lochness', 'Loch Ness', 'Skottland', [57.2, -4.6], 130, 'Det er lettere å skjule et sjøuhyre her enn i de fleste innsjøer. Vannet er mørkt og 230 meter dypt.', [
     F('Innsjøen ligger på en rett linje tvers over hele Skottland. Hva kan linja være?', ['Det er en gammel forkastning.', 'Bergarten er knust langs den og lett å grave i.', 'Den er fra samme tid som den gamle fjellkjeden i Norge.']),
     F('Hvordan samarbeidet indre og ytre krefter om å lage innsjøen?', ['Indre krefter lagde forkastningen.', 'Elver og isbreer fulgte den svake sonen.', 'Breen gravde ut et dypt basseng som ble fylt med vann.']),
     V('Bunnen ligger over 200 meter under havnivå. Hvorfor er innsjøen likevel fersk?', ['Den er skilt fra havet, og elver fyller den med regnvann', 'Den er kunstig', 'Saltet har sunket til bunns', 'Den fryser hver vinter'], 'Vannflaten ligger 16 meter over havet, og det regner mye her.'),
-  ], { kart: 't' }),
+  ]),
   FJO('patagonia', 'Kysten av Patagonia', 'Chile', [-49, -74.3], 480, 'Helt sør i Chile bor det nesten ingen. Kysten er så oppdelt at det ikke går noen vei langs den.', [
     F('Beskriv kysten. Hvilket annet land minner den om?', ['Tusenvis av øyer, sund og fjorder.', 'Høye fjell og store breer ligger like innenfor.', 'Den minner om Vestlandet i Norge.']),
     F('Hvorfor er det fjorder her, men ikke lenger nord i Chile?', ['Her var det store isbreer under istidene, og noen er her fortsatt.', 'Lenger nord var det for varmt og tørt.', 'Uten breer får du ikke fjorder.'], { se: { p: [-38, -72], km: 3600 } }),
     F('Finn de to store isområdene. Hvorfor ligger det så mye is akkurat her?', ['Vestavinden tar med seg fuktig luft fra Stillehavet.', 'Luften presses opp av fjellene, og det snør enorme mengder.', 'Det er kjølig hele året, så snøen smelter ikke.'], { se: { p: [-49, -73.8], km: 480 }, kart: 's' }),
-  ], { kart: 't' }),
+  ]),
   // ---------- Istid og landheving ----------
   TID('romerike', 'Romerike', 'Østlandet', [60.13, 11.18], 46, 'Der flyene lander på Gardermoen, lå kanten av innlandsisen, og Lillestrøm var havbunn. Det ser du fortsatt i åkrene.', [
     F('Sammenlign den jevne sletta i nord med området i sørvest.', ['Sletta er jevn og ligger høyest av de to.', 'Området i sørvest er fullt av smale, forgreinede kløfter.', 'Nord på sletta ligger det små innsjøer i groper.'], { se: { p: [60.15, 11.12], km: 30 } }),
-    F('Det blå feltet viser hvor havet gikk da isen smeltet. Grensa kalles marin grense. Hvorfor sto havet over 200 meter høyere her enn i dag?', ['Isen hadde presset landet ned.', 'Da isen forsvant, strømmet havet inn over det lave landet.', 'Siden har landet hevet seg.'], { fig: 'landheving', tegn: [{ f: 'mg-romerike', farge: LEI, dekk: .4, navn: 'Under havet for rundt 11 000 år siden' }] }),
+    F('Det blå feltet viser hvor havet gikk da isen smeltet. Grensa kalles marin grense. Hvorfor sto havet over 200 meter høyere her enn i dag?', ['Isen hadde presset landet ned.', 'Da isen forsvant, strømmet havet inn over det lave landet.', 'Siden har landet hevet seg.'], { fig: 'landheving', tegn: [{ f: 'mg-romerike', farge: HAVB, dekk: .55, navn: 'Under havet for rundt 11 000 år siden' }] }),
     F('Sand og leire kommer fra den samme isen. Hvorfor ligger de på hver sin plass?', ['Breelver førte løsmasser ut i havet foran iskanten.', 'Sand og grus la seg igjen med en gang og bygde et delta.', 'Leirpartiklene svevde lenger ut og sank i dypt, stille vann.'], { fig: 'sortering', tegn: [{ f: 'sand-romerike', farge: SAN, dekk: .6, navn: 'Sand og grus fra breelver' }, { f: 'leire-romerike', farge: LEI, dekk: .5, navn: 'Leire fra havbunnen' }] }),
     F('Hvorfor er det raviner i leira, men ikke i sanda?', ['Regnvann synker ned i sand, men renner av på leire.', 'Bekkene graver lett i den myke leira.', 'Etter landhevingen fikk bekkene fall ned mot elva.'], { se: { p: [60.09, 11.05], km: 16 } }),
   ], { kart: 't' }),
   TID('gardermoen', 'Gardermoen', 'Østlandet', [60.2, 11.12], 17, 'Oslo lufthavn ligger på Norges største grunnvannsreservoar. Plassen er flat fordi den ble bygd av smeltevann i sjøkanten.', [
-    F('Finn de runde gropene med vann nordøst for rullebanene. Beskriv dem.', ['De er små, dype og nesten runde.', 'Mange mangler bekk både inn og ut.', 'De ligger spredt på den flate sandsletta.'], { kart: 's', se: { p: [60.215, 11.16], km: 9 } }),
+    F('Finn de runde gropene med vann nordøst for rullebanene. Beskriv dem.', ['De er små, dype og nesten runde.', 'Mange mangler bekk både inn og ut.', 'De ligger spredt på den flate sandsletta.'], { kart: 'k', se: { p: [60.215, 11.16], km: 9 } }),
     F('Hvordan kan en rund grop oppstå midt på en slette av sand?', ['Store isblokker ble liggende igjen da breen trakk seg tilbake.', 'Smeltevann dekket dem med sand og grus.', 'Isen smeltet, og sanda sank ned. Slike groper kalles dødisgroper.']),
     F('Det brukes kjemikalier til å fjerne is på flyene. Hvorfor må flyplassen være ekstra forsiktig her?', ['Sand slipper vann lett ned.', 'Under ligger det mye grunnvann som kan bli til drikkevann.', 'Forurensning kan spre seg og bli der lenge.'], { se: { p: [60.2, 11.1], km: 14 } }),
   ], { kart: 't' }),
@@ -242,48 +250,49 @@ export const ytre = [
   ], { kart: 't' }),
   TID('trondelag', 'Jordbruket i Trøndelag', '', [63.75, 11.3], 130, 'Rundt Trondheimsfjorden ligger noen av verdens nordligste store kornåkrer. Det kan bøndene takke gammel havbunn for.', [
     F('Hvor ligger de store jordbruksområdene? Beskriv hvor høyt de ligger, og hva de ligger ved.', ['De ligger lavt, rundt fjorden.', 'Områdene er flate eller svakt bølgete.', 'Høyere opp er det skog og fjell.']),
-    F('Sammenlign åkrene med feltet på kartet. Hvorfor er det så mye åker akkurat her?', ['Åkrene ligger under marin grense.', 'Leire og slam sank til bunnen da havet sto høyere.', 'Da landet hevet seg, ble havbunnen til tørt land.', 'Leirjorda er næringsrik og nesten uten stein.'], { tegn: [{ f: 'mg-trondelag', farge: LEI, dekk: .42, navn: 'Under havet etter istida' }] }),
-    F('Leira har også en fare. I Verdal døde 116 mennesker en natt i 1893. Hva skjedde?', ['Det gikk et stort kvikkleireskred.', 'Saltet i leira var vasket ut, og den ble flytende.', 'Skredet demmet opp elva, og det ble en innsjø bak det.'], { se: { p: [63.8, 11.58], km: 24 }, kart: 's', fasit: { merk: [{ p: [63.81, 11.6], navn: 'Verdal' }] } }),
-  ], { kart: 's' }),
+    F('Sammenlign åkrene med feltet på kartet. Hvorfor er det så mye åker akkurat her?', ['Åkrene ligger under marin grense.', 'Leire og slam sank til bunnen da havet sto høyere.', 'Da landet hevet seg, ble havbunnen til tørt land.', 'Leirjorda er næringsrik og nesten uten stein.'], { tegn: [{ f: 'mg-trondelag', farge: HAVB, dekk: .5, navn: 'Under havet etter istida' }] }),
+    F('Leira har også en fare. I Verdal døde 116 mennesker en natt i 1893. Hva skjedde?', ['Det gikk et stort kvikkleireskred.', 'Saltet i leira var vasket ut, og den ble flytende.', 'Skredet demmet opp elva, og det ble en innsjø bak det.'], { se: { p: [63.8, 11.58], km: 24 }, fasit: { merk: [{ p: [63.81, 11.6], navn: 'Verdal' }] } }),
+  ]),
   TID('hogakusten', 'Høga kusten', 'Sverige', [63.0, 18.5], 80, 'Her er rekorden: Landet har steget 286 meter siden isen forsvant, og det stiger ennå nesten én centimeter i året.', [
     F('Hvorfor har landet hevet seg mest akkurat her?', ['Isen var tykkest i dette området.', 'Den tunge isen presset jordskorpa mest ned.', 'Når isen forsvant, kom skorpa sakte opp igjen.'], { fig: 'landheving', fasit: { se: { p: [63, 18], km: 3000 }, tegn: [{ f: 'is-lgm', farge: ISF, dekk: .5, navn: 'Isen i siste istid' }] } }),
     F('Hvilke spor kan du lete etter på et fjell for å finne ut hvor høyt havet har stått?', ['Gamle strandlinjer med runde steiner.', 'Skjell og leire fra havbunnen.', 'Bart fjell under grensa, og morene med skog over.'], { se: { p: [63.0, 18.5], km: 40 } }),
     A('En brygge ved sjøen ble bygd i år 1800. Landet stiger 8 mm i året. Hvor mye høyere over vannet ligger den nå?', [0, 10, .1, 'm'], 1.8, '225 år ganger 8 mm er 1,8 meter. Flere havner her har måttet flytte.', { slakk: .7, start: 6 }),
-  ], { kart: 't' }),
+  ]),
   TID('istidnorge', 'Europa i siste istid', '', [58, 14], 3400, 'For 20 000 år siden kunne du gått på is fra Bergen til Berlin. I Sør-Frankrike malte folk mammuter på veggene i hulene.', [
     K('Klikk på et sted i Europa som var dekket av innlandsisen.', { f: 'is-lgm', nei: 'Isen var størst i nord og nådde ned til Nord-Tyskland.' }, 'Isen dekket hele Norden, det meste av Storbritannia og Irland, og nordlige deler av Tyskland og Polen.', { fasit: { tegn: [{ f: 'is-lgm', farge: ISF, dekk: .62, navn: 'Isen for rundt 20 000 år siden' }] } }),
     F('Danmark og Nord-Tyskland er flate og har mye løsmasser. Norge har mye bart fjell. Hvordan henger det sammen med isen?', ['Isen gravde og slipte i Norge.', 'Den fraktet stein, sand og leire sørover.', 'Der isen smeltet, la den fra seg alt. Det ble tykke morener.', 'I Danmark kan du finne steiner fra Norge.'], { tegn: [{ f: 'is-lgm', farge: ISF, dekk: .4, navn: 'Isen for rundt 20 000 år siden' }] }),
     V('Du finner en stein av rombeporfyr på en strand i Danmark. Hvordan har den kommet dit?', ['Isen fraktet den fra Oslo-området', 'En vulkan i Danmark lagde den', 'Bølgene kastet den over Skagerrak', 'Den falt fra verdensrommet'], 'Rombeporfyr finnes nesten bare i Oslofeltet. Slike steiner viser hvilken vei isen har gått.', { fig: 'inner-visual-rombeporfyr.jpg|Rombeporfyr' }),
     F('Havet sto rundt 120 meter lavere under istida. Hvor ble det av vannet, og hva betydde det for kysten?', ['Vannet var bundet i isen på land.', 'Store deler av Nordsjøen var tørt land.', 'Folk kunne gå fra Danmark til England.'], { se: { p: [55, 3], km: 1300 }, lag: [] }),
-  ], { kart: 't' }),
+  ]),
   // ---------- Leire og skred ----------
-  RAS('gjerdrum', 'Ask i Gjerdrum', 'Romerike', [60.0648, 11.0295], 2.4, 'Natt til 30. desember 2020 forsvant flere boligblokker i et skred. Ti mennesker og et ufødt barn døde, og over 1600 måtte forlate hjemmene sine.', [
-    F('Bildet er fra 2024. Skredet gikk i den lysegrønne stripa mellom byggefeltene. Beskriv terrenget og hva som ligger rundt.', ['En lang grop uten hus går fra nord til sør.', 'Det ligger byggefelt på begge sider, tett inntil kanten.', 'Rundt er det åkrer og små daler.', 'Bakken i gropa er planert og sådd til etter skredet.'], { tegn: [{ l: [[60.0695, 11.0231], [60.0693, 11.027], [60.0675, 11.0296], [60.0653, 11.031], [60.0634, 11.0325], [60.0603, 11.0344], [60.0594, 11.0296], [60.0627, 11.0277], [60.0645, 11.0258], [60.0666, 11.0253], [60.0679, 11.0236], [60.0695, 11.0231]], farge: GUL, bredde: 2, stiplet: 1, navn: 'Her gikk skredet, omtrent' }] }),
-    F('Her er et større område. Hvorfor er bakken full av små daler, og hva forteller det om grunnen?', ['Dalene er raviner, gravd av bekker i leire.', 'Leira er gammel havbunn.', 'Stedet ligger under marin grense.'], { se: { p: [60.07, 11.05], km: 18 }, kart: 't', tegn: [{ f: 'leire-romerike', farge: LEI, dekk: .35, navn: 'Leire fra havbunnen' }] }),
-    F('Forklar hvorfor leira kan bli flytende.', ['Leira ble avsatt i saltvann, og saltet holder kornene sammen.', 'Etter landhevingen har ferskvann vasket ut mye av saltet.', 'Da er leira ustabil og kan kollapse hvis den forstyrres. Den kalles kvikkleire.'], { fig: 'kvikkleire', ord: ['saltvann', 'landheving', 'ferskvann', 'kollapse'] }),
-    F('Ekspertene mener at bekken var hovedårsaken. Hvordan kan en liten bekk starte et så stort skred?', ['Bekken gravde i bunnen av skråningen over mange år.', 'Skråningen ble brattere og mistet støtte.', 'Mye regn den høsten gjorde det verre.', 'Når et lite ras starter, kan kvikkleira rase videre bakover.'], { se: { p: [60.0648, 11.0295], km: 2.4 }, kart: 's' }),
-    F('Hva kan kommuner gjøre for å unngå at det skjer igjen?', ['Undersøke grunnen før det bygges.', 'Legge stein i bekken så den ikke graver.', 'Bruke farekart og følge med på bekker og sprekker.', 'La være å bygge i de farligste områdene.']),
+  RAS('gjerdrum', 'Ask i Gjerdrum', 'Romerike', [60.0615, 11.0385], 1.7, 'Natt til 30. desember 2020 forsvant 14 boligbygg i et skred. Ti mennesker og et ufødt barn døde, og over 1600 måtte forlate hjemmene sine.', [
+    F('Sammenlign bildene fra før og etter skredet. Hva har skjedd?', ['Åker, skog og hus sør for byggefeltet er borte.', 'Der ligger det en stor grop full av grå leire.', 'Leira har rent nedover bekkedalen, mot sør og øst.', 'Den har krysset veien.'], { fig: 'gjerdrum-for-etter.webp|To satellittbilder av Ask, fra september 2020 og mai 2021', tegn: [SKRED] }),
+    F('Det blå området lå under havet da isen smeltet for rundt 11 000 år siden. Hvor langt inn i landet gikk havet, og hva ligger i bakken der i dag?', ['Havet dekket det lave landet rundt Oslofjorden og langt inn på Østlandet.', 'Grensa for hvor høyt havet sto, kalles marin grense.', 'Leire sank til bunnen i havet.', 'Landet har hevet seg siden, så den gamle havbunnen er nå åkrer og byer.'], { se: { p: [59.86, 10.75], km: 205 }, kart: 't', merk: [{ p: [60.0615, 11.0385], navn: 'Gjerdrum', farge: ROD }, { p: [59.913, 10.745], navn: 'Oslo' }], tegn: [{ f: 'mg-ostlandet', farge: HAVB, dekk: .55, navn: 'Under havet for rundt 11 000 år siden' }] }),
+    F('Her er landskapet rundt Ask. Hvorfor er bakken full av små daler?', ['Dalene er raviner, gravd ut av bekker.', 'Leire lar lite vann synke ned, så vannet renner av på toppen.', 'Leira er myk og lett å grave i.'], { se: { p: [60.07, 11.05], km: 13 }, kart: 't', tegn: [SKRED], fasit: { tegn: [{ f: 'leire-romerike', farge: HAVB, dekk: .34, navn: 'Leire fra havbunnen' }] } }),
+    F('Forklar hvorfor leira kan bli flytende.', ['Leira ble avsatt i saltvann, og saltet holder flakene sammen i et åpent byggverk.', 'Etter landhevingen har ferskvann vasket ut mye av saltet.', 'Da er leira ustabil og kan kollapse hvis den forstyrres. Den kalles kvikkleire.'], { se: { p: [60.0615, 11.0385], km: 1.7 }, kart: 's', tegn: [SKRED], fig: 'kvikkleire', ord: ['saltvann', 'landheving', 'ferskvann', 'kollapse'] }),
+    F('Ekspertene mener at bekken var hovedårsaken. Følg den på kartet. Hvordan kan en liten bekk starte et så stort skred?', ['Bekken gravde i bunnen av skråningen over mange år.', 'Skråningen ble brattere og mistet støtte.', 'Mye regn den høsten gjorde det verre.', 'Når et lite ras starter, kan kvikkleira rase videre bakover.'], { se: { p: [60.0615, 11.0385], km: 1.7 }, kart: 's', tegn: [SKRED, BEKK] }),
+    F('Zoom inn på bekken. Hva er gjort med den etter skredet, og hva mer kan kommuner gjøre for å unngå at det skjer igjen?', ['Bekken er kledd med stein, så den ikke graver.', 'De kan undersøke grunnen før det bygges.', 'De kan bruke farekart og følge med på bekker og sprekker.', 'De kan la være å bygge i de farligste områdene.'], { se: { p: [60.0589, 11.0392], km: .5 }, kart: 's', tegn: [SKRED] }),
   ], { kart: 's' }),
   RAS('rissa', 'Rissa', 'Trøndelag', [63.565, 9.94], 9, 'I april 1978 ble et stort kvikkleireskred filmet mens det skjedde. Filmen brukes i undervisning over hele verden.', [
-    F('Hvordan er landskapet der skredet gikk? Hvorfor passer det for kvikkleire?', ['Lavt og nokså flatt jordbruksland ved en innsjø.', 'Området lå under havet etter istida.', 'Leira er næringsrik jord, men kan være ustabil.'], { fasit: { tegn: [{ f: 'mg-trondelag', farge: LEI, dekk: .4, navn: 'Under havet etter istida' }] } }),
+    F('Hvordan er landskapet der skredet gikk? Hvorfor passer det for kvikkleire?', ['Lavt og nokså flatt jordbruksland ved en innsjø.', 'Området lå under havet etter istida.', 'Leira er næringsrik jord, men kan være ustabil.'], { fasit: { tegn: [{ f: 'mg-trondelag', farge: HAVB, dekk: .5, navn: 'Under havet etter istida' }] } }),
     F('Skredet startet da en bonde gravde ut en tomt og la jorda ved strandkanten. Hvorfor var det nok?', ['Vekten av jorda presset på leira ved vannet.', 'Kanten glapp, og leira mistet støtten.', 'Kvikkleira ble flytende og raste bakover, stykke for stykke.'], { fig: 'kvikkleire' }),
     F('Skredet tok sju gårder og flere hus. Hva er det viktigste du bør gjøre hvis du ser at bakken sprekker i et leirområde?', ['Kom deg bort med en gang, ut på fast fjell eller høyere opp.', 'Ring 110, 112 eller 113 og varsle naboer.', 'Ikke gå tilbake, for skredet kan vokse.']),
-  ], { kart: 's' }),
+  ]),
   RAS('tafjord', 'Tafjord', 'Vestlandet', [62.25, 7.36], 24, 'Natt til 7. april 1934 raste en fjellside ut i fjorden. Bølgene ble over 60 meter høye, og 40 mennesker døde.', [
     F('Beskriv fjellsidene og fjorden. Hvorfor er dette et farlig sted?', ['Fjellsidene er svært bratte og går rett ned i vannet.', 'Fjorden er smal og dyp, så bølgene får ikke spredt seg.', 'Bygdene ligger på de få flate stedene ved vannet.'], { fasit: { merk: [{ p: [62.265, 7.39], navn: 'Raset', farge: ROD }, { p: [62.232, 7.418], navn: 'Tafjord' }] } }),
     F('Hvorfor kan fjellsider gravd ut av is bli ustabile når isen forsvinner?', ['Breen gravde sidene bratte.', 'Isen støttet fjellet mens den lå der.', 'Når den smeltet, sprakk fjellet opp.', 'Vann og frost utvider sprekkene år for år.'], { ord: ['bratte sider', 'støtte', 'sprekker', 'vann og frost'] }),
     F('Hva er forskjellen på denne flodbølgen og en tsunami fra et jordskjelv?', ['Her var det et ras som satte vannet i bevegelse, ikke havbunnen.', 'Bølgen var svært høy, men rammet bare fjorden.', 'En tsunami fra et stort skjelv kan krysse et helt hav.']),
-  ], { kart: 't' }),
+  ], { grov: true }),
   RAS('loen', 'Lovatnet', 'Nordfjord', [61.82, 6.98], 21, 'Det grønne vannet er et av landets mest fotograferte. To ganger, i 1905 og 1936, raste fjellet ut her. Til sammen døde 135 mennesker.', [
     F('Ramnefjellet ligger ved sørenden. Beskriv landskapet mellom fjellet og bygdene.', ['Fjellet er stupbratt, over 1500 meter høyt.', 'Innsjøen er smal og ligger rett under.', 'Gårdene lå på små, flate områder ved vannet.'], { fasit: { merk: [{ p: [61.785, 7.03], fjell: 'Ramnefjellet' }] } }),
     F('Hvorfor flyttet folk tilbake etter det første raset?', ['De trodde det var over, og at det ikke ville skje igjen.', 'Jorda på dalbunnen var det eneste de hadde å leve av.', 'Ingen visste hvordan man skulle måle bevegelser i fjellet.']),
     F('I dag måles flere fjell i Norge døgnet rundt. Hva måler man, og hva skjer når farten øker?', ['Hvor bred sprekken er, og hvor fort den utvider seg.', 'Fjellet beveger seg ofte raskere de siste dagene før et ras.', 'Da blir folk evakuert, slik det har skjedd mange ganger ved Mannen i Romsdalen.']),
-  ], { kart: 't' }),
+  ]),
   RAS('vaiont', 'Vajont', 'Italia', [46.268, 12.335], 9, 'I oktober 1963 raste en hel fjellside ned i et vannmagasin. Demningen holdt, men nesten 2000 mennesker i dalen døde.', [
     F('Finn sporet etter raset i fjellsiden. Hva ligger i dalen under?', ['En stor, bar flate skrår ned fra sør.', 'En ås av rasmasser fyller dalen der magasinet var.', 'Demningen står fortsatt i den trange kløfta i vest.'], { fasit: { merk: [{ p: [46.2672, 12.3292], navn: 'Demningen' }] } }),
     F('Vannet i magasinet ble hevet og senket flere ganger før raset. Hvordan kan det ha gjort fjellet ustabilt?', ['Vann trengte inn i sprekkene og løftet på lagene.', 'Et tynt leirlag ble glatt og svakt.', 'Berglagene skrådde ned mot vannet, så de kunne gli ut.']),
     F('Demningen holdt. Hvorfor døde likevel så mange i byen Longarone?', ['Raset presset vannet opp og over demningen.', 'En bølge på over hundre meter styrtet ned i dalen.', 'Byen lå rett utenfor munningen av kløfta.', 'Folk var ikke varslet, selv om fjellet hadde beveget seg i flere år.'], { se: { p: [46.268, 12.315], km: 9 }, fasit: { merk: [{ p: [46.268, 12.302], navn: 'Longarone' }] } }),
-  ], { kart: 't' }),
+  ]),
   // ---------- Kontinentalsokkelen ----------
   KYS('norskesokkel', 'Kontinentalsokkelen utenfor Norge', '', [65, 5], 1500, 'Nesten all norsk olje og gass hentes opp fra grunt hav. Det grunne området hører egentlig til kontinentet.', [
     F('Beskriv havbunnen fra kysten og utover mot vest.', ['Først er det grunt i et bredt belte.', 'Så blir bunnen brått brattere.', 'Lengst ute er det et stort, dypt hav.']),
@@ -311,7 +320,7 @@ export const ytre = [
     F('Beskriv sletta og fjellene rundt.', ['Sletta er stor og helt flat.', 'Alpene ligger i nord og vest, Apenninene i sør.', 'Den åpner seg mot havet i øst.']),
     F('Her lå det en gang en havbukt. Hvordan har den blitt til land?', ['Elver fra Alpene og Apenninene fraktet stein, sand og leire.', 'Vannet mistet fart, og løsmassene ble avsatt.', 'Bukta ble fylt lag for lag, og deltaet flyttet seg østover.'], { fig: 'sortering' }),
     F('Hvorfor er jorda så god å dyrke?', ['Elveslam er finkornet og inneholder mye næring.', 'Jorda er dyp og uten stein.', 'Elvene fra breene gir vann hele sommeren.', 'Sletta er flat, så det er lett å bruke maskiner.'], { se: { p: [45.05, 10.3], km: 60 }, kart: 's' }),
-  ], { kart: 't' }),
+  ]),
   JOR('loess', 'Lössplatået', 'Kina', [37.0, 109.8], 90, 'Den gule elva i Kina er gul på grunn av jorda herfra. Millioner av mennesker har bodd i huler gravd inn i skråningene.', [
     F('Beskriv landskapet. Hva slags prosess ser du spor etter?', ['Landet er delt opp av tusenvis av små, forgreinede kløfter.', 'Det er raviner, gravd av regnvann.', 'Noen steder er bakken gjort om til terrasser.']),
     F('Jorda her er støv som er fraktet med vind, opptil 300 meter tykt. Hvor kan støvet komme fra?', ['Ørkenene i nord og vest.', 'Under istidene var det tørt, og breer malte opp mye fint støv.', 'Vinden mistet fart her og la det fra seg.'], { se: { p: [39, 104], km: 1900 } }),
@@ -327,7 +336,7 @@ export const ytre = [
     F('Beskriv fjellene. Hva skiller dem fra en vanlig fjellkjede?', ['Hundrevis av små, bratte topper står hver for seg.', 'Mellom dem er landet lavt og flatt.', 'Elva svinger mellom toppene.']),
     F('Berggrunnen er kalkstein. Forklar hvordan landskapet har blitt til.', ['Regnvann tar opp karbondioksid og blir svakt surt.', 'Det sure vannet løser opp kalksteinen, særlig langs sprekker. Det er kjemisk forvitring.', 'Elver frakter bort det som er løst.', 'Toppene er rester som ennå ikke er løst opp.']),
     F('I Norge finnes det grotter i marmor og kalkstein. Hvorfor har vi ikke slike tårn?', ['Kjemisk forvitring går raskere der det er varmt og regner mye.', 'I Norge ligger kalkstein og marmor ofte i smale soner.', 'Isbreer har slitt ned overflaten flere ganger.', 'Under bakken har grottene vært bedre beskyttet.']),
-  ], { kart: 't' }),
+  ]),
   FOR('monument', 'Monument Valley', 'USA', [36.98, -110.1], 15, 'Tårnene her har vært med i hundrevis av westernfilmer. For lenge siden var hele området ett høyt platå.', [
     F('Hvordan kan tårnene ha blitt stående igjen alene?', ['Her lå det tykke, vannrette lag av sandstein.', 'Vann og frost utvidet sprekkene, og biter falt ned.', 'Et hardt lag på toppen beskyttet noen steder.', 'Resten er slitt bort.']),
     V('Hva heter det når stein sprekker fordi vann fryser i sprekkene?', ['Frostforvitring', 'Kjemisk forvitring', 'Skuring', 'Avsetning'], 'Vann utvider seg med ni prosent når det fryser. Forvitring skjer på stedet, uten at noe flyttes.'),

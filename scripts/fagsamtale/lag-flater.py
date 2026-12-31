@@ -47,6 +47,9 @@ def ngu(mappe, b, velg=lambda p: True):
 MG = 'marine-limit/data/detail'; LM = 'geology/data/superficial-detail'
 hav = lambda p: 'av- og fjord' in p['label'] or 'arin' in p['label']; elv = lambda p: 'reelv' in p['label']
 flate('mg-romerike', ngu(MG, (10.2, 59.6, 12.2, 60.7)), .0011, 1.2e-5); flate('mg-trondelag', ngu(MG, (8.6, 62.7, 12.9, 64.7)), .0026, 8e-5)
+# Hele Østlandet: oversiktsdata over marin grense. Smale rygger og sund lukkes, så feltet er lett å se på avstand.
+O = box(8.5, 58.6, 12.8, 61.5); g = unary_union([make_valid(shape(f['geometry'])).intersection(O) for f in json.load(open(f'{G}/marine-limit/data/under-marine-limit.geojson'))['features'] if shape(f['geometry']).intersects(O)])
+flate('mg-ostlandet', g.buffer(.0022).buffer(-.0022), .0016, 3e-5)
 flate('leire-romerike', ngu(LM, (10.45, 59.75, 11.9, 60.5), hav), .0007, 5e-6); flate('sand-romerike', ngu(LM, (10.85, 60.05, 11.5, 60.45), elv), .0006, 2e-6)
 flate('leire-trondelag', ngu(LM, (9.4, 62.9, 12.6, 64.5), hav), .002, 6e-5)
 b = json.loads(gzip.open(f'{G}/geology/data/bedrock-overview.json.gz').read())['features']; OSLO = box(*[c for p in (FRA.transform(8.9, 58.8), FRA.transform(11.4, 61.2)) for c in p]); L = []

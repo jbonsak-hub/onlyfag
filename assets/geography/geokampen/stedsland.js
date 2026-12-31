@@ -1,6 +1,6 @@
 /* Hvilket land et sted ligger i, til fasiten. De fleste stedene slås opp med landgrensene på globusen.
    Steder som ligger i flere land, på en grense eller i et omstridt område, står i lista under. */
-import { iForm, km } from './klode.js?v=4';
+import { iForm, km } from './klode.js?v=6';
 const rens = t => String(t).toLowerCase().replace(/\s*\([^)]*\)/g, '').replace(/[’ʻ]/g, "'").trim();
 // Navn | navn: teksten som vises etter navnet. «–» betyr at stedet ikke ligger i et land.
 const LISTE = `
