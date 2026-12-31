@@ -3,7 +3,7 @@
    Uten WebGL 2 tegnes landene flatt i tegnelaget, og alt annet virker likt. */
 import { flight, turn } from '../physical-globe/camera.js?v=g50';
 const RAD = Math.PI / 180, TAU = 2 * Math.PI, klem = (v, a, b) => Math.max(a, Math.min(b, v)), glatt = t => t * t * (3 - 2 * t), ut3 = t => 1 - (1 - t) ** 3;
-const ANDEL = .3728, MAKS = 2400;
+const ANDEL = .3728, MAKS = 2400, MAKS_DETALJ = 4800;
 export const vek = (lon, lat) => { const c = Math.cos(lat * RAD); return [c * Math.cos(lon * RAD), c * Math.sin(lon * RAD), Math.sin(lat * RAD)]; };
 export const vinkel = (a, b) => { const x = Math.sin((b.lat - a.lat) * RAD / 2), y = Math.sin((b.lon - a.lon) * RAD / 2); return 2 * Math.asin(Math.min(1, Math.sqrt(x * x + Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * y * y))); };
 export const km = (a, b) => vinkel(a, b) * 6371;
@@ -20,7 +20,7 @@ function tynn(v, tol) {
 }
 const TOL = [0, .0011, .00016]; // jordradier: grovt, middels, fullt
 // En strek eller ring med tre detaljnivåer og en omsluttende kule.
-class Strek {
+export class Strek {
   constructor(ll) {
     for (let i = 2; i < ll.length; i += 2) { while (ll[i] - ll[i - 2] > 180) ll[i] -= 360; while (ll[i] - ll[i - 2] < -180) ll[i] += 360; } // over datolinja
     const v = []; let px, py; // tettere punkter på lange rette stykker, så de følger kula
@@ -57,8 +57,8 @@ export function lesFormer(j) {
 }
 
 export class Klode {
-  constructor(el, { verden, klikk, sveip }) {
-    Object.assign(this, { el, verden, klikk, sveip, lat: 22, lon: 12, zoom: 1, felt: { v: 0, t: 0, h: 0, b: 0 }, former: [], farger: new Map(), nåler: [], linjer: [], rolig: matchMedia('(prefers-reduced-motion: reduce)'), grenser: 1, visGrenser: 1, tykk: false, lys: 1, visLys: 1, maske: null, visMaske: 0, laast: false, ramme: null, utsnitt: null });
+  constructor(el, { verden, klikk, sveip, detalj = false }) {
+    Object.assign(this, { el, verden, klikk, sveip, detalj, maks: detalj ? MAKS_DETALJ : MAKS, lat: 22, lon: 12, zoom: 1, felt: { v: 0, t: 0, h: 0, b: 0 }, former: [], farger: new Map(), nåler: [], linjer: [], rolig: matchMedia('(prefers-reduced-motion: reduce)'), grenser: 1, visGrenser: 1, tykk: false, lys: 1, visLys: 1, maske: null, visMaske: 0, laast: false, ramme: null, utsnitt: null });
     this.kart = document.createElement('canvas'); this.lag = document.createElement('canvas'); this.lag.tabIndex = 0; this.lag.setAttribute('role', 'application'); this.lag.setAttribute('aria-label', 'Globus. Dra eller bruk piltastene for å flytte, pluss og minus for å zoome, og Enter for å velge midt i bildet.');
     this.kart.className = 'kl-kart'; this.lag.className = 'kl-lag'; el.append(this.kart, this.lag); this.c = this.lag.getContext('2d'); this.styring();
     this.vakt = new ResizeObserver(() => { this.maal(); this.be(); }); this.vakt.observe(el); this.maal(); this.klar = this.start();
@@ -68,8 +68,9 @@ export class Klode {
     const gl = new URLSearchParams(location.search).has('utengl') ? null : this.kart.getContext('webgl2', { alpha: true, depth: false, antialias: false, powerPreference: 'high-performance' });
     if (!gl) return this.be();
     try {
-      const [{ createTiles }, { composition }, { favourite: f }] = await Promise.all([import('../physical-globe/tiles.js?v=g54'), import('../physical-globe/lab.js?v=g54'), import('../physical-globe/settings.js?v=g39-5450ce57')]);
-      this.fliser = createTiles(gl, { canvas: this.kart, radiusFraction: ANDEL, composition, effects: { layers: new Float32Array(f.slice(0, 4).map(v => v / 100)), landStyle: new Float32Array(f.slice(4).map(v => v / 100)), terrainOnly: false }, redraw: () => this.be() });
+      const [{ createTiles }, { composition }, { favourite: f }] = await Promise.all([import('../physical-globe/tiles.js?v=g55'), import('../physical-globe/lab.js?v=g54'), import('../physical-globe/settings.js?v=g39-5450ce57')]);
+      this.fliser = createTiles(gl, { canvas: this.kart, radiusFraction: ANDEL, composition, effects: { layers: new Float32Array(f.slice(0, 4).map(v => v / 100)), landStyle: new Float32Array(f.slice(4).map(v => v / 100)), terrainOnly: false }, redraw: () => this.be(), detail: this.detalj });
+      this.vedStart?.();
       this.kart.addEventListener('webglcontextlost', e => { e.preventDefault(); this.fliser = null; this.be(); });
     } catch (e) { console.warn('Globusen tegnes uten WebGL 2.', e); }
     this.be();
@@ -88,7 +89,7 @@ export class Klode {
   get fri() { return this.ledig || this.felt; }
   // ---- kamera ----
   fly(til, { ms, etter, tak = 1900 } = {}) {
-    this.stopp(); this.brukt = false; if (this.ledig) this.sett(this.ledig, ms === 0 ? 0 : 700); const m = { lat: klem(til.lat ?? this.lat, -88, 88), lon: til.lon ?? this.lon, zoom: klem(til.zoom ?? this.zoom, .5, MAKS) }; this.hold(m); this.maalzoom = null;
+    this.stopp(); this.brukt = false; if (this.ledig) this.sett(this.ledig, ms === 0 ? 0 : 700); const m = { lat: klem(til.lat ?? this.lat, -88, 88), lon: til.lon ?? this.lon, zoom: klem(til.zoom ?? this.zoom, .5, this.maks) }; this.hold(m); this.maalzoom = null;
     if (this.rolig.matches || ms === 0) { Object.assign(this, m); this.be(); etter?.(); return Promise.resolve(); }
     const f = flight({ lat: this.lat, lon: this.lon, zoom: this.zoom }, m, { pace: 460, least: 450, most: tak }); return new Promise(ok => { this.reise = { ...f, ms: ms || f.duration, t0: performance.now(), ferdig: () => { etter?.(); ok(); } }; this.be(); });
   }
@@ -96,11 +97,13 @@ export class Klode {
   hold(m = this) { const r = this.ramme; if (!r) return m; m.zoom = klem(m.zoom, r.min, r.maks); const a = 1 - r.min / m.zoom + .001, b = r.b * a; m.lat = klem(m.lat, r.lat - r.h * a, r.lat + r.h * a); m.lon = turn(r.lon + klem(turn(m.lon - r.lon), -b, b)); return m; }
   stopp() { const r = this.reise; this.reise = null; this.fart = null; this.maalzoom = null; r?.ferdig(); }
   // Zoomen som gir plass til en vinkel (radianer) fra sentrum og ut.
-  plass(v, andel = .8) { return klem(andel * Math.min(this.vb, this.vh) / 2 / (this.R0 * Math.max(1e-5, Math.sin(Math.min(v, 1.35)))), .8, MAKS); }
-  kmZoom(km) { return klem(Math.min(this.vb, this.vh) * 6371 / km / this.R0, .8, MAKS); }
+  plass(v, andel = .8) { return klem(andel * Math.min(this.vb, this.vh) / 2 / (this.R0 * Math.max(1e-5, Math.sin(Math.min(v, 1.35)))), .8, this.maks); }
+  // Henter kartet til neste utsnitt mens spilleren leser.
+  forhent({ lat, lon, zoom }) { return this.fliser?.prime?.(lat * RAD, lon * RAD, this.R0 * zoom / (Math.min(this.kb, this.kh) * ANDEL)); }
+  kmZoom(km) { return klem(Math.min(this.vb, this.vh) * 6371 / km / this.R0, .8, this.maks); }
   tilForm(f, { andel = .62, maks = 60, min = 1 } = {}) { return { ...f.midt, zoom: klem(this.plass(f.vidde || .02, andel), min, maks) }; }
   // Kartutsnittet i hintet. Hele utsnittet får plass i den synlige delen av kartet.
-  tilUtsnitt(u, andel = .95) { return { lat: u.lat, lon: u.lon, zoom: klem(andel * 6371 / this.R0 * Math.min(this.vb / u.b, this.vh / u.h), 1, MAKS) }; }
+  tilUtsnitt(u, andel = .95) { return { lat: u.lat, lon: u.lon, zoom: klem(andel * 6371 / this.R0 * Math.min(this.vb / u.b, this.vh / u.h), 1, this.maks) }; }
   // Et utsnitt som viser alle punktene. Er de spredt over halve kloden, vises så mye som mulig.
   tilPunkter(p, { andel = .72, maks = 40, min = 1 } = {}) { const s = [0, 0, 0]; for (const q of p) vek(q.lon, q.lat).forEach((v, i) => s[i] += v); const l = Math.hypot(...s); if (l < .02) return { ...p[0], zoom: 1 }; const m = { lat: Math.asin(s[2] / l) / RAD, lon: Math.atan2(s[1], s[0]) / RAD }; return { ...m, zoom: klem(this.plass(Math.max(...p.map(q => vinkel(m, q))), andel), min, maks) }; }
   piksler(a, b) { this.retning(); const p = this.pro(...vek(a.lon, a.lat)), q = this.pro(...vek(b.lon, b.lat)); return Math.hypot(p[0] - q[0], p[1] - q[1]); }
@@ -134,7 +137,7 @@ export class Klode {
       const a = spor[0], b = spor.at(-1); const t = b && b[2] - a[2]; if (!pk.size && t > 12 && e.timeStamp - b[2] < 35 && !this.rolig.matches && !this.laast && Math.hypot(b[0] - a[0], b[1] - a[1]) * RAD * this.R / t > .5) { const g = .16 / this.zoom; this.fart = [klem((b[0] - a[0]) / t, -g, g), klem(turn(b[1] - a[1]) / t, -g, g)]; this.be(); }
     };
     l.addEventListener('pointerup', opp); l.addEventListener('pointercancel', opp); l.addEventListener('pointerleave', () => this.pek(null));
-    l.addEventListener('wheel', e => { e.preventDefault(); if (this.laast) return; const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 300 : 1), g = Math.exp(klem(-d * (e.ctrlKey ? .011 : .0026), -.7, .7)); this.reise && this.stopp(); this.brukt = true; this.spinn = 0; this.fart = null; const p = pos(e), m = this.maalzoom, samme = m && (m.z > this.zoom) === (g > 1) && Math.hypot(p[0] - m.p[0], p[1] - m.p[1]) < 3; this.retning(); this.maalzoom = { z: klem((m?.z || this.zoom) * g, .8, MAKS), p: samme ? m.p : p, g: samme ? m.g : this.inv(...p) }; this.rort?.(); if (this.rolig.matches) { const n = this.maalzoom; this.zoomTil(n.z, n.p, n.g); this.maalzoom = null; } this.be(); }, { passive: false });
+    l.addEventListener('wheel', e => { e.preventDefault(); if (this.laast) return; const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 300 : 1), g = Math.exp(klem(-d * (e.ctrlKey ? .011 : .0026), -.7, .7)); this.reise && this.stopp(); this.brukt = true; this.spinn = 0; this.fart = null; const p = pos(e), m = this.maalzoom, samme = m && (m.z > this.zoom) === (g > 1) && Math.hypot(p[0] - m.p[0], p[1] - m.p[1]) < 3; this.retning(); this.maalzoom = { z: klem((m?.z || this.zoom) * g, .8, this.maks), p: samme ? m.p : p, g: samme ? m.g : this.inv(...p) }; this.rort?.(); if (this.rolig.matches) { const n = this.maalzoom; this.zoomTil(n.z, n.p, n.g); this.maalzoom = null; } this.be(); }, { passive: false });
     l.addEventListener('keydown', e => {
       const s = 9 / this.zoom, d = { ArrowLeft: [0, -s], ArrowRight: [0, s], ArrowUp: [s, 0], ArrowDown: [-s, 0] }[e.key];
       if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); e.stopPropagation(); this.klikk?.({ lat: this.lat, lon: this.lon }, [this.cx, this.cy], e); return; } if (this.laast) return;
@@ -144,7 +147,7 @@ export class Klode {
   }
   flytt(dx, dy) { const k = 1 / (RAD * this.R0 * this.zoom); this.lon = turn(this.lon - dx * k / Math.max(.35, Math.cos(this.lat * RAD))); this.lat = klem(this.lat + dy * k, -88, 88); this.retning(); }
   // Zoomer slik at stedet g blir liggende i punktet p på skjermen. Uten g zoomes det rett inn mot midten.
-  zoomTil(z, p, g) { const ut = z < this.zoom; this.zoom = klem(z, .8, MAKS); if (g && !(ut && z < 2.2)) this.fest(g, p); else this.retning(); }
+  zoomTil(z, p, g) { const ut = z < this.zoom; this.zoom = klem(z, .8, this.maks); if (g && !(ut && z < 2.2)) this.fest(g, p); else this.retning(); }
   fest(g, [px, py]) {
     this.R = this.R0 * this.zoom; const x = (px - this.cx) / this.R, y = (this.cy - py) / this.R, r = x * x + y * y; if (r > .97) return this.retning(); const z = Math.sqrt(1 - r), A = Math.hypot(y, z), s = Math.sin(g.lat * RAD) / A;
     if (Math.abs(s) <= 1) { const a = klem((Math.asin(s) - Math.atan2(y, z)) / RAD, -88, 88) * RAD; this.lat = a / RAD; this.lon = turn(g.lon - Math.atan2(x, z * Math.cos(a) - y * Math.sin(a)) / RAD); } this.retning();
@@ -220,6 +223,7 @@ export class Klode {
       }
       c.globalAlpha = 1;
     }
+    if (this.egneLag?.(c, t)) mer = true;
     for (const l of this.linjer) {
       const u = this.rolig.matches ? 1 : klem((t - l.t0) / (l.ms || 700), 0, 1), n = ut3(u) * (l.p.length - 1); if (u < 1) mer = true; if (u <= 0) continue;
       for (const [b, f] of [[l.bredde || 5, 'rgba(8,24,36,.42)'], [(l.bredde || 5) - 2.4, l.farge]]) { c.beginPath(); let paa = false; for (let i = 0; i <= Math.ceil(n); i++) { let q = l.p[i]; if (i > n) { const k = n - (i - 1), o = l.p[i - 1]; q = q.map((v, j) => o[j] + (v - o[j]) * k); } const [x, y, z] = this.pro(...q), skjult = z < 0 && Math.hypot(x - this.cx, y - this.cy) < this.R; if (skjult) { paa = false; continue; } paa ? c.lineTo(x, y) : c.moveTo(x, y); paa = true; } c.lineWidth = b; c.strokeStyle = f; if (l.stiplet) c.setLineDash([7, 8]); c.stroke(); c.setLineDash([]); }
@@ -237,7 +241,7 @@ export class Klode {
   }
   kasse(s) { const v = s.niva(this.R); let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (let i = 0; i < v.length; i += 3) { const [x, y, z] = this.pro(v[i], v[i + 1], v[i + 2]); if (z < 0) continue; a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); } return b > a ? [a, c, b - a, d - c] : null; }
   tegnNål(c, n, t) {
-    const u = this.rolig.matches ? 1 : klem((t - n.t0) / 380, 0, 1); if (u <= 0) return true; const [x, y, z] = this.pro(...n.v); if (z < .015) return u < 1; let hoyde = 0; c.globalAlpha = Math.min(1, u * 2.5);
+    const u = this.rolig.matches ? 1 : klem((t - n.t0) / 380, 0, 1); if (u <= 0) return true; const [x, y, z] = this.pro(...n.v); if (z < .015 || n.type !== 'navn' && (x < -8 || x > this.W + 8 || y < -8 || y > this.H + 40)) return u < 1; let hoyde = 0; c.globalAlpha = Math.min(1, u * 2.5);
     if (n.type === 'navn') { const px = (n.form?.vidde || 1) * this.R; hoyde = px < 42 ? px * .7 + 6 : -1; }
     else if (n.type === 'nål') {
       const f = 1 - ut3(u), yy = y - f * 34; hoyde = 36; c.beginPath(); c.ellipse(x, y, 5 - f * 2, 2.2, 0, 0, TAU); c.fillStyle = 'rgba(6,18,28,.45)'; c.fill();

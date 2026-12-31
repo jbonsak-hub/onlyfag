@@ -1,0 +1,66 @@
+/* Går gjennom alle stedene i Fagsamtale på globusen i nettleseren og svarer på hvert spørsmål.
+   Kjøres med: NODE_PATH=$(npm root -g) node --test tests/fagsamtale-flyt.mjs */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { extname, join, normalize } from 'node:path';
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
+const rot = new URL('..', import.meta.url).pathname, TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
+const tjener = http.createServer(async (q, r) => { try { const f = normalize(join(rot, decodeURIComponent(new URL(q.url, 'http://x').pathname))); if (!f.startsWith(rot)) throw 0; const b = await readFile(f.endsWith('/') ? f + 'index.html' : f); r.writeHead(200, { 'content-type': TYPE[extname(f)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } });
+await new Promise(k => tjener.listen(0, '127.0.0.1', k));
+const adr = `http://127.0.0.1:${tjener.address().port}/prototyper/fagsamtale.html?utengl`, DELER = 4;
+const leser = await chromium.launch();
+test.after(async () => { await leser.close(); tjener.close(); });
+
+async function side(storrelse, hash = '') {
+  const c = await leser.newContext({ viewport: storrelse, reducedMotion: 'reduce', serviceWorkers: 'block' }), p = await c.newPage(), feil = [];
+  await c.route(u => u.hostname !== '127.0.0.1', r => r.abort()); // kartfliser utenfra trengs ikke her
+  p.on('pageerror', e => feil.push(String(e.stack).slice(0, 400))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED/.test(m.text())) feil.push(m.text()); });
+  await p.goto(adr + hash); await p.waitForFunction(() => window.fs?.na?.s); return { p, c, feil };
+}
+// Kjører i nettleseren: åpner stedet og svarer riktig (eller galt) på alle spørsmålene.
+const gjennom = async ([ider, galt]) => {
+  const ut = [], vent = async (f, ms = 6000) => { const t = performance.now(); while (!f()) { if (performance.now() - t > ms) return false; await new Promise(r => setTimeout(r, 15)); } return true; };
+  const kort = document.getElementById('kort'), hoved = () => kort.querySelector('.bunn .hoved'), { kart } = fs;
+  const svar = await import('/assets/geography/fagsamtale/svar.js' + [...performance.getEntriesByType('resource')].map(r => r.name.match(/fagsamtale\/svar\.js(\?.*)?$/)?.[1] || '').find(Boolean) || '');
+  const inne = async f => { const r = [...(await kart.hentFlater())[f].s[0][0].ll]; const x = r.filter((_, i) => i % 2 === 0), y = r.filter((_, i) => i % 2); for (let k = 0; k < 400; k++) { const p = { lat: Math.min(...y) + Math.random() * (Math.max(...y) - Math.min(...y)), lon: Math.min(...x) + Math.random() * (Math.max(...x) - Math.min(...x)) }; if ((await svar.treff({ f }, p)).ok) return [p.lat, p.lon]; } };
+  for (const id of ider) {
+    const feil = t => ut.push(`${id} spm. ${(fs.na.i ?? 0) + 1}: ${t}`);
+    fs.visSted(fs.STEDER.find(s => s.id === id), { straks: true });
+    if (fs.na.fase === 'intro') { if (!kort.querySelector('.intro')?.textContent) feil('mangler innledning'); hoved().click(); if (!await vent(() => fs.na.fase === 'steg')) { feil('zoomer ikke inn'); continue; } }
+    for (let i = 0; i < fs.na.steg.length && i < 12; i++) {
+      if (i) fs.visSteg(i); const st = fs.na.steg[i], q = st.q;
+      if (!kort.querySelector('.sp')?.textContent) feil('mangler spørsmål');
+      if (q.fig && !await vent(() => st.fig?.querySelector('svg')?.childElementCount || st.fig?.querySelector('img')?.naturalWidth)) feil('tom figur ' + q.fig);
+      if (!q.t || q.t === 'forklar') hoved().click();
+      else if (q.t === 'valg') { const v = [...kort.querySelectorAll('.valg')]; if (v.length !== q.alt.length) feil('feil antall svar'); const rett = q.alt[q.rett || 0]; v.find(b => (b.textContent.replace(/^\d/, '').trim() === rett) === !galt).click(); }
+      else if (q.t === 'anslag') { const f = kort.querySelector('input'); f.value = galt ? q.min : q.riktig; f.dispatchEvent(new Event('input')); hoved().click(); }
+      else if (q.t === 'rekke') { for (const l of q.ledd) [...kort.querySelectorAll('.brikke')].find(b => b.textContent === (l.t || l))?.click(); hoved().click(); }
+      else if (q.t === 'par') { for (const [j, x] of q.par.entries()) { [...kort.querySelectorAll('.brikker .brikke')].find(b => b.textContent === x.svar)?.click(); kort.querySelectorAll('.plass')[j]?.click(); } if (hoved().disabled) { const r = [...kort.querySelectorAll('.brikker .brikke')]; r[0]?.click(); } hoved().click(); }
+      else if (q.t === 'klikk') { const m = q.mal; let L = m.p?.[0] || m.l?.[Math.floor(m.l.length / 2)] || m.soner?.[0].l[Math.floor(m.soner[0].l.length / 2)] || (m.f && await inne(m.f)); if (!L && m.grense) L = [-10, -13.3]; const p = L && { lat: L[0], lon: L[1] }; if (!p) { feil('testen kan ikke klikke her'); break; } for (let k = 0; k < 3 && !st.ferdig; k++) { st.klikk(galt ? { lat: -78, lon: 40 } : p); await vent(() => !hoved().disabled, 400); if (!hoved().disabled) hoved().click(); await vent(() => st.ferdig || kort.querySelector('.melding'), 2500); await new Promise(r => setTimeout(r, 25)); } }
+      else if (q.t === 'tegn') { const alle = await svar.fasitlinje(q.linje), L = alle.length > 1 ? alle.flat().sort((a, b) => b.lat - a.lat) : alle[0]; st.strek = kart.strek = L; fs.visSteg(i); hoved().click(); }
+      else feil('ukjent type ' + q.t);
+      if (!await vent(() => st.ferdig)) { feil(`${q.t} blir ikke ferdig`); break; }
+      if (!galt && q.t !== 'forklar' && q.t && st.poeng() < .99) feil(`${q.t}: riktig svar gir ${st.poeng()}`);
+      if (galt && ['valg', 'klikk'].includes(q.t) && st.poeng() > .5) feil(`${q.t}: galt svar gir ${st.poeng()}`);
+      if (hoved().disabled) feil('kommer ikke videre'); if (kort.scrollWidth > kort.clientWidth + 1) feil('kortet er for smalt'); if (/undefined|\bNaN\b|\[object/.test(kort.textContent)) feil('feil i teksten: ' + kort.textContent.slice(0, 160));
+    }
+  }
+  return ut;
+};
+test('alle spørsmål kan besvares riktig og galt', { timeout: 280000 }, async () => {
+  const start = await side({ width: 1200, height: 640 }), ider = await start.p.evaluate(() => fs.STEDER.map(s => s.id)); await start.c.close(); assert.ok(ider.length > 150);
+  const r = await Promise.all(Array.from({ length: DELER }, async (_, d) => { const s = await side(d % 2 ? { width: 390, height: 760 } : { width: 1200, height: 640 }); const mine = ider.filter((_, i) => i % DELER === d), a = await s.p.evaluate(gjennom, [mine, false]), b = await s.p.evaluate(gjennom, [mine.filter((_, i) => i % 2 === 0), true]); await s.c.close(); return [...a, ...b.map(x => 'galt svar: ' + x), ...s.feil]; }));
+  assert.deepEqual(r.flat(), []);
+});
+test('tastatur, stedsliste, kartlag og tema', { timeout: 60000 }, async () => {
+  const { p, c, feil } = await side({ width: 1200, height: 640 }, '#marianene'); await p.keyboard.press('Enter'); await p.waitForFunction(() => fs.na.fase === 'steg');
+  await p.evaluate(() => { const i = fs.na.steg.findIndex(s => s.q.t === 'valg'); fs.na.lengst = i; fs.visSteg(i); }); await p.keyboard.press('2'); await p.waitForFunction(() => fs.na.steg[fs.na.i].ferdig);
+  const lag = p.locator('#lag button', { hasText: 'Jordskjelv' }), for0 = await lag.getAttribute('aria-pressed'); await lag.click(); assert.notEqual(await lag.getAttribute('aria-pressed'), for0); if (for0 === 'true') await lag.click(); await p.waitForSelector('#tegnforklaring:not([hidden])');
+  await p.locator('#steder').click(); await p.waitForSelector('#liste[open]'); assert.ok(await p.locator('#liste button').count() > 60); await p.keyboard.press('Escape');
+  await p.locator('#tema [data-tema=ytre]').click(); await p.waitForFunction(() => fs.na.s.tema === 'ytre');
+  const sett = []; for (let i = 0; i < 40; i++) { sett.push(await p.evaluate(() => fs.na.s.id)); await p.locator('.bunn button', { hasText: 'Et annet sted' }).click(); await p.waitForFunction(id => fs.na.s.id !== id, sett.at(-1)); } assert.equal(new Set(sett).size, 40, 'stedene gjentas ikke');
+  assert.deepEqual(feil, []); await c.close();
+});

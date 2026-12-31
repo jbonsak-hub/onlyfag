@@ -37,8 +37,26 @@ export function relief(rgb,z,y0){
   return out;
 }
 
+// Metres, true slope towards east and south, and shade. For the terrain view.
+export function ground(rgb,z,y0){
+  const shade=relief(rgb,z,y0),out=new Float32Array(4*size*size),field=new Float32Array(size*size),span=size*2**z;
+  for(let i=0,j=0;i<field.length;i++,j+=4){const m=rgb[j]*256+rgb[j+1]+rgb[j+2]/256-32768;field[i]=m< -12000||m>9000?0:m;}
+  const heights=[];let sum=0,n=0;
+  for(let y=0,i=0;y<size;y++){
+    const k=.5*Math.cosh(((y0*size+y+.5)/span-.5)*tau)*span/40075017;
+    for(let x=0;x<size;x++,i++){
+      const dx=k*slope(field,i,1,x===0,x===size-1),dy=k*slope(field,i,size,y===0,y===size-1),h=field[i];
+      out[4*i]=h;out[4*i+1]=dx;out[4*i+2]=dy;out[4*i+3]=shade[2*i]/255;
+      if((x&7)===3&&(y&7)===3&&h>0){heights.push(h);sum+=dx*dx+dy*dy;n++;}
+    }
+  }
+  heights.sort((a,b)=>a-b);
+  const at=q=>heights.length?heights[Math.floor(q*(heights.length-1))]:0;
+  return {pixels:out,stat:[at(.03),n>40?at(.985):0,n>40?Math.sqrt(sum/n):0]};
+}
+
 self.onmessage=async({data})=>{
-  const {id,z,x,y,cancel}=data;
+  const {id,z,x,y,cancel,detail}=data;
   if(cancel){pending.get(id)?.abort();return;}
   const controller=new AbortController();
   pending.set(id,controller);
@@ -51,8 +69,8 @@ self.onmessage=async({data})=>{
     bitmap=await createImageBitmap(await response.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'});
     context??=new OffscreenCanvas(size,size).getContext('2d',{willReadFrequently:true});
     context.drawImage(bitmap,0,0);
-    const pixels=relief(context.getImageData(0,0,size,size).data,z,y);
-    if(!controller.signal.aborted)self.postMessage({id,pixels},[pixels.buffer]);
+    const image=context.getImageData(0,0,size,size).data,{pixels,stat}=detail?ground(image,z,y):{pixels:relief(image,z,y)};
+    if(!controller.signal.aborted)self.postMessage({id,pixels,stat},[pixels.buffer]);
   }catch{
     if(!controller.signal.aborted||pending.has(id))self.postMessage({id,error:true});
   }finally{

@@ -7,6 +7,7 @@
 // Close-ups continue with EOX Sentinel-2, Mapzen terrain and the JRC map of
 // surface water in the same grid.
 const eox='https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/';
+const heightSource='https://elevation-tiles-prod.s3.amazonaws.com/terrarium/';
 const jrc='https://storage.googleapis.com/global-surface-water/tiles2021/occurrence/';
 // The water map ends at 78 degrees north and 59 south.
 const mapped=(z,y)=>y>=9*2**(z-6)&&y<45*2**(z-6);
@@ -14,11 +15,78 @@ const local=new URL('tiles/',import.meta.url).href, version='?v=1';
 const size=256, mips=5, grid=128, tau=2*Math.PI;
 const fadeTime=260;
 
+// Optional terrain view, used by the oral exercises. The height pyramid then holds
+// metres, slope and shade in half floats, so the view can be coloured by the
+// highest and lowest ground on screen, and flat land gets a stronger light.
+const terrainView={
+  uniforms:`uniform float terrain;uniform vec3 relief;   // lowest and highest metre, exaggeration
+vec3 tint(float t){
+  vec3 c=mix(vec3(.420,.590,.390),vec3(.640,.735,.480),smoothstep(0.,.18,t));
+  c=mix(c,vec3(.850,.810,.600),smoothstep(.14,.40,t));
+  c=mix(c,vec3(.800,.665,.465),smoothstep(.36,.62,t));
+  c=mix(c,vec3(.655,.500,.385),smoothstep(.58,.84,t));
+  return mix(c,vec3(.560,.460,.420),smoothstep(.82,1.,t));
+}
+vec3 sound(float d){
+  vec3 c=mix(vec3(.610,.800,.870),vec3(.520,.740,.840),smoothstep(0.,180.,d));
+  c=mix(c,vec3(.330,.590,.745),smoothstep(180.,1400.,d));
+  c=mix(c,vec3(.205,.465,.660),smoothstep(1400.,3600.,d));
+  c=mix(c,vec3(.115,.330,.545),smoothstep(3600.,5600.,d));
+  return mix(c,vec3(.030,.120,.270),smoothstep(5600.,9500.,d));
+}
+float slopeLight(vec2 g,vec2 from){return max(0.,(dot(g,from)*.71+.71)/sqrt(1.+dot(g,g)));}
+`,
+  read:`vec4 fine=tile(heightMap,heightIndex,q,dx,dy,heightCell,heightAt);
+  // The photo takes a softer shade than the bare ground, so cliffs do not glitter.
+  float soften=terrain<1. ? mix(tile(heightMap,heightIndex,q,dx*2.6,dy*2.6,heightCell,heightAt).a,fine.a,terrain) : fine.a;
+  vec2 height=vec2(soften,(128.+127.*sign(fine.r)*sqrt(min(1.,fine.r>0. ? fine.r/5000. : -fine.r/6000.)))/255.);
+  vec3 atlasBed=ground.rgb;float atlasLake=ground.a;`,
+  paint:`if(terrain<1.){
+      // Dark forest and shaded valleys are lifted by how dark the wider area is.
+      vec3 around=blurred(q,dx*24.,dy*24.);
+      float lift=mix(1.,clamp(.27/max(.06,dot(around,vec3(.3,.59,.11))),1.,1.65),(1.-wet)*smoothstep(5.,9.,zoomLevel));
+      c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.-.42*(lift-1.))*lift;
+    }
+    if(terrain>0.){
+      float close=smoothstep(6.5,11.,zoomLevel);
+      vec3 view=atlasBed*(1.16-.16*atlasBed);
+      if(close>0.){
+        // Gentle slopes get more contrast than steep ones, so moraines and terraces show beside mountains.
+        vec2 g=fine.gb*relief.z*pow(length(fine.gb)+.008,-.33);
+        float light=.62*slopeLight(g,vec2(.707,.707))+.2*slopeLight(g,vec2(1.,.1))+.18*slopeLight(g,vec2(.1,1.));
+        // Some satellite tiles have no clear sea colour. No dry land lies this deep.
+        // Dark lava on steep slopes can be mistaken for water. The bottoms of the largest lakes are below sea level, but they are not sea.
+        float slope=length(fine.gb),still=wet*(1.-smoothstep(.22,.42,slope)*smoothstep(6.,30.,fine.r));
+        float sea=max(still,smoothstep(-450.,-600.,fine.r)),under=sea*smoothstep(4.,-1.,fine.r)*(1.-smoothstep(.2,.8,atlasLake));
+        vec3 ground=tint(pow(clamp((fine.r-relief.x)/(relief.y-relief.x),0.,1.),.72));
+        // Snow and ice are white over a wider area. Towns and quarries are not.
+        vec3 wide=blurred(q,dx*10.,dy*10.);
+        float ice=smoothstep(.60,.88,min(land.r,min(land.g,land.b)))*smoothstep(.55,.72,min(wide.r,min(wide.g,wide.b)));
+        ground=mix(ground,vec3(.93,.965,.99),ice*.85);
+        ground=mix(ground,vec3(.300,.560,.730),sea*(1.-under));
+        float depth=max(0.,-fine.r);
+        vec2 floorGrade=fine.gb*mix(3.,14.,smoothstep(30.,900.,depth));
+        float seabed=mix(1.,.38+.87*(.7*slopeLight(floorGrade,vec2(.707,.707))+.3*slopeLight(floorGrade,vec2(1.,.1)))/.71*.72,smoothstep(20.,260.,depth));
+        vec3 shade=mix(vec3(.30,.33,.42),vec3(1.09,1.07,1.02),clamp(light/.71*.78,0.,1.25));
+        ground*=mix(shade,vec3(1.),sea*(1.-under)*.9);
+        // Fjords without soundings get the same blue as lakes when close.
+        vec3 water=mix(vec3(.300,.560,.730),sound(depth),max(smoothstep(0.,25.,depth),1.-smoothstep(30.,90.,zoomLevel)));
+        view=mix(view,mix(ground,water*seabed,under),close);
+      }
+      c=mix(c,view,terrain*(1.-polar));
+    }`,
+  copy:`{
+    float shade=texelFetch(sheet,i+ivec2(0,1056),0).r,h=(plane(at,vec2(0.,1584.))*255.-128.)/127.;
+    float steep=(shade*255.-128.)/122.*.02;
+    color=vec4(h*abs(h)*(h>0. ? 5000. : 6000.),steep,steep,shade);
+  }`
+};
+
 const vertex=`#version 300 es
 in vec2 point;uniform vec2 view;uniform float radius;
 void main(){gl_Position=vec4(point*2.*(radius*1.16+2.)/view,0.,1.);}`;
 
-const fragment=composition=>`#version 300 es
+const fragment=(composition,detail)=>`#version 300 es
 precision highp float;precision highp int;precision highp sampler2DArray;precision highp usampler2D;
 uniform sampler2DArray photoMap,bedMap,heightMap,waterMap;
 uniform usampler2D photoIndex,bedIndex,heightIndex,waterIndex;
@@ -31,7 +99,7 @@ uniform ivec3 photoCell,bedCell,heightCell,waterCell;   // centre cell and level
 uniform vec2 photoAt,bedAt,heightAt,waterAt;            // centre inside that cell
 uniform vec4 effects;
 uniform vec2 landStyle;
-out vec4 color;
+${detail?terrainView.uniforms:''}out vec4 color;
 const float hasOcean=1.;
 
 vec4 part(sampler2DArray map,ivec2 cell,vec2 at,vec2 dx,vec2 dy,uint layer,uint depth){
@@ -98,7 +166,7 @@ void main(){
   dx*=.78;dy*=.78;
   vec3 land=tile(photoMap,photoIndex,q,dx,dy,photoCell,photoAt).rgb;
   vec4 ground=tile(bedMap,bedIndex,q,dx,dy,bedCell,bedAt);
-  vec2 height=tile(heightMap,heightIndex,q,dx,dy,heightCell,heightAt).rg;
+  ${detail?terrainView.read:'vec2 height=tile(heightMap,heightIndex,q,dx,dy,heightCell,heightAt).rg;'}
   vec3 bed=ground.rgb;
   // Web Mercator ends at 85 degrees. Two small images cover the poles.
   float polar=smoothstep(.9917,.9956,abs(north));
@@ -164,6 +232,7 @@ void main(){
     }
     ${composition}
     c=mix(c,waters,wet*mix(near,smoothstep(3.,11.,zoomLevel),smoothstep(0.,.05,-level)));
+    ${detail?terrainView.paint:''}
   }
   c*=gain;
   // Sunlight glitters faintly in open water, and the air turns blue at the edge.
@@ -186,7 +255,7 @@ void main(){
 }`;
 
 // Copy the four map tiles of one local image into the four pyramids.
-const copy=`#version 300 es
+const copy=detail=>`#version 300 es
 precision highp float;
 uniform sampler2D sheet;uniform ivec2 quarter;uniform int kind;
 out vec4 color;
@@ -200,7 +269,7 @@ void main(){
   ivec2 i=ivec2(at);
   if(kind==0)color=vec4(texelFetch(sheet,i,0).rgb,1.);
   else if(kind==1)color=vec4(texelFetch(sheet,i+ivec2(0,528),0).rgb,plane(at,vec2(0.,1856.)));
-  else if(kind==2)color=vec4(texelFetch(sheet,i+ivec2(0,1056),0).r,plane(at,vec2(0.,1584.)),0.,1.);
+  else if(kind==2)${detail?terrainView.copy:'color=vec4(texelFetch(sheet,i+ivec2(0,1056),0).r,plane(at,vec2(0.,1584.)),0.,1.);'}
   else if(kind==3){
     // Water until the detailed map arrives: lakes, and everything below the sea.
     vec3 bed=texelFetch(sheet,i+ivec2(0,528),0).rgb;
@@ -381,17 +450,18 @@ class Pyramid{
   }
 }
 
-export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw}){
-  const program=compile(gl,vertex,fragment(composition)),copier=compile(gl,`#version 300 es
-    in vec2 point;void main(){gl_Position=vec4(point,0.,1.);}`,copy);
+export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw,detail=false}){
+  detail=detail&&!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'));
+  const program=compile(gl,vertex,fragment(composition,detail)),copier=compile(gl,`#version 300 es
+    in vec2 point;void main(){gl_Position=vec4(point,0.,1.);}`,copy(detail));
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   const small=Math.max(screen.width,screen.height)*Math.min(2,devicePixelRatio||1)<1900;
-  const photo=new Pyramid(gl,0,{format:gl.RGBA8,sharp:1.12,max:13,layers:small?160:240});
+  const photo=new Pyramid(gl,0,{format:gl.RGBA8,sharp:1.12,max:detail?14:13,layers:small?160:240});
   const bed=new Pyramid(gl,2,{format:gl.RGBA8,sharp:1.35,max:6,layers:small?112:144});
-  const height=new Pyramid(gl,4,{format:gl.RG8,sharp:1.9,max:12,layers:small?112:144});
+  const height=new Pyramid(gl,4,detail?{format:gl.RGBA16F,sharp:1.35,max:14,layers:small?96:128}:{format:gl.RG8,sharp:1.9,max:12,layers:small?112:144});
   const water=new Pyramid(gl,9,{format:gl.R8,sharp:1.6,max:12,layers:small?112:144});
   const all=[photo,bed,height,water],names=['photo','bed','height','water'];
   function plain(unit,filter){
@@ -436,7 +506,9 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
     const layer=pyramid.room(key,performance.now());
     if(layer<0)return;
     gl.activeTexture(gl.TEXTURE0+pyramid.unit);
-    if(layout)gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,layer,size,size,1,layout,gl.UNSIGNED_BYTE,image);
+    if(image.stat)pyramid.tiles.get(key).stat=image.stat;
+    if(image.stat)gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,layer,size,size,1,gl.RGBA,gl.FLOAT,image.pixels);
+    else if(layout)gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,layer,size,size,1,layout,gl.UNSIGNED_BYTE,image);
     else gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,layer,size,size,1,gl.RGBA,gl.UNSIGNED_BYTE,image);
     shrink(pyramid,layer);
   }
@@ -486,17 +558,17 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
   }
   function heights(job){
     if(!worker){
-      worker=new Worker(new URL('tile-heights.js?v=1',import.meta.url),{type:'module'});
+      worker=new Worker(new URL('tile-heights.js?v=2',import.meta.url),{type:'module'});
       worker.waiting=new Map();
       worker.onerror=()=>{workerFailed=true;for(const fail of worker.waiting.values())fail({error:true});};
       worker.onmessage=({data})=>{worker.waiting.get(data.id)?.(data);worker.waiting.delete(data.id);};
     }
     return new Promise((resolve,reject)=>{
-      worker.waiting.set(job.id,data=>data.error?reject(Error('Høydedata mangler')):resolve(data.pixels));
+      worker.waiting.set(job.id,data=>data.error?reject(Error('Høydedata mangler')):resolve(data.stat?data:data.pixels));
       job.controller.signal.addEventListener('abort',()=>{
         worker.postMessage({id:job.id,cancel:true});worker.waiting.delete(job.id);reject(Error('Avbrutt'));
       },{once:true});
-      worker.postMessage({id:job.id,z:job.n,x:job.x,y:job.y});
+      worker.postMessage({id:job.id,z:job.n,x:job.x,y:job.y,detail});
     });
   }
   function begin(job){
@@ -550,7 +622,7 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
     const economy=navigator.connection?.saveData?1.8:1;
     all.forEach((pyramid,i)=>{
       const kind=names[i];
-      pyramid.sharp=[1.12,1.35,1.9,1.6][i]*economy;
+      pyramid.sharp=[1.12,1.35,detail&&wantTerrain?1.25:1.9,1.6][i]*economy;
       if(kind==='water')pyramid.max=zoom<3.5?5:12;
       pyramid.choose(camera,frame);
       const missing=(z,x,y,priority)=>{
@@ -598,7 +670,50 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
     }).catch(()=>{});
   }
   still('caps.webp',6);
+  // The terrain view fades in, and its colours follow the ground on screen.
+  let terrain=0,wantTerrain=false;
+  const range={lo:0,hi:1000,gain:2,set:false};
+  function survey(step){
+    const lows=[],highs=[],rough=[];
+    for(const {key} of height.leaves){
+      const stat=height.tiles.get(key)?.stat;
+      if(stat&&stat[1]>0){lows.push(stat[0]);highs.push(stat[1]);if(stat[2]>0)rough.push(stat[2]);}
+    }
+    if(!lows.length)return false;
+    const by=(a,b)=>a-b;lows.sort(by);highs.sort(by);rough.sort(by);
+    const lo=Math.max(0,lows[Math.floor(lows.length*.08)]),hi=highs[Math.floor((highs.length-1)*.94)],span=Math.max(36,hi-lo);
+    // The local slope decides the light: plains are lifted, steep mountains are not.
+    const goal={lo:lo-span*.04,hi:lo+span*1.04,gain:Math.max(.8,Math.min(3.4,.62/Math.pow(Math.max(.004,rough[Math.floor(rough.length*.55)]||.2),.52)*.62))};
+    const k=range.set?1-Math.exp(-step/260):1;
+    range.set=true;
+    let far=0;
+    for(const n of ['lo','hi','gain']){far=Math.max(far,Math.abs(goal[n]-range[n])/(n==='gain'?goal.gain:span));range[n]+=(goal[n]-range[n])*k;}
+    return far>.004;
+  }
   let dayNight=0,wantNight=false,lamps=false,previous=0;
+  // Fetch the tiles of a coming view into the browser cache, a few at a time.
+  let coming=0;
+  async function prime(lat,lon,zoom){
+    const turn=++coming,rest=Math.min(2,devicePixelRatio||1),width=canvas.clientWidth*rest,height=canvas.clientHeight*rest;
+    if(navigator.connection?.saveData)return 0;
+    const camera={lat,lon,radius:Math.min(width,height)*radiusFraction*zoom,width,height},list=new Map();
+    for(const [pyramid,source,flip,end] of [[photo,eox,true,'.jpg'],[all[names.indexOf('height')],heightSource,false,'.png']]){
+      for(const {z,x,y,distance} of select(camera,{sharp:pyramid.sharp,max:pyramid.max})){
+        for(const up of [2,0]){
+          const n=z-up,a=x>>up,b=y>>up;
+          if(n>5&&!pyramid.tiles.has(keyOf(n,a,b)))list.set(source+n+'/'+(flip?b+'/'+a:a+'/'+b)+end,distance-up*4);
+        }
+      }
+    }
+    const urls=[...list].sort((a,b)=>a[1]-b[1]).slice(0,80).map(([url])=>url);
+    let done=0;
+    await Promise.all(Array.from({length:5},async()=>{
+      while(urls.length&&turn===coming){
+        try{const r=await fetch(urls.shift(),{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',priority:'low'});await r.arrayBuffer();done++;}catch{return;}
+      }
+    }));
+    return done;
+  }
   const sun=[0,0,1];
   function complete(){
     return all.every(p=>p.leaves.every(({key,z,y})=>p.tiles.has(key)||(p===water&&z>5&&!mapped(z,y))));
@@ -612,6 +727,9 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
       paused=true;clearTimeout(wake);
       for(const [id,job] of jobs)if(job.state==='loading'){jobs.delete(id);job.controller.abort();}
     },
+    get detail(){return detail;},
+    prime,
+    setTerrain(on,now){wantTerrain=on;if(now)terrain=on?1:0;if(!on||now)range.set=false;redraw();},
     setNight(on){
       wantNight=on;
       if(on&&!lamps){
@@ -648,7 +766,10 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
       }
       const goal=wantNight?1:0;
       if(dayNight!==goal)dayNight=Math.abs(goal-dayNight)<.004?goal:dayNight+(goal-dayNight)*(1-Math.exp(-step/220));
-      this.busy=more||!compiled||dayNight!==goal;
+      const relief=wantTerrain?1:0;
+      if(terrain!==relief)terrain=Math.abs(relief-terrain)<.01?relief:terrain+(relief-terrain)*(1-Math.exp(-step/130));
+      const adapting=detail&&terrain>0&&zoom>5&&survey(step);
+      this.busy=more||!compiled||dayNight!==goal||terrain!==relief||adapting;
       gl.clear(gl.COLOR_BUFFER_BIT);
       if(!ready)return radius;
       for(const [i,p] of all.entries()){
@@ -671,6 +792,7 @@ export function createTiles(gl,{canvas,radiusFraction,composition,effects,redraw
       gl.uniform1f(at.terrainOnly,effects.terrainOnly?1:0);
       gl.uniform4fv(at.effects,effects.layers);
       gl.uniform2fv(at.landStyle,effects.landStyle);
+      if(detail){gl.uniform1f(at.terrain,terrain);gl.uniform3f(at.relief,range.lo,range.hi,range.gain);}
       const a=sunLon-lon,forward=Math.cos(sunLat)*Math.cos(a);
       sun[0]=Math.cos(sunLat)*Math.sin(a);
       sun[1]=Math.sin(sunLat)*ct-forward*st;
