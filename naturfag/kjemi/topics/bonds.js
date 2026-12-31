@@ -1,6 +1,6 @@
 // Strong bonds, polarity and weak bonds, asked with pictures, sorting and small builds.
-import {elements,by,molecules,chain,chargeOf,pick,some,shuffled,lower,count,chem} from '../data.js?v=20261230-kj1';
-import {atom,ball,svg,text,molecule,structure,lattice,metal,crowd,table,atomSize} from '../figures.js?v=20261230-kj1';
+import {by,molecules,pick,some,shuffled,lower,count,chem} from '../data.js?v=20261231-kj2';
+import {atom,ball,svg,text,molecule,structure,lattice,metal,crowd,table,atomSize} from '../figures.js?v=20261231-kj2';
 
 const types=['Ionebinding','Polar elektronparbinding','Upolar elektronparbinding','Metallbinding'],letterOf={i:0,p:1,u:2,m:3};
 const samples={i:['NaCl','MgO','CaF2','KBr','Al2O3','LiF','Na2O','CaCl2'],p:['H2O','HCl','NH3','CO2','HF','SO2','HBr'],u:['O2','N2','Cl2','H2','F2','Br2'],m:['Cu','Fe','Al','Na','Mg','Ag','Zn','Au']};
@@ -18,23 +18,34 @@ const pictures={
 const figure={id:'bond-figure',look:'balls',weight:1.1,quiz:true,make() {
   const k=pick(['i','p','u','m']);return {form:'choice',q:k==='p'||k==='u'?'Hva slags binding holder sammen atomene i hvert molekyl?':'Hva slags binding holder stoffet på figuren sammen?',key:k+Math.random().toFixed(1),figure:pictures[k](),options:types,keep:true,a:types[letterOf[k]],e:whyType[k]};
 }};
-const which={id:'bond-which',look:'pictures',weight:.7,quiz:true,make() {
-  const k=pick(['i','m','u']),name={i:'ionebinding',m:'metallbinding',u:'elektronparbinding'}[k];
-  return {form:'choice',q:`Hvilken figur viser ${name}?`,key:k,picks:'is-big',options:['i','m','u'].map(x=>({v:x,html:pictures[x](),label:'Figur'})),a:k,e:{i:'Positive og negative ioner annenhver gang tiltrekker hverandre.',m:'Metallionene ligger i ro, og elektronene beveger seg fritt mellom dem.',u:'Atomene deler elektronpar, og hvert molekyl er en egen enhet.'}[k]};
+// The property has to be linked to the kind of bond before the figure can be chosen.
+const asks=[['Hvilket stoff leder strøm i fast form?','m','Stoffet har metallbinding. Elektronene er frie og kan flytte seg.'],['Hvilket stoff leder strøm når det er smeltet, men ikke i fast form?','i','Stoffet har ionebinding. Ionene sitter fast i krystallen, men kan flytte seg når den smelter.'],['Hvilket stoff er mest sannsynlig en gass ved romtemperatur?','u','Det er bare svake krefter mellom molekylene, så de skilles lett fra hverandre.'],['Hvilket stoff kan bøyes og formes uten å sprekke?','m','Stoffet har metallbinding. De frie elektronene holder metallionene sammen også når lagene glir.'],['Hvilket stoff er dannet av et metall og et ikke-metall?','i','Metallet har gitt elektroner til ikke-metallet. Da får vi ioner med motsatt ladning.'],['I hvilket stoff deler atomene elektroner to og to?','u','I molekylene deler atomene elektronpar.']];
+const which={id:'bond-which',look:'pictures',quiz:true,make() {
+  const [q,k,e]=pick(asks);
+  return {form:'choice',q,key:q,picks:'is-big',options:['i','m','u'].map(x=>({v:x,html:pictures[x](),label:{i:'Plussioner og minusioner annenhver gang',m:'Metallioner med løse elektroner mellom',u:'Molekyler med to like atomer'}[x]})),a:k,e};
 }};
 const cells={id:'bond-cells',look:'table',weight:1.2,quiz:true,make() {
-  const metals=['Li','Na','K','Mg','Ca'],others=['F','Cl','O','S','Br'],twins=['N','O','F','Cl','Br'],mixed=[['C','O'],['N','O'],['S','O'],['P','Cl'],['C','F'],['C','Cl']],k=pick(['i','i','p','p','u','m']);
-  const list=k==='i'?[pick(metals),pick(others)]:k==='p'?pick(mixed):k==='u'?[pick(twins)]:[pick(['Na','Mg','K','Ca','Al','Li'])];
-  return {form:'choice',q:list.length>1?'Atomene i de to markerte rutene danner en forbindelse. Hvilken binding?':'Hvilken binding får vi mellom atomer fra den markerte ruten?',key:list.join(),figure:table({labels:'none',mark:Object.fromEntries(list.map(s=>[s,{cls:'is-mark'}]))}),options:types,keep:true,a:types[letterOf[k]],e:`${list.map((s,i)=>i?lower(by[s].n):by[s].n).join(' og ')}. ${whyType[k]}`,after:root=>list.forEach(s=>{root.querySelector(`[data-el="${s}"]`).textContent=s;})};
+  const metals=['Li','Na','K','Mg','Ca'],others=['F','Cl','O','S','Br'],twins=['N','O','F','Cl','Br'],mixed=[['C','O'],['N','O'],['S','O'],['P','Cl'],['C','F'],['C','Cl']],k=pick(['i','i','p','p','u','m','m']);
+  const list=k==='i'?[pick(metals),pick(others)]:k==='p'?pick(mixed):k==='u'?[pick(twins)]:[pick(['Na','Mg','K','Ca','Al','Fe','Cu','Ag','Zn'])],name=s=>by[s]?.n||({Fe:'Jern',Cu:'Kobber',Ag:'Sølv',Zn:'Sink'})[s];
+  return {form:'choice',q:list.length>1?'Atomene i de to markerte rutene danner en forbindelse. Hvilken binding?':'Hvilken binding får vi mellom atomer fra den markerte ruten?',key:list.join(),figure:table({mark:Object.fromEntries(list.map(s=>[s,{cls:'is-mark'}]))}),options:types,keep:true,a:types[letterOf[k]],e:`${list.map((s,i)=>i?lower(name(s)):name(s)).join(' og ')}. ${whyType[k]}`,after:root=>list.forEach(s=>{root.querySelector(`[data-el="${s}"]`).textContent=s;})};
 }};
 const conduct={id:'bond-conduct',look:'sort',make() {
   const yes=['Fast kobber','Fast jern','Smeltet salt','Salt løst i vann','Fast aluminium'],no=['Fast salt','Fast sukker','Rent, fast NaCl'],a=some(yes,3),b=[pick(['Fast salt','Fast NaCl']),pick(['Fast sukker','Fast is'])];
   return {form:'place',q:'Leder stoffet strøm?',key:[...a,...b].sort().join(),chips:[...a.map(t=>({text:t,to:'ja'})),...b.map(t=>({text:t,to:'nei'}))],places:[{id:'ja',title:'Leder strøm'},{id:'nei',title:'Leder ikke'}],e:'Strøm trenger ladninger som kan flytte seg: frie elektroner i metaller, eller ioner som er løst eller smeltet. I fast salt sitter ionene fast.'};
 }};
-const share=(a,b,where,label)=>{const r1=46,r2=b==='H'?34:46,x=where*36;return svg(250,130,ball(a,-52,0,r1)+ball(b,52,0,r2)+text(a,-66,0,24,`class="kx-letter is-${a}"`)+text(b,b==='H'?62:66,0,24,`class="kx-letter is-${b}"`)+ball('electron',x+(where<0?-2:where>0?2:0),-9,7.5)+ball('electron',x+(where<0?-2:where>0?2:0),9,7.5),{label});};
-const pairPlace={id:'bond-pair',look:'pictures',quiz:true,make() {
-  const [a,b]=pick([['Cl','H'],['Cl','Cl'],['O','O'],['F','H'],['Br','H'],['N','N'],['F','F']]),even=a===b,name=even?chem(a+'2'):b+a,labels={mid:'Elektronparet midt mellom atomene',near:`Elektronparet nærmest ${a}`,far:even?'Elektronparet nærmest det høyre atomet':`Elektronparet nærmest ${b}`};
-  const one=pick(['O','N','F','Cl']);return {form:'choice',q:`Hvilken figur passer til et delt elektronpar i ${name}?`,key:name,picks:'is-big',options:['near','mid','far'].map(v=>({v,html:share(a,b,{near:-1,mid:.1*(even?0:1),far:1}[v],labels[v]),label:labels[v]})),a:even?'mid':'near',e:even?'To like atomer trekker like sterkt på elektronparet. Bindingen er upolar.':`${by[a].n} er mer elektronegativt enn hydrogen og trekker elektronparet til seg. Bindingen er polar.`};
+// X and Y stand for two atoms. Where the shared pair lies tells which one is most electronegative.
+const pull2=where=>{const x=where*30;return svg(300,160,ball('plain',-62,0,54)+ball('plain',62,0,54)+text('X',-76,0,30,'class="kx-onball"')+text('Y',76,0,30,'class="kx-onball"')+ball('electron',x,-11,8.5)+ball('electron',x,11,8.5),{label:`Atom X og atom Y deler et elektronpar som ligger ${where?`nærmest ${where<0?'X':'Y'}`:'midt mellom dem'}`});};
+const skewed=[['Cl','H'],['F','H'],['Br','H'],['O','H'],['N','H'],['F','Cl'],['O','C'],['F','C'],['Cl','C'],['O','S'],['N','C'],['Cl','Br']];
+const pairPlace={id:'bond-pair',look:'balls',quiz:true,make() {
+  const even=Math.random()<.25,left=Math.random()<.5,[hi,lo]=pick(skewed),say=(x,y)=>`X er ${x} og Y er ${y}`,near=left?say(hi,lo):say(lo,hi),far=left?say(lo,hi):say(hi,lo),other=pick(skewed.filter(p=>p[0]!==hi&&p[1]!==lo)),turned=left?say(other[1],other[0]):say(other[0],other[1]),twin=pick(['H','O','N','F','Cl'].filter(s=>s!==hi||!even));
+  const right=even?say(twin,twin):near;
+  return {form:'choice',q:'Figuren viser hvor det delte elektronparet ligger. Hvilke atomer kan X og Y være?',key:right+left,figure:pull2(even?0:left?-1:1),options:even?[right,near,far,turned]:[right,far,turned,say(hi,hi)],a:right,cls:'is-two',e:even?'To like atomer trekker like sterkt på elektronparet. Bindingen er upolar.':`${by[hi].n} er mer elektronegativt enn ${lower(by[lo].n)} og trekker elektronparet til seg. Bindingen er polar.`};
+}};
+// Bonds from one group or one period, so that the trend decides.
+const skewLists=[['H–H','H–I','H–Br','H–Cl','H–F'],['H–H','C–H','N–H','O–H','F–H']];
+const skew={id:'bond-skew',look:'row',weight:1.1,make() {
+  const all=pick(skewLists),three=some(all,3).sort((a,b)=>all.indexOf(a)-all.indexOf(b)),en=t=>{const [a,b]=t.split('–').map(s=>by[s].en);return Math.abs(a-b).toFixed(1).replace('.',',');};
+  return {form:'place',look:'row',cls:'is-names',q:'Ranger bindingene etter hvor ulikt elektronparet er delt.',key:three.join(),chips:three.map(t=>({text:t,to:t})),places:three.map((t,i)=>({id:t,name:'plass '+(i+1)})),ends:['likest','mest ulikt'],e:`Jo større forskjell i elektronegativitet, desto mer ulikt deles elektronparet. ${three.map(t=>`${t}: ${en(t)}`).join('. ')}.`};
 }};
 
 // Draw the bonds: every pair of atoms can hold one, two or three shared pairs.
@@ -73,14 +84,16 @@ const right={id:'molecule-right',look:'pictures',weight:1.2,make() {
   const f=pick(Object.keys(versions)),[a,good,bad]=versions[f],show=o=>structure(row(a,o),{scale:52,label:a.map((s,i)=>s+(o[i]?['','–','=','≡'][o[i]]:'')).join('')});
   return {form:'choice',q:`Hvilken strukturformel er riktig for ${chem(f)}?`,key:f,picks:'is-structures',options:[good,...bad].map(o=>({v:o.join(),html:show(o),label:a.map((s,i)=>s+(o[i]?['','–','=','≡'][o[i]]:'')).join('')})),a:good.join(),e:'Karbon danner fire bindinger, nitrogen tre, oksygen to og hydrogen én.'};
 }};
-const shapes=['H2O','CO2','NH3','CH4','O2','N2','HCl','SO2'];
-const match={id:'molecule-match',look:'match',weight:1.2,make() {
-  const list=some(shapes,4);if (list.includes('O2')&&list.includes('N2')) return this.make();
-  return {form:'place',look:'slots',cls:'is-names is-models',q:'Hvilken formel hører til hver modell?',key:[...list].sort().join(),chips:list.map(f=>({text:f,to:f})),places:shuffled(list).map(f=>({id:f,name:'molekylmodell',html:molecule(molecules[f],{scale:44})})),e:'Tell atomene av hver farge. Hydrogen er hvitt, karbon mørkegrått, oksygen rødt og nitrogen blått.'};
+// The number of shared pairs follows from how many electrons each atom lacks.
+const sharedPairs={1:['H2','F2','Cl2','HCl','HF','HBr'],2:['O2','H2O'],3:['N2','NH3'],4:['CO2','CH4']};
+const tallyPairs={id:'molecule-shared',look:'sort',weight:1.3,make() {
+  const list=[1,2,3,4].flatMap(n=>some(sharedPairs[n],n<3?pick([1,2]):pick([1,1,2])).map(f=>({text:f,to:String(n)})));if (list.length<5||list.length>7) return this.make();
+  return {form:'place',cls:'is-names',q:'Hvor mange elektronpar deles til sammen i molekylet?',key:list.map(c=>c.text).sort().join(),chips:list,places:[1,2,3,4].map(n=>({id:String(n),title:String(n)})),e:'Hydrogen mangler ett elektron, oksygen to, nitrogen tre og karbon fire. Så mange elektronpar deler hvert atom.'};
 }};
-const pairs={id:'molecule-pairs',look:'row',weight:.6,make() {
-  const list=[['H2',1],['O2',2],['N2',3]].map(([f,n])=>[f==='H2'?pick(['H2','F2','Cl2']):f,n]);
-  return {form:'place',look:'row',cls:'is-names',q:'Sett molekylene i rekkefølge etter hvor mange elektronpar atomene deler.',key:list[0][0],chips:list.map(([f,n])=>({text:f,to:String(n)})),places:list.map(([,n])=>({id:String(n),name:'plass '+n})),ends:['færrest','flest'],e:`${chem(list[0][0])} har enkeltbinding, O₂ dobbeltbinding og N₂ trippelbinding.`};
+const simplest=[['C','H','CH4',['CH','CH2','CH3']],['N','H','NH3',['NH','NH2','NH4']],['O','H','H2O',['HO','HO2','H3O']],['S','H','H2S',['HS','HS2','H3S']],['P','H','PH3',['PH','PH2','PH5']],['Si','H','SiH4',['SiH','SiH2','SiH3']],['C','Cl','CCl4',['CCl','CCl2','CCl3']],['N','Cl','NCl3',['NCl','NCl2','NCl5']],['P','Cl','PCl3',['PCl','PCl2','P3Cl']],['C','F','CF4',['CF','CF2','CF3']],['O','F','OF2',['OF','O2F','OF3']],['N','F','NF3',['NF','NF2','N3F']],['C','O','CO2',['C2O','CO4','CO3']]];
+const plainest={id:'molecule-formula',look:'text',weight:1.2,quiz:true,make() {
+  const [a,b,f,wrong]=pick(simplest),lack=s=>s==='H'?1:8-by[s].outer;
+  return {form:'choice',q:`Hvilken formel har det enkleste molekylet av ${lower(by[a].n)} og ${lower(by[b].n)} når alle atomene får fullt ytterste skall?`,key:f,options:[f,...wrong],a:f,e:`${by[a].n} mangler ${count(lack(a))} ${lack(a)===1?'elektron':'elektroner'}, og ${lower(by[b].n)} mangler ${count(lack(b))}. Det går opp i ${chem(f)}.`};
 }};
 
 const small=['HCl','HBr','HF','H2O','NH3','SO2','O2','N2','Cl2','CO2','CH4'],isPolar=f=>molecules[f].polar;
@@ -125,18 +138,25 @@ const weakSort={id:'weak-sort',look:'sort',weight:1.4,make() {
   const of=k=>Object.keys(molecules).filter(f=>molecules[f].weak===k),list=[...some(of('hydrogen'),2),...some(of('dipol'),2),...some(of('ingen'),2)];
   return {form:'place',cls:'is-models',q:'Hvilken svak binding er viktigst mellom molekylene?',key:[...list].sort().join(),chips:list.map(f=>({html:molecule(molecules[f],{scale:26,pad:3})+`<span>${chem(f)}</span>`,label:molecules[f].name,to:molecules[f].weak})),places:['hydrogen','dipol','ingen'].map(k=>({id:k,title:weakName[k]})),e:'Hydrogenbinding krever H bundet til N, O eller F. Andre polare molekyler har dipolbindinger. Upolare molekyler har ingen av delene.'};
 }};
-const two=(a,b,gap,label)=>{const M=molecules.HCl,s=54;return svg(330,110,`<g transform="translate(${-82-gap/2} 0)">${molecule(M,{scale:s,only:true,turn:a})}${text(a?'δ+':'δ−',a?-42:-22,-40,17,`class="${a?'is-plus':'is-minus'}"`)}${text(a?'δ−':'δ+',a?22:42,-40,17,`class="${a?'is-minus':'is-plus'}"`)}</g><g transform="translate(${82+gap/2} 0)">${molecule(M,{scale:s,only:true,turn:b})}${text(b?'δ+':'δ−',b?-42:-22,-40,17,`class="${b?'is-plus':'is-minus'}"`)}${text(b?'δ−':'δ+',b?22:42,-40,17,`class="${b?'is-minus':'is-plus'}"`)}</g>`,{label});};
-const turn={id:'weak-turn',look:'pictures',weight:.6,quiz:true,make() {
-  const flip=Math.random()<.5,P=Math.PI;return {form:'choice',q:'Hvilke to HCl-molekyler tiltrekker hverandre?',key:String(flip),picks:'is-big is-flat',options:[{v:'ok',html:two(flip?P:0,flip?P:0,0,'Den positive enden av det ene mot den negative enden av det andre'),label:'Pluss mot minus'},{v:'mm',html:two(P,0,0,'To negative ender mot hverandre'),label:'Minus mot minus'},{v:'pp',html:two(0,P,0,'To positive ender mot hverandre'),label:'Pluss mot pluss'}],a:'ok',e:'Den delvis positive H-enden tiltrekkes av den delvis negative Cl-enden. Det er en dipolbinding.'};
+// Two molecules side by side with a dotted line from one chosen atom to another.
+function meeting(f,i,k,label) {
+  const m=molecules[f],s=46,hydrogens=m.atoms.map((a,n)=>n).filter(n=>m.atoms[n][0]==='H'),place=(n,side)=>{const [el,x,y]=m.atoms[n],heavy=m.atoms[0],mean=a=>hydrogens.reduce((t,h)=>t+m.atoms[h][a],0)/hydrogens.length,[dx,dy]=el==='H'?[x-heavy[1],y-heavy[2]]:[x-mean(1),y-mean(2)],turn=(side<0?0:Math.PI)-Math.atan2(dy,dx),r=atomSize(el)*s,X=(x*Math.cos(turn)-y*Math.sin(turn))*s,Y=(x*Math.sin(turn)+y*Math.cos(turn))*s,edge=side*24;return `<g transform="translate(${(edge+side*r-X).toFixed(1)} ${(-Y).toFixed(1)})">${molecule(m,{scale:s,only:true,turn,letters:true})}</g>`;};
+  return svg(300,150,`${place(i,-1)}${place(k,1)}<line class="kx-hbond" x1="-20" y1="0" x2="20" y2="0"/>`,{label});
+}
+const bridge={id:'weak-bridge',look:'pictures',weight:1.1,quiz:true,make() {
+  const [f,name]=pick([['H2O','vannmolekyler'],['NH3','ammoniakkmolekyler'],['HF','hydrogenfluoridmolekyler']]),x=molecules[f].atoms[0][0],flip=Math.random()<.5;
+  return {form:'choice',q:`Hvilken stiplet linje viser en hydrogenbinding mellom to ${name}?`,key:f+flip,picks:'is-big is-flat',options:[{v:'ok',html:flip?meeting(f,0,1,`Fra ${x} til H`):meeting(f,1,0,`Fra H til ${x}`),label:`Mellom H og ${x}`},{v:'hh',html:meeting(f,1,1,'Fra H til H'),label:'Mellom H og H'},{v:'xx',html:meeting(f,0,0,`Fra ${x} til ${x}`),label:`Mellom ${x} og ${x}`}],a:'ok',e:`H er delvis positivt og trekkes mot det delvis negative ${x}-atomet i nabomolekylet.`};
 }};
-const boil={id:'weak-boil',look:'row',make() {
-  const [list,q]=pick([[['He','Ne','Ar','Kr','Xe'],'Edelgassene har bare svake krefter mellom atomene, og kreftene øker når atomene blir større. Ranger etter kokepunkt.'],[['F2','Cl2','Br2','I2'],'Halogenene er upolare, og kreftene mellom molekylene øker når atomene blir større. Ranger etter kokepunkt.'],[['CH4','C2H6','C3H8','C4H10'],'Disse molekylene er upolare, og kreftene mellom dem øker når molekylene blir større. Ranger etter kokepunkt.']]),three=some(list,3).sort((a,b)=>list.indexOf(a)-list.indexOf(b));
-  return {form:'place',look:'row',cls:'is-names',q,key:three.join(),chips:three.map(f=>({text:f,to:f})),places:three.map((f,i)=>({id:f,name:'plass '+(i+1)})),ends:['lavest','høyest'],e:`${chem(three[2])} er størst. Da er kreftene sterkest, og det trengs mest energi for å skille partiklene.`};
+// Similar small molecules: the kind of weak bond decides the order.
+const levels=[['CH4','N2','O2','H2','F2'],['HCl','HBr'],['H2O','NH3','HF']];
+const boil={id:'weak-boil',look:'row',weight:1.2,make() {
+  const three=levels.map(l=>pick(l));
+  return {form:'place',look:'row',cls:'is-names',q:'Ranger stoffene etter kokepunkt.',key:three.join(),chips:three.map(f=>({text:f,to:f})),places:three.map((f,i)=>({id:f,name:'plass '+(i+1)})),ends:['lavest','høyest'],e:`${chem(three[0])} er upolart. ${chem(three[1])} har dipolbindinger. ${chem(three[2])} har hydrogenbindinger, som er sterkest, så det trengs mest energi for å skille molekylene.`};
 }};
 const partner={id:'weak-partner',look:'ticks',make() {
   const good=some(['N','O','F'],pick([2,3])),bad=some(['C','Cl','S','Br','Na','P'],5-good.length);
   return {form:'multi',q:'Et molekyl kan danne hydrogenbindinger når H er bundet til bestemte grunnstoffer. Hvilke av disse?',key:[...good,...bad].sort().join(),options:[...good.map(s=>({html:`<b class="kx-symbol">${s}</b>`,ok:true})),...bad.map(s=>({html:`<b class="kx-symbol">${s}</b>`,ok:false}))],e:'N, O og F er små og svært elektronegative. Da blir H tydelig positiv og kan binde seg til nabomolekylet.'};
 }};
 
-export const binding={general:[sort,figure,which,cells,conduct,pairPlace],molecules:[draw,right,match,pairs]};
-export const polar={polarity:[polarSort,delta,find,arrows],weak:[point,weakSort,turn,boil,partner]};
+export const binding={general:[sort,figure,which,cells,conduct,pairPlace,skew],molecules:[draw,right,tallyPairs,plainest]};
+export const polar={polarity:[polarSort,delta,find,arrows],weak:[point,weakSort,bridge,boil,partner]};

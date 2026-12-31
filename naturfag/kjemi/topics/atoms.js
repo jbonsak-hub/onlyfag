@@ -1,40 +1,41 @@
 // Atoms and the periodic table: build, find, sort and compare.
-import {elements,by,light,groups,families,inGroup,inPeriod,pick,some,shuffled,lower,upTo,count} from '../data.js?v=20261230-kj1';
-import {atom,ball,svg,text,table,tile} from '../figures.js?v=20261230-kj1';
+import {elements,by,light,groups,families,wall,transition,chargeOf,ion,inGroup,inPeriod,pick,some,shuffled,lower,upTo,count} from '../data.js?v=20261231-kj2';
+import {atom,ball,svg,text,table,tile} from '../figures.js?v=20261231-kj2';
 
-const caps=[2,8,8,2],two=n=>n===1?'ett':count(n),dash=e=>e.shells.join('–');
+const two=n=>n===1?'ett':count(n),dash=e=>e.shells.join('–'),electrons=n=>`${two(n)} ytter${n===1?'elektron':'elektroner'}`;
 const facts=e=>`${e.n} har ${e.shells.length} elektronskall og ${e.outer} ${e.outer===1?'ytterelektron':'ytterelektroner'}. Da står det i periode ${e.period} og gruppe ${e.group}.`;
 const tiles=(right,wrong,opt)=>[right,...wrong].map(e=>({v:e.s,html:tile(e,opt),label:e.n}));
 const near=(e,n,pool=elements)=>{const close=shuffled(pool.filter(x=>x!==e&&(x.period===e.period&&Math.abs(x.outer-e.outer)<=2||x.outer===e.outer))),rest=shuffled(pool.filter(x=>x!==e&&!close.includes(x)));return [...close,...rest].slice(0,n);};
 
+// The student decides the number of shells and how many electrons each one gets. Nothing stops at the right number.
 const build={id:'atom-build',look:'build',weight:1.2,make() {
-  const e=pick(light.filter(x=>x.z>2));return {form:'custom',q:`Bygg et nøytralt ${lower(e.n)}atom.`,key:e.s,figure:'<div data-model></div>',e:facts(e),cls:'kx-build',
+  const e=pick(light.filter(x=>x.z>4)),byPlace=Math.random()<.4;return {form:'custom',q:byPlace?`Bygg det nøytrale atomet i periode ${e.period} og gruppe ${e.group}.`:`Bygg et nøytralt ${lower(e.n)}atom.`,key:e.s+byPlace,figure:'<div data-model></div>',e:facts(e),cls:'kx-build',
     mount(kit) {
-      const have=[0,0,0,0],model=kit.root.querySelector('[data-model]');
-      kit.answer.innerHTML=`<div class="kx-shells">${have.map((_,i)=>`<div class="kx-shellrow" data-row="${i}"><span>Skall ${i+1}</span><button type="button" data-by="-1" aria-label="Ta bort et elektron i skall ${i+1}">−</button><b aria-live="polite">0</b><button type="button" data-by="1" aria-label="Legg til et elektron i skall ${i+1}">+</button></div>`).join('')}</div>`;
-      const paint=()=>{model.innerHTML=atom(have,{core:e.z+'+',places:caps,still:true,outer:false,label:`Modell med ${have.join(', ')} elektroner i skallene`});
-        model.querySelectorAll('.kx-hole').forEach(h=>h.onclick=()=>add(+h.dataset.shell,1));model.querySelectorAll('.electron').forEach(h=>h.onclick=()=>add(+h.dataset.shell,-1));
-        kit.answer.querySelectorAll('[data-row]').forEach((r,i)=>{r.querySelector('b').textContent=have[i];r.querySelector('[data-by="-1"]').disabled=!have[i];r.querySelector('[data-by="1"]').disabled=have[i]===caps[i];});kit.refresh?.();};
-      const add=(i,by)=>{if (kit.over||have[i]+by<0||have[i]+by>caps[i]) return;have[i]+=by;paint();};
-      kit.answer.querySelectorAll('[data-row] button').forEach(b=>b.onclick=()=>add(+b.closest('[data-row]').dataset.row,+b.dataset.by));paint();
-      const total=()=>have.reduce((a,b)=>a+b),right=()=>caps.every((_,i)=>have[i]===(e.shells[i]||0));
-      return {ready:()=>total()>0,check:()=>({ok:right(),message:total()!==e.z?`Kjernen har ${e.z} protoner. Du har plassert ${total()} elektroner.`:'Antallet er riktig, men skallene fylles innenfra.'}),
-        solve() {caps.forEach((_,i)=>have[i]=e.shells[i]||0);paint();}};
+      let have=[0];const model=kit.root.querySelector('[data-model]');
+      const paint=()=>{const focus=document.activeElement?.closest?.('.kx-shells')&&document.activeElement.dataset.do;
+        model.innerHTML=atom(have,{core:byPlace&&!kit.over?'?':e.s,of:4,still:true,outer:false,label:`Modell med ${have.join(', ')} elektroner i skallene`});
+        kit.answer.innerHTML=`<div class="kx-shells">${have.map((n,i)=>`<div class="kx-shellrow"><span>Skall ${i+1}</span><button type="button" data-do="${i}-" aria-label="Ta bort et elektron i skall ${i+1}">−</button><b aria-live="polite">${n}</b><button type="button" data-do="${i}+" aria-label="Legg til et elektron i skall ${i+1}">+</button></div>`).join('')}<div class="kx-shellmore"><button type="button" data-do="more">Nytt skall</button><button type="button" data-do="less" ${have.length<2?'disabled':''}>Fjern skall</button></div></div>`;
+        kit.answer.querySelectorAll('[data-do]').forEach(b=>{b.disabled||=kit.over;b.onclick=()=>act(b.dataset.do);});if (focus) kit.answer.querySelector(`[data-do="${focus}"]:not(:disabled)`)?.focus({preventScroll:true});kit.refresh?.();};
+      const act=what=>{if (kit.over) return;if (what==='more') {if (have.length<6) have.push(0);}else if (what==='less') have.pop();else {const i=parseInt(what,10);have[i]=Math.max(0,Math.min(18,have[i]+(what.endsWith('+')?1:-1)));}paint();};paint();
+      const total=()=>have.reduce((a,b)=>a+b);
+      return {ready:()=>total()>0,check() {const ok=have.join()===e.shells.join();if (ok) setTimeout(paint);return {ok,message:total()!==e.z?`Du har plassert ${total()} elektroner. Hvor mange protoner har atomet?`:'Antallet elektroner er riktig, men de er feil fordelt på skallene.'};},
+        solve() {have=[...e.shells];setTimeout(paint);}};
     }};
 }};
 const which={id:'atom-which',look:'atoms',make() {
-  const e=pick(light.filter(x=>x.z>2)),others=near(e,3,light.filter(x=>x.z>2));
-  return {form:'choice',top:true,q:`Hvilken modell viser ${lower(e.n)}, ${e.s}?`,key:e.s,figure:tile(e,{name:false}),options:[e,...others].map(x=>({v:x.s,html:atom(x.shells,{label:`Skallmodell med ${x.shells.join(', ')} elektroner`})})),a:e.s,picks:'is-wide',e:facts(e)};
+  const e=pick(light.filter(x=>x.z>4)),others=near(e,3,light.filter(x=>x.z>2));
+  return {form:'choice',q:`Hvilken modell viser ${lower(e.n)}?`,key:e.s,options:[e,...others].map(x=>({v:x.s,html:atom(x.shells,{label:`Skallmodell med ${x.shells.join(', ')} elektroner`})})),a:e.s,picks:'is-wide',e:facts(e)};
 }};
 const home={id:'atom-home',look:'table',weight:1.2,quiz:false,make() {
   const e=pick(elements.filter(x=>x.z>2&&x.period<=5));
-  return {form:'table',q:'Klikk på ruten der dette atomet hører hjemme.',key:e.s,figure:atom(e.shells),table:table({labels:'none',click:true}),a:[e.s],reveal:[e.s],e:facts(e)};
+  return {form:'table',q:'Klikk på ruten der dette atomet hører hjemme.',key:e.s,figure:atom(e.shells),table:table({click:true}),a:[e.s],reveal:[e.s],e:facts(e)};
 }};
 const clue={id:'atom-clue',look:'text',quiz:true,make() {
-  const e=pick(light.filter(x=>x.z>2)),below=elements.find(x=>x.group===e.group&&x.period===e.period+1),left=light.find(x=>x.z===e.z-1&&x.period===e.period),twin=pick(light.filter(x=>x.period===e.period&&x!==e));
-  const clues=[`Atomet har ${two(e.shells.length)} elektronskall og ${two(e.outer)} ytter${e.outer===1?'elektron':'elektroner'}.`,`Atomet har like mange elektronskall som ${lower(twin.n)}, men ${two(e.outer)} ytter${e.outer===1?'elektron':'elektroner'}.`];
-  if (below) clues.push(`Grunnstoffet står rett over ${lower(below.n)} i periodesystemet.`);if (left) clues.push(`Atomet har ett proton mer enn ${lower(left.n)}.`);
-  const said=pick(clues);return {form:'choice',q:said+' Hvilket grunnstoff er det?',key:e.s+said,options:tiles(e,near(e,3)),a:e.s,e:facts(e)};
+  const e=pick(light.filter(x=>x.z>2&&x.outer!==4)),q=chargeOf(e),lack=8-e.outer,row=pick(elements.filter(x=>x.period===e.period&&x.group!==e.group)),mate=pick(elements.filter(x=>x.group===e.group&&x.period!==e.period&&x.s!=='H'));
+  const clues=[`Atomet har like mange elektronskall som ${lower(row.n)} og ${electrons(e.outer)}.`,`Atomet har like mange ytterelektroner som ${lower(mate.n)} og ${two(e.shells.length)} elektronskall.`];
+  if (lack&&lack<4) clues.push(`Atomet har ${two(e.shells.length)} elektronskall og mangler ${lack===1?'ett elektron':two(lack)+' elektroner'} på å få fullt ytterste skall.`);
+  if (q&&!['H','Be','B','P'].includes(e.s)) {const noble=elements.find(x=>x.z===e.z-q);clues.push(`Når atomet ${q>0?'avgir':'tar opp'} ${Math.abs(q)===1?'ett elektron':two(Math.abs(q))+' elektroner'}, får det like mange elektroner som ${lower(noble.n)}.`);}
+  const said=pick(clues);return {form:'choice',q:said+' Hvilket grunnstoff er det?',key:e.s+said,options:tiles(e,near(e,3),{z:false}),a:e.s,e:facts(e)};
 }};
 const errors=['Det ytterste skallet har for mange elektroner','Det ytterste skallet har for få elektroner','Et indre skall er ikke fullt','Ingenting, tegningen er riktig'];
 const error={id:'atom-error',look:'atom',quiz:true,make() {
@@ -48,16 +49,20 @@ const mate={id:'atom-mate',look:'atom',quiz:true,make() {
 }};
 
 const card={id:'fact-card',look:'numbers',weight:1.3,make() {
-  const e=pick(elements.filter(x=>x.z>2&&x.period<=5));
-  return {form:'numbers',q:`Fyll ut for et nøytralt ${lower(e.n)}atom.`,key:e.s,figure:`<div class="kx-bigtile">${tile(e)}</div>`,fields:[{label:'Protoner',a:e.z},{label:'Elektroner',a:e.z},{label:'Elektronskall',a:e.shells.length,max:7},{label:'Ytterelektroner',a:e.outer,max:8}],e:facts(e),after:root=>{root.querySelector('.kx-fig').innerHTML=atom(e.shells,{core:e.s});}};
+  const e=pick(elements.filter(x=>x.z>2&&x.period<=5)),back=Math.random()<.5,draw=root=>{const fig=root.querySelector('.kx-fig');if (fig) fig.innerHTML=atom(e.shells,{core:e.s});};
+  if (back) return {form:'numbers',q:`Et nøytralt atom har ${two(e.shells.length)} elektronskall og ${electrons(e.outer)}. Hvor står det, og hvor mange protoner har det?`,key:e.s+'b',fields:[{label:'Periode',a:e.period},{label:'Gruppe',a:e.group},{label:'Protoner',a:e.z}],e:facts(e)};
+  return {form:'numbers',q:`Fyll ut for et nøytralt ${lower(e.n)}atom.`,key:e.s,figure:`<div class="kx-bigtile">${tile(e,{z:false})}</div>`,fields:[{label:'Elektroner i alt',a:e.z},{label:'Elektronskall',a:e.shells.length},{label:'Ytterelektroner',a:e.outer}],e:facts(e),after:draw};
 }};
 const family={id:'fact-family',look:'sort',weight:1.2,make() {
   const g=some([1,2,17,18],3).sort((a,b)=>a-b),chips=shuffled(g.flatMap(k=>some(inGroup(k),k===g[0]?2:2).map(e=>({html:tile(e,{name:false}),label:e.n,to:String(k)}))));
   return {form:'place',q:'Sorter grunnstoffene i riktig gruppe.',key:chips.map(c=>c.label).sort().join(),chips,places:g.map(k=>({id:String(k),title:families[k][0].toUpperCase()+families[k].slice(1)})),e:g.map(k=>`Gruppe ${k}: ${families[k]}.`).join(' ')};
 }};
 const odd={id:'fact-odd',look:'tiles',quiz:true,make() {
-  const column=Math.random()<.6,g=pick([1,2,17,18,16,14]),p=pick([2,3,4]),base=column?some(inGroup(g),3):some(inPeriod(p),3),out=pick(column?elements.filter(e=>e.group!==g&&e.s!=='H'&&e.s!=='He'&&Math.abs(e.period-base[0].period)<2):elements.filter(e=>e.period!==p&&e.z>2&&e.period<6));
-  return {form:'choice',q:`Tre av grunnstoffene står i samme ${column?'gruppe':'periode'}. Hvilket gjør ikke det?`,key:[...base,out].map(e=>e.s).sort().join(),options:tiles(out,base,{z:false}),a:out.s,e:column?`De tre andre står i gruppe ${g}. ${out.n} står i gruppe ${out.group}.`:`De tre andre står i periode ${p}. ${out.n} står i periode ${out.period}.`};
+  const how=pick(['outer','shells','charge']),row=how==='shells',g=pick(how==='charge'?[1,2,16,17]:[1,2,14,15,16,17]),p=pick([2,3,4]),fit=e=>e.s!=='H'&&e.s!=='He'&&e.period<6&&(how!=='charge'||chargeOf(e)&&!['Te','Be','B','P'].includes(e.s)),base=some((row?inPeriod(p):inGroup(g)).filter(fit),3);
+  const out=pick(elements.filter(e=>fit(e)&&(row?Math.abs(e.period-p)===1:e.group!==g&&(how!=='charge'||chargeOf(e)!==chargeOf(base[0])))&&base.some(b=>row?Math.abs(b.group-e.group)<2:b.period===e.period)));
+  if (base.length<3||!out) return odd.make();
+  return {form:'choice',q:{outer:'Tre av atomene har like mange ytterelektroner. Hvilket skiller seg ut?',shells:'Tre av atomene har like mange elektronskall. Hvilket skiller seg ut?',charge:'Tre av grunnstoffene danner ioner med samme ladning. Hvilket skiller seg ut?'}[how],key:how+[...base,out].map(e=>e.s).sort().join(),options:tiles(out,base,{z:false}),a:out.s,
+    e:{outer:`De tre andre har ${electrons(base[0].outer)}, og ${lower(out.n)} har ${count(out.outer)}.`,shells:`De tre andre har ${two(p)} elektronskall, og ${lower(out.n)} har ${count(out.shells.length)}.`,charge:`${out.n} danner ${ion(out)}. De tre andre danner ${base.map(e=>ion(e)).join(', ').replace(/, ([^,]*)$/,' og $1')}.`}[how]};
 }};
 const truth={id:'fact-true',look:'ticks',weight:1.1,make() {
   const e=pick(light.filter(x=>x.z>2)),off=(v,all)=>pick(all.filter(x=>x!==v)),says=[
@@ -66,9 +71,10 @@ const truth={id:'fact-true',look:'ticks',weight:1.1,make() {
   const chosen=some(says,4),flags=shuffled([true,false,Math.random()<.5,Math.random()<.5]);
   return {form:'multi',q:`Hva stemmer for ${lower(e.n)}? Huk av alt som er riktig.`,figure:`<div class="kx-bigtile">${tile(e)}</div>`,key:e.s+chosen.map((c,i)=>c[0]+flags[i]).sort().join(),options:chosen.map(([,say,v,all],i)=>({text:say(flags[i]?v:off(v,all)),ok:flags[i]})),e:facts(e)};
 }};
+// Two groups and two periods: neither the number of shells nor the outer electrons are enough alone.
 const spread={id:'fact-spread',look:'match',make() {
-  const list=some(light.filter(x=>x.z>2),4);if (new Set(list.map(dash)).size<4) return spread.make();
-  return {form:'place',look:'slots',q:'Plasser grunnstoffene ved riktig elektronfordeling.',key:list.map(e=>e.s).sort().join(),chips:list.map(e=>({html:tile(e,{name:false}),label:e.n,to:e.s})),places:shuffled(list).map(e=>({id:e.s,title:dash(e),name:dash(e)})),e:'Summen av elektronene er lik atomnummeret i et nøytralt atom.'};
+  const g=some([1,2,13,14,15,16,17,18],2),low=g.every(x=>x<3)&&Math.random()<.5,list=[low?3:2,low?4:3].flatMap(p=>g.map(k=>light.find(e=>e.period===p&&e.group===k)));
+  return {form:'place',look:'slots',q:'Plasser grunnstoffene ved riktig elektronfordeling.',key:list.map(e=>e.s).sort().join(),chips:list.map(e=>({html:tile(e,{name:false,z:false}),label:e.n,to:e.s})),places:shuffled(list).map(e=>({id:e.s,title:dash(e),name:dash(e)})),e:'Perioden gir antall skall, og gruppen gir antall ytterelektroner.'};
 }};
 
 // Lists where size or electronegativity changes one clear way: along a group, along a period, or down and to the left.
@@ -93,10 +99,10 @@ const balls={id:'trend-balls',look:'balls',make() {
 }};
 
 function compass() {
-  const w=8*30,h=5*30,x0=-w/2,y0=-h/2;let body='';
-  for (const e of elements) if (e.period<6) {const c=e.group<3?e.group-1:e.group-11;body+=`<rect class="kx-ghost" x="${x0+c*30+1.5}" y="${y0+(e.period-1)*30+1.5}" width="27" height="27" rx="4"/>`;}
-  for (const [k,dx,dy] of [['A',-1,-1],['B',1,-1],['C',-1,1],['D',1,1]]) body+=`<g class="kx-way" data-way="${k}"><line x1="${dx*20}" y1="${dy*14}" x2="${dx*92}" y2="${dy*58}" marker-end="url(#kx-arrow)"/><circle cx="${dx*56}" cy="${dy*36}" r="13"/>${text(k,dx*56,dy*36,16)}</g>`;
-  return svg(w+20,h+20,body,{label:'Hovedgruppene med fire piler: A opp mot venstre, B opp mot høyre, C ned mot venstre, D ned mot høyre',cls:'kx-compass'});
+  const c=15.5,h=21,x0=-9*c,y0=-3.5*h;let body='';
+  for (const e of wall) body+=`<rect class="kx-ghost" x="${x0+(e.group-1)*c+1}" y="${y0+(e.period-1)*h+1}" width="${c-2}" height="${h-2}" rx="3"/>`;
+  for (const [k,dx,dy] of [['A',-1,-1],['B',1,-1],['C',-1,1],['D',1,1]]) body+=`<g class="kx-way" data-way="${k}"><line x1="${dx*22}" y1="${dy*13}" x2="${dx*112}" y2="${dy*62}" marker-end="url(#kx-arrow)"/><circle cx="${dx*66}" cy="${dy*37}" r="14"/>${text(k,dx*66,dy*37,17)}</g>`;
+  return svg(18*c+16,7*h+16,body,{label:'Periodesystemet med fire piler: A opp mot venstre, B opp mot høyre, C ned mot venstre, D ned mot høyre',cls:'kx-compass'});
 }
 const arrow={id:'trend-arrow',look:'table',weight:.6,quiz:true,make() {
   const [q,a,e]=pick([['Hvilken pil peker mot de største atomene?','C','Atomene blir større nedover, fordi de får flere skall, og mot venstre, fordi færre protoner trekker på det samme skallet.'],['Hvilken pil viser retningen der elektronegativiteten øker?','B','Elektronegativiteten øker oppover og mot høyre. Fluor er høyest.'],['Hvilken pil peker mot de minste atomene?','B','Atomene blir mindre oppover, fordi de får færre skall, og mot høyre, fordi flere protoner trekker på det samme skallet.'],['Hvilken pil peker mot atomene som trekker svakest på elektronene i en binding?','C','Nede til venstre er atomene store og har få ytterelektroner. De har lavest elektronegativitet.']]);
@@ -106,7 +112,7 @@ const marked={id:'trend-marked',look:'table',weight:1.2,make() {
   const key=pick(['r','en']);
   for (;;) {const pool=elements.filter(e=>e.period<6&&e.z>2&&e.s!=='In'&&(key==='r'||e.en!==null&&!['Ga','Ge','Sn'].includes(e.s))),four=some(pool,4),win=four.reduce((a,b)=>b[key]>a[key]?b:a),rest=four.filter(e=>e!==win);
     if (!rest.every(e=>key==='r'?win.period>=e.period&&win.group<=e.group&&win.r-e.r>8:win.period<=e.period&&win.group>=e.group&&win.en-e.en>.12)) continue;
-    return {form:'table',q:key==='r'?'Klikk på det største av de fire markerte atomene.':'Klikk på det markerte atomet med høyest elektronegativitet.',key:key+four.map(e=>e.s).sort().join(),table:table({labels:'none',click:true,mark:Object.fromEntries(four.map(e=>[e.s,{cls:'is-mark'}]))}),only:four.map(e=>e.s),a:[win.s],reveal:four.map(e=>e.s),e:why('both',key)};}
+    return {form:'table',q:key==='r'?'Klikk på det største av de fire markerte atomene.':'Klikk på det markerte atomet med høyest elektronegativitet.',key:key+four.map(e=>e.s).sort().join(),table:table({click:true,mark:Object.fromEntries(four.map(e=>[e.s,{cls:'is-mark'}]))}),only:four.map(e=>e.s),a:[win.s],reveal:four.map(e=>e.s),e:why('both',key)};}
 }};
 const series={id:'trend-series',look:'text',quiz:true,make() {
   const key=pick(['r','en']),{list,way}=line(4,key),gap=pick([1,2]),miss=list[gap],wrong=[];
@@ -115,37 +121,62 @@ const series={id:'trend-series',look:'text',quiz:true,make() {
   const figure=`<div class="kx-series">${list.map((e,i)=>`${i?'<i>&lt;</i>':''}${i===gap?'<span class="kx-gap">?</span>':tile(e,{name:false,z:false})}`).join('')}</div>`;
   return {form:'choice',top:true,q:key==='r'?'Atomstørrelsen øker mot høyre i rekka. Hvilket atom passer inn?':'Elektronegativiteten øker mot høyre i rekka. Hvilket grunnstoff passer inn?',key:key+list.map(e=>e.s).join()+gap,figure,options:tiles(miss,wrong,{z:false}),a:miss.s,e:why(way,key)};
 }};
-const pair={id:'trend-pair',look:'tiles',make() {
-  const key=pick(['r','en']),{list,way}=line(2,key),[a,b]=list,ask=pick(['most','least']);const right=ask==='most'?b:a,other=ask==='most'?a:b;
-  return {form:'choice',q:key==='r'?`Hvilket atom er ${ask==='most'?'størst':'minst'}?`:`Hvilket grunnstoff er ${ask==='most'?'mest':'minst'} elektronegativt?`,key:key+ask+a.s+b.s,options:tiles(right,[other]),a:right.s,e:why(way,key),after:root=>{if (key==='r') root.querySelectorAll('.kx-pick').forEach(p=>{const e=by[p.querySelector('b').textContent];p.insertAdjacentHTML('beforeend',`<span class="kx-grown" style="--w:${e.r*.42}px">${svg(100,100,ball(e.kind==='metall'?'metal':'plain',0,0,49))}</span>`);});}};
+// The reason belongs to the answer, so a guess between two atoms is not enough.
+const pair={id:'trend-pair',look:'text',weight:1.2,quiz:true,make() {
+  const key=pick(['r','en']);let {list,way}=line(2,key);while (way==='both') ({list,way}=line(2,key));
+  const [low,top]=list,say=(e,t)=>`${e.n}, fordi ${t}`,right={rgroup:'det har flere elektronskall',rperiod:'kjernen har færre protoner',engroup:'det har færre elektronskall',enperiod:'kjernen har flere protoner'}[key+way];
+  const wrong={rgroup:[say(top,'det har flere protoner'),say(low,'det har færre elektronskall'),say(low,'kjernen trekker sterkere på elektronene')],rperiod:[say(top,'det har flere elektronskall'),say(low,'det har flere elektroner'),say(low,'det har flere elektronskall')],engroup:[say(top,'det har flere protoner'),say(low,'det har flere protoner'),say(low,'det har flere elektronskall')],enperiod:[say(top,'det har flere elektronskall'),say(low,'det har færre protoner'),say(low,'atomet er større')]}[key+way];
+  return {form:'choice',q:key==='r'?`Hvilket atom er størst av ${lower(low.n)} og ${lower(top.n)}?`:`Hvilket grunnstoff er mest elektronegativt av ${lower(low.n)} og ${lower(top.n)}?`,key:key+low.s+top.s,options:[say(top,right),...wrong],a:say(top,right),e:why(way,key)};
 }};
 
-const find={id:'table-find',look:'table',weight:1.3,make() {
-  const e=pick(elements.filter(x=>x.z>2&&x.period<6)),ways=[`Klikk på grunnstoffet i gruppe ${e.group}, periode ${e.period}.`,`Klikk på atomet med ${two(e.shells.length)} elektronskall og ${two(e.outer)} ytter${e.outer===1?'elektron':'elektroner'}.`];
-  if (families[e.group]) ways.push(`Klikk på ${{1:'alkalimetallet',2:'jordalkalimetallet',17:'halogenet',18:'edelgassen'}[e.group]} i periode ${e.period}.`,`Klikk på ${{1:'alkalimetallet',2:'jordalkalimetallet',17:'halogenet',18:'edelgassen'}[e.group]} med ${two(e.shells.length)} elektronskall.`);
-  const q=pick(ways);return {form:'table',q,key:q,table:table({labels:'none',click:true,heads:!/gruppe/.test(q)||Math.random()<.7}),a:[e.s],reveal:[e.s],e:facts(e)};
+// Every clue has to be translated into shells, outer electrons, charge or a trend before the place can be found.
+const find={id:'table-find',look:'table',weight:1.4,make() {
+  const e=pick(elements.filter(x=>x.z>2&&x.period<6)),q=chargeOf(e),name={1:'alkalimetallet',2:'jordalkalimetallet',17:'halogenet',18:'edelgassen'}[e.group],ways=[`Klikk på atomet med ${two(e.shells.length)} elektronskall og ${electrons(e.outer)}.`];
+  if (name) ways.push(`Klikk på ${name} med ${two(e.shells.length)} elektronskall.`);
+  if (q&&!['Be','B','P','Ga','In','As','Sb','Te'].includes(e.s)) {const noble=elements.find(x=>x.kind==='edelgass'&&x.period===(q>0?e.period-1:e.period)),n=Math.abs(q)===1?'ett elektron':two(Math.abs(q))+' elektroner';ways.push(`Klikk på atomet som får like mange elektroner som ${lower(noble.n)} når det ${q>0?'avgir':'tar opp'} ${n}.`,`Klikk på atomet som har ${two(e.shells.length)} elektronskall og danner ioner med ladning ${Math.abs(q)}${q>0?'+':'−'}.`);}
+  const by1=(a,b,t)=>a===b?null:`ett ${t} ${a>b?'mer':'mindre'}`,from=pick(elements.filter(x=>x.z>2&&x.period<6&&Math.abs(x.period-e.period)===1&&Math.abs(x.outer-e.outer)===1&&(x.group<3)===(e.group<3)));
+  if (from) {const clue=`Klikk på atomet som har ${by1(e.period,from.period,'elektronskall')} og ${by1(e.outer,from.outer,'ytterelektron')} enn ${lower(from.n)}.`;ways.push(clue,clue);}
+  if (e.group===1) ways.push(`Klikk på det største atomet i periode ${e.period}.`);if (e.group===17&&e.period<5) ways.push(`Klikk på det mest elektronegative grunnstoffet i periode ${e.period}.`);if (e.group===18) ways.push(`Klikk på det minste atomet i periode ${e.period}.`);
+  const said=pick(ways);return {form:'table',q:said,key:said,table:table({click:true}),a:[e.s],reveal:[e.s],e:/største|minste|elektronegative/.test(said)?why('period',/negative/.test(said)?'en':'r')+` I periode ${e.period} er det ${lower(e.n)}.`:facts(e)};
 }};
-const kinds={id:'table-kinds',look:'sort',make() {
-  const take=(k,n)=>some(elements.filter(e=>e.kind===k&&e.s!=='H'),n).map(e=>({html:tile(e),label:e.n,to:k})),chips=[...take('metall',2),...take('ikke-metall',2),...take('edelgass',2)];
-  return {form:'place',q:'Sorter grunnstoffene.',key:chips.map(c=>c.label).sort().join(),chips,places:[{id:'metall',title:'Metall'},{id:'ikke-metall',title:'Annet ikke-metall'},{id:'edelgass',title:'Edelgass'}],e:'Metallene står til venstre og nederst, ikke-metallene øverst til høyre, og edelgassene i gruppe 18.'};
+// What changes with one step down and one step to the right.
+const steps=[['Ett elektronskall mer','ned'],['Atomet blir større','ned'],['Lavere elektro\u00adnegativitet','ned'],['Ett ytterelektron mer','side'],['Atomet blir mindre','side'],['Høyere elektro\u00adnegativitet','side'],['Ett proton mer','side'],['Like mange ytterelektroner','ned'],['Like mange elektronskall','side']];
+const step={id:'table-step',look:'sort',weight:1.1,make() {
+  const list=[...some(steps.filter(s=>s[1]==='ned'),pick([2,3])),...some(steps.filter(s=>s[1]==='side'),pick([2,3]))];
+  return {form:'place',q:'Hva skjer når vi flytter oss én rute i hovedgruppene?',key:list.map(s=>s[0]).sort().join(),chips:list.map(([t,to])=>({text:t,to})),places:[{id:'ned',title:'Én rute ned'},{id:'side',title:'Én rute mot høyre'}],e:'Nedover får atomene ett skall mer for hver rute. Mot høyre får de ett proton og ett ytterelektron mer i det samme skallet, og kjernen trekker sterkere.'};
 }};
-const common=[['Na','Natrium'],['N','Nitrogen'],['K','Kalium'],['Ca','Kalsium'],['C','Karbon'],['S','Svovel'],['Si','Silisium'],['P','Fosfor'],['Fe','Jern'],['Cu','Kobber'],['Ag','Sølv'],['Au','Gull'],['Pb','Bly'],['Zn','Sink'],['Hg','Kvikksølv'],['Sn','Tinn'],['Mg','Magnesium'],['Mn','Mangan'],['Cl','Klor'],['Al','Aluminium'],['Li','Litium'],['He','Helium'],['F','Fluor'],['O','Oksygen'],['Ni','Nikkel'],['Ne','Neon']];
-const names={id:'table-names',look:'match',make() {
-  const list=some(common,4);return {form:'place',look:'slots',cls:'is-names',q:'Sett sammen navn og symbol.',key:list.map(x=>x[0]).sort().join(),chips:list.map(([s,n])=>({text:n,to:s})),places:shuffled(list).map(([s])=>({id:s,name:s,html:`<span class="kx-symbol">${s}</span>`})),e:list.map(([s,n])=>`${s} er ${n.toLowerCase()}`).join(', ')+'.'};
+// Symbols that are easy to mix up, in sets of four.
+const mixups=[['N:Nitrogen','Na:Natrium','Ne:Neon','Ni:Nikkel'],['K:Kalium','Ca:Kalsium','C:Karbon','Cu:Kobber'],['S:Svovel','Si:Silisium','Sn:Tinn','Ag:Sølv'],['P:Fosfor','Pb:Bly','F:Fluor','Fe:Jern'],['Mg:Magnesium','Mn:Mangan','Hg:Kvikksølv','Ag:Sølv'],['Au:Gull','Ag:Sølv','Al:Aluminium','Ar:Argon'],['B:Bor','Be:Beryllium','Br:Brom','Ba:Barium'],['K:Kalium','Cr:Krom','Co:Kobolt','Cu:Kobber'],['Sn:Tinn','Zn:Sink','Si:Silisium','S:Svovel'],['H:Hydrogen','He:Helium','Hg:Kvikksølv','Ag:Sølv'],['Cl:Klor','Ca:Kalsium','Cr:Krom','C:Karbon'],['Na:Natrium','K:Kalium','N:Nitrogen','P:Fosfor']];
+const names={id:'table-names',look:'match',weight:.8,make() {
+  const list=pick(mixups).map(x=>x.split(':'));return {form:'place',look:'slots',cls:'is-names',q:'Sett sammen navn og symbol.',key:list.map(x=>x[0]).sort().join(),chips:list.map(([s,n])=>({text:n,to:s})),places:shuffled(list).map(([s])=>({id:s,name:s,html:`<span class="kx-symbol">${s}</span>`})),e:list.map(([s,n])=>`${s} er ${n.toLowerCase()}`).join(', ')+'.'};
 }};
-const crop={id:'table-crop',look:'crop',quiz:true,make() {
-  const e=pick(elements.filter(x=>x.period>1&&x.period<5&&x.z>2&&x.z<=36)),left=e.group<3?0:Math.max(1,Math.min(5,(e.group-10)-1)),cells=elements.filter(x=>x.period>=e.period-1&&x.period<=e.period+1&&x.s!=='He'&&x.s!=='H'&&(e.group<3?x.group<3:x.group>12&&x.group-12>=left&&x.group-12<=left+2)).map(x=>[x,e.group<3?x.group:x.group-12-left+1]);
-  const figure=`<div class="kx-crop" style="--cols:${e.group<3?2:3}">${cells.map(([x,c])=>`<div style="grid-column:${c};grid-row:${x.period-e.period+2}">${x===e?`<span class="kx-gap">?</span>`:tile(x,{name:false})}</div>`).join('')}</div>`;
-  const shownList=cells.map(c=>c[0]);return {form:'choice',q:'Et utsnitt av periodesystemet. Hvilket grunnstoff mangler?',key:e.s,figure,options:tiles(e,some(elements.filter(x=>x!==e&&!shownList.includes(x)&&x.z>2),3),{z:false}),a:e.s,e:facts(e)};
+// Four lettered places in the table, and one property for each of them.
+const letters={id:'table-letters',look:'lines',weight:1.5,make() {
+  for (;;) {
+    const metal=Math.random()<.35?pick(transition):null,set=[...(metal?[metal]:[]),...some(elements.filter(e=>e.z>2&&e.period<6&&(!metal||e.group>14)&&!['Be','B','P','Ga','In','As','Sb','Te','Sn','Ge'].includes(e.s)),metal?3:4)];
+    if (new Set(set.map(e=>e.group)).size<3) continue;
+    const says={trans:e=>e.trans?'Innskuddsmetall':null,charge:e=>!e.trans&&chargeOf(e)?`Danner ioner med ladning ${Math.abs(chargeOf(e))}${chargeOf(e)>0?'+':'−'}`:null,outer:e=>e.trans?null:`Har ${electrons(e.outer)}`,shells:e=>`Har ${two(e.period)} elektronskall`,noble:e=>e.kind==='edelgass'?'Reagerer nesten ikke med andre stoffer':null,
+      big:e=>!metal&&set.every(x=>x===e||e.period>=x.period&&e.group<=x.group&&e.r-x.r>8)?'Størst av de fire atomene':null,pull:e=>!metal&&e.en&&set.every(x=>x===e||!x.en?x.en!==null||x===e:e.period<=x.period&&e.group>=x.group&&e.en-x.en>.12)?'Høyest elektronegativitet av de fire':null};
+    const own=set.map(e=>shuffled(Object.keys(says)).map(k=>[k,says[k](e)]).filter(([k,t])=>t&&set.filter(x=>says[k](x)===t).length===1)),used=[],chosen=own.map(list=>{const hit=list.find(([k])=>!used.includes(k));if (hit) used.push(hit[0]);return hit?.[1];});
+    if (chosen.some(t=>!t)||(metal&&chosen[0]!=='Innskuddsmetall')) continue;
+    const order=shuffled(set.map((e,i)=>i)),tag=i=>'ABCD'[order.indexOf(i)];
+    return {form:'place',look:'lines',cls:'is-lines',q:'Hvilken opplysning passer til hver rute?',key:set.map(e=>e.s).sort().join(),figure:table({mark:Object.fromEntries(set.map((e,i)=>[e.s,{cls:'is-mark',text:tag(i)}]))}),chips:chosen.map((t,i)=>({text:t,to:tag(i)})),places:['A','B','C','D'].map(k=>({id:k,title:k,name:'rute '+k})),
+      e:order.map((i,k)=>`${'ABCD'[k]} er ${lower(set[i].n)}.`).join(' '),after:root=>set.forEach(e=>{root.querySelector(`[data-el="${e.s}"]`).textContent=e.s;})};
+  }
+}};
+const alike={id:'table-alike',look:'tiles',quiz:true,make() {
+  const e=pick(elements.filter(x=>[1,2,16,17].includes(x.group)&&x.z>2&&x.period<6&&x.s!=='Te')),mate=pick(elements.filter(x=>x!==e&&x.group===e.group&&x.period<6&&!['H','He','Te'].includes(x.s)&&Math.abs(x.period-e.period)<3)),others=shuffled(elements.filter(x=>x.z>2&&x.group!==e.group&&(x.period===e.period&&Math.abs(x.z-e.z)<4||Math.abs(x.period-e.period)===1&&Math.abs(x.group-e.group)<4))).slice(0,3);
+  if (others.length<3) return alike.make();
+  return {form:'choice',q:`Hvilket grunnstoff reagerer mest likt ${lower(e.n)}?`,key:e.s+mate.s,options:tiles(mate,others,{z:false}),a:mate.s,e:`${e.n} og ${lower(mate.n)} har begge ${electrons(e.outer)}. Ytterelektronene avgjør hvordan atomene reagerer.`};
+}};
+const shared={id:'table-shared',look:'table',weight:.9,quiz:true,make() {
+  const column=Math.random()<.5,[a,b]=some(column?inGroup(pick([1,2,14,15,16,17])).filter(e=>e.period<6):inPeriod(pick([2,3,4])),2),options=['Like mange ytterelektroner','Like mange elektronskall','Like mange protoner','Samme ladning når de blir ioner'].slice(0,column?3:4);if (column) options.push('Samme størrelse');
+  return {form:'choice',q:'Hva har atomene i de to markerte rutene felles?',key:[a.s,b.s].sort().join(),figure:table({heads:false,mark:{[a.s]:{cls:'is-mark'},[b.s]:{cls:'is-mark'}}}),options,a:options[column?0:1],e:column?`${a.n} og ${lower(b.n)} står i samme gruppe. Begge har ${electrons(a.outer)}.`:`${a.n} og ${lower(b.n)} står i samme periode. Begge har ${two(a.period)} elektronskall.`,after:root=>[a,b].forEach(e=>{root.querySelector(`[data-el="${e.s}"]`).textContent=e.s;})};
 }};
 const model={id:'table-model',look:'atoms',make() {
-  const e=pick(light.filter(x=>x.z>2)),others=near(e,2,light.filter(x=>x.z>2));
-  return {form:'choice',q:'Hvilket atom hører til i den markerte ruten?',key:e.s,figure:table({labels:'none',periods:4,mark:{[e.s]:{cls:'is-mark'}}}),options:[e,...others].map(x=>({v:x.s,html:atom(x.shells)})),a:e.s,picks:'is-atoms',e:facts(e)};
-}};
-const stranger={id:'table-stranger',look:'tiles',quiz:true,make() {
-  const metal=Math.random()<.5,pool=k=>elements.filter(e=>e.kind===k&&e.s!=='H'),base=some(pool(metal?'metall':'ikke-metall'),3),out=pick(pool(metal?'ikke-metall':'metall'));
-  return {form:'choice',q:metal?'Tre av disse er metaller. Hvilket er ikke det?':'Tre av disse er ikke-metaller. Hvilket er et metall?',key:[...base,out].map(e=>e.s).sort().join(),options:tiles(out,base),a:out.s,e:`${out.n} står i gruppe ${out.group}. Metallene står til venstre og nederst, ikke-metallene øverst til høyre.`};
+  const e=pick(light.filter(x=>x.z>4)),others=near(e,3,light.filter(x=>x.z>2));
+  return {form:'choice',q:'Hvilket atom hører til i den markerte ruten?',key:e.s,figure:table({mark:{[e.s]:{cls:'is-mark'}}}),options:[e,...others].map(x=>({v:x.s,html:atom(x.shells)})),a:e.s,picks:'is-atoms',e:facts(e),after:root=>{root.querySelector(`[data-el="${e.s}"]`).textContent=e.s;}};
 }};
 
 export const atoms={identify:[build,which,home,clue,error,mate],facts:[card,family,odd,truth,spread],trend:[order('r'),order('en'),balls,arrow,marked,series,pair]};
-export const periodic={general:[find,kinds,names,crop,model,stranger]};
+export const periodic={general:[find,letters,alike,shared,step,model,names]};

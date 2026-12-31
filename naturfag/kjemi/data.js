@@ -21,6 +21,11 @@ const rows=[
 export const elements=rows.map(([s,n,z,period,group,shells,r,en,kind])=>({s,n,z,period,group,shells,r,en,kind,outer:shells.at(-1)}));
 export const by=Object.fromEntries(elements.map(e=>[e.s,e]));
 export const light=elements.filter(e=>e.z<=20);
+// The whole table as it hangs on the wall, row by row from group 1 to 18. «.» is an empty space and «*» the place of the lanthanoids and actinoids.
+export const wall=['H . . . . . . . . . . . . . . . . He','Li Be . . . . . . . . . . B C N O F Ne','Na Mg . . . . . . . . . . Al Si P S Cl Ar','K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr','Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe','Cs Ba * Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn','Fr Ra * Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og']
+  .flatMap((row,p)=>row.split(' ').map((s,g)=>({s,period:p+1,group:g+1})).filter(c=>c.s!=='.'));
+export const columnOf=g=>wall.filter(c=>c.group===g&&c.s!=='H').map(c=>c.s);
+export const transition=[['Fe','jern'],['Cu','kobber'],['Zn','sink'],['Ni','nikkel'],['Ag','sølv'],['Au','gull'],['Mn','mangan'],['Cr','krom'],['Co','kobolt']].map(([s,n])=>({...wall.find(c=>c.s===s),n,kind:'metall',trans:true}));
 export const groups=[1,2,13,14,15,16,17,18];
 export const families={1:'alkalimetaller',2:'jordalkalimetaller',17:'halogener',18:'edelgasser'};
 export const inGroup=g=>elements.filter(e=>e.group===g&&e.s!=='H');

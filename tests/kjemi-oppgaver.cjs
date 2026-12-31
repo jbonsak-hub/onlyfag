@@ -44,7 +44,7 @@ const parts={
             // «Vis svar» is support, so it never counts as correct
             let r=showKind(name,k.id),solve=r.querySelector('[data-solve]');
             if (solve) {solve.click();if (!done(r)) say(k,'not finished after «Vis svar»');if (answers.join()!=='false') say(k,'recorded '+answers);if (!chipsFit(r)) say(k,'chip outside its place');
-              if (r.querySelector('.kx-chip.is-wrong,.kx-number.is-wrong,.kx-tray .kx-chip')) say(k,'the shown answer is not right');}
+              if (r.querySelector('.kx-chip.is-wrong,.kx-number.is-wrong,.kx-tray .kx-chip:not(:disabled)')) say(k,'the shown answer is not right');}
             else {r.kit.show();if (!done(r)||!r.classList.contains('is-right')) say(k,'not right');if (answers.join()!=='true') say(k,'recorded '+answers);
               // a wrong choice counts once, and the right one is shown
               for (let n=0;n<8;n++) {r=showKind(name,k.id);const task=r.kit.task,cells=[...r.querySelectorAll('button.kx-cell:not(:disabled)')];(cells.length?cells.find(b=>!task.a.includes(b.dataset.el)):r.querySelector('.option')).click();if (!answers[0]) break;}
@@ -58,8 +58,11 @@ const parts={
     await Promise.all([
       // keyboard: chips, numbers and the table
       (async()=>{const t=await open('ionsalts'),p=t.page;
-        await p.evaluate(()=>showKind('ionsalts','salt-names'));await p.locator('#ionSaltArea .kx-chip').first().focus();
-        for (let i=0;i<4;i++) {await p.keyboard.press('Enter');const at=await p.evaluate(()=>{const kit=document.querySelector('#ionSaltArea .kx').kit,name=document.querySelector('.kx-chip.is-held').textContent,chip=kit.task.chips.find(c=>c.text.replace(/\D/g,'')===name.replace(/\D/g,'')&&c.text===name);return kit.task.places.findIndex(x=>x.id===chip.to);});
+        // three formulas belong to a name, and three are left over
+        await p.evaluate(()=>showKind('ionsalts','salt-names'));
+        for (let i=0;i<3;i++) {
+          await p.evaluate(()=>{window.plain=t=>t.replace(/[₀-₉]/g,d=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(d));window.belongs=b=>document.querySelector('#ionSaltArea .kx').kit.task.chips.find(c=>plain(c.text)===plain(b.textContent)).to;[...document.querySelectorAll('#ionSaltArea .kx-tray .kx-chip')].find(belongs).focus();});
+          await p.keyboard.press('Enter');const at=await p.evaluate(()=>document.querySelector('#ionSaltArea .kx').kit.task.places.findIndex(x=>x.id===belongs(document.querySelector('.kx-chip.is-held'))));
           for (let k=0;k<at;k++) await p.keyboard.press('ArrowRight');await p.keyboard.press('Enter');}
         assert.equal(await p.evaluate(()=>document.activeElement.textContent),'Sjekk svar');await p.keyboard.press('Enter');
         assert.ok(await p.evaluate(()=>document.querySelector('#ionSaltArea .kx').classList.contains('is-right')));assert.deepEqual(await p.evaluate(()=>answers),[true]);

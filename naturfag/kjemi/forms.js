@@ -1,5 +1,5 @@
 // The ways to answer: one click, several ticks, chips on places, numbers, a cell in the table, or a small build of its own.
-import {chem,shuffled} from './data.js?v=20261230-kj1';
+import {chem,shuffled} from './data.js?v=20261231-kj2';
 const el=html=>{const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild;};
 const text=v=>typeof v==='string'?chem(v):v;
 
@@ -55,7 +55,8 @@ const forms={
       check() {const ok=buttons.every((b,i)=>on(b)===!!options[i].ok);if (!ok) {mark();kit.end(false);}else mark();return {ok};},
       solve() {buttons.forEach((b,i)=>b.setAttribute('aria-checked',String(!!options[i].ok)));mark();}});
   },
-  // chips: [{html or text, to}], places: [{id, title, room, html}]. look: bins, slots, row or grid.
+  // chips: [{html or text, to}], places: [{id, title, room, html}]. look: bins, slots, row, lines or grid.
+  // loose: some chips fit nowhere (to: null) and stay in the tray.
   place(kit) {
     const {task,answer}=kit,chips=(task.keep?task.chips:shuffled(task.chips)).map((c,i)=>({...c,i,at:null})),places=task.places,look=task.look||'bins';
     answer.innerHTML=`<div class="kx-place is-${look} n${places.length}">${task.before||''}<div class="kx-tray" data-tray></div><div class="kx-spots">${task.ends?`<span class="kx-end">${task.ends[0]}</span>`:''}${task.grid||''}${task.grid?'':places.map((p,k)=>spot(p,k)).join('')}${task.ends?`<span class="kx-end">${task.ends[1]}</span>`:''}</div></div>`;
@@ -69,7 +70,7 @@ const forms={
       if (k!==null) {const inside=chips.filter(x=>x.at===k&&x!==c);if (inside.length>=room(k)) {const old=inside.at(-1);if (old.fixed) return;old.at=null;tray.append(old.node);old.node.classList.remove('is-wrong');}}
       c.at=k;(k===null?tray:spots[k].querySelector('.kx-hold')).append(c.node);c.node.classList.remove('is-wrong');hold(null);tray.classList.toggle('is-empty',!chips.some(x=>x.at===null));kit.refresh();
     };
-    spots.forEach((s,k)=>{s.onclick=e=>{if (!held||e.target.closest('.kx-chip')&&held.node===e.target.closest('.kx-chip')) return;const c=held,byKey=e.detail===0;put(c,k);if (byKey) (chips.find(x=>x.at===null)?.node||kit.root.querySelector('[data-check]')).focus();};
+    spots.forEach((s,k)=>{s.onclick=e=>{if (!held||e.target.closest('.kx-chip')&&held.node===e.target.closest('.kx-chip')) return;const c=held,byKey=e.detail===0;put(c,k);if (byKey) {const check=kit.root.querySelector('[data-check]');(task.loose&&!check.disabled?check:chips.find(x=>x.at===null)?.node||check).focus();}};
       s.onkeydown=e=>{if (e.target!==s) return;if (e.key==='Enter'||e.key===' ') {e.preventDefault();s.click();}if (e.key==='Escape') {const n=held?.node;hold(null);n?.focus();}const step={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if (step) {e.preventDefault();spots[(k+step+spots.length)%spots.length].focus();}};});
     tray.onclick=e=>{if (held&&!e.target.closest('.kx-chip')) put(held,null);};
     function drag(c) {
@@ -85,11 +86,11 @@ const forms={
         const again=held===c;if (again&&c.at!==null) {put(c,null);return;}hold(again?null:c);if (e.detail===0&&held) spots[0].focus();};
     }
     const fits=c=>{const id=places[c.at]?.id;return Array.isArray(c.to)?c.to.includes(id):c.to===id;};
-    kit.graded({ready:()=>chips.every(c=>c.at!==null)||(task.loose&&chips.some(c=>c.at!==null)),
+    kit.graded({ready:()=>task.loose?places.every((_,k)=>chips.some(c=>c.at===k)):chips.every(c=>c.at!==null),
       check() {const wrong=chips.filter(c=>c.at!==null?!fits(c):c.to!==null),good=chips.filter(c=>c.at!==null&&fits(c));for (const c of good) {c.fixed=true;c.node.classList.add('is-right');}for (const c of wrong) if (c.at!==null) c.node.classList.add('is-wrong');
-        hold(null);return {ok:!wrong.length,message:`${good.length} av ${chips.length} er riktig plassert. Flytt resten.`};},
-      solve() {hold(null);for (const c of chips) {if (c.fixed) continue;const free=places.findIndex((p,k)=>(Array.isArray(c.to)?c.to.includes(p.id):c.to===p.id)&&chips.filter(x=>x!==c&&(x.fixed?x.at:x.goal)===k).length<room(k));c.at=null;c.goal=free;}
-        for (const c of chips) {if (!c.fixed) {c.at=c.goal;spots[c.goal].querySelector('.kx-hold').append(c.node);c.fixed=true;}c.node.classList.remove('is-wrong');c.node.classList.add('is-right');}tray.classList.add('is-empty');}});
+        hold(null);return {ok:!wrong.length,message:`${good.length} av ${task.loose?places.length:chips.length} er riktig plassert. ${task.loose?'Bytt ut':'Flytt'} resten.`};},
+      solve() {hold(null);for (const c of chips) if (c.to===null) {c.at=null;tray.append(c.node);c.node.classList.remove('is-wrong');c.node.disabled=true;}for (const c of chips) {if (c.fixed||c.to===null) continue;const free=places.findIndex((p,k)=>(Array.isArray(c.to)?c.to.includes(p.id):c.to===p.id)&&chips.filter(x=>x!==c&&(x.fixed?x.at:x.goal)===k).length<room(k));c.at=null;c.goal=free;}
+        for (const c of chips) {if (c.to===null) continue;if (!c.fixed) {c.at=c.goal;spots[c.goal].querySelector('.kx-hold').append(c.node);c.fixed=true;}c.node.classList.remove('is-wrong');c.node.classList.add('is-right');}tray.classList.toggle('is-empty',!task.loose);}});
   },
   // fields: [{label, a, max}]. Type a number or use the buttons.
   numbers(kit) {

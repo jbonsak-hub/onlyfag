@@ -1,10 +1,12 @@
 // Pictures on the cards of the chemistry front page, drawn with the same figures as the tasks.
-import {by,molecules} from './data.js?v=20261230-kj1';
-import {atom,ball,svg,text,molecule,lattice,hydrated,carbonForm,tile} from './figures.js?v=20261230-kj1';
-import {flameShape} from './topics/reactions.js?v=20261230-kj1';
+import {by,molecules,wall} from './data.js?v=20261231-kj2';
+import {atom,ball,svg,text,molecule,lattice,hydrated,carbonForm,tile} from './figures.js?v=20261231-kj2';
+import {flameShape} from './topics/reactions.js?v=20261231-kj2';
 
 const put=(f,x,y,scale,turn=0)=>`<g transform="translate(${x} ${y})">${molecule(molecules[f],{scale,only:true,turn})}</g>`;
-const mini=()=>{const kinds={metal:'metal',nonmetal:'nonmetal',noble:'noble'},rows=['m......n','mm.xxxxn','mm.mxxxn','mm.mmxxn'];return `<span class="kx-minitable is-done" aria-hidden="true">${rows.map(r=>[...r].map(c=>`<i class="${c==='.'?'':'is-'+({m:kinds.metal,x:kinds.nonmetal,n:kinds.noble})[c]}"></i>`).join('')).join('')}</span>`;};
+// n: noble gases, x: other non-metals. The rest of the places are metals.
+const light={H:'x',He:'n',B:'x',C:'x',N:'x',O:'x',F:'x',Ne:'n',Si:'x',P:'x',S:'x',Cl:'x',Ar:'n',Ge:'x',As:'x',Se:'x',Br:'x',Kr:'n',I:'x',Te:'x',Sb:'x',Xe:'n'};
+const mini=()=>`<span class="kx-minitable" aria-hidden="true">${wall.filter(c=>c.period<6).map(c=>`<i class="is-${{x:'nonmetal',n:'noble'}[light[c.s]]||(c.group>2&&c.group<13?'trans':'metal')}" style="grid-area:${c.period}/${c.group}"></i>`).join('')}</span>`;
 const pictures={
   atom:()=>atom(by.Mg.shells),
   periodic:mini,

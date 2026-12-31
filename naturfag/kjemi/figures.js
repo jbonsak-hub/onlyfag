@@ -1,5 +1,5 @@
 // Original vector figures for the chemistry tasks. Colours of paper, lines and text come from the page theme; the balls keep theirs.
-import {by,ion,chargeOf,signed,groups,elements,molecules} from './data.js?v=20261230-kj1';
+import {by,ion,chargeOf,signed,wall,molecules} from './data.js?v=20261231-kj2';
 const shades={
   H:['#ffffff','#dfe6ea','#98a7b0'],C:['#8f99a1','#4a555d','#1b2227'],O:['#ffb3a4','#e2492f','#8a1a0b'],N:['#a9c4ff','#3f6fe0','#1b3587'],
   F:['#d8f7b4','#86c843','#3f7415'],Cl:['#b9f2c4','#37ab58','#125c2b'],Br:['#eab09a','#a8492a','#541c0a'],I:['#d9b6ef','#8a4bb5','#45206a'],S:['#fff0a3','#e6bb1e','#8a6700'],P:['#ffd2a1','#ec8a2b','#8c4706'],
@@ -101,12 +101,13 @@ export function glass(layers,{label='',cls='',bits=''}={}) {
   return svg(160,196,body+bits+`<path class="kx-glass" d="M-72 -92V74q0 16 16 16H56q16 0 16-16V-92"/><path class="kx-shine" d="M-58 -78V58"/>`,{label,cls:'kx-glassware '+cls});
 }
 
-// The main groups as a real table of cells. Every cell can be a button.
-export function table({mark={},labels='all',click=false,heads=true,periods=5,headMark=null,cls=''}={}) {
-  const cell=e=>{const m=mark[e.s],shown=labels==='all'||(Array.isArray(labels)&&labels.includes(e.s))||m?.show,inside=m?.text??(shown?e.s:''),name=shown?`${e.n}, gruppe ${e.group}, periode ${e.period}`:`Rute i gruppe ${e.group}, periode ${e.period}`;
-    return `<${click?'button type="button"':'span'} class="kx-cell is-${e.kind.replace('ikke-metall','nonmetal').replace('halvmetall','semi').replace('edelgass','noble')} ${m?.cls||''}" data-el="${e.s}" style="grid-column:${col(e.group)};grid-row:${e.period+1}" ${click?`aria-label="${name}"`:''}>${inside}</${click?'button':'span'}>`;};
-  const col=g=>g<3?g+1:g-8;
-  return `<div class="kx-table ${cls}" ${click?'role="group"':'role="img"'} aria-label="Hovedgruppene i periodesystemet">${heads?groups.map(g=>`<span class="kx-head ${headMark===g?'is-mark':''}" style="grid-column:${col(g)};grid-row:1">${g}</span>`).join('')+Array.from({length:periods},(_,i)=>`<span class="kx-head is-period" style="grid-column:1;grid-row:${i+2}">${i+1}</span>`).join(''):''}${elements.filter(e=>e.period<=periods).map(cell).join('')}</div>`;
+// The whole periodic table as cells, always with the transition metals. Every cell can be a button. The cells are neutral until a
+// task marks them, because the usual colours give away what is a metal.
+export function table({mark={},labels='none',click=false,heads=true,headMark=null,cls=''}={}) {
+  const cell=c=>{if (c.s==='*') return `<span class="kx-cell is-series" style="grid-column:${c.group+1};grid-row:${c.period+1}" aria-hidden="true"></span>`;
+    const m=mark[c.s],shown=labels==='all'||(Array.isArray(labels)&&labels.includes(c.s))||m?.show,inside=m?.text??(shown?c.s:''),name=`${m?.text?m.text+': r':shown?c.s+': r':'R'}ute i gruppe ${c.group}, periode ${c.period}`;
+    return `<${click?'button type="button"':'span'} class="kx-cell ${c.group>2&&c.group<13?'is-trans':''} ${m?.cls||''}" data-el="${c.s}" style="grid-column:${c.group+1};grid-row:${c.period+1}" ${click?`aria-label="${name}"`:''}>${inside}</${click?'button':'span'}>`;};
+  return `<div class="kx-table ${cls}" ${click?'role="group"':'role="img"'} aria-label="Periodesystemet">${heads?Array.from({length:18},(_,i)=>`<span class="kx-head ${i>1&&i<12?'is-trans':''} ${headMark===i+1?'is-mark':''}" style="grid-column:${i+2};grid-row:1">${i+1}</span>`).join('')+Array.from({length:7},(_,i)=>`<span class="kx-head is-period" style="grid-column:1;grid-row:${i+2}">${i+1}</span>`).join(''):''}${wall.map(cell).join('')}</div>`;
 }
 export const tile=(e,{z=true,name=true}={})=>`<span class="kx-tile is-${e.kind==='metall'?'metal':e.kind==='edelgass'?'noble':e.kind==='halvmetall'?'semi':'nonmetal'}">${z?`<small>${e.z}</small>`:''}<b>${e.s}</b>${name?`<i>${e.n}</i>`:''}</span>`;
 

@@ -1,14 +1,14 @@
 // Mixes the new kinds of chemistry tasks with the original ones on the page. The original generators, the scores and the
 // periodic table button are untouched: this file only decides which kind comes next and draws the new ones.
-import {defs,atom} from './figures.js?v=20261230-kj1';
-import {render} from './forms.js?v=20261230-kj1';
-import {mixer,words,fresh} from './mix.js?v=20261230-kj1';
-import {atoms,periodic} from './topics/atoms.js?v=20261230-kj1';
-import {ionsalts} from './topics/ions.js?v=20261230-kj1';
-import {binding,polar} from './topics/bonds.js?v=20261230-kj1';
-import {solubility,balance,combustion} from './topics/reactions.js?v=20261230-kj1';
-import {carbon} from './topics/carbon.js?v=20261230-kj1';
-import {homeCards} from './home.js?v=20261230-kj1';
+import {defs,atom} from './figures.js?v=20261231-kj2';
+import {render} from './forms.js?v=20261231-kj2';
+import {mixer,words,fresh} from './mix.js?v=20261231-kj2';
+import {atoms,periodic} from './topics/atoms.js?v=20261231-kj2';
+import {ionsalts} from './topics/ions.js?v=20261231-kj2';
+import {binding,polar} from './topics/bonds.js?v=20261231-kj2';
+import {solubility,balance,combustion} from './topics/reactions.js?v=20261231-kj2';
+import {carbon} from './topics/carbon.js?v=20261231-kj2';
+import {homeCards} from './home.js?v=20261231-kj2';
 
 const mode=id=>document.querySelector(`#${id} button.active[data-mode]`)?.dataset.mode;
 // legacy: the share of the original tasks. avoid: openings of original tasks that a new kind now covers.

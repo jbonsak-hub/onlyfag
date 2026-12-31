@@ -1,6 +1,6 @@
 // The carbon cycle, the forms of pure carbon and organic molecules.
-import {alkane,alkene,alkyne,alcohol,acid,chain,chem,pick,some,shuffled,lower,count} from '../data.js?v=20261230-kj1';
-import {svg,text,structure,carbonForm} from '../figures.js?v=20261230-kj1';
+import {alkane,alkene,alkyne,alcohol,acid,chain,chem,pick,some,shuffled,lower,count} from '../data.js?v=20261231-kj2';
+import {svg,text,structure,carbonForm} from '../figures.js?v=20261231-kj2';
 
 // A landscape with the exchange of carbon. Every arrow can be lettered.
 const arrowsAt={
@@ -17,9 +17,11 @@ function landscape(show,{highlight}={}) {
     ${text('Kull, olje og gass',188,269,15,'class="kx-place-name is-light"')}${text('Hav',486,226,17,'class="kx-place-name is-light"')}${tree(204,190,1)}${tree(236,190,.72)}${tree(64,186,.8)}${cow}${works}
     ${show.map((k,i)=>{const [path,[x,y]]=arrowsAt[k];return `<path class="kx-flow ${highlight===k?'is-on':''}" d="${path}" marker-end="url(#kx-arrow)"/>${highlight?'':`<g class="kx-tag"><circle cx="${x}" cy="${y}" r="14"/>${text(letters[i],x,y,16)}</g>`}`;}).join('')}`,{label:'Landskap med luft, trær, dyr, fabrikk, hav og et lag med kull, olje og gass under bakken. Piler med bokstaver viser hvor karbonet flytter seg',cls:'kx-landscape',box:'0 0 560 300'});
 }
+// The question gives an equation or a consequence, never the name that can be read off the drawing.
+const cycleAsks=[['Hvilken pil viser prosessen 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂?','foto','Det er fotosyntesen. Plantene tar opp CO₂ fra lufta og bygger glukose.'],['Hvilken pil viser prosessen C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O?','pust','Det er celleåndingen. Cellene i planter og dyr bryter ned glukose og slipper ut CO₂.'],['Hvilken pil viser at karbonsyre, H₂CO₃, kan dannes?','opp','CO₂ fra lufta løses i overflatevannet og danner karbonsyre.'],['Hvilken pil fører karbon fra det langsomme til det raske kretsløpet?','brann','Kull, olje og gass har ligget millioner av år under bakken. Når de brenner, blir karbonet til CO₂ i lufta.'],['Hvilken pil fører karbon fra det raske til det langsomme kretsløpet?','gravd','Karbonet i døde planter og dyr kan bli lagret under bakken i millioner av år.'],['Hvilken pil viser hvorfor pH i havet synker når det blir mer CO₂ i lufta?','opp','CO₂ løses i vannet og danner karbonsyre. Da synker pH.']];
 const cycleArrow={id:'cycle-arrow',look:'balls',weight:1.5,quiz:true,make() {
-  const show=shuffled(Object.keys(process)),k=pick(show),letters='ABCDE';
-  return {form:'choice',q:`Hvilken pil viser ${process[k]}?`,key:k,cls:'has-wide',figure:landscape(show),options:show.map((_,i)=>letters[i]),keep:true,a:letters[show.indexOf(k)],e:{foto:'Plantene tar opp CO₂ fra lufta og bygger glukose.',pust:'Cellene i planter og dyr bryter ned glukose og slipper ut CO₂.',brann:'Karbon som har ligget lenge under bakken, blir til CO₂ i lufta.',opp:'CO₂ fra lufta løses i overflatevannet.',gravd:'Karbonet i døde planter og dyr kan bli lagret under bakken i millioner av år.'}[k]};
+  const show=shuffled(Object.keys(process)),[q,k,e]=pick(cycleAsks),letters='ABCDE';
+  return {form:'choice',q,key:q,cls:'has-wide',figure:landscape(show),options:show.map((_,i)=>letters[i]),keep:true,a:letters[show.indexOf(k)],e};
 }};
 const speed={id:'cycle-speed',look:'sort',weight:1.2,make() {
   const a=some(['Fotosyntese','Celleånding','Nedbryting av løv','CO₂ mellom luft og overflatehav'],pick([2,3])),b=some(['Vulkanisme','Forvitring av bergarter','Kalk blir til bergart','Dannelse av kull og olje'],5-a.length);
@@ -44,24 +46,25 @@ const why=k=>`${forms[k][0]} er ${forms[k][1]}.`;
 const formName={id:'form-name',look:'balls',weight:1.3,quiz:true,make() {
   const k=pick(kinds);return {form:'choice',q:'Hva heter denne formen av karbon?',key:k,figure:carbonForm(k,{label:'Modell av karbonatomer'}),options:kinds.map(x=>forms[x][0]),a:forms[k][0],e:why(k)};
 }};
-const asks=[['Hvilken figur viser diamant?','diamond'],['Hvilken figur viser grafitt?','graphite'],['Hvilken figur viser grafen?','graphene'],['Hvilken figur viser en fulleren?','fullerene'],['Hvilken figur viser et karbonnanorør?','tube'],['Hvilken av formene er svært hard og leder dårlig strøm?','diamond'],['I hvilken av formene kan lag gli over hverandre?','graphite']];
+const asks=[['Hvilken form er svært hard og leder strøm dårlig?','diamond',' Hvert atom sitter fast i fire andre.'],['I hvilken form kan lag gli over hverandre?','graphite',' Kreftene mellom lagene er svake.'],['Hvilken form brukes i blyanter?','graphite',' Lagene glir lett av og setter spor på papiret.'],['I hvilken form er alle fire ytterelektronene bundet?','diamond',' Hvert atom har fire bindinger, så ingen elektroner er frie.'],['Hvilken form består av egne molekyler, for eksempel C₆₀?','fullerene',' Hvert bur er et eget molekyl.'],['Hvilken form får vi når vi tar ett enkelt lag fra grafitt?','graphene',' Grafitt er mange slike lag oppå hverandre.']];
 const formPick={id:'form-pick',look:'pictures',weight:1.2,quiz:true,make() {
-  const [q,k]=pick(asks),others=some(kinds.filter(x=>x!==k&&!(k==='graphite'&&/lag/.test(q)&&x==='graphene')),2);
-  return {form:'choice',q,key:q,picks:'is-big',options:[k,...others].map(x=>({v:x,html:carbonForm(x,{label:say(x)}),label:say(x)})),a:k,e:why(k)+(/hard/.test(q)?' Hvert atom sitter fast i fire andre.':/gli/.test(q)?' Kreftene mellom lagene er svake.':'')};
+  const [q,k,more]=pick(asks),others=some(kinds.filter(x=>x!==k&&!(k==='graphite'&&x==='graphene')),k==='graphite'?2:3);
+  return {form:'choice',q,key:q,picks:'is-big',options:[k,...others].map(x=>({v:x,html:carbonForm(x,{label:say(x)}),label:say(x)})),a:k,e:why(k)+more};
 }};
-const formMatch={id:'form-match',look:'match',make() {
+const formMatch={id:'form-match',look:'match',weight:.8,make() {
   const four=some(kinds,4);return {form:'place',look:'slots',cls:'is-forms',q:'Sett navn på formene av karbon.',key:[...four].sort().join(),chips:four.map(k=>({text:forms[k][0],to:k})),places:shuffled(four).map(k=>({id:k,name:say(k),html:carbonForm(k,{label:say(k)})})),e:'Alle består bare av karbonatomer. Det er måten atomene er bundet sammen på, som er forskjellig.'};
 }};
 const props={id:'form-props',look:'sort',weight:1.2,make() {
   const a=some(['Svært hard','Isolator','Fire bindinger per atom','Nettverk i alle retninger'],pick([2,3])),b=some(['Leder strøm','Myk','Tre bindinger per atom','Lag som kan gli','Brukes i blyanter'],5-a.length);
   return {form:'place',q:'Hva passer til diamant og grafitt?',key:[...a,...b].sort().join(),chips:[...a.map(t=>({text:t,to:'d'})),...b.map(t=>({text:t,to:'g'}))],places:[{id:'d',title:'Diamant'},{id:'g',title:'Grafitt'}],e:'I diamant bruker hvert atom alle fire elektronene til bindinger. I grafitt er det ett til overs, og det kan flytte seg langs laget.'};
 }};
+// The figure shows the number of bonds. The student has to know what that means for the fourth electron.
 const neighbours={id:'form-bonds',look:'balls',quiz:true,make() {
-  const k=pick(['diamond','graphene','graphite']),n=k==='diamond'?4:3;return {form:'choice',q:'Hvor mange karbonatomer er det oransje atomet bundet til?',key:k,figure:carbonForm(k,{label:'Modell av karbonatomer med ett oransje atom',focus:true}),options:['2','3','4','6'],keep:true,a:String(n),e:n===4?'Dette er diamant. Hvert atom har fire bindinger, og nettverket er derfor svært hardt.':`Dette er ${lower(forms[k][0])}. Hvert atom har tre naboer i laget. Det fjerde ytterelektronet kan flytte seg, så stoffet leder strøm.`};
+  const k=pick(['diamond','graphene','graphite']),yes='Ja, hvert atom har ett elektron som ikke er bundet',no='Nei, alle de fire ytterelektronene er bundet';return {form:'choice',q:'Se på bindingene til det oransje karbonatomet. Leder stoffet strøm?',key:k,figure:carbonForm(k,{label:'Modell av karbonatomer med ett oransje atom',focus:true}),options:[yes,no,'Ja, alle de fire ytterelektronene er frie','Nei, karbonatomer har ingen ytterelektroner'],a:k==='diamond'?no:yes,e:k==='diamond'?'Dette er diamant. Hvert atom har fire bindinger, så alle ytterelektronene sitter fast.':`Dette er ${lower(forms[k][0])}. Hvert atom har tre bindinger. Det fjerde ytterelektronet kan flytte seg langs laget.`};
 }};
 const pure={id:'form-pure',look:'ticks',make() {
-  const a=some(['Diamant','Grafitt','Grafen','Fulleren'],pick([2,3])),b=some(['CO₂','CaCO₃','CO','H₂CO₃','CH₄'],5-a.length);
-  return {form:'multi',q:'Hva består av bare karbon?',key:[...a,...b].sort().join(),options:[...a.map(t=>({text:t,ok:true})),...b.map(t=>({text:t,ok:false}))],e:'Formlene inneholder også andre grunnstoffer. De er karbonforbindelser, ikke former av rent karbon.'};
+  const a=some(['Diamant','Grafitt','Grafen','Fulleren'],pick([2,3])),b=some([['Kalkstein','CaCO₃'],['Karbonsyre','H₂CO₃'],['Metan','CH₄'],['Karbonmonoksid','CO'],['Natriumkarbonat','Na₂CO₃']],5-a.length);
+  return {form:'multi',q:'Hva består av bare karbon?',key:[...a,...b.map(x=>x[0])].sort().join(),options:[...a.map(t=>({text:t,ok:true})),...b.map(([t])=>({text:t,ok:false}))],e:`${b.map(([t,f],i)=>`${i?lower(t):t} er ${f}`).join(', ').replace(/, ([^,]*)$/,' og $1')}. De inneholder også andre grunnstoffer.`};
 }};
 
 const draw=(m,scale=44)=>structure(m,{scale,label:'Strukturformel'});
@@ -89,11 +92,12 @@ const findIt={id:'organic-find',look:'pictures',weight:1.2,quiz:true,make() {
   const n=pick([2,3]),pool={'en alkohol':alcohol(n),'en karboksylsyre':acid(n),'et alken':alkene(n),'et alkyn':alkyne(n),'et alkan':alkane(n)},k=pick(Object.keys(pool)),others=some(Object.keys(pool).filter(x=>x!==k),3);
   return {form:'choice',q:`Hvilket av molekylene er ${k}?`,key:k+n,picks:'is-molecules',options:[k,...others].map(x=>({v:x,html:draw(pool[x],38),label:pool[x].name})),a:k,e:{'en alkohol':'Alkoholer har en OH-gruppe.','en karboksylsyre':'Karboksylsyrer har en COOH-gruppe.','et alken':'Alkener har en dobbeltbinding mellom to karbonatomer.','et alkyn':'Alkyner har en trippelbinding.','et alkan':'Alkaner har bare karbon, hydrogen og enkeltbindinger.'}[k]};
 }};
-const unsaturated={id:'organic-unsaturated',look:'ticks',make() {
-  const a=some([alkene(2),alkene(3),alkyne(2),alkyne(3)],pick([1,2,2])),b=some([alkane(2),alkane(3),alkane(1)],4-a.length);
-  return {form:'multi',q:'Hvilke av molekylene er umettede?',key:[...a,...b].map(m=>m.name).sort().join(),options:[...a.map(m=>({html:draw(m,34),ok:true})),...b.map(m=>({html:draw(m,34),ok:false}))],e:'Umettede hydrokarboner har minst én dobbelt- eller trippelbinding mellom karbonatomene.'};
+// Formulas only: the number of hydrogen atoms shows whether there is room for a double or triple bond.
+const unsaturated={id:'organic-unsaturated',look:'ticks',weight:1.1,make() {
+  const a=some([alkene(2),alkene(3),alkene(4),alkyne(2),alkyne(3),alkyne(4)],pick([2,3])),b=some([1,2,3,4,5,6].map(alkane),5-a.length),n=a[0].n;
+  return {form:'multi',q:'Hvilke av hydrokarbonene er umettede?',key:[...a,...b].map(m=>m.name).sort().join(),options:[...a.map(m=>({text:m.formula,ok:true})),...b.map(m=>({text:m.formula,ok:false}))],e:`Med bare enkeltbindinger er det plass til ${2*n+2} H på ${count(n)} C. ${chem(a[0].formula)} har færre, så det må være en dobbelt- eller trippelbinding.`};
 }};
-const boiling={id:'organic-boil',look:'row',make() {
+const boiling={id:'organic-boil',look:'row',weight:.6,make() {
   const three=some([1,2,3,4,5,6],3).sort().map(alkane);return {form:'place',look:'row',cls:'is-steps',q:'Ranger alkanene etter kokepunkt.',key:three.map(m=>m.name).join(),chips:three.map(m=>({text:m.name,to:m.name})),places:three.map((m,i)=>({id:m.name,name:'plass '+(i+1)})),ends:['lavest','høyest'],e:'Lange molekyler har sterkere krefter mellom seg enn korte. Derfor øker kokepunktet med lengden på kjeden.'};
 }};
 const make={id:'organic-build',look:'build',weight:1.8,make() {

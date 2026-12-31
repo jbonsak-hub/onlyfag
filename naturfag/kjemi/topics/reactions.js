@@ -1,6 +1,6 @@
 // Solubility, balancing and burning: small particle pictures, sorting and quick checks of equations.
-import {by,molecules,chain,chem,equation,term,tally,balanced,atomsIn,pick,some,shuffled,lower,count,salt} from '../data.js?v=20261230-kj1';
-import {ball,text,svg,molecule,structure,lattice,glass,hydrated,bag} from '../figures.js?v=20261230-kj1';
+import {by,molecules,chain,chem,equation,term,tally,balanced,atomsIn,pick,some,shuffled,lower,count,salt} from '../data.js?v=20261231-kj2';
+import {ball,text,svg,molecule,structure,lattice,glass,hydrated,bag} from '../figures.js?v=20261231-kj2';
 
 // Like dissolves like
 const pairs={ja:[['Vann','etanol'],['Vann','aceton'],['Heksan','oktan'],['Matolje','heksan'],['Heksan','parafinolje']],nei:[['Vann','matolje'],['Vann','heksan'],['Vann','oktan'],['Vann','parafinolje']]};
@@ -41,7 +41,7 @@ const tanks={
   lump:()=>tank(waters(drop.filter(([x,y])=>y<20))+[0,1].map(r=>[0,1,2,3].map(k=>io((k+r)%2?-1:1,-48+k*31,30+r*31)).join('')).join(''),'Pluss og minus sitter i et fast mønster på bunnen, med vannmolekyler over'),
 };
 const dissolved={id:'like-dissolved',look:'pictures',quiz:true,make() {
-  const f=pick(['NaCl','KBr','MgO','LiF'].slice(0,2).concat('KCl')),ask=Math.random()<.75;return {form:'choice',q:ask?`Hvilken figur viser ${f} løst i vann?`:`Hvilken figur viser ${f} som ikke er løst?`,key:f+ask,picks:'is-big',options:['free','pairs','lump'].map(v=>({v,html:tanks[v](),label:{free:'Ioner hver for seg',pairs:'Ioner to og to',lump:'Ioner i fast mønster'}[v]})),a:ask?'free':'lump',e:'Når saltet løses, slipper ionene hverandre. Hvert ion får vannmolekyler rundt seg.'};
+  const f=pick(['NaCl','KBr','KCl','LiCl']);return {form:'choice',q:`Hvilken figur viser ${f} løst i vann?`,key:f,picks:'is-big',options:['free','pairs','lump'].map(v=>({v,html:tanks[v](),label:{free:'Ioner hver for seg',pairs:'Ioner to og to',lump:'Ioner i fast mønster'}[v]})),a:'free',e:'Når saltet løses, slipper ionene hverandre. Hvert ion får vannmolekyler rundt seg.'};
 }};
 const odd={id:'like-odd',look:'formulas',quiz:true,make() {
   const water=Math.random()<.5,polar=['HCl','NH3','H2O','HF','SO2'],non=['O2','N2','CH4','Cl2','CO2'],good=pick(water?non:polar.filter(f=>f!=='H2O')),rest=some(water?polar.filter(f=>f!=='H2O'):non,3);
@@ -51,14 +51,16 @@ const odd={id:'like-odd',look:'formulas',quiz:true,make() {
 // How strongly ions attract each other
 const radius={'Li':76,'Na':102,'K':138,'Rb':152,'F':133,'Cl':181,'Br':196,'I':220,'Mg':72,'O':140};
 const ionPair=(q1,q2,gap,{r1=24,r2=30,label='',box=230}={})=>{const d=r1+r2+gap;return svg(box,96,`<path class="kx-gapline" d="M${-d/2+r1+3} 0H${d/2-r2-3}"/>`+ball('plus',-d/2,0,r1)+ball('minus',d/2,0,r2)+text(q1,-d/2,0,20,'class="kx-onball"')+text(q2,d/2,0,20,'class="kx-onball"'),{label,cls:'kx-ionpair'});};
-const nearer={id:'strength-pair',look:'pictures',weight:1.2,quiz:true,make() {
-  const how=pick(['gap','charge']),most=Math.random()<.65,q=most?'Hvilke to ioner tiltrekker hverandre sterkest?':'Hvilke to ioner tiltrekker hverandre svakest?';
-  if (how==='gap') {const c=pick([['+','−'],['2+','2−']]),set=[[4,'a'],[36,'b'],[72,'c']];return {form:'choice',q,key:how+most+c[0],picks:'is-big',options:set.map(([g,v])=>({v,html:ionPair(...c,g,{label:'Avstand '+{a:'kort',b:'middels',c:'lang'}[v]}),label:'Avstand '+{a:'kort',b:'middels',c:'lang'}[v]})),a:most?'a':'c',e:'Ladningene er like store. Da er tiltrekningen sterkest der avstanden er kortest.'};}
-  const set=[['+','−','a'],['2+','−','b'],['2+','2−','c']];return {form:'choice',q,key:how+most,picks:'is-big',options:set.map(([a,b,v])=>({v,html:ionPair(a,b,26,{label:`${a} og ${b}`}),label:`${a} og ${b}`})),a:most?'c':'a',e:'Avstanden er lik. Da er tiltrekningen sterkest der ladningene er størst.'};
+// Both the charges and the distance differ between the figures.
+const nearer={id:'strength-pair',look:'pictures',weight:.9,quiz:true,make() {
+  const most=Math.random()<.6,big=pick([['2+','2−'],['2+','2−'],['3+','3−']]),set=[[['+','−'],6,'a'],[['+','−'],62,'b'],[big,6,'c'],[big,62,'d']];
+  return {form:'choice',q:most?'Hvilke to ioner tiltrekker hverandre sterkest?':'Hvilke to ioner tiltrekker hverandre svakest?',key:most+big[0],picks:'is-pairs',options:set.map(([[a,b],g,v])=>({v,html:ionPair(a,b,g,{label:`${a} og ${b}, ${g<20?'kort':'lang'} avstand`}),label:`${a} og ${b}, ${g<20?'kort':'lang'} avstand`})),a:most?'c':'b',e:'Store ladninger og kort avstand gir sterk tiltrekning. Små ladninger og lang avstand gir svak tiltrekning.'};
 }};
+// Only the formulas are given. The sizes have to be found from the places of the elements in the table.
 const sizeOrder={id:'strength-size',look:'row',weight:1.2,make() {
-  const sets=[['LiF','NaCl','KBr','RbI'],['LiCl','NaCl','KCl','RbCl'],['NaF','NaCl','NaBr','NaI'],['KF','KCl','KBr','KI']],three=(()=>{const l=pick(sets);return some(l,3).sort((a,b)=>l.indexOf(a)-l.indexOf(b));})(),split=f=>/^(Li|Na|K|Rb)(.+)$/.exec(f).slice(1);
-  return {form:'place',look:'row',cls:'is-ionpairs',q:'Alle ionene har ladning 1+ eller 1−. Ranger saltene etter hvor sterkt ionene tiltrekker hverandre.',key:three.join(),chips:three.map(f=>{const [a,b]=split(f),k=.2;return {html:ionPair('+','−',1,{r1:radius[a]*k,r2:radius[b]*k,box:150})+`<span>${f}</span>`,label:f,to:f};}),places:[...three].reverse().map((f,i)=>({id:f,name:'plass '+(i+1)})),ends:['svakest','sterkest'],e:'Små ioner kommer tettere sammen. Kort avstand gir sterk tiltrekning.'};
+  const sets=[['LiF','NaCl','KBr','RbI'],['LiCl','NaCl','KCl','RbCl'],['NaF','NaCl','NaBr','NaI'],['KF','KCl','KBr','KI']],three=(()=>{const l=pick(sets);return some(l,3).sort((a,b)=>l.indexOf(a)-l.indexOf(b));})().reverse(),split=f=>/^(Li|Na|K|Rb)(.+)$/.exec(f).slice(1);
+  return {form:'place',look:'row',cls:'is-names is-ionpairs',q:'Alle ionene har ladning 1+ eller 1−. Ranger saltene etter hvor sterkt ionene tiltrekker hverandre.',key:three.join(),chips:three.map(f=>({text:f,to:f})),places:three.map((f,i)=>({id:f,name:'plass '+(i+1)})),ends:['svakest','sterkest'],e:'Små ioner kommer tettere sammen. Kort avstand gir sterk tiltrekning.',
+    after:root=>root.querySelectorAll('.kx-spot').forEach((s,i)=>{const [a,b]=split(three[i]),k=.2;s.querySelector('.kx-hold').insertAdjacentHTML('beforeend',`<span class="kx-grown is-pair">${ionPair('+','−',1,{r1:radius[a]*k,r2:radius[b]*k,box:150})}</span>`);})};
 }};
 const chargeOrder={id:'strength-charge',look:'row',weight:1.1,make() {
   const steps=[['NaCl','KBr','LiF','NaF'],['MgCl2','CaCl2','Na2O','MgBr2'],['MgO','CaO','CaS','MgS'],['Al2O3','Al2S3']],levels=some([0,1,2,3],3).sort(),three=levels.map(k=>pick(steps[k]));
@@ -68,9 +70,9 @@ const change={id:'strength-change',look:'sort',make() {
   const up=[['NaCl','MgO'],['NaI','NaF'],['KCl','LiCl'],['KBr','CaO'],['RbCl','NaCl'],['LiF','MgO']],down=[['MgO','NaF'],['LiF','LiBr'],['NaCl','KCl'],['CaO','KCl'],['NaF','NaI']],a=some(up,2),b=some(down,2);
   return {form:'place',cls:'is-names',q:'Vi bytter salt. Blir ionebindingen sterkere eller svakere?',key:[...a,...b].map(p=>p.join('>')).sort().join(),chips:[...a.map(p=>({text:p.map(f=>chem(f)).join(' → '),to:'opp'})),...b.map(p=>({text:p.map(f=>chem(f)).join(' → '),to:'ned'}))],places:[{id:'opp',title:'Sterkere'},{id:'ned',title:'Svakere'}],e:'Større ladning gir sterkere binding. Er ladningene like, gir mindre ioner sterkest binding.'};
 }};
-const easiest={id:'strength-easiest',look:'pictures',quiz:true,make() {
-  const grid=(a,b,r1,r2)=>{const s=r1+r2+3;let t='';for (let y=0;y<3;y++) for (let x=0;x<4;x++) {const p=(x+y)%2===0,X=(x-1.5)*s,Y=(y-1)*s;t+=ball(p?'plus':'minus',X,Y,p?r1:r2)+text(p?a:b,X,Y,17,'class="kx-onball"');}return svg(4*s+8,3*s+8,t,{label:`Ioner med ladning ${a} og ${b}`});};
-  return {form:'choice',q:'I en enkel modell avgjør ladningen hvor godt saltet løses i vann. Hvilket salt løses lettest?',key:'e'+Math.random().toFixed(1),picks:'is-big',options:[['1','+','−'],['2','2+','2−'],['3','3+','3−']].map(([v,a,b])=>({v,html:grid(a,b,19,25),label:`Ladning ${a} og ${b}`})),a:'1',e:'Små ladninger gir svakest ionebinding. Da klarer vannmolekylene lettest å trekke ionene fra hverandre.'};
+const easiest={id:'strength-easiest',look:'formulas',quiz:true,make() {
+  const right=pick(['NaCl','KBr','KCl','NaBr','LiCl']),wrong=[pick(['MgO','CaO']),pick(['CaS','MgS']),pick(['Al2O3','AlN'])];
+  return {form:'choice',q:'I en enkel modell avgjør ladningen til ionene hvor godt et salt løses i vann. Hvilket salt løses lettest?',key:[right,...wrong].join(),options:[right,...wrong],a:right,e:`Ionene i ${right} har bare ladning 1+ og 1−. Det gir den svakeste ionebindingen, så vannmolekylene klarer lettest å trekke ionene fra hverandre.`};
 }};
 
 // Balancing
@@ -84,12 +86,13 @@ const spoil=e=>{for (;;) {const c=clone(e),side=pick(['left','right']),t=pick(c[
 const spoils=(e,n)=>{const out=new Map;for (let i=0;i<60&&out.size<n;i++) {const {bad}=spoil(e);out.set(eq(bad),bad);}return [...out.keys()];};
 const drawn=e=>[...e.left,...e.right].every(([f])=>molecules[f]);
 const many=side=>side.flatMap(([f,n])=>Array(n).fill(f));
-const beforeAfter=(a,b)=>`<div class="kx-react">${bag(a)}<span class="kx-arrowtext" aria-hidden="true">→</span>${bag(b)}</div>`;
-const boxes=(id,list)=>({id,look:'balls',weight:1.3,quiz:true,make() {
-  const e=pick(list.filter(drawn)),right=eq(e),split=e.left.map(([f,n])=>{const [[s,k]]=Object.entries(atomsIn(f));return Object.keys(atomsIn(f)).length===1&&k>1?`${n*k}${s}`:term([f,n]);}).join(' + ')+' → '+e.right.map(term).join(' + '),plain=equation(e.left.map(([f])=>[f,1]),e.right.map(([f])=>[f,1]));
-  const options=[...new Set([right,plain,split,...spoils(e,3)])].filter((x,i)=>i===0||x!==right).slice(0,4);
-  return {form:'choice',top:true,q:'Hvilken reaksjonslikning viser figuren?',key:right,figure:beforeAfter(many(e.left),many(e.right)),options,a:right,cls:'is-two',e:`Tell molekylene av hver type. På begge sider er det ${tallyText(e)}.`};
-}});
+// The atoms on the left have to end up in the box on the right, no more and no fewer.
+const after={id:'bal-after',look:'balls',weight:1.3,quiz:true,make() {
+  const e=pick(easy.filter(drawn)),k=e.left.reduce((n,t)=>n+t[1],0)<4?pick([1,2,2]):1,scale=side=>side.map(([f,n])=>[f,n*k]),left=scale(e.left),right=scale(e.right),say=side=>many(side).join(),alter=(i,by)=>right.map(([f,n],j)=>[f,j===i?n+by:n]),good=say(right);
+  const tries=[...right.flatMap((t,i)=>[alter(i,-1),alter(i,1),alter(i,-2),alter(i,2)]),[...right,[pick(left)[0],1]]].filter(s=>s.every(t=>t[1]>0)&&say(s)!==good),wrong=[tries.at(-1),...some(tries.slice(0,-1),2)];
+  if (wrong.length<3||[...wrong,right].some(s=>many(s).length>8)) return this.make();
+  return {form:'choice',top:true,q:'Alt i boksen reagerer. Hvilken boks viser det som dannes?',key:good,figure:`<div class="kx-react">${bag(many(left))}<span class="kx-arrowtext" aria-hidden="true">→</span><span class="kx-gap">?</span></div>`,picks:'is-bags',options:[right,...wrong].map(s=>({v:say(s),html:bag(many(s),30),label:s.map(([f,n])=>`${n} ${molecules[f].name}`).join(' og ')})),a:good,e:`${equation(left,right)}. På begge sider er det ${tallyText({left})}.`};
+}};
 const build=(id,list)=>({id,look:'build',weight:1.6,make() {
   const e=pick(list.filter(drawn)),all=[...e.left,...e.right],nl=e.left.length;
   return {form:'numbers',top:true,cls:'is-equation',q:'Legg til molekyler til det er like mange atomer av hvert slag på begge sider.',key:eq(e),figure:'<div class="kx-react" data-live></div>',inline:true,
@@ -110,15 +113,10 @@ const products=[['Mg','O₂','MgO','2',['MgO₂','Mg₂O₂','2Mg + O₂']],['Na
 const product={id:'bal-product',look:'formula',quiz:true,make() {
   const [a,b,p,n,wrong]=pick(products);return {form:'choice',top:true,q:'Hva skal stå til høyre for pila?',key:p,figure:`<div class="kx-formula is-equation">2${a} + ${b} → <span class="kx-gap">?</span></div>`,options:[n+p,...wrong],a:n+p,e:`Formelen for stoffet er ${p}. Vi endrer ikke formelen, men setter tallet ${n} foran.`};
 }};
-const boxed=(body,label)=>svg(190,150,`<rect class="kx-tank" x="-91" y="-71" width="182" height="142" rx="13"/>${body}`,{label,cls:'kx-particles'});
-const states={
-  s:()=>boxed([0,1,2,3].flatMap(r=>[0,1,2,3,4,5].map(c=>ball('plain',-65+c*26,58-r*26,12.6))).join(''),'Kuler tett i et fast mønster'),
-  l:()=>boxed([[-74,56],[-48,59],[-20,56],[7,59],[35,57],[62,58],[-61,33],[-33,35],[-6,32],[22,34],[50,34],[76,37],[-76,12],[-46,11],[-19,8],[9,10],[37,9],[64,12]].map(([x,y])=>ball('plain',x,y,12.6)).join(''),'Kuler tett sammen uten mønster'),
-  g:()=>boxed([[-66,-44],[14,-52],[66,-18],[-28,-4],[-70,42],[30,38],[72,54]].map(([x,y])=>ball('plain',x,y,12.6)).join(''),'Kuler langt fra hverandre'),
-  aq:()=>boxed(waters([[-70,-46,.5],[-22,-52,2.8],[28,-46,4.4],[70,-50,1.2],[-74,4,5.2],[72,6,3.4],[-66,50,2],[-16,52,.3],[32,48,1.6],[72,54,4]],17)+io(1,-28,-2)+io(-1,26,2),'To ioner mellom vannmolekyler'),
-};
-const stateTask={id:'bal-states',look:'match',make() {
-  return {form:'place',look:'slots',cls:'is-names is-states',q:'Hvilken tilstand viser figurene?',key:'t'+Math.random().toFixed(1),chips:['s','l','g','aq'].map(k=>({text:`(${k})`,to:k})),places:shuffled(['s','l','g','aq']).map(k=>({id:k,name:'figur',html:states[k]()})),e:'(s) er fast stoff, (l) er væske, (g) er gass, og (aq) betyr løst i vann.'};
+const states={s:['Fe','NaCl','MgO','Cu','CaCO3','Al','CaO'],l:['H2O','C2H5OH','C8H18'],g:['O2','CO2','H2','CH4','N2','NH3']};
+const stateTask={id:'bal-states',look:'sort',weight:.9,make() {
+  const list=[...some(states.s,2).map(f=>[f,'s']),...some(states.l,1).map(f=>[f,'l']),...some(states.g,2).map(f=>[f,'g']),[pick(['Na⁺ i saltvann','Cl⁻ i saltvann']),'aq']];
+  return {form:'place',cls:'is-names',q:'Hvilken tilstand har stoffene ved 20 °C?',key:list.map(x=>x[0]).sort().join(),chips:list.map(([t,to])=>({text:t,to})),places:['s','l','g','aq'].map(k=>({id:k,title:`(${k})`})),e:'(s) er fast stoff, (l) er væske, (g) er gass, og (aq) betyr løst i vann. Metaller og salter er faste.'};
 }};
 const judge={id:'bal-judge',look:'sort',weight:1.3,make() {
   const list=some([...tough,...easy].filter(e=>eq(e).length<27),4),n=pick([1,2,2,3]),chips=list.map((e,i)=>i<n?{text:eq(e),to:'ja'}:{text:eq(spoil(e).bad),to:'nei'});
@@ -134,15 +132,15 @@ const atoms={id:'bal-atoms',look:'numbers',weight:1.1,make() {
 }};
 
 // Burning
-const oxides=[['Magnesium','MgO'],['Karbon','CO2'],['Hydrogen','H2O'],['Svovel','SO2'],['Aluminium','Al2O3'],['Litium','Li2O'],['Kalsium','CaO']];
+const oxides=[['Magnesium','MgO',['MgO2','Mg2O']],['Karbon','CO2',['CO3','C2O']],['Hydrogen','H2O',['HO','HO2']],['Svovel','SO2',['S2O','SO4']],['Aluminium','Al2O3',['AlO','AlO2','Al3O2']],['Litium','Li2O',['LiO','LiO2']],['Kalsium','CaO',['CaO2','Ca2O']]];
 const oxide={id:'burn-oxide',look:'match',weight:1.2,make() {
-  const list=some(oxides,4);return {form:'place',look:'slots',cls:'is-names',q:'Hva dannes når stoffene brenner med god tilgang på oksygen?',key:list.map(o=>o[0]).sort().join(),chips:list.map(([,f])=>({text:f,to:f})),places:shuffled(list).map(([n,f])=>({id:f,title:n})),e:'Stoffet slår seg sammen med oksygen. For metallene bestemmer ladningene formelen, for eksempel Mg²⁺ og O²⁻.'};
+  const list=some(oxides,3);return {form:'place',look:'slots',loose:true,cls:'is-names',q:'Hva dannes når stoffene brenner med god tilgang på oksygen? Tre formler blir til overs.',key:list.map(o=>o[0]).sort().join(),chips:list.flatMap(([,f,wrong])=>[{text:f,to:f},{text:pick(wrong),to:null}]),places:list.map(([n,f])=>({id:f,title:n})),e:'Stoffet slår seg sammen med oksygen. For metallene bestemmer ladningene formelen, for eksempel Mg²⁺ og O²⁻.'};
 }};
 const complete={id:'burn-sort',look:'sort',weight:1.2,make() {
   const a=some(['Bare CO₂ og H₂O','God tilgang på oksygen','Blå flamme'],pick([2,3])),b=some(['CO','Sot','Lite oksygen','Gul, sotende flamme'],5-a.length);
   return {form:'place',q:'Hva hører til fullstendig og ufullstendig forbrenning av et hydrokarbon?',key:[...a,...b].sort().join(),chips:[...a.map(t=>({text:t,to:'f'})),...b.map(t=>({text:t,to:'u'}))],places:[{id:'f',title:'Fullstendig'},{id:'u',title:'Ufullstendig'}],e:'Med nok oksygen ender alt karbonet som CO₂. Med for lite oksygen dannes det også CO og sot.'};
 }};
-const triangle={id:'burn-triangle',look:'sort',make() {
+const triangle={id:'burn-triangle',look:'sort',weight:.7,make() {
   const put=[['Legge lokk på kjelen','o'],['Bruke brannteppe','o'],['Skru av gassen','b'],['Fjerne veden','b'],['Hogge en branngate','b'],['Kjøle ned med vann','v'],['Helle vann på bålet','v']],list=['o','b','v'].flatMap(k=>some(put.filter(p=>p[1]===k),k==='b'?2:1));
   return {form:'place',q:'Hvilken del av branntrekanten fjerner vi?',key:list.map(p=>p[0]).sort().join(),chips:list.map(([t,to])=>({text:t,to})),places:[{id:'b',title:'Brennbart stoff'},{id:'o',title:'Oksygen'},{id:'v',title:'Høy nok temperatur'}],e:'En brann trenger alle tre. Den slukner når ett av dem blir borte.'};
 }};
@@ -158,9 +156,9 @@ const burned={id:'burn-boxes',look:'pictures',weight:.7,quiz:true,make() {
 }};
 export const flameShape=(kind,label)=>{const soot=kind==='soot',c=soot?['#ffb52e','#ffe48a','#fff6d2']:kind==='blue'?['#2f7fe0','#6fb8ff','#cfe9ff']:['#2f7fe0','#6fb8ff','#cfe9ff'],w=soot?1.16:.8,h=soot?1.12:.88;
   return svg(170,190,`<g transform="translate(0 62) scale(${w} ${h})"><path d="M0 0C-34 0-40-30-26-58-16-80-4-96 2-124 10-98 24-82 32-58 42-28 34 0 0 0Z" fill="${c[0]}"/><path d="M0-2C-20-2-25-24-15-44-8-58-1-68 2-86 7-68 14-58 20-44 28-22 20-2 0-2Z" fill="${c[1]}"/><path d="M1-4C-9-4-12-16-7-27-3-35 0-40 2-48 5-40 8-35 11-27 15-14 9-4 1-4Z" fill="${c[2]}"/></g>${soot?[[-20,-74,5],[6,-84,6.5],[25,-72,4.5],[-3,-68,4],[-30,-58,4]].map(([x,y,r])=>`<circle class="kx-soot" cx="${x}" cy="${y}" r="${r}"/>`).join(''):''}<path class="kx-burner" d="M-15 64H15V88H-15ZM-34 88H34V94H-34Z"/>`,{label,cls:'kx-flame'});};
-const flame={id:'burn-flame',look:'pictures',weight:.6,quiz:true,make() {
-  const [q,a,e]=pick([['Hvilken flamme får for lite oksygen?','soot','En gul flamme med sot viser at noe av karbonet ikke har reagert ferdig med oksygen.'],['Hvilken flamme danner mest CO og sot?','soot','For lite oksygen gir ufullstendig forbrenning. Da dannes det CO og sot.'],['Hvilken flamme viser fullstendig forbrenning av gassen?','blue','En blå flamme uten sot får nok oksygen. Da dannes det bare CO₂ og H₂O.']]);
-  return {form:'choice',q,key:q,options:[{v:'soot',html:flameShape('soot','Gul flamme med mørke partikler over'),label:'Gul flamme med mørke partikler over'},{v:'blue',html:flameShape('blue','Blå flamme'),label:'Blå flamme'}],a,e};
+const flame={id:'burn-flame',look:'ticks',weight:.9,make() {
+  const soot=Math.random()<.5,says=soot?[['Gassen får for lite oksygen',1],['Det dannes CO',1],['Alt karbonet blir til CO₂',0],['Det dannes ikke vann',0],['Forbrenningen er fullstendig',0]]:[['Forbrenningen er fullstendig',1],['Alt karbonet blir til CO₂',1],['Det dannes CO og sot',0],['Gassen får for lite oksygen',0],['Det dannes ikke vann',0]],on=says.filter(s=>s[1]),off=some(says.filter(s=>!s[1]),2);
+  return {form:'multi',q:'Gassen er metan, CH₄. Hva kan vi si om flammen på figuren?',key:soot+off.map(o=>o[0]).sort().join(),figure:flameShape(soot?'soot':'blue',soot?'Gul flamme med mørke partikler over':'Blå flamme'),options:[...on,...off].map(([text,ok])=>({text,ok:!!ok})),e:soot?'Gul flamme og sot viser at noe av karbonet ikke har reagert ferdig. Da dannes det også CO. Hydrogenet blir til vann.':'En blå flamme uten sot får nok oksygen. Karbonet blir til CO₂, og hydrogenet blir til vann.'};
 }};
 const gone={id:'burn-missing',look:'formula',quiz:true,make() {
   const [l,r,a,w,e]=pick([['CH₄ + 2O₂ → CO₂ + ','','2H₂O',['H₂O','2H₂','H₂O₂'],'Fire H-atomer blir til to H₂O.'],['C₃H₈ + 5O₂ → ',' + 4H₂O','3CO₂',['CO₂','3CO','C₃O₂'],'Tre C-atomer blir til tre CO₂.'],['CH₄ + ',' → CO₂ + 2H₂O','2O₂',['O₂','4O','3O₂'],'Til høyre er det fire O-atomer. Det er to O₂.'],['2Mg + ',' → 2MgO','O₂',['2O₂','O','Mg'],'To O-atomer til høyre kommer fra ett O₂.'],['S + O₂ → ','','SO₂',['2SO','S₂O','SO₃'],'Ett S og to O gir SO₂.'],['2CO + O₂ → ','','2CO₂',['CO₂','2C','C₂O₄'],'CO kan brenne videre til CO₂ når det får mer oksygen.']]);
@@ -168,5 +166,5 @@ const gone={id:'burn-missing',look:'formula',quiz:true,make() {
 }};
 
 export const solubility={like:[layers,solvent,around,rotate,dissolved,odd],saltstrength:[nearer,sizeOrder,chargeOrder,change,easiest]};
-export const balance={basic:[boxes('bal-boxes',easy),build('bal-build',easy),missing('bal-missing',easy),oneRight('bal-one',easy),product,stateTask],hard:[judge,fix,atoms,missing('bal-missing-hard',tough),oneRight('bal-one-hard',tough)]};
+export const balance={basic:[after,build('bal-build',easy),missing('bal-missing',easy),oneRight('bal-one',easy),product,stateTask],hard:[judge,fix,atoms,missing('bal-missing-hard',tough),oneRight('bal-one-hard',tough)]};
 export const combustion={main:[oxide,complete,triangle,burnCount,burned,flame,gone]};

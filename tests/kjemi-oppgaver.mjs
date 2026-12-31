@@ -17,7 +17,7 @@ test('there are many kinds, with unique names',()=>{assert.ok(kinds.length>=110,
 test('every draw has a question, one right answer and no loose ends',()=>{
   for (const k of kinds) for (let i=0;i<60;i++) {
     const t=k.make(),where=k.id+': ';assert.ok(t.q&&t.e,where+'question and explanation');
-    assert.doesNotMatch(JSON.stringify(t),/undefined|NaN|formelenhet|\[object/,where);
+    assert.doesNotMatch(JSON.stringify(t),/undefined|NaN(?![a-zæøå])|formelenhet|\[object/,where);
     if (t.form==='choice') {const v=t.options.map(o=>typeof o==='string'?o:String(o.v));assert.equal(new Set(v).size,v.length,where+v);assert.equal(v.filter(x=>x===String(t.a)).length,1,where+v);}
     if (t.form==='multi') assert.ok(t.options.some(o=>o.ok)&&t.options.some(o=>!o.ok),where);
     if (t.form==='place') for (const c of t.chips) assert.ok([].concat(c.to).every(x=>x===null||t.places.some(p=>p.id===x)),where+c.to);
@@ -28,14 +28,29 @@ test('every draw has a question, one right answer and no loose ends',()=>{
 test('balanced equations are balanced, and the others are not',()=>{
   for (const id of ['bal-one','bal-one-hard']) for (const t of draws(id)) for (const o of t.options) assert.equal(balanced(o),o===t.a,o);
   for (const t of draws('bal-judge')) for (const c of t.chips) assert.equal(balanced(c.text),c.to==='ja',c.text);
-  for (const t of draws('bal-boxes')) assert.ok(balanced(t.a),t.a);
+  for (const t of draws('bal-after')) {
+    const eq=plain(t.e).split('. ')[0],right=eq.split(' → ')[1],box=v=>side(v.split(',').join(' + '));assert.ok(balanced(eq),eq);
+    for (const o of t.options) assert.equal(box(o.v)===side(right),o.v===t.a,`${eq}: ${o.v}`);
+  }
   for (const t of draws('bal-fix')) assert.ok(balanced(/: (.+→.+)\.$/.exec(plain(t.e))[1]),t.e);
   for (const id of ['bal-missing','bal-missing-hard']) for (const t of draws(id)) {const eq=plain(t.figure).replace('?',t.a);assert.ok(balanced(eq),eq);for (const o of t.options) if (o!==t.a) assert.ok(!balanced(plain(t.figure).replace('?',o)),o);}
 });
 test('salts are neutral, and the wrong formulas are not',()=>{
   for (const id of ['salt-liar','salt-liar-hard']) for (const t of draws(id)) for (const o of t.options) assert.equal(neutral(o),o!==t.a,o+' in '+t.options);
-  for (const t of draws('salt-ions')) for (const o of t.options) assert.equal(neutral(o),o===t.a,o);
-  for (const id of ['salt-grid','salt-grid-hard','salt-names']) for (const t of draws(id)) for (const c of t.chips) assert.ok(neutral(c.text),c.text);
+  for (const t of draws('salt-names')) {for (const c of t.chips) assert.equal(neutral(c.text),c.to!==null,c.text);assert.ok(t.chips.some(c=>c.to===null));}
+  for (const id of ['salt-swap','salt-swap-hard']) for (const t of draws(id)) {assert.ok(neutral(t.a),t.a);for (const o of t.options) assert.equal(neutral(o),o===t.a,o+' in '+t.options);}
+  // The figure lacks ions of one kind, and only the right answer makes it neutral.
+  const value=s=>{const [,n,q,sign]=/^(\d+) [A-Z][a-z]?([²³]?)([⁺⁻])$/.exec(s);return +n*({'²':2,'³':3}[q]||1)*(sign==='⁺'?1:-1);};
+  for (const t of draws('salt-lacking')) {const sum=[...plain(t.figure).matchAll(/[A-Z][a-z]?([²³]?)([⁺⁻])/g)].reduce((n,[,q,sign])=>n+({'²':2,'³':3}[q]||1)*(sign==='⁺'?1:-1),0);assert.notEqual(sum,0);for (const o of t.options) assert.equal(sum+value(o)===0,o===t.a,`${sum} ${o}`);}
+});
+test('molecules get full outer shells',()=>{
+  const lacks={H:1,C:4,Si:4,N:3,P:3,O:2,S:2,F:1,Cl:1};
+  for (const t of draws('molecule-formula')) {assert.equal(t.options.filter(o=>o===t.a).length,1);const e=Object.entries(atoms(t.a)),[x,y]=e.map(([s,n])=>lacks[s]*n);assert.equal(x,y,t.a);for (const o of t.options) if (o!==t.a) {const [p,q]=Object.entries(atoms(o)).map(([s,n])=>lacks[s]*n);assert.notEqual(p,q,o);}}
+  for (const t of draws('molecule-shared')) for (const c of t.chips) assert.equal(Object.entries(atoms(c.text)).reduce((s,[a,n])=>s+({...lacks,Br:1})[a]*n,0)/2,+c.to,c.text);
+});
+test('the periodic table is always the whole table',()=>{
+  let seen=0;for (const k of kinds) for (let i=0;i<40;i++) {const t=k.make(),html=JSON.stringify([t.figure,t.table,t.options]);if (!/kx-table/.test(html)) continue;seen++;assert.ok((html.match(/kx-cell is-trans|kx-cell[^"]*is-trans/g)||[]).length>=36,k.id);}
+  assert.ok(seen>100,String(seen));
 });
 test('rankings can be decided from the trends in groups and periods',()=>{
   for (const [id,down,right] of [['trend-order-r',1,-1],['trend-order-en',-1,1]]) for (const t of draws(id)) {
