@@ -1,5 +1,5 @@
 /* Steder for ytre krefter. Se mal.js for skrivemåten og docs/fagsamtale-globus.md for feltene. */
-import { A, F, K, P, R, T, V, munning, sted } from './mal.js?v=2';
+import { A, F, K, P, R, T, V, munning, sted } from './mal.js?v=3';
 const ELV = sted('ytre', 'Elver og elvesletter'), DEL = sted('ytre', 'Deltaer'), FELT = sted('ytre', 'Nedbørfelt og vannskiller'), BRE = sted('ytre', 'Isbreer'), IS = sted('ytre', 'Landformer fra is'), FJO = sted('ytre', 'Fjorder og fjordsjøer'), TID = sted('ytre', 'Istid og landheving'), RAS = sted('ytre', 'Leire og skred'), KYS = sted('ytre', 'Kontinentalsokkelen'), JOR = sted('ytre', 'Næringsrik jord'), FOR = sted('ytre', 'Forvitring og vind');
 const BLA = '#3fa9f5', GUL = '#ffcb3d', ROD = '#ff5a4d', LEI = '#6d9bff', HAVB = '#1f7bf0', SAN = '#ffb02e', ISF = '#e8f6ff';
 // Skredet i Gjerdrum, avlest i Sentinel-2-bilder fra før (september 2020) og etter (april 2021). Bekken er tegnet etter flybilde.

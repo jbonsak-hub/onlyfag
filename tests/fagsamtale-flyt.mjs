@@ -1,5 +1,6 @@
 /* Går gjennom alle stedene i Fagsamtale på globusen i nettleseren og svarer på hvert spørsmål.
-   Kjøres med: NODE_PATH=$(npm root -g) node --test tests/fagsamtale-flyt.mjs */
+   Kjøres med: NODE_PATH=$(npm root -g) node --test tests/fagsamtale-flyt.mjs (indre og ytre krefter)
+   eller:      FAGSAMTALE=klima NODE_PATH=$(npm root -g) node --test tests/fagsamtale-flyt.mjs (vær og klima) */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -10,7 +11,8 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'p
 const rot = new URL('..', import.meta.url).pathname, TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 const tjener = http.createServer(async (q, r) => { try { const f = normalize(join(rot, decodeURIComponent(new URL(q.url, 'http://x').pathname))); if (!f.startsWith(rot)) throw 0; const b = await readFile(f.endsWith('/') ? f + 'index.html' : f); r.writeHead(200, { 'content-type': TYPE[extname(f)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } });
 await new Promise(k => tjener.listen(0, '127.0.0.1', k));
-const adr = `http://127.0.0.1:${tjener.address().port}/geografi/fagsamtale.html?utengl`, DELER = 4;
+const KLIMA = process.env.FAGSAMTALE === 'klima';
+const adr = `http://127.0.0.1:${tjener.address().port}/${KLIMA ? 'prototyper/fagsamtale-klima.html' : 'geografi/fagsamtale.html'}?utengl`, DELER = 4;
 const leser = await chromium.launch();
 test.after(async () => { await leser.close(); tjener.close(); });
 
@@ -34,13 +36,13 @@ const gjennom = async ([ider, galt]) => {
       if (i) fs.visSteg(i); const st = fs.na.steg[i], q = st.q;
       if (!kort.querySelector('.sp')?.textContent) feil('mangler spørsmål');
       if (q.fig && !await vent(() => st.fig?.querySelector('canvas,svg > *') || st.fig?.querySelector('img')?.naturalWidth)) feil('tom figur ' + q.fig);
-      const etterfig = () => [...kort.querySelectorAll('figure.fig')].some(f => f.dataset.fig === q.etter); if (q.etter && etterfig()) feil('figuren vises før svaret');
+      const etterfig = () => [...kort.querySelectorAll('figure.fig')].some(f => f.dataset.fig === q.etter || f.dataset.fig === q.etter?.split(':')[0]); if (q.etter && etterfig()) feil('figuren vises før svaret');
       if (!q.t || q.t === 'forklar') hoved().click();
       else if (q.t === 'valg') { const v = [...kort.querySelectorAll('.valg')]; if (v.length !== q.alt.length) feil('feil antall svar'); const rett = q.alt[q.rett || 0]; v.find(b => (b.textContent.replace(/^\d/, '').trim() === rett) === !galt).click(); }
       else if (q.t === 'anslag') { const f = kort.querySelector('input'); f.value = galt ? q.min : q.riktig; f.dispatchEvent(new Event('input')); hoved().click(); }
       else if (q.t === 'rekke') { for (const l of q.ledd) [...kort.querySelectorAll('.brikke')].find(b => b.textContent === (l.t || l))?.click(); hoved().click(); }
       else if (q.t === 'par') { for (const [j, x] of q.par.entries()) { [...kort.querySelectorAll('.brikker .brikke')].find(b => b.textContent === x.svar)?.click(); kort.querySelectorAll('.plass')[j]?.click(); } if (hoved().disabled) { const r = [...kort.querySelectorAll('.brikker .brikke')]; r[0]?.click(); } hoved().click(); }
-      else if (q.t === 'klikk') { const m = q.mal; let L = m.p?.[0] || m.l?.[Math.floor(m.l.length / 2)] || m.soner?.[0].l[Math.floor(m.soner[0].l.length / 2)] || (m.f && await inne(m.f)); if (!L && m.grense) L = [-10, -13.3]; const p = L && { lat: L[0], lon: L[1] }; if (!p) { feil('testen kan ikke klikke her'); break; } for (let k = 0; k < 3 && !st.ferdig; k++) { st.klikk(galt ? { lat: -78, lon: 40 } : p); await vent(() => !hoved().disabled, 400); if (!hoved().disabled) hoved().click(); await vent(() => st.ferdig || kort.querySelector('.melding'), 2500); await new Promise(r => setTimeout(r, 25)); } }
+      else if (q.t === 'klikk') { const m = q.mal; let L = m.p?.[0] || m.l?.[Math.floor(m.l.length / 2)] || m.soner?.[0].l[Math.floor(m.soner[0].l.length / 2)] || (m.f && await inne(m.f)); if (!L && m.grense) L = [-10, -13.3]; if (m.test) { await vent(() => !kart.vaer || !fs.na.steg[i].q.vaer?.iso || kart.finnMerker()?.ut.length, 2500); leting: for (let la = 0; la < 72; la += 3) for (const l of [la, -la]) for (let lo = -178; lo < 180; lo += 5) if (Math.abs(l) < 70 && (await m.test({ lat: l, lon: lo }, { slakk: 0, kart })).ok === !galt) { L = [l, lo]; break leting; } } const p = L && { lat: L[0], lon: L[1] }; if (!p) { feil('testen kan ikke klikke her'); break; } for (let k = 0; k < 3 && !st.ferdig; k++) { st.klikk(galt && !m.test ? { lat: -78, lon: 40 } : p); await vent(() => !hoved().disabled, 400); if (!hoved().disabled) hoved().click(); await vent(() => st.ferdig || kort.querySelector('.melding'), 2500); await new Promise(r => setTimeout(r, 25)); } }
       else if (q.t === 'tegn') { const alle = await svar.fasitlinje(q.linje), L = alle.length > 1 ? alle.flat().sort((a, b) => b.lat - a.lat) : alle[0]; st.strek = kart.strek = L; fs.visSteg(i); hoved().click(); }
       else feil('ukjent type ' + q.t);
       if (!await vent(() => st.ferdig)) { feil(`${q.t} blir ikke ferdig`); break; }
@@ -53,11 +55,12 @@ const gjennom = async ([ider, galt]) => {
   return ut;
 };
 test('alle spørsmål kan besvares riktig og galt', { timeout: 280000 }, async () => {
-  const start = await side({ width: 1200, height: 640 }), ider = await start.p.evaluate(() => fs.STEDER.map(s => s.id)); await start.c.close(); assert.ok(ider.length > 150);
+  const start = await side({ width: 1200, height: 640 }), ider = await start.p.evaluate(() => fs.STEDER.map(s => s.id)); await start.c.close(); assert.ok(ider.length > (KLIMA ? 70 : 150));
   const r = await Promise.all(Array.from({ length: DELER }, async (_, d) => { const s = await side(d % 2 ? { width: 390, height: 760 } : { width: 1200, height: 640 }); const mine = ider.filter((_, i) => i % DELER === d), a = await s.p.evaluate(gjennom, [mine, false]), b = await s.p.evaluate(gjennom, [mine.filter((_, i) => i % 2 === 0), true]); await s.c.close(); return [...a, ...b.map(x => 'galt svar: ' + x), ...s.feil]; }));
   assert.deepEqual(r.flat(), []);
 });
 test('temaet følger inngangen eleven brukte', { timeout: 60000 }, async () => {
+  if (KLIMA) return;
   for (const tema of ['ytre', 'indre']) {
     const { p, c, feil } = await side({ width: 1200, height: 640 }); await p.evaluate(t => localStorage.setItem('fagsamtale:tema', JSON.stringify(t)), tema === 'ytre' ? 'indre' : 'ytre');
     await p.goto(adr + '&tema=' + tema); await p.waitForFunction(() => window.fs?.na?.s);
@@ -66,7 +69,17 @@ test('temaet følger inngangen eleven brukte', { timeout: 60000 }, async () => {
     await p.locator('#tema [data-tema=begge]').click(); assert.match(p.url(), /tema=begge/); assert.match(await p.locator('#hjem').getAttribute('href'), new RegExp('#' + tema + '-sporsmal$')); assert.deepEqual(feil, []); await c.close();
   }
 });
+test('kartlag og tidslinje i vær og klima', { timeout: 60000 }, async () => {
+  if (!KLIMA) return; const { p, c, feil } = await side({ width: 1200, height: 640 }, '#mali'); await p.keyboard.press('Enter'); await p.waitForFunction(() => fs.na.fase === 'steg');
+  await p.waitForSelector('#tid:not([hidden])'); await p.locator('#tid-glider').fill('7'); assert.equal(await p.locator('#tid-tekst').textContent(), 'august'); assert.equal(await p.evaluate(() => fs.kart.tid), 7);
+  const temp = p.locator('[data-lag=temp]'); if (await temp.isHidden()) await p.locator('#lagknapp').click(); await temp.click(); await p.waitForFunction(() => /Temperatur/.test(document.getElementById('tegnforklaring').textContent)); assert.equal(await p.locator('[data-lag=regn]').getAttribute('aria-pressed'), 'false'); await temp.click(); await p.waitForFunction(() => !/Temperatur/.test(document.getElementById('tegnforklaring').textContent));
+  await p.evaluate(() => { fs.na.lengst = 2; fs.visSteg(2); }); await p.waitForSelector('#tid[hidden]', { state: 'attached' }); await p.keyboard.press('1'); await p.waitForFunction(() => fs.na.steg[2].ferdig);
+  await p.locator('#steder').click(); await p.waitForSelector('#liste[open]'); assert.ok(await p.locator('#liste button').count() > 60); await p.keyboard.press('Escape');
+  const sett = []; for (const [t, n] of [['endring', 8], ['klima', 20]]) { await p.locator(`#tema [data-tema=${t}]`).click(); await p.waitForFunction(x => fs.na.s.tema === x, t); const her = []; for (let i = 0; i < n; i++) { her.push(await p.evaluate(() => fs.na.s.id)); await p.locator('.bunn button', { hasText: 'Et annet sted' }).click(); await p.waitForFunction(id => fs.na.s.id !== id, her.at(-1)); } assert.equal(new Set(her).size, n, t + ': stedene gjentas ikke'); sett.push(...her); }
+  assert.match(await p.locator('#hjem').getAttribute('href'), /#klima-sporsmal$/); assert.deepEqual(feil, []); await c.close();
+});
 test('tastatur, stedsliste, kartlag og tema', { timeout: 60000 }, async () => {
+  if (KLIMA) return;
   const { p, c, feil } = await side({ width: 1200, height: 640 }, '#marianene'); await p.keyboard.press('Enter'); await p.waitForFunction(() => fs.na.fase === 'steg');
   await p.evaluate(() => { const i = fs.na.steg.findIndex(s => s.q.t === 'valg'); fs.na.lengst = i; fs.visSteg(i); }); await p.keyboard.press('2'); await p.waitForFunction(() => fs.na.steg[fs.na.i].ferdig);
   const lag = p.locator('#lag button', { hasText: 'Jordskjelv' }), for0 = await lag.getAttribute('aria-pressed'); await lag.click(); assert.notEqual(await lag.getAttribute('aria-pressed'), for0); if (for0 === 'true') await lag.click(); await p.waitForSelector('#tegnforklaring:not([hidden])');

@@ -1,19 +1,18 @@
 /* Fagsamtale på globusen. Hvert sted starter langt ute med en kort innledning. Så zoomer kartet inn, og spørsmålene kommer ett om gangen.
-   Stedene ligger i indre.js og ytre.js, og oppgavene der eleven finner stedet selv, i finn.js. Se docs/fagsamtale-globus.md. */
+   start() får et oppsett: steder, tema, kart, figurer og kartlag. krefter.js er oppsettet for indre og ytre krefter, klima/oppsett.js for vær og klima. Se docs/fagsamtale-globus.md. */
 import { h } from '../geokampen/felles.js?v=4';
 import { lesLand } from '../geokampen/klode.js?v=6';
-import { Kart, GRENSER, DYBDE } from './kart.js?v=2';
-import { figur } from './figurer.js?v=2';
-import { lagSteg } from './svar.js?v=2';
-import { indre } from './indre.js?v=2';
-import { ytre } from './ytre.js?v=2';
-import { finn } from './finn.js?v=2';
+import { lagSteg } from './svar.js?v=3';
 
-const $ = id => document.getElementById(id), app = $('app'), kort = $('kort'), PAUSE = 45;
-const lager = { les(k, r) { try { return JSON.parse(localStorage.getItem('fagsamtale:' + k)) ?? r; } catch { return r; } }, skriv(k, v) { try { localStorage.setItem('fagsamtale:' + k, JSON.stringify(v)); } catch { /* uten lagring */ } } };
-export const STEDER = [...indre, ...ytre, ...finn];
+/* O: { steder, tema: [id …] (den siste er blandet), hjem(tema), lagring, Kart, figur, LAG, hekt(X), forklar(rad, r, kart) }.
+   hekt gir egne kartlag: { visLag(bruker), forklar(), klikkLag(navn, bruker), sted(), etterStart() }. */
+export async function start(O) {
+
+const $ = id => document.getElementById(id), app = $('app'), kort = $('kort'), PAUSE = 45, STEDER = O.steder, { figur, LAG } = O;
+const lager = { les(k, r) { try { return JSON.parse(localStorage.getItem(O.lagring + k)) ?? r; } catch { return r; } }, skriv(k, v) { try { localStorage.setItem(O.lagring + k, JSON.stringify(v)); } catch { /* uten lagring */ } } };
+const BLANDET = O.tema.at(-1);
 const smal = matchMedia('(max-width:760px)'), sok = new URLSearchParams(location.search);
-let kart, hjemme = 'indre', tema = ['indre', 'ytre', 'begge'].includes(sok.get('tema')) ? sok.get('tema') : lager.les('tema', 'indre'), nylig = lager.les('nylig', []), resultat = lager.les('resultat', {}), na = null, bruker = {}, trekkNr = 0;
+let kart, H = {}, hjemme = O.tema[0], tema = O.tema.includes(sok.get('tema')) ? sok.get('tema') : lager.les('tema', O.standard || O.tema[0]), nylig = lager.les('nylig', []), resultat = lager.les('resultat', {}), na = null, bruker = {}, trekkNr = 0;
 
 // ---- små hjelpere ----
 const IKON = { ut: 'M14 4h6v6m0-6-8 8M10 5H5v14h14v-5', lukk: 'm6 6 12 12m0-12L6 18' };
@@ -22,18 +21,17 @@ const jord = (p, km) => `https://earth.google.com/web/@${p[0]},${p[1]},0a,${Math
 const felt = () => smal.matches ? { v: 0, t: 48, h: 0, b: Math.round(app.clientHeight * (app.hasAttribute('data-lav') ? .33 : .52)) } : { v: 416, t: 54, h: 12, b: 12 };
 
 // ---- kartet ----
-const LAG = ['plater', 'piler', 'vulkaner', 'skjelv'];
 function visLag() {
+  if (H.visLag) return H.visLag(bruker);
   const st = na?.steg?.[na.i], q = st?.q, f = st?.ferdig ? q.fasit : null, ute = na?.fase !== 'steg', paa = new Set([...(q?.lag || []), ...(f?.lag || [])]);
   for (const l of LAG) { const v = !ute && (bruker[l] ?? paa.has(l)); if (kart.paaLag[l] !== v) kart.settLag(l, v).catch(() => {}); const b = app.querySelector(`[data-lag="${l}"]`); b?.setAttribute('aria-pressed', String(v)); }
   forklar();
 }
 function forklar() {
   const st = na?.fase === 'steg' ? na.steg[na.i] : null, rad = [], paa = l => kart.paaLag[l], r = (k, f, t) => h('span', {}, h('i', { class: k, style: `--f:${f}` }), t);
-  if (paa('plater')) rad.push(...Object.values(GRENSER).map(g => r('', g.farge, g.navn)));
-  if (paa('vulkaner')) rad.push(r('tr', '#d8261c', 'Vulkan'));
-  if (paa('skjelv')) rad.push(...DYBDE.map(d => r('pr', d.farge, 'Skjelv ' + d.navn)));
+  O.forklar?.(rad, r, paa);
   for (const t of [...(st?.q.tegn || []), ...(st?.ferdig && st.q.fasit?.tegn || [])]) if (t.navn) rad.push(r(t.f && !/^(vei|vannskille)-/.test(t.f) ? 'fl' : '', t.farge, t.navn));
+  if (st) rad.push(...(H.forklar?.() || []));
   $('tegnforklaring').replaceChildren(...rad); $('tegnforklaring').hidden = !rad.length;
 }
 function settKart(k) { kart.settKart(k); for (const b of $('kartvalg').children) b.setAttribute('aria-pressed', String(b.dataset.kart === k)); }
@@ -51,7 +49,7 @@ async function tegnKart() {
   kart.tegnFigurer(T.flatMap(t => {
     if (!t.f) return [{ punkter: mykLinje(t.l).flatMap(([a, b]) => [b, a]), strek: t.farge || '#fff', bredde: t.bredde || 3.4, stiplet: t.stiplet, pil: t.pil, ms: t.ms || 900, vent: t.vent }];
     const g = flater[t.f]; if (!g) return []; return g.l ? [{ punkter: g.s[0], strek: t.farge, bredde: t.bredde || 3, ms: t.ms || 2600, vent: t.vent, pil: t.pil }] : [{ ringer: g.s.flat(), fyll: t.farge, dekk: t.dekk ?? .38, strek: t.kant === false || /^(leire|sand)-/.test(t.f) ? null : /^mg-/.test(t.f) ? '#0b3f8f' : t.farge, bredde: /^mg-/.test(t.f) ? 1 : 1.6, kant: false }];
-  })); forklar();
+  })); H.tegnet?.([...(q.fronter || []), ...(f?.fronter || [])]); forklar();
 }
 // Kartet ligger i ro mellom spørsmålene, men finner tilbake hvis eleven har flyttet det langt unna.
 function sikte(se) {
@@ -59,7 +57,7 @@ function sikte(se) {
 }
 
 // ---- valg av sted ----
-const passer = s => tema === 'begge' || s.tema === tema;
+const passer = s => tema === BLANDET || s.tema === tema;
 function trekk() {
   const alle = STEDER.filter(passer), sperret = new Set(nylig.slice(-Math.min(PAUSE, alle.length - 6))), sist = nylig.slice(-2).map(id => STEDER.find(s => s.id === id)?.emne); trekkNr++;
   // Omtrent hver fjerde gang skal eleven finne stedet selv.
@@ -67,7 +65,7 @@ function trekk() {
   const vekt = s => { const r = resultat[s.id]; return r == null ? 4 : r < .5 ? 2.5 : 1; }; let t = Math.random() * liste.reduce((a, s) => a + vekt(s), 0); return liste.find(s => (t -= vekt(s)) <= 0) || liste[0];
 }
 // Temaet står i adressen (?tema=ytre), så det følger inngangen eleven brukte.
-function settTema(t) { tema = t; lager.skriv('tema', t); for (const b of $('tema').children) b.setAttribute('aria-pressed', String(b.dataset.tema === t)); if (t !== 'begge') hjemme = t; $('hjem').href = '/geografi.html#' + hjemme + '-sporsmal'; const u = new URL(location); if (u.searchParams.get('tema') !== t) { u.searchParams.set('tema', t); history.replaceState(history.state, '', u); } }
+function settTema(t) { tema = t; lager.skriv('tema', t); for (const b of $('tema').children) b.setAttribute('aria-pressed', String(b.dataset.tema === t)); if (t !== BLANDET) hjemme = t; $('hjem').href = O.hjem(hjemme); const u = new URL(location); if (u.searchParams.get('tema') !== t) { u.searchParams.set('tema', t); history.replaceState(history.state, '', u); } }
 
 // ---- kortet ----
 const hel = t => t.replace(/(\p{L})-(\p{L})/gu, '$1\u2011$2');
@@ -83,7 +81,7 @@ async function visSted(s, { straks } = {}) {
   lagre(); const v = s.bygg ? { ...s, ...s.bygg() } : s; nylig = [...nylig.filter(i => i !== s.id), s.id].slice(-60); lager.skriv('nylig', nylig); bruker = {};
   history.replaceState(null, '', location.pathname + location.search + '#' + s.id);
   na = { s: v, steg: v.spm.map(q => lagSteg(q, vert)), i: 0, lengst: 0, fase: v.p ? 'intro' : 'steg' }; delete app.dataset.velg; lavt(false); $('tegneflate').hidden = true;
-  kart.nål([]); kart.tegnFigurer([]); kart.linje([]); settKart(v.kart || 'k'); visLag();
+  kart.nål([]); kart.tegnFigurer([]); kart.linje([]); H.tegnet?.([]); settKart(v.kart || 'k'); visLag();
   if (!v.p) { kart.visBoks(null); fly({ p: v.start || [kart.lat * .5 + 8, kart.lon], km: v.fra || 12800 }, { tak: 1500 }); return visSteg(0); }
   const se = { p: v.p, km: v.km, ...v.spm[0].se }; kart.skarpt(se.km <= 80 && !v.grov ? { ...se, foto: v.foto } : null); kart.visBoks({ lat: se.p[0], lon: se.p[1], km: Math.max(se.km * 1.1, 1) });
   const inn = knapp('Zoom inn', () => zoomInn(se)), langt = { p: v.ute || [v.p[0] * .8, v.p[1]], km: v.fra || 11000 };
@@ -139,12 +137,13 @@ function visListe() {
 
 // ---- start ----
 const verden = lesLand(await (await fetch('/assets/geography/geokampen/data/land.json?v=1')).json());
-kart = new Kart($('kart'), { verden, klikk: p => { const st = na?.fase === 'steg' && na.steg[na.i]; if (p && st && !st.ferdig) st.klikk?.(p); } });
+kart = new O.Kart($('kart'), { verden, klikk: p => { const st = na?.fase === 'steg' && na.steg[na.i]; if (p && st && !st.ferdig && st.klikk) st.klikk(p); else if (p) H.les?.(p); } });
+H = O.hekt?.({ $, h, app, kort, smal, ikon, forklar, get kart() { return kart; }, get na() { return na; } }) || {};
 kart.vedFlybilde = paa => { $('flyfoto').hidden = !paa; }; kart.sett(felt(), 0); kart.zoom = 1; addEventListener('resize', () => kart.sett(felt(), 0));
 settTema(tema);
 $('tema').addEventListener('click', e => { const t = e.target.closest('[data-tema]')?.dataset.tema; if (t && t !== tema) { settTema(t); if (!na || !passer(na.s)) nytt(); } });
 $('kartvalg').addEventListener('click', e => { const k = e.target.closest('[data-kart]')?.dataset.kart; if (k) settKart(k); });
-$('lag').addEventListener('click', e => { const l = e.target.closest('[data-lag]')?.dataset.lag; if (l) { bruker[l] = !kart.paaLag[l]; if (l === 'plater') bruker.piler = bruker[l]; if (na.fase !== 'steg') kart.settLag(l, bruker[l]).then(forklar), e.target.closest('[data-lag]').setAttribute('aria-pressed', String(bruker[l])); else visLag(); } });
+$('lag').addEventListener('click', e => { const l = e.target.closest('[data-lag]')?.dataset.lag; if (l && H.klikkLag) H.klikkLag(l, bruker); else if (l) { bruker[l] = !kart.paaLag[l]; if (l === 'plater') bruker.piler = bruker[l]; if (na.fase !== 'steg') kart.settLag(l, bruker[l]).then(forklar), e.target.closest('[data-lag]').setAttribute('aria-pressed', String(bruker[l])); else visLag(); } });
 $('lagknapp').addEventListener('click', () => { const a = $('lag').classList.toggle('aapen'); $('lagknapp').setAttribute('aria-expanded', String(a)); });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#lag,#lagknapp')) { $('lag').classList.remove('aapen'); $('lagknapp').setAttribute('aria-expanded', 'false'); } });
 $('steder').addEventListener('click', visListe); $('kilder').addEventListener('click', () => $('om').showModal());
@@ -160,3 +159,4 @@ const valgt = STEDER.find(s => s.id === decodeURIComponent(location.hash.slice(1
 visSted(valgt || trekk(), { straks: true });
 addEventListener('hashchange', () => { const s = STEDER.find(x => x.id === decodeURIComponent(location.hash.slice(1))); if (s && s.id !== na.s.id) { if (!passer(s)) settTema(s.tema); visSted(s); } });
 if (/^(localhost|127\.)/.test(location.hostname)) window.fs = { kart, STEDER, visSted, visSteg, zoomInn, get na() { return na; }, fly, tegnKart, visLag, settKart };
+}

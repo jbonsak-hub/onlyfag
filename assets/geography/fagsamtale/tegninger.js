@@ -1,5 +1,5 @@
 /* Blokkdiagrammene i Fagsamtale. Hver figur har ett eller flere trinn. Teksten i «fasit» vises når svaret er gitt. */
-import { FARGER as C, bl, klem, myk, ru, rygger, sus, topp } from './blokk.js?v=2';
+import { FARGER as C, bl, klem, myk, ru, rygger, sus, topp } from './blokk.js?v=3';
 const lag = (z, h, F, k = .5) => { const i = Math.floor(z / h), u = z / h - i; return bl(F[((i % F.length) + F.length) % F.length], F[(((i + 1) % F.length) + F.length) % F.length], myk(k, 1, u)); };
 const JORD = [[186, 150, 104], [170, 133, 90], [198, 166, 122], [160, 124, 84]], korn = (f, x, z, a = .1) => { const n = 1 - a / 2 + a * sus(x * 1.7, z * 1.7); return [f[0] * n, f[1] * n, f[2] * n]; };
 const strek = (f, d, b = .9, m = .45) => { const u = m + (1 - m) * klem(Math.abs(d) / b); return [f[0] * u, f[1] * u, f[2] * u]; };

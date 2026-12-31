@@ -3,7 +3,7 @@
    tegn     tegn en strek i kartet                    rekke  sett i rekkefølge   par     sett navn på bokstavene i kartet   anslag  dra til et tall */
 import { h } from '../geokampen/felles.js?v=4';
 import { km, vek } from '../geokampen/klode.js?v=6';
-import { last } from './kart.js?v=2';
+import { last } from './kart.js?v=3';
 const stokk = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, tall = n => n.toLocaleString('nb-NO').replace(/\s/g, '\u00a0');
 const knapp = (t, f, k = 'hoved', av) => h('button', { type: 'button', class: k.includes('lenke') ? k : 'knapp ' + k, disabled: av, on: { click: f } }, t);
 const dom = (ok, t) => h('b', { class: 'dom ' + (ok ? 'god' : 'bom') }, t), avsnitt = t => t == null ? [] : (Array.isArray(t) ? t : [t]).map(x => h('p', {}, x));
@@ -19,7 +19,7 @@ const typer = {
     };
   },
   valg(st, v) {
-    const q = st.q, alt = q.fast ? q.alt.map((t, i) => [t, i]) : stokk(q.alt.map((t, i) => [t, i])), rett = q.rett ?? 0; let ok = false; const boks = h('div', {}), kn = alt.map(([t, i], n) => h('button', { type: 'button', class: 'valg', on: { click: () => velg(i) } }, h('kbd', {}, n + 1), h('span', {}, t))), liste = h('div', { class: 'valgene' }, ...kn);
+    const q = st.q, alt = q.fast ? q.alt.map((t, i) => [t, i]) : stokk(q.alt.map((t, i) => [t, i])), rett = q.rett ?? 0; let ok = false; const boks = h('div', {}), kn = alt.map(([t, i], n) => h('button', { type: 'button', class: 'valg', on: { click: () => velg(i) } }, h('kbd', {}, n + 1), h('span', {}, t))), liste = h('div', { class: q.alt.every(t => t.length < 3) ? 'valgene korte' : 'valgene' }, ...kn);
     const velg = i => { ok = i === rett; alt.forEach(([, j], n) => { kn[n].disabled = true; if (j === rett) kn[n].classList.add('rett'); else if (j === i) kn[n].classList.add('feil'); }); liste.classList.add('ferdig'); boks.append(st.svarEl = h('div', { class: 'svar', style: 'margin-top:12px' }, ...avsnitt(q.svar))); v.ferdig(st); }; boks.append(liste);
     return { felt: () => boks, poeng: () => +ok };
   },
@@ -88,9 +88,10 @@ async function hvaErHer(p, slakk) {
   let best = [Infinity, null]; for (const g of await last.plater()) for (const s of g.linjer) { const l = s.ll; if (vek(p.lon, p.lat).reduce((a, x, i) => a + (x - s.c[i]) ** 2, 0) > (s.r + .1) ** 2) continue; for (let i = 2; i < l.length; i += 2) { const d = tilLinje(p, { lon: l[i - 2], lat: l[i - 1] }, { lon: l[i], lat: l[i + 1] }); if (d < best[0]) best = [d, g.type]; } }
   return best[0] > Math.max(220, slakk) ? 'Her er det ingen plategrense i nærheten. Prøv en gang til.' : { spredning: 'Her går platene fra hverandre.', glide: 'Her glir platene sidelengs forbi hverandre.', kollisjon: 'Her går platene mot hverandre.' }[best[1]] + ' Prøv en gang til.';
 }
-/* mal: { p: [[lat, lon], …], km }, { l: [[lat, lon], …], km }, { f: 'felt-donau' }, { soner: [{ id, l: [[lat, lon], …] }], km } eller { grense: ['kollisjon'], km } */
+/* mal: { test: (p, { slakk, kart }) => ({ ok, sone, tekst }) }, { p: [[lat, lon], …], km }, { l: [[lat, lon], …], km }, { f: 'felt-donau' }, { soner: [{ id, l: [[lat, lon], …] }], km } eller { grense: ['kollisjon'], km } */
 export async function treff(m, p, kart) {
   const slakk = kart ? 13 * 6371 / kart.R : 0, nær = Math.max(m.km || 0, slakk);
+  if (m.test) return m.test(p, { slakk, kart });
   if (m.f) { const f = (await last.flater())[m.f], ok = f.s.some(P => inni(P[0].ll, p.lon, p.lat) && !P.slice(1).some(r => inni(r.ll, p.lon, p.lat))); return { ok, tekst: m.nei }; }
   if (m.soner) { const D = m.soner.map(s => [langs(p, ll(s.l)), s]).sort((a, b) => a[0] - b[0]), [d, sone] = D[0], ok = d <= Math.max(sone.nar || nær, slakk); return { ok, sone, tekst: ok ? null : (m.hva && await hvaErHer(p, slakk)) || m.nei }; }
   if (m.grense) { const naermest = () => m.soner?.map(s => [langs(p, ll(s.l)), s]).sort((a, b) => a[0] - b[0])[0][1]; const G = (await last.plater()).filter(g => m.grense.includes(g.type)); let d = Infinity; for (const g of G) for (const s of g.linjer) { const l = s.ll; if (vek(p.lon, p.lat).reduce((a, x, i) => a + (x - s.c[i]) ** 2, 0) > (s.r + .1) ** 2) continue; for (let i = 2; i < l.length; i += 2) d = Math.min(d, tilLinje(p, { lon: l[i - 2], lat: l[i - 1] }, { lon: l[i], lat: l[i + 1] })); } return { ok: d <= nær, sone: naermest(), tekst: d <= nær ? null : await hvaErHer(p, slakk) || m.nei }; }

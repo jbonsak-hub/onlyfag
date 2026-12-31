@@ -1,6 +1,6 @@
 /* Oppgaver der eleven finner stedet selv, og steder som får spørsmålene trukket fra en felles bunke (deltaer, vulkaner, jordskjelv, breer, fjordsjøer og elvesvinger).
    bygg() kjøres hver gang stedet vises, så spørsmålene varierer. */
-import { A, F, K, R, V, munning, noen, sted, stokk } from './mal.js?v=2';
+import { A, F, K, R, V, munning, noen, sted, stokk } from './mal.js?v=3';
 const en = a => a[Math.floor(Math.random() * a.length)];
 
 // ---------- Subduksjonssoner ----------

@@ -1,6 +1,6 @@
 # Fagsamtale med kart (indre og ytre krefter)
 
-`/geografi/fagsamtale.html` åpnes fra «Test deg selv» under Indre og Ytre krefter. Kortet lenker med `?tema=indre` eller `?tema=ytre`, og temaet blir stående til eleven selv bytter. Fagsamtale for Vær og klima ligger fortsatt i `geografi.html` (`kartoppgaver/fagsamtale.js` og `klimaoppgaver/steder.js`).
+`/geografi/fagsamtale.html` åpnes fra «Test deg selv» under Indre og Ytre krefter. Kortet lenker med `?tema=indre` eller `?tema=ytre`, og temaet blir stående til eleven selv bytter. Vær og klima har samme opplegg på `/prototyper/fagsamtale-klima.html` til utprøving, se nederst. Den gamle fagsamtalen for Vær og klima ligger fortsatt i `geografi.html` (`kartoppgaver/fagsamtale.js` og `klimaoppgaver/steder.js`).
 
 ## Slik virker den
 
@@ -13,7 +13,8 @@
 
 ## Filer (`assets/geography/fagsamtale/`)
 
-- `app.js`: kortet, valg av sted, tegning på kartet og stedslista. `kart.js`: bygger på `geokampen/klode.js` med terreng, plategrenser, piler, vulkaner og jordskjelv.
+- `app.js`: felles motor. `start(oppsett)` får steder, tema, kart, figurer og kartlag. `krefter.js` er oppsettet for indre og ytre krefter, `klima/oppsett.js` for vær og klima. Endringer her gjelder begge sidene.
+  Motoren har kortet, valg av sted, tegning på kartet og stedslista. `kart.js`: bygger på `geokampen/klode.js` med terreng, plategrenser, piler, vulkaner og jordskjelv.
 - `svar.js`: svartypene. `forklar` (stikkord å krysse av), `valg`, `klikk`, `tegn`, `rekke`, `par` og `anslag`.
 - `indre.js`, `ytre.js`: faste steder. `finn.js`: finn-og-klikk, deltaer, vulkaner, jordskjelv, breer, fjordsjøer og elvesvinger, der spørsmålene trekkes på nytt hver gang.
 - `mal.js`: korte skrivemåter. I flervalg står det riktige svaret først, eller `rett` peker på det.
@@ -39,6 +40,24 @@ Legg det i `indre.js` eller `ytre.js` med `sted(tema, emne)(id, navn, land, [bre
 ```
 node --test tests/fagsamtale-globus.mjs
 NODE_PATH=$(npm root -g) node --test tests/fagsamtale-flyt.mjs
+node --test tests/fagsamtale-klima.mjs
+FAGSAMTALE=klima NODE_PATH=$(npm root -g) node --test tests/fagsamtale-flyt.mjs
 ```
 
 Den første kontrollerer innhold, koordinater og retting. Den andre åpner alle stedene i nettleseren og svarer riktig og galt på hvert spørsmål.
+
+## Vær og klima (`assets/geography/fagsamtale/klima/`)
+
+Prototypen har 64 faste steder om vær, klima og klimaendringer og 11 oppgaver der eleven finner stedet selv. Alle stedene fra den gamle fagsamtalen er med. Den skal først erstatte den gamle når eieren har prøvd den og sagt fra.
+
+- `vaer.js`, `klima.js`, `endring.js`: faste steder. `finn.js`: eleven finner et lavtrykk, en ørken, passatvinden og lignende. Svaret regnes ut fra de samme dataene som kartet viser, og et feil klikk forklarer hva som finnes der.
+- `felt.js`: leser dataene. `vaerlag.js`: fargefelt, isobarer, natt og vindpartikler i et eget WebGL-lerret over kartet. `kart.js`: høytrykk, lavtrykk, fronter og stormbaner. `lag.js`: knappene øverst, tidslinja og tegnforklaringen.
+- `figurer.js`: skisser, klimadiagrammer (`klima:bergen:roros:skjult`), måleserier (`kurve:co2`) og sløyfer som forsterker seg selv (`ring:a|b|c`).
+
+`vaer` på et sted gjelder alle spørsmålene der. `vaer` på et spørsmål kommer i stedet, `null` slår det av, og `fasit.vaer` legges til når svaret er gitt:
+
+- `d`: datasett. `farge`: `temp`, `regn`, `aar`, `sst`, `avvik`, `regnendring`, `endring`, `is` eller `flom`. `skala: 'tempfront'` og `'tempsommer'` gir tydeligere forskjeller i et smalt område.
+- `iso`: avstand mellom linjene for lufttrykk. `HL`: bokstavene H og L (`0` skjuler dem når de ville røpet svaret). `vind`, `strom`, `baner`: på eller av.
+- `t`: tidspunkt. `spill: 1` starter avspillingen, `fast: 1` skjuler tidslinja. `sol`: viser dag og natt på et bestemt tidspunkt (UTC).
+
+Data lages med `scripts/fagsamtale/lag-klima.py`. Månedene er middel for 1990–2019 fra ERA5, og værhendelsene er ERA5 time for time. Fasiten om vind, temperatur og nedbør er kontrollert mot dataene i `tests/fagsamtale-klima.mjs`. Lufttrykket ved bakken viser ikke alltid høytrykket høyere oppe: Under hetebølgen i Lytton lå det et varmelavtrykk ved bakken, så der vises bare temperaturen.
