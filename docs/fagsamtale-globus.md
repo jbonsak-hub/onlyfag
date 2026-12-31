@@ -54,7 +54,7 @@ Den første kontrollerer innhold, koordinater og retting. Den andre åpner alle 
 
 ## Vær og klima (`assets/geography/fagsamtale/klima/`)
 
-64 faste steder om vær, klima og klimaendringer og 11 oppgaver der eleven finner stedet selv. Erstattet den gamle fagsamtalen i `geografi.html` 31. desember 2026.
+68 faste steder om vær, klima og klimaendringer og 11 oppgaver der eleven finner stedet selv. Erstattet den gamle fagsamtalen i `geografi.html` 31. desember 2026.
 
 - `vaer.js`, `klima.js`, `endring.js`: faste steder. `finn.js`: eleven finner et lavtrykk, en ørken, passatvinden og lignende. Svaret regnes ut fra de samme dataene som kartet viser, og et feil klikk forklarer hva som finnes der.
 - `felt.js`: leser dataene. `vaerlag.js`: fargefelt, isobarer, natt og vindpartikler i et eget WebGL-lerret over kartet. `kart.js`: høytrykk, lavtrykk, fronter og stormbaner. `lag.js`: knappene øverst, tidslinja og tegnforklaringen.
@@ -67,3 +67,14 @@ Den første kontrollerer innhold, koordinater og retting. Den andre åpner alle 
 - `t`: tidspunkt. `spill: 1` starter avspillingen, `fast: 1` skjuler tidslinja. `sol`: viser dag og natt på et bestemt tidspunkt (UTC).
 
 Data lages med `scripts/fagsamtale/lag-klima.py`. Månedene er middel for 1990–2019 fra ERA5, og værhendelsene er ERA5 time for time. Fasiten om vind, temperatur og nedbør er kontrollert mot dataene i `tests/fagsamtale-klima.mjs`. Lufttrykket ved bakken viser ikke alltid høytrykket høyere oppe: Under hetebølgen i Lytton lå det et varmelavtrykk ved bakken, så der vises bare temperaturen.
+
+### Jorda før i tida (`assets/geography/fortid/`)
+
+`drift.js` har fire steder om platedrift og klima: Panama, Mount Everest, Antarktis og Brumunddal. Der viser kartet jorda slik platene lå før i tida. Den samme kloden brukes i oppgave 23–25 i `docs/klimaoppgaver.md`.
+
+- `fortid.js` tegner kloden i WebGL2. Hver plate flyttes tilbake til der den lå. `scener.js` har de fire reisene med navn, havstrømmer og hvor langt tilbake de går. `forvitring.js` er tegningen av hvordan stein binder CO₂.
+- `vaer: { fortid: 'panama', ma: 15, strommer: 1, spill: 1 }` velger reise, millioner år siden, havstrømmer og avspilling. La havstrømmene komme i `fasit.vaer`.
+- Kystlinjer og de fleste fjell er tegnet som i dag. Bare Himalaya, landbrua ved Panama og isen på Antarktis og Grønland endrer seg. Havstrømmene er forenklet.
+- Vær åpen om det forskerne er uenige om: Fallet i CO₂ var trolig viktigere enn Panama for isen på Grønland, og viktigere enn havstrømmen for isen i Antarktis. Hvor mye Himalaya betydde for CO₂, er omstridt.
+
+Data lages med skriptene i `scripts/fortid/`: `hoyde.py` (Terrain Tiles), `plater.py` (plategrenser), `lag_poler.py` (rotasjoner, trenger `frp.py` fra PmagPy) og `kart.py` (bildene). `tests/fortid.mjs` sjekker at landene ligger der de skal til ulike tider.

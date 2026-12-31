@@ -1,5 +1,5 @@
 /* Steder om klima, vindsystemer og hav. */
-import { A, F, K, P, R, T, V, klimakrav, sted } from './mal.js?v=3';
+import { A, F, K, P, R, T, V, klimakrav, sted } from './mal.js?v=4';
 const SOL = sted('klima', 'Sola og årstidene'), VIND = sted('klima', 'De store vindsystemene'), MON = sted('klima', 'Regnbeltet og monsunen'), SAM = sted('klima', 'Hva bestemmer klimaet på et sted?'), SON = sted('klima', 'Klimasoner'), HAV = sted('klima', 'Havstrømmer'), NIN = sted('klima', 'El Niño'), TID = sted('klima', 'Tidevann');
 const EKV = { l: [[0, -180], [0, -150], [0, -120], [0, -90], [0, -60], [0, -30], [0, 0], [0, 30], [0, 60], [0, 90], [0, 120], [0, 150], [0, 180]], farge: '#ffffff', bredde: 1.8, stiplet: 1, navn: 'Ekvator' };
 const bredde = (b, navn, f = '#ffe27a') => ({ ...EKV, l: EKV.l.map(p => [b, p[1]]), farge: f, navn });

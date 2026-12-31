@@ -2,7 +2,7 @@
 
 «Test deg selv» under Vær og klima har samme oppsett som Indre og Ytre krefter: Interaktive oppgaver, Fagsamtale med kart, Fagbegreper (flashcards), Finn en feil og Er du klar for prøven. Fagsamtalen er en egen side, se `docs/fagsamtale-globus.md`. Oppgavene ligger i `assets/geography/klimaoppgaver/` og bruker kartmotoren og svartypene i `kartoppgaver/`. Les `docs/kartoppgaver.md` først.
 
-33 oppgaver med 156 deloppgaver. Målet er at eleven leser vær og klima ut av ekte målinger fra ekte steder.
+36 oppgaver med 169 deloppgaver. Målet er at eleven leser vær og klima ut av ekte målinger fra ekte steder.
 
 ## Filer
 
@@ -10,7 +10,8 @@
 |---|---|
 | `vaer.js` | Oppgave 1–13: vær og klima, klimasystemet, energi, lavtrykk og høytrykk, lokale vinder, nedbør, fronter |
 | `sirkulasjon.js` | Oppgave 14–21: vindbelter, regnbeltet, monsun, polarfronten, klimasoner, havstrømmer, El Niño |
-| `klimaendring.js` | Oppgave 22–33: klimaet før oss, CO₂, karbonkretsløpet, utslipp, oppvarming, is, havnivå, ekstremvær, forsuring, kutt og tilpasning |
+| `platedrift.js` | Oppgave 23–25: landbrua ved Panama, fjellene og CO₂ i lufta, kontinenter på vandring. Bruker `fortidsfigur.js` |
+| `klimaendring.js` | Oppgave 22 og 26–36: klimaet før oss, CO₂, karbonkretsløpet, utslipp, oppvarming, is, havnivå, ekstremvær, forsuring, kutt og tilpasning |
 | `klima.js` | `Klimafigur` (kart med vær, tid og glider) og `Graffigur` (diagrammer), begge bygd på `Terrengkart` |
 | `felt.js` | Værfelt på kartet: farger, isobarer, vindpartikler og tallskala |
 | `graf.js` | Kurver, søyler og prikker som svarene kan legges oppå |
@@ -22,10 +23,10 @@
 
 | Fagstoff | Oppgaver |
 |---|---|
-| Vær og klima, klimasystemet, normal | 1, 2, 29d |
+| Vær og klima, klimasystemet, normal | 1, 2, 32d |
 | Innstråling, energibalanse, albedo, drivhuseffekt | 3, 4, 5 |
 | Årstider og solhøyde | 6 |
-| Lufttrykk, vind, Coriolis, lavtrykk, høytrykk | 7, 8, 29a |
+| Lufttrykk, vind, Coriolis, lavtrykk, høytrykk | 7, 8, 32a |
 | Lokal sirkulasjon: pålandsvind, fralandsvind, føn | 9, 11 |
 | Nedbør: orografisk, konvektiv, frontnedbør, regnskygge | 10, 12, 13 |
 | Global sirkulasjon: Hadley, passat, ITCZ, vestavind, polarfront, jetstrøm | 14, 15, 17 |
@@ -34,13 +35,14 @@
 | Havstrømmer, dypvann | 19, 20 |
 | El Niño og La Niña | 21 |
 | Naturlige klimaendringer: Milanković, vulkaner, sola, plater | 22 |
-| Klimagasser, karbonkretsløp, utslipp | 23, 24, 25 |
-| Global oppvarming, klimamodeller | 26 |
-| Tilbakekoblinger, permafrost, vippepunkt | 27 |
-| Havnivå | 28 |
-| Ekstremvær: styrtregn, hetebølge, tropiske stormer | 29, 30, 31 |
-| Havforsuring, arter på flytting | 32 |
-| Utslippskutt, tilpasning, rettferdighet | 25, 28d, 33 |
+| Platedrift og klima: Panama, Himalaya, Antarktis, Norges reise nordover | 23, 24, 25 |
+| Klimagasser, karbonkretsløp, utslipp | 26, 27, 28 |
+| Global oppvarming, klimamodeller | 29 |
+| Tilbakekoblinger, permafrost, vippepunkt | 30 |
+| Havnivå | 31 |
+| Ekstremvær: styrtregn, hetebølge, tropiske stormer | 32, 33, 34 |
+| Havforsuring, arter på flytting | 35 |
+| Utslippskutt, tilpasning, rettferdighet | 28, 31d, 36 |
 
 Testen sjekker at alle begrepene i begrepslista for klima er brukt i minst én oppgave.
 

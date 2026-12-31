@@ -1,5 +1,5 @@
 /* Steder om vær. vaer på stedet gjelder alle spørsmålene, og et spørsmål kan endre det. Se docs/fagsamtale-globus.md. */
-import { A, F, K, P, R, T, V, senter, sted } from './mal.js?v=3';
+import { A, F, K, P, R, T, V, senter, sted } from './mal.js?v=4';
 const LH = sted('vaer', 'Lavtrykk og høytrykk'), FR = sted('vaer', 'Fronter og regn'), FJ = sted('vaer', 'Fjell og vind'), BR = sted('vaer', 'Vind mellom hav og land'), ORK = sted('vaer', 'Tropiske stormer'), EKS = sted('vaer', 'Ekstremvær');
 const paa = (v, x) => ({ vaer: { ...v, ...x } });
 

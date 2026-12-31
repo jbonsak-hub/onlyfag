@@ -1,6 +1,6 @@
 /* Oppgaver der eleven finner stedet selv. Svaret kontrolleres mot de samme dataene som kartet viser, og oppfølgingen bygger på stedet eleven fant. */
-import { hentVaer, klimaI, paaLand as land } from './felt.js?v=3';
-import { F, K, V, feltkrav, klimakrav, senter, sted } from './mal.js?v=3';
+import { hentVaer, klimaI, paaLand as land } from './felt.js?v=4';
+import { F, K, V, feltkrav, klimakrav, senter, sted } from './mal.js?v=4';
 const FV = sted('vaer', 'Finn stedet selv'), FK = sted('klima', 'Finn stedet selv'), en = a => a[Math.floor(Math.random() * a.length)];
 const lag = f => (id, navn, spm, x) => ({ ...f(id, navn, '', null, null, '', null), finn: true, bygg: () => { const q = spm(); return { spm: [q], start: q.start, fra: q.fra }; }, ...x }), vaer = lag(FV), klima = lag(FK);
 const grad = v => (v < 0 ? '−' : '') + Math.abs(Math.round(v)), mm = v => Math.round(v / 10) * 10, tall = v => mm(v).toLocaleString('nb-NO').replace(/\s/g, '\u00a0');

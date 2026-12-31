@@ -1,5 +1,5 @@
 /* Steder om klimaendringer: årsaker, følger og tilpasning. */
-import { A, F, K, P, R, V, sted } from './mal.js?v=3';
+import { A, F, K, P, R, V, sted } from './mal.js?v=4';
 const ARS = sted('endring', 'Årsaker'), IS = sted('endring', 'Is og snø'), HAV = sted('endring', 'Havet stiger og endrer seg'), LEV = sted('endring', 'Skog og arealbruk'), FOR = sted('endring', 'Klimaet før i tida');
 const END = { farge: 'endring' }, ISK = t => ({ farge: 'is', d: 'havis', t });
 

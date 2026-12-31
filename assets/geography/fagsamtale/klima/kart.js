@@ -1,10 +1,13 @@
 /* Kartet i Fagsamtale om vær og klima: globusen med værlag. Et værkart beskrives med ett objekt:
    d: datasett (se felt.js), farge: feltet som skal ha farger, iso: avstand mellom isobarene i hPa, HL: vis høytrykk og lavtrykk,
-   vind/strom: 1 for bevegelse, t: tidspunkt (måned eller nummer i datasettet), sol: tidspunkt i UTC for dag og natt, baner: orkanbaner, bare: 'hav' | 'land', alfa. */
+   vind/strom: 1 for bevegelse, fortid: reise bakover i tid (se fortid/scener.js) med strommer: 1 for havstrømmer,
+   t: tidspunkt (måned eller nummer i datasettet), sol: tidspunkt i UTC for dag og natt, baner: orkanbaner, bare: 'hav' | 'land', alfa. */
 import { Strek, vek } from '../../geokampen/klode.js?v=6';
-import { Kart } from '../kart.js?v=5';
-import { hentBaner, hentKyst, hentVaer } from './felt.js?v=3';
-import { glattTrykk, SKALA, solretning, Vaerlag } from './vaerlag.js?v=3';
+import { Kart } from '../kart.js?v=6';
+import { hentBaner, hentKyst, hentVaer } from './felt.js?v=4';
+import { Fortid, tegnBreddegrad, tegnNavn, tegnStrom } from '../../fortid/fortid.js?v=1';
+import { alder, SCENER } from '../../fortid/scener.js?v=1';
+import { glattTrykk, SKALA, solretning, Vaerlag } from './vaerlag.js?v=4';
 const RAD = Math.PI / 180, TAU = 2 * Math.PI, klem = (v, a, b) => Math.max(a, Math.min(b, v));
 const FELT_AV = { temp: 'temp', regn: 'regn', aar: 'regn', sst: 'sst', avvik: 'ninotemp', regnendring: 'ninoregn', endring: 'endring', albedo: 'albedo', is: 'havis', flom: 'delta' };
 const skrift = (px, v = 700) => `${v} ${px}px system-ui,-apple-system,"Segoe UI",sans-serif`;
@@ -13,7 +16,7 @@ export class VaerKart extends Kart {
   constructor(el, valg) { super(el, valg); this.vaer = new Vaerlag(el, this.lag); this.spes = null; this.tid = 0; this.kystvis = 0; }
   /** Viser et værkart (eller null). Gir tilbake datasettet som tidslinja gjelder for. */
   async settVaer(q) {
-    const nr = this.vnr = (this.vnr || 0) + 1; this.spes = q; if (!q) { this.vaer.sett({}); this.felter = null; this.bane = null; this.merker = null; this.graa(0); this.be(); return null; }
+    const nr = this.vnr = (this.vnr || 0) + 1; this.spes = q; if (!q?.fortid) this.visFortid(null); else return this.startFortid(q, nr); if (!q) { this.vaer.sett({}); this.felter = null; this.bane = null; this.merker = null; this.graa(0); this.be(); return null; }
     const eget = q.d ? await hentVaer(q.d) : null, [d, f, s, b, kyst] = await Promise.all([eget, q.farge && !eget?.felt[q.farge] ? hentVaer(FELT_AV[q.farge]) : null, q.strom ? hentVaer('strom') : null, q.baner ? hentBaner() : null, this.kyst || hentKyst()]); if (nr !== this.vnr) return undefined;
     this.kyst ||= kyst.map(r => new Strek(r)); const vd = q.vind ? d?.felt.u ? d : await hentVaer(q.vd || 'vind') : null, td = q.iso || q.HL ? d?.felt.trykk ? d : await hentVaer('vind') : null; if (nr !== this.vnr) return undefined;
     const farge = q.farge && (d?.felt[q.farge] || f?.felt[q.farge]), skala = q.farge && q.skala || (q.farge === 'regn' && !f && d?.tid.length !== 12 ? 'timeregn' : q.farge);
@@ -21,6 +24,12 @@ export class VaerKart extends Kart {
     this.data_ = q.farge === 'flom' ? { flom: true, tid: Array.from({ length: 11 }, (_, i) => i) } : [d, f, vd, td].find(x => x && x.tid.length > 1) || null; this.vaer.sett({ felt: farge, skala, alfa: q.alfa ?? (skala === 'is' ? 1 : skala === 'timeregn' ? .9 : .8), bare: q.bare || (/^(sst|avvik)$/.test(q.farge) ? 'hav' : null), trykk: td?.felt.trykk, iso: q.iso, morkIso: !!farge && !/^(is|timeregn|flom|lavt)$/.test(skala), u: s ? s.felt.u : vd?.felt.u, v: s ? s.felt.v : vd?.felt.v, slag: s ? 'strom' : 'vind', sol: q.sol ? solretning(Date.parse(q.sol)) : null, flom: q.farge === 'flom' ? this.tid : undefined, t: this.tid });
     this.graa(farge && !/^(is|timeregn|flom|lavt)$/.test(skala) ? 1 : 0); this.merket = null; this.be(); return this.data_;
   }
+  // Jorda før i tida ligger som et eget lag over kartet. Uten WebGL blir dagens kart stående, og tidslinja er borte.
+  async startFortid(q, nr) {
+    this.vaer.sett({}); this.felter = null; this.bane = null; this.merker = null; this.graa(0); if (!this.fortid) { const c = document.createElement('canvas'); c.className = 'kl-vaer kl-fortid'; this.el.insertBefore(c, this.lag); this.fortid = new Fortid(c); }
+    const ok = await this.fortid.klar; if (nr !== this.vnr) return undefined; if (!ok) { this.spes = null; this.be(); return null; } const s = SCENER[q.fortid]; if (q.t != null) this.tid = q.t; this.visFortid(s); this.be(); return this.data_ = { fortid: s, tid: s.tid };
+  }
+  visFortid(s) { this.reise_ = s; this.fortid?.lerret.classList.toggle('paa', !!s); }
   // Under et fargefelt blir kartet grått, så fargene betyr det tegnforklaringen sier.
   graa(paa) { this.kart.classList.toggle('graa', !!paa); this.kystvis = paa; }
   settTid(t) { this.tid = t; const o = this.vaer.oppsett; o.t = t; if (this.spes?.farge === 'flom') o.flom = t; if (this.spes?.solaar) { o.sol = solretning(Date.UTC(2026, 0, 16, 12) + t * 30.44 * 864e5); } this.be(); }
@@ -44,6 +53,7 @@ export class VaerKart extends Kart {
     sti(); c.lineWidth = 3.6; c.strokeStyle = F; c.stroke();
   }
   egneLag(c, t) {
+    if (this.reise_) { const s = this.reise_, a = alder(s, this.tid), q = this.spes, st = !!(q.strommer && s.strommer); this.fortid.tegn(this, a, { belte: s.belte }); for (const [b, n] of s.linjer || []) tegnBreddegrad(c, this, b, n); if (st) tegnStrom(c, this, a, s.strommer, t, this.rolig.matches); tegnNavn(c, this, a, s.navn, this.W < 700 ? 13 : 15); return st && !this.rolig.matches; }
     let mer = this.vaer.tegn(this, t); const q = this.spes;
     if (this.kystvis && this.kyst) { c.beginPath(); for (const s of this.kyst) if (this.synes(s) && s.r * this.R > 2) this.ring(c, s); c.lineWidth = klem(.7 + this.zoom * .05, .8, 1.5); c.strokeStyle = 'rgba(14,30,44,.72)'; c.stroke(); }
     if (this.bane) for (const o of this.bane) {

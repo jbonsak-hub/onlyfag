@@ -1,8 +1,9 @@
 /* Figurene i Fagsamtale om vær og klima. «fasit» vises først når svaret er gitt.
    Tegningene kommer fra klimaoppgaver/skisser.js og får bokstaver og forklaringer her. Resten tegnes i denne fila.
    klima:<a>[:<b>][:skjult] er klimadiagrammer fra målestasjoner, kurve:<navn> er måleserier, ring:<a|b|c> er en forsterkende sløyfe. */
-import * as S from '../../klimaoppgaver/skisser.js?v=v2';
-import { hentSerier, hentStasjoner, MND } from './felt.js?v=3';
+import * as S from '../../klimaoppgaver/skisser.js?v=v3';
+import { forvitring } from '../../fortid/forvitring.js?v=1';
+import { hentSerier, hentStasjoner, MND } from './felt.js?v=4';
 const BLEKK = '#1b3244', ROD = '#d6453d', BLA = '#2a6fc9', B = 360, ns = 'http://www.w3.org/2000/svg';
 const svg = (h, alt, inni) => `<svg viewBox="0 0 ${B} ${h}" role="img" aria-label="${alt}">${inni}</svg>`;
 const T = (x, y, t, k = '', a = 'middle') => `<text x="${x}" y="${y}" class="${k}" text-anchor="${a}">${t}</text>`, F = (...t) => `<g class="fasit">${t.join('')}</g>`;
@@ -66,6 +67,7 @@ function klimadiagram(e, L, skjult) {
   const sum = L.map((l, k) => `${skjult ? 'AB'[k] : l.navn} ${kom(Math.round(l.p.reduce((a, b) => a + b) / 10) * 10)} mm`); lytt(e, 12, X0, X0.map(x => x + br), (m, k) => `${skjult ? 'AB'[k] : L[k].navn}, ${MND[m]}: ${kom(L[k].t[m])} °C og ${L[k].p[m]} mm`, 'Nedbør i året: ' + sum.join(' · '), (m, k) => L.forEach((_, j) => { const r = e.querySelector('.sok' + j); r.setAttribute('fill-opacity', m >= 0 && j === k ? .09 : 0); if (m >= 0) r.setAttribute('x', X0[j] + m * br / 12); }));
 }
 const KURVE = {
+  gammelco2: { navn: 'CO₂ i lufta de siste 50 millioner årene, ppm', s: () => [[-51, 1600], [-33.9, 720], [-32, 550], [-16, 480], [-14, 420], [-2.6, 270], [0, 425]], y: [0, 1600, 400], x: [-50, -40, -30, -20, -10, 0], xt: v => v ? kom(-v) : 'i dag', etter: 'millioner år siden', prikk: 5, linje: 1, les: (a, v) => a ? `For ${kom(-a)} millioner år siden: rundt ${kom(v)} ppm` : `I dag: ${kom(v)} ppm`, f: '#2a6fc9' },
   co2: { navn: 'CO₂ i lufta på Mauna Loa, ppm', s: q => q.co2, y: [300, 440, 40], x: [1960, 1980, 2000, 2020], les: (a, v) => `${Math.floor(a)}: ${kom(v)} ppm`, f: '#2a6fc9' },
   gistemp: { navn: 'Global temperatur, °C over snittet for 1951–1980', s: q => q.gistemp, y: [-.5, 1.5, .5], d: 1, x: [1880, 1920, 1960, 2000], les: (a, v) => `${a}: ${v > 0 ? '+' : ''}${kom(v, 1)} °C`, f: ROD },
   lytton: { navn: 'Årets varmeste dag i Lytton, °C', s: q => q.lytton, y: [30, 50, 5], x: [1950, 1970, 1990, 2010], prikk: 1, les: (a, v) => `${a}: ${kom(v, 1)} °C`, f: ROD },
@@ -77,7 +79,7 @@ const KURVE = {
 function kurve(e, k, D) {
   const d = k.s(D), x0 = 40, x1 = 350, y0 = 24, h = 112, [lo, hi, st] = k.y, a = d[0][0] - (k.soyle ? .6 : 0), b = d.at(-1)[0] + (k.soyle ? .6 : 0), X = v => x0 + (v - a) / (b - a) * (x1 - x0), Y = v => y0 + (hi - v) / (hi - lo) * h, w = (x1 - x0) / (b - a) * .7; let s = T(4, 14, k.navn, 'navn', 'start'); for (let v = lo; v <= hi + 1e-6; v += st) s += `<path d="M${x0} ${Y(v)}H${x1}" stroke="${BLEKK}" stroke-opacity="${Math.abs(v) < 1e-6 ? .6 : .14}"/>` + T(x0 - 5, Y(v) + 4, k.tekst ? k.tekst[Math.round((v - lo) / st)] : kom(v, k.d || 0), 'li', 'end');
   for (const v of k.x) s += T(Math.max(x0 + 8, Math.min(x1 - 10, X(v))), y0 + h + 15, k.xt ? k.xt(v) : v, 'li'); if (k.etter) s += T(x1, y0 + h + 29, k.etter, 'li', 'end');
-  s += k.soyle ? d.map(([x, v]) => v > 0 ? `<path d="M${(X(x) - w / 2).toFixed(1)} ${Y(0)}V${Y(v).toFixed(1)}h${w.toFixed(1)}V${Y(0)}z" fill="${k.f}"/>` : '').join('') : k.prikk ? d.map(([x, v]) => `<circle cx="${X(x).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.7" fill="${k.f}"/>`).join('') : `<path d="M${d.map(([x, v]) => X(x).toFixed(1) + ' ' + Y(v).toFixed(1)).join('L')}" fill="none" stroke="${k.f}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  s += k.soyle ? d.map(([x, v]) => v > 0 ? `<path d="M${(X(x) - w / 2).toFixed(1)} ${Y(0)}V${Y(v).toFixed(1)}h${w.toFixed(1)}V${Y(0)}z" fill="${k.f}"/>` : '').join('') : k.prikk ? (k.linje ? `<path d="M${d.map(([x, v]) => X(x).toFixed(1) + ' ' + Y(v).toFixed(1)).join('L')}" fill="none" stroke="${k.f}" stroke-opacity=".45" stroke-width="1.6" stroke-dasharray="4 4"/>` : '') + d.map(([x, v]) => `<circle cx="${X(x).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${k.prikk > 1 ? k.prikk : 2.7}" fill="${k.f}"/>`).join('') : `<path d="M${d.map(([x, v]) => X(x).toFixed(1) + ' ' + Y(v).toFixed(1)).join('L')}" fill="none" stroke="${k.f}" stroke-width="1.8" stroke-linejoin="round"/>`;
   e.innerHTML = svg(y0 + h + (k.etter ? 34 : 20), k.navn, s + `<path class="sokl" d="M0 ${y0}V${y0 + h}" stroke="${BLEKK}" stroke-opacity="0"/><circle class="sokp" r="4" fill="${k.f}" stroke="#fff" stroke-width="2" opacity="0"/>`);
   const n = d.length, l = e.querySelector('.sokl'), p = e.querySelector('.sokp'); let nar = 0; const finn = i => { const x = a + (i + .5) / 400 * (b - a); let k0 = 0; for (let j = 1; j < n; j++) if (Math.abs(d[j][0] - x) < Math.abs(d[k0][0] - x)) k0 = j; return nar = k0; };
   lytt(e, 400, x0, x1, i => k.les(...d[finn(i)]), k.les(...d.at(-1)), i => { const v = i < 0 ? 0 : 1, q = d[nar]; l.setAttribute('stroke-opacity', v * .4); p.setAttribute('opacity', v); l.setAttribute('transform', `translate(${X(q[0])} 0)`); p.setAttribute('cx', X(q[0])); p.setAttribute('cy', Y(q[1])); });
@@ -92,6 +94,11 @@ export function figur(navn) {
   const legg = (a, over) => { const s = a(), g = document.createElementNS(ns, 'g'); g.innerHTML = over; s.append(g); s.classList.add('skisse'); return s; };
   if (k === 'klima') { const skjult = r.at(-1) === 'skjult'; e.innerHTML = '<svg viewBox="0 0 360 199"></svg>'; hentStasjoner().then(S_ => { e.innerHTML = ''; klimadiagram(e, r.filter(q => q !== 'skjult').map(q => S_[q]), skjult); }).catch(() => e.remove()); }
   else if (k === 'kurve') { e.innerHTML = '<svg viewBox="0 0 360 160"></svg>'; hentSerier().then(D => { e.innerHTML = ''; kurve(e, KURVE[r[0]], D); }).catch(() => e.remove()); }
+  else if (k === 'kraft') { e.innerHTML = '<svg viewBox="0 0 360 186"></svg>'; import('../figurer.js?v=6').then(m => { const f = m.figur(r.join(':')); e.replaceChildren(...f.childNodes); e.dataset.fig = f.dataset.fig; }).catch(() => e.remove()); }
+  else if (k === 'forvitring') {
+    const flate = document.createElement('div'), rad = document.createElement('div'), kn = document.createElement('span'), p = document.createElement('p'); rad.className = 'trinn'; p.className = 'avles'; rad.append(kn); e.append(flate, p, rad); const vis = i => { flate.innerHTML = forvitring(i, true); p.innerHTML = i ? '<b>2</b>&nbsp;Tykk jord beskytter steinen. Lite CO₂ blir bundet.' : '<b>2</b>&nbsp;Surt regn løser opp steinen. <b>3</b>&nbsp;Elva frakter stoffene til havet. <b>4</b>&nbsp;CO₂ blir bundet i skjell og kalkstein.'; [...kn.children].forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); };
+    ['Bratt fjell', 'Flatt land'].forEach((t_, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ord'; b.textContent = t_; b.addEventListener('click', () => vis(i)); kn.append(b); }); vis(+r[0] || 0);
+  }
   else if (k === 'ring') ring(e, r.join(':').split('|'));
   else if (k === 'fronter') { e.classList.add('to'); for (const q of ['kaldfront', 'varmfront']) { const d = document.createElement('div'); d.append(legg(SKISSE[q][0], SKISSE[q][1]), Object.assign(document.createElement('b'), { textContent: r[0] === 'skjult' ? { kaldfront: 'A', varmfront: 'B' }[q] : { kaldfront: 'Kaldfront', varmfront: 'Varmfront' }[q] })); e.append(d); } }
   else if (TRINN[k]) {
@@ -102,4 +109,4 @@ export function figur(navn) {
   else e.remove();
   return e;
 }
-export const FIGURER = [...Object.keys(SKISSE), ...Object.keys(EGNE), ...Object.keys(TRINN), 'klima', 'kurve', 'ring', 'fronter'];
+export const FIGURER = [...Object.keys(SKISSE), ...Object.keys(EGNE), ...Object.keys(TRINN), 'klima', 'kurve', 'ring', 'fronter', 'forvitring', 'kraft'];

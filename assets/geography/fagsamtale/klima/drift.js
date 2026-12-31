@@ -1,0 +1,35 @@
+/* Platedrift og klima: fire reiser bakover i tid. Kartet for hver reise står i fortid/scener.js.
+   Elevene ser hva platene gjør før de forklarer. Havstrømmene og forklaringene kommer med svaret. */
+import { F, V, sted } from './mal.js?v=4';
+import { SCENER } from '../../fortid/scener.js?v=1';
+const PLA = sted('endring', 'Platedrift og klima'), se = k => ({ p: SCENER[k].p, km: SCENER[k].km }), reise = (k, x) => ({ vaer: { fortid: k, ...x }, se: se(k) });
+
+export const drift = [
+  PLA('panama', 'Panama', 'Mellom-Amerika', [8.9, -80], 1100, 'Panama er en smal stripe land mellom to hav. På det smaleste er det bare 50 kilometer fra kyst til kyst. For 15 millioner år siden var det åpent hav her.', [
+    F('Kartet viser de siste 15 millioner årene. Hva skjer mellom Nord-Amerika og Sør-Amerika?', ['Først er det åpent hav mellom dem.', 'Så kommer det opp øyer.', 'Til slutt henger landet sammen.', 'Da er Stillehavet og Atlanterhavet skilt fra hverandre.'], { ...reise('panama', { spill: 1 }), se: { p: [12, -77], km: 5600 } }),
+    F('Hvorfor kom det opp nytt land akkurat her?', ['Her møtes flere plater, og én synker ned under en annen.', 'Da smelter stein i dypet, og det dannes vulkaner. Noen ble til øyer.', 'Platene presset også havbunnen oppover.', 'Elver fraktet sand og slam som fylte sundene mellom øyene.'], { ...reise('panama', { ma: 6 }), se: { p: [10, -81], km: 3600 }, etter: 'kraft:subduksjon', ord: ['plater', 'vulkaner', 'havbunn', 'sand og slam'] }),
+    F('Hva skjedde med havstrømmene da landet stengte?', ['Vannet kunne ikke lenger strømme mellom de to havene.', 'Mer av det varme vannet i Karibia gikk nordover.', 'Golfstrømmen ble sterkere.'], { ...reise('panama', { ma: 15 }), fasit: { vaer: { strommer: 1, spill: 1 } } }),
+    F('Golfstrømmen fører varmt vann nordover. Hvordan kan det likevel ha gitt mer is i nord?', ['Mer vann fordamper fra et varmt hav.', 'Da kan det falle mer snø i nord.', 'Smelter ikke all snøen om sommeren, vokser isen.', 'Forskerne er uenige. Mye tyder på at mindre CO₂ i lufta betydde mest for isen på Grønland.'], { vaer: { fortid: 'panama', ma: 0, strommer: 1, fast: 1 }, se: { p: [50, -45], km: 9600 } }),
+  ]),
+
+  PLA('himalaya', 'Mount Everest', 'Nepal og Kina', [27.988, 86.925], 45, 'Steinen på toppen av verdens høyeste fjell inneholder rester av små sjødyr. En gang lå den på havbunnen. Nå ligger den nesten ni kilometer over havet.', [
+    F('Kartet viser de siste 70 millioner årene. Hva skjer med India?', ['India ligger først langt sør i havet.', 'Så flytter den seg nordover.', 'For rundt 50 millioner år siden begynner den å støte mot Asia.', 'Havbunnen og kantene av landene blir presset opp til fjell.'], reise('himalaya', { spill: 1 })),
+    F('Regnvann tar opp litt CO₂ fra lufta og blir svakt surt. Hva gjør det med stein over lang tid?', ['Vannet løser opp litt av steinen. Det kalles kjemisk forvitring.', 'Elvene frakter stoffene til havet. Der blir de til skjell og kalkstein.', 'CO₂ blir bundet i kalksteinen, så det blir mindre av den i lufta.', 'I bratte fjell kommer det stadig fram ny stein. Der går det raskere enn på flatt land.'], { se: { p: [27.6, 87.2], km: 420 }, etter: 'forvitring' }),
+    F('Hva skjedde med mengden CO₂ i lufta mens Himalaya vokste?', ['Den sank fra rundt 1 600 til under 300 ppm.', 'Den sank ikke jevnt.', 'Fjellene kan ha bidratt, men kurven alene kan ikke bevise det.', 'Forskerne er uenige om hvor mye Himalaya betydde.'], { ...reise('himalaya', { ma: 50 }), fig: 'kurve:gammelco2' }),
+    V('Kan fjellene ta opp den CO₂-en vi slipper ut nå?', ['Nei, det går altfor sakte', 'Ja, i løpet av noen tiår', 'Ja, hvis det regner mer'], 'Det tar hundretusener av år å binde så mye CO₂ i stein. Vi har økt mengden i lufta med omtrent halvparten på under 200 år.', { se: { p: [27.988, 86.925], km: 45 } }),
+  ]),
+
+  PLA('antarktis', 'Antarktis', '', [-79, 20], 6200, 'I slam fra havbunnen utenfor Antarktis har forskere funnet pollen fra palmer. For 50 millioner år siden var det skog her. Nå er isen mange steder over to kilometer tykk.', [
+    F('Kartet viser de siste 50 millioner årene. Hva skjer med landene rundt Antarktis, og når kommer isen?', ['Australia skiller lag med Antarktis og flytter seg nordover.', 'Det åpner seg også hav mot Sør-Amerika.', 'Isen kommer for rundt 34 millioner år siden.', 'Antarktis ligger omtrent på samme sted hele tida.'], reise('antarktis', { spill: 1 })),
+    F('Hva kan havet gjøre når det er åpent hele veien rundt Antarktis?', ['Vestavinden kan drive en havstrøm hele veien rundt.', 'Strømmen skiller det kalde vannet i sør fra det varme i nord.', 'Da når mindre varme fram til Antarktis.'], { ...reise('antarktis', { ma: 42 }), fasit: { vaer: { strommer: 1, spill: 1 } } }),
+    F('Finn 34 millioner år siden på figuren. Hvorfor er det vanskelig å vite hva som ga isen?', ['CO₂ i lufta sank omtrent samtidig som havet åpnet seg.', 'Begge deler kan gjøre Antarktis kaldere.', 'Forskere prøver én ting om gangen i klimamodeller.', 'Mange mener at mindre CO₂ betydde mest.'], { ...reise('antarktis', { ma: 34, strommer: 1 }), fig: 'kurve:gammelco2' }),
+    V('Hva skjer med havnivået når det legger seg tykk is på et helt kontinent?', ['Det synker', 'Det stiger', 'Det endrer seg ikke'], 'Isen er snø som en gang var vann i havet. Smelter all isen i Antarktis, stiger havet med nesten 60 meter.', { se: { p: [-79, 20], km: 8200 } }),
+  ]),
+
+  PLA('ringsaker', 'Ørkenen på Østlandet', 'Brumunddal', [60.93, 10.98], 60, 'Ved Brumunddal er det mange hundre meter tykk sandstein. Mye av den er sand som vinden blåste sammen i en ørken for rundt 280 millioner år siden.', [
+    F('Hvordan kan det ha vært ørken på Østlandet?', ['Norge lå et annet sted på jorda.', 'Platene har flyttet landet nordover.', 'Den gangen lå Norge like langt nord som Sahara ligger nå.', 'Der er det tørt fordi lufta synker.'], { fasit: { vaer: { fortid: 'norge', spill: 1 }, se: se('norge') }, ord: ['plater', 'breddegrad', 'Sahara'] }),
+    F('Følg Norge på reisen. Hvordan tror du klimaet endret seg på veien?', ['Først var det varmt og tørt.', 'Lenger nord ble det kjøligere og mer regn.', 'De siste 50 millioner årene har Norge ligget omtrent like langt nord som nå.', 'Istidene kom først de siste tre millioner årene, så de skyldes noe annet.'], reise('norge', { spill: 1 })),
+    V('På Svalbard er det funnet stubber fra en tropisk skog som er 380 millioner år gammel. Hvor lå Svalbard da?', ['Nær ekvator', 'Omtrent der det ligger nå', 'Nær Sydpolen'], 'Skogen vokste i et varmt og fuktig klima. Slike skoger finnes nær ekvator, også i dag.', { se: { p: [78.4, 17], km: 900 }, merk: [{ p: [78.45, 16.3], navn: 'Skogen' }] }),
+    F('Kan platedrift forklare at det er blitt varmere på jorda de siste hundre årene?', ['Nei, platene flytter seg bare noen centimeter i året.', 'På hundre år har Norge flyttet seg et par meter.', 'Platedrift endrer klimaet over millioner av år.', 'Den raske oppvarmingen nå skyldes utslippene våre.'], { se: { p: [50, 10], km: 12600 }, etter: 'kurve:gistemp' }),
+  ]),
+];

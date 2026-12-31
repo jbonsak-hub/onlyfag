@@ -2,7 +2,7 @@
    start() får et oppsett: steder, tema, kart, figurer og kartlag. krefter.js er oppsettet for indre og ytre krefter, klima/oppsett.js for vær og klima. Se docs/fagsamtale-globus.md. */
 import { h } from '../geokampen/felles.js?v=4';
 import { lesLand } from '../geokampen/klode.js?v=6';
-import { lagSteg } from './svar.js?v=5';
+import { lagSteg } from './svar.js?v=6';
 
 /* O: { steder, tema: [id …] (den siste er blandet), hjem(tema), lagring, Kart, figur, LAG, hekt(X), forklar(rad, r, kart) }.
    hekt gir egne kartlag: { visLag(bruker), forklar(), klikkLag(navn, bruker), sted(), etterStart() }. */

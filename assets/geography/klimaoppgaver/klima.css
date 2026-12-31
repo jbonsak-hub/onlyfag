@@ -115,3 +115,9 @@ body.dark-mode .geo-landforms, [data-theme="dark"] .geo-landforms { --g-varm: #e
 .introduserer :is(.dempet, .lyst) :is(.kart-innhold > img, .kart-omland img) { filter: none; }
 @media (prefers-reduced-motion: no-preference) { :is(.dempet, .lyst) .kart-innhold > img { transition: filter .5s; } }
 @container (max-width: 42.99rem) { .klimafigur.en-rad .kart-ruter { --kol-smal: 3; } }
+
+/* Jordkloden før i tida */
+.fortid .kart-tegning canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fortid .kart-rute { background: #dfeaf2; }
+[data-theme="dark"] .fortid .kart-rute, body.dark-mode .fortid .kart-rute { background: #0d1b27; }
+.klimafigur.fortid:has(.kart-tegning) .kart-credit { display: inline; }

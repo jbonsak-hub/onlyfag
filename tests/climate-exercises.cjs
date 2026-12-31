@@ -61,7 +61,7 @@ const former = { 'atmosfæren': ['atmosfær', 'lufta'], 'corioliseffekten': ['co
       if (q.type === 'oppgave') assert.ok(d.choices || d.plasser || d.pek || d.matching || d.still || d.sjekk, navn + ' kan besvares');
     }
     for (const id of ['k-perth', 'k-hawaii', 'k-florida', 'k-bengal', 'k-lytton', 'k-rondonia', 'k-batagaika', 'sornorge']) assert.ok(oppgaver.some(q => q.deler.some(d => d.kart?.id === id && d.kart.intro)), id + ' blir introdusert');
-    const tekst = (JSON.stringify(alt) + ['vaer', 'klima', 'endring', 'finn'].map(f => fs.readFileSync(path.join(root, 'assets/geography/fagsamtale/klima', f + '.js'), 'utf8')).join(' ')).toLowerCase(), liste = [...html.match(/id="klima-begreper"[\s\S]*?<\/table>/)[0].matchAll(/<tr><td>([^<]+)<\/td>/g)].map(m => m[1].toLowerCase());
+    const tekst = (JSON.stringify(alt) + ['vaer', 'klima', 'endring', 'drift', 'finn'].map(f => fs.readFileSync(path.join(root, 'assets/geography/fagsamtale/klima', f + '.js'), 'utf8')).join(' ')).toLowerCase(), liste = [...html.match(/id="klima-begreper"[\s\S]*?<\/table>/)[0].matchAll(/<tr><td>([^<]+)<\/td>/g)].map(m => m[1].toLowerCase());
     assert.ok(liste.length > 70); const mangler = liste.filter(b => !(former[b] ?? [b]).some(f => tekst.includes(f))); assert.deepEqual(mangler, [], 'alle begrepene i lista er med');
 
     // 2. Riktig svar godtas i alle deloppgavene, og alt nødvendig er synlig på en vanlig bærbar skjerm.

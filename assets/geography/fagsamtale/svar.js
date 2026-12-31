@@ -3,7 +3,7 @@
    tegn     tegn en strek i kartet                    rekke  sett i rekkefølge   par     sett navn på bokstavene i kartet   anslag  dra til et tall */
 import { h } from '../geokampen/felles.js?v=4';
 import { km, vek } from '../geokampen/klode.js?v=6';
-import { last } from './kart.js?v=5';
+import { last } from './kart.js?v=6';
 const stokk = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, tall = n => n.toLocaleString('nb-NO').replace(/\s/g, '\u00a0');
 const knapp = (t, f, k = 'hoved', av) => h('button', { type: 'button', class: k.includes('lenke') ? k : 'knapp ' + k, disabled: av, on: { click: f } }, t);
 const dom = (ok, t) => h('b', { class: 'dom ' + (ok === .5 ? 'halv' : ok ? 'god' : 'bom') }, t), avsnitt = t => t == null ? [] : (Array.isArray(t) ? t : [t]).map(x => h('p', {}, x));

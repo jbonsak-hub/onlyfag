@@ -1,5 +1,5 @@
 /* Steder for indre krefter. Se mal.js for skrivemåten og docs/fagsamtale-globus.md for feltene. */
-import { A, F, K, P, R, T, V, sted } from './mal.js?v=5';
+import { A, F, K, P, R, T, V, sted } from './mal.js?v=6';
 const RYGG = sted('indre', 'Platene går fra hverandre'), SUB = sted('indre', 'Én plate synker'), KOLL = sted('indre', 'Kontinenter kolliderer'), GLI = sted('indre', 'Platene glir sidelengs'), RIFT = sted('indre', 'Riftdaler'), HOT = sted('indre', 'Hotspots'), VUL = sted('indre', 'Vulkaner'), SKJ = sted('indre', 'Jordskjelv og tsunami'), NOR = sted('indre', 'Gammel berggrunn');
 
 export const indre = [
