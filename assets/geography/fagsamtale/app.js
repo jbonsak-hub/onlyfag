@@ -2,7 +2,7 @@
    start() får et oppsett: steder, tema, kart, figurer og kartlag. krefter.js er oppsettet for indre og ytre krefter, klima/oppsett.js for vær og klima. Se docs/fagsamtale-globus.md. */
 import { h } from '../geokampen/felles.js?v=4';
 import { lesLand } from '../geokampen/klode.js?v=6';
-import { lagSteg } from './svar.js?v=4';
+import { lagSteg } from './svar.js?v=5';
 
 /* O: { steder, tema: [id …] (den siste er blandet), hjem(tema), lagring, Kart, figur, LAG, hekt(X), forklar(rad, r, kart) }.
    hekt gir egne kartlag: { visLag(bruker), forklar(), klikkLag(navn, bruker), sted(), etterStart() }. */
@@ -85,7 +85,7 @@ async function visSted(s, { straks } = {}) {
   if (!v.p) { kart.visBoks(null); fly({ p: v.start || [kart.lat * .5 + 8, kart.lon], km: v.fra || 12800 }, { tak: 1500 }); return visSteg(0); }
   const se = { p: v.p, km: v.km, ...v.spm[0].se }; kart.skarpt(se.km <= 80 && !v.grov ? { ...se, foto: v.foto } : null); kart.visBoks({ lat: se.p[0], lon: se.p[1], km: Math.max(se.km * 1.1, 1) });
   const inn = knapp('Zoom inn', () => zoomInn(se)), langt = { p: v.ute || [v.p[0] * .8, v.p[1]], km: v.fra || 11000 };
-  kort.replaceChildren(hode(), h('div', { class: 'steg' }, h('p', { class: 'intro' }, v.intro), h('div', { class: 'bunn' }, knapp('Et annet sted', nytt, 'lenke svak'), inn))); tilTopps();
+  figurSted(null); kort.replaceChildren(hode(), h('div', { class: 'steg' }, h('p', { class: 'intro' }, v.intro), h('div', { class: 'bunn' }, knapp('Et annet sted', nytt, 'lenke svak'), inn))); tilTopps();
   await fly(langt, straks ? { ms: 0 } : { tak: 1700 }); await kart.klar; const her = na; setTimeout(() => { if (na === her && na.fase === 'intro') kart.forhent({ lat: se.p[0], lon: se.p[1], zoom: kart.kmZoom(se.km) }); }, 350);
 }
 async function zoomInn(se) { if (na.fase !== 'intro') return; const her = na; na.fase = 'flyr'; kort.querySelector('.bunn')?.classList.add('skjult'); await fly(se, { tak: 3200 }); if (na !== her) return; kart.visBoks(null); na.fase = 'steg'; visSteg(0, true); }
@@ -99,10 +99,18 @@ function visSteg(i, framme) {
   app.toggleAttribute('data-velg', !!st.velger && !st.ferdig); tegneflate(st); st.el ||= bygg(st); figurEtter(st); oppdater(); tegnKart(); visLag(); tilTopps();
 }
 function bygg(st) { const q = st.q; return h('div', { class: 'steg' }, q.fakta ? h('p', { class: 'fakta' }, q.fakta) : null, h('p', { class: 'sp', tabindex: '-1' }, q.sp), q.fig ? st.fig = figur(q.fig) : null, st.felt()); }
-// En figur som røper svaret, kommer først når eleven har svart.
-function figurEtter(st) { if (!st.ferdig || !st.q.etter || st.fig) return; st.fig = figur(st.q.etter); st.el.append(st.fig); st.el.classList.add('har-etter'); }
+// En figur som forklarer svaret, kommer først når eleven har svart. Da ligger den over kartet, ved siden av kortet (over det på mobil), og kan legges ned.
+// Figurer eleven skal lese av, står i kortet på smale skjermer og når svaret gis i kartet.
+const bred = matchMedia('(min-width:1180px)'), ved = h('aside', { class: 'ved', hidden: true, 'aria-label': 'Figur' }), vedKnapp = h('button', { type: 'button', class: 'pille', on: { click: () => vedNed(!ved.classList.contains('nede')) } }); app.append(ved);
+function vedNed(paa) { ved.classList.toggle('nede', paa); vedKnapp.setAttribute('aria-expanded', String(!paa)); vedKnapp.setAttribute('aria-label', paa ? 'Vis figuren' : 'Skjul figuren'); vedKnapp.replaceChildren(paa ? 'Vis figuren' : ikon('lukk')); }
+function figurEtter(st) { if (st.ferdig && st.q.etter && !st.fig) st.fig = figur(st.q.etter); }
+function figurSted(st) {
+  const f = st?.fig, paa = !!f && (!!st.q.etter || bred.matches && (st.ferdig || !(st.velger || st.tegner))); ved.hidden = !paa; if (!paa) ved.replaceChildren();
+  if (paa && f.parentNode !== ved) { ved.replaceChildren(f, vedKnapp); vedNed(false); } else if (f && !paa && f.parentNode !== st.el) st.el.querySelector('.sp').after(f);
+}
+bred.addEventListener('change', () => { if (na?.fase === 'steg') figurSted(na.steg[na.i]); });
 function oppdater() {
-  const st = na.steg[na.i], sist = na.i === na.steg.length - 1, s = na.s; st.fig?.classList.toggle('vis', !!st.ferdig);
+  const st = na.steg[na.i], sist = na.i === na.steg.length - 1, s = na.s; st.fig?.classList.toggle('vis', !!st.ferdig); figurSted(st);
   const hoved = st.ferdig ? knapp(sist ? 'Nytt sted' : 'Neste spørsmål', () => sist ? nytt() : visSteg(na.i + 1)) : st.knapp?.();
   const p = na.base || s.p && { p: s.p, km: s.km }, ge = st.ferdig && p ? h('a', { class: 'lenke', href: jord(st.q.se?.p || p.p, st.q.se?.km || p.km), target: '_blank', rel: 'noopener' }, 'Åpne i Google Earth', ikon('ut')) : null;
   kort.replaceChildren(hode(), st.el, h('div', { class: 'bunn' }, ge || knapp('Et annet sted', nytt, 'lenke svak'), ...(st.ferdig ? [] : st.ekstra?.() || []), hoved));

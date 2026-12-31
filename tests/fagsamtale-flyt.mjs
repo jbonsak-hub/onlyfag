@@ -36,7 +36,7 @@ const gjennom = async ([ider, galt]) => {
       if (i) fs.visSteg(i); const st = fs.na.steg[i], q = st.q;
       if (!kort.querySelector('.sp')?.textContent) feil('mangler spørsmål');
       if (q.fig && !await vent(() => st.fig?.querySelector('canvas,svg > *') || st.fig?.querySelector('img')?.naturalWidth)) feil('tom figur ' + q.fig);
-      const etterfig = () => [...kort.querySelectorAll('figure.fig')].some(f => f.dataset.fig === q.etter || f.dataset.fig === q.etter?.split(':')[0]); if (q.etter && etterfig()) feil('figuren vises før svaret');
+      const etterfig = () => [...document.querySelectorAll('.ved:not([hidden]) figure.fig')].some(f => f === st.fig); if (q.etter && etterfig()) feil('figuren vises før svaret');
       if (!q.t || q.t === 'forklar') hoved().click();
       else if (q.t === 'valg') { const v = [...kort.querySelectorAll('.valg')]; if (v.length !== q.alt.length) feil('feil antall svar'); const rett = q.alt[q.rett || 0]; v.find(b => (b.textContent.replace(/^\d/, '').trim() === rett) === !galt).click(); }
       else if (q.t === 'anslag') { const f = kort.querySelector('input'); f.value = galt ? q.min : q.riktig; f.dispatchEvent(new Event('input')); hoved().click(); }
@@ -48,7 +48,7 @@ const gjennom = async ([ider, galt]) => {
       if (!await vent(() => st.ferdig)) { feil(`${q.t} blir ikke ferdig`); break; }
       if (!galt && q.t !== 'forklar' && q.t && st.poeng() < .99) feil(`${q.t}: riktig svar gir ${st.poeng()}`);
       if (galt && ['valg', 'klikk'].includes(q.t) && st.poeng() > .5) feil(`${q.t}: galt svar gir ${st.poeng()}`);
-      if (q.etter && !etterfig()) feil('figuren mangler etter svaret');
+      if (q.etter && !etterfig()) feil('figuren mangler etter svaret'); if (q.etter && !await vent(() => st.fig?.querySelector('canvas,svg > *') || st.fig?.querySelector('img')?.naturalWidth)) feil('tom figur ' + q.etter);
       if (hoved().disabled) feil('kommer ikke videre'); if (kort.scrollWidth > kort.clientWidth + 1) feil('kortet er for smalt'); if (/undefined|\bNaN\b|\[object/.test(kort.textContent)) feil('feil i teksten: ' + kort.textContent.slice(0, 160));
     }
   }

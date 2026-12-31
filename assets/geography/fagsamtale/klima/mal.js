@@ -1,7 +1,7 @@
 /* Kartmål som regnes ut fra værdataene, og steder som brukes flere ganger. */
-import { hentVaer, klimaI } from './felt.js?v=2';
+import { hentVaer, klimaI } from './felt.js?v=3';
 import { km } from '../../geokampen/klode.js?v=6';
-export * from '../mal.js?v=4';
+export * from '../mal.js?v=5';
 export const PROV = 'Prøv en gang til.';
 /** Nærmeste høytrykk eller lavtrykk på værkartet som vises. */
 export const senter = (L, rekke = 650) => ({ test(p, { slakk, kart }) { const M = kart.finnMerker()?.ut || [], D = M.map(m => [km(p, m), m]).sort((a, b) => a[0] - b[0]), n = D.find(d => d[1].L === L), ok = !!n && n[0] <= Math.max(rekke, slakk * 2); return { ok, sone: n?.[1], tekst: D[0]?.[0] < rekke ? `Her er det et ${L ? 'høytrykk' : 'lavtrykk'}. Se hvilken vei vinden går rundt det. ${PROV}` : `Se etter lukkede ringer av linjer. ${PROV}` }; } });

@@ -167,7 +167,7 @@ export const deler = {
       prompt: 'Vulkan D er Tambora i Indonesia. Dra linja over toppen. Hvordan skiller toppen seg fra Fuji? Hva kan ha skjedd?',
       kart: { id: 'tambora', alt: 'Relieffkart over vulkanen Tambora på øya Sumbawa.', jord: [118, -8.25, 22000, 60, 0], profil: { fra: [22, 50], til: [78, 50], hav: true } },
       fasitlag: [{ sirkel: [49.8, 49, 4.4] }, { tekst: 'Kaldera', pos: [49.8, 38] }],
-      sjekk: ['Tambora har et stort, dypt krater på toppen: en kaldera, omtrent 6 kilometer bred.', 'Under et svært kraftig utbrudd ble magmakammeret raskt tømt.', 'Taket over magmakammeret mistet støtten og raste sammen.'],
+      sjekk: ['Tambora har et stort, dypt hull på toppen, omtrent 6 kilometer bredt. Et slikt hull kalles en kaldera.', 'Et svært kraftig utbrudd tømte raskt rommet med magma under fjellet.', 'Toppen mistet støtten og raste ned.'],
       answer: 'Det skjedde i 1815, i et av de største utbruddene i historisk tid. Aske og svovelpartikler spredte seg rundt jorda, og 1816 ble kalt året uten sommer i Europa og Nord-Amerika.',
     }],
   },

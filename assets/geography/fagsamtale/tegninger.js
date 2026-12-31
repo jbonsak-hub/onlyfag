@@ -1,5 +1,5 @@
 /* Blokkdiagrammene i Fagsamtale. Hver figur har ett eller flere trinn. Teksten i «fasit» vises når svaret er gitt. */
-import { FARGER as C, bl, klem, myk, ru, rygger, sus, topp } from './blokk.js?v=4';
+import { FARGER as C, bl, klem, myk, ru, rygger, sus, topp } from './blokk.js?v=5';
 const lag = (z, h, F, k = .5) => { const i = Math.floor(z / h), u = z / h - i; return bl(F[((i % F.length) + F.length) % F.length], F[(((i + 1) % F.length) + F.length) % F.length], myk(k, 1, u)); };
 const JORD = [[186, 150, 104], [170, 133, 90], [198, 166, 122], [160, 124, 84]], korn = (f, x, z, a = .1) => { const n = 1 - a / 2 + a * sus(x * 1.7, z * 1.7); return [f[0] * n, f[1] * n, f[2] * n]; };
 const strek = (f, d, b = .9, m = .45) => { const u = m + (1 - m) * klem(Math.abs(d) / b); return [f[0] * u, f[1] * u, f[2] * u]; };
@@ -159,4 +159,18 @@ const fjordsjo = i => { const hev = [0, 0, 14][i]; return { h: 176, y0: 104, bun
     : i === 1 ? [{ z: (x, y) => .3 * (ru(x / 6, y * 6, 2) - .5), farge: hav(.84, 30), snitt: HAVSNITT }]
     : [{ z: x => x < FS + 2 ? 17.5 : -99, farge: (x, y, d) => [...bl([110, 190, 190], [30, 112, 140], klem(d / 24)), .88], snitt: [46, 138, 158, .72] }, { z: (x, y) => x > FS + 6 ? .3 * (ru(x / 6, y * 6, 2) - .5) : -99, farge: hav(.84, 30), snitt: HAVSNITT }] }; };
 
-export const BLOKKER = { tsunami, subduksjon, isdal, regnside, hotspot, rygg, rift, kollisjon, sokkel, sving, sortering, vifte, breelv, kroksjo: [0, 1, 2].map(i => () => kroksjo(i)), landheving: [0, 1, 2].map(i => () => landheving(i)), fjordsjo: [0, 1, 2].map(i => () => fjordsjo(i)), vannskille: [0, 1].map(i => () => vannskille(!!i)) };
+// ---------- kaldera: vulkanen er skåret gjennom på midten ----------
+const KM = 158, KR = 34, kalBunn = 17, kjegle = d => 74 * Math.exp(-((d / 56) ** 1.25)), ASKE = [[150, 132, 118], [118, 104, 98], [172, 150, 128], [132, 112, 100]];
+const kaldera = i => { const falt = i === 2, D = (x, y) => Math.hypot(x - KM, y * 105) * (1 + .1 * (ru(Math.atan2(y * 105, x - KM) * 1.6 + 5, 2, 2) - .5));
+  return { h: 196, y0: 118, bunn: -76, ...std, dyp: [42, 40], dybde: 105,
+    hoyde: (x, y) => { const d = D(x, y), r = .9 + .2 * rygger(Math.atan2(y * 105, x - KM) * 3.2, d / 60, 3), k = kjegle(d) * (d > 8 ? 1 + (r - 1) * myk(8, 22, d) : 1) + 3 * ru(x / 22, y * 4, 3) * myk(60, 110, d); if (!falt) return k - (i ? 13 : 8) * Math.exp(-((d / (i ? 7 : 5)) ** 4)); return d < KR ? Math.min(k, kalBunn + 3 * ru(x / 7, y * 14, 2) + 26 * myk(KR - 7, KR, d)) : k; },
+    farge: (x, y, z, b) => { const d = D(x, y), g = gress(x, y), a = bl([128, 112, 102], [98, 88, 84], ru(x / 5, y * 16, 3)); if (falt && d < KR) return bl(bl([176, 158, 132], [150, 134, 114], ru(x / 5, y * 14, 2)), [116, 100, 92], myk(.6, 1.6, b)); const f = bl(g, a, klem(myk(22, 46, z + 10 * (ru(x / 9, y * 10, 2) - .5)) + (i ? .55 : 0) * myk(110, 30, d))); return d < 7 && !falt ? bl(f, C.lava, .8 * myk(7, 3, d)) : f; },
+    snitt: (x, z, tp) => {
+      const dx = x - KM, kam = Math.hypot(dx / 52, (z + 46) / 17), inne = falt && Math.abs(dx) < KR, ned = falt ? 24 : 0, tak = -30 - (falt ? 13 * myk(KR + 3, KR - 2, Math.abs(dx)) : 0);
+      if (kam < 1 && z < tak) { const niva = i === 0 ? 99 : i === 1 ? -45 + 1.4 * Math.sin(x / 6) : -52 + 1.6 * Math.sin(x / 7); if (z > niva) return falt && inne ? korn(lag(z + ned, 9, JORD), x, z, .2) : bl([74, 40, 34], [44, 24, 24], klem((z - niva) / 14)); return bl([255, 160, 62], C.lava, klem(.15 + kam * .75)); }
+      if (!falt && Math.abs(dx) < 2.6 + .4 * Math.sin(z / 5) && z > -32) return bl([255, 156, 58], C.lava, Math.abs(dx) / 3.4);
+      if (falt && Math.abs(Math.abs(dx) - KR) < 1.1 && z > -44 && z < tp) return [58, 40, 34];
+      const u = inne ? z + ned : z, over = kjegle(Math.abs(dx)); return u > 2 ? korn(lag(u - over + Math.abs(dx) * .02, 8, ASKE), x, z, .14) : korn(lag(u + .04 * x, 10, JORD), x, z, .14); },
+  }; };
+
+export const BLOKKER = { tsunami, subduksjon, isdal, regnside, hotspot, rygg, rift, kollisjon, sokkel, sving, sortering, vifte, breelv, kroksjo: [0, 1, 2].map(i => () => kroksjo(i)), kaldera: [0, 1, 2].map(i => () => kaldera(i)), landheving: [0, 1, 2].map(i => () => landheving(i)), fjordsjo: [0, 1, 2].map(i => () => fjordsjo(i)), vannskille: [0, 1].map(i => () => vannskille(!!i)) };

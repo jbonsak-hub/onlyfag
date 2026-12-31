@@ -1,8 +1,8 @@
 /* Figurer som støtter kartet. «fasit» vises først når svaret er gitt. Blokkdiagrammene ligger i tegninger.js og tegnes av blokk.js.
    Figurer med flere trinn går av seg selv én gang, og eleven kan velge trinn med knappene under.
    snitt:<sone> tegnes av virkelige jordskjelv, høyder og vulkaner (data/snitt.json, se scripts/fagsamtale/lag-snitt.py). */
-import { blokk } from './blokk.js?v=4';
-import { BLOKKER } from './tegninger.js?v=4';
+import { blokk } from './blokk.js?v=5';
+import { BLOKKER } from './tegninger.js?v=5';
 const BILDER = '/assets/geography/landform-exercises/practice-figures/', FARGE = d => d < 70 ? '#e0a400' : d < 300 ? '#e8641b' : '#a62bbd';
 let snitt; const hentSnitt = () => snitt ??= fetch(new URL('data/snitt.json?v=1', import.meta.url)).then(r => r.json());
 const svg = (h, alt, inni) => `<svg viewBox="0 0 360 ${h}" role="img" aria-label="${alt}">${inni}</svg>`;
@@ -39,7 +39,9 @@ const OVER = {
   breelv: () => H(30, 74, 'Bre', 'middle') + M(168, 40, 'A') + M(262, 92, 'B') + F(H(181, 36, 'Morene: alle'), H(181, 50, 'størrelser blandet'), H(249, 92, 'Sand og grus, sortert', 'end')),
   vannskille: () => [110, 140, 170, 200, 230, 260].map((x, i) => `<path d="M${x} ${10 + i % 2 * 8}l-3 9" stroke="#2b7cb8" stroke-width="2.4" stroke-linecap="round"/>`).join('') + F(`<path d="M164 62L170 58 182 40 190 26 194 8" stroke="#b8322c" stroke-width="3" stroke-dasharray="6 4"/>`, H(206, 24, 'Vannskille'), hvit(118, 98, 72, 122), hvit(238, 96, 288, 116)),
 };
+const SKY = [[158, 26, 15], [140, 17, 13], [178, 16, 14], [122, 12, 11], [198, 12, 12], [104, 9, 9], [218, 9, 9], [160, 9, 13], [158, 40, 9], [161, 50, 6]].map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${['#6d6462', '#7d7371', '#5f5755'][i % 3]}"/>`).join('');
 const TRINN = {
+  kaldera: [['Et rom under vulkanen er fylt med magma'], ['Et voldsomt utbrudd tømmer mye av rommet', `<g opacity=".93">${SKY}</g>`], ['Toppen mister støtten og raser ned. Hullet blir mye bredere enn et krater', hvit(158, 92, 158, 122, 3.4)]],
   kroksjo: [['En stor sving'], ['Halsen mellom to løp blir smal'], ['Elva bryter gjennom, og svingen blir en innsjø']],
   landheving: [['Før istida'], ['Tung is presser landet ned', hvit(236, 60, 236, 92, 4.4)], ['Isen er borte, og landet stiger. Gammel havbunn blir tørt land', hvit(236, 132, 236, 100, 4.4)]],
   fjordsjo: [['Breen graver et dypt basseng. Foran legger den fra seg sand og grus'], ['Breen er borte, og havet fyller fjorden'], ['Landet har hevet seg. Ryggen demmer opp en innsjø', pil(222, 164, 222, 138, '#fff', 4)]],
@@ -60,7 +62,7 @@ function leire() {
 }
 
 // ---------- visning ----------
-const rolig = globalThis.matchMedia?.('(prefers-reduced-motion:reduce)') || { matches: false }, ALT = { hotspot: 'Plate som glir over et hotspot', rygg: 'Snitt gjennom en midthavsrygg', rift: 'Snitt gjennom en riftdal', kollisjon: 'To kontinenter kolliderer', sokkel: 'Snitt fra land og ut i dyphavet', sving: 'Snitt på tvers av en elvesving. Vannet renner mot deg', sortering: 'Snitt der en elv møter havet', vifte: 'Snitt gjennom en vifte ved foten av et fjell', breelv: 'Snitt gjennom en bre, en morene og sletta foran', vannskille: 'Fjellrygg med elver på begge sider', kroksjo: 'Tre trinn i en elvesving', landheving: 'Landet før, under og etter istida', fjordsjo: 'Tre trinn fra bre til innsjø', tsunami: 'Plategrense før, under og etter et stort jordskjelv' };
+const rolig = globalThis.matchMedia?.('(prefers-reduced-motion:reduce)') || { matches: false }, ALT = { kaldera: 'Snitt gjennom en vulkan før, under og etter at toppen raste ned', hotspot: 'Plate som glir over et hotspot', rygg: 'Snitt gjennom en midthavsrygg', rift: 'Snitt gjennom en riftdal', kollisjon: 'To kontinenter kolliderer', sokkel: 'Snitt fra land og ut i dyphavet', sving: 'Snitt på tvers av en elvesving. Vannet renner mot deg', sortering: 'Snitt der en elv møter havet', vifte: 'Snitt gjennom en vifte ved foten av et fjell', breelv: 'Snitt gjennom en bre, en morene og sletta foran', vannskille: 'Fjellrygg med elver på begge sider', kroksjo: 'Tre trinn i en elvesving', landheving: 'Landet før, under og etter istida', fjordsjo: 'Tre trinn fra bre til innsjø', tsunami: 'Plategrense før, under og etter et stort jordskjelv' };
 const lerret = (s, skala = 2) => { const c = document.createElement('canvas'); c.style.aspectRatio = `360/${s.h}`; const b = blokk(c, s, skala); return { c, b }; };
 const lagp = (h, navn, inni) => { const m = document.createElement('template'); m.innerHTML = svg(h, ALT[navn], inni); return m.content.firstChild; };
 const iFred = f => (window.requestIdleCallback || (g => setTimeout(g, 60)))(f, { timeout: 500 });

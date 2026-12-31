@@ -1,6 +1,6 @@
 /* Værkartene i Fagsamtale: hvilke lag som vises, tidslinja under kartet, tegnforklaringen og avlesning under pekeren. Brukes av app.js gjennom oppsett.js. */
-import { fra, MND } from './felt.js?v=2';
-import { farge, SKALA } from './vaerlag.js?v=2';
+import { fra, MND } from './felt.js?v=3';
+import { farge, SKALA } from './vaerlag.js?v=3';
 const HAR = { front: 'temp regn', fon: 'temp regn', ciara: 'temp regn', larry: 'temp regn', bergen: 'temp regn', sunndal: 'temp regn', juli18: 'temp', hans23: 'regn', hernan: 'temp regn', florence: 'temp regn', hans: 'regn', dager: 'regn', ingunn: '', isaias: '', hoytrykk: 'temp', santaana: 'temp', lytton: 'temp', bris: 'temp' };
 const SONE = { larry: 'Australia/Brisbane', hernan: 'America/Mazatlan', florence: 'America/New_York', santaana: 'America/Los_Angeles', lytton: 'America/Vancouver', isaias: 'Atlantic/Reykjavik' };
 const komma = (v, d = 0) => (v < 0 && Math.abs(v) >= .5 / 10 ** d ? '−' : '') + Math.abs(v).toLocaleString('nb-NO', { maximumFractionDigits: d, minimumFractionDigits: d });

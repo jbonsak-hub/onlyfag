@@ -1,5 +1,5 @@
 /* Steder om klimaendringer: årsaker, følger og tilpasning. */
-import { A, F, K, P, R, V, sted } from './mal.js?v=2';
+import { A, F, K, P, R, V, sted } from './mal.js?v=3';
 const ARS = sted('endring', 'Årsaker'), IS = sted('endring', 'Is og snø'), HAV = sted('endring', 'Havet stiger og endrer seg'), LEV = sted('endring', 'Skog og arealbruk'), FOR = sted('endring', 'Klimaet før i tida');
 const END = { farge: 'endring' }, ISK = t => ({ farge: 'is', d: 'havis', t });
 
@@ -10,11 +10,11 @@ export const endring = [
   ARS('maunaloa', 'Mauna Loa', 'Hawaii', [19.53, -155.58], 120, 'Siden 1958 har forskere målt lufta her, 3 400 meter over havet. Stedet ligger midt i Stillehavet, langt fra byer og fabrikker.', [
     F('Beskriv kurven. Hva skjer over lang tid, og hva skjer hvert år?', ['CO₂ har økt fra rundt 315 til nær 430 ppm.', 'Kurven blir brattere.', 'Hvert år går den litt opp og litt ned.'], { fig: 'kurve:co2' }),
     F('Hvorfor går kurven opp og ned hvert år?', ['Det meste av skogen på jorda ligger på den nordlige halvkula.', 'Om sommeren vokser plantene og tar opp CO₂.', 'Om høsten og vinteren råtner blader, og CO₂ kommer tilbake.'], { fig: 'kurve:co2' }),
-    F('Hvorfor øker mengden CO₂ år for år?', ['Vi brenner fossile brensler: kull, olje og gass.', 'Vi hogger og brenner skog.', 'Havet og plantene klarer bare å ta opp omtrent halvparten av utslippene.', 'Resten blir i lufta i flere hundre år.'], { fig: 'karbon', ord: ['fossile brensler', 'avskoging', 'havet', 'plantene'] }),
+    F('Hvorfor øker mengden CO₂ år for år?', ['Vi brenner fossile brensler: kull, olje og gass.', 'Vi hogger og brenner skog.', 'Havet og plantene klarer bare å ta opp omtrent halvparten av utslippene.', 'Resten blir i lufta i flere hundre år.'], { etter: 'karbon', ord: ['fossile brensler', 'avskoging', 'havet', 'plantene'] }),
   ]),
   ARS('oppvarming', 'Kart over oppvarmingen', 'Hele jorda', [42, 12], 12600, 'Fargene viser hvor mye varmere det er blitt fra tida da besteforeldrene dine var unge, 1961–1990, til 2015–2024.', [
     F('Snu på jorda. Hvor er det blitt mest og minst varmere?', ['Mest i Arktis, nesten seks grader på det meste.', 'Mer på land enn over havet.', 'Minst i et område i havet sør for Grønland.'], { fasit: { merk: [{ p: [79, 55], navn: 'Mest' }, { p: [54, -33], navn: 'Minst' }] } }),
-    F('Forklar hvordan mer CO₂ i lufta gjør jorda varmere.', ['Sollys går gjennom lufta og varmer bakken.', 'Jorda sender ut varmestråling.', 'Drivhusgassene fanger noe av den og sender den tilbake.', 'Mer drivhusgass gjør at mer varme blir igjen.'], { fig: 'drivhus', ord: ['sollys', 'varmestråling', 'drivhusgass'] }),
+    F('Forklar hvordan mer CO₂ i lufta gjør jorda varmere.', ['Sollys går gjennom lufta og varmer bakken.', 'Jorda sender ut varmestråling.', 'Drivhusgassene fanger noe av den og sender den tilbake.', 'Mer drivhusgass gjør at mer varme blir igjen.'], { etter: 'drivhus', ord: ['sollys', 'varmestråling', 'drivhusgass'] }),
     V('Hvilken måling viser best at det ikke er sola som er årsaken?', ['Sola har sendt ut litt mindre energi siden 1980, mens det er blitt varmere', 'Det er varmere om dagen enn om natta', 'Det er varmest ved ekvator', 'Sola har hatt solflekker før også'], 'Sola og temperaturen har gått hver sin vei de siste 40 årene. Klimamodeller treffer målingene bare når utslippene våre er med.', { etter: 'kurve:gistemp' }),
     F('Uten drivhuseffekten ville det vært rundt 18 minusgrader på jorda. Hva er da problemet?', ['Den naturlige drivhuseffekten gjør at det kan leve folk her.', 'Problemet er at vi forsterker den.', 'Det går så fort at natur og samfunn får lite tid til å tilpasse seg.']),
   ], { vaer: END }),
@@ -32,14 +32,14 @@ export const endring = [
   // ---------- Is og snø ----------
   IS('arktis', 'Havisen i Arktis', '', [83, 10], 5600, 'For noen tiår siden var det umulig å seile fra Europa til Japan nord for Russland. Nå går det lasteskip der hver sommer.', [
     F('Dra tidslinja mellom september 1984 og september 2026. Hvor er isen borte?', ['Isen dekker et mye mindre område i 2026.', 'Den er borte langs kysten av Russland og Alaska.', 'Det som er igjen, ligger nær Grønland og Canada.'], { vaer: ISK(0) }),
-    F('Forklar hvorfor det blir ekstra fort varmere her.', ['Hvit is sender det meste av sollyset tilbake.', 'Når isen smelter, kommer mørkt hav fram, og det tar opp mer energi.', 'Havet blir varmere og smelter mer is.', 'Endringen forsterker seg selv.'], { fig: 'albedo', vaer: { ...ISK(1), fast: 1 }, ord: ['sollys', 'mørkt hav', 'forsterker'] }),
+    F('Forklar hvorfor det blir ekstra fort varmere her.', ['Hvit is sender det meste av sollyset tilbake.', 'Når isen smelter, kommer mørkt hav fram, og det tar opp mer energi.', 'Havet blir varmere og smelter mer is.', 'Endringen forsterker seg selv.'], { etter: 'albedo', vaer: { ...ISK(1), fast: 1 }, ord: ['sollys', 'mørkt hav', 'forsterker'] }),
     V('Hvor mye stiger havet når all havisen i Arktis smelter?', ['Nesten ingenting', 'Rundt én meter', 'Rundt sju meter', 'Rundt 60 meter'], 'Havisen flyter allerede og fortrenger like mye vann som den blir til når den smelter. Det er is på land som hever havet.', { etter: 'landis', vaer: { ...ISK(1), fast: 1 } }),
     F('Hvem merker at isen forsvinner? Finn både ulemper og muligheter.', ['Isbjørn og sel mister stedene de jakter og føder.', 'Folk som jakter på isen, får det vanskeligere og farligere.', 'Skip får kortere vei mellom Europa og Asia.', 'Flere land vil lete etter olje, gass og mineraler, og det kan gi konflikter.'], { vaer: ISK(1) }),
   ], { vaer: ISK(0) }),
   IS('gronland', 'Grønland', '', [72, -41], 3000, 'Isen på Grønland er over tre kilometer tykk på midten. Nederst ligger snø som falt for over 100 000 år siden.', [
     A('Hvor mye ville havet steget hvis all isen på Grønland smeltet?', [0, 30, .5, 'meter'], 7, 'Rundt 7 meter. Det ville tatt mange hundre år, men isen minker allerede hvert år.', { slakk: 3 }),
-    F('Hvorfor stiger havet når denne isen smelter, men ikke når havisen smelter?', ['Isen på Grønland ligger på land.', 'Smeltevannet er nytt vann som renner ut i havet.', 'Havisen flyter og tar allerede plass i vannet.'], { fig: 'landis' }),
-    F('Forskere borer opp lange søyler av is her. Hva kan de lese ut av dem?', ['Hvert år har lagt fra seg et nytt lag snø. De eldste ligger nederst.', 'Bobler i isen inneholder luft fra den gangen.', 'Da kan de måle hvor mye CO₂ det var i lufta.', 'Isen viser også hvor kaldt det var.'], { fig: 'iskjerne' }),
+    F('Hvorfor stiger havet når denne isen smelter, men ikke når havisen smelter?', ['Isen på Grønland ligger på land.', 'Smeltevannet er nytt vann som renner ut i havet.', 'Havisen flyter og tar allerede plass i vannet.'], { etter: 'landis' }),
+    F('Forskere borer opp lange søyler av is her. Hva kan de lese ut av dem?', ['Hvert år har lagt fra seg et nytt lag snø. De eldste ligger nederst.', 'Bobler i isen inneholder luft fra den gangen.', 'Da kan de måle hvor mye CO₂ det var i lufta.', 'Isen viser også hvor kaldt det var.'], { etter: 'iskjerne' }),
   ]),
   IS('batagaika', 'Batagaika', 'Sibir i Russland', [67.58, 134.768], 3.6, 'Midt i skogen i Sibir har bakken åpnet seg. Folk i nærheten kaller hullet «porten til underverdenen», og det vokser hvert år.', [
     F('Beskriv hullet. Bruk skogen og skråningene til å tenke deg størrelsen.', ['Det er bredt i den ene enden og smalt i den andre.', 'Det er rundt én kilometer langt.', 'Bakken er bar og brun, og det er skog rundt.']),

@@ -31,6 +31,10 @@
 
 ## Figurer
 
+Forklarende figurer og animasjoner kommer etter at eleven har prøvd seg på en forklaring. Bruk `etter:` for dem og `fig:` bare for figurer eleven skal lese av, som et klimadiagram eller et snitt med jordskjelv. Testene stopper en `fig:` som forklarer svaret i indre og ytre krefter. En figur etter svaret ligger over kartet ved siden av kortet (over det på mobil) og kan legges ned.
+
+Ord som ikke står i begrepslista, blir forklart og aldri spurt etter. Kaldera er et eksempel: Eleven får vite at et så stort hull kalles en kaldera, og forklarer hvordan det ble til. Vær også på vakt mot direkte oversettelser. «Roaring forties» viser til den førtiende breddegraden, og heter «de brave vestenvinder» på norsk.
+
 `tegninger.js` beskriver landskapsblokkene (høyde, farge og snitt som funksjoner), og `blokk.js` tegner dem i et lerret. `figurer.js` legger bokstaver og piler oppå. Figurer med trinn (tsunami, landheving, kroksjø, fjordsjø og kvikkleire) har knappene 1, 2, 3 og går gjennom trinnene av seg selv første gang. `fig` vises sammen med spørsmålet, `etter` først når svaret er vist. Bruk `etter` når figuren ville røpet svaret.
 
 ## Nytt sted

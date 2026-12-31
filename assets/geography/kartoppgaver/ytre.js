@@ -176,8 +176,8 @@ export const oppgaver = [
       label: 'Seks til',
       prompt: 'Dra landformen til riktig bilde. Én av dem er laget av indre krefter.',
       ...formgalleri(['fjord', 'kaldera', 'canyon', 'delta', 'botn', 'vdal'],
-        'Kalderaen er laget av indre krefter. Breer har formet fjorden og botnene. Rennende vann har formet canyonen, deltaet og V-dalen.',
-        ['Fjord', 'Kaldera', 'Canyon', 'Delta', 'Botner og tinder', 'V-dal']),
+        'Vulkanen er laget av indre krefter. Et så stort hull etter toppen kalles en kaldera. Breer har formet fjorden og botnene. Rennende vann har formet canyonen, deltaet og V-dalen.',
+        ['Fjord', 'Vulkan der toppen har rast ned', 'Canyon', 'Delta', 'Botner og tinder', 'V-dal']),
     }, {
       label: 'Forklar to av dem',
       prompt: 'Velg ett landskap som er formet av erosjon, og ett som er formet av avsetning. Forklar hvordan hvert av dem har blitt til, og pek på det i bildet som viser det.',

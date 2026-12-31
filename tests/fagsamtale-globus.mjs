@@ -27,8 +27,13 @@ test('Spørsmålene har svar, og alt de viser til finnes', () => {
     if (q.t === 'anslag') assert.ok(q.riktig > q.min && q.riktig < q.max && q.slakk < q.max - q.min, her);
     if (q.t === 'rekke') assert.ok(q.ledd.length >= 3, her);
     if (q.t === 'par') assert.equal(new Set(q.par.map(p => p.svar)).size, q.par.length, her);
-    if (q.etter) assert.ok(FIGURER.includes(q.etter), her);
-    if (q.fig) { const [a, b] = q.fig.split(/[:|]/); if (q.fig.startsWith('snitt:')) assert.ok(snitt[b], her); else if (a.includes('.')) assert.ok(existsSync(new URL('assets/geography/landform-exercises/practice-figures/' + a, ROT)), her); else assert.ok(FIGURER.includes(a), her); }
+    assert.ok(!(q.fig && q.etter), her + ': figur både før og etter svaret');
+    for (const f of [q.fig, q.etter].filter(Boolean)) { const [a, b] = f.split(/[:|]/); if (f.startsWith('snitt:')) assert.ok(snitt[b], her); else if (a.includes('.')) assert.ok(existsSync(new URL('assets/geography/landform-exercises/practice-figures/' + a, ROT)), her); else assert.ok(FIGURER.includes(a), her); }
+    // Forklaringen kommer når eleven har prøvd selv. Bare figurer som skal leses av, står der fra start.
+    if (q.fig) assert.ok(q.fig.startsWith('snitt:') || /^(inner-visual-rombeporfyr|raet-utbredelse|gjerdrum-for-etter)/.test(q.fig), her + ': figuren forklarer svaret');
+    if (q.etter) assert.doesNotMatch(q.sp, /figur/i, her);
+    // Elevene har ikke lært ordet kaldera. Det blir forklart, aldri spurt etter.
+    assert.doesNotMatch([q.sp, ...(q.alt || [])].join(' '), /kaldera/i, her);
     for (const t of [...(q.tegn || []), ...(q.fasit?.tegn || []), ...(q.mal?.f ? [q.mal] : []), ...(q.linje?.f ? [q.linje] : [])]) assert.ok(t.l || flater[t.f], her + ' ' + t.f);
     for (const l of [...(q.lag || []), ...(q.fasit?.lag || [])]) assert.ok(['plater', 'piler', 'vulkaner', 'skjelv'].includes(l), her);
     assert.doesNotMatch(JSON.stringify(q), /lærer(en|ens)\b|undefined|\bNaN\b/, her);

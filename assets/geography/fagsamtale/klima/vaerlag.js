@@ -1,6 +1,6 @@
 /* Værlaget på globusen: fargefelt, isobarer, natt og partikler for vind eller havstrøm. Tegnes i et eget WebGL-lerret mellom kartet og tegnelaget.
    Kameraet er det samme som i Klode: ortografisk, med sentrum (cx, cy) og radius R i piksler. */
-import { hentKyst } from './felt.js?v=2';
+import { hentKyst } from './felt.js?v=3';
 const RAD = Math.PI / 180, klem = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // Fargeskalaer: [verdi, farge]. rot: verdien er lagret som kvadratrot (nedbør). Alfa i fargen lar kartet synes gjennom.
