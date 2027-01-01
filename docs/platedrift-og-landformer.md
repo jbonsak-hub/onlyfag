@@ -32,7 +32,7 @@ return lagFane(rigg, D, { s0, k0: { x, y, d }, steg: [
 - Navn (`m`): `p` er stedet, fast eller `S => …`, og `d` er hvor langt unna lappen står. Da får den strek og prikk. `vent` er når navnet kommer. Det skal ikke komme før det som pekes på, er der. `over: true` lar navnet stå over kortet.
 - Kartsteg: `kart` som i `docs/blokk3d.md`. Navn med `d` får strek her også, og alle navn holdes innenfor bildet. `inn: zoomTil(rigg, { … }, vent)` viser først et vidt kart og zoomer så inn én gang. `skarpt: { p, km, maks }` henter flybilder helt nær (Carrizo).
 - Kameraet og tallene gjelder til et senere steg endrer dem. Setter du `a` i `k` i ett steg, må steget etter sette den tilbake.
-- Blar noen videre før en bevegelse er ferdig, henter `del.inn` i `tegn.js` resten inn på et drøyt halvsekund. `trinn.js` flytter bare tallene i det nye steget, så uten dette blir tegningen stående halvferdig i alle stegene etter.
+- Blar noen videre før en bevegelse er ferdig, henter `trinn.js` resten inn på et knapt halvsekund. Testen prøver dette i hver fane, for uten det blir tegningen stående halvferdig i alle stegene etter.
 - Fra 1440 × 810 og oppover vokser kortet, knappene og navnene i takt med vinduet, så de bakerste i klasserommet kan lese. Regelen står to steder og må være lik: `--s` i `platedrift.css` og `skala()` i `tegn.js`.
 
 ## Dette kommer fra de gamle figurene

@@ -43,6 +43,9 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke
 @media(max-width:700px){
 .topp{height:46px;gap:6px;padding:0 8px}.rund{width:32px;height:32px}.seg button{height:28px;padding:0 10px;font-size:13.5px}.verktoy{gap:6px}#full{display:none}.avsnitt{position:absolute;left:8px;top:45px;max-width:calc(100% - 16px)}.avsnitt button{padding:0 10px;font-size:13px}.har-avsnitt .kort{max-height:56%}
 .kort{left:0;right:0;bottom:0;width:auto;max-height:58%;border-radius:16px 16px 0 0}.rull{padding:14px 16px 2px;gap:8px}.kort h2{font-size:18.5px}.kort .tekst{font-size:16px;line-height:1.43}.bunn{padding:0 12px calc(10px + env(safe-area-inset-bottom)) 6px}.b3-merke span{font-size:12.5px;padding:3px 8px}}
+/* Tre faner skal få plass på vanlige telefoner */
+@media(max-width:412px){.seg button{padding:0 8px;font-size:13px}}
+@media(max-width:395px){.topp{gap:5px;padding:0 6px}.seg button{padding:0 7px;font-size:12.5px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media(forced-colors:active){.seg [aria-selected=true],.alt [aria-pressed=true]{outline:2px solid Highlight}}
 .teller{position:absolute;z-index:2;right:18px;top:60px;font-size:40px;line-height:1;font-weight:780;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 14px #06131f99}

@@ -9,7 +9,9 @@ export default async function (rigg, ctx) {
   const M = rigg.motor(), N = {}, P = {}, LAG = {
     20: () => import('./vulkan-farer-vesuv.js?v=1').then(m => m.vesuv(M)), 21: () => import('./vulkan-farer-pompeii.js?v=1').then(m => m.pompeii(M)), 22: () => import('./vulkan-farer-steder.js?v=1').then(m => m.ruiz(M)),
     23: () => import('./vulkan-farer-steder.js?v=1').then(m => m.beerenberg(M)), 24: () => import('./vulkan-farer-klode.js?v=1').then(m => m.klode(M)), 25: () => import('./vulkan-farer-varsel.js?v=1').then(m => m.varsel(M)) };
-  const klar = n => LAG[n] ? P[n] ??= LAG[n]().then(async v => { v.G.visible = false; M.S.add(v.G); N[n] = v; await M.r.compileAsync?.(v.G, M.kam, M.S).catch(() => {}); return v; }) : null;
+  const klar = n => LAG[n] ? P[n] ??= LAG[n]().then(async v => { v.G.visible = false; M.S.add(v.G); N[n] = v; await M.r.compileAsync?.(v.G, M.kam, M.S).catch(() => {}); varm(v.G); v.klar = true; return v; }) : null;
+  /** Tegner scenen i én piksel med en gang den er laget. Da er alt sendt til skjermkortet mens eleven leser, og steget begynner uten et mørkt bilde. */
+  const varm = G => { if (!M.W) return; const r = M.r, skjult = M.S.children.filter(o => o !== G && o.isGroup && o.visible), syn = G.visible, kutt = []; for (const o of skjult) o.visible = false; G.visible = true; G.traverse(o => { if (o.frustumCulled) { o.frustumCulled = false; kutt.push(o); } }); r.setScissor(0, 0, 1, 1); r.setScissorTest(true); try { r.render(M.S, M.kam); } finally { r.setScissorTest(false); for (const o of kutt) o.frustumCulled = true; for (const o of skjult) o.visible = true; G.visible = syn; } if (rigg.paa === '3d') M.tegn(); };
   const S0 = { fRing: 0, fOm: 1, fR5: 0, fR15: 0, fRod: 0, fLys: 0, fGammel: 1, fBomb: 0, fLava: 0, fRoyk: 0, fSoyle: 0, fDryss: 0, fPim: 0, fMaal: 0, fMin: -1, fFall: 0, fBy: 0, fSone: 0, fKl: 13, fLah: 0, fUtb: 0, fAskeT: 0, fMnd: 0, fLon: 118, fStr: 0, fAvst: .6, fRingen: 0, fDag: 0, fSlag: 0, fSkj: 0, fGass: 0, fSmell: 0 };
   const ren = { fR5: 0, fR15: 0, fRod: 0, fBomb: 0, fLava: 0, fRoyk: 0, fSoyle: 0, fDryss: 0, fPim: 0, fMaal: 0, fMin: -1, fFall: 0, fBy: 0, fSone: 0 };
   const K0 = { x: 12, y: 13, z: -222, d: 320, az: -10, el: 16, fov: 30, bredt: 1.5 };
@@ -48,7 +50,9 @@ export default async function (rigg, ctx) {
   async function hentVei(fra) { const nr = zoomNr, K = await rigg.kart(); for (const v of [.6, 1.05, 1.6, 2.2, 2.8]) { if (nr !== zoomNr) return; if (v >= fra) await Promise.resolve(K.forhent(utsnitt(K, v))).catch(() => {}); } }
   /** Fra kartet til 3D: kameraet skal først se rett ned i samme målestokk som kartet. Steget har allerede begynt å flytte kameraet, så det må stoppes. Kortet vrir seg korteste vei. */
   function ovenfra(x) { const k = { ...ctx.k, ...x.k }, o = rigg.ovenfra(x.blokk, k); o.az = k.az + (((o.az - k.az) % 360) + 540) % 360 - 180; ctx.flytt(o, 0); }
-  let zoomNr = 0; for (const x of steg) { const inn = x.inn; x.inn = (c, o) => { zoomNr++; if (x.blokk && rigg.paa === 'kart') ovenfra(x); if (x.kart && (x.skarpt || rigg.K?.naer)) rigg.kart().then(K => K.skarpt(x.skarpt || null)); inn?.(c, o); }; }
+  /** Er ikke 3D-scenen ferdig laget, blir kartet stående til den er det. */
+  function ventPaa(n) { if (N[n]?.klar) return; const nr = zoomNr, p = klar(n); requestAnimationFrame(() => { if (nr !== zoomNr || N[n]?.klar) return; rigg.vis('kart', true); p.then(() => { if (nr === zoomNr) rigg.vis('3d'); }); }); }
+  let zoomNr = 0, sc = 0; for (const x of steg) { const inn = x.inn, n = sc = x.s?.scene ?? sc; x.inn = (c, o) => { zoomNr++; if (x.blokk && rigg.paa === 'kart') { ovenfra(x); ventPaa(n); } if (x.kart && (x.skarpt || rigg.K?.naer)) rigg.kart().then(K => K.skarpt(x.skarpt || null)); inn?.(c, o); }; }
   // Kartet følger avstanden når man drar i spaken
   let forrige = null; function folg(k, pro, S, t, K) { if (forrige !== S.fAvst) { forrige = S.fAvst; const d = avstand(S.fAvst); K.fly({ lat: bl(VESUV[0], 24, myk(3.2, 4.2, S.fAvst)), lon: VESUV[1], zoom: klem(K.kmZoom(2.75 * d), .92, K.maks) }, { ms: 0 }); } rekkevidde(k, pro, S, t, K); }
 
