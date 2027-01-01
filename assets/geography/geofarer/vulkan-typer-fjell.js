@@ -59,7 +59,7 @@ float vis=smoothstep(uFr,uFr-.16,u)*smoothstep(uHa-.34,uHa+.02,u)*(1.-smoothstep
   const midt = (x, i) => [x, (ved(x, 0, grense(i - 1)) + ved(x, 0, grense(i))) / 2, 1];
   return { G, b, ved, F, KH, NED, K, H, fase, midt, topp: () => F(0, -6), k: { x: 0, y: 32, z: -40, d: 360, az: -14, el: 11 }, S: { yfuji: 1 }, lys: DAG, bak: HIMMEL, skygge: [330, 0, 0, -140], oppdater(S, t) {
     const { i, p, aske, v } = fase(S.yfuji), slutt = S.yfuji > .999, c = ved(0, 0, v); b.oppdater({ v }, t); this.v = v; const renner = aske || slutt ? 0 : myk(0, .1, p) * (1 - myk(.82, 1, p)); U.uS.value.set(0, 0, 118 * v ** .55, renner); U.uSt.value = i * 3 + .03 + .66 * p; U.uSy.value = .16;
-    U.uBar.value.set(0, 0, Math.max(8, 205 * v ** .55), (1 - myk(.965, 1, v)) * myk(0, .03, v)); U.uBarF.value.copy(LAVA).lerp(ASKE, aske ? myk(.15, .7, p) : 1 - myk(.1, .6, p)); U.uGro.value.set(0, 0, 112, 1 - myk(.93, 1, v)); ror.sett(t, { uTp: c + .4, uVarm: slutt ? .72 : aske ? 1 - .25 * myk(.5, 1, p) : 1 });
+    U.uBar.value.set(0, 0, Math.max(8, 205 * v ** .55), (1 - myk(.965, 1, v)) * myk(0, .03, v)); U.uBarF.value.copy(LAVA).lerp(ASKE, aske ? myk(.15, .7, p) : 1 - myk(.1, .6, p)); U.uGro.value.set(0, 0, 112, 1 - myk(.93, 1, v)); ror.sett(t, { uTp: c + .4, uVarm: slutt ? .86 : aske ? 1 - .25 * myk(.5, 1, p) : 1 });
     sky.m.visible = aske && !slutt; if (sky.m.visible) { sky.sol(M); sky.sett(t, { uO: [0, c, -2], uFr: 1.15 * (1 - (1 - klem(p / .5)) ** 2), uHa: 1.14 * myk(.4, 1, p) }); }
   }, lever: () => false };
 }
