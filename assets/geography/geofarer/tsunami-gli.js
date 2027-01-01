@@ -2,6 +2,7 @@
    ned: fra kartet til en scene. Kartet flyr til stedet, scenen tones inn sett rett ovenfra i samme målestokk, og så vippes kameraet ned.
    opp: fra en scene til kartet. Kameraet løfter seg til det ser rett ned, og kartet tar over fra samme sted og flyr videre.
    inn: fra én scene til en annen. Kameraet går mot noe i den gamle scenen som ligner det første man ser i den nye.
+   via: et kamera å gå innom på vei ned, når steget ender et annet sted.
    Et sted er { lat, lon, retning, K: enheter per km, b: bredde i km, km: hvor mye kartet viser der }. x0 og z0 er midten når den ikke er midt i blokka. */
 import { klem } from '../trinn/trinn.js?v=1';
 const RAD = Math.PI / 180, JORD = 6371, NS = 'http://www.w3.org/2000/svg', myk = u => u * u * (3 - 2 * u), naa = () => performance.now(), GUL = '#ffcb3d', ROD = '#ff3b30';
@@ -30,7 +31,7 @@ export function lagGli(rigg, { kam, klar, vist, grenser }) {
   function ramme(a, k) { G.style.opacity = a > .01 && k ? a : 0; if (a <= .01 || !k) return; const d = P => 'M' + P.map(p => { const [x, y] = M.punkt(p); return x.toFixed(1) + ' ' + y.toFixed(1); }).join('L'), r = d(k.rest), s = d(k.snitt); strek[0].setAttribute('d', r); strek[1].setAttribute('d', r); strek[2].setAttribute('d', s); strek[3].setAttribute('d', s); }
 
   async function ned(o, x, n) {
-    const min = nr, K = rigg.K, mal = kam[n], z = zoom(o), borte = Math.hypot(K.lat - o.lat, K.lon - o.lon) * K.zoom > .5 || Math.abs(Math.log(K.zoom / z)) > .02; let ms = 0; ctx.flytt(mal, 0);
+    const min = nr, K = rigg.K, mal = { ...kam[n], ...x.gli.via }, z = zoom(o), borte = Math.hypot(K.lat - o.lat, K.lon - o.lon) * K.zoom > .5 || Math.abs(Math.log(K.zoom / z)) > .02; let ms = 0; ctx.flytt(mal, 0);
     if (borte) { rydKart(); if (o.kant) K.tegnFigurer(kantkart(o, 0, 1)); K.fly({ lat: o.lat, lon: o.lon, zoom: z }, { tak: o.tak || 2400 }); ms = K.reise?.ms || 0; }
     await Promise.all([klar(x.s.scene), vent(ms * .86)]); if (min !== nr) return;
     hold = null; laas = o; lysT = 0; if (o.kant) ctx.sett({ om: 1, ramme: 1 }); ton('3d', 480); await vent(Math.max(500, ms * .14)); if (min !== nr) return;
