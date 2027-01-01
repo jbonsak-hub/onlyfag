@@ -34,10 +34,16 @@ export function lapp(b, U, { felles = '', farge = '', lys = '', hav = true } = {
 }
 /** Omlandet får samme farger, skygge og dis som blokka. farge er GLSL der c er fargen og vW stedet. */
 export function lappOmland(om, U, { felles = '', farge = '', lys = '', fyll = '' } = {}) {
-  const o = om.mesh.material; Object.assign(o.uniforms, U, { uSolH: { value: F('#fff') } }); o.uniforms.uHull.value.multiplyScalar(.945); // litt overlapp, ellers vises skjøten som en stiplet strek
-  o.vertexShader = 'varying vec2 v;varying vec3 vW;void main(){v=uv;vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}';
-  if (fyll) { om.mesh.scale.set(5, 1, 5); o.vertexShader = o.vertexShader.replace('v=uv;', 'v=(uv-.5)*5.+.5;'); o.fragmentShader = o.fragmentShader.replace('uA*(1.-smoothstep(.72,1.,r))', 'uA'); farge = `{vec2 kv=abs(v-.5)*2.;c=mix(c,${fyll},smoothstep(.80,.985,max(max(kv.x,kv.y),length(kv)*.82)));}` + farge; }
-  o.fragmentShader = o.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;uniform vec3 uSolH;${FELLES}${felles}`).replace('vec3 c=texture2D(uT,v).rgb;', `vec3 c=texture2D(uT,v).rgb;float hv=smoothstep(1.15,1.7,(c.b+.008)/(c.r+.008));${farge}c*=uSolH*mix(.34,1.,skySk(vW));{vec3 V=normalize(cameraPosition-vW);float fr=pow(1.-clamp(V.y,0.,1.),4.);c=mix(c,uHimF,hv*(.05+.62*fr));}${lys}c=iDis(c,vW);`).replace('#include <colorspace_fragment>', '#include <tonemapping_fragment>\n#include <colorspace_fragment>'); return o;
+  const { uT, uA, uHull } = om.mesh.material.uniforms; uHull.value.multiplyScalar(.945); // litt overlapp, ellers vises skjøten som en stiplet strek
+  if (fyll) { om.mesh.scale.set(5, 1, 5); farge = `{vec2 kv=abs(v-.5)*2.;c=mix(c,${fyll},smoothstep(.80,.985,max(max(kv.x,kv.y),length(kv)*.82)));}` + farge; }
+  return om.mesh.material = new THREE.ShaderMaterial({ uniforms: { ...U, uT, uA, uHull, uSolH: { value: F('#fff') } }, transparent: true, depthWrite: false, vertexShader: `varying vec2 v;varying vec3 vW;void main(){v=${fyll ? '(uv-.5)*5.+.5' : 'uv'};vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`, fragmentShader: `varying vec2 v;varying vec3 vW;uniform sampler2D uT;uniform float uA;uniform vec4 uHull;uniform vec3 uSolH;
+    #include <common>
+    ${FELLES}${felles}
+    void main(){vec2 q=abs(v-.5);if(q.x<uHull.x&&q.y<uHull.y)discard;vec3 c=texture2D(uT,v).rgb;float hv=smoothstep(1.15,1.7,(c.b+.008)/(c.r+.008));${farge}c*=uSolH*mix(.34,1.,skySk(vW));{vec3 V=normalize(cameraPosition-vW);float fr=pow(1.-clamp(V.y,0.,1.),4.);c=mix(c,uHimF,hv*(.05+.62*fr));}${lys}c=iDis(c,vW);
+    gl_FragColor=vec4(c,uA${fyll ? '' : '*(1.-smoothstep(.72,1.,length(v-.5)*2.))'});
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    }` });
 }
 /** Fjellene rundt blokka: høydene langs kanten fortsetter utover med nye rygger og synker sakte, farget med bildet av omlandet. Da har landskapet ingen kant. tone(x, z) retter opp at bildene er ulikt lyse. */
 export function skjort(A, U, { til = 2.6, ringer = 20, felles = '', farge = '', tone = () => 1, rygg = .5 } = {}) {
