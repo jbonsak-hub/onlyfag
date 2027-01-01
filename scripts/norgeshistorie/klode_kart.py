@@ -1,5 +1,5 @@
 # python3 klode_kart.py plater.npz <utmappe> [plate|felt|norge]… – bildene kloden trenger i tillegg til høyde og skygge fra fortid/
-# klode-plate.webp: R plata, G naboplata.   klode-felt.webp: sju gråtonekart under hverandre (se LAG), i millioner år der ikke annet står (2,2 per trinn)
+# klode-plate.webp: R plata, G naboplata, B når landet kom til (3 mill. år per trinn, 255 = alltid).   klode-felt.webp: sju gråtonekart under hverandre (se LAG), i millioner år der ikke annet står (2,2 per trinn)
 # klode-norge.webp: avstanden til Norges grense (Natural Earth 1:10 mill.), 0,02 jordradier hver vei, sett rett ned på 69° N 17° Ø
 import sys, gzip, json, numpy as np
 from PIL import Image, ImageDraw
@@ -52,19 +52,23 @@ LUKK = [(150, 424, [(62, -1), (62.5, 6), (66, 14), (70, 20), (72, 14), (78, -2),
   (112, 620, [(10, -60), (6, -44), (-4, -28), (-12, -30), (-40, -48), (-56, -50), (-56, -70), (-38, -60), (0, -52)]), (112, 620, [(8, -20), (-2, -2), (-4, 4), (-20, 6), (-38, 12), (-40, 30), (-30, 36), (-30, 16), (2, 12), (6, -4), (10, -12)]), (160, 620, [(-38, 24), (-36, 40), (-12, 54), (4, 54), (14, 56), (12, 44), (-4, 36), (-16, 34), (-32, 26)]), (150, 620, [(-8, 46), (-10, 56), (-28, 52), (-28, 40), (-16, 40)]), (128, 620, [(10, 68), (22, 62), (24, 92), (6, 86), (4, 76)]), (130, 620, [(-58, -20), (-60, 88), (-72, 88), (-74, -20)]), (92, 620, [(-60, 88), (-60, 165), (-76, 168), (-72, 88)]), (92, 620, [(-30, 112), (-32, 138), (-38, 148), (-46, 150), (-44, 130), (-38, 110)]), (132, 620, [(-16, 108), (-18, 124), (-34, 118), (-38, 110), (-26, 106)]), (82, 620, [(-20, 150), (-38, 148), (-48, 148), (-46, 156), (-22, 160)]), (82, 620, [(-16, 156), (-34, 156), (-54, 164), (-54, 179), (-30, 179)]), (26, 620, [(30, 31), (28, 36), (12, 46), (14, 56), (10, 52), (10, 42), (20, 35)]), (95, 620, [(-60, -75), (-60, -40), (-76, -20), (-78, -70)])]
 # Innlandsisen på sitt største for rundt 21 000 år siden (grovt)
 IS = [[(51.5, -11), (51.6, -4), (53, 0), (55, 4), (55.5, 9), (53, 12), (52.5, 18), (54, 26), (57.5, 34), (61, 42), (65, 48), (69, 55), (73, 66), (77, 72), (81, 66), (82, 30), (81, 8), (77, 8), (71, 14), (66, 8), (62.5, 2), (61, -6), (57, -11)], [(80, -60), (77, -74), (66, -60), (58, -58), (50, -52), (45.5, -56), (42, -66), (40.5, -74), (41, -82), (39.5, -88), (43, -94), (45.5, -100), (48, -110), (47.5, -122), (50, -129), (56, -136), (59.5, -148), (57, -158), (61, -158), (63, -146), (64.5, -138), (68, -136), (72, -126), (77, -120), (82, -92), (83.3, -70)], [(64.6, -25), (66.8, -23), (66.8, -14), (63, -14), (63, -24)]]
+def ungt():
+    """Land som kom til siden: avstanden inn i det gamle landet (128 på kanten, 0,6 per km, ujevn kyst), og alderen på det nye landet som ligger nærmest (3 mill. år per trinn)."""
+    R = np.random.default_rng(11); kyst = sum(k * (lambda q: q / q.std())(nd.gaussian_filter(R.standard_normal((h, w)), (s, s * 1.5), mode=('nearest', 'wrap'))) for s, k in [(5, 40), (2.4, 28), (1.2, 15)]); best, ald = np.full((h, w), 1e4, np.float32), np.full((h, w), 765., np.float32)
+    for x, p in sorted(FODT, key=lambda q: -q[0]): m = flate(p) > .4; d = naermest(m, 700) - naermest(~m, 700); n = (d < best) | (d < -60); best = np.where(n, d, best); ald = np.where(n & (d < 330), x, ald)
+    return np.clip(128 + .6 * (best + np.clip(kyst, -120, 120) - 20), 0, 255), ald / 3
 def felter():
     _, _, avst = plater(); a = np.asarray(Image.fromarray(np.minimum(avst, 210).astype(np.float32)).resize((w, h), Image.BOX)); G = {'avst': a * 1.2}
     G['ung'] = mal(130, GAMMEL + UNG, 2.2) / 2.2; G['kal'] = belte(KAL, 3.2) * 330; G['var'] = belte(VAR, 3) * 330
     f = np.full((h, w), 255, np.float32)
-    for x, p in FODT: m = flate(p) > .4; f[m] = np.minimum(f[m], round(x / 2.2))
-    G['fodt'] = myk(f, .8); til, fra, vekt = np.zeros((h, w), np.float32), np.zeros((h, w), np.float32), np.zeros((h, w), np.float32)
+    G['fodt'] = ungt()[0]; til, fra, vekt = np.zeros((h, w), np.float32), np.zeros((h, w), np.float32), np.zeros((h, w), np.float32)
     for x, y, p in LUKK: m = myk(flate(p), 3); n = m > vekt; til = np.where(n, x / 2.2, til); fra = np.where(n, y / 2.2, fra); vekt = np.maximum(vekt, m)
     til = np.where(vekt < .25, 255, myk(til, 1.2)); G['lukktil'] = np.where(vekt < .25, 255, til); G['lukkfra'] = np.where(vekt < .25, 0, myk(fra, 1.2))
     i = np.zeros((h, w), np.float32)
     for p in IS: m = flate(p) > .5; i = np.maximum(i, np.where(m, .12 + .88 * np.minimum(naermest(~m, 2600) / 1150, 1) ** .6, 0))
     G['is'] = myk(i, 1.6) * 255; return G
 LAG = ['avst', 'ung', 'kal', 'var', 'fodt', 'lukktil', 'lukkfra', 'is']
-if 'plate' in HVA: f, n, _ = plater(); Image.fromarray(np.stack([f, n, n * 0], -1).astype(np.uint8)).save(ut + 'klode-plate.webp', lossless=True, quality=100, method=6)
+if 'plate' in HVA: f, n, _ = plater(); Image.fromarray(np.stack([f, n, np.repeat(np.repeat(np.round(ungt()[1]), 2, 0), 2, 1)], -1).astype(np.uint8)).save(ut + 'klode-plate.webp', lossless=True, quality=100, method=6)
 if 'felt' in HVA: G = felter(); Image.fromarray(np.concatenate([np.clip(np.round(G[k]), 0, 255) for k in LAG]).astype(np.uint8)).save(ut + 'klode-felt.webp', quality=82, method=6)
 if 'norge' in HVA:
     land = json.load(gzip.open(__file__.rsplit('/scripts/', 1)[0] + '/assets/geography/sources/worldle/countries-10m.json.gz'))['Norge']['polygons']; n, S = 1024, .2216; im = Image.new('L', (n, n), 0); la0, lo0 = np.radians([69, 17])

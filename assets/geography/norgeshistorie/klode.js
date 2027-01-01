@@ -49,30 +49,35 @@ const FS_HAV = FELLES + `void main(){ float kant, r; vec3 N = kule(kant, r); if 
 const FS_LAND = FELLES + `uniform mat3 uV; uniform vec4 uQ[33]; uniform int uId; uniform float uLod, uIs, uVeg, uTorr, uSor; uniform sampler2D uHoyde, uSkygge, uPlate, uF0, uF1;
 vec3 dreid(vec4 q, vec3 v){ return v + 2. * cross(q.yzw, cross(q.yzw, v) + q.x * v); }
 float meter(float k){ k = (k * 255. - 128.) / 127.; return k * abs(k) * 6000.; }
+// Havbunnen utenfor en kyst: e er avstanden innover land i km
+float kant_(float e){ return e < 0. ? mix(-120., -6300., smoothstep(-20., -150., e)) + e * 2. : 25. + e * 26.; }
 void main(){
   float kant, r; vec3 N = kule(kant, r); if (kant <= 0.) discard; vec3 v = uV * N, n = uM * N; vec2 uv = vec2(atan(v.y, v.x) * .15915494 + .5, .5 - asin(clamp(v.z, -1., 1.)) * .31830989);
-  ivec2 id = ivec2(textureLod(uPlate, uv, 0.).rg * 255. + .5); vec4 f = textureLod(uF0, uv, 0.), g = textureLod(uF1, uv, 0.); float inni = f.r * 212.; if (id.r != uId) { if (id.g != uId) discard; inni = -inni; } if (inni < -70.) discard;
-  int annen = id.r == uId ? id.g : id.r; float lod = uLod - .5 * log2(max(N.z, .08)) * .6, k = textureLod(uHoyde, uv, lod).r, h = meter(k), s = textureLod(uSkygge, uv, lod).r, st = ru(v * 2.3), sf = ru(v * 7. + .2);
+  vec3 pl = textureLod(uPlate, uv, 0.).rgb; ivec2 id = ivec2(pl.rg * 255. + .5); vec4 f = textureLod(uF0, uv, 0.), g = textureLod(uF1, uv, 0.); float inni = f.r * 212.; if (id.r != uId) { if (id.g != uId) discard; inni = -inni; } if (inni < -70.) discard;
+  int annen = id.r == uId ? id.g : id.r; float lod = uLod - .5 * log2(max(N.z, .08)) * .6, k = textureLod(uHoyde, uv, lod).r, h = meter(k), s = textureLod(uSkygge, uv, lod).r, stor = ru(v * .62 + .17), st = ru(v * 2.3), sf = ru(v * 7. + .2);
   // Der to plater har glidd fra hverandre midt på land, får kanten en egen sokkel
-  if (annen > 0) { float av = length(dreid(uQ[uId], v) - dreid(uQ[annen], v)) * 6371.; float e = inni + (sf - .5) * 190.; h = min(h, mix(9000., e < 0. ? e * 40. - 2500. : e < 70. ? mix(-2500., -150., e / 70.) : e < 120. ? mix(-150., 30., (e - 70.) / 50.) : 30. + (e - 120.) * 60., smoothstep(90., 320., av))); }
+  if (annen > 0) { float av = length(dreid(uQ[uId], v) - dreid(uQ[annen], v)) * 6371.; h = mix(h, min(h, kant_(inni - 62. + ((st - .5) * 460. + (sf - .5) * 260.) * (1. - smoothstep(150., 205., inni)))), smoothstep(90., 320., av)); }
   // Land som er yngre enn dette, finnes ikke ennå
-  float fodt = g.r * 561., ung = smoothstep(fodt * 1.12 + 2., fodt * .8, uT); if (g.r < .97) h = mix(-6000., h, ung);
+  h = mix(h, min(h, kant_((g.r * 255. - 128.) / .6)), smoothstep(pl.b * 765., pl.b * 765. + 12., uT));
   if (h < -5900.) discard;
   // Sokkel som var land mellom kontinentene før de gled fra hverandre
   float lt = g.g * 561., lf = g.b * 561., torr = smoothstep(lt * .9, lt * 1.06, uT) * smoothstep(lf + 6., lf - 10., uT) * step(g.g, .97); if (h < 0.) h = mix(h, 60. + 120. * st, torr * smoothstep(-5200., -2600., h));
   h += uIs * 115. * step(h, 0.);
   // Terrenget: dagens fjell så lenge de har stått der, eldre fjellkjeder i sin tid
-  float alder = f.g * 561., naa = 1. - smoothstep(alder * .45, alder * 1.15, uT), kal = f.b * smoothstep(436., 418., uT) * (1. - .85 * smoothstep(400., 352., uT)), var = f.a * smoothstep(338., 316., uT) * (1. - .8 * smoothstep(285., 235., uT)), fjell = max(naa, max(kal, var) * 1.1), rel = clamp(fjell, 0., 1.);
-  float hoy = max(0., h) * rel + (1. - rel) * (80. + 420. * st * st); vec3 gr = vec3(0); { vec4 a = sus(v * 5.), b = sus(v * 11. + .3), c = sus(v * 23. + .6); gr = (a.gba - .5) * 1. + (b.gba - .5) * .8 + (c.gba - .5) * .55; } gr -= v * dot(gr, v); vec3 Ls = transpose(uV) * vec3(0); float ras = dot(gr, uV * SOL);
-  float m = mix(1. - ras * .55 * (1. - uLiten * .7), .12 + s * 1.76, rel); float land = smoothstep(-3., 3., h); if (h < 0.) m = mix(1., m, .25 * smoothstep(-400., 0., h));
-  // Klima etter breddegraden på den tida
-  float la = abs(asin(clamp(n.z, -1., 1.))) * 57.29578, lk = la + 15. * (st - .5), vaat = max(exp(-pow(lk / 12., 2.)) * (1. - uTorr), smoothstep(34., 50., lk) * (1. - .55 * uTorr)), kald = smoothstep(58., 74., lk);
-  vec3 stein = mix(mix(lin(vec3(.56, .46, .38)), lin(vec3(.62, .40, .28)), smoothstep(.35, .65, st)), lin(vec3(.47, .44, .42)), smoothstep(.45, .7, sf)), sand = mix(lin(vec3(.83, .68, .47)), lin(vec3(.76, .50, .32)), smoothstep(.4, .62, st + uTorr * .12)), skog = mix(lin(vec3(.15, .33, .14)), lin(vec3(.30, .42, .20)), smoothstep(.35, .65, sf)), tundra = lin(vec3(.50, .49, .37));
-  vec3 gront = mix(mix(sand, lin(vec3(.55, .53, .30)), smoothstep(.12, .4, vaat)), skog, smoothstep(.3, .7, vaat)); gront = mix(gront, tundra, kald); vec3 bakke = mix(mix(stein, sand, .35 * (1. - vaat)), gront, uVeg); bakke = mix(bakke, mix(stein, lin(vec3(.60, .54, .48)), .5), smoothstep(900., 3200., hoy) * .8);
+  float alder = f.g * 561., naa = 1. - smoothstep(alder * .45, alder * 1.15, uT), kal = f.b * smoothstep(436., 418., uT) * (1. - .85 * smoothstep(400., 352., uT)), var = f.a * smoothstep(338., 316., uT) * (1. - .8 * smoothstep(285., 235., uT)), rel = clamp(naa, 0., 1.), kjede = smoothstep(.3, .95, max(kal, var) + (st - .5) * 1.1 + (sf - .5) * .7) * (1. - rel);
+  vec4 a = sus(v * 4.6), b = sus(v * 10. + .3), c = sus(v * 21. + .6), d0 = sus(v * 1.9 + .5); vec3 gr = (d0.gba - .5) * .9 + (a.gba - .5) * .62 + (b.gba - .5) * .4, gk = (.5 - a.gba) * sign(a.r - .5) * 1.4 + (.5 - b.gba) * sign(b.r - .5) * .95 + (.5 - c.gba) * sign(c.r - .5) * .35; vec3 Ls = uV * SOL; gr -= v * dot(gr, v); gk -= v * dot(gk, v);
+  float aas = .35 + .65 * smoothstep(.44, .62, stor), rygg = 1. - .55 * abs(2. * a.r - 1.) - .45 * abs(2. * b.r - 1.), demp = 1. - uLiten * .6, hoy = max(0., h) * rel + (1. - rel) * (80. + 420. * st * st) + kjede * 5600. * rygg;
+  float m = mix(1. - dot(gr, Ls) * .62 * aas * demp + clamp(s - .5, -.07, .07) * 1.1, .12 + s * 1.76, rel); m = mix(m, clamp(.94 - dot(gk, Ls) * 1.05 * demp, .3, 1.6), kjede); float land = smoothstep(-3., 3., h); if (h < 0.) m = mix(1., m, .25 * smoothstep(-400., 0., h));
+  // Klima etter breddegraden på den tida, med ujevne overganger og litt mer regn ved kysten
+  float la = abs(asin(clamp(n.z, -1., 1.))) * 57.29578, lk = la + 44. * (stor - .5) + 15. * (st - .5), naer = smoothstep(500., 30., h) * .5 + .5 * smoothstep(210., 60., abs(inni)), vaat = clamp(max(exp(-pow(lk / 13., 2.)) * (1. - uTorr), smoothstep(33., 52., lk) * (1. - .55 * uTorr)) + (naer - .35) * .22 * (1. - smoothstep(22., 30., abs(la - 24.) + 22. * step(24., la) * 0.)), 0., 1.), kald = smoothstep(56., 74., lk);
+  vec3 stein = mix(lin(vec3(.60, .49, .39)), lin(vec3(.70, .52, .38)), smoothstep(.38, .6, st)); stein = mix(stein, lin(vec3(.50, .455, .42)), smoothstep(.5, .66, stor) * .75); stein = mix(stein, lin(vec3(.745, .62, .47)), smoothstep(.52, .7, sf) * .5);
+  vec3 sand = mix(lin(vec3(.86, .74, .55)), lin(vec3(.80, .64, .45)), smoothstep(.38, .62, st)); sand = mix(sand, lin(vec3(.73, .51, .35)), smoothstep(.44, .62, stor) * .8); sand = mix(sand, lin(vec3(.60, .47, .36)), smoothstep(.54, .74, sf) * .28);
+  vec3 steppe = mix(lin(vec3(.66, .61, .39)), lin(vec3(.53, .55, .31)), smoothstep(.4, .6, sf)), skog = mix(lin(vec3(.145, .30, .135)), lin(vec3(.235, .385, .18)), smoothstep(.38, .62, st)) * (.82 + .36 * sf), tundra = mix(lin(vec3(.52, .50, .38)), lin(vec3(.43, .45, .37)), smoothstep(.4, .6, st));
+  vec3 gront = mix(mix(sand, steppe, smoothstep(.1, .42, vaat)), skog, smoothstep(.34, .8, vaat)); gront = mix(gront, tundra, kald); vec3 bakke = mix(mix(stein, sand, .3 * (1. - vaat)), gront, uVeg); bakke = mix(bakke, mix(stein, lin(vec3(.57, .51, .46)), .55), max(smoothstep(900., 3200., hoy) * .8, kjede * .55));
   // Snø og is
-  float lin_ = mix(5200., 700., pow(la / 90., 1.35)) + 1100. * smoothstep(3., 34., uT) * smoothstep(330., 300., uT), sno = smoothstep(lin_, lin_ + 800., hoy) * rel * .92; if (uId == 30) sno = max(sno, 1. - smoothstep(32.5, 35.5, uT)); if (uId == 4) sno = max(sno, (1. - smoothstep(2.5, 3.6, uT)) * smoothstep(8., 60., h)); sno = max(sno, smoothstep(uSor - 1.5, uSor + 1.5, -asin(clamp(n.z, -1., 1.)) * 57.29578 + 9. * (sf - .5))); float isk = g.a; sno = max(sno, smoothstep(.985 - uIs * .93, 1.03 - uIs * .93, isk) * step(.01, uIs)); land = max(land, sno * step(.02, isk) * step(.01, uIs));
+  float lin_ = mix(5200., 700., pow(la / 90., 1.35)) + 1100. * smoothstep(3., 34., uT) * smoothstep(330., 300., uT), sno = smoothstep(lin_, lin_ + 800., hoy) * max(rel, kjede) * .92; if (uId == 30) sno = max(sno, 1. - smoothstep(32.5, 35.5, uT)); if (uId == 4) sno = max(sno, (1. - smoothstep(2.5, 3.6, uT)) * smoothstep(8., 60., h)); sno = max(sno, smoothstep(uSor - 2., uSor + 2., -asin(clamp(n.z, -1., 1.)) * 57.29578 + 14. * (st - .5) + 9. * (sf - .5))); float isk = g.a; sno = max(sno, smoothstep(.985 - uIs * .93, 1.03 - uIs * .93, isk) * step(.01, uIs)); land = max(land, sno * step(.02, isk) * step(.01, uIs));
   bakke = mix(bakke, vec3(.80, .87, .93), sno); m = mix(m, mix(1., m, .45), sno);
-  vec3 c = mix(hav(max(0., -h), n, N), bakke, land); c = sol(c, N, m) + glans(N) * (1. - land); ut = vec4(film(c), 1.) * kant * uDekk; gl_FragDepth = clamp(.5 - h / 16000., .02, .97);
+  vec3 c_ = mix(hav(max(0., -h), n, N), bakke, land); c_ = sol(c_, N, m) + glans(N) * (1. - land); ut = vec4(film(c_), 1.) * kant * uDekk; gl_FragDepth = clamp(.5 - h / 16000., .02, .97);
 }`;
 const FS_LUFT = FELLES + `uniform float uEkv, uRing, uDpr, uNorge; uniform vec3 uNo; uniform mat3 uVb; uniform sampler2D uKart;
 void main(){
