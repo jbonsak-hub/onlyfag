@@ -1,8 +1,8 @@
 /* Urtida: de eldste steinene i Finnmark, den første fjellkjeden i Sør-Norge og sletta den ble slitt ned til. */
-import { Blokk, bl, klem, klokke, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=1';
-import { Dotter } from '../blokk3d/roeyk.js?v=1';
-import { engang } from '../trinn/samle.js?v=1';
-import { slette } from './slette.js?v=1';
+import { Blokk, bl, klem, klokke, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=2';
+import { Dotter } from '../blokk3d/roeyk.js?v=2';
+import { engang } from '../trinn/samle.js?v=2';
+import { slette } from './slette.js?v=2';
 const mobil = innerWidth < 700, L = 560, B = 330, ROER = [[-120, -6, 1], [-62, -4, .7], [-176, -40, .8], [-96, -70, .9]];
 /* Et mørkt hav med bare øyer. I snittet strømmer varmt, jernrikt vann ut av havbunnen, og jernet legger seg i striper. */
 function urhav() {
@@ -13,8 +13,8 @@ function urhav() {
     hav: { topp: (x, z, s, t) => .9 * Math.sin(x * .05 + t * .9) + .7 * Math.sin(z * .07 - t * .7 + x * .02), dyp: 46, farge: '#25493f', snitt: .78, tett: .85 }, flate: { gress: '#77706a', skog: '#77706a', fjell: '#7d746f', fjell2: '#4f4946', sand: '#6b625c', bunn: '#3b3a36', klar: 7 } });
   b.U.uSkog.value = 0; b.U.uGrunt.value.set('#4f7f6a'); b.U.uDypt.value.set('#15302c'); b.vM.uniforms.uA.value.set('#5f9580'); b.vM.uniforms.uB.value.set('#173b38'); b.U.uSjo.value = 0; b.G.visible = false; return b;
 }
-export default async function (rigg, ctx) {
-  const M = rigg.motor(); let U, D, R; const LAST = { 10: async () => { U = urhav(); D = new Dotter(700); U.G.add(D.m); M.S.add(U.G); }, 11: async () => { R = await slette(); M.S.add(R.G); } }, klar = engang(LAST, () => ctx.be());
+export default async function (rigg, ctx, rot) {
+  const M = rigg.motor(); let U, D, R; const LAST = { 10: async () => { U = urhav(); D = new Dotter(700); U.G.add(D.m); rot.add(U.G); }, 11: async () => { R = await slette(); rot.add(R.G); } }, klar = engang(LAST, () => ctx.be());
   const hav = { x: 4, y: -36, z: -96, d: mobil ? 690 : 720, az: -19, el: 19, fov: 30, bredt: 1.55 }, fj = { x: 6, y: -34, z: -120, d: mobil ? 720 : 760, az: -17, el: 25, fov: 30, bredt: 1.58 };
   let dyp = '', merk = false, under = false; const mx = innerWidth < 700 || innerHeight < 480 ? -165 : 150, mantelen = { id: 'mantel', t: 'Mantelen', p: () => R ? [mx, R.mantel(mx, ctx.s) - 15, 1] : null, klasse: 'navn' }; const prove = { id: 'granitt', t: '', p: () => R ? [-52, R.prove(ctx.s), 1] : null, d: [70, 40], klasse: 'pa' }, visProve = S => { if (!R || !merk) return; const h = R ? R.b.hoyde(-52, 0) : 0, km = Math.max(0, Math.round((h - R.prove(S)) * .25)), t = km ? `Granitt, ca. ${km} km nede` : 'Granitten er kommet til overflata'; if (t !== dyp) { dyp = t; prove.t = t; M.sett(under ? [prove, mantelen] : [prove]); } };
   return {

@@ -1,10 +1,10 @@
 /* Starten av oldtida: Norge langt mot sør på kloden, havet som flommer over sletta, og livet på havbunnen. */
-import { Blokk, bl, klem, myk, ru, rutenett } from '../blokk3d/blokk.js?v=1';
-import { THREE } from '../blokk3d/motor.js?v=1';
-import { fro } from '../blokk3d/roeyk.js?v=1';
-import { engang } from '../trinn/samle.js?v=1';
-import { slette } from './slette.js?v=1';
-import { lagDyr } from './dyr.js?v=1';
+import { Blokk, bl, klem, myk, ru, rutenett } from '../blokk3d/blokk.js?v=2';
+import { THREE } from '../blokk3d/motor.js?v=2';
+import { fro } from '../blokk3d/roeyk.js?v=2';
+import { engang } from '../trinn/samle.js?v=2';
+import { slette } from './slette.js?v=2';
+import { lagDyr } from './dyr.js?v=2';
 const mobil = innerWidth < 700, L = 560, B = 330;
 /* Et stykke havbunn på omtrent ni meter: svart skifer, kalkstein med skall og grunnfjell nederst */
 function bunn() {
@@ -25,8 +25,8 @@ function vann(tid) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1500, 620), new THREE.ShaderMaterial({ uniforms: { uTid: tid }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `precision highp float;varying vec2 v;uniform float uTid;float s(float x){return .5+.5*sin(x);}void main(){float x=v.x*9.+(1.-v.y)*2.3,a=s(x*2.1+uTid*.21)*s(x*3.7-uTid*.16+1.3)*s(x*.9+uTid*.07);a+=.5*s(x*7.3+uTid*.3)*s(x*4.1-uTid*.2);gl_FragColor=vec4(vec3(.42,.86,.84)*a*pow(v.y,1.6)*.42*smoothstep(0.,.15,v.x)*smoothstep(1.,.85,v.x),1.);}` })); m.position.set(0, 250, -150); m.renderOrder = 4;
   const n = 320, g = new THREE.BufferGeometry(), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[3 * i] = (fro(i) - .5) * 900; a[3 * i + 1] = fro(i + 400) * 330; a[3 * i + 2] = -fro(i + 900) * 420 + 90; } g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const p = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { uTid: tid }, transparent: true, depthWrite: false, vertexShader: 'uniform float uTid;varying float a;void main(){vec3 q=position;q.y=mod(q.y-uTid*3.,330.);q.x+=8.*sin(uTid*.2+position.z*.05);vec4 m=modelViewMatrix*vec4(q,1.);a=.5*smoothstep(0.,24.,q.y)*smoothstep(330.,280.,q.y);gl_PointSize=clamp(1900./-m.z,1.,5.);gl_Position=projectionMatrix*m;}', fragmentShader: 'precision mediump float;varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(.78,.93,.9,a*smoothstep(.5,.1,d));}' })); p.frustumCulled = false; p.renderOrder = 5; const G = new THREE.Group(); G.add(m, p); return G;
 }
-export default async function (rigg, ctx) {
-  const M = rigg.motor(); let R, H, D, V; const LAST = { 12: async () => { R = await slette(); M.S.add(R.G); }, 13: async () => { H = bunn(); D = lagDyr(); V = vann(D.tid); D.G.add(V); H.G.add(D.G); M.S.add(H.G); } }, klar = engang(LAST, () => ctx.be());
+export default async function (rigg, ctx, rot) {
+  const M = rigg.motor(); let R, H, D, V; const LAST = { 12: async () => { R = await slette(); rot.add(R.G); }, 13: async () => { H = bunn(); D = lagDyr(); V = vann(D.tid); D.G.add(V); H.G.add(D.G); rot.add(H.G); } }, klar = engang(LAST, () => ctx.be());
   const tk = { x: 4, y: -30, z: -128, d: mobil ? 720 : 760, az: -17, el: 26, fov: 30, bredt: 1.58 }, bk = { x: 0, y: 22, z: -78, d: mobil ? 640 : 640, az: -14, el: 13, fov: 30, bredt: 1.4 }, taake = new THREE.Fog('#0f4a5c', 560, 1350);
   const TR = [[-60, -34, 30, .9, 21], [96, -58, 26, -.7, 17], [-150, -92, 34, .6, 24], [30, -128, 30, -.8, 20], [176, -120, 26, .8, 23], [-236, -40, 20, .7, 15], [226, -36, 22, -.9, 16], [-96, -186, 30, .6, 25], [120, -214, 34, -.6, 22], [-20, -262, 30, .5, 26], [232, -232, 26, .7, 20]], spr = { p: null, q: null };
   return {

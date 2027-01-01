@@ -1,18 +1,18 @@
 /* Vulkanutbrudd, del 2: fire typer utbrudd, så typene vulkaner. Hver scene bygges første gang den trengs (se vulkan-typer-utbrudd.js, -fjell.js og -andre.js). */
-import { fmt } from '../trinn/trinn.js?v=1';
-import { merk, tilKart, tin, vent } from './vulkan-inni-bytte.js?v=1';
-const mobil = innerWidth < 700, A = f => () => import(`./vulkan-typer-${f}.js?v=1`), UT = A('utbrudd'), FJ = A('fjell'), AN = A('andre');
+import { fmt } from '../trinn/trinn.js?v=2';
+import { merk, tilKart, tin, vent } from './vulkan-inni-bytte.js?v=2';
+const mobil = innerWidth < 700, A = f => () => import(`./vulkan-typer-${f}.js?v=2`), UT = A('utbrudd'), FJ = A('fjell'), AN = A('andre');
 const LAGE = { 10: [UT, 'rolig'], 11: [UT, 'smell'], 12: [UT, 'pliniansk'], 13: [UT, 'vannmagma'], 14: [FJ, 'skjold'], 15: [FJ, 'strato'], 16: [FJ, 'sinder'], 17: [FJ, 'storrelser'], 18: [AN, 'spalte'], 18.4: [AN, 'dom'], 19: [AN, 'kaldera'], 19.4: [AN, 'oslo'] };
 // Paricutín: u går fra 0 til 1 den første uka, til 2 etter to måneder og til 3 da utbruddet sluttet
 const bl = (a, b, u) => a + (b - a) * u, dager = u => u < 1 ? 7 * u : u < 2 ? bl(7, 61, (u - 1) ** 1.6) : bl(61, 3300, (u - 2) ** 2);
 export const meter = u => u < 1 ? 150 * u ** .75 : u < 2 ? bl(150, 330, u - 1) : bl(330, 424, Math.min(1, (u - 2) ** .8));
 const siden = d => d < 1 ? 'første dag' : d < 13.5 ? `${Math.round(d)} dag${d < 1.5 ? '' : 'er'}` : d < 59 ? `${Math.round(d / 7)} uker` : d < 330 ? `${Math.round(d / 30.4)} måneder` : `${Math.round(d / 365)} år`;
 const K0 = { fov: 30, bredt: 1.5 }, k = (x, y, z, d, az, el, bredt = 1.5) => ({ ...K0, x, y, z, d, az, el, bredt });
-export default async function (rigg, ctx) {
+export default async function (rigg, ctx, rot) {
   const X = {}, venter = {}; let synlig = null;
   // En scene som er klar, gir null, så steget vises med en gang
   const klar = n => {
-    if (X[n] || !LAGE[n]) return null; const p = venter[n] ??= (async () => { const [fil, navn] = LAGE[n], M = rigg.motor(), x = await (await fil())[navn](M); x.G.visible = false; M.S.add(x.G); X[n] = x; M.r.compileAsync?.(x.G, M.kam, M.S)?.catch(() => {}); })().finally(() => { delete venter[n]; });
+    if (X[n] || !LAGE[n]) return null; const p = venter[n] ??= (async () => { const [fil, navn] = LAGE[n], M = rigg.motor(), x = await (await fil())[navn](M); x.G.visible = false; rot.add(x.G); X[n] = x; M.r.compileAsync?.(x.G, M.kam, M.S)?.catch(() => {}); })().finally(() => { delete venter[n]; });
     if (ctx.s.scene === n) vent(rigg, ctx, n, p, () => !!X[n]); return p;
   };
   // Stedet en merkelapp peker på, når scenen er klar

@@ -1,11 +1,11 @@
 /* To kontinenter møtes: Himalaya. India kommer fra venstre (sør), Asia ligger til høyre (nord). Nullpunktet er havflata ved kysten av Asia.
    Skorpa til India deles i fire flak av skrå forkastninger. Et flak som glir oppover en forkastning, løftes like mye som det flyttes, så flakene ligger alltid tett inntil hverandre.
    S: lukk havet lukkes (0–1) · gli plata flytter seg · kol sammenpressing (0–1) · rot skorpa stikker dypere ned · los havbunnen som har sunket, løsner · skj skjelv · smelt · fos fossilet · pil */
-import { klem } from '../trinn/trinn.js?v=1';
-import { blend, bolger, fro, linje, myk, rekke, ru, ru3, skyer, ved } from './tegn.js?v=1';
-import { fjell, legg } from './land.js?v=1';
-import { lagPlate } from './plate.js?v=1';
-import { pil } from './subduksjon.js?v=1';
+import { klem } from '../trinn/trinn.js?v=2';
+import { blend, bolger, fro, linje, myk, rekke, ru, ru3, skyer, ved } from './tegn.js?v=2';
+import { fjell, legg } from './land.js?v=2';
+import { lagPlate } from './plate.js?v=2';
+import { pil } from './subduksjon.js?v=2';
 const H = -62, VP = [-520, H], AVST = 430, TAN = .532, TOPP = -5, BUNN = 58, P = (x, y, f) => [VP[0] + (x - VP[0]) * f, H + (y - H) * f];
 const FX = [0, -440, -330, -220, -110, 0], LOFT = [0, 14, 20, 23, 23, 0], SKYV = LOFT.map((h, i) => i === 5 ? 34 : h / TAN); // hvor forkastningene starter, hvor mye hvert flak løftes og skyves
 /** Toppen av sandhaugen foran Asia */

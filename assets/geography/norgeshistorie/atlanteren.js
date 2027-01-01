@@ -1,11 +1,11 @@
 /* Atlanterhavet: Norge og Grønland skiller lag, og havet vokser til i dag. Scene 50–59. */
-import { THREE } from '../blokk3d/motor.js?v=1';
-import { fmt, klem } from '../trinn/trinn.js?v=1';
-import { engang } from '../trinn/samle.js?v=1';
-import { bl, myk } from '../blokk3d/blokk.js?v=1';
-import { fro } from '../blokk3d/roeyk.js?v=1';
-import { atlanter, avstand, B, K, KYST, V } from './atlanteren-blokk.js?v=1';
-import { ild } from './atlanteren-ild.js?v=1';
+import { THREE } from '../blokk3d/motor.js?v=2';
+import { fmt, klem } from '../trinn/trinn.js?v=2';
+import { engang } from '../trinn/samle.js?v=2';
+import { bl, myk } from '../blokk3d/blokk.js?v=2';
+import { fro } from '../blokk3d/roeyk.js?v=2';
+import { atlanter, avstand, B, K, KYST, V } from './atlanteren-blokk.js?v=2';
+import { ild } from './atlanteren-ild.js?v=2';
 const mobil = innerWidth < 700, APNING = 54, NS = 'http://www.w3.org/2000/svg';
 const K0 = { x: -26, y: 4, z: -88, d: mobil ? 620 : 560, az: -4, el: 62, fov: 30, bredt: 1.34 };
 const K1 = { x: -31, y: -11, z: -74, d: mobil ? 590 : 508, az: 15, el: 25, fov: 30, bredt: 1.34 };
@@ -14,10 +14,10 @@ const K3 = { x: -166, y: -20, z: -70, d: mobil ? 900 : 730, az: 29, el: 32, bred
 const F1 = new THREE.Color(), F2 = new THREE.Color(), blandet = (L, u) => { const i = Math.min(L.length - 2, u * (L.length - 1) | 0); return '#' + F1.set(L[i]).lerp(F2.set(L[i + 1]), u * (L.length - 1) - i).getHexString(); };
 /* Lyset gjennom scenen: dag, lav sol og kveld */
 const LYS = { farge: ['#fff3e0', '#ffe0ba', '#ffcb9a'], hf: ['#cfe4ff', '#c3d0ee', '#94a8d8'], jf: ['#6b5a48', '#625045', '#4e4044'], topp: ['#4d86ba', '#456f9c', '#22365a'], midt: ['#cfe2ee', '#f2dcc0', '#eab083'], bunn: ['#12283a', '#15283a', '#0e1828'] }, lysFor = u => Object.fromEntries(Object.entries(LYS).map(([k, L]) => [k, blandet(L, u)]));
-export default async function (rigg, ctx) {
+export default async function (rigg, ctx, rot) {
   const M = rigg.motor(); let A = null, I = null, bredt = true; // bredt: er havet bredt nok til at navnet får plass?
   const STED = Array.from({ length: 30 }, (_, i) => ({ z: -1.5 - i * (B - 6) / 29 - 2 * fro(i), dx: 1.6 * (fro(i + 50) - .5), s: .55 + .45 * fro(i * 3 + 2) }));
-  const lag = engang([atlanter], a => { M.S.add(a.G); a.G.visible = false; I = ild(STED); M.S.add(I.G); I.G.visible = false; A = a; ctx.be(); });
+  const lag = engang([atlanter], a => { rot.add(a.G); a.G.visible = false; I = ild(STED); rot.add(I.G); I.G.visible = false; A = a; ctx.be(); });
   const pa = (...p) => () => A && A.pa(...p);
   // Målestreken fra kyst til kyst
   const maal = document.createElementNS(NS, 'g'); maal.innerHTML = '<path class="u" style="stroke-width:5"/><path class="o" style="stroke-width:2.2"/>'; M.svg.append(maal);

@@ -1,6 +1,6 @@
 /* Atlanterhavet: et kontinent deler seg. Øst-Afrika er begynnelsen, Rødehavet er midt i, og Atlanterhavet viser hvordan det ender. */
-import { lagFane, zoomTil, mobil } from './tegn.js?v=1';
-import { BRED, bunnY, form, rift } from './rift.js?v=1';
+import { lagFane, zoomTil, mobil } from './tegn.js?v=2';
+import { BRED, bunnY, form, rift } from './rift.js?v=2';
 export default rigg => {
   const D = rift();
   return lagFane(rigg, D, {

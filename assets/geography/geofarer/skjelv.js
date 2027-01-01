@@ -1,11 +1,11 @@
 /* Jordskjelv: fra forkastningen i Tyrkia til bølgene, skadene, styrken og hvor i verden det skjer. */
-import { lagDel, THREE } from '../trinn/rigg.js?v=1';
-import { fmt, klem } from '../trinn/trinn.js?v=1';
-import { Blokk, bl, klokke, myk, ru, rutenett } from '../blokk3d/blokk.js?v=1';
-import { hentOmland, hentSted } from '../blokk3d/steder.js?v=1';
+import { lagDel, THREE } from '../trinn/rigg.js?v=2';
+import { fmt, klem } from '../trinn/trinn.js?v=2';
+import { Blokk, bl, klokke, myk, ru, rutenett } from '../blokk3d/blokk.js?v=2';
+import { hentOmland, hentSted } from '../blokk3d/steder.js?v=2';
 import { DYBDE } from '../fagsamtale/kart.js?v=6';
-import { Dotter, fro } from '../blokk3d/roeyk.js?v=1';
-import { Ting } from '../blokk3d/ting.js?v=1';
+import { Dotter, fro } from '../blokk3d/roeyk.js?v=2';
+import { Ting } from '../blokk3d/ting.js?v=2';
 const atan = x => Math.atan(x) / 1.5708, mobil = innerWidth < 700, L = 560, RYKK = 34, vP = 6, vS = 3.5, vO = 3.2, BY = 212, FX = -200; // km/s, og plassen til byen og forkastningen i varslingssteget
 const TRASE = [[36.20, 36.16], [36.50, 36.36], [36.80, 36.52], [37.03, 36.63], [37.18, 36.74], [37.38, 36.85], [37.545, 37.17], [37.655, 37.415], [37.78, 37.62], [38.03, 38.24], [38.20, 38.87]]; // lat, lon langs den østanatolske forkastningen
 
@@ -101,7 +101,7 @@ function norgekart(k, pro, S, t) { const liten = innerWidth < 700; k.textBaselin
 
 /* ---------- Innholdet ---------- */
 export default async function (rigg, ctx) {
-  const M = rigg.motor(), A = await stor(), K = A.K, S0 = { scene: 0, om: 1, linjer: 0, spenn: 0, slipp: 0, jevn: 0, glod: 1, q: 0, hx: 0, fx: 0, visP: 0, visS: 0, fokus: 0, rist: 0, meter: 0, aar: 1513, r: 0, kuler: 0, stasjon: 0, by: 0, brudd: 0 }; M.S.add(A.G); let N, H, E; const egen = { 1: () => N ??= (v => (M.S.add(v.G), v))(naer()), 2: () => H ??= (v => (M.S.add(v.G), v))(husene()), 3: () => E ??= (v => (M.S.add(v.G), v))(energi()) };
+  const M = rigg.motor(), rot = rigg.rot(), A = await stor(), K = A.K, S0 = { scene: 0, om: 1, linjer: 0, spenn: 0, slipp: 0, jevn: 0, glod: 1, q: 0, hx: 0, fx: 0, visP: 0, visS: 0, fokus: 0, rist: 0, meter: 0, aar: 1513, r: 0, kuler: 0, stasjon: 0, by: 0, brudd: 0 }; rot.add(A.G); let N, H, E; const egen = { 1: () => N ??= (v => (rot.add(v.G), v))(naer()), 2: () => H ??= (v => (rot.add(v.G), v))(husene()), 3: () => E ??= (v => (rot.add(v.G), v))(energi()) };
   const K0 = { x: 0, y: -56, z: -120, d: 830, az: -22, el: 25, fov: 30, bredt: 1.3 }, hoy = (x, z) => A.b.hoyde(x, z), pa = (x, z, o = 4) => () => [x, hoy(x, z) + o, z], flyt = (x, z, s) => z - hopp(x, s, z / A.B) * RYKK;
   const ring = (() => { const a = A.T.retning * Math.PI / 180, r = (x, z) => { const o = x * Math.sin(a) + z * Math.cos(a), n = x * Math.cos(a) - z * Math.sin(a); return [A.T.lon + o / (111.32 * Math.cos(A.T.lat * Math.PI / 180)), A.T.lat + n / 111.2]; }, l = A.T.l / 2, b = A.T.b / 2; return [[-l, -b], [l, -b], [l, b], [-l, b], [-l, -b]].flatMap(p => r(...p)); })(), trase = TRASE.flatMap(([a, o]) => [o, a]);
   let valgt = null, spill = null;
@@ -139,7 +139,7 @@ export default async function (rigg, ctx) {
     { t: 'Noen sekunder på å søke dekning', p: 'Ingen kan si når et skjelv starter. Men i land som Japan og Mexico merker målere nær episenteret skjelvet med en gang, og varsler folk lenger unna før S-bølgene er framme.', k: { ...K0, az: -12, el: 27, d: 850, y: -56, z: -90 }, s: { scene: 0, spenn: 1, slipp: 1, fx: FX, hx: FX, fokus: 1, q: 17, visP: 1, visS: 1, by: 1, kuler: 0 }, spor: { q: [900, 14000, 'lin', 0], hx: [0, 1], fx: [0, 1], spenn: [0, 1], slipp: [0, 1], by: [0, 1] }, ms: 14900, m: [{ id: 'by', t: () => '', p: () => [BY, hoy(BY, -54) + 46, -54], d: [0, -30] }, { id: 'hy', t: 'Hyposenter', p: () => [A.Hy[0], A.Hy[1], 3], d: [70, 26] }], styr: [{ type: 'spill', navn: 'Etter rykket', var: 'q', fra: 0, til: 17, sek: 14, vis: v => fmt(v, 1) + ' sekunder' }, { type: 'html', klasse: 'svar', html: 'Kom deg ned på gulvet, kryp under et solid bord og hold deg fast til det slutter å riste.' }] },
   ];
   const teller = Object.assign(document.createElement('div'), { className: 'teller' }); M.el.append(teller); const byTekst = s => { const r = Math.hypot((BY - s.hx) / K, 15), igjen = r / vS - s.q; return s.q < 7 ? 'Byen' : igjen > 0 ? `Varsel! ${Math.ceil(igjen)} sekunder igjen` : 'S-bølgene er framme'; };
-  return lagDel({ rigg, steg, k0: K0, s0: S0, grenser: { az: [-50, 50], el: [-12, 40] }, apne() { A.G.visible = false; }, lever: (S, i) => S.q > 0 && S.q < 17 || S.fokus > 0 || S.rist > 0 || S.r > 0 && S.r < 15,
+  return lagDel({ rigg, rot, steg, k0: K0, s0: S0, grenser: { az: [-50, 50], el: [-12, 40] }, apne() { A.G.visible = false; }, ut() { teller.hidden = true; }, lever: (S, i) => S.q > 0 && S.q < 17 || S.fokus > 0 || S.rist > 0 || S.r > 0 && S.r < 15,
     scene(S, t, dt, k, i) {
       const n = Math.round(S.scene); if (n && egen[n]) egen[n](); A.G.visible = n === 0; for (const [j, v] of [[1, N], [2, H], [3, E]]) if (v) v.G.visible = n === j; if (n < 3) { M.sol.shadow.normalBias = 1.2; M.skyggefelt([340, 300, 320][n], 0, 0, [-160, -160, -110][n]); M.lys({ az: -60, el: n === 2 ? 30 : 40, styrke: 2.9 }); } M.bakgrunn(n === 3 ? { topp: '#0b1826', midt: '#31485b', bunn: '#31485b', h: .52 } : {});
       if (S.rist > .01) { const a = S.rist * (n === 1 ? 2 : 3.4); M.k.x += a * Math.sin(t * 61); M.k.y += a * Math.sin(t * 53 + 1); } else if (n === 2 && S.r > 0) { const a = 1.5 * Math.min(1, S.r) * Math.exp(-Math.max(0, S.r - 9) * .5); M.k.x += a * Math.sin(t * 51); M.k.y += a * Math.sin(t * 43 + 1); }

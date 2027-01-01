@@ -13,7 +13,7 @@ Målet er alltid det samme: **ett bilde, ett kort, én ny ting om gangen.** Bild
 ## Siden
 
 ```html
-<link rel="stylesheet" href="../assets/geography/trinn/trinn.css?v=1">
+<link rel="stylesheet" href="../assets/geography/trinn/trinn.css?v=2">
 <script type="module" src="../assets/geography/<modul>/app.js?v=1"></script>
 <main id="app" class="t3"><h1 class="skjult">…</h1><div class="scene"></div>
   <header class="topp"><a class="rund hjem" …></a><div class="seg" role="tablist"></div><div class="verktoy"></div></header>
@@ -35,11 +35,12 @@ Alle importer har `?v=`, og samme modul må ha samme tall overalt, ellers lastes
 
 ```js
 export default async function (rigg, ctx) {
-  const M = rigg.motor();                       // 3D-motoren (utelates når delen bare har kart eller egen SVG)
-  return lagDel({ rigg, s0, k0, steg, scene(S, t, dt, K, i) { … }, lever: (S, i) => …, grenser: { az: [-50, 50], el: [-12, 40] } });
+  const M = rigg.motor(), rot = rigg.rot();     // 3D-motoren og rota til delen (utelates når delen bare har kart eller egen SVG)
+  return lagDel({ rigg, rot, s0, k0, steg, scene(S, t, dt, K, i) { … }, lever: (S, i) => …, grenser: { az: [-50, 50], el: [-12, 40] } });
 }
 ```
 
+- `rot`: alle delene på en side deler 3D-scenen. Legg derfor alt delen tegner, under `rot` (`rot.add(…)`), aldri rett i scenen. Rota er bare synlig mens delen er åpen, så ingenting blir stående igjen når eleven bytter fane. Egne elementer over bildet, som en teller, skjules i `ut()`. Det delen endrer på lys og skygge, settes tilbake av `M.nullstill()`.
 - `s0`: starttilstanden, et flatt objekt med tall. `k0`: startkameraet.
 - `scene` kalles i hvert bilde og setter alt ut fra tallene i `S` (og klokka `t` i sekunder). Regn alltid fra `S`, aldri fra forrige bilde. Da virker Forrige, prikkene, spoling og redusert bevegelse.
 - `lever(S, i)`: `true` når noe beveger seg av seg selv (bølger, røyk). Ellers tegnes det bare når noe endrer seg.
@@ -89,7 +90,7 @@ Når et sted er viktig, begynner delen på kartet: først der i verden det er, m
 const b = new Blokk({ l: 560, b: 350, dyp: 160, nx: 320, nz: 150,
   topp: (x, z, s, t) => høyde, lag: (x, s, t, ut) => { ut[1][0] = bunn; ut[1][1] = u; … },
   lagene: [{ a: '#cdb185', b: '#ab8b5c', monster: 'lag', tett: 1 }, …] });
-M.S.add(b.G); b.oppdater({ spenn: S.spenn }, t);   // i scene()
+rot.add(b.G); b.oppdater({ spenn: S.spenn }, t);   // i scene()
 ```
 
 - x går mot høyre, y opp, z mot den som ser. Snittet ligger i z = 0, og blokka går bakover til z = −b. Bunnen er −dyp.
@@ -160,7 +161,7 @@ Går en animasjon tregere enn 30 bilder i sekundet, senker `Motor.fart` oppløsn
 `window.trinn` har `gaa(n, { hopp: true })`, `ferdig()` og `frys(ms)` (stopper steget akkurat `ms` etter start), så alle øyeblikk kan fotograferes. Se på hvert steg i 1066×651 (slik siden står i menyen), 1357×651 og 402×780, lyst og mørkt, før noe publiseres.
 
 ## Flere filer i én del (`samle.js`)
-En lang fortelling deles i flere filer. Hver fil eier sine egne scenenumre og lages med `export default async (rigg, ctx) => ({ … })`:
+En lang fortelling deles i flere filer. Hver fil eier sine egne scenenumre og lages med `export default async (rigg, ctx, rot) => ({ … })`. Alt den tegner i 3D, legges under `rot`:
 
 | Felt | Hva det gjør |
 |---|---|
@@ -187,3 +188,10 @@ Med `data-deler="jordskjelv tsunami vulkan"` på ramma får hver fane sin egen a
 BASE_URL=http://127.0.0.1:8000 VIS=1 node tests/trinn-sider.cjs geografi/geofarer.html 402x780 jordskjelv 1-6
 ```
 Testen går gjennom stegene og melder fra om tekst som må rulles, kort og merkelapper utenfor vinduet, merkelapper som overlapper, knapper uten navn og feil i konsollen. Se likevel på bildene: den sier ikke om figuren er god.
+
+Eleven klikker gjennom alle fanene uten å laste siden på nytt. Derfor må også byttene prøves:
+
+```bash
+BASE_URL=http://127.0.0.1:8000 node tests/trinn-bytte.cjs geografi/geofarer.html tsunami jordskjelv,vulkan 1-10
+```
+Testen åpner først de andre fanene, klikker seg så over og sammenlikner hvert steg med det samme steget når fanen åpnes direkte: alt som er synlig i 3D-scenen, lys og skygge, piler, tekst og kartlag. Den melder også fra om navn (id) som er brukt to ganger på siden. Ta bilder på samme måte, ved å klikke seg fram fra en annen fane.

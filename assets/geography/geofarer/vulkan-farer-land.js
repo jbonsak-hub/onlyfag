@@ -1,8 +1,8 @@
 /* Felles for landskapene i denne delen: hav som speiler himmelen, skygge fra skyene, dis mot horisonten, og lys og himmel som glir jevnt fra dag til kveld. */
 import * as THREE from '../romlab-vendor/three-0.165.0.module.min.js';
-import { Blokk, STOY, bl, klem, myk, ru } from '../blokk3d/blokk.js?v=1';
-import { hentOmland, hentSted } from '../blokk3d/steder.js?v=1';
-import { SKYGGE, himmel } from './vulkan-farer-sky.js?v=1';
+import { Blokk, STOY, bl, klem, myk, ru } from '../blokk3d/blokk.js?v=2';
+import { hentOmland, hentSted } from '../blokk3d/steder.js?v=2';
+import { SKYGGE, himmel } from './vulkan-farer-sky.js?v=2';
 export const mobil = innerWidth < 700, RAD = Math.PI / 180, F = h => new THREE.Color(h);
 /* Lyset: 0 vanlig dag, 1 mørk morgen under aska, 2 kveld, 3 måneskinn, 4 blå time rett før sola står opp, 5 klar, kald dag */
 export const LYS = [

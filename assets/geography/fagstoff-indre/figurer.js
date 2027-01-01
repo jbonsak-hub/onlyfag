@@ -1,7 +1,7 @@
 /* Figurene i temaene. Bildene er tegnet av skriptene i sources/ og har ingen skrift. Navn, streker, piler og tall ligger oppå som HTML og SVG.
    Hver funksjon i FIGUR får elementet den skal fylle, og svarer med side(id) som viser den delen av temaet som er valgt. */
-import { GRENSER, NORGE, TYPER } from './temaer.js?v=1';
-import { B as STOR } from './snitt.js?v=1';
+import { GRENSER, NORGE, TYPER } from './temaer.js?v=2';
+import { B as STOR } from './snitt.js?v=2';
 const her = f => new URL(f, import.meta.url).href, rund = v => Math.round(v * 100) / 100;
 export const bilde = (fil, b, h, alt = '') => `<img src="${her(`bilder/${fil}.webp?v=1`)}" width="${b}" height="${h}" alt="${alt}" decoding="async">`;
 
@@ -98,7 +98,7 @@ function platene(f) {
     havbunnen(e) {
       e.innerHTML = `<div class="kartfigur"><div class="scene kart" style="--a:${rund(1000 / 486.7)}">${bilde('alder', 1100, 535, 'Verdenskart der havbunnen har farge etter alder. Den er yngst langs midthavsryggene og eldst nær kontinentene')}${streker(ALDER)}${ALDER.map(merke).join('')}</div><div class="skala"><span>Helt ny</span><i></i><span>180 millioner år</span></div></div>`;
     },
-    pangea(e) { let v; import('./pangea.js?v=1').then(m => v = m.pangea(e)); return { start: () => v?.start(), stopp: () => v?.stopp() }; },
+    pangea(e) { let v; import('./pangea.js?v=2').then(m => v = m.pangea(e)); return { start: () => v?.start(), stopp: () => v?.stopp() }; },
   });
 }
 

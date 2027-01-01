@@ -1,8 +1,8 @@
 /* Oljeplattformen og borestrengen. Plattformen er bygd av enkle former i ett nett: fire betongskaft, dekk, boligblokk, boretårn, kraner og helikopterdekk.
    Den er tegnet mange ganger større enn en ekte plattform. */
-import { klem, myk } from '../blokk3d/blokk.js?v=1';
-import { THREE } from '../blokk3d/motor.js?v=1';
-import { fro } from '../blokk3d/roeyk.js?v=1';
+import { klem, myk } from '../blokk3d/blokk.js?v=2';
+import { THREE } from '../blokk3d/motor.js?v=2';
+import { fro } from '../blokk3d/roeyk.js?v=2';
 const SLUTT = '#include <tonemapping_fragment>\n#include <colorspace_fragment>';
 
 export function plattform() {

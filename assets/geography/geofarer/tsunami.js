@@ -1,17 +1,17 @@
 /* Tsunami. Det er samme sted hele veien: fra kartet over Det indiske hav, ned til Sumatra og inn i en blokk skåret ut av havbunnen.
    Blokka (0) viser platene og bølgen som dannes. Havet (1) viser vannet under bølgen, kysten (2) hva som skjer på grunt vann, stranda (3) bølgen på land og fjorden (4) Tafjord i 1934.
    Scenene 1–4 lages først når de trengs. Overgangene mellom kartet og scenene ligger i tsunami-gli.js. */
-import { lagDel, THREE } from '../trinn/rigg.js?v=1';
-import { fmt, klem } from '../trinn/trinn.js?v=1';
-import { bl, myk } from '../blokk3d/blokk.js?v=1';
-import { lagBlokk, regnBolge } from './tsunami-blokk.js?v=1';
-import { Felt } from './tsunami-felt.js?v=1';
-import { kant, kantkart, lagGli } from './tsunami-gli.js?v=1';
-import { plater, skred, start, stedmerker, steder } from './tsunami-kart.js?v=1';
+import { lagDel, THREE } from '../trinn/rigg.js?v=2';
+import { fmt, klem } from '../trinn/trinn.js?v=2';
+import { bl, myk } from '../blokk3d/blokk.js?v=2';
+import { lagBlokk, regnBolge } from './tsunami-blokk.js?v=2';
+import { Felt } from './tsunami-felt.js?v=2';
+import { kant, kantkart, lagGli } from './tsunami-gli.js?v=2';
+import { plater, skred, start, stedmerker, steder } from './tsunami-kart.js?v=2';
 const HEVS = 3.2; // enheter i bildet for hver meter havbunnen og havflata flytter seg
 
 export default async function lag(rigg) {
-  const M = rigg.motor(), { ctx } = rigg, A = await lagBlokk(); M.S.add(A.G); A.b.U.uSjo.value = -1e4; A.b.U.uSno.value = 1e4;
+  const M = rigg.motor(), rot = rigg.rot(), { ctx } = rigg, A = await lagBlokk(); rot.add(A.G); A.b.U.uSjo.value = -1e4; A.b.U.uSno.value = 1e4;
   const F = new Felt(), hentet = {}, hent = (n, f) => hentet[n] ??= F.hent(n, f).then(() => { rigg.K?.be(); ctx.be(); }); hent('brudd', 'tsunami-brudd.webp');
   const havdata = () => { hent('kyst', 'tsunami-kyst.webp'); hent('hav', 'tsunami-hav.webp'); }, storeggadata = () => { hent('kyst2', 'tsunami-kyst2.webp'); hent('storegga', 'tsunami-storegga.webp'); };
   const teller = Object.assign(document.createElement('div'), { className: 'teller' }); M.el.append(teller); const tell = t => { const h = t || ''; if (teller.textContent !== h) teller.textContent = h; };
@@ -24,8 +24,8 @@ export default async function lag(rigg) {
 
   // ---- scenene som lages når de trengs ----
   const lapp = Object.assign(document.createElement('p'), { className: 'venter', textContent: 'Laster …' }), venter3d = v => { if (v !== lapp.isConnected) v ? ctx.app.append(lapp) : lapp.remove(); };
-  let KY = null, vist = 0, sisteSteg = -1, spiller = false; const sc = [A], venter = {}, filer = [null, () => import('./tsunami-hav.js?v=1').then(m => m.lagHav()), () => import('./tsunami-kyst.js?v=1').then(m => (KY = m, m.lagKyst())), () => import('./tsunami-strand.js?v=1').then(m => m.lagStrand()), () => import('./tsunami-fjord.js?v=1').then(m => m.lagFjord()).then(f => { FJORDEN.kant = kant(f.L, f.B, f.h); return f; })];
-  const trengs = n => n && !sc[n] ? venter[n] ??= filer[n]().then(s => { M.S.add(s.G); M.r.compile(s.G, M.kam, M.S); s.G.visible = false; sc[n] = s; ctx.be(); }).catch(e => { console.error(e); setTimeout(() => { delete venter[n]; ctx.be(); }, 4000); }) : null;
+  let KY = null, vist = 0, sisteSteg = -1, spiller = false; const sc = [A], venter = {}, filer = [null, () => import('./tsunami-hav.js?v=2').then(m => m.lagHav()), () => import('./tsunami-kyst.js?v=2').then(m => (KY = m, m.lagKyst())), () => import('./tsunami-strand.js?v=2').then(m => m.lagStrand()), () => import('./tsunami-fjord.js?v=2').then(m => m.lagFjord()).then(f => { FJORDEN.kant = kant(f.L, f.B, f.h); return f; })];
+  const trengs = n => n && !sc[n] ? venter[n] ??= filer[n]().then(s => { rot.add(s.G); M.r.compile(s.G, M.kam, M.S); s.G.visible = false; sc[n] = s; ctx.be(); }).catch(e => { console.error(e); setTimeout(() => { delete venter[n]; ctx.be(); }, 4000); }) : null;
   // Tida på stranda går saktere mens vannet renner inn mellom husene: tallet i tilstanden → sekunder i beregningen
   const ST = [[340, 340], [358, 374], [560, 462], [700, 640], [760, 828]], strandtid = v => { if (v <= 340) return v; let i = 1; while (i < ST.length - 1 && ST[i][0] < v) i++; const [a, c] = ST[i - 1], [e, g] = ST[i]; return bl(c, g, klem((v - a) / (e - a))); };
   // Raset i fjorden i sekunder på skjermen → sekunder i virkeligheten: selve raset går saktere enn bølgen innover fjorden
@@ -92,7 +92,7 @@ export default async function lag(rigg) {
     gli.ramme(S.ramme, n === 0 ? SUMATRA.kant : n === 4 ? FJORDEN.kant : null);
     tell(n === 0 && i === 4 ? fmt(Math.round(S.aar / 5) * 5) + ' år' : n === 0 && i === 5 ? 'kl. 07.59' : '');
   }
-  const D = lagDel({ rigg, steg, k0: K0, s0, grenser, lever: () => true, scene, ut() { for (const s of sc) if (s) s.G.visible = false; tell(''); gli.ramme(0); venter3d(false); } }), std = D.inn, tegn = D.tegn, levende = D.levende;
+  const D = lagDel({ rigg, rot, steg, k0: K0, s0, grenser, lever: () => true, scene, ut() { for (const s of sc) if (s) s.G.visible = false; tell(''); gli.ramme(0); venter3d(false); } }), std = D.inn, tegn = D.tegn, levende = D.levende;
   D.inn = (x, n, o) => {
     // Klikker man videre midt i en bevegelse, glir det som ble avbrutt, på plass
     for (const k in full[n]) if (!(k in (x.s || {})) && typeof full[n][k] === 'number' && ctx.s[k] !== full[n][k]) ctx.sett({ [k]: full[n][k] }, 700);

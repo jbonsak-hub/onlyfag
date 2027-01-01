@@ -1,6 +1,6 @@
 /* Sognefjorden sett fra vest: fra elvedal til fjord. Landet og satellittbildet er ekte. Elvedalen før istidene og formen på fjordbunnen er tegnet. */
-import { Blokk, bl, klem, myk, ru, rutenett } from '../blokk3d/blokk.js?v=1';
-import { hentSted } from '../blokk3d/steder.js?v=1';
+import { Blokk, bl, klem, myk, ru, rutenett } from '../blokk3d/blokk.js?v=2';
+import { hentSted } from '../blokk3d/steder.js?v=2';
 const L = 560, mobil = innerWidth < 700, OV = 2.1;
 export async function fjord() {
   const T = await hentSted('sogn'), [n, k] = T.n, H = T.H, K = L / T.l, B = T.b * K, m = K * OV / 1000, dx = T.l / (n - 1);

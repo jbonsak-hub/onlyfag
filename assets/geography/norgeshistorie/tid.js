@@ -1,6 +1,6 @@
 /* Tida oppe til høyre og den lille kloden som viser hvor på jorda Norge lå. Begge følger S.ma (millioner år siden). */
-import { fmt, skala } from '../trinn/trinn.js?v=1';
-import { bl, klem, myk } from '../blokk3d/blokk.js?v=1';
+import { fmt, skala } from '../trinn/trinn.js?v=2';
+import { bl, klem, myk } from '../blokk3d/blokk.js?v=2';
 /** «430 millioner år siden». Runder av så tallet ikke ser mer nøyaktig ut enn det er. */
 export function tidstekst(ma) {
   if (ma < 1e-4) return ['I dag', ''];
@@ -12,7 +12,7 @@ export function tidstekst(ma) {
 const SKJUL = new Set(['Sibir', 'Avalonia', 'Iapetushavet']), MER = { Laurentia: 'Nord-Amerika og Grønland', Gondwana: 'Afrika, Sør-Amerika, India og Antarktis' };
 export async function tid(rigg, ctx) {
   const el = Object.assign(document.createElement('div'), { className: 'ngtid' }); el.innerHTML = '<b></b><span></span><i></i>'; ctx.scene.parentElement.append(el); let sist = '', K = null, N = null, U = null, navn = [];
-  const lag = document.createElement('div'), skygge = document.createElement('div'); lag.className = 'ngklode'; skygge.className = 'ngskygge'; ctx.scene.parentElement.insertBefore(lag, el); lag.before(skygge); import('./klode.js?v=1').then(async m => { U = m.utsikt; K = await m.lagKlode(lag); N = m.norge; navn = [{ t: 'Norge', plate: 'bal', p: [9, 61], fra: 550, til: 0, k: 'sted' }, ...m.NAVN.filter(n => !SKJUL.has(n.t))].map(n => { const e = document.createElement('div'); e.className = 'b3-merke ' + (n.k || 'navn'); e.innerHTML = `<span>${n.t}${MER[n.t] ? `<small>${MER[n.t]}</small>` : ''}</span>`; lag.append(e); return { ...n, e }; }); ctx.be(); }).catch(e => console.warn('Kloden kunne ikke lastes', e));
+  const lag = document.createElement('div'), skygge = document.createElement('div'); lag.className = 'ngklode'; skygge.className = 'ngskygge'; ctx.scene.parentElement.insertBefore(lag, el); lag.before(skygge); import('./klode.js?v=2').then(async m => { U = m.utsikt; K = await m.lagKlode(lag); N = m.norge; navn = [{ t: 'Norge', plate: 'bal', p: [9, 61], fra: 550, til: 0, k: 'sted' }, ...m.NAVN.filter(n => !SKJUL.has(n.t))].map(n => { const e = document.createElement('div'); e.className = 'b3-merke ' + (n.k || 'navn'); e.innerHTML = `<span>${n.t}${MER[n.t] ? `<small>${MER[n.t]}</small>` : ''}</span>`; lag.append(e); return { ...n, e }; }); ctx.be(); }).catch(e => console.warn('Kloden kunne ikke lastes', e));
   addEventListener('resize', () => { K?.maal(); ctx.be(); });
   const tegn = S => {
     const [a, b] = tidstekst(S.ma ?? 0), st = S.ma < 551 && S.ma > .05 && N ? (v => `Norge lå ${v < -1.5 ? `${Math.round(-v)}°\u00a0sør` : v > 1.5 ? `${Math.round(v)}°\u00a0nord` : 'ved\u00a0ekvator'}`)(N(S.ma).lat) : '', s = a + b + st; if (s !== sist) { sist = s; el.children[0].textContent = a; el.children[1].textContent = b; el.children[2].textContent = st; }

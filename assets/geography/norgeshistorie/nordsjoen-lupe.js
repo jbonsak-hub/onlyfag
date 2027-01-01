@@ -1,11 +1,11 @@
 /* Et rundt forstørrelsesglass som ligger oppå bildet. Det viser det som er for lite til å ses: planktonet i havet og sandkornene i steinen.
    Verdenen i lupa er en funksjon i skyggeleggeren: vec3 verden(vec2 u, float t), der u går fra -1 til 1. */
-import { STOY, myk } from '../blokk3d/blokk.js?v=1';
-import { THREE } from '../blokk3d/motor.js?v=1';
+import { STOY, myk } from '../blokk3d/blokk.js?v=2';
+import { THREE } from '../blokk3d/motor.js?v=2';
 const SLUTT = '#include <tonemapping_fragment>\n#include <colorspace_fragment>';
 
 export class Lupe {
-  constructor(M, verden, tid, U = {}) {
+  constructor(M, rot, verden, tid, U = {}) {
     this.M = M; this.U = { uTid: tid, uMidt: { value: new THREE.Vector2() }, uR: { value: new THREE.Vector2(.1, .1) }, uA: { value: 0 }, ...U }; this.x = this.y = this.r = 0;
     this.m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: this.U, transparent: true, depthTest: false, depthWrite: false, vertexShader: 'uniform vec2 uMidt,uR;varying vec2 vU;void main(){vU=position.xy*1.16;gl_Position=vec4(uMidt+vU*uR,0.,1.);}', fragmentShader: `precision highp float;varying vec2 vU;uniform float uTid,uA;${STOY}
       #include <common>
@@ -14,12 +14,12 @@ export class Lupe {
         vec3 c=vec3(0.);if(inne>0.){c=pow(max(verden(vU/.962,uTid),0.),vec3(1.9))*1.35;float k=smoothstep(.6,1.,r/.962);c*=1.-.45*k*k;c+=vec3(.9,.97,1.)*.13*smoothstep(.16,.0,abs(length(vU-vec2(.16,-.2))-1.02))*smoothstep(.1,.9,dot(normalize(vU+1e-4),vec2(-.6,.8)));}
         vec3 kant=mix(vec3(.72,.78,.83),vec3(1.),smoothstep(-.6,.9,dot(vU,vec2(-.55,.83))));c=mix(kant,c,inne);float a=max(ring,sk);c=mix(vec3(0.),c,ring/max(a,.001));gl_FragColor=vec4(c,a*uA);
       ${SLUTT}
-      }` })); this.m.frustumCulled = false; this.m.renderOrder = 40; this.m.visible = false; M.S.add(this.m);
+      }` })); this.m.frustumCulled = false; this.m.renderOrder = 40; this.m.visible = false; rot.add(this.m);
     // Strekene fra lupa til stedet i bildet, og en liten ring der
     const g = new THREE.BufferGeometry(); g.setAttribute('position', this.P = new THREE.BufferAttribute(new Float32Array(12), 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('v', new THREE.Float32BufferAttribute([1, 1, 1, 0, -1, 1, -1, 0], 2)); g.setIndex([0, 1, 2, 2, 1, 3]);
     this.s = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uA: this.U.uA }, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'attribute vec2 v;varying vec2 vV;void main(){vV=v;gl_Position=vec4(position,1.);}', fragmentShader: 'varying vec2 vV;uniform float uA;void main(){float e=fwidth(vV.x)*1.5,k=1.-smoothstep(0.,e,1.-abs(vV.x));gl_FragColor=vec4(vec3(1.),uA*(.13+.72*k));}' }));
     this.o = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { uA: this.U.uA, uMidt: { value: new THREE.Vector2() }, uR: { value: new THREE.Vector2() } }, transparent: true, depthTest: false, depthWrite: false, vertexShader: 'uniform vec2 uMidt,uR;varying vec2 vU;void main(){vU=position.xy*1.3;gl_Position=vec4(uMidt+vU*uR,0.,1.);}', fragmentShader: 'varying vec2 vU;uniform float uA;void main(){float r=length(vU),e=fwidth(r)*1.2;gl_FragColor=vec4(vec3(1.),uA*(.16*(1.-smoothstep(1.-e,1.,r))+.8*(1.-smoothstep(e,e*2.,abs(r-1.)))));}' }));
-    for (const m of [this.s, this.o]) { m.frustumCulled = false; m.renderOrder = 39; m.visible = false; M.S.add(m); }
+    for (const m of [this.s, this.o]) { m.frustumCulled = false; m.renderOrder = 39; m.visible = false; rot.add(m); }
   }
   /** Peker på stedet (x, y) i skjermpunkter med en ring med radius r. */
   pek(x, y, r) { const v = this.m.visible; this.s.visible = this.o.visible = v; if (!v) return; const { W, H } = this.M, D = Math.hypot(x - this.x, y - this.y), t = Math.atan2(y - this.y, x - this.x), f = Math.acos(Math.max(-1, Math.min(1, (this.r - r) / Math.max(D, 1)))), a = this.P.array; [1, -1].forEach((k, i) => { const c = Math.cos(t + k * f), s = Math.sin(t + k * f), R = this.r * .985; a[6 * i] = 2 * (this.x + R * c) / W - 1; a[6 * i + 1] = 1 - 2 * (this.y + R * s) / H; a[6 * i + 3] = 2 * (x + r * c) / W - 1; a[6 * i + 4] = 1 - 2 * (y + r * s) / H; }); this.P.needsUpdate = true; const u = this.o.material.uniforms; u.uMidt.value.set(2 * x / W - 1, 1 - 2 * y / H); u.uR.value.set(2 * r / W, 2 * r / H); }

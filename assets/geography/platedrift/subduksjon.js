@@ -2,10 +2,10 @@
    Nullpunktet er havflata rett over gropa. Nedover er pluss. Høyder er tegnet rundt fem ganger for store.
    S: syn hvor langt ned plata har nådd (0–1) · gli hvor langt den har flyttet seg · kile sand som er skrapt av · skj skjelv · vann · smelt · mag · v vulkan · fj fjell og tykk skorpe · pil ·
    flat 1 når begge platene ligger flate, kant i kant, og 0 når den ene er bøyd ned */
-import { bland, blend, bolger, fro, gnist, linje, myk, rekke, royk, ru, skyer, ved } from './tegn.js?v=1';
-import { fjell, kjegle, legg } from './land.js?v=1';
-import { lagPlate } from './plate.js?v=1';
-import { klem } from '../trinn/trinn.js?v=1';
+import { bland, blend, bolger, fro, gnist, linje, myk, rekke, royk, ru, skyer, ved } from './tegn.js?v=2';
+import { fjell, kjegle, legg } from './land.js?v=2';
+import { lagPlate } from './plate.js?v=2';
+import { klem } from '../trinn/trinn.js?v=2';
 
 export function subduksjon(o) {
   const HAV = !!o.hav, N = HAV ? { bunn: 56, grop: 109, ned: 50, tykk: 92, b1: 420, b2: 330, vx: 206, lengde: 590 } : { bunn: 44, grop: 82, ned: 31, tykk: 86, vx: 240, lengde: 625 }, H = -62, VPx = HAV ? 620 : 640;

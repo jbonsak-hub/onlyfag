@@ -1,7 +1,7 @@
 /* To ekte landskap til: Nevado del Ruiz i Colombia, der en gjørmestrøm fulgte elva ned til byen Armero i 1985, og Beerenberg på Jan Mayen. */
-import { bl, klem, myk, ru } from '../blokk3d/blokk.js?v=1';
-import { Puff, fro } from './vulkan-farer-sky.js?v=1';
-import { THREE, havflate, himmel, lagLys, lapp, lappOmland, mobil, skjort, skylag, terreng, verdier } from './vulkan-farer-land.js?v=1';
+import { bl, klem, myk, ru } from '../blokk3d/blokk.js?v=2';
+import { Puff, fro } from './vulkan-farer-sky.js?v=2';
+import { THREE, havflate, himmel, lagLys, lapp, lappOmland, mobil, skjort, skylag, terreng, verdier } from './vulkan-farer-land.js?v=2';
 const { sin, cos, hypot, floor, max, min, sqrt } = Math, KM = 74.5; // så langt er det til Armero langs elva
 export const ARMERO = [4.964, -74.904], RUIZ = [4.892, -75.322];
 /** Hvor langt strømmen har kommet (km) når klokka er tid timer etter utbruddet kl. 21.09. Den er raskest øverst, der dalen er bratt og trang. */

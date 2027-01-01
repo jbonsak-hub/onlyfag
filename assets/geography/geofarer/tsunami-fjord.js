@@ -1,11 +1,11 @@
 /* Tafjord 7. april 1934. Ekte terreng, tegnet fjordbunn. Fjellpartiet sklir ut fra 700 meter, og bølgen følger fjorden med den farten dybden gir.
    Reisetida er regnet ut på terrenget når scenen lages. Høyden på bølgen er satt så den passer med målingene: 62 m ved raset og rundt 15 m i bygda. */
-import { THREE } from '../trinn/rigg.js?v=1';
-import { Blokk, bl, klem, klokke, myk, ru } from '../blokk3d/blokk.js?v=1';
-import { hentOmland, hentSted } from '../blokk3d/steder.js?v=1';
-import { Dotter } from '../blokk3d/roeyk.js?v=1';
-import { Ting } from '../blokk3d/ting.js?v=1';
-import { Vann, felt, fyllFelt } from './tsunami-vann.js?v=1';
+import { THREE } from '../trinn/rigg.js?v=2';
+import { Blokk, bl, klem, klokke, myk, ru } from '../blokk3d/blokk.js?v=2';
+import { hentOmland, hentSted } from '../blokk3d/steder.js?v=2';
+import { Dotter } from '../blokk3d/roeyk.js?v=2';
+import { Ting } from '../blokk3d/ting.js?v=2';
+import { Vann, felt, fyllFelt } from './tsunami-vann.js?v=2';
 const L = 560, OV = 1.15, OVB = 2, fr = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
 export async function lagFjord() {
   const T = await hentSted('tafjord'), K = L / T.l, om = await hentOmland({ ...T, om: 44 }, '../../geofarer/data/tsunami-tafjord', K), B = T.b * K, m = K * OV / 1000, G = new THREE.Group(), h = (x, z) => T.h((x + L / 2) / L, 1 + z / B) * m;

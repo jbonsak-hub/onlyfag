@@ -1,8 +1,8 @@
 /* Den kaledonske fjellkjeden: Iapetushavet lukkes, Norge og Grønland kolliderer, skyvedekkene legger seg over landet, og fjellene raser sammen. */
-import { Blokk, bl, klem, klokke, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=1';
-import { Dotter, soyle } from '../blokk3d/roeyk.js?v=1';
-import { fmt } from '../trinn/trinn.js?v=1';
-import { engang } from '../trinn/samle.js?v=1';
+import { Blokk, bl, klem, klokke, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=2';
+import { Dotter, soyle } from '../blokk3d/roeyk.js?v=2';
+import { fmt } from '../trinn/trinn.js?v=2';
+import { engang } from '../trinn/samle.js?v=2';
 const mobil = innerWidth < 700, L = 560, B = 340, N = [-L / 2, L / 2, -B, 0, mobil ? 220 : 340, mobil ? 110 : 170];
 /* Hele kollisjonen i ett snitt. Grønland ligger til venstre og Norge til høyre.
    xG er kanten av Grønland (der havbunnen synker ned), xN er kanten av Norge, f er hvor langt flakene er skjøvet inn over Norge. */
@@ -37,8 +37,8 @@ function dekker() {
     hav: { topp: (x, z, s) => bl(1.2, -14, s.hevet), dyp: 12, farge: '#1b6484', snitt: .72, tett: .7 }, flate: { gress: '#a08d78', skog: '#a08d78', fjell: '#8a8078', fjell2: '#5e5652', sand: '#b87a5c', bunn: '#7a5b4b', klar: 7 } });
   b.U.uSkog.value = 0; b.Uv.uSkum.value = .4; b.G.visible = false; return { b, oppdater(s, t) { b.U.uSjo.value = bl(1.2, -14, s.hevet); b.oppdater({ skyv: s.skyv, ras: s.ras, hevet: s.hevet }, t, false); } };
 }
-export default async function (rigg, ctx) {
-  const M = rigg.motor(); let H, D, F; const LAST = { 20: async () => { H = hav(); D = new Dotter(1400); H.b.G.add(D.m); M.S.add(H.b.G); }, 21: async () => { F = dekker(); M.S.add(F.b.G); } }, klar = engang(LAST, () => ctx.be());
+export default async function (rigg, ctx, rot) {
+  const M = rigg.motor(); let H, D, F; const LAST = { 20: async () => { H = hav(); D = new Dotter(1400); H.b.G.add(D.m); rot.add(H.b.G); }, 21: async () => { F = dekker(); rot.add(F.b.G); } }, klar = engang(LAST, () => ctx.be());
   const k1 = { x: 6, y: -50, z: -104, d: mobil ? 760 : 800, az: -15, el: 21, fov: 30, bredt: 1.5 }, k2 = { x: 8, y: -30, z: -116, d: mobil ? 730 : 760, az: -14, el: 21, fov: 30, bredt: 1.58 };
   const xs = S => ({ xG: bl(-60, 64, S.kg), xN: bl(206, -40, S.kn), xF: bl(70, 190, S.kf), fj: S.kfj }), paa = (x, z, o = 0) => () => H ? [x, H.b.hoyde(x, z) + o, z] : null, km = S => Math.round(300 * S.dsk / 10) * 10;
   const gald = () => F ? (x => [x, F.b.hoyde(x, 0) + .5, 1])(GALD - 300 * (1 - ctx.s.dsk)) : null;

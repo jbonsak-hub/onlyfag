@@ -1,7 +1,7 @@
 /* Sør-Norge i 3D med ekte terreng, fra før landet ble løftet og fram til i dag. Brukes i det første steget og gjennom hele Nytida.
    Snittet går langs 59,7° nord, fra Nordsjøen til Sverige. Høydene er tegnet 12 ganger for store, jordskorpa 2,5 ganger for tykk. */
-import { Blokk, bl, klem, klokke, myk, ru, rutenett } from '../blokk3d/blokk.js?v=1';
-import { hentSted } from '../blokk3d/steder.js?v=1';
+import { Blokk, bl, klem, klokke, myk, ru, rutenett } from '../blokk3d/blokk.js?v=2';
+import { hentSted } from '../blokk3d/steder.js?v=2';
 const L = 560, mobil = innerWidth < 700; export const K = L / 640, OV = 12, B = 400 * K, m = K * OV / 1000, KM = K * 2.5; // enheter per km, per meter høyde og per km ned i skorpa
 const RAD = Math.PI / 180;
 /** Stedet på blokka for en breddegrad og lengdegrad. */

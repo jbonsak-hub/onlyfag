@@ -1,14 +1,14 @@
 /* Vulkanutbrudd, del 1: fra Vesuv i år 79 og inn i fjellet. Hva magma er, hvorfor den dannes og stiger, og hvorfor noen utbrudd er rolige mens andre smeller.
    Scene 1 er det ekte terrenget rundt Vesuv, 2 en havbunnsplate som synker, 3 en midthavsrygg og 4 to vulkaner side om side. Hver scene lages første gang den trengs. */
-import { THREE } from '../trinn/rigg.js?v=1';
-import { fmt, klem } from '../trinn/trinn.js?v=1';
-import { Blokk, bl, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=1';
-import { hentOmland, hentSted } from '../blokk3d/steder.js?v=1';
-import { Dotter, fro } from '../blokk3d/roeyk.js?v=1';
-import { Askesoyle } from './vulkan-typer-sky.js?v=1';
-import { Halo, Sprut } from './vulkan-typer-lava.js?v=1';
-import { Draaper, Lupe, Pil, flate } from './vulkan-inni-tegn.js?v=1';
-import { merk, rydd, tilKart, tin, vent } from './vulkan-inni-bytte.js?v=1';
+import { THREE } from '../trinn/rigg.js?v=2';
+import { fmt, klem } from '../trinn/trinn.js?v=2';
+import { Blokk, bl, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=2';
+import { hentOmland, hentSted } from '../blokk3d/steder.js?v=2';
+import { Dotter, fro } from '../blokk3d/roeyk.js?v=2';
+import { Askesoyle } from './vulkan-typer-sky.js?v=2';
+import { Halo, Sprut } from './vulkan-typer-lava.js?v=2';
+import { Draaper, Lupe, Pil, flate } from './vulkan-inni-tegn.js?v=2';
+import { merk, rydd, tilKart, tin, vent } from './vulkan-inni-bytte.js?v=2';
 const L = 560, mobil = innerWidth < 700, RAD = Math.PI / 180, farge = h => new THREE.Color(h), LYS = farge('#cfe2ee'), DYPBLA = farge('#86b3d6'), MORK = farge('#12283a'), NATT = farge('#163650'), HIMMEL = farge(), JORD = farge();
 
 /* Husker bakken i hvert punkt, så bare det som endrer seg, regnes ut på nytt. Blokka spør alltid om punktene i samme rekkefølge.
@@ -147,9 +147,9 @@ function toRor() {
 /* ---------- Innholdet ---------- */
 const BYER = [['Napoli', 40.845, 14.255, -1], ['Herculaneum', 40.806, 14.348, -1], ['Pompeii', 40.75, 14.489, 1], ['Vesuv', 40.872, 14.426, 0]];
 function bykart(k, pro) { const liten = innerWidth < 700; k.font = `700 ${liten ? 13.5 : 16}px "Segoe UI",system-ui,sans-serif`; k.textBaseline = 'middle'; k.lineJoin = 'round'; for (const [navn, la, lo, side] of BYER) { const [x, y, z] = pro(la, lo); if (!z) continue; if (side) { k.beginPath(); k.arc(x, y, 6, 0, 7); k.fillStyle = '#fff'; k.fill(); k.lineWidth = 2.4; k.strokeStyle = '#06131f'; k.stroke(); } k.textAlign = side > 0 ? 'left' : side ? 'right' : 'center'; k.lineWidth = 4.5; k.strokeStyle = '#06131fd8'; k.fillStyle = '#fff'; k.strokeText(navn, x + side * 13, y); k.fillText(navn, x + side * 13, y); } }
-export default async function (rigg, ctx) {
+export default async function (rigg, ctx, rot) {
   const BYGG = { 1: fjell, 2: plata, 3: rygg, 4: toRor }, sc = {}, paa = {}; let lupe = null;
-  const lag = n => paa[n] ??= (async () => { const M = rigg.motor(); if (!lupe) { lupe = new Lupe(M); M.S.add(lupe.m); } const v = await BYGG[n](M); v.G.visible = false; M.S.add(v.G); sc[n] = v; ctx.be(); return v; })().catch(e => { delete paa[n]; throw e; });
+  const lag = n => paa[n] ??= (async () => { const M = rigg.motor(); if (!lupe) { lupe = new Lupe(M); rot.add(lupe.m); } const v = await BYGG[n](M); v.G.visible = false; rot.add(v.G); sc[n] = v; ctx.be(); return v; })().catch(e => { delete paa[n]; throw e; });
   const ring = [[-.5, 0], [.5, 0], [.5, 1], [-.5, 1], [-.5, 0]].flatMap(([u, v]) => { const a = STED.retning * RAD, x = u * STED.l, z = (v - .5) * STED.b; return [STED.lon + (x * Math.sin(a) + z * Math.cos(a)) / (111.32 * Math.cos(STED.lat * RAD)), STED.lat + (x * Math.cos(a) - z * Math.sin(a)) / 111.2]; });
   const F = n => sc[1]?.[n], iLupe = (x, y) => () => lupe?.punkt(x, y), dybde = Object.assign(document.createElement('div'), { className: 'teller', hidden: true }); if (mobil) dybde.style.top = '92px'; // under raden med avsnitt
   const SNITT = { x: -14, y: -42, z: KRZ, d: 440, az: -12, el: 8, bredt: 1.25 };

@@ -2,8 +2,8 @@
    Et steg viser ett av lagene. Går man fra kartet til 3D-blokka, ser kameraet først rett ned på samme sted i samme målestokk, og så vippes blokka opp. */
 import { GRENSER, Kart, last } from '../fagsamtale/kart.js?v=6';
 import { lesLand, vek } from '../geokampen/klode.js?v=6';
-import { Motor, THREE } from '../blokk3d/motor.js?v=1';
-import { skala } from './trinn.js?v=1';
+import { Motor, THREE } from '../blokk3d/motor.js?v=2';
+import { skala } from './trinn.js?v=2';
 export { THREE, last };
 const RAD = Math.PI / 180, naa = () => performance.now();
 // Fagsamtale har én farge for hver type plategrense, med forklaring. Her er alle like, så eleven ikke lurer på hva fargene betyr.
@@ -13,13 +13,15 @@ const bildet = K => new Promise(ok => { const t0 = naa(), f = () => { if (!K.fli
 // På storskjerm tegnes streker, prikker og tekst på kartet større. Tegningen får da mål som på en vanlig skjerm, og lerretet forstørrer dem.
 const FORST = ['W', 'H', 'cx', 'cy', 'R0', 'vb', 'vh'], mindre = (K, q) => q === 1 ? K : Object.create(K, { ...Object.fromEntries(FORST.map(n => [n, { value: K[n] / q }])), el: { value: { clientWidth: K.el.clientWidth / q, clientHeight: K.el.clientHeight / q } } });
 export class Rigg {
-  constructor(ctx) { this.ctx = ctx; this.vent = []; }
+  constructor(ctx) { this.ctx = ctx; this.vent = []; this.roter = []; }
   lagEl(id, klasse = '') { const e = document.createElement('div'); e.dataset.lag = id; e.className = klasse; this.ctx.scene.append(e); return e; }
   /** Kartet hentes første gang et steg trenger det. */
   kart() { return this.kartP ??= (async () => { const r = await fetch('/assets/geography/geokampen/data/land.json?v=1'); if (!r.ok) throw Error('land.json: ' + r.status); const verden = lesLand(await r.json()), el = this.lagEl('kart', 'kartlag'), K = this.K = new Kart(el, { verden, klikk: (p, px) => this.kartklikk?.(p, px) }); K.grenser = K.visGrenser = 1; K.etterBilde = () => { this.tegnKartmerker(); this.tegnOver(); }; K.vedFlybilde = paa => { this.kred ??= Object.assign(document.createElement('p'), { className: 'flyfoto', textContent: 'Flybilde: Esri, Maxar, Earthstar Geographics' }); el.append(this.kred); this.kred.hidden = !paa; this.friK(); }; await K.klar; await bildet(K); this.hvil(K); this.friK(); K.kart.addEventListener('webglcontextrestored', () => K.start()); return K; })().catch(e => { this.kartP = null; throw e; }); }
   /** Ligger kartet bak 3D-scenen, tegnes det bare noen ganger i sekundet til bildene er hentet, med mindre kameraet er på vei et sted. Ellers ville en ramme som pulserer, tegnet hele kartet på nytt hele tiden og gjort scenen treg. */
   hvil(K) { const be = K.be.bind(K); let snart = 0; K.be = () => { if (this.paa === 'kart' || K.reise || K.feltmaal) be(); else snart ||= setTimeout(() => { snart = 0; be(); }, 220); }; }
-  motor() { if (!this.M) { const el = this.lagEl('3d', 'b3'); this.M = new Motor(el, { rolig: this.ctx.rolig.matches }); this.M.vedMaal = () => this.ctx.be(); this.M.skala = skala; this.M.grov = innerWidth < 700 ? .8 : 1; this.M.maal(); el.addEventListener('pointermove', () => this.M.skitten && this.ctx.be()); } return this.M; }
+  /** Rota til én del av siden. Alt delen tegner i 3D, skal ligge under den og ikke rett i scenen, for den er bare synlig mens delen er åpen. Da blir ingenting stående igjen når man bytter fane, heller ikke det som lastes ferdig etterpå. */
+  rot() { const g = new THREE.Group(); g.visible = false; this.roter.push(g); this.M?.S.add(g); return g; }
+  motor() { if (!this.M) { const el = this.lagEl('3d', 'b3'); this.M = new Motor(el, { rolig: this.ctx.rolig.matches }); for (const g of this.roter) this.M.S.add(g); this.M.vedMaal = () => this.ctx.be(); this.M.skala = skala; this.M.grov = innerWidth < 700 ? .8 : 1; this.M.maal(); el.addEventListener('pointermove', () => this.M.skitten && this.ctx.be()); } return this.M; }
   fri(f) { this.f = f; if (this.M) this.M.fri = f; this.friK(); }
   friK(ms = 0) { if (this.K && this.f) { const [v, t, h, b] = this.f; this.K.sett({ v, t, h, b }, ms); if (this.kred) this.kred.style.bottom = (innerWidth < 700 ? b : 0) + 5 + 'px'; } }
   vis(id, straks) { const ny = id !== this.paa; if (ny) this.borteT = naa() + 800; this.paa = id; this.ctx.vis(id, straks); if (!this.K || !ny) return; if (id === 'kart') this.K.be(); else setTimeout(() => { if (this.paa !== 'kart') this.K.boks = null; }, 900); }
@@ -27,7 +29,7 @@ export class Rigg {
   async venter(p) { let ferdig = false; const nr = this.kartNr, fra = setTimeout(() => { if (ferdig || nr !== this.kartNr || this.ctx.app.querySelector('.venter')) return; this.lapp = Object.assign(document.createElement('p'), { className: 'venter', textContent: 'Laster …' }); this.ctx.app.append(this.lapp); }, 350); try { return await p; } finally { ferdig = true; clearTimeout(fra); if (nr === this.kartNr) this.lapp?.remove(); } }
   /** v: { p: [lat, lon], km, ms, straks, lag: { plater: true }, boks, figurer, naaler, grenser, visning } */
   async visKart(v, straks) {
-    const nr = this.kartNr = (this.kartNr || 0) + 1, K = await this.venter(this.kart()); if (nr !== this.kartNr) return; this.vis('kart', straks && !this.har); this.har = true; for (const n of ['plater', 'piler', 'vulkaner', 'skjelv']) if (!!v.lag?.[n] !== K.paaLag[n]) K.settLag(n, !!v.lag?.[n]).catch(() => {}); K.grenser = v.grenser === false ? 0 : 1; if (v.visning && v.visning !== K.visning) K.settKart(v.visning);
+    const nr = this.kartNr = (this.kartNr || 0) + 1, K = await this.venter(this.kart()); if (nr !== this.kartNr) return; this.vis('kart', straks && !this.har); this.har = true; for (const n of ['plater', 'piler', 'vulkaner', 'skjelv']) if (!!v.lag?.[n] !== K.paaLag[n]) K.settLag(n, !!v.lag?.[n]).catch(() => {}); K.grenser = v.grenser === false ? 0 : 1; const vis = v.visning || 'k'; if (vis !== K.visning) K.settKart(vis);
     this.over = null; this.tegnOver(); K.boks = null; K.nål([]); this.kartmerker([]); K.tegnFigurer((v.figurer || []).filter(f => f.straks)); const til = { lat: v.p[0], lon: v.p[1], zoom: v.zoom || K.kmZoom(v.km) }; if (straks) K.fly(til, { ms: 0 }); else await K.fly(til, { ms: v.ms, tak: v.tak || 3200 }); if (nr !== this.kartNr) return; K.visBoks(v.boks || null); K.nål((v.naaler || []).map(n => ({ type: 'nål', farge: '#d8261c', ...n }))); if (v.figurer) K.tegnFigurer(v.figurer); this.kartmerker(v.m || []); this.over = v.over || null; this.tegnOver();
   }
   /** Egen tegning over kartet, for steg med over(k, pro, S, t, K): k er et 2D-lerret i skjermpunkter, pro(lat, lon) gir [x, y, synlig]. */
@@ -47,13 +49,13 @@ export class Rigg {
   nyttSteg() { this.lapp?.remove(); this.vent.forEach(clearTimeout); this.vent = []; this.kartNr = (this.kartNr || 0) + 1; }
   merker(l = [], ms = 0) { const M = this.M; if (!M) return; if (!ms) { M.sett(l); this.ctx.be(); return; } M.sett(l.filter(m => M.merker.has(m.id ?? m.t))); this.etter(ms, () => { M.sett(l); this.ctx.be(); setTimeout(() => this.ctx.be(), 400); }); }
 }
-/** En del av siden. v: { rigg, s0, k0, steg, scene(S, t, dt, K, i), lever(S, i), apne(), ut(), lag }.
+/** En del av siden. v: { rigg, rot (fra rigg.rot(), for deler som tegner i 3D), s0, k0, steg, scene(S, t, dt, K, i), lever(S, i), apne(), ut(), lag }.
     lag er laget stegene uten kart vises i: '3d' (standard) eller et eget lag laget med rigg.lagEl('navn').
     Steg kan ha kart: {…} (kartlaget), blokk: {…} (stedet blokka ligger på, for overgangen fra kartet), k (kamera), m (merkelapper) og lys/bak. */
 export function lagDel(v) {
   const { rigg: R, lag: L = '3d' } = v; return {
     s0: v.s0 || {}, k0: { x: 0, y: 0, z: 0, d: 900, az: -20, el: 25, fov: 30, bredt: 1.5, ...v.k0 }, steg: v.steg,
-    apne() { v.apne?.(); }, ut() { R.nyttSteg(); R.merker([]); v.ut?.(); }, fri: f => R.fri(f), maal: () => R.M?.maal(),
+    apne() { R.M?.nullstill(); if (v.rot) v.rot.visible = true; v.apne?.(); }, ut() { R.nyttSteg(); R.merker([]); if (v.rot) v.rot.visible = false; if (R.K?.naer) R.K.skarpt(null); v.ut?.(); }, fri: f => R.fri(f), maal: () => R.M?.maal(),
     inn(x, n, o) { R.nyttSteg(); const fra = R.paa; if (x.kart) { R.sS = R.ctx.s; R.merker([]); R.visKart(x.kart, o.hopp).catch(e => { console.warn(e); if (R.ctx.steg === x) R.ctx.melding('Kartet kunne ikke lastes.', () => R.ctx.gaa(R.ctx.nr, { om: true })); }); return; } if (L !== '3d') { R.vis(L, o.hopp); v.vedSteg?.(x, n, o); return; } const M = R.motor(); M.grenser = x.grenser || v.grenser; M.trykk = x.trykk ? (px, py) => { x.trykk(R.ctx, px, py, M); R.ctx.be(); } : null; M.el.classList.toggle('velg', !!x.trykk); if (!o.om) { M.dra.az = M.dra.el = 0; } if (fra === '3d' && !o.hopp && R.sceneNr !== undefined && R.sceneNr !== R.ctx.s.scene) M.kryss(); R.sceneNr = R.ctx.s.scene; let ms = 0; if (fra === 'kart' && !o.tilbake && !o.hopp && x.blokk) ms = R.overgang(x.blokk, { ...v.steg.slice(0, n + 1).reduce((a, s) => ({ ...a, ...s.k }), { ...this.k0 }) }, x.kms); else R.vis('3d', o.hopp); R.merker(x.m || [], o.hopp ? 0 : x.mms ?? (ms || (o.tilbake ? 500 : 900))); },
     tegn(S, t, dt, K, i) { if (R.paa === 'kart') R.tegnOver(S, t); if (L !== '3d') { if (R.paa === L || naa() < R.borteT) v.scene(S, t, dt, K, i); return; } if (R.paa !== '3d' && !R.M?.el.classList.contains('paa')) return; const M = R.M; Object.assign(M.k, K); M.fart(dt); v.scene(S, t, dt, K, i); M.tegn(); },
     levende: (S, i) => R.paa === L ? v.lever ? v.lever(S, i) : true : !!v.steg[i].kart?.lever,

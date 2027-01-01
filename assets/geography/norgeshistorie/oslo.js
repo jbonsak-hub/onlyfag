@@ -1,6 +1,6 @@
 /* Oslofjorden og Romerike da isen smeltet og havet sto 221 meter høyere. Landet og satellittbildet er ekte. */
-import { Blokk, bl, klem, myk, ru, rutenett } from '../blokk3d/blokk.js?v=1';
-import { hentSted } from '../blokk3d/steder.js?v=1';
+import { Blokk, bl, klem, myk, ru, rutenett } from '../blokk3d/blokk.js?v=2';
+import { hentSted } from '../blokk3d/steder.js?v=2';
 const L = 560, mobil = innerWidth < 700, OV = 6.5, RAD = Math.PI / 180;
 /* Omtrent hvor mye høyere havet sto ved Oslo: [år siden, meter] */
 const KURVE = [[0, 0], [1000, 5], [2000, 11], [3000, 19], [4000, 29], [5000, 40], [6000, 50], [7000, 62], [8000, 78], [9000, 105], [10000, 150], [10500, 175], [11000, 205], [11300, 221]];

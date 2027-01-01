@@ -1,6 +1,6 @@
 /* Henter ekte terreng og satellittbilde til en blokk. Se scripts/geofarer/utsnitt.py. */
 import * as THREE from '../romlab-vendor/three-0.165.0.module.min.js';
-import { klem } from './blokk.js?v=1';
+import { klem } from './blokk.js?v=2';
 const fil = f => new URL('steder/' + f, import.meta.url); let liste;
 const pakkUt = async r => new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 /** { h(u, v): meter over havet, bilde: tekstur, l, b, lat, lon, retning }. u går fra 0 til 1 langs blokka, v fra 0 bakerst til 1 foran. */

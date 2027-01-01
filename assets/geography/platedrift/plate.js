@@ -1,7 +1,7 @@
 /* Havbunnsplata som bøyes ned: banen til oversiden, og stykker av plata langs banen.
    bunn: havbunnens dyp · grop: dypet i gropa (x = 0) · ned: hellingen den ender med (grader) · tykk: tykkelsen · b1, b2: hvor fort den bøyes */
-import { klem } from '../trinn/trinn.js?v=1';
-import { bland, blend, fro, linje, myk, rekke, ved } from './tegn.js?v=1';
+import { klem } from '../trinn/trinn.js?v=2';
+import { bland, blend, fro, linje, myk, rekke, ved } from './tegn.js?v=2';
 export const SK = 11; // havbunnsskorpa
 export function lagPlate({ bunn, grop, ned, tykk, b1 = 300, b2 = 300, farger = ['#4f8a99', '#457d8d', '#3c7080', '#346373', '#2c5665'], skorpe = '#9ac7ba' }) {
   const lag = xb => { const P = []; let x = xb, y = bunn; for (let s = 0; s <= 1100; s += 4) { const f = ned * Math.PI / 180 * myk(0, 1, .5 * klem(s / b2) + .5 * klem(s / b1)); P.push([x, y, f]); x += 4 * Math.cos(f); y += 4 * Math.sin(f); } return P; };

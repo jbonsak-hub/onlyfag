@@ -1,8 +1,8 @@
 /* Nordmarka på nært hold: en skiløper i skisporet, og den størknede magmaen rett under snøen. 30 enheter er én meter.
    Løperen står stille i bildet, og skogen glir forbi. Landskapet gjentar seg hver hundrede meter. */
-import { THREE } from '../blokk3d/motor.js?v=1';
-import { STOY, bl, klem, myk } from '../blokk3d/blokk.js?v=1';
-import { fro } from '../blokk3d/roeyk.js?v=1';
+import { THREE } from '../blokk3d/motor.js?v=2';
+import { STOY, bl, klem, myk } from '../blokk3d/blokk.js?v=2';
+import { fro } from '../blokk3d/roeyk.js?v=2';
 const E = 30, PER = 3000, FART = 2.1 * E, SYKL = 1.3, TAU = 2 * Math.PI, mobil = innerWidth < 700, SPOR = -52; // FART: enheter i sekundet. SYKL: sekunder på et helt skritt med begge bein
 const raa = h => new THREE.Color().setStyle(h, THREE.LinearSRGBColorSpace), DIS = raa('#cfe0ec');
 /* Snøflata. Samme formel i JS og på skjermkortet, og den går opp i opp etter PER. */

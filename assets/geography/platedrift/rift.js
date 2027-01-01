@@ -1,10 +1,10 @@
 /* Et kontinent deler seg: først en riftdal, så et smalt hav og til slutt et verdenshav med en midthavsrygg. Én tegning hele veien, så man ser at det er samme bevegelse.
    Nullpunktet er havflata midt over sprekken. Nedover er pluss.
    S: str strekking (1 riftdal, 2 dalen ligger under havnivå) · ut hvor langt sidene har glidd fra hverandre (0–1) · hav vannet strømmer inn (0–1) · torr vannet er tatt bort · varm varmt berg som stiger · gang magma · v vulkaner og innsjøer i dalen · opp kameraet løftes · pil */
-import { klem } from '../trinn/trinn.js?v=1';
-import { bland, blend, bolger, fro, gnist, linje, myk, rekke, royk, ru, ru3, skyer } from './tegn.js?v=1';
-import { kjegle, legg } from './land.js?v=1';
-import { pil } from './subduksjon.js?v=1';
+import { klem } from '../trinn/trinn.js?v=2';
+import { bland, blend, bolger, fro, gnist, linje, myk, rekke, royk, ru, ru3, skyer } from './tegn.js?v=2';
+import { kjegle, legg } from './land.js?v=2';
+import { pil } from './subduksjon.js?v=2';
 const H0 = -120, VX = 46; let H = H0; const P = (x, y, f) => [VX + (x - VX) * f, H + (y - H) * f]; // H: horisonten. Den flytter seg når kameraet løftes
 export const BRED = 340; // så langt fra ryggen ligger kontinentene til slutt
 const A1 = 36, A2 = 84, T0 = -18, TAN = 1.2, BAND = 28; // hvor de skrå sprekkene når overflata, høyden på landet, hellingen på sprekkene

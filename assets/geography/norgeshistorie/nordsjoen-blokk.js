@@ -1,9 +1,9 @@
 /* Et stykke av Nordsjøen i snitt, fra Statfjord i vest til Troll i øst: omtrent 120 km bredt og 10 km dypt.
    Høydene er tegnet fire ganger for store, og sanden og det svarte slammet er tegnet tre ganger for tykke.
    Alt regnes ut fra delta (0–1), sand (0–1), strekk (0–1), slam (0–1) og t (millioner år etter at slammet la seg, 0–145). */
-import { Blokk, bl, klem, klokke, myk, ru, rutenett } from '../blokk3d/blokk.js?v=1';
-import { THREE } from '../blokk3d/motor.js?v=1';
-import { fro } from '../blokk3d/roeyk.js?v=1';
+import { Blokk, bl, klem, klokke, myk, ru, rutenett } from '../blokk3d/blokk.js?v=2';
+import { THREE } from '../blokk3d/motor.js?v=2';
+import { fro } from '../blokk3d/roeyk.js?v=2';
 const mobil = innerWidth < 700, C = h => new THREE.Color(h);
 export const L = 560, B = 236, KM = 18, DYP = 186, SLUTT = 145;
 const BRATT = 4.4, SAND = 16, TRIAS = 52, N = 700, X0 = -340, DX = 680 / (N - 1);

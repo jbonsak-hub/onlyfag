@@ -1,5 +1,5 @@
 /* Det som hører til den høye askesøyla over Vesuv: forhenget av pimpstein som faller ned over Pompeii, og en målestrek med kilometer og et passasjerfly til sammenligning. */
-import { THREE } from './vulkan-farer-land.js?v=1';
+import { THREE } from './vulkan-farer-land.js?v=2';
 const { min, max } = Math, FARGE = '#0f2537';
 /** Forhenget: sju flater bak hverandre, med striper som siger nedover og skrår med vinden. topp er høyden på undersiden av skya. */
 export function forheng({ x0 = 2, x1 = 330, z = -222, topp = 318 } = {}) {

@@ -1,8 +1,8 @@
 /* Norge i dag, før filmen spoler tilbake. */
-import { norge } from './norge.js?v=1';
+import { norge } from './norge.js?v=2';
 const mobil = innerWidth < 700;
-export default async function (rigg, ctx) {
-  const M = rigg.motor(), N = await norge(); M.S.add(N.G); let vist = false;
+export default async function (rigg, ctx, rot) {
+  const M = rigg.motor(), N = await norge(); rot.add(N.G); let vist = false;
   const k = { x: 14, y: -22, z: -156, d: mobil ? 720 : 790, az: -16, el: 40, fov: 30, bredt: 1.62 };
   return {
     s0: { scene: 1, ma: 0, klode: 0, hev: 1, grav: 1, nis: 0, hav: 0, sat: 1, gml: 0 }, k0: k,

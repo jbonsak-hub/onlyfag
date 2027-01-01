@@ -1,8 +1,8 @@
 /* Tegnebrettet: SVG-laget alle tegningene ligger i, med kamera, navn og et lerret for røyk, dråper og bølger.
    En tegning er { bygg(b, S), liv(k, S, t, T), lever(S) }. bygg går gjennom delene i samme rekkefølge hver gang, og brettet endrer bare det som er nytt. Da koster en tegning i ro ingenting.
    Lerretet over tegner det som rører seg hele tida. Alt der regnes ut fra tida, så et stillbilde blir likt hver gang. */
-import { klem, skala } from '../trinn/trinn.js?v=1';
-import { lagDel } from '../trinn/rigg.js?v=1';
+import { klem, skala } from '../trinn/trinn.js?v=2';
+import { lagDel } from '../trinn/rigg.js?v=2';
 const NS = 'http://www.w3.org/2000/svg', el = n => document.createElementNS(NS, n), r1 = v => Math.round(v * 10) / 10;
 export const mobil = innerWidth < 700;
 
@@ -23,9 +23,10 @@ const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 export const bland = (a, b, u) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(blend(v, B[i], klem(u))).toString(16).padStart(2, '0')).join(''); };
 
 /* ---------- brettet ---------- */
+let brettNr = 0;
 class Brett {
-  constructor(rot) { this.mor = rot; this.n = new Map(); }
-  e(navn, id, a) { let n = this.n.get(id); if (!n) { n = { e: el(navn), a: {} }; this.mor.append(n.e); this.n.set(id, n); } if (a) for (const k in a) { const v = a[k]; if (n.a[k] === v) continue; n.a[k] = v; if (k === 'o') { const skjult = v < .004; if (skjult !== !!n.skjult) { n.skjult = skjult; n.e.style.display = skjult ? 'none' : ''; } if (!skjult) n.e.setAttribute('opacity', Math.round(v * 1000) / 1000); } else n.e.setAttribute(k === 'f' ? 'data-feature' : k, v); } return n; }
+  constructor(rot) { this.mor = rot; this.n = new Map(); this.nr = 'b' + ++brettNr + '-'; } // nr står foran navnet på hvert utsnitt: tegningene i de ulike fanene ligger i samme SVG, så to like navn ville gitt den ene tegningen utsnittet til den andre
+  e(navn, id, a) { let n = this.n.get(id); if (!n) { n = { e: el(navn), a: {} }; this.mor.append(n.e); this.n.set(id, n); } if (a) for (const k in a) { const v = a[k]; if (n.a[k] === v) continue; n.a[k] = v; if (k === 'o') { const skjult = v < .004; if (skjult !== !!n.skjult) { n.skjult = skjult; n.e.style.display = skjult ? 'none' : ''; } if (!skjult) n.e.setAttribute('opacity', Math.round(v * 1000) / 1000); } else n.e.setAttribute(k === 'f' ? 'data-feature' : k, k === 'clip-path' ? v.replace('#', '#' + this.nr) : v); } return n; }
   /** En strek eller flate. d kan være en funksjon, som bare kjøres når delen er synlig. */
   p(id, d, a) { const n = this.e('path', id, a); if (n.skjult) return n.e; if (typeof d === 'function') d = d(); if (n.d !== d) n.e.setAttribute('d', n.d = d); return n.e; }
   /** En gruppe. Innholdet bygges bare når gruppa er synlig. */
@@ -33,7 +34,7 @@ class Brett {
   /** Noe som aldri endrer seg */
   fast(id, f, a) { const n = this.e('g', id, a); if (n.ferdig) return n.e; n.ferdig = true; const m = this.mor; this.mor = n.e; const h = f(n.e); if (typeof h === 'string') n.e.innerHTML = h; this.mor = m; return n.e; }
   /** Utsnitt: alt i grupper med clip-path="url(#id)" klippes til d */
-  klipp(id, d) { let n = this.n.get(id); if (!n) { const c = el('clipPath'), p = el('path'); c.id = id; c.append(p); this.mor.append(c); this.n.set(id, n = { e: c, p }); } if (n.d !== d) n.p.setAttribute('d', n.d = d); }
+  klipp(id, d) { let n = this.n.get(id); if (!n) { const c = el('clipPath'), p = el('path'); c.id = this.nr + id; c.append(p); this.mor.append(c); this.n.set(id, n = { e: c, p }); } if (n.d !== d) n.p.setAttribute('d', n.d = d); }
 }
 
 /* ---------- mønstre, farger og glød ---------- */

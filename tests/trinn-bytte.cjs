@@ -1,0 +1,34 @@
+/* Bytter mellom fanene på en side og sjekker at hvert steg ser likt ut som når delen åpnes direkte: ingenting fra forrige del skal stå igjen.
+   node tests/trinn-bytte.cjs <side> <til> [fra,fra] [steg-steg] [BxH]   for eksempel: geografi/geofarer.html vulkan jordskjelv,tsunami 1-14
+   Alle faner ligger i samme dokument. Derfor sjekkes det også at ingen navn (id) er brukt to ganger: to like navn gir den ene tegningen utsnittet eller fargen til den andre.
+   Sammenlikner alt synlig i 3D-scenen, lys og skygge, piler, tekst over bildet og kartlagene. Selve tegningen er slått av, for det er innholdet i scenen som måles. */
+const { chromium } = require('playwright'), assert = require('node:assert/strict');
+const [side = 'geografi/geofarer.html', til = 'tsunami', fra = '', omr = '', mal = '760x430'] = process.argv.slice(2), base = process.env.BASE_URL || 'http://127.0.0.1:8130';
+const VEKSLER = /tekst Gassboble/; // navn som kommer og går av seg selv mens scenen lever
+(async () => {
+  const [width, height] = mal.split('x').map(Number), b = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), feil = [];
+  const aapne = async del => { const p = await b.newPage({ viewport: { width, height } }); p.on('pageerror', e => feil.push(e.message)); await p.goto(`${base}/${side}${side.includes('?') ? '&' : '?'}del=${del}`, { waitUntil: 'domcontentloaded' }); await klar(p, del); return p; };
+  const klar = (p, del) => p.waitForFunction(d => document.getElementById('app').dataset.klar === d, del, { timeout: 60000 });
+  const lett = p => p.evaluate(() => { const M = window.trinn?.rigg?.M; if (M && !M.lett) { M.lett = true; M.r.render = () => {}; } });
+  const ro = async p => { await lett(p); await p.waitForTimeout(160); await p.waitForFunction(() => !document.querySelector('.venter') && !trinn.rigg?.K?.reise, null, { timeout: 40000 }); await p.evaluate(() => trinn.ferdig()); await p.waitForTimeout(160); await p.waitForFunction(() => [...document.querySelectorAll('#app .paa .b3-merke')].every(e => e.classList.contains('inne') && !e.getAnimations().length), null, { timeout: 4000 }).catch(() => {}); };
+  const gaa = async (p, n) => { await p.evaluate(n => trinn.gaa(n, { hopp: true }), n); await ro(p); };
+  /** Det som vises nå, som tekstlinjer */
+  const bilde = p => p.evaluate(() => {
+    const ut = [], { M, K, paa } = trinn.rigg || {}, tall = v => Math.round(v * 100) / 100; ut.push('lag ' + paa);
+    if (M && paa === '3d') { const G = {}; M.S.traverseVisible(o => { if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return; const k = ['3D', o.type, o.geometry?.type, o.geometry?.index?.count ?? '', o.geometry?.attributes.position?.count, o.material?.type].join(' '); G[k] = (G[k] || 0) + 1; }); for (const k in G) ut.push(k + ' × ' + G[k]); const s = M.sol; ut.push(`lys ${s.castShadow} ${tall(s.shadow.normalBias * 10)} ${tall(s.intensity)} ${tall(M.himmel.intensity)} ${s.position.toArray().map(tall)}`, `tåke ${!!M.S.fog}`, `piler ${(M.pilL || []).map(x => tall(x.a ?? 1))}`, `kamera ${M.kam.position.toArray().map(v => Math.round(v))}`, `dra ${M.dra.az} ${M.dra.el}`); }
+    if (K && paa === 'kart') ut.push(`kart ${K.visning} ${Object.keys(K.paaLag || {}).filter(n => K.paaLag[n])} grenser ${K.grenser} foto ${!!K.naer} ${tall(K.lat)} ${tall(K.lon)} ${tall(Math.log2(K.zoom))}`);
+    const synlig = e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }), T = []; for (const e of document.querySelectorAll('#app .scene *')) { if (e.closest('.b3-merke') !== e && (e.children.length || e.closest('.b3-merke'))) continue; const l = e.closest('[data-lag]'); if (l && l.dataset.lag !== paa || !synlig(e)) continue; const t = e.textContent.trim(); if (t && !e.closest('.ut')) T.push('tekst ' + t); } ut.push(...T.sort(), 'kort ' + document.querySelector('.kort h2')?.textContent);
+    return ut; });
+  // Navn og kart kommer litt etter hverandre. Det som vises, leses derfor til to målinger på rad er like.
+  const rolig = async (p, som) => { let v = '', f, like = 0; for (let j = 0; j < 20 && like < 2; j++) { f = v; v = (await bilde(p)).join('\n'); like = v === f ? like + 1 : 0; if (som && v === som) break; await p.waitForTimeout(v.startsWith('lag kart') ? 420 : 240); } return v; };
+  // Første gang et steg vises, kan scenen komme litt etter teksten. Alle stegene åpnes derfor én gang før noe måles.
+  const varm = async (p, l) => { for (const i of l) { await p.evaluate(n => trinn.gaa(n, { hopp: true }), i); await p.waitForTimeout(500); await p.waitForFunction(() => !document.querySelector('.venter'), null, { timeout: 40000 }); await lett(p); } };
+  const rett = await aapne(til), deler = (await rett.evaluate(() => [...document.querySelectorAll('[role=tab][data-del]')].map(e => e.dataset.del))), n = await rett.evaluate(() => trinn.del.steg.length);
+  const andre = fra ? fra.split(',') : deler.filter(d => d !== til), F = []; for (const d of andre) { const p = await aapne(d); F.push([d, p]); }
+  // Forrige del settes først i hvert av stegene sine, så alt den lager, finnes. Så klikkes fanen.
+  await Promise.all(F.map(async ([d, p]) => { const m = await p.evaluate(() => trinn.del.steg.length); const s = await p.evaluate(() => trinn.del.steg.map((x, i) => [i, x.s?.scene, !!x.kart]).filter((v, i, a) => !i || v[1] !== undefined || v[2] !== a[i - 1][2]).map(v => v[0])); for (const i of new Set([...s, Math.min(4, m - 1)])) await gaa(p, i); await p.click(`[role=tab][data-del="${til}"]`); await klar(p, til); }));
+  const [a, z] = omr ? omr.split('-').map(Number) : [1, n], L = Array.from({ length: Math.min(n, z) - a + 1 }, (_, i) => a - 1 + i), fasit = {}; await Promise.all([rett, ...F.map(f => f[1])].map(p => varm(p, L))); for (const i of L) { await gaa(rett, i); fasit[i] = await rolig(rett); }
+  await Promise.all(F.map(async ([d, p]) => { for (const i in fasit) { await gaa(p, +i); const v = (await rolig(p, fasit[i])).split('\n'), f = fasit[i].split('\n'); for (const x of [...v.filter(x => !f.includes(x)).map(x => '+ ' + x), ...f.filter(x => !v.includes(x)).map(x => '− ' + x)]) if (!VEKSLER.test(x)) feil.push(`${d} → ${til}, steg ${+i + 1}: ${x}`); } }));
+  for (const [d, p] of F) for (const x of await p.evaluate(() => { const s = {}; for (const e of document.querySelectorAll('[id]')) s[e.id] = (s[e.id] || 0) + 1; return Object.keys(s).filter(k => s[k] > 1); })) feil.push(`${d} → ${til}: id «${x}» er brukt flere ganger`);
+  await b.close(); if (feil.length) { console.log(feil.slice(0, 60).join('\n')); } assert.equal(feil.length, 0, `${feil.length} ulikheter`); console.log(`trinn-bytte: ${andre.join(', ')} → ${til}, ${Object.keys(fasit).length} steg er like`);
+})().catch(e => { console.error(e.message); process.exit(1); });

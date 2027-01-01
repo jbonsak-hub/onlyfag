@@ -1,7 +1,7 @@
 /* Det som lever, synker og stiger i Nordsjøen: vannet i snittet med lys og mørke, plankton som dør og daler ned, og dråper av olje. */
-import { klem, STOY } from '../blokk3d/blokk.js?v=1';
-import { THREE } from '../blokk3d/motor.js?v=1';
-import { fro } from '../blokk3d/roeyk.js?v=1';
+import { klem, STOY } from '../blokk3d/blokk.js?v=2';
+import { THREE } from '../blokk3d/motor.js?v=2';
+import { fro } from '../blokk3d/roeyk.js?v=2';
 const C = h => new THREE.Color(h), SLUTT = '#include <tonemapping_fragment>\n#include <colorspace_fragment>';
 
 /** Vannet i snittet: lyst øverst og helt mørkt i dypet når mork er 1. Små fnugg daler ned når sno er over 0. */

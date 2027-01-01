@@ -1,6 +1,6 @@
 /* Kloden etter utbruddet på Tambora i 1815: svoveldråpene brer seg høyt over skyene og stanser litt av sollyset. */
-import { myk } from '../blokk3d/blokk.js?v=1';
-import { RAD, THREE } from './vulkan-farer-land.js?v=1';
+import { myk } from '../blokk3d/blokk.js?v=2';
+import { RAD, THREE } from './vulkan-farer-land.js?v=2';
 const R = 150, RS = R * 1.045, { sin, cos, sqrt, max } = Math, L = new THREE.Vector3(-.80, .30, .52).normalize();
 export const TAMBORA = [-8.25, 118];
 export async function klode() {

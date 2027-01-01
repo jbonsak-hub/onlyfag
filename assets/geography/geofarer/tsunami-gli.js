@@ -4,7 +4,7 @@
    inn: fra én scene til en annen. Kameraet går mot noe i den gamle scenen som ligner det første man ser i den nye.
    via: et kamera å gå innom på vei ned, når steget ender et annet sted. videre: et nytt mål mens kameraet ennå er på vei. Det legges oppå bevegelsen, så farten aldri gjør et hopp.
    Et sted er { scene: nummeret på scenen, lat, lon, retning, K: enheter per km, b: bredde i km, km: hvor mye kartet viser der }. x0 og z0 er midten når den ikke er midt i blokka. */
-import { klem } from '../trinn/trinn.js?v=1';
+import { klem } from '../trinn/trinn.js?v=2';
 const RAD = Math.PI / 180, JORD = 6371, NS = 'http://www.w3.org/2000/svg', myk = u => u * u * (3 - 2 * u), naa = () => performance.now(), GUL = '#ffcb3d', ROD = '#ff3b30';
 const midt = o => [o.x0 ?? 0, o.z0 ?? -o.b * o.K / 2];
 /** Fra et punkt i scenen til [lengde, bredde] på kartet, og motsatt. */

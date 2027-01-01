@@ -1,17 +1,17 @@
 /* Vulkanutbrudd, del 3: hva som kommer ut, hvor fort det går og hvor langt det når. Vesuv i år 79 er den røde tråden.
    Scene 20 er Vesuv i ekte terreng, 21 en gate i Pompeii, 22 Nevado del Ruiz, 23 Beerenberg, 24 kloden og 25 en vulkan som våkner. Hver scene lages første gang den trengs. */
-import { fmt, klem } from '../trinn/trinn.js?v=1';
-import { bl, myk } from '../blokk3d/blokk.js?v=1';
-import { BYER, DAG, MAANED, VESUV, askekart, avstand, avstandTekst, forhentAske, ildringen, mayenkart, naarHit, naernavn, rekkevidde, ringkart, utsnitt } from './vulkan-farer-kart.js?v=1';
+import { fmt, klem } from '../trinn/trinn.js?v=2';
+import { bl, myk } from '../blokk3d/blokk.js?v=2';
+import { BYER, DAG, MAANED, VESUV, askekart, avstand, avstandTekst, forhentAske, ildringen, mayenkart, naarHit, naernavn, rekkevidde, ringkart, utsnitt } from './vulkan-farer-kart.js?v=2';
 const VB = { lat: 40.8, lon: 14.43, b: 36, K: 560 / 46, retning: 135 }, RB = { lat: 4.9256, lon: -75.128, b: 60, K: 10, retning: 350 };
 const klokke = t => { const m = Math.round((t % 24) * 60 / 5) * 5; return `kl. ${Math.floor(m / 60) % 24}.${String(m % 60).padStart(2, '0')}`; };
-export default async function (rigg, ctx) {
+export default async function (rigg, ctx, rot) {
   const M = rigg.motor(), N = {}, P = {}, LAG = {
-    20: () => import('./vulkan-farer-vesuv.js?v=1').then(m => m.vesuv(M)), 21: () => import('./vulkan-farer-pompeii.js?v=1').then(m => m.pompeii(M)), 22: () => import('./vulkan-farer-steder.js?v=1').then(m => m.ruiz(M)),
-    23: () => import('./vulkan-farer-steder.js?v=1').then(m => m.beerenberg(M)), 24: () => import('./vulkan-farer-klode.js?v=1').then(m => m.klode(M)), 25: () => import('./vulkan-farer-varsel.js?v=1').then(m => m.varsel(M)) };
-  const klar = n => LAG[n] ? P[n] ??= LAG[n]().then(async v => { v.G.visible = false; M.S.add(v.G); N[n] = v; await M.r.compileAsync?.(v.G, M.kam, M.S).catch(() => {}); varm(v.G); v.klar = true; return v; }).catch(e => { delete P[n]; throw e; }) : null;
+    20: () => import('./vulkan-farer-vesuv.js?v=2').then(m => m.vesuv(M)), 21: () => import('./vulkan-farer-pompeii.js?v=2').then(m => m.pompeii(M)), 22: () => import('./vulkan-farer-steder.js?v=2').then(m => m.ruiz(M)),
+    23: () => import('./vulkan-farer-steder.js?v=2').then(m => m.beerenberg(M)), 24: () => import('./vulkan-farer-klode.js?v=2').then(m => m.klode(M)), 25: () => import('./vulkan-farer-varsel.js?v=2').then(m => m.varsel(M)) };
+  const klar = n => LAG[n] ? P[n] ??= LAG[n]().then(async v => { v.G.visible = false; rot.add(v.G); N[n] = v; await M.r.compileAsync?.(v.G, M.kam, M.S).catch(() => {}); varm(v.G); v.klar = true; return v; }).catch(e => { delete P[n]; throw e; }) : null;
   /** Tegner scenen i én piksel med en gang den er laget. Da er alt sendt til skjermkortet mens eleven leser, og steget begynner uten et mørkt bilde. */
-  const varm = G => { if (!M.W) return; const r = M.r, skjult = M.S.children.filter(o => o !== G && o.isGroup && o.visible), syn = G.visible, kutt = []; for (const o of skjult) o.visible = false; G.visible = true; G.traverse(o => { if (o.frustumCulled) { o.frustumCulled = false; kutt.push(o); } }); r.setScissor(0, 0, 1, 1); r.setScissorTest(true); try { r.render(M.S, M.kam); } finally { r.setScissorTest(false); for (const o of kutt) o.frustumCulled = true; for (const o of skjult) o.visible = true; G.visible = syn; } if (rigg.paa === '3d') M.tegn(); };
+  const varm = G => { if (!M.W) return; const r = M.r, skjult = rot.children.filter(o => o !== G && o.visible), syn = G.visible, aapen = rot.visible, kutt = []; for (const o of skjult) o.visible = false; G.visible = rot.visible = true; G.traverse(o => { if (o.frustumCulled) { o.frustumCulled = false; kutt.push(o); } }); r.setScissor(0, 0, 1, 1); r.setScissorTest(true); try { r.render(M.S, M.kam); } finally { r.setScissorTest(false); for (const o of kutt) o.frustumCulled = true; for (const o of skjult) o.visible = true; G.visible = syn; rot.visible = aapen; } if (rigg.paa === '3d') M.tegn(); };
   const S0 = { fRing: 0, fOm: 1, fR5: 0, fR15: 0, fRod: 0, fLys: 0, fGammel: 1, fBomb: 0, fLava: 0, fRoyk: 0, fSoyle: 0, fDryss: 0, fPim: 0, fMaal: 0, fMin: -1, fFall: 0, fBy: 0, fSone: 0, fKl: 13, fLah: 0, fUtb: 0, fAskeT: 0, fMnd: 0, fLon: 118, fStr: 0, fAvst: .6, fRingen: 0, fDag: 0, fSlag: 0, fSkj: 0, fGass: 0, fSmell: 0 };
   const ren = { fR5: 0, fR15: 0, fRod: 0, fBomb: 0, fLava: 0, fRoyk: 0, fSoyle: 0, fDryss: 0, fPim: 0, fMaal: 0, fMin: -1, fFall: 0, fBy: 0, fSone: 0 };
   const K0 = { x: 12, y: 13, z: -222, d: 320, az: -10, el: 16, fov: 30, bredt: 1.5 };
@@ -64,7 +64,7 @@ export default async function (rigg, ctx) {
 
   /* ---- Målingene før et utbrudd, og valget om når folk skal flyttes ---- */
   function varselmerker() { const V = () => N[25], S = () => ctx.s; return [{ id: 'sk', t: 'Små skjelv', p: () => V() && S().fDag > 6 && [V().KX + 13, Math.min(92, V().niv(S()) + 5), 2], d: [118, 14] }, { id: 'hev', t: 'Bakken hever seg', p: () => V() && S().fDag > 26 && [V().KX - 74, V().topp(V().KX - 74, 0, .6) + 2, 2], d: [-60, -56] }, { id: 'ga', t: 'Mer gass', p: () => V() && S().fDag > 38 && [V().KX + 14, V().topp(V().KX, 0, 0) + 44, 0], d: [88, -14] }]; }
-  let SK; import('./vulkan-farer-varsel.js?v=1').then(m => { SK = m.SKJELV; });
+  let SK; import('./vulkan-farer-varsel.js?v=2').then(m => { SK = m.SKJELV; });
   function skjelvkurve(spill) { return { type: 'html', klasse: 'seis', html: '<canvas width="640" height="150" role="img" aria-label="Søyler som viser hvor mange små skjelv det er hver dag"></canvas>', hver(e, s) { if (!SK) return; const c = e.firstChild, k = c.getContext('2d'), m = document.documentElement.dataset.theme === 'dark', W = 640, H = 150, n = Math.floor(s.fDag + .001), q = n + ':' + Math.round(s.fSlag) + m; if (e.q === q) return; e.q = q; k.clearRect(0, 0, W, H); k.fillStyle = m ? '#a3b8c9' : '#53687a'; k.font = '600 21px "Segoe UI",system-ui,sans-serif'; k.textAlign = 'left'; k.fillText('Små skjelv per dag', 2, 20); k.fillRect(0, H - 2, W, 2); for (let i = 0; i <= Math.min(60, n); i++) { const v = SK(i, Math.round(s.fSlag)), h = Math.min(112, v * .5); k.fillStyle = m ? '#ffb13b' : '#d9822b'; k.fillRect(4 + i * 10.4, H - 3 - h, 7.4, h); } } }; }
   let sp; const nyttSpill = () => { sp = { dag: 4, slag: sp ? 1 - sp.slag : 0, runde: (sp?.runde || 0) + 1, slutt: false }; ctx.sett({ fSlag: sp.slag, fSmell: 0 }); ctx.sett({ fDag: 4 }, 700); };
   const spillkort = { type: 'html', klasse: 'grp', html: '<div class="alt"><button type="button" data-vent>Vent en uke</button><button type="button" data-flytt>Flytt folk nå</button></div><p class="svar" aria-live="polite"></p>', koble(e) {

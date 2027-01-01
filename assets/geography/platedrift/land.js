@@ -1,6 +1,6 @@
 /* Fjell og vulkaner i landskapet bak snittflaten. Hver av dem blir noen få flater: lys side, skyggeside, rygger og snø.
    dis er hvor mye lufta mellom oss og fjellet bleker fargene (0 nær, 1 helt borte). */
-import { blend, bland, fro, linje } from './tegn.js?v=1';
+import { blend, bland, fro, linje } from './tegn.js?v=2';
 const DIS = '#b9cdd6';
 /** Et foldefjell. x, y: midt på foten. b: halve bredden. h: høyden. sno: hvor stor del av høyden som er hvit. */
 export function fjell({ x, y, b, h, f = 1, lys = '#b79a77', skygge = '#7d6555', sno = 0, dis = 0, spiss = 1.22, skjev = 0 }) {

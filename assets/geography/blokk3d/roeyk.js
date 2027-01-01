@@ -1,7 +1,7 @@
 /* Røyk, aske, skyer, gnister og steiner. Hver dott er en firkant som alltid vender mot kameraet og lyssettes som en klump.
    Banene regnes ut fra tida, så et utbrudd kan spilles fram og tilbake og ser likt ut hver gang. */
 import * as THREE from '../romlab-vendor/three-0.165.0.module.min.js';
-import { bl, klem, myk, STOY } from './blokk.js?v=1';
+import { bl, klem, myk, STOY } from './blokk.js?v=2';
 const V = `attribute vec3 sted;attribute vec4 data;attribute vec4 far;varying vec2 vU;varying vec4 vF;varying vec3 vD;varying vec3 vL;uniform vec3 uSol;
 void main(){vU=position.xy*2.;vF=far;vD=data.yzw;vec4 p=modelViewMatrix*vec4(sted,1.);float a=data.w*6.28+data.z*0.;float c=cos(a),s=sin(a);p.xy+=mat2(c,s,-s,c)*position.xy*2.*data.x;vL=normalize((viewMatrix*vec4(uSol,0.)).xyz);vL.xy=mat2(c,-s,s,c)*vL.xy;gl_Position=projectionMatrix*p;}`;
 const F = `precision highp float;varying vec2 vU;varying vec4 vF;varying vec3 vD;varying vec3 vL;uniform vec3 uSolF,uSky,uGlo;uniform float uTid;${STOY}

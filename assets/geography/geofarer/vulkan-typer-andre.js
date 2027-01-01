@@ -1,11 +1,11 @@
 /* Vulkanene som ikke ligner på en kjegle: spaltevulkanen Laki, lavadomen i Mount St. Helens og kalderaen i Tambora. */
-import { THREE } from '../blokk3d/motor.js?v=1';
-import { Blokk, bl, klem, klokke, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=1';
-import { hentSted } from '../blokk3d/steder.js?v=1';
-import { Askesoyle, Slor } from './vulkan-typer-sky.js?v=1';
-import { Elv, glatt, Halo, Kammer, naerElv, Sprut } from './vulkan-typer-lava.js?v=1';
-import { haug, kyst, mobil, V3 } from './vulkan-typer-utbrudd.js?v=1';
-import { strommer } from './vulkan-typer-fjell.js?v=1';
+import { THREE } from '../blokk3d/motor.js?v=2';
+import { Blokk, bl, klem, klokke, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=2';
+import { hentSted } from '../blokk3d/steder.js?v=2';
+import { Askesoyle, Slor } from './vulkan-typer-sky.js?v=2';
+import { Elv, glatt, Halo, Kammer, naerElv, Sprut } from './vulkan-typer-lava.js?v=2';
+import { haug, kyst, mobil, V3 } from './vulkan-typer-utbrudd.js?v=2';
+import { strommer } from './vulkan-typer-fjell.js?v=2';
 const L = 560, DAG = { az: -60, el: 26, styrke: 3.1, farge: '#ffe8cc', himmel: 1.05 }, HIMMEL = { topp: '#5b90c2', midt: '#d3e3ec', bunn: '#12283a', h: .45 };
 
 /* ---------- Spaltevulkan: Laki. 1 enhet er 10 meter. Snittet følger sprekken ---------- */

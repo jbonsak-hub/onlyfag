@@ -1,17 +1,17 @@
 /* Nordsjøen: et delta av sand, svart slam i dypet, olje som dannes og olje som fanges. Scene 40. */
-import { fmt, klem } from '../trinn/trinn.js?v=1';
-import { bl, myk } from '../blokk3d/blokk.js?v=1';
-import { fro } from '../blokk3d/roeyk.js?v=1';
-import { nordsjoblokk } from './nordsjoen-blokk.js?v=1';
-import { Draaper, Plankton, vannsnitt } from './nordsjoen-liv.js?v=1';
-import { Lupe, PLANKTON, SANDKORN } from './nordsjoen-lupe.js?v=1';
-import { Bor, plattform } from './nordsjoen-plattform.js?v=1';
+import { fmt, klem } from '../trinn/trinn.js?v=2';
+import { bl, myk } from '../blokk3d/blokk.js?v=2';
+import { fro } from '../blokk3d/roeyk.js?v=2';
+import { nordsjoblokk } from './nordsjoen-blokk.js?v=2';
+import { Draaper, Plankton, vannsnitt } from './nordsjoen-liv.js?v=2';
+import { Lupe, PLANKTON, SANDKORN } from './nordsjoen-lupe.js?v=2';
+import { Bor, plattform } from './nordsjoen-plattform.js?v=2';
 const mobil = innerWidth < 700, MAALT = 22, VARMT = 95, TOPP = 66, BRONN = 84, SLUTT = 145; // stedet der temperaturen måles, tida der steg 4 slutter, toppen av fella og stedet det bores
 const K1 = { x: 20, y: -58, z: -112, d: 940, az: 26, el: 31, fov: 30, bredt: 1.2 };
-export default async function (rigg, ctx) {
+export default async function (rigg, ctx, rot) {
   const M = rigg.motor(), kort = ctx.app.querySelector('.kort'), oliven = { value: 0 }; let A = null, tid = 0, hvil = 0, fart = 1, kT = 0, sistSteg = -1;
   new ResizeObserver(() => { kT = kort.offsetTop; }).observe(kort);
-  const lag = () => { const v = nordsjoblokk(), b = v.b; M.S.add(v.G); v.dyp = v.dypkurve(MAALT); v.V = vannsnitt(b); v.P = new Plankton(b); v.D = new Draaper(); v.pl = plattform(); v.bor = new Bor(b.tid); v.G.add(v.P.m, v.D.m, v.pl, v.bor.m); v.L1 = new Lupe(M, PLANKTON, b.tid); v.L2 = new Lupe(M, SANDKORN, b.tid, { uOlje: { value: 0 } }); return v; };
+  const lag = () => { const v = nordsjoblokk(), b = v.b; rot.add(v.G); v.dyp = v.dypkurve(MAALT); v.V = vannsnitt(b); v.P = new Plankton(b); v.D = new Draaper(); v.pl = plattform(); v.bor = new Bor(b.tid); v.G.add(v.P.m, v.D.m, v.pl, v.bor.m); v.L1 = new Lupe(M, rot, PLANKTON, b.tid); v.L2 = new Lupe(M, rot, SANDKORN, b.tid, { uOlje: { value: 0 } }); return v; };
   const s = () => ctx.s, naar = (f, p) => () => A && f(s()) ? p(s()) : null, flate = (i, x, o = 0) => [x, A.flate(i, x) + o, 1], grader = () => 5 + 35 * A.dyp(s().bt);
   const ALT = { bdelta: .84, bsand: 1, bstrekk: 1, bslam: 1, bt: SLUTT, bkam: 1, bmork: 0, bliv: 0, bfall: 1, blupe: 0, bvarme: 0, bvann: 0, bfyll: 0, bplatt: 0, bbor: 0, bopp: 0, bkorn: 0, bkornolje: 0 };
   const steg = [

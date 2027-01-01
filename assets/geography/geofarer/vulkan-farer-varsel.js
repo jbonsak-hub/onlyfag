@@ -1,9 +1,9 @@
 /* En vulkan som våkner: magmaen stiger, berget sprekker i mange små skjelv, bakken hever seg og det kommer mer gass. Fjellet er tegnet, ikke et bestemt sted. */
-import { Blokk, bl, klem, myk, ru, rutenett } from '../blokk3d/blokk.js?v=1';
-import { Ting } from '../blokk3d/ting.js?v=1';
-import { Puff, fro } from './vulkan-farer-sky.js?v=1';
-import { THREE, mobil } from './vulkan-farer-land.js?v=1';
-import { flate } from './vulkan-inni-tegn.js?v=1';
+import { Blokk, bl, klem, myk, ru, rutenett } from '../blokk3d/blokk.js?v=2';
+import { Ting } from '../blokk3d/ting.js?v=2';
+import { Puff, fro } from './vulkan-farer-sky.js?v=2';
+import { THREE, mobil } from './vulkan-farer-land.js?v=2';
+import { flate } from './vulkan-inni-tegn.js?v=2';
 const L = 1000, B = 250, DYP = mobil ? 430 : 300, KX = 180, KAM = [-4, -132, 84, 27], { sin, cos, hypot, floor, max, min, sqrt } = Math;
 /** Hvor langt opp magmaen er kommet på dag d av 60. slag 1 er når den stopper på veien. */
 export const NIV = (d, slag) => { const u = klem(d / 60); return slag ? bl(-104, 26, myk(0, .72, u)) : bl(-104, 116, u ** 1.35); };

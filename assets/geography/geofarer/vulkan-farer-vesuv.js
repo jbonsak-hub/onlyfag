@@ -1,9 +1,9 @@
 /* Vesuv i ekte terreng: ringene, steinene, lavaen, askesøyla og den pyroklastiske strømmen. Høydene er tegnet dobbelt så store som de er. */
-import { bl, klem, myk, ru } from '../blokk3d/blokk.js?v=1';
-import { Puff, fro } from './vulkan-farer-sky.js?v=1';
-import { BYLYS, byer } from './vulkan-farer-by.js?v=1';
-import { forheng, linjal } from './vulkan-farer-soyle.js?v=1';
-import { LYS, THREE, himmel, lagLys, lapp, lappOmland, mobil, terreng, verdier } from './vulkan-farer-land.js?v=1';
+import { bl, klem, myk, ru } from '../blokk3d/blokk.js?v=2';
+import { Puff, fro } from './vulkan-farer-sky.js?v=2';
+import { BYLYS, byer } from './vulkan-farer-by.js?v=2';
+import { forheng, linjal } from './vulkan-farer-soyle.js?v=2';
+import { LYS, THREE, himmel, lagLys, lapp, lappOmland, mobil, terreng, verdier } from './vulkan-farer-land.js?v=2';
 const { sin, cos, sqrt, exp, hypot, floor, max, min, PI } = Math;
 const F0 = { x: 0, y: 30, z: -219, r: 300 }, F1 = { x: 110, y: 170, z: -236, r: 440 }; // der skyggene fra skyene regnes ut: langs bakken, og for den høye søyla
 export async function vesuv(M) {

@@ -1,6 +1,6 @@
 /* Andesfjellene: havbunn møter kontinent. Første fane, så her forklares alle ordene. */
-import { lagFane, mobil, zoomTil } from './tegn.js?v=1';
-import { subduksjon } from './subduksjon.js?v=1';
+import { lagFane, mobil, zoomTil } from './tegn.js?v=2';
+import { subduksjon } from './subduksjon.js?v=2';
 export default rigg => {
   const D = subduksjon({}), snitt = { punkter: [-77.5, -22, -63, -22], strek: '#fff', bredde: 5, vent: 1500, ms: 900 };
   return lagFane(rigg, D, {

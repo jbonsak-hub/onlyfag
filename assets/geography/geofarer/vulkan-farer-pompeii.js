@@ -1,9 +1,9 @@
 /* En gate i Pompeii mens pimpsteinen faller: fra klokka 13 til 7 neste morgen. Fire enheter er én meter. Gata ender ved bymuren, og bak den ligger Vesuv.
    Husene er tegnet etter vanlige romerske byhus: tegltak, murvegger med rød sokkel, butikker mot gata, og rom rundt en åpen gård eller en hage. De er ikke kopier av bestemte hus. */
-import { bl, klem, myk, ru } from '../blokk3d/blokk.js?v=1';
-import { hentSted } from '../blokk3d/steder.js?v=1';
-import { Puff, fro } from './vulkan-farer-sky.js?v=1';
-import { F, RAD, THREE, himmel, mobil } from './vulkan-farer-land.js?v=1';
+import { bl, klem, myk, ru } from '../blokk3d/blokk.js?v=2';
+import { hentSted } from '../blokk3d/steder.js?v=2';
+import { Puff, fro } from './vulkan-farer-sky.js?v=2';
+import { F, RAD, THREE, himmel, mobil } from './vulkan-farer-land.js?v=2';
 const M1 = 4, { sin, cos, tan, atan, hypot, floor, max, min, sqrt, abs, PI } = Math, FELT = [-340, -700, 680, 900]; // x, z, bredde og lengde på byen
 /** Hvor tykt laget av pimpstein er (meter), kl er timer fra midnatt første dag. */
 export const LAG = kl => { const P = [[13.5, 0], [19, .8], [25, 1.7], [31, 2.6]]; if (kl <= P[0][0]) return 0; for (let i = 1; i < 4; i++) if (kl <= P[i][0]) return bl(P[i - 1][1], P[i][1], (kl - P[i - 1][0]) / (P[i][0] - P[i - 1][0])); return 2.6; };

@@ -1,8 +1,8 @@
 /* To plater glir forbi hverandre: San Andreas. Vi ser mot nordvest langs forkastningen. Stillehavsplata ligger til venstre og flytter seg fra oss, Nord-Amerika ligger til høyre.
    Bakken har egne mål: u mot høyre og v innover i bildet. pr(u, v) gir punktet på skjermen. Foran (v = 0) er bakken skåret opp.
    S: g hvor langt platene har flyttet seg i forhold til hverandre (0–1) · br brudd: 0 sitter fast, 1 har sluppet · las gløden der berget sitter fast · bol bølger fra skjelvet · pil */
-import { klem } from '../trinn/trinn.js?v=1';
-import { bland, blend, fro, linje, myk, rekke, ru, ru3, skyer } from './tegn.js?v=1';
+import { klem } from '../trinn/trinn.js?v=2';
+import { bland, blend, fro, linje, myk, rekke, ru, ru3, skyer } from './tegn.js?v=2';
 const H = -235, VX = 150, D = 300, F0 = -20, RET = .5, EN = Math.hypot(RET, 1), EU = RET / EN, EV = 1 / EN, LANGT = 104, MYK = 52, GJERDE = 57;
 const pr = (u, v, z = 0) => { const f = D / (D + Math.max(v, -200)); return [VX + (u - VX) * f, H - H * f - z * f]; };
 const uF = v => F0 + RET * v, avst = (u, v) => (u - uF(v)) / EN;

@@ -1,6 +1,6 @@
 /* Lerret, kamera, lys, bakgrunn og merkelapper for 3D-scenene. Kameraet beskrives av punktet det ser på (x, y, z), avstanden, retningen (az) og høyden (el) i grader. */
 import * as THREE from '../romlab-vendor/three-0.165.0.module.min.js';
-import { bl, klem, myk } from './blokk.js?v=1';
+import { bl, klem, myk } from './blokk.js?v=2';
 export { THREE };
 const RAD = Math.PI / 180, NS = 'http://www.w3.org/2000/svg';
 const BAK_F = `precision highp float;varying vec2 v;uniform vec3 uT,uM,uB;uniform float uH,uStj,uF;uniform vec3 uSol;
@@ -14,7 +14,7 @@ c+=(k(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(c,1.);
 }`;
 export class Motor {
   constructor(el, { rolig = false, skygge = true } = {}) {
-    this.el = el; this.rolig = rolig; const r = this.r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.12; r.autoClear = false; r.shadowMap.enabled = skygge; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.el = el; this.rolig = rolig; this.skygge = skygge; const r = this.r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.12; r.autoClear = false; r.shadowMap.enabled = skygge; r.shadowMap.type = THREE.PCFSoftShadowMap;
     this.lerret = r.domElement; this.lerret.setAttribute('aria-hidden', 'true'); el.prepend(this.lerret); this.lerret.addEventListener('webglcontextrestored', () => this.vedMaal?.());
     this.S = new THREE.Scene(); this.kam = new THREE.PerspectiveCamera(30, 1, 2, 9000);
     this.sol = new THREE.DirectionalLight('#fff3e0', 2.6); this.sol.position.set(-300, 420, 260); this.sol.castShadow = skygge; const k = this.sol.shadow; k.mapSize.set(2048, 2048); k.bias = -.0006; k.normalBias = 1.2; this.himmel = new THREE.HemisphereLight('#cfe4ff', '#6b5a48', 1.15); this.S.add(this.sol, this.sol.target, this.himmel);
@@ -23,6 +23,8 @@ export class Motor {
     this.lag = document.createElement('div'); this.lag.className = 'b3-merker'; this.svg = document.createElementNS(NS, 'svg'); this.svg.setAttribute('class', 'b3-strek'); this.svg.setAttribute('aria-hidden', 'true'); el.append(this.svg, this.lag);
     this.k = { x: 0, y: 0, z: 0, d: 900, az: 20, el: 22, fov: 30 }; this.dra = { az: 0, el: 0, z: 1 }; this.fri = [0, 0, 0, 0]; this.tetthet = Math.min(devicePixelRatio || 1, 2); this.grov = 1; this.merker = new Map(); this.fS = 0; this.drag(); new ResizeObserver(() => this.maal()).observe(el); this.maal();
   }
+  /** Setter tilbake det en del kan ha endret på lys, skygge og piler, så neste del begynner likt uansett hvilken del man kommer fra. */
+  nullstill() { this.piler([]); this.sol.castShadow = this.skygge; this.sol.shadow.normalBias = 1.2; this.S.fog = null; }
   skyggefelt(r, x = 0, y = 0, z = 0) { const c = this.sol.shadow.camera; c.left = -r; c.right = r; c.top = r; c.bottom = -r; c.near = 1; c.far = r * 5; c.updateProjectionMatrix(); this.sol.target.position.set(x, y, z); this.solR = r; }
   /** Sola: retning og høyde i grader, styrke og farge. */
   lys({ az = -40, el = 38, styrke = 2.6, farge = '#fff3e0', himmel = 1.15, hf = '#cfe4ff', jf = '#6b5a48' } = {}) { const r = (this.solR || 500) * 2, t = this.sol.target.position; this.sol.position.set(t.x + r * Math.sin(az * RAD) * Math.cos(el * RAD), t.y + r * Math.sin(el * RAD), t.z + r * Math.cos(az * RAD) * Math.cos(el * RAD)); this.sol.intensity = styrke; this.sol.color.set(farge); this.himmel.intensity = himmel; this.himmel.color.set(hf); this.himmel.groundColor.set(jf); }

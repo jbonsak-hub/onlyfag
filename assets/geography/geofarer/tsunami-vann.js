@@ -1,7 +1,7 @@
 /* Vann som regnes ut på skjermkortet. Høyden på flata ligger i små felt (r = høyde, g = skum eller grums), og skyggeleggeren glir mellom to av dem.
    Da kan store bølger gå over hele blokka uten at JavaScript må flytte på tusenvis av punkter. */
-import { THREE } from '../blokk3d/motor.js?v=1';
-import { STOY } from '../blokk3d/blokk.js?v=1';
+import { THREE } from '../blokk3d/motor.js?v=2';
+import { STOY } from '../blokk3d/blokk.js?v=2';
 const C = h => new THREE.Color(h), halv = THREE.DataUtils.toHalfFloat;
 /** Et felt med n × m punkter. Rad 0 er bakerst. f(u, v) gir tallet, eller [høyde, skum]. */
 export function felt(n, m, f) {

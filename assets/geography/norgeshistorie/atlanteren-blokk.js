@@ -2,8 +2,8 @@
    Kystene er ekte. Norge står fast, og Grønland flyttes rett vestover etter avstandene i TAB. Ny havbunn kommer til midt imellom.
    Plasseringen av hvert punkt regnes ut på skjermkortet (ATL), og tvillingen i hoyde() brukes til snittet og merkelappene.
    Vannrett: 0,25 enheter per km. Loddrett: 6 per km ned til 4 km dyp, 1,75 per km under det. Se scripts/norgeshistorie/atlanteren-terreng.py. */
-import { Blokk, bl, klem, myk, ru, rygger } from '../blokk3d/blokk.js?v=1';
-import { THREE } from '../blokk3d/motor.js?v=1';
+import { Blokk, bl, klem, myk, ru, rygger } from '../blokk3d/blokk.js?v=2';
+import { THREE } from '../blokk3d/motor.js?v=2';
 const mobil = innerWidth < 700, C = h => new THREE.Color(h), e2 = x => Math.exp(-x * x);
 export const K = .25, V = 6, Z0 = 12, BAK = -760, B = (Z0 - BAK) * K, DYP = 104, VEST = -640, OST = 400, KYST = -384;
 /* Avstanden fra Stad til Kapp Brewster i km (Zahirovic m.fl. 2022) */

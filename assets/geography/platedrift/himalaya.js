@@ -1,6 +1,6 @@
 /* Himalaya: to kontinenter møtes. */
-import { lagFane, zoomTil, mobil } from './tegn.js?v=1';
-import { kollisjon } from './kollisjon.js?v=1';
+import { lagFane, zoomTil, mobil } from './tegn.js?v=2';
+import { kollisjon } from './kollisjon.js?v=2';
 export default rigg => {
   const D = kollisjon();
   return lagFane(rigg, D, {

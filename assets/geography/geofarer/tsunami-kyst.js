@@ -1,12 +1,12 @@
 /* Fra dyphavet til havna: havbunnen stiger, og bølgen bremser. Dybden er tegnet som roten av den virkelige dybden, så den er også et mål på farten.
    Farten er roten av (tyngden × dybden), og høyden følger Greens lov: den øker når dybden minker, omvendt med fjerderoten.
    Avstandene nær land er tegnet større enn ute på havet, ellers hadde bølgen blitt for smal til å se. */
-import { THREE } from '../trinn/rigg.js?v=1';
-import { Blokk, bl, klem, klokke, myk, ru, rutenett } from '../blokk3d/blokk.js?v=1';
-import { Ting } from '../blokk3d/ting.js?v=1';
-import { Vann, felt, fyllFelt } from './tsunami-vann.js?v=1';
-import { kurve } from './tsunami-blokk.js?v=1';
-import { flokk, fr, sjark } from './tsunami-ting.js?v=1';
+import { THREE } from '../trinn/rigg.js?v=2';
+import { Blokk, bl, klem, klokke, myk, ru, rutenett } from '../blokk3d/blokk.js?v=2';
+import { Ting } from '../blokk3d/ting.js?v=2';
+import { Vann, felt, fyllFelt } from './tsunami-vann.js?v=2';
+import { kurve } from './tsunami-blokk.js?v=2';
+import { flokk, fr, sjark } from './tsunami-ting.js?v=2';
 const L = 560, B = 230, D0 = 4000, Y0 = 150, N = 1024, S0 = 146; // S0 er strandlinja
 const LD = kurve([[-280, Math.log(4000)], [-196, Math.log(4000)], [-164, Math.log(3300)], [-112, Math.log(1000)], [-52, Math.log(260)], [12, Math.log(110)], [72, Math.log(42)], [116, Math.log(12)], [S0 - 4, Math.log(1.6)], [S0, Math.log(1.1)]]);
 /** Dybden i meter, farten i km/t og høyden i meter når bølgen er 60 cm høy ute på dypet. */

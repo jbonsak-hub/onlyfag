@@ -1,5 +1,5 @@
 /* Palmer og båter som er bygd av noen få flater, og som tegnes i ett kall. */
-import { THREE } from '../trinn/rigg.js?v=1';
+import { THREE } from '../trinn/rigg.js?v=2';
 /** Fast tilfeldig tall mellom 0 og 1 for ting nummer i og egenskap k. */
 export const fr = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
 /** Flere like ting med egne farger i hjørnene. f(A) bygger formen: A.flate(p0, p1, p2, p3, farge, vekt). Vekten er hvor mye punktet svaier. */

@@ -1,10 +1,10 @@
 /* Nytida etter at Atlanterhavet åpnet seg: det høye landet, isen, fjordene, landhevingen og Norge i dag. */
-import { bl, klem, myk } from '../blokk3d/blokk.js?v=1';
-import { fmt } from '../trinn/trinn.js?v=1';
-import { engang } from '../trinn/samle.js?v=1';
-import { norge } from './norge.js?v=1';
-import { fjord } from './fjord.js?v=1';
-import { havnivaa, oslo } from './oslo.js?v=1';
+import { bl, klem, myk } from '../blokk3d/blokk.js?v=2';
+import { fmt } from '../trinn/trinn.js?v=2';
+import { engang } from '../trinn/samle.js?v=2';
+import { norge } from './norge.js?v=2';
+import { fjord } from './fjord.js?v=2';
+import { havnivaa, oslo } from './oslo.js?v=2';
 const mobil = innerWidth < 700, AAR = 11300;
 /* Steder i siste steg: hva berget er, og når det ble til (millioner år siden) */
 const STEDER = [
@@ -18,9 +18,9 @@ const STEDER = [
   { t: 'Sognefjorden', p: [61.12, 6.3], ma: 1, f: 'En gammel elvedal som isen har gjort over en kilometer dypere.' },
   { t: 'Gjerdrum', p: [60.06, 11.04], ma: .0105, f: 'Gammel havbunn. Leira kom opp av havet da landet steg. Noen steder har regnvann vasket ut saltet, og da kan leira plutselig bli flytende. Det heter kvikkleire.' },
 ];
-export default async function (rigg, ctx) {
+export default async function (rigg, ctx, rot) {
   const M = rigg.motor(); let N, F, O, valgt = -1, paaPil = false; const grunn = { hev: 1, grav: 1, nis: 0, hav: 0, sat: 1, gml: 0, skog: 1 };
-  const LAST = { 60: async () => { N = await norge(); M.S.add(N.G); }, 61: async () => { F = await fjord(); M.S.add(F.G); }, 62: async () => { O = await oslo(); M.S.add(O.G); } }, klar = engang(LAST, () => ctx.be());
+  const LAST = { 60: async () => { N = await norge(); rot.add(N.G); }, 61: async () => { F = await fjord(); rot.add(F.G); }, 62: async () => { O = await oslo(); rot.add(O.G); } }, klar = engang(LAST, () => ctx.be());
   const puls = u => klem(u - .5 * (1 - u) * (.5 - .5 * Math.cos(u * 37.7))), is = S => puls(klem(S.nis)); // isen kommer og går før den er størst
   const himmel = { topp: '#2f6593', midt: '#a9cbe0', bunn: '#0c1d2b', h: .56 }, kald = { topp: '#39618a', midt: '#c3d6e4', bunn: '#0c1a28', h: .56 };
   const fra = (v, ms) => { for (const k in v) ctx.s[k] = v[k][0]; ctx.sett(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x[1]])), ms); };

@@ -1,10 +1,10 @@
 /* Stranda: en tenkt strand som ligner Khao Lak i Thailand, ca. 400 meter fra sjøen til åsen. Sjøen som trekker seg ut og kommer inn, er regnet ut på forhånd
    (scripts/geofarer/tsunami.py strand): vannet renner over sletta og rundt husene. Feltene glir jevnt over i hverandre. */
-import { THREE } from '../trinn/rigg.js?v=1';
-import { Blokk, bl, klem, myk, ru } from '../blokk3d/blokk.js?v=1';
-import { Ting } from '../blokk3d/ting.js?v=1';
-import { Vann, felt } from './tsunami-vann.js?v=1';
-import { flokk, fr, langhale, palme } from './tsunami-ting.js?v=1';
+import { THREE } from '../trinn/rigg.js?v=2';
+import { Blokk, bl, klem, myk, ru } from '../blokk3d/blokk.js?v=2';
+import { Ting } from '../blokk3d/ting.js?v=2';
+import { Vann, felt } from './tsunami-vann.js?v=2';
+import { flokk, fr, langhale, palme } from './tsunami-ting.js?v=2';
 const fil = f => new URL('data/' + f, import.meta.url), L = 560, KY = 1.9, tall = (s, T) => new T(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer);
 export async function lagStrand() {
   const D = await (await fetch(fil('tsunami-strand.json'))).json(), { nx, nz, sx, sz } = D, K = L / sx, B = sz * K, h0 = tall(D.bunn, Int16Array), G = new THREE.Group();

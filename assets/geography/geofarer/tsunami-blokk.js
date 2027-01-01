@@ -1,11 +1,11 @@
 /* Blokka ved Sumatra: ekte havbunn og land, et skjematisk snitt med de to platene, og en bølge som regnes ut over den ekte havbunnen.
    Havbunnen flyttes på skjermkortet, så bare noen hundre punkter i snittet regnes ut på nytt når den øvre plata bøyes. */
-import { THREE } from '../trinn/rigg.js?v=1';
-import { Blokk, bl, klem, myk } from '../blokk3d/blokk.js?v=1';
-import { hentOmland, hentSted } from '../blokk3d/steder.js?v=1';
-import { Dotter } from '../blokk3d/roeyk.js?v=1';
-import { Vann, felt } from './tsunami-vann.js?v=1';
-import { fr } from './tsunami-ting.js?v=1';
+import { THREE } from '../trinn/rigg.js?v=2';
+import { Blokk, bl, klem, myk } from '../blokk3d/blokk.js?v=2';
+import { hentOmland, hentSted } from '../blokk3d/steder.js?v=2';
+import { Dotter } from '../blokk3d/roeyk.js?v=2';
+import { Vann, felt } from './tsunami-vann.js?v=2';
+import { fr } from './tsunami-ting.js?v=2';
 const L = 560, OV = 9.5, VS = 1.5, DYP = 186, NX = 321, NZ = 140;
 /** Jevn kurve gjennom punktene [[x, y], …]. */
 export const kurve = P => x => { if (x <= P[0][0]) return P[0][1]; const n = P.length - 1; if (x >= P[n][0]) return P[n][1]; let i = 0; while (x > P[i + 1][0]) i++; const s = j => j <= 0 || j >= n ? (P[Math.min(j + 1, n)][1] - P[Math.max(j - 1, 0)][1]) / (P[Math.min(j + 1, n)][0] - P[Math.max(j - 1, 0)][0]) : (P[j + 1][1] - P[j - 1][1]) / (P[j + 1][0] - P[j - 1][0]), h = P[i + 1][0] - P[i][0], u = (x - P[i][0]) / h, a = u * u, b = a * u; return P[i][1] * (2 * b - 3 * a + 1) + s(i) * h * (b - 2 * a + u) + P[i + 1][1] * (3 * a - 2 * b) + s(i + 1) * h * (b - a); };

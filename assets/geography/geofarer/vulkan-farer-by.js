@@ -1,8 +1,8 @@
 /* Byene rundt Vesuv i blå time. Lysene ligger der satellittbildet viser bebyggelse, og de i faresonen får en varmere farge.
    data/vulkan-bylys.bin: kartet er delt i ruter på 10 enheter. Først antallet lys i hver rute, så tre byte per lys (sted i ruta, styrke og farge). */
-import { bl, myk } from '../blokk3d/blokk.js?v=1';
-import { fro } from './vulkan-farer-sky.js?v=1';
-import { THREE, mobil } from './vulkan-farer-land.js?v=1';
+import { bl, myk } from '../blokk3d/blokk.js?v=2';
+import { fro } from './vulkan-farer-sky.js?v=2';
+import { THREE, mobil } from './vulkan-farer-land.js?v=2';
 const { sin, cos, min, max, PI } = Math, MORK = new THREE.Color('#0c1630'), DIS = new THREE.Color('#6a7aa6'), GR = 240, RX = -1200, RZ = -1400, TX = 560, TZ = 438;
 /** GLSL: lyset på bakken rundt husene, og lysene som speiler seg i havet som lange striper mot den som ser. Trenger suf() og uAsR. */
 export const BYLYS = `uniform sampler2D uByT;uniform float uBy,uSone,uBla;uniform vec3 uBaandF,uBaandR;

@@ -1,7 +1,7 @@
 /* Marianegropa: to havbunnsplater møtes. Det som er likt med Andesfjellene, får bare én setning. */
-import { lagFane, linje, mobil, myk, zoomTil } from './tegn.js?v=1';
-import { subduksjon } from './subduksjon.js?v=1';
-import { fjell, legg } from './land.js?v=1';
+import { lagFane, linje, mobil, myk, zoomTil } from './tegn.js?v=2';
+import { subduksjon } from './subduksjon.js?v=2';
+import { fjell, legg } from './land.js?v=2';
 const FOT = 109.3, HOYDE = 88.5; // gropa er 10 935 meter dyp og Mount Everest 8849 meter høyt: samme målestokk, 10 enheter per kilometer
 export default rigg => {
   const D = subduksjon({ hav: true, oyer: true, mer(b, S) {
