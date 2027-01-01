@@ -99,7 +99,7 @@ export default async function lag(rigg) {
     spiller = !o.hopp && (o.om || n === sisteSteg + 1); sisteSteg = n; if (n > 6) havdata(); if (n > 12) storeggadata();
     if (!gli.inn(x, n, o)) { if (!o.hopp) gli.stil(x.kart ? 'kart' : '3d'); std(x, n, o); if (x.kart?.strake && !o.hopp) (async () => { for (let j = 0; j < 4; j++) await 0; if (ctx.nr === n) { rigg.over = x.kart.over; rigg.tegnOver(); } })(); }
     // Gjør klar det neste mens eleven leser
-    setTimeout(() => { if (ctx.nr !== n || ctx.app.dataset.del !== 'tsunami') return; const neste = steg.slice(n + 1, n + 4).find(v => v.s?.scene && !sc[v.s.scene]); if (neste) trengs(neste.s.scene); const g = steg[n + 1]?.gli?.ned, K = rigg.K; if (g && K) K.forhent({ lat: g.lat, lon: g.lon, zoom: K.kmZoom(g.km) }); }, 1400);
+    setTimeout(() => { if (ctx.nr !== n || ctx.app.dataset.del !== 'tsunami') return; const neste = steg.slice(n + 1, n + 4).find(v => v.s?.scene && !sc[v.s.scene]); if (neste) trengs(neste.s.scene); const o = steg[n + 1], g = o?.gli?.ned || o?.kart && { lat: o.kart.p[0], lon: o.kart.p[1], km: o.kart.km }; if (g) rigg.kart().then(K => ctx.nr === n && K.forhent({ lat: g.lat, lon: g.lon, zoom: K.kmZoom(g.km) })).catch(() => {}); }, 1400);
   };
   // Når kartet tar over, tegnes scenen videre til den er tonet helt bort
   D.tegn = (S, t, dt, K, i) => { tegn(S, t, dt, K, i); if (rigg.paa === 'kart' && gli.etterlys) { Object.assign(M.k, K); scene(S, t, dt, K, i); M.tegn(); } };
