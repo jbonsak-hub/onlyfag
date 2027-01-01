@@ -12,7 +12,7 @@ const SAMLET = ['https://www.google.com/maps/d/viewer?mid=105PobuL643Yr0Gh5O478-
 
 /** Alle adressene på siden: oversikten, temaene og sidene i dem. */
 const adresser = p => p.evaluate(async m => { const { TEMAER } = await import(`/${m}/temaer.js?v=1`); return ['oversikt', ...TEMAER.flatMap(t => t.sider ? [...(t.rute ? [t.id] : []), ...t.sider.map(s => `${t.id}-${s.id}`)] : [t.id])]; }, MAPPE);
-const gaa = async (p, a) => { await p.evaluate(a => { location.hash = a; }, a); await p.waitForFunction(() => { const b = [...document.querySelectorAll('.tema:not([hidden]) .visning.paa img, .tema:not([hidden]) .visning.paa canvas, .tema:not([hidden]) > .fig > :not(.visning,.ett,.sju) img, .oversikt img')].filter(i => i.offsetWidth && i.tagName === 'IMG'); return b.every(i => i.complete && i.naturalWidth) && !document.querySelector('.tema:not([hidden]) .visning.paa .pangea .scene:not(.klar)'); }, null, { timeout: 20000 }); await p.waitForTimeout(160); };
+const gaa = async (p, a) => { await p.evaluate(a => { location.hash = a; }, a); await p.waitForFunction(() => { const b = [...document.querySelectorAll('.tema:not([hidden]) .visning.paa img, .tema:not([hidden]) .visning.paa canvas, .tema:not([hidden]) > .fig > :not(.visning,.ett) img, .oversikt img')].filter(i => i.offsetWidth && i.tagName === 'IMG'); return b.every(i => i.complete && i.naturalWidth) && !document.querySelector('.tema:not([hidden]) .visning.paa .pangea .scene:not(.klar)'); }, null, { timeout: 20000 }); await p.waitForTimeout(160); };
 
 async function innhold(p, base) {
   const d = await p.evaluate(async m => {
@@ -37,7 +37,7 @@ async function innhold(p, base) {
 
 /** Måler det som vises: får alt plass, og ligger navnene hver for seg? */
 const maal = () => {
-  const r = e => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; }, synlig = e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getClientRects().length > 0, alle = (s, e = document) => [...e.querySelectorAll(s)].filter(synlig), W = innerWidth, H = innerHeight, mobil = W < 760, feil = [];
+  const r = e => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; }, synlig = e => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getClientRects().length > 0, alle = (s, e = document) => [...e.querySelectorAll(s)].filter(synlig), W = innerWidth, H = innerHeight, mobil = W <= 940, feil = [];
   const treff = (a, b, d = 1) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > d && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > d, inni = (a, b, d = 1) => a[0] >= b[0] - d && a[1] >= b[1] - d && a[2] <= b[2] + d && a[3] <= b[3] + d, t = e => (e.innerText || e.getAttribute('aria-label') || e.className).trim().replace(/\s+/g, ' ').slice(0, 40), px = q => q.map(Math.round).join(' ');
   if (document.documentElement.scrollWidth > W + 1) feil.push(`siden er ${document.documentElement.scrollWidth} px bred`);
   const tema = document.querySelector('.tema:not([hidden])'), app = document.getElementById('app').dataset.tema, topp = r(document.querySelector('.topp'));
@@ -57,9 +57,12 @@ const maal = () => {
 };
 async function plass(nySide) {
   const ut = [];
-  for (const [w, h] of STR) { const { p, c, hentet, feil } = await nySide({ viewport: { width: w, height: h }, hasTouch: w < 700, isMobile: w < 700, reducedMotion: 'reduce' }), liste = await adresser(p), funn = []; await p.waitForTimeout(300);
+  for (const [w, h] of STR) { const { p, c, hentet, feil } = await nySide({ viewport: { width: w, height: h }, hasTouch: w <= 940, isMobile: w <= 940, reducedMotion: 'reduce' }), liste = await adresser(p), funn = []; await p.waitForTimeout(300);
     assert.ok(!hentet.some(u => /grense-|norge-|klode|verden|strato/.test(u)), 'oversikten laster ikke bildene til temaene');
-    for (const a of liste) { await gaa(p, a); const m = await p.evaluate(maal); for (const f of m) funn.push(`${w}x${h} ${a}: ${f}`); if (a === 'jorda-lagene') assert.ok(!hentet.some(u => /grense-|norge-|strato|verden/.test(u)), 'bare bildene til temaet som vises, lastes'); }
+    for (const a of liste) { await gaa(p, a); const m = await p.evaluate(maal); for (const f of m) funn.push(`${w}x${h} ${a}: ${f}`);
+      // navnene følger kontinentene, og skal være lesbare hele veien fra Pangea til i dag
+      if (a === 'platene-pangea') for (let t = 20; t <= 200; t += 20) { await p.evaluate(t => { const i = document.querySelector('.pangea input'); i.value = t; i.dispatchEvent(new Event('input')); }, t); await p.waitForTimeout(60); for (const f of await p.evaluate(maal)) funn.push(`${w}x${h} ${a} for ${200 - t} mill. år siden: ${f}`); }
+      if (a === 'jorda-lagene') assert.ok(!hentet.some(u => /grense-|norge-|strato|verden/.test(u)), 'bare bildene til temaet som vises, lastes'); }
     assert.deepEqual([...funn, ...feil], [], `${w}x${h}`); ut.push(`${w}x${h}`); await c.close(); }
   return `alle sidene får plass i ${ut.join(', ')}`;
 }

@@ -3,7 +3,7 @@
 export const B = [1700, 1390];
 /* Delene som har navn: [navn, adresse, x, y for navnet, x, y for det navnet peker på] */
 export const DELER = [
-  ['Hotspot', 'grenser-hotspot', 150, 462], ['Midthavsrygg', 'grenser-rygg', 396, 500], ['Dyphavsgrop', 'grenser-havkont', 590, 470, 637, 588], ['Vulkaner', 'vulkaner', 745, 352], ['Fjellkjede', 'grenser-kontkont', 965, 290],
+  ['Hotspot', 'grenser-hotspot', 150, 462], ['Midthavsrygg', 'grenser-rygg', 396, 500], ['Dyphavsgrop', 'grenser-havkont', 606, 468, 637, 588], ['Vulkaner', 'vulkaner', 745, 352], ['Fjellkjede', 'grenser-kontkont', 965, 290],
   ['Riftdal', 'grenser-rift', 1180, 352], ['Norge', 'norge', 1452, 372], ['Jordskjelv', 'jordskjelv', 905, 700, 772, 690], ['Havbunnsplate', 'platene', 532, 622], ['Kontinent', 'skorpa', 1152, 562], ['Fast, varm mantel', 'jorda', 400, 800],
 ];
 /* Det som lyser opp i det lille bildet når et tema er valgt: ellipser [x, y, rx, ry]. Sider uten egen linje bruker den for temaet. */

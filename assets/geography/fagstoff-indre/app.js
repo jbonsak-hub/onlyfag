@@ -4,7 +4,7 @@ import { TEMAER, ORD, TYPER } from './temaer.js?v=1';
 import { B, DELER, LYS } from './snitt.js?v=1';
 import { FIGUR, fakta, TEGN } from './figurer.js?v=1';
 import { LENKER, FORENKLET, USIKKERT, KILDER } from './lenker.js?v=1';
-const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], app = $('#app'), rot = document.documentElement, rolig = matchMedia('(prefers-reduced-motion: reduce)'), smal = matchMedia('(max-width: 760px)');
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], app = $('#app'), rot = document.documentElement, rolig = matchMedia('(prefers-reduced-motion: reduce)'), smal = matchMedia('(max-width: 940px)');
 const IKON = { lys: '<path d="M20 14.5A8.5 8.5 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>', lukk: '<path d="m6 6 12 12m0-12L6 18"/>', videre: '<path d="M5 12h14M13 6l6 6-6 6"/>', tilbake: '<path d="M19 12H5M11 6l-6 6 6 6"/>', ut: '<path d="M8 16 18 6M9 6h9v9"/>', fil: '<path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/>', lenke: '<path d="M10 14a4.500 4.500 0 0 0 6.400 0l3-3A4.500 4.500 0 0 0 13 4.600l-1 1M14 10a4.500 4.500 0 0 0-6.400 0l-3 3A4.500 4.500 0 0 0 11 19.400l1-1"/>' };
 const ikon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`, trygg = s => s.replace(/&/g, '&amp;');
 /** Holder tall og enhet samlet, og gjør [[nøkkel|ord]] til et ord man kan trykke på. */
