@@ -207,7 +207,8 @@ Faktagrunnlag for «filmen» under Indre krefter. Skrevet 1. januar 2027.
 - Tykkelse: **[omstridt]**. SNL skriver mer enn 10 km, og Norsk Geologisk Forening opptil 20 km. Eldre tyngdemålinger ga ca. 16 km, men en nyere tolkning fra NGU gir under 6 km på det dypeste. Tyngdemålingene gjelder det som er igjen i dag. Dekket var trolig tykkere da det ble skjøvet, for toppen er slitt bort. Skriv «flere kilometer tykt», og tegn ca. 10 km ved 420 og ca. 6 km i dag **[tegneverdi]**. (rettet i faktasjekk) Kilder: [SNL: skyvedekke](https://snl.no/skyvedekke), [The Making of a Land, kap. 1](https://foreninger.uio.no/ngf/boka-engelsk/chapter_01_2korr.pdf), [Skilbrei, NGU](https://openarchive.ngu.no/ngu-xmlui/handle/11250/2667003)
 - 300 km tilbake mot nordvest fra Galdhøpiggen er ca. 63,5° N 4° Ø. Det er ute i Norskehavet, ca. 150 km fra Stad. **[egen utregning]**
 - Flakene gled på et svakt lag av skifer og fyllitt (phyllite). Uten et slikt glatt lag kunne de ikke blitt flyttet så langt i ett stykke. **[sikkert]** Kilde: [Fossen og Hurich 2005](https://folk.uib.no/nglhe/Papers/JGS%202005%20Fossen%20%26%20Huric%20HSZ.pdf)
-- Fjellfronten lå trolig 90–120 km lenger øst enn dagens kant. Resten er slitt bort. **[omtrentlig]** Kilde: [Geological Magazine](https://cambridge.org/core/services/aop-cambridge-core/content/view/S0016756816000340)
+- I midtre del av fjellkjeden lå fronten trolig 90–120 km lenger øst enn dagens kant. Én studie fra Västerbotten gir mindre. Tallet gjelder **ikke** Sør-Norge. **[omtrentlig]** (rettet i faktasjekk) Kilde: [Geological Magazine](https://cambridge.org/core/services/aop-cambridge-core/content/view/S0016756816000340)
+- I Oslofeltet gikk glideflaten i alunskiferen helt fram til Skien og Langesund, der den dør ut. Derfor er lagene i Oslo og Bærum foldet. **[sikkert]** (lagt til i faktasjekk) Kilder: [Bruton mfl. 2010](https://kirjandus.geoloogia.info/en/reference/35826), [SNL: Oslofeltet](https://snl.no/Oslofeltet)
 
 ### Hvor ser man det i dag?
 
@@ -255,7 +256,7 @@ Faktagrunnlag for «filmen» under Indre krefter. Skrevet 1. januar 2027.
 - **Sjøskorpionen Mixopterus kiaeri** var ca. 75 cm (SNL oppgir 70, 75 og «mer enn 75») og ble funnet ved Rudstangen ved Tyrifjorden i 1910 eller 1911 (SNL oppgir begge). Alder ca. 428 mill. år. **[sikkert]** Kilder: [SNL: Mixopterus](https://snl.no/Mixopterus), [SNL: Fossiler i Norge](https://snl.no/fossiler_i_Norge)
 - Johan Kiær skrev i 1924: «Det så så naturlig ut at vi hadde nesten ventet at det ville reise seg fra det sted det hadde hvilt i mange millioner år, og krype ned til vannet like nedenfor.» **[sikkert, ordrett]** Kilde: [SNL: Ringerikssandstein](https://snl.no/Ringerikssandstein)
 - I samme område er det funnet fisk uten kjever, 7–20 cm. **[sikkert]** Kilde: [SNL: Ringerikssandstein](https://snl.no/Ringerikssandstein)
-- Plantefossiler fra devon er funnet på Ørlandet, Fosen, ved Røragen og ved Hyen. De første skogene kom mot slutten av devon. **[sikkert]** Kilder: [SNL: Fossiler i Norge](https://snl.no/fossiler_i_Norge), [SNL: devon](https://snl.no/devon)
+- Plantefossiler fra devon er funnet på Ørlandet, Fosen, ved Røragen og ved Hyen. De eldste kjente skogene i verden er ca. 390–385 mill. år. Store skoger ble vanlige mot slutten av devon. **[sikkert]** (rettet i faktasjekk) Kilder: [SNL: Fossiler i Norge](https://snl.no/fossiler_i_Norge), [SNL: devon](https://snl.no/devon), [Davies mfl. 2024](https://orca.cardiff.ac.uk/id/eprint/166971), [Yale](https://e360.yale.edu/digest/scientists-find-the-worlds-oldest-known-forest-dating-back-386-million-years)
 - Breddegrad: nær ekvator i silur og devon, se tabellen.
 
 ---
@@ -583,7 +584,7 @@ Fjellene i dag er ikke toppene fra kollisjonen. Det er dype rester som er slitt 
 6. **Iapetus er et stort hav,** tusenvis av kilometer, ikke et sund.
 7. **To typer hav:** det grunne havet over Baltika (med kalk og slam) og det dype Iapetus (med havbunn og vulkaner).
 8. **Norge snur seg ca. en halv omdreining mot klokka** på globusen fra kambrium til silur, mest i ordovicium. Vis en liten pil for dagens nord.
-9. **Nakent land.** Bare berg, grus og sand i urtid og kambrium. De første små landplantene kom i ordovicium eller silur (SNL oppgir begge), de første dyrene på land i silur og de første skogene mot slutten av devon. Gress fantes ikke i hele denne perioden. Kilder: [SNL: ordovicium](https://snl.no/ordovicium), [SNL: silur](https://snl.no/silur), [SNL: devon](https://snl.no/devon)
+9. **Nakent land.** Bare berg, grus og sand i urtid og kambrium. De eldste sikre sporene etter landplanter er ca. 475–460 mill. år og bare synlige i mikroskop. De eldste plantefossilene er ca. 430–425. De første dyrene på land kom i silur, og de eldste kjente skogene er ca. 390–385 mill. år. (rettet i faktasjekk) Gress fantes ikke i hele denne perioden. Kilder: [SNL: ordovicium](https://snl.no/ordovicium), [SNL: silur](https://snl.no/silur), [SNL: devon](https://snl.no/devon)
 10. **Ingen norsk kystlinje før i nyere tid.** Vis dagens omriss som en svak, stiplet linje.
 11. **Lagene i Hornelen ligger på skrå mot øst** og fylles på etter tur. Ikke tegn en 25 km dyp grop.
 12. **Høydeskalaen er overdrevet.** Si det i bildet. Et skyvedekke er noen få til 10–20 km tykt, men hundrevis av km langt. (rettet i faktasjekk)
