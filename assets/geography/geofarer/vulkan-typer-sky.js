@@ -78,3 +78,40 @@ void main(){vec4 d=texture2D(uD,vU);float a=d.a*vF.a;if(a<.004)discard;vec3 N=no
   sol(M, k = 1) { this.U.uSol.value.copy(M.sol.position).sub(M.sol.target.position).normalize(); this.U.uSolF.value.copy(M.sol.color).multiplyScalar(M.sol.intensity * .42 * k); }
   sett(t, v = {}) { this.U.uT.value = t; for (const k in v) { const u = this.U[k]; if (v[k] == null) continue; if (typeof v[k] === 'number') u.value = v[k]; else u.value.set(...v[k]); } }
 }
+
+/* ---------- Ei stor askesøyle ---------- */
+/** Søyla. uF er hvor høyt den har kommet (0–1), uBr hvor langt skiva øverst har bredt seg (0–1). Toppen skyter litt over, synker og glir ut i skiva. */
+const SKIVE = `float flik(vec2 e){return 1.+.12*e.x*e.y*2.+.09*sin(e.x*5.+e.y*3.+1.)+.07*sin(e.y*7.-e.x*4.+2.)+.05*sin(e.x*13.+e.y*9.);}`;
+const SOYLE = `${SKIVE}
+void bane(vec4 f,float i,out vec3 p,out float R,out vec4 fa,out float glo,out vec3 akse,out float rull){
+  float u=fract(uT/uLiv+i*.61803399),o=.56,s=min(u/o,1.),w=max(0.,(u-o)/(1.-o)),H=uH*uF,y=1.-pow(1.-s,1.45);
+  float a=f.x*6.28318+u*.9,rk=uR0+H*(.06*y+.11*y*y)*uBred,c=sqrt(mix(.3,1.,f.y));vec2 e=vec2(cos(a),sin(a));
+  p=vec3(e.x*rk*c,H*y*(1.-.085*uBr*smoothstep(.6,1.,y)),e.y*rk*c);R=uR0*.8+rk*(.44+.26*f.z);
+  float ned=smoothstep(0.,.5,w),E=uH*uPar*sqrt(w)*mix(.4,1.,sqrt(f.w))*mix(.2*smoothstep(0.,.3,uF),.3,uBr);
+  p.xz+=e*E*vec2(1.,.82);p.y=mix(p.y-H*.05*ned*(1.-f.z),H*(.865+.07*(f.z-.4)),ned*(.35+.65*uBr));
+  R*=1.-uBr*(.18*smoothstep(.75,1.,y)+.42*ned);R*=1.-smoothstep(mix(.45,.3,uBr),1.,w);R*=smoothstep(0.,.004,u);
+  p.xz+=uVind*uH*(y*y*.10+sqrt(w)*.2*uBr);p+=uSted;
+  float l=smoothstep(0.,.9,y),under=mix(1.,.62+.46*f.z,ned*uBr);fa=vec4(mix(uMork,uLyse,l*l*.7+.3*l)*under,1.);glo=(1.-smoothstep(0.,.02,y))*.25;akse=vec3(-e.y,0.,e.x);rull=-(u*5.+f.y*6.);
+}`;
+/** Skiva øverst: mykt askeslør som tegnes bakfra og framover. Den er flat, ujevn i kanten og tynnest ytterst. */
+const SKIVESLOR = `${SKIVE}
+void bane(vec4 f,float i,out vec3 p,out float R,out vec4 fa,out float ly,out float vr,out float sk){
+  float u=fract(uT/uLiv+i*.61803399),v=(i/uN-.5)*3.14159,q=sqrt(mix(.02,1.,u))*mix(.72,1.,f.y),hz=fract(f.w*7.3+f.z*3.1);vec2 e=vec2(f.x<.5?-cos(v):cos(v),sin(v));
+  float E=uH*uPar*q*flik(e)*(.16+.84*uBr),tyk=mix(.125,.036,smoothstep(.1,1.,q));p=vec3(e.x*E,uH*uF*(.855+(hz-.5)*tyk-.012*q),e.y*E*.82);p.xz+=uVind*uH*(.10+q*.6*uBr);p+=uSted;
+  R=uH*mix(.100,.084,q)*(.7+.6*f.z)*mix(.7,1.06,hz);fa=vec4(uLyse*mix(mix(.62,.85,q),1.42,hz),smoothstep(0.,.3,uBr)*mix(.97,.1,smoothstep(.64,1.02,q))*smoothstep(0.,.05,u)*(1.-smoothstep(.78,1.,u)));ly=mix(.15,1.15,hz);vr=uT*.012*(f.y-.5);sk=1.;
+}`;
+/** Tette valker som skyter opp, og øverst ei flat, myk skive som brer seg ut. h er høyden, par hvor langt skiva når (del av høyden), liv hvor mange sekunder en valk bruker på turen.
+    sett(M, t, { f, br, r0, sted }): f er hvor høyt den har kommet (0–1), br hvor langt skiva har bredt seg (0–1). */
+export class Askesoyle {
+  constructor({ n = 520, m = 420, detalj = 5, h = 300, r0 = 5, bred = 1, par = .68, vind = [.14, .02], sted = [0, 0, 0], mork = [.13, .117, .112], lys = [.33, .312, .302], liv = 50, him = '#b9afa8' } = {}) {
+    const V = (...a) => new THREE.Vector3(...a), U = () => ({ uLiv: liv, uH: h, uF: 1, uBr: 1, uPar: par, uVind: new THREE.Vector2(...vind), uSted: V(...sted), uLyse: V(...lys) }); this.h = h; this.par = par; this.vind = vind; this.sted = sted;
+    this.a = new Skyer({ n, detalj, U: { ...U(), uR0: r0, uBred: bred, uMork: V(...mork) }, bane: SOYLE }); this.b = new Slor({ n: m, U: U(), bane: SKIVESLOR }); this.b.U.uHim.value.set(him); this.b.m.material.depthTest = false;
+    // Ei usynlig skive som bare kaster skygge på bakken
+    const P = Array.from({ length: 60 }, (_, i) => { const v = i / 60 * 6.28318, x = Math.cos(v), z = Math.sin(v), f = 1 + .24 * x * z + .09 * Math.sin(x * 5 + z * 3 + 1) + .07 * Math.sin(z * 7 - x * 4 + 2); return new THREE.Vector2(x * f, z * f * .82); }); this.c = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(P)).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide })); this.c.castShadow = true; this.c.frustumCulled = false;
+    this.G = new THREE.Group(); this.G.add(this.a.m, this.b.m, this.c);
+  }
+  sett(M, t, { f = 1, br = 1, r0, sted = this.sted } = {}) {
+    this.a.m.visible = f > .01; this.b.m.visible = this.c.visible = br > .01 && f > .01; if (f <= .01) return; const v = { uF: f, uBr: br, uSted: sted }; this.a.sol(M); this.a.sett(t, r0 == null ? v : { ...v, uR0: r0 }); if (br <= .01) return;
+    this.b.sol(M); this.b.sett(t, v); const q = this.h * this.par * (.16 + .84 * br) * .93; this.c.scale.set(q, 1, q); this.c.position.set(sted[0] + this.vind[0] * this.h * .5 * br, sted[1] + this.h * f * .85, sted[2] + this.vind[1] * this.h * .5 * br);
+  }
+}

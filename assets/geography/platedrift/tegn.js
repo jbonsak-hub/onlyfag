@@ -89,8 +89,8 @@ export class Tavle {
   tegnNavn(S) { const [v, t, h, b] = this.R.f || [0, 0, 0, 0], { W, H } = this, [fx, fy] = mobil ? [.72, .8] : [1, 1]; for (const g of this.merker.values()) { const m = g.m, p = typeof m.p === 'function' ? m.p(S) : m.p; if (!p) { g.e.style.visibility = 'hidden'; if (g.l) g.l.style.visibility = 'hidden'; continue; } g.w ??= g.s.offsetWidth; g.h ??= g.s.offsetHeight; const x = (p[0] - this.vx) * this.s, y = (p[1] - this.vy) * this.s, d = m.d || [0, 0], X = klem(x + d[0] * fx, v + g.w / 2 + 8, Math.max(v + g.w / 2 + 8, W - h - g.w / 2 - 8)), Y = klem(y + d[1] * fy, t + g.h / 2 + 4, Math.max(t + g.h / 2 + 4, H - b - g.h / 2 - 8)); g.e.style.visibility = ''; const tr = `translate(${r1(X)}px,${r1(Y)}px)`; if (g.tr !== tr) g.e.style.transform = g.tr = tr; if (g.l) { g.l.style.visibility = ''; const D = [X - x, Y - y], L = Math.hypot(...D) || 1, e = `M${r1(x)} ${r1(y)}L${r1(X - D[0] / L * 4)} ${r1(Y - D[1] / L * 4)}`; if (g.d !== e) { g.d = e; g.l.children[0].setAttribute('d', e); g.l.children[1].setAttribute('d', e); g.l.children[2].setAttribute('cx', r1(x)); g.l.children[2].setAttribute('cy', r1(y)); } } } }
 }
 
-/** Flybilder helt nær for et kartsteg med skarpt: { p, km }. Navnet på kilden står på kartet så lenge bildene vises. */
-const flybilde = (rigg, v) => { if (!v && !rigg.K) return; rigg.kart().then(K => { K.vedFlybilde ??= paa => { rigg.foto ??= (() => { const e = document.createElement('p'); e.className = 'pl-foto'; e.textContent = 'Flybilde: Esri, Maxar, Earthstar Geographics og GIS User Community'; K.el.append(e); return e; })(); rigg.foto.hidden = !paa; }; if (v || K.naer) K.skarpt(v ? { foto: 15, ...v } : null); if (v?.maks) K.maks = v.maks; }); };
+/** Flybilder helt nær for et kartsteg med skarpt: { p, km, maks }. Må settes før kartet flytter seg, for ellers stopper zoomen for langt ute. */
+const flybilde = (rigg, v) => { if (v || rigg.K) rigg.kart().then(K => { if (!v && !K.naer) return; K.skarpt(v ? { foto: 15, ...v } : null); if (v?.maks) K.maks = v.maks; }); };
 /* ---------- kartstegene ---------- */
 /** Kartene viser terrenget, over og under vann. Navn som har avstand til stedet (d) får strek og prikk, som i tegningene, og alle navn holder seg i den ledige delen av kartet.
     v er kartet i et steg. fri på et navn gir ingen strek. m kan være en funksjon når navnene avhenger av hva eleven har svart. */
@@ -101,11 +101,12 @@ const kartvis = (rigg, v) => { const m = typeof v.m === 'function' ? v.m() : v.m
   if (nytt) rigg.tegnKartmerker(); } }; };
 /** En fane: tegningen D og stegene. Navnene i et steg (m) kommer når kameraet nesten er framme. */
 export function lagFane(rigg, D, { steg, s0, k0, mer = {} }) {
-  const T = rigg.tavle ??= new Tavle(rigg); for (const x of steg) { if (x.kart) x.kart = kartvis(rigg, x.kart); const f = x.inn; x.inn = (c, o) => { flybilde(rigg, x.skarpt); f?.(c, o); }; }
-  return lagDel({ rigg, lag: 'tegn', steg, s0, k0: { x: 0, y: 0, d: 900, a: mobil ? .8 : .66, ...k0 },
+  const T = rigg.tavle ??= new Tavle(rigg); for (const x of steg) if (x.kart) x.kart = kartvis(rigg, x.kart);
+  const del = lagDel({ rigg, lag: 'tegn', steg, s0, k0: { x: 0, y: 0, d: 900, a: mobil ? .8 : .66, ...k0 },
     scene(S, t, dt, K) { T.bilde(D, S, t, K); }, lever: (S, i) => D.lever?.(S, steg[i]) ?? true,
     vedSteg(x, n, o) { const m = x.m || []; if (o.hopp || rigg.ctx.rolig.matches) { T.navn(m); return; } T.navn(m.filter(v => T.merker.has(v.id ?? v.t))); rigg.etter(x.mms ?? (o.tilbake ? 500 : 950), () => { T.navn(m); rigg.ctx.be(); }); },
-    ut() { T.navn([]); }, ...mer });
+    ut() { T.navn([]); flybilde(rigg, null); }, ...mer }), inn = del.inn;
+  del.inn = function (x, n, o) { flybilde(rigg, x.skarpt); inn.call(this, x, n, o); }; return del;
 }
 /** Brukes som inn på et kartsteg: kartet vises først bredt (steget sitt eget kart), og så kommer ett rolig zoom inn til naer. */
 export const zoomTil = (rigg, naer, vent = 2600) => (ctx, o) => { if (o.tilbake || ctx.rolig.matches) rigg.visKart(kartvis(rigg, naer), ctx.rolig.matches); else rigg.etter(vent, () => rigg.visKart({ ms: 2800, ...kartvis(rigg, naer) })); };
