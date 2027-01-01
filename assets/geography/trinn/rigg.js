@@ -5,7 +5,8 @@ import { lesLand, vek } from '../geokampen/klode.js?v=6';
 import { Motor, THREE } from '../blokk3d/motor.js?v=1';
 export { THREE, last };
 const RAD = Math.PI / 180, naa = () => performance.now();
-export const plategrenser = farge => { for (const k in GRENSER) GRENSER[k].farge = farge; };
+// Fagsamtale har én farge for hver type plategrense, med forklaring. Her er alle like, så eleven ikke lurer på hva fargene betyr.
+for (const k in GRENSER) GRENSER[k].farge = '#62e3ff';
 export class Rigg {
   constructor(ctx) { this.ctx = ctx; this.vent = []; }
   lagEl(id, klasse = '') { const e = document.createElement('div'); e.dataset.lag = id; e.className = klasse; this.ctx.scene.append(e); return e; }

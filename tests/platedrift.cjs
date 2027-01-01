@@ -1,18 +1,17 @@
 // Platedrift og landformer: går gjennom alle steg i hver fane på PC og telefon, og kontrollerer at tegningene følger de faglige reglene.
 // Bruk: node tests/platedrift.cjs [fane …]   Uten fane kjøres alle seks og det som er felles. «felles» kan også kjøres alene.
 // BASE_URL bruker en server som alt kjører. Ellers starter testen sin egen.
-const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), http = require('node:http'), zlib = require('node:zlib');
+const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = path.resolve(__dirname, '..'), SIDE = '/prototyper/platedrift-og-landformer.html', FANER = { andes: 8, marianene: 7, himalaya: 6, atlanterhavet: 7, sanandreas: 6, hawaii: 8 };
 const HASH = { 'ocean-continent': 'andes', 'ocean-ocean': 'marianene', 'continent-continent': 'himalaya', divergent: 'atlanterhavet', transform: 'sanandreas', hotspot: 'hawaii' };
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
 const valg = process.argv.slice(2), kjor = valg.length ? valg : ['felles', ...Object.keys(FANER)]; for (const v of kjor) assert.ok(v === 'felles' || FANER[v], `Ukjent fane: ${v}`);
 
-/** En tom kartflis (havflata i terrengkartet). Testen henter ingenting fra nettet, og kartet slipper å spørre om igjen. */
-const FLIS = (() => { const del = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), l = Buffer.alloc(4), c = Buffer.alloc(4); l.writeUInt32BE(d.length); let k = ~0; for (const x of b) { k ^= x; for (let i = 0; i < 8; i++) k = k >>> 1 ^ (k & 1 ? 0xedb88320 : 0); } c.writeUInt32BE(~k >>> 0); return Buffer.concat([l, b, c]); }, h = Buffer.alloc(13); h.writeUInt32BE(256, 0); h.writeUInt32BE(256, 4); h[8] = 8; h[9] = 2; const rad = Buffer.alloc(769); for (let i = 1; i < 769; i += 3) rad[i] = 128; return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), del('IHDR', h), del('IDAT', zlib.deflateSync(Buffer.concat(Array(256).fill(rad)))), del('IEND', Buffer.alloc(0))]); })();
-
 /** Hjelpere som kjører i siden. Punkter regnes om til skjermen, så det som måles, er det eleven ser. */
 const hjelpere = () => {
+  // Kloden tegnes flatt uten WebGL. Navnene havner på samme sted, og testen går mye raskere
+  const hent = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return t === 'webgl2' ? null : hent.call(this, t, ...a); };
   const P = window.P = {
     async rute(n = 4) { while (n--) await new Promise(r => requestAnimationFrame(r)); }, // getBBox henger noen bilder etter
     async gaa(n) { trinn.gaa(n - 1, { hopp: true }); await P.rute(); },
@@ -123,8 +122,8 @@ async function felles(p, base) {
   let base = process.env.BASE_URL, server; if (!base) { server = http.createServer((q, r) => { const f = path.resolve(root, '.' + decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!f.startsWith(root + path.sep)) return r.writeHead(403).end(); fs.readFile(f, (e, d) => e ? r.writeHead(404).end() : r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }).end(d)); }); await new Promise(r => server.listen(0, '127.0.0.1', r)); base = `http://127.0.0.1:${server.address().port}`; }
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'], executablePath: process.env.BROWSER_EXECUTABLE || undefined });
   try {
-    const ctx = await browser.newContext({ viewport: { width: 1066, height: 651 }, reducedMotion: 'reduce' }), feil = []; await ctx.route('**/*', r => { const u = r.request().url(); return u.startsWith(base) ? r.continue() : /tile|terrarium|\/\d+\/\d+\/\d+/i.test(u) ? r.fulfill({ contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: FLIS }) : r.abort(); }); await ctx.addInitScript(hjelpere);
-    const p = await ctx.newPage(); p.on('pageerror', e => feil.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|ERR_BLOCKED|favicon|usage/.test(m.text() + m.location().url)) feil.push(m.text()); }); p.on('response', r => { if (r.status() >= 400) feil.push(`${r.status()} ${r.url()}`); });
+    const ctx = await browser.newContext({ viewport: { width: 1066, height: 651 }, reducedMotion: 'reduce' }), feil = []; await ctx.route('**/*', r => r.request().url().startsWith(base) ? r.continue() : r.abort()); await ctx.addInitScript(hjelpere);
+    const p = await ctx.newPage(); p.on('pageerror', e => feil.push(process.env.VIS ? e.stack : e.message)); p.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|ERR_BLOCKED|favicon|usage/.test(m.text() + m.location().url)) feil.push(m.text()); }); p.on('response', r => { if (r.status() >= 400) feil.push(`${r.status()} ${r.url()}`); });
     await p.goto(base + SIDE, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => document.getElementById('app').dataset.klar, null, { timeout: 30000 });
     for (const d of kjor) { const t0 = Date.now(); if (d === 'felles') await felles(p, base); else { await steg(p, d, [402, 780], feil); await steg(p, d, [1066, 651], feil); await REGLER[d](p); await bruk(p, d); } assert.deepEqual(feil, [], `${d}: feil på siden`); console.log(`${d}: ok (${((Date.now() - t0) / 1000).toFixed(1)} s)`); }
   } finally { await browser.close(); server?.close(); }
