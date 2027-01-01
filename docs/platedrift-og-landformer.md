@@ -31,6 +31,9 @@ return lagFane(rigg, D, { s0, k0: { x, y, d }, steg: [
 - Kameraet `k` er midten av utsnittet (`x`, `y`) og bredden (`d`) i tegningens mål. Utsnittet legges i den ledige flaten ved siden av kortet. Tegningen må derfor fortsette langt utenfor det som ser ut til å være kanten.
 - Navn (`m`): `p` er stedet, fast eller `S => …`, og `d` er hvor langt unna lappen står. Da får den strek og prikk. `vent` er når navnet kommer. Det skal ikke komme før det som pekes på, er der. `over: true` lar navnet stå over kortet.
 - Kartsteg: `kart` som i `docs/blokk3d.md`. Navn med `d` får strek her også, og alle navn holdes innenfor bildet. `inn: zoomTil(rigg, { … }, vent)` viser først et vidt kart og zoomer så inn én gang. `skarpt: { p, km, maks }` henter flybilder helt nær (Carrizo).
+- Kameraet og tallene gjelder til et senere steg endrer dem. Setter du `a` i `k` i ett steg, må steget etter sette den tilbake.
+- Blar noen videre før en bevegelse er ferdig, henter `del.inn` i `tegn.js` resten inn på et drøyt halvsekund. `trinn.js` flytter bare tallene i det nye steget, så uten dette blir tegningen stående halvferdig i alle stegene etter.
+- Fra 1440 × 810 og oppover vokser kortet, knappene og navnene i takt med vinduet, så de bakerste i klasserommet kan lese. Regelen står to steder og må være lik: `--s` i `platedrift.css` og `skala()` i `tegn.js`.
 
 ## Dette kommer fra de gamle figurene
 
@@ -57,12 +60,12 @@ Kilder og forenklinger for hver fane står bak i-knappen på siden. Sjekk dette 
 ## Kontroll
 
 ```bash
-node tests/platedrift.cjs            # alt, litt over ett minutt
-node tests/platedrift.cjs hawaii     # én fane, 10–15 sekunder («felles» tar adresser, i-knapp og tastatur)
+node tests/platedrift.cjs            # alt, rundt halvannet minutt
+node tests/platedrift.cjs hawaii     # én fane, 10–20 sekunder («felles» tar adresser, i-knapp og tastatur)
 BASE_URL=http://127.0.0.1:8000 VIS=1 node tests/trinn-sider.cjs prototyper/platedrift-og-landformer.html 402x780 hawaii 1-8
 ```
 
-`platedrift.cjs` går gjennom alle stegene på PC, bred skjerm og telefon, og prøver spørsmålene. Navn, piler og skjelv skal ligge helt inne i bildet og ikke bak kortet. Den måler også i tegningene at reglene holder: dype skjelv ligger inne i plata, det smelter over den, skorpa blir tykkere begge veier, havbunnen er lik på begge sider, grensen er låst før skjelvet, og hotspotet står stille. Den ser ikke om et bilde er pent eller lett å forstå. Se på bildene også, særlig midt i bevegelsene.
+`platedrift.cjs` går gjennom alle stegene på PC og telefon og de tegnede stegene på bred skjerm og i 1920 × 1080, og prøver spørsmålene og rask blaing. Navn, piler og skjelv skal ligge helt inne i bildet og ikke bak kortet. Den måler også i tegningene at reglene holder: dype skjelv ligger inne i plata, det smelter over den, skorpa blir tykkere begge veier, havbunnen er lik på begge sider, magmaen når ikke høyere enn vulkanen som er bygd til nå, grensen er låst før skjelvet, og hotspotet står stille. Den ser ikke om et bilde er pent eller lett å forstå. Se på bildene også, særlig midt i bevegelsene: `trinn.gaa(4); trinn.frys(1800)` i konsollen stanser steg 5 etter 1,8 sekunder. Testnettleseren skjuler rullefelt. Start den med `ignoreDefaultArgs: ['--hide-scrollbars']` for å se siden slik den er på en vanlig PC.
 
 ## Når siden tar over
 
