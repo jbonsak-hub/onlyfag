@@ -17,12 +17,15 @@ Adressen er `#tema` eller `#tema-side`, for eksempel `#platene-pangea` og `#gren
 | `lenker.js` | «Lenker og filer», kildene og det som er tegnet annerledes enn det er |
 | `app.js`, `stil.css` | rammen, adressene, boksen med forklaringer, vinduene og lys/mørk |
 | `plater.json` | plategrensene og pilene på verdenskartet, laget av `sources/kloden.py` |
-| `bilder/` | de ferdige bildene, til sammen 1,3 MB. Bare bildene til temaet som vises, blir hentet |
+| `bilder/` | de ferdige bildene, til sammen knapt 1,4 MB. Testen sier fra hvis det blir mer. Bare bildene til temaet som vises, blir hentet |
 | `sources/` | skriptene som tegner bildene |
 
 - **Ord man kan trykke på:** skriv `[[nøkkel|ordet]]` i teksten og legg forklaringen i `ORD`. 15 av de 47 forklaringene er ordrett de samme som i Begreper i `geografi.html`. Resten er skrevet enklere, rettet etter faktaarkene eller mangler der. Et navn i en figur får det samme med `{ ord: 'nøkkel' }`.
 - **Navn i figurene:** `[tekst, x, y, pek-x, pek-y, { m: [x, y], kort: '…' }]` i prosent av bildet. `m` og `kort` gjelder på telefon. Det er aldri skrift i selve bildet. Navn som begynner med et tall, blir til numre, og på telefon kommer teksten som en liste under bildet.
 - **Størrelser:** opptil 940 px bredde ruller siden nedover, med figuren først. Over det får alt plass uten rulling. Fra 1580 × 820 blir skriften større, så den kan leses på storskjerm.
+
+- **Bergarter** har to sider. «Tre typer» viser to steiner av hver type med et sted i Norge der man kan se dem, og «Kretsløpet» viser hvordan den ene blir til den andre.
+- **Utbrudd** har avstandene i selve bildet, ved siden av det de gjelder: aske, pyroklastisk strøm, lava og lahar.
 
 ## Tegne bildene på nytt
 
@@ -39,7 +42,7 @@ python utbrudd.py /tmp/b 3
 python skjelv.py /tmp/b 2.8                    # skjelv og tsunami
 python soyler.py /tmp/b                        # soyle-hav, soyle-land og lupe
 python bergarter.py /tmp/b                     # kretslop
-python stein.py /tmp/b                         # håndstykkene og literne
+python stein.py /tmp/b                         # de seks steinene og literne
 python norge.py /tmp/b 2 istid                 # norge-*, alle åtte uten navn
 python pakk.py /tmp/b ../bilder                # riktig bredde og komprimering
 ```

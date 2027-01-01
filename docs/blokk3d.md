@@ -109,7 +109,7 @@ Regn ut støy én gang med `rutenett(f, x0, x1, z0, z1, n, m)` og bruk resultate
 
 - Kamera: punktet det ser på (`x, y, z`), avstand `d`, retning `az` (0 er rett forfra, negativ er fra venstre), høyde `el` i grader, `fov`. `bredt` er hvor bredt motivet er i forhold til høyden (1,5); en smalere flate gir automatisk større avstand.
 - `M.lys({ az, el, styrke, farge, himmel })`, `M.bakgrunn({ topp, midt, bunn, h, stjerner, sol })`, `M.skyggefelt(radius, x, y, z)`. Kall skyggefeltet før lyset.
-- Merkelapper: `{ id, t, p: [x, y, z] eller () => …, d: [dx, dy], klasse }`. Med `d` får de en strek til punktet. De skyves automatisk inn i den ledige flaten. Klasser: `navn` (uten bakgrunn), `plate` (stor), `tall`, `sted` (rød), `pa` (gul). `p` kan gi `null` når lappen skal være borte.
+- Merkelapper: `{ id, t, p: [x, y, z] eller () => …, d: [dx, dy], klasse, foran }`. Med `d` får de en strek til punktet. De skyves automatisk inn i den ledige flaten. `foran: true` skjuler en lapp som peker på snittflaten, når kameraet står over eller bak den. Da ser den ikke ut til å peke på bakken. Klasser: `navn` (uten bakgrunn), `plate` (stor), `tall`, `sted` (rød), `pa` (gul). `p` kan gi `null` når lappen skal være borte.
 - `M.piler([{ p, r: retning, l, b, farge, a }])`: flate piler på bakken.
 
 ### Aske, steiner og hus
@@ -128,9 +128,23 @@ const T = await hentSted('tyrkia'), K = L / T.l, om = await hentOmland(T, 'tyrki
 
 `om` er landet rundt. Det dekker hele bildet når man ser rett ned, og tones bort når blokka vippes opp. Synes kanten av det, økes `vidde`. Da fortsetter fargene utover uten detaljer.
 
+Overgangen fra kart til blokk ser best ut når landet rundt har samme lysstyrke og dekker samme flate som kartet. `om` (km), `ompx` og `omlys` i `STEDER` styrer det. Sammenlikn de to bildene side om side før tallene låses. For Tyrkia ble det 430 km, 1280 piksler og `omlys=.82`. Kartlaget har mørk bakgrunn i `trinn.css`, så ingenting lyser gjennom mens bildene toner over.
+
+### Egne fargelegginger (shadere)
+
+- Har et materiale en egen `onBeforeCompile`, må det også ha sin egen `customProgramCacheKey`. Ellers kan to steder få samme ferdige program, og det ene ser ut som det andre.
+- `geofarer/vulkan-farer-*.js` bytter ut linjer i shaderne fra `blokk.js` og `steder.js`. Endres teksten i dem, må vulkansteg 26–28, 30, 31 og 33 ses på igjen.
+
 ### Trege maskiner og telefon på tvers
 
 Går en animasjon tregere enn 30 bilder i sekundet, senker `Motor.fart` oppløsningen på 3D-bildet trinnvis, ned til omtrent halvparten. Automatiske tester tegner alltid skarpt. Telefon på tvers (under 460 punkter høy) har tettere kort, så tekst, spak og knapp får plass ved siden av bildet.
+
+## Når noe ikke vil lastes
+
+- Går det galt å hente en del, kartet eller en 3D-scene, sier kortet eller bildet fra med «Prøv igjen». `ctx.melding(tekst, igjen)` viser en slik beskjed over bildet.
+- `engang(last, etter)` i `samle.js` laster hver 3D-scene én gang. Feiler den, glemmes løftet, så neste forsøk henter den på nytt.
+- Uten 3D-grafikk får eleven beskjed om å prøve en annen nettleser eller maskin.
+- Går bredden forbi 700 piksler, for eksempel når nettbrettet snus, lastes siden på nytt på samme steg. Figurene er bygd for enten smal eller bred flate.
 
 ## Kontroll
 

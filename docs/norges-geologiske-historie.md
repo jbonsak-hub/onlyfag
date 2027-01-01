@@ -2,7 +2,7 @@
 
 `geografi/norges-geologiske-historie.html`, i menyen under både **Indre krefter** og **Ytre krefter** (`geografi.html#indre-historie`). Kode i `assets/geography/norgeshistorie/`, bygd med stegene og blokkene i `docs/blokk3d.md`.
 
-Siden er en film eleven klikker seg gjennom, fra de eldste steinene i Finnmark til i dag, i fire kapitler: Urtida, Oldtida, Mellomtida og Nytida. Tallet oppe til høyre er tida, og den lille kloden viser hvor på jorda Norge lå. I stegene om reisen over kloden vokser den til hele bildet.
+Siden er en film eleven klikker seg gjennom, fra de eldste steinene i Finnmark til i dag, i 27 steg og fire kapitler: Urtida, Oldtida, Mellomtida og Nytida. Tallet oppe til høyre er tida, og den lille kloden viser hvor på jorda Norge lå. I stegene om reisen over kloden vokser den til hele bildet.
 
 ## Filene
 
@@ -17,6 +17,12 @@ Siden er en film eleven klikker seg gjennom, fra de eldste steinene i Finnmark t
 | `kollisjon.js` | Iapetushavet, kollisjonen med Grønland, skyvedekkene, sammenrasingen og Pangea |
 | `oslofeltet*.js`, `nordsjoen*.js`, `atlanteren*.js` | Oslofeltet, olja i Nordsjøen og Atlanterhavet |
 | `norge.js`, `fjord.js`, `oslo.js` | blokkene med ekte terreng |
+
+Hvert steg skal ha én hendelse, et sted eleven kan kjenne igjen og et svar på «hva så?». Nye steg settes inn i fila for den tida de hører til. Kapitlene og prikkene ordner seg selv.
+
+- **Scenenumre:** hver 3D-scene har sitt eget nummer i `S.scene`. To steg etter hverandre med samme nummer deler scene, og da blir det ingen toning mellom dem. Skal bildet skifte helt, må nummeret være nytt. Sletta (steg 4) og den skrå blokka (steg 5) har derfor hvert sitt.
+- **Nordsjøen** er fire steg: havbunnen synker, plankton dør og synker, slammet blir til olje, og olja blir fanget. Det er samme blokk hele veien.
+- **Telefon:** noen lapper flyttes eller utelates når flaten er smal (`innerWidth < 700`), for eksempel «Mantelen» i steg 4 og «Ny havbunn» når havet er for smalt til å få plass til navnet.
 
 ## Kloden
 

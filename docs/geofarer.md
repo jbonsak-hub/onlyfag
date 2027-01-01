@@ -6,13 +6,15 @@ Hver fane er én fortelling fra et virkelig sted, med én ny ting i hvert steg:
 
 | Fane | Filer | Fortellingen |
 |---|---|---|
-| Jordskjelv | `skjelv.js` | Tyrkia 2023: stedet, spenningen, bruddet, bølgene, hvorfor noen hus faller, styrke og varsling |
+| Jordskjelv | `skjelv.js` | Tyrkia 2023: stedet, spenningen, bruddet, bølgene, hvorfor noen hus faller, styrke, skjelv i verden og i Norge, og varsling |
 | Tsunami | `tsunami*.js` | Andre juledag 2004: fra havbunnen utenfor Sumatra til stranda i Thailand, og så fjellskred og Storegga i Norge |
 | Vulkanutbrudd | `vulkan.js` samler `vulkan-inni*`, `vulkan-typer*` og `vulkan-farer*` | Vesuv år 79: hvorfor steinen smelter, utbruddstypene, vulkantypene, hva som kommer ut og hvor langt det når, og hvordan det varsles |
 
-Hver fane har sin egen adresse, så man kan lenke rett til den fra en presentasjon: `geografi.html#indre-geofarer` (jordskjelv), `#indre-geofarer-tsunami` og `#indre-geofarer-vulkan`. Navnene står i `data-deler` på ramma i `geografi.html`.
+Hver fane har sin egen adresse, så man kan lenke rett til den fra en presentasjon: `geografi.html#indre-geofarer-jordskjelv`, `#indre-geofarer-tsunami` og `#indre-geofarer-vulkan`. `#indre-geofarer` åpner fanen som sist var i bruk, eller den første. Navnene står i `data-deler` på ramma i `geografi.html`.
 
-I tsunamidelen holder kameraet samme bilde hele veien: kartet vippes opp, ramma blir til blokka, og snittet kommer fram. Det ligger i `tsunami-gli.js`, og hvert steg sier med feltet `gli` hvordan kameraet kommer dit (`ned` til en blokk, `opp` til kartet, `inn` i en ny scene). Rødt betyr løftet og blått betyr senket, både for vannet og for havbunnen.
+I tsunamidelen holder kameraet samme bilde hele veien: kartet vippes opp, ramma blir til blokka, og snittet kommer fram. Det ligger i `tsunami-gli.js`, og hvert steg sier med feltet `gli` hvordan kameraet kommer dit (`ned` til en blokk, `opp` til kartet, `inn` i en ny scene). Rødt betyr løftet og blått betyr senket, både for vannet og for havbunnen. Hver del av reisen har sitt eget steg: kartet, blokka, havbunnen, låsingen, bruddet, vannet som løftes, bølgen på åpent hav, grunt vann og stranda. Norge kommer etter det, og rådene på stranda til slutt.
+
+I steget om energi i jordskjelvdelen er gulvet en flate som følger kameraet og tones ut mot kanten. Kulene har riktig rominnhold: hver er 32 ganger så stor som den forrige.
 
 I vulkandelen sørger `vulkan-inni-bytte.js` for at det forrige bildet blir stående til neste 3D-scene er ferdig laget, så ingen ser et tomt bilde.
 

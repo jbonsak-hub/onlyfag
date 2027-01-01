@@ -35,6 +35,12 @@ return lagFane(rigg, D, { s0, k0: { x, y, d }, steg: [
 - Blar noen videre før en bevegelse er ferdig, henter `trinn.js` resten inn på et knapt halvsekund. Testen prøver dette i hver fane, for uten det blir tegningen stående halvferdig i alle stegene etter.
 - Fra 1440 × 810 og oppover vokser kortet, knappene og navnene i takt med vinduet, så de bakerste i klasserommet kan lese. Regelen står to steder og må være lik: `--s` i `platedrift.css` og `skala()` i `tegn.js`.
 
+## Hvordan de tegnede stedene begynner
+
+- **Andesfjellene og Marianegropa** begynner med to flate plater side om side, så eleven ser forskjellen før noe skjer og kan svare på hvilken som synker. Marianegropa er speilvendt: Stillehavsplata kommer fra høyre, slik den gjør på kartet.
+- **Himalaya** viser kalksteinen og fossilet i en lupe, for laget er for tynt og toppene for hvite til at man ellers ser det.
+- **Mount Everest i Marianegropa** er i samme målestokk som gropa.
+
 ## Dette kommer fra de gamle figurene
 
 Tegningene er laget på nytt, men bevegelsene og de faglige grepene er eierens:
