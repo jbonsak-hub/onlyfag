@@ -124,6 +124,10 @@ Legg stedet inn i `STEDER` i `scripts/geofarer/utsnitt.py` og kjør skriptet. De
 const T = await hentSted('tyrkia'), K = L / T.l, om = await hentOmland(T, 'tyrkia', K);   // K = enheter per km
 ```
 
+### Trege maskiner og telefon på tvers
+
+Går en animasjon tregere enn 30 bilder i sekundet, senker `Motor.fart` oppløsningen på 3D-bildet trinnvis, ned til omtrent halvparten. Automatiske tester tegner alltid skarpt. Telefon på tvers (under 460 punkter høy) har tettere kort, så tekst, spak og knapp får plass ved siden av bildet.
+
 ## Kontroll
 
 `window.trinn` har `gaa(n, { hopp: true })`, `ferdig()` og `frys(ms)` (stopper steget akkurat `ms` etter start), så alle øyeblikk kan fotograferes. Se på hvert steg i 1066×651 (slik siden står i menyen), 1357×651 og 402×780, lyst og mørkt, før noe publiseres.
@@ -148,6 +152,8 @@ Siden kan åpnes på ett sted med `?del=vulkan&steg=4`, og en del av en samlet s
 
 ## Inn i geografisiden
 `assets/geography/trinn/embed.js` og `embed.css` laster hver `iframe.trinn-ramme[data-src]` når seksjonen åpnes, gir den hele flaten og sender tema og synlighet (`trinn-host`). En ny side trenger bare seksjonen og menypunktene i `geografi.html` og i `assets/geography/quiz-assets/kart-meny.js`.
+
+Med `data-deler="jordskjelv tsunami vulkan"` på ramma får hver fane sin egen adresse, for eksempel `#indre-geofarer-vulkan`, og adressefeltet følger fanen eleven velger.
 
 ## Måling av alle stegene
 ```bash

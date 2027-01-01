@@ -67,7 +67,7 @@ export class Kammer {
 #include <common>
 float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
 ${form}
-void main(){vec2 p=vP,q=p*uSk;float d=form(p)+(ru(q*.16)-.47)*3.4/uSk,w=fwidth(d)+1e-4;float inne=smoothstep(w,-w,d);float n=ru(vec2(q.x*.1,q.y*.07-uT*.02*uStig)),m=ru(q*.45+vec2(0.,-uT*.05*uStig)+9.);vec2 c=q*.62-vec2(0.,uT*.04*uStig),gg=floor(c);vec2 o=vec2(kast(gg),kast(gg+5.))*.5+.25;float kr=smoothstep(.24,.16,length(fract(c)-o)*(.8+.7*kast(gg+2.)))*step(.45,kast(gg+8.));
+void main(){vec2 p=vP,q=p*uSk;float d=form(p)+(ru(q*.16)-.47)*3.4/uSk,w=min(fwidth(d),2.5)+1e-4;float inne=smoothstep(w,-w,d);float n=ru(vec2(q.x*.1,q.y*.07-uT*.02*uStig)),m=ru(q*.45+vec2(0.,-uT*.05*uStig)+9.);vec2 c=q*.62-vec2(0.,uT*.04*uStig),gg=floor(c);vec2 o=vec2(kast(gg),kast(gg+5.))*.5+.25;float kr=smoothstep(.24,.16,length(fract(c)-o)*(.8+.7*kast(gg+2.)))*step(.45,kast(gg+8.));
 float v=(.60+.27*smoothstep(.3,.7,n)-.12*smoothstep(.45,.7,m))*uVarm;v-=.34*smoothstep(-5./uSk,0.,d);vec3 f=glo(v)*1.15;f=mix(f,f*vec3(.5,.34,.3),kr*.55*smoothstep(0.,-4./uSk,d));
 float ut=exp(-max(d,0.)*.17*uSk)*.5*uVarm*smoothstep(0.,10./uSk,min(p.x-uKb.x,uKb.z-p.x))*smoothstep(0.,8./uSk,uKb.w-p.y);vec3 col=mix(vec3(1.,.2,.04),f,inne);float a=mix(ut,1.,inne);${ekstra}
 gl_FragColor=vec4(col,a);

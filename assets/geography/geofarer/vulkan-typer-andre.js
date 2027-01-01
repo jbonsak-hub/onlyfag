@@ -86,8 +86,8 @@ export async function kaldera(M) {
   const stov = new Slor({ n: mobil ? 80 : 150, U: { uR: R0, uAp: 0, uY: 40 }, bane: `
 void bane(vec4 f,float i,out vec3 p,out float R,out vec4 fa,out float ly,out float vr,out float sk){float u=fract(uT/7.+i*.61803399),a=3.14159+f.x*3.14159,r=uR*(.9+.25*f.y+.3*u);p=vec3(cos(a)*r,uY+46.*u*(.4+f.z),sin(a)*r);R=(5.+20.*u)*(.6+.7*f.w);fa=vec4(mix(vec3(.50,.45,.41),vec3(.66,.61,.57),u),.75*smoothstep(0.,.12,u)*(1.-smoothstep(.4,1.,u))*uAp);ly=.9;vr=u*(f.z-.5)*2.;sk=1.;}` });
   G.add(b.G, km.m, sky.G, stov.m);
-  return { G, b, F, foer, R0, K, KH, k: { x: 0, y: -24, z: -40, d: 480, az: -12, el: 27 }, S: { ykald: 1, ykut: 1, yhal: 1 }, lys: DAG, bak: HIMMEL, skygge: [330, 0, 0, -140], oppdater(S, t) {
-    const v = S.ykald, o = S.ykut; b.oppdater({ v }, t); b.U.uTeppeA.value = 1; const top = sunk(0, 0, { v }); this.topp = top; this.v = v; U.uBar.value.set(CX, CZ, R0 * 1.12, 1 - myk(.86, 1, v)); km.sett(t, { uTp: bl(top + 1, -84, myk(.12, .55, v)), uNed: NEDE * v, uTm: Math.max(myk(.25, 1, o), v) });
+  return { G, b, F, foer, R0, K, KH, k: { x: 0, y: -24, z: -40, d: 480, az: -12, el: 27 }, S: { ykald: 1, ykut: 1, yhal: 1 }, lys: DAG, bak: HIMMEL, skygge: [330, 0, 0, -140], lever: S => S.ykald < 1 || S.yhal < 1, oppdater(S, t) {
+    const v = S.ykald, o = S.ykut; b.oppdater({ v }, t); b.U.uTeppeA.value = 1; const top = sunk(0, 0, { v }); this.topp = top; this.v = v; U.uBar.value.set(CX, CZ, R0 * 1.12, 1 - .36 * myk(.86, 1, v)); km.sett(t, { uTp: bl(top + 1, -84, myk(.12, .55, v)), uNed: NEDE * v, uTm: Math.max(myk(.25, 1, o), v) });
     sky.sett(M, t, { f: .03 + .97 * o, br: 0, r0: 4 + 7 * myk(.2, 1, o) + 9 * myk(0, .6, v), sted: [0, top, -5], ha: S.yhal }); sky.G.visible = o > .004; stov.m.visible = v > .01 && v < .99; stov.sol(M); stov.sett(t, { uAp: klokke(v, .45, .24), uY: bl(SNITT, SNITT * .7, v) });
   } };
 }
@@ -106,6 +106,6 @@ export async function oslo(M) {
 void main(){if(v.x>uA)discard;float r=abs(v.y),k=exp(-r*r*26.),h=exp(-r*r*4.)-.02;gl_FragColor=vec4(mix(vec3(1.,.42,.1),vec3(1.,.86,.5),k),clamp(k+h*.5,0.,1.));
 #include <colorspace_fragment>
 }` })); ring.renderOrder = 5;
-  G.add(b.G, ring); const sted = (la, lo) => { const x = (lo - T.lon) * 55.7 * K, z = -B / 2 - (la - T.lat) * 111.2 * K; return [x, F(x, z), z]; };
-  return { G, b, sted, F, K, B, k: { x: -10, y: 10, z: -210, d: 640, az: -10, el: 31 }, S: { yring: 1 }, lys: { az: -64, el: 32, styrke: 3.2, farge: '#ffe6c4', himmel: 1.1 }, bak: HIMMEL, skygge: [340, 0, 0, -200], oppdater(S, t) { b.oppdater({}, t); U.uA.value = S.yring; ring.visible = S.yring > .002; } };
+  G.add(b.G, ring); const sted = (la, lo) => { const x = (lo - T.lon) * 55.7 * K, z = -B / 2 - (la - T.lat) * 111.2 * K; return [x, F(x, z), z]; }, kant = i => { const [x, y] = RING[i], a = (x - T.l / 2) * K, z = (y - T.b) * K; return [a, F(a, z) + 1.4, z]; };
+  return { G, b, sted, kant, F, K, B, k: { x: -10, y: 10, z: -210, d: 640, az: -10, el: 31 }, S: { yring: 1 }, lys: { az: -64, el: 32, styrke: 3.2, farge: '#ffe6c4', himmel: 1.1 }, bak: HIMMEL, skygge: [340, 0, 0, -200], lever: () => false, oppdater(S, t) { b.oppdater({}, t); U.uA.value = S.yring; ring.visible = S.yring > .002; } };
 }
