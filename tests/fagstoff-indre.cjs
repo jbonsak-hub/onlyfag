@@ -66,7 +66,7 @@ async function plass(nySide) {
 
 /** Ordene med forklaring: med tastatur på PC og med fingeren på telefon. */
 async function ord(nySide) {
-  const { p, c, feil } = await nySide({ viewport: { width: 1066, height: 651 } }); let n = 0;
+  const { p, c, feil } = await nySide({ viewport: { width: 1066, height: 651 }, reducedMotion: 'reduce' }); let n = 0;
   for (const a of await adresser(p)) { await gaa(p, a);
     for (let i = 0, antall = await p.locator('.tema:not([hidden]) [data-ord]:visible').count(); i < antall; i++) {
       const o = p.locator('.tema:not([hidden]) [data-ord]:visible').nth(i); await o.focus(); await p.keyboard.press('Enter'); const navn = await o.innerText();
@@ -94,7 +94,7 @@ async function vinduer(nySide) {
 
 /** Innebygd i menyen på geografisiden: samme meldinger som de andre sidene med animasjoner. */
 async function ramme(nySide, base) {
-  const { p, c, feil } = await nySide({ viewport: { width: 1357, height: 800 } });
+  const { p, c, feil } = await nySide({ viewport: { width: 1357, height: 800 }, reducedMotion: 'reduce' });
   await p.evaluate(side => { document.body.innerHTML = '<iframe style="position:fixed;left:291px;top:60px;width:1066px;height:651px;border:0"></iframe>'; window.meldt = []; addEventListener('message', e => meldt.push(e.data)); document.querySelector('iframe').src = side + '?embedded=1&del=vulkaner'; }, SIDE);
   await p.waitForFunction(() => meldt.some(m => m.type === 'trinn-klar'), null, { timeout: 15000 }); const f = p.frames().find(f => f !== p.mainFrame()); await p.waitForTimeout(500);
   assert.equal(await f.locator('.tema:not([hidden]) h2').innerText(), 'Vulkaner', 'temaet i adressen åpnes'); assert.ok(await f.locator('.hjem').isHidden() && await f.locator('.verktoy .lys').isHidden(), 'knappene menyen har fra før, er borte');

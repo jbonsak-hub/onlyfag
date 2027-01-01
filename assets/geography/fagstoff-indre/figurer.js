@@ -73,8 +73,9 @@ function jorda(f) {
 }
 
 // ---- 2. Platene ----
+/* Navnene med 1 til slutt får ikke plass på telefon. */
 /* Platene på hver side av grensen går hver sin vei. Tallet til slutt sier hvilken side den første plata ligger på når platene glir forbi hverandre. */
-const KARTNAVN = [['Stillehavet', 9, 43], ['Nord-Amerika', 23.5, 17], ['Sør-Amerika', 34, 61], ['Nazca', 21.6, 69], ['Afrika', 52.5, 50], ['Eurasia', 66, 15], ['Arabia', 60.2, 34], ['India', 68.6, 41], ['Australia', 82.5, 68], ['Filippinene', 84.6, 37.6], ['Antarktis', 57, 95]];
+const KARTNAVN = [['Stillehavet', 9, 43], ['Nord-Amerika', 23.5, 17], ['Sør-Amerika', 34, 61], ['Nazca', 21.6, 69, 1], ['Afrika', 52.5, 50], ['Eurasia', 66, 15], ['Arabia', 60.2, 34, 1], ['India', 68.6, 41], ['Australia', 82.5, 68], ['Filippinene', 84.6, 37.6, 1], ['Antarktis', 57, 95]];
 const ALDER = [['Eldst', 32.2, 63, 38.4, 70.5, { m: [29, 62] }], ['Yngst', 43.4, 54, 43.2, 68, { m: [43.4, 51] }], ['Eldst', 55, 65, 49.3, 71, { m: [57.8, 63] }]];
 const BRUK = [[443.4, 25], [434.9, 282.6], [357, 140.2], [165.7, 288.7], [652.8, 233.3], [702.1, 410.3], [165.3, 436], [433.8, 343.6], [276.9, 316.1], [197.1, 186.8], [828, 100.3], [963.9, 332.2], [770.1, 282.1], [721.8, 196.6], [684.5, 140.8], [166.8, 117.5], [874.2, 400.6]];
 let plater; const hentPlater = () => plater ??= fetch(her('plater.json?v=1')).then(r => { if (!r.ok) throw Error('Platene kunne ikke hentes'); return r.json(); });
@@ -85,7 +86,7 @@ function toPiler([type, x, y, v, fart]) {
 function platene(f) {
   return visninger(f, {
     idag(e) {
-      e.innerHTML = `<div class="kartfigur"><div class="scene kart" style="--a:${rund(1000 / 486.7)}">${bilde('verden', 1400, 681, 'Verdenskart med jordas plater, grensene mellom dem og piler som viser hvilken vei platene går')}<svg class="tegn plater" viewBox="0 0 1000 486.7" aria-hidden="true"></svg>${KARTNAVN.map(n => `<span class="kartnavn" style="left:${n[1]}%;top:${n[2]}%">${n[0]}</span>`).join('')}</div><ul class="forklar">${[['M23 3V21', '#53e9ff', 'M18 12H7m4-4-4 4 4 4M28 12H39m-4-4 4 4-4 4', 'Fra hverandre'], ['M23 3V21', '#ff6a4d', 'M6 12H17m-4-4 4 4-4 4M40 12H29m4-4-4 4 4 4', 'Mot hverandre'], ['M5 12H41', '#ffd557', 'M12 6H32m-3-3 3 3-3 3M34 18H14m3-3-3 3 3 3', 'Forbi hverandre']].map(v => `<li><svg viewBox="0 0 46 24" aria-hidden="true"><path d="${v[0]}" stroke="${v[1]}" stroke-width="3"/><path d="${v[2]}"/></svg>${v[3]}</li>`).join('')}</ul></div>`;
+      e.innerHTML = `<div class="kartfigur"><div class="scene kart" style="--a:${rund(1000 / 486.7)}">${bilde('verden', 1400, 681, 'Verdenskart med jordas plater, grensene mellom dem og piler som viser hvilken vei platene går')}<svg class="tegn plater" viewBox="0 0 1000 486.7" aria-hidden="true"></svg>${KARTNAVN.map(n => `<span class="kartnavn${n[3] ? ' pc' : ''}" style="left:${n[1]}%;top:${n[2]}%">${n[0]}</span>`).join('')}</div><ul class="forklar">${[['M23 3V21', '#53e9ff', 'M18 12H7m4-4-4 4 4 4M28 12H39m-4-4 4 4-4 4', 'Fra hverandre'], ['M23 3V21', '#ff6a4d', 'M6 12H17m-4-4 4 4-4 4M40 12H29m4-4-4 4 4 4', 'Mot hverandre'], ['M5 12H41', '#ffd557', 'M12 6H32m-3-3 3 3-3 3M34 18H14m3-3-3 3 3 3', 'Forbi hverandre']].map(v => `<li><svg viewBox="0 0 46 24" aria-hidden="true"><path d="${v[0]}" stroke="${v[1]}" stroke-width="3"/><path d="${v[2]}"/></svg>${v[3]}</li>`).join('')}</ul></div>`;
       hentPlater().then(P => { e.querySelector('.plater').innerHTML = ['gli', 'spr', 'kol'].map(k => `<path class="kant" d="${P[k]}"/>`).join('') + ['gli', 'spr', 'kol'].map(k => `<path class="${k}" d="${P[k]}"/>`).join('') + '<g class="platepiler">' + BRUK.map(([x, y]) => P.piler.find(p => p[1] === x && p[2] === y)).filter(Boolean).map(toPiler).join('') + '</g>'; }).catch(() => { });
     },
     hvorfor(e) {

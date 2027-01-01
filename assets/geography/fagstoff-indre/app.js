@@ -11,12 +11,12 @@ const ikon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IKON[
 const sats = s => s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, k, t) => `<button type="button" class="ord" data-ord="${k}" aria-expanded="false">${t || k}</button>`).replace(/(\d)–(?=\d)/g, '$1\u2060–\u2060').replace(/(\d) (?=(?:meter|kilometer|km|km\/t|cm|mm|år|mill\.|milliarder|millioner|prosent|000)(?![a-zæøå]))/g, '$1\u00a0').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0');
 
 // ---- rammen ----
-const VERKTOY = [['lenke', 'lenker', 'Lenker og filer'], ['i', 'om', 'Kilder og forenklinger']], knapp = (tekst, k) => VERKTOY.map(([i, d, n]) => `<button type="button" class="${k}${i === 'i' ? ' kilder' : ''}" data-apne="${d}" ${tekst ? '' : `aria-label="${n}" title="${n}"`}>${i === 'i' ? '<em aria-hidden="true">i</em>' : ikon(i)}${tekst ? n : ''}</button>`), lysknapp = (tekst, k) => `<button type="button" class="${k} lys" ${tekst ? '' : 'aria-label="Mørk modus" title="Mørk modus"'}>${ikon('lys')}${tekst ? 'Mørk modus' : ''}</button>`;
+const VERKTOY = [['lenke', 'lenker', 'Lenker og filer'], ['i', 'om', 'Kilder og forenklinger']], knapp = (tekst, k) => VERKTOY.map(([i, d, n]) => `<button type="button" class="${k}${i === 'i' ? ' kilder' : ''}" data-apne="${d}" ${tekst ? '' : `aria-label="${n}" title="${n}"`}>${i === 'i' ? '<em aria-hidden="true">i</em>' : ikon(i)}${tekst ? i === 'i' ? 'Kilder' : n : ''}</button>`), lysknapp = (tekst, k) => `<button type="button" class="${k} lys" ${tekst ? '' : 'aria-label="Mørk modus" title="Mørk modus"'}>${ikon('lys')}${tekst ? 'Mørk modus' : ''}</button>`;
 $('.seg').innerHTML = `<a href="#oversikt">Oversikt</a>` + TEMAER.map(t => `<a href="#${t.id}">${t.fane}</a>`).join('');
 $('.verktoy').innerHTML = [knapp(0, 'rund')[0], lysknapp(0, 'rund'), knapp(0, 'rund')[1]].join('');
 const bunn = () => `<div class="bunn">${knapp(1, 'pille').join('')}${lysknapp(1, 'pille')}</div>`;
 $('.snitt').innerHTML = `<div class="bilde"><img src="${new URL('bilder/snitt.webp?v=1', import.meta.url)}" alt="Snitt gjennom jordskorpa fra en vulkanøy i havet, over en midthavsrygg, en dyphavsgrop, vulkaner, en fjellkjede og en riftdal, til en fjord i Norge" width="${B[0]}" height="${B[1]}"><svg class="morke" viewBox="0 0 ${B.join(' ')}" aria-hidden="true"><defs><filter id="uskarp" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="22"/></filter><mask id="lysmaske"><rect width="${B[0]}" height="${B[1]}" fill="#fff"/><g filter="url(#uskarp)"></g></mask></defs><rect width="${B[0]}" height="${B[1]}" fill="#04101b" opacity=".62" mask="url(#lysmaske)"/></svg><svg class="streker" viewBox="0 0 ${B.join(' ')}" aria-hidden="true">${DELER.filter(d => d[4]).map(d => `<path class="under" d="M${d[2]} ${d[3]}L${d[4]} ${d[5]}"/><path d="M${d[2]} ${d[3]}L${d[4]} ${d[5]}"/><path class="under prikk" d="M${d[4]} ${d[5]}h0"/><path class="prikk" d="M${d[4]} ${d[5]}h0"/>`).join('')}</svg><div class="navn">${DELER.map(([n, a, x, y]) => `<a href="#${a}" style="left:${x / B[0] * 100}%;top:${y / B[1] * 100}%">${n}</a>`).join('')}</div></div>`;
-$('.oversikt').innerHTML = `<div class="intro"><h2>Jordas plater i ett bilde</h2><p>Jordas overflate er delt i plater som flytter seg noen centimeter i året. Der de møtes, går fra hverandre eller glir forbi hverandre, får vi fjellkjeder, vulkaner og jordskjelv.</p></div><ul class="innhold">${TEMAER.map(t => `<li><a href="#${t.id}"><b>${t.t}</b><span>${t.kort || t.sider[0].kort}</span>${ikon('videre')}</a></li>`).join('')}</ul>${bunn()}`;
+$('.oversikt').innerHTML = `<div class="intro"><h2 tabindex="-1">Jordas plater i ett bilde</h2><p>Jordas overflate er delt i plater som flytter seg noen centimeter i året. Der de møtes, går fra hverandre eller glir forbi hverandre, får vi fjellkjeder, vulkaner og jordskjelv.</p></div><ul class="innhold">${TEMAER.map(t => `<li><a href="#${t.id}"><b>${t.t}</b><span>${t.kort || t.sider[0].kort}</span>${ikon('videre')}</a></li>`).join('')}</ul>${bunn()}`;
 
 // ---- temaene ----
 const felt = $('.temaer'), laget = {}; let naa = {};
@@ -38,13 +38,14 @@ function vis(adresse, fokus) {
   if (bytte) laget[forrige.id]?.fig.stopp?.(); naa = { id: ny, side: s?.id }; app.classList.toggle('tema-paa', !!t); app.dataset.tema = naa.id;
   if (bytte && parent !== window) parent.postMessage({ type: 'trinn-del', del: naa.id }, location.origin);
   for (const a of $('.seg').children) { const p = a.hash === '#' + naa.id; p ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); if (p && bytte) $('.seg').scrollTo({ left: a.offsetLeft - ($('.seg').clientWidth - a.offsetWidth) / 2, behavior: rolig.matches || !forrige.id ? 'auto' : 'smooth' }); }
-  document.title = (t ? (t.rute && s ? s.t : t.t) + ' | ' : '') + 'Fagstoff: indre krefter | OnlyFag';
+  $('.snitt').inert = $('.oversikt').inert = !!t; felt.inert = !t; document.title = (t ? (t.rute && s ? s.t : t.t) + ' | ' : '') + 'Fagstoff: indre krefter | OnlyFag';
   if (t) {
     const L = laget[id] ??= lag(t); for (const [k, v] of Object.entries(laget)) v.e.hidden = k !== id; fyll(L, s); L.fig.side?.(s?.id); if (bytte) L.fig.start?.();
     $('#lysmaske g').innerHTML = (LYS[`${id}-${s?.id}`] || LYS[id]).map(e => `<ellipse cx="${e[0]}" cy="${e[1]}" rx="${e[2]}" ry="${e[3]}"/>`).join('');
     if (fokus && (bytte || t.rute)) { $('h2', L.e).focus({ preventScroll: true }); }
   }
-  lokator(); if (smal.matches && (bytte || t?.rute)) scrollTo(0, 0); $('.snitt').inert = !!t; $('.oversikt').inert = !!t; felt.inert = !t;
+  lokator(); if (smal.matches && (bytte || t?.rute)) scrollTo(0, 0);
+  if (fokus && bytte && !t && !document.activeElement?.closest('.topp')) $('.intro h2').focus({ preventScroll: true });
 }
 /** Regner ut hvor det store bildet skal ligge når det krymper til plassen over teksten. */
 function lokator() {
@@ -80,4 +81,4 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && ordet) lukkOrd(true
 // ---- i en ramme på geografisiden (trinn/embed.js): den sier fra om mørk modus og hvilket tema som er bedt om, og får vite hvilket tema som vises ----
 addEventListener('message', e => { if (e.origin !== location.origin || e.source !== parent || e.data?.type !== 'trinn-host') return; rot.dataset.theme = e.data.dark ? 'dark' : 'light'; if (e.data.del) location.hash = e.data.del; laget[naa.id]?.fig[e.data.visible === false ? 'stopp' : 'start']?.(); });
 if (parent !== window) parent.postMessage({ type: 'trinn-klar' }, location.origin);
-app.classList.add('uten'); vis(location.hash.slice(1) || new URLSearchParams(location.search).get('del') || ''); if (smal.matches) $('.snitt').scrollLeft = 190; requestAnimationFrame(() => requestAnimationFrame(() => app.classList.remove('uten')));
+app.classList.add('uten'); vis(location.hash.slice(1) || new URLSearchParams(location.search).get('del') || ''); if (smal.matches) $('.snitt').scrollLeft = 156; requestAnimationFrame(() => requestAnimationFrame(() => app.classList.remove('uten')));

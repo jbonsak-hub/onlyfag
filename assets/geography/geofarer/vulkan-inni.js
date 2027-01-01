@@ -151,7 +151,7 @@ export default async function (rigg, ctx) {
   const BYGG = { 1: fjell, 2: plata, 3: rygg, 4: toRor }, sc = {}, paa = {}; let lupe = null;
   const lag = n => paa[n] ??= (async () => { const M = rigg.motor(); if (!lupe) { lupe = new Lupe(M); M.S.add(lupe.m); } const v = await BYGG[n](M); v.G.visible = false; M.S.add(v.G); sc[n] = v; ctx.be(); return v; })().catch(e => { console.error(e); delete paa[n]; });
   const ring = [[-.5, 0], [.5, 0], [.5, 1], [-.5, 1], [-.5, 0]].flatMap(([u, v]) => { const a = STED.retning * RAD, x = u * STED.l, z = (v - .5) * STED.b; return [STED.lon + (x * Math.sin(a) + z * Math.cos(a)) / (111.32 * Math.cos(STED.lat * RAD)), STED.lat + (x * Math.cos(a) - z * Math.sin(a)) / 111.2]; });
-  const F = n => sc[1]?.[n], iLupe = (x, y) => () => lupe?.punkt(x, y), dybde = Object.assign(document.createElement('div'), { className: 'teller', hidden: true });
+  const F = n => sc[1]?.[n], iLupe = (x, y) => () => lupe?.punkt(x, y), dybde = Object.assign(document.createElement('div'), { className: 'teller', hidden: true }); if (mobil) dybde.style.top = '92px'; // under raden med avsnitt
   const SNITT = { x: -14, y: -42, z: KRZ, d: 440, az: -12, el: 8, bredt: 1.25 };
   const TO = [{ id: 'ty', t: 'Tyntflytende', p: () => [V4[0].x, mobil ? -DYP4 + 12 : -96, 1], d: mobil ? [0, 26] : [74, 0], klasse: mobil ? '' : 'v' }, { id: 'se', t: 'Seig', p: () => [V4[1].x, mobil ? -DYP4 + 12 : -96, 1], d: mobil ? [0, 26] : [52, 0], klasse: mobil ? '' : 'v' }];
   const S1 = () => ctx.s, OVER = { x: 14, y: -52, z: -215, d: 940, az: -17, el: 26, bredt: 1.3 }, NAER3 = { x: -10, y: 8, z: -250, d: 325, az: -40, el: 30, bredt: 1.3 }, SMELL = { y: 36, d: 900, el: 15, bredt: mobil ? 1.12 : 1.5 };
