@@ -1,5 +1,5 @@
 /* Tegninger oppå kartet: avstandsringer, asken over Europa i 2010, Ildringen og rekkevidden til det som kommer ut av en vulkan. */
-import { klem, myk } from '../blokk3d/blokk.js?v=1';
+import { klem, myk, ru } from '../blokk3d/blokk.js?v=1';
 import { fmt } from '../trinn/trinn.js?v=1';
 const RAD = Math.PI / 180, liten = () => innerWidth < 700, SKRIFT = '"Segoe UI",system-ui,sans-serif', fro = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 export const VESUV = [40.8213, 14.426], BYER = [['Pompeii', 40.7505, 14.489], ['Herculaneum', 40.806, 14.348], ['Napoli', 40.846, 14.262]];
@@ -25,6 +25,23 @@ export const naernavn = (steder, fra, til) => (k, pro, S, t, K) => {
   const a = myk(fra, til, K.R0 * K.zoom / 6371); if (a < .02) return; k.globalAlpha = a;
   for (const [navn, la, lo, dx, dy, vulkan] of steder) { const [x, y, z] = pro(la, lo); if (!z) continue; vulkan ? trekant(k, x, y) : prikken(k, x, y); lapp(k, [[navn, liten() ? 13 : 14.5]], x + dx, y + dy, { just: Math.sign(dx) }); } k.globalAlpha = 1;
 };
+
+/* Flybildene av Jan Mayen har en lys flekk med hakkete kant i havet. Den dekkes av mørkt hav som lysner litt inn mot land. Øya er lagt inn som en rekke sirkler: [km øst, km nord, radius] fra JM */
+const JM = [71.03, -8.3], OYA = [[9, 11, 5], [4.5, 5.5, 8.5], [-3, -3.5, 3], [-12, -10.5, 2], [-20, -16, 3], [-26, -22, 2.2]], HAVKM = 130; let havlapp;
+const havbilde = () => havlapp ??= (() => {
+  const N = 260, c = document.createElement('canvas'); c.width = c.height = N; const k = c.getContext('2d'), I = k.createImageData(N, N);
+  for (let j = 0, q = 0; j < N; j++) for (let i = 0; i < N; i++, q += 4) {
+    const x = ((i + .5) / N - .5) * HAVKM, y = (.5 - (j + .5) / N) * HAVKM; let d = 1e9;
+    for (let n = 1; n < OYA.length; n++) { const [ax, ay, ar] = OYA[n - 1], [bx, by, br] = OYA[n], u = klem(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)); d = Math.min(d, Math.hypot(x - ax - (bx - ax) * u, y - ay - (by - ay) * u) - ar - (br - ar) * u); }
+    const g = 1 - myk(0, 11, d), n = 3 * (fro(i * 7.1 + j * 311.7) - .5) + 26 * (ru(x * .11 + 9, y * .11) - .5) + 12 * (ru(x * .34, y * .34 + 5) - .5), r = Math.hypot(x + 4, y + 4); I.data.set([13 + 22 * g + n * .6, 43 + 48 * g + n, 72 + 42 * g + n * 1.1, 255 * myk(.6, 5.5, d) * (1 - myk(40, 62, r))], q);
+  } k.putImageData(I, 0, 0); return c;
+})();
+const oynavn = naernavn([['Beerenberg', 71.078, -8.155, -14, -4, 1]], 1.5, 2.2);
+export function mayenkart(k, pro, S, t, K) {
+  const ppk = K.R0 * K.zoom / 6371, a = myk(.45, 1.1, ppk), c = Math.cos(JM[0] * RAD), h = HAVKM / 2, P = pro(...JM), O = pro(JM[0], JM[1] + h / 111.32 / c), N = pro(JM[0] + h / 111.2, JM[1]);
+  if (a > .01 && P[2]) { k.save(); k.globalAlpha = a; k.transform((O[0] - P[0]) / h, (O[1] - P[1]) / h, -(N[0] - P[0]) / h, -(N[1] - P[1]) / h, P[0], P[1]); k.imageSmoothingQuality = 'high'; k.drawImage(havbilde(), -h, -h, 2 * h, 2 * h); k.restore(); }
+  oynavn(k, pro, S, t, K);
+}
 
 /* ---- Asken over Europa, 14.–18. april 2010. Banene er regnet ut på forhånd fra vinden de dagene (ERA5). ---- */
 let aske; const hentAske = () => aske ??= (async () => {

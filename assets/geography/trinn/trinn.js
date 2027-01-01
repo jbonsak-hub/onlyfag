@@ -46,6 +46,8 @@ export function start(o) {
   function gaa(n, { hopp = false, om = false } = {}) {
     const L = del.steg; if (n < 0 || n >= L.length) return; const tilbake = n < i, naer = om || n === i + 1; i = n; const x = L[n], nu = stegT = performance.now(); frys = null; hverRute = []; spor = [];
     if (hopp || !naer) { Object.assign(S, full[n]); if (hopp) Object.assign(K, kam[n]); } else if (om && n) Object.assign(S, full[n - 1]);
+    // Tall steget ikke nevner, skal stå der forrige steg ender, også når man klikker videre midt i en bevegelse eller har dratt i en spak.
+    if (naer && !om) for (const [k, v] of Object.entries(full[n])) { if (x.s && k in x.s || S[k] === v) continue; if (typeof v !== 'number' || k === 'scene' || rolig.matches) S[k] = v; else spor.push({ o: S, n: k, fra: S[k] ?? v, til: v, t0: nu, ms: 450, f: KURVE.myk }); }
     if (naer || om) { const ms = x.ms ?? 1600; for (const [k, v] of Object.entries(x.s || {})) { const [start = 0, varer = ms, kurve = 'myk', fra] = x.spor?.[k] || []; if (fra != null) S[k] = fra; if (typeof v !== 'number' || k === 'scene' || rolig.matches) { S[k] = rolig.matches && x.ro?.[k] != null ? x.ro[k] : v; continue; } if (S[k] === v && fra == null) continue; spor.push({ o: S, n: k, fra: S[k] ?? 0, til: v, t0: nu + start, ms: varer, f: KURVE[kurve] }); } }
     else if (rolig.matches) Object.assign(S, x.ro || {});
     if (!hopp && !om) { const m = kam[n], ms = tilbake ? 900 : x.kms ?? 1700; flytt(m, ms); }
