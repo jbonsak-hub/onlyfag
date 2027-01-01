@@ -272,7 +272,7 @@ Fem rette forkastningsflater langs Sundagropen. Modellen er laget av Grilli mfl.
 
 Kilder: [SNL Loenulykkene](https://snl.no/Loenulykkene), [SNL Tafjord](https://snl.no/Tafjord), [NGI Tafjord](https://www.ngi.no/en/projects/initiator/animation-of-the-tafjord-tsunami/), [Frontiers 2021](https://www.frontiersin.org/articles/10.3389/feart.2021.671378), [lokalhistoriewiki](https://lokalhistoriewiki.no/wiki/Lodalsulukka_1936), [Fjords.com om klokkeslettet](https://www.fjords.com/en/rock-avalanches/rock-avalanches-tafjord/), [40 døde: Life in Norway](https://www.lifeinnorway.net/tafjord-tsunami/).
 
-- **Årstallet 1906 i PowerPointen er feil. Første ulykke var 15. januar 1905.** **[S]** ([SNL](https://snl.no/Loenulykkene), [Frontiers 2021](https://www.frontiersin.org/articles/10.3389/feart.2021.671378))
+- **Den første ulykken var 15. januar 1905**, ikke 1906. **[S]** ([SNL](https://snl.no/Loenulykkene), [Frontiers 2021](https://www.frontiersin.org/articles/10.3389/feart.2021.671378))
 - Til sammen døde 134–135 mennesker i Loen og 174–175 i de tre ulykkene. **[S]** ([NDLA](https://ndla.no/article/47115), [Statland mfl. 2016](https://link.springer.com/content/pdf/10.1007/s10346-016-0758-7.pdf))
 - I 1950 kom et nytt stort skred i Loen uten noen stor bølge. Lovatnet var blitt for grunt, og steinura fra før tok imot. **[S]** ([SNL](https://snl.no/Loenulykkene))
 - Forskjellen fra 2004: Et skred treffer et lite område. Bølgen blir svært høy nær skredet, men mister høyde fort. I Tafjord sank den fra 62 m til rundt 15 m i bygda og 4–7 m ved Sylte, begge ca. 7 km fra raset (rettet i faktasjekk). **[O]** ([SNL](https://snl.no/Tafjord))
@@ -601,7 +601,6 @@ Kildene står i del 3 der annet ikke er oppgitt.
 | `landform-exercises/practice-data.js`, linje 134 | «kollisjonsgrensa» vest for Sumatra | Det er en subduksjonssone |
 | `fagsamtale/indre.js`, linje 294 | «Den indiske plata» | Tsunamimodulen sier «India-plata». Bruk samme navn begge steder |
 | `geografi.html`, linje 469 (Fagstoff) | Tsunami «oppstår når havbunnen forskyves raskt» | Riktig for jordskjelv. Ta også med skred og vulkaner |
-| PowerPoint (ytre krefter) | Loen 1906 | 15. januar 1905 |
 | SNL (kilden vår) | «Richters skala», 40–50 m ved Storegga, 54 mill. m³ ved Åkneset | Ikke gjenta. Se 1.1, 5.3 og 5.2 |
 
 ---

@@ -383,7 +383,7 @@ Resten, rundt 93 000, er tsunami og andre eller ukjente årsaker. Fordelingen av
 - **Temperatur:** 200–700 °C ifølge USGS, 100–600 °C ifølge BGS. Strømmene fra St. Helens i 1980–81 la seg ved 300–680 °C. En annen USGS-side skriver «vanligvis over 800 °C». Skriv «flere hundre grader» i elevtekst (rettet i faktasjekk). [omtrentlig] Kilder: [USGS PP 1387, målingene](https://pubs.usgs.gov/publication/pp1387), [USGS, spørsmål og svar](https://www.usgs.gov/faqs/how-dangerous-are-pyroclastic-flows), [USGS](https://www.usgs.gov/programs/VHP/pyroclastic-flows-move-fast-and-destroy-everything-their-path), [BGS](https://www.bgs.ac.uk/discovering-geology/earth-hazards/volcanoes/volcanic-hazards/), [USGS om St. Helens](https://pubs.usgs.gov/gip/msh/pyroclastic.html)
 - **Fart:** vanligvis over 80 km/t, ofte rundt 100 km/t. Strømmene på St. Helens i 1980 gikk i 80–130 km/t ([USGS](https://pubs.usgs.gov/fs/2000/fs036-00/)) (rettet i faktasjekk). BGS oppgir 110 km/t eller mer, og de raskeste er målt eller beregnet til rundt 700 km/t. For Taupō er 600–900 km/t beregnet. [sikkert, Taupō fra én kilde] Kilder: [USGS](https://www.usgs.gov/programs/VHP/pyroclastic-flows-move-fast-and-destroy-everything-their-path), [BGS](https://www.bgs.ac.uk/discovering-geology/earth-hazards/volcanoes/volcanic-hazards/), [USGS om St. Helens](https://pubs.usgs.gov/gip/msh/pyroclastic.html)
 
-**Kontroll av «kan nå 200 km fra utbruddet» (PowerPoint, lysbilde 82):**
+**Kontroll av «kan nå 200 km fra utbruddet»:**
 
 | Utbrudd | Rekkevidde | Kilde |
 |---|---|---|
@@ -413,7 +413,7 @@ Resten, rundt 93 000, er tsunami og andre eller ukjente årsaker. Fordelingen av
 - **Hva det er:** vann med mye aske og stein, minst 40 % av vekten. Den ser ut og oppfører seg som våt betong. Den kan være kald eller varm. [sikkert] Kilde: [USGS](https://www.usgs.gov/programs/VHP/lahars-move-rapidly-down-valleys-rivers-concrete)
 - **Den trenger ikke et utbrudd samtidig.** Vannet kan komme fra smeltet snø og is, fra en kratersjø eller fra kraftig regn på løs aske flere år etterpå. [sikkert] Kilder: [USGS](https://pubs.usgs.gov/fs/2018/3024/fs20183024.pdf), [SNL vulkan](https://snl.no/vulkan)
 - **Fart:** noen titalls km/t er vanlig. I bratte fjellsider kan den komme over 100–200 km/t, og den bremser på flatmark. [sikkert] Kilder: [USGS](https://www.usgs.gov/programs/VHP/lahars-move-rapidly-down-valleys-rivers-concrete), [BGS](https://www.bgs.ac.uk/discovering-geology/earth-hazards/volcanoes/volcanic-hazards/)
-- **Kontroll av «ofte 100 km/t» (PowerPoint, lysbilde 81):** høyt som vanlig tall. Skriv «ofte 30–60 km/t, og over 100 km/t i de bratteste fjellsidene». [omtrentlig] Kilder: de samme som over, og farten i del 11
+- **Kontroll av «ofte 100 km/t»:** høyt som vanlig tall. Skriv «ofte 30–60 km/t, og over 100 km/t i de bratteste fjellsidene». [omtrentlig] Kilder: de samme som over, og farten i del 11
 - **Den kan vokse på veien**, fordi den tar med seg stein, jord og vann fra dalen. [sikkert] Kilde: [USGS](https://pubs.usgs.gov/fs/2018/3024/fs20183024.pdf)
 - **Cotopaxi i Ecuador:** laharer har nådd opptil 325 km, helt til Stillehavet. I 1877 nådde en lahar byen Latacunga etter en halvtime og kysten etter 18 timer. Timene står bare i SNL. [sikkert, timene fra én kilde] Kilder: [USGS](https://pubs.usgs.gov/publication/70184998), [SNL Cotopaxi](https://snl.no/Cotopaxi)
 - **Osceola-laharen fra Mount Rainier for rundt 5600 år siden:** 3,8 km³ og over 120 km. [sikkert] Kilde: [USGS](https://www.usgs.gov/publications/osceola-mudflow-mount-rainier-sedimentology-and-hazard-implications-a-huge-clay-rich)
@@ -447,7 +447,7 @@ Resten, rundt 93 000, er tsunami og andre eller ukjente årsaker. Fordelingen av
 
 ## 9. Gass, aske og klima
 
-**Kontroll av «Askeskyer gir global nedkjøling fordi asken blokkerer for sola» (PowerPoint, lysbilde 83).**
+**Kontroll av «Askeskyer gir global nedkjøling fordi asken blokkerer for sola».**
 
 - **Det er hovedsakelig svovelet som kjøler jorda, ikke asken.** Det meste av asken faller ned i løpet av timer og dager. Litt svært fin aske høyt oppe kan bli der i uker til noen måneder. [sikkert] Kilder: [USGS](https://www.usgs.gov/observatories/hvo/news/volcano-watch-how-do-volcanoes-affect-weather-and-climate), [Rampino og Self 1982](https://www.cambridge.org/core/product/identifier/S0033589400022444/type/journal_article), [fagartikkel om fin aske](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7483524/)
 - **Slik virker det:** svovelgass (SO₂) → når stratosfæren → blir til små dråper av svovelsyre → sprer seg rundt jorda → reflekterer sollys → det blir kaldere ved bakken. [sikkert] Kilder: [USGS](https://www.usgs.gov/programs/VHP/volcanoes-can-affect-climate), [NASA](https://science.nasa.gov/science-research/earth-science/climate-science/aerosols-small-particles-with-big-climate-effects/)
@@ -857,17 +857,6 @@ Linjenumrene gjelder commit 1296fdf. `fagsamtale/indre.js` ligger i `assets/geog
 | 9 | Fagstoff del 7 | Produktene er bare listet opp | Mangler hvor langt hvert produkt rekker, sinderkjegle, spaltevulkan, kaldera, lavadom, utbruddstyper, VEI, varsling og nytte | Mangler |
 
 **Sjekket og riktig i dag:** tre millioner mennesker i og rundt Napoli · lavaen fra Laki (565 km²) dekket mer enn Mjøsa (369 km²) · én av fem islendinger døde etter Laki · Tambora-kalderaen er 6 km bred, og fjellet ble senket til rundt 2850 m · svovelforklaringen ved Tambora · vann fra plata senker smeltepunktet (linje 454) · Krakatau og Anak Krakatau · farekartet for Ruiz en måned før.
-
-### I PowerPointen
-
-| Lysbilde | Står | Bør være |
-|---|---|---|
-| 58 | høyt trykk og temperatur får mantelen til å smelte | vann fra plata senker smeltepunktet. Høyt trykk hever det |
-| 59 | hotspot der skorpa er tynn, over magmakamre i mantelen | varmt, fast berg stiger fra dypet, og litt smelter øverst når trykket avtar |
-| 76–77 | kjeglevulkan (Fuji) og sammensatt vulkan (stratovulkan) som to typer | samme type med flere navn |
-| 81 | lahar «når ofte 100 km/t» | ofte 30–60 km/t, over 100 km/t bare i bratte fjellsider |
-| 82 | pyroklastisk strøm «kan nå 200 km» | vanligvis 5–15 km, opptil 30 km i store utbrudd, over 100 km bare i de aller største. Farten 200 km/t er god |
-| 83 | asken gir global nedkjøling | svovelgassen gjør det. Asken faller raskt ned |
 
 ### Feil i kildene som ikke bør kopieres
 

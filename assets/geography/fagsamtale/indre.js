@@ -30,7 +30,7 @@ export const indre = [
   ]),
   RYGG('laki', 'Laki', 'Island', [64.065, -18.24], 30, 'I 1783 åpnet det seg en sprekk her som spydde ut lava i åtte måneder. Rundt en av fem islendinger døde i sulten etterpå.', [
     F('Se på rekka av små kratre. Hvordan ligger de, og hva kan det fortelle?', ['Over hundre små kratre ligger på en rett linje fra sørvest mot nordøst.', 'Magma har kommet opp langs én lang sprekk.', 'Sprekken går samme vei som plategrensa.'], { kart: 's' }),
-    F('De fleste døde ikke av lavaen, men av sult. Hvordan kunne et utbrudd føre til det?', ['Utbruddet slapp ut enorme mengder giftig gass.', 'Gassen la seg på gresset, og mye av buskapen døde.', 'Uten husdyr og avlinger fikk folk for lite mat.', 'Gassen drev også til Europa og ga en kald vinter.']),
+    F('De fleste døde ikke av lavaen, men av sult. Hvordan kunne et utbrudd føre til det?', ['Utbruddet slapp ut enorme mengder giftig gass.', 'Gassen la seg på gresset, og mye av buskapen døde.', 'Uten husdyr og avlinger fikk folk for lite mat.', 'Gassen drev også til Europa som en tett dis, og mange ble syke der.']),
     V('Lavaen rant flere mil før den stivnet. Hva slags vulkan bygger slik lava opp når den kommer fra ett punkt?', ['En skjoldvulkan med slake sider', 'En stratovulkan med bratte sider', 'En bratt kuppel av seig lava', 'En vulkan av aske og grus'], 'Tyntflytende lava renner langt og legger seg i tynne lag. Lavaen herfra dekket et område større enn Mjøsa.', { se: { km: 70 } }),
   ]),
   RYGG('janmayen', 'Jan Mayen', 'Norge', [71.03, -8.4], 62, 'Norge har også en aktiv vulkan. Beerenberg ruver 2277 meter over havet, og siste utbrudd var i 1985.', [
@@ -132,7 +132,7 @@ export const indre = [
     F('Tidlig i 2025 kom det tusenvis av små skjelv, og over 10 000 mennesker reiste fra øya. Var det riktig å evakuere når det ikke ble noe utbrudd?', ['Forskerne kunne ikke vite sikkert hva som ville skje.', 'Et stort skjelv kunne gitt ras fra de bratte sidene og tsunami.', 'Evakuering koster penger og turister, men kan redde liv.', 'Hvis det varsles feil mange ganger, kan folk slutte å høre etter.'], { se: { km: 24 } }),
   ]),
   VUL('vesuv', 'Vesuv', 'Italia', [40.8, 14.44], 32, 'I år 79 ble romerbyen Pompeii begravd her. I dag bor det rundt tre millioner mennesker i og rundt Napoli, og vulkanen er fortsatt aktiv.', [
-    F('Beskriv hvor byene ligger i forhold til vulkanen.', ['Byene ligger tett rundt hele fjellet.', 'Hus går et stykke oppover sidene.', 'Napoli ligger rett i nordvest, og kysten er tett bebygd.'], { fasit: { merk: [{ p: [40.751, 14.487], navn: 'Pompeii' }] } }),
+    F('Beskriv hvor byene ligger i forhold til vulkanen.', ['Byene ligger tett rundt hele fjellet.', 'Hus går et stykke oppover sidene.', 'Napoli ligger like vest for vulkanen, og kysten er tett bebygd.'], { fasit: { merk: [{ p: [40.751, 14.487], navn: 'Pompeii' }] } }),
     F('Folk i Pompeii døde av aske og glødende gass, ikke av lava. Hvorfor er slike utbrudd så farlige?', ['Seig magma med mye gass gir eksplosive utbrudd.', 'Glødende gass og aske kan rase nedover i flere hundre kilometer i timen.', 'Lava renner vanligvis så sakte at folk kan gå unna.', 'Aske på taket kan få hus til å rase sammen.']),
     F('Hva må myndighetene ha klart før neste utbrudd?', ['Målinger av skjelv, gass og bakken som hever seg, så de kan varsle.', 'Planer for å flytte flere hundre tusen mennesker på noen dager.', 'Veier, tog og båter som faktisk har plass.', 'Regler mot å bygge nytt nær krateret.']),
   ]),
@@ -194,7 +194,7 @@ export const indre = [
   ]),
   GLI('tomales', 'San Francisco', 'USA', [37.95, -122.7], 90, '18. april 1906 ble San Francisco ødelagt av jordskjelv og brann. Rundt 3000 mennesker døde, og over halvparten av byen ble hjemløs.', [
     F('Nord for byen ligger en lang, smal bukt. Hvorfor kan den være så rett?', ['Den ligger på linje med forkastningen San Andreas.', 'Bergarten i forkastningen er knust og blir lett gravd bort.', 'Havet har fylt den lange furen.'], { fasit: { lag: ['plater'], merk: [{ p: [38.17, -122.91], navn: 'Tomales Bay' }] } }),
-    A('Et gjerde på tvers av forkastningen ble revet i to i 1906. Hvor langt fra hverandre havnet endene?', [0, 30, .5, 'm'], 5.5, 'Mellom fem og seks meter på under ett minutt. Spenningen hadde bygd seg opp i godt over hundre år.', { slakk: 3, start: 20 }),
+    A('Et gjerde på tvers av forkastningen ble revet i to i 1906. Hvor langt fra hverandre havnet endene?', [0, 30, .5, 'm'], 5, 'Rundt fem meter på noen få sekunder. Det var bevegelsen fra 200–300 år som kom på en gang.', { slakk: 3, start: 20 }),
     F('Brannene gjorde mer skade enn selve ristingen. Hvordan kunne det skje?', ['Gassrør og ovner ble ødelagt og tente på.', 'Vannrørene sprakk, så brannvesenet manglet vann.', 'Husene var av tre og sto tett.']),
   ]),
   GLI('newzealand', 'New Zealand', '', [-41.5, 173.5], 2100, 'New Zealand ligger midt på en plategrense. På Nordøya koker det i bakken, og på Sørøya skyter fjellene i været.', [
