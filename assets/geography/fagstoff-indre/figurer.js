@@ -17,6 +17,7 @@ const streker = navn => `<svg class="streker" viewBox="0 0 100 100" preserveAspe
 const nummer = navn => `<ol class="nummer">${navn.map(n => /^(\d) (.+)$/.exec(n[0])).filter(Boolean).map(n => `<li><i>${n[1]}</i>${n[2]}</li>`).join('')}</ol>`;
 /** Skyver navn som stikker utenfor bildet, inn igjen. */
 function innenfor(f) { for (const s of f.querySelectorAll('.scene')) { const r = s.getBoundingClientRect(); if (r.width) for (const m of s.querySelectorAll('.merke')) { m.style.removeProperty('--dx'); const q = m.getBoundingClientRect(), d = Math.max(0, r.left + 4 - q.left) - Math.max(0, q.right - r.right + 4); if (Math.abs(d) > .5) m.style.setProperty('--dx', d + 'px'); } } }
+const passPaa = f => new ResizeObserver(() => innenfor(f)).observe(f);
 const tegn = (b, h, t, x = 0, y = 0) => t ? `<svg class="tegn" viewBox="${x} ${y} ${b} ${h}" aria-hidden="true">${t}</svg>` : '';
 /** En pil som bøyer av: fra a mot b, trukket mot c. */
 function pil(a, c, b, { br = 7, k = '', flyt = 1 } = {}) {
@@ -100,7 +101,7 @@ function platene(f) {
 // ---- 3. Havbunn og kontinent ----
 function skorpa(f) {
   const s = (fil, alt, navn, km, fra, til, kube, vekt, t) => `<div class="soyle"><h3>${navn}</h3><div class="scene" style="--a:${rund(520 / 680)}">${bilde(fil, 520, 680, alt)}<div class="maal smal" style="top:${fra}%;height:${rund(til - fra)}%"><span>${km}</span></div><div class="maal hele"></div>${streker(t)}${t.map(merke).join('')}</div><div class="liter">${bilde('liter-' + kube, 260, 260)}<p>1 liter ${kube}<b>${vekt}</b></p></div></div>`;
-  f.innerHTML = `<div class="soyler">${s('soyle-hav', 'Søyle gjennom havbunnen: 7 kilometer skorpe over stiv mantel', 'Havbunn', '7 km', 24.1, 28.1, 'basalt', '3,0 kg', [['<b>Skorpe</b>basalt', 44, 46, 44, 32.2, { kort: 'Basalt' }], ['Stiv mantel', 37, 64]])}<div class="plata"><span>Plata er rundt 100&nbsp;km tykk</span></div>${s('soyle-land', 'Søyle gjennom et kontinent: 35 kilometer skorpe over stiv mantel', 'Kontinent', '35 km', 21.6, 40.9, 'granitt', '2,7 kg', [['<b>Skorpe</b>granitt og gneis', 49, 41.8, , , { kort: 'Mest granitt', m: [43, 48] }], ['Stiv mantel', 37, 64]])}</div>`;
+  f.innerHTML = `<div class="soyler">${s('soyle-hav', 'Søyle gjennom havbunnen: 7 kilometer skorpe over stiv mantel', 'Havbunn', '7 km', 24.1, 28.1, 'basalt', '3,0 kg', [['<b>Skorpe</b>basalt', 44, 46, 44, 32.2, { kort: 'Basalt' }], ['Stiv mantel', 37, 64]])}<div class="plata"><span>Plata er rundt 100&nbsp;km tykk</span></div>${s('soyle-land', 'Søyle gjennom et kontinent: 35 kilometer skorpe over stiv mantel', 'Kontinent', '35 km', 21.6, 40.9, 'granitt', '2,7 kg', [['<b>Skorpe</b>granitt og gneis', 49, 41.8, , , { kort: 'Mest granitt', m: [43, 48] }], ['Stiv mantel', 37, 64]])}</div>`; passPaa(f);
 }
 
 // ---- 4. Plategrensene: sju kort, og ett stort bilde når man velger et av dem ----
@@ -167,7 +168,7 @@ const STEIN = [['Størknet', [['granitt', 'Granitt', 'Størknet sakte i dypet'],
 const KR = [['1 Magma stivner', 11.5, 48], ['2 Fjellet slites ned', 64, 9], ['3 Sand og leire presses sammen', 79, 36], ['4 Trykk og varme gjør om steinen', 78, 84], ['5 Noe smelter', 51, 95.3]];
 function bergarter(f) {
   f.innerHTML = `<div class="kretslop">${scene({ fil: 'kretslop', b: 1118, h: 700, k: 'snittbilde', alt: 'Landskap skåret over: vulkan, fjell, elv, hav og lag av stein som presses ned, omdannes og smelter', navn: KR,
-    t: pil([232, 470], [250, 400], [222, 290], { br: 11, k: 'varm' }) + pil([520, 130], [640, 150], [690, 228], { br: 11 }) + pil([742, 300], [850, 306], [912, 366], { br: 11 }) + pil([880, 452], [760, 470], [668, 548], { br: 11 }) + pil([600, 612], [500, 655], [396, 640], { br: 11 }) + pil([262, 650], [212, 600], [196, 500], { br: 11, k: 'varm' }) })}${nummer(KR)}<div class="steiner">${STEIN.map(([t, l]) => `<section style="--n:${l.length}"><h3>${t}</h3><ul>${l.map(s => `<li>${bilde(s[0], 300, 300)}<b>${s[1]}</b><span>${s[2]}</span></li>`).join('')}</ul></section>`).join('')}</div></div>`;
+    t: pil([232, 470], [250, 400], [222, 290], { br: 11, k: 'varm' }) + pil([520, 130], [640, 150], [690, 228], { br: 11 }) + pil([742, 300], [850, 306], [912, 366], { br: 11 }) + pil([880, 452], [760, 470], [668, 548], { br: 11 }) + pil([600, 612], [500, 655], [396, 640], { br: 11 }) + pil([262, 650], [212, 600], [196, 500], { br: 11, k: 'varm' }) })}${nummer(KR)}<div class="steiner">${STEIN.map(([t, l]) => `<section style="--n:${l.length}"><h3>${t}</h3><ul>${l.map(s => `<li>${bilde(s[0], 300, 300)}<b>${s[1]}</b><span>${s[2]}</span></li>`).join('')}</ul></section>`).join('')}</div></div>`; passPaa(f);
 }
 
 // ---- 8. Norge ----

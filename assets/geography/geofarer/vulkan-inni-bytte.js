@@ -1,13 +1,13 @@
 /* Bytte av 3D-scene uten tomme bilder. Er neste scene ikke ferdig laget, blir det forrige bildet stående til den er klar. Da spilles steget fra begynnelsen. */
 const naa = () => performance.now();
-let fast = null, sisteHopp = true; // fast er bildet som står stille: { c: lerretet, n: scenen det venter på, klar() }
+let fast = null, sisteHopp = true, vist = null; // fast er bildet som står stille: { c: lerretet, n: scenen det venter på, klar() }. vist er scenen som ble tegnet sist
 
 /** Tar vare på bildet som vises nå, og legger det øverst til scene n er klar. */
 function frys(M, n, klar) {
   if (fast) { fast.n = n; fast.klar = klar; return; } if (!M?.W) return; M.tegn(); const L = M.lerret, c = Object.assign(document.createElement('canvas'), { width: L.width, height: L.height, className: 'b3-kryss' }); c.getContext('2d').drawImage(L, 0, 0); L.after(c); fast = { c, n, klar };
 }
 /** Kalles i hvert bilde med nummeret på scenen som skal vises. Toner bort det frosne bildet når det ikke trengs lenger. */
-export function tin(n) { if (!fast || fast.n === n && !fast.klar()) return; const { c } = fast; fast = null; requestAnimationFrame(() => requestAnimationFrame(() => { c.style.opacity = 0; })); setTimeout(() => c.remove(), 850); }
+export function tin(n) { vist = n; if (!fast || fast.n === n && !fast.klar()) return; const { c } = fast; fast = null; requestAnimationFrame(() => requestAnimationFrame(() => { c.style.opacity = 0; })); setTimeout(() => c.remove(), 850); }
 
 /** Et steg trenger scene n, men den er ikke klar ennå. p er løftet som lager den, og klar() sier om den er ferdig. */
 export function vent(rigg, ctx, n, p, klar) {
@@ -18,5 +18,9 @@ export function vent(rigg, ctx, n, p, klar) {
 }
 /** Neste steg er et kart. Bildet fra 3D-scenen blir stående mens kartet hentes og tones inn. */
 export function tilKart(rigg, ctx) { frys(rigg.M, ctx.s.scene, () => false); const f = fast, se = () => { if (!f || fast !== f) return; if (!ctx.steg.kart || rigg.paa === 'kart' && naa() > rigg.borteT) { fast = null; f.c.remove(); } else setTimeout(se, 150); }; se(); }
-/** Husker om steget ble åpnet med et hopp. Da vises sluttbildet med en gang, og ingenting skal spilles om igjen. Steg som flytter kameraet selv, har fly: true. */
-export const merk = steg => steg.map(x => ({ ...x, inn(c, o) { sisteHopp = !!(o.hopp || o.tilbake || c.rolig.matches); x.inn?.(c, o); } }));
+/** Gjør stegene klare for bytte av scene. Når bildet toner over i en ny scene, står kameraet allerede riktig og glir bare litt nærmere. Steg som flytter kameraet selv, har fly: true.
+    Husker også om steget ble åpnet med et hopp. Da vises sluttbildet med en gang, og ingenting skal spilles om igjen. */
+export function merk(steg, k0) {
+  let k = k0, n = 0; return steg.map(x => { const K = k = { ...k, ...x.k }, N = n = x.s?.scene ?? n; return { ...x, inn(c, o) {
+    sisteHopp = !!(o.hopp || o.tilbake || c.rolig.matches); if (!o.hopp && !o.om && !x.fly && !x.kart && vist !== null && vist !== N) { Object.assign(c.k, K); if (o.tilbake) c.flytt(K, 1); else { c.k.d *= 1.13; c.flytt(K, Math.max(x.kms || 0, 2400)); } } x.inn?.(c, o); } }; });
+}

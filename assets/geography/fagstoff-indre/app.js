@@ -36,6 +36,7 @@ function fyll({ e, t }, s) {
 function vis(adresse, fokus) {
   const i = adresse.indexOf('-'), id = i < 0 ? adresse : adresse.slice(0, i), t = TEMAER.find(v => v.id === id), s = t?.sider?.find(v => v.id === adresse.slice(i + 1)) || (t?.rute ? null : t?.sider?.[0]), ny = t ? id : 'oversikt', bytte = ny !== naa.id, forrige = naa; lukkOrd();
   if (bytte) laget[forrige.id]?.fig.stopp?.(); naa = { id: ny, side: s?.id }; app.classList.toggle('tema-paa', !!t); app.dataset.tema = naa.id;
+  if (bytte && parent !== window) parent.postMessage({ type: 'trinn-del', del: naa.id }, location.origin);
   for (const a of $('.seg').children) { const p = a.hash === '#' + naa.id; p ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); if (p && bytte) $('.seg').scrollTo({ left: a.offsetLeft - ($('.seg').clientWidth - a.offsetWidth) / 2, behavior: rolig.matches || !forrige.id ? 'auto' : 'smooth' }); }
   document.title = (t ? (t.rute && s ? s.t : t.t) + ' | ' : '') + 'Fagstoff: indre krefter | OnlyFag';
   if (t) {
@@ -76,7 +77,7 @@ document.addEventListener('click', e => {
 });
 addEventListener('keydown', e => { if (e.key === 'Escape' && ordet) lukkOrd(true); });
 
-// ---- i en ramme på geografisiden ----
-addEventListener('message', e => { if (e.origin !== location.origin || e.source !== parent || e.data?.type !== 'trinn-host') return; rot.dataset.theme = e.data.dark ? 'dark' : 'light'; laget[naa.id]?.fig[e.data.visible === false ? 'stopp' : 'start']?.(); });
+// ---- i en ramme på geografisiden (trinn/embed.js): den sier fra om mørk modus og hvilket tema som er bedt om, og får vite hvilket tema som vises ----
+addEventListener('message', e => { if (e.origin !== location.origin || e.source !== parent || e.data?.type !== 'trinn-host') return; rot.dataset.theme = e.data.dark ? 'dark' : 'light'; if (e.data.del) location.hash = e.data.del; laget[naa.id]?.fig[e.data.visible === false ? 'stopp' : 'start']?.(); });
 if (parent !== window) parent.postMessage({ type: 'trinn-klar' }, location.origin);
-app.classList.add('uten'); vis(new URLSearchParams(location.search).get('tema') || location.hash.slice(1)); if (smal.matches) $('.snitt').scrollLeft = 190; requestAnimationFrame(() => requestAnimationFrame(() => app.classList.remove('uten')));
+app.classList.add('uten'); vis(location.hash.slice(1) || new URLSearchParams(location.search).get('del') || ''); if (smal.matches) $('.snitt').scrollLeft = 190; requestAnimationFrame(() => requestAnimationFrame(() => app.classList.remove('uten')));

@@ -19,7 +19,7 @@ const hjelpere = () => {
     /** Venter til navnelappene har funnet plassen sin */
     async stille(vent) { await new Promise(r => setTimeout(r, vent)); for (let i = 0, a = ''; i < 40; i++) { const c = JSON.stringify(P.merker()); if (c === a && i > 2) return; a = c; await new Promise(r => setTimeout(r, 60)); } },
     async sett(s) { Object.assign(trinn.ctx.s, s); trinn.ctx.be(); await P.rute(); },
-    f: n => [...document.querySelectorAll(`[data-feature="${n}"]`)],
+    f: n => [...(trinn.rigg.tavle?.D.b.rot || document).querySelectorAll(`[data-feature="${n}"]`)], // bare i tegningen til denne fanen
     syns(e) { for (let x = e; x && x.dataset?.lag === undefined; x = x.parentElement) if (x.style?.display === 'none' || x.getAttribute?.('opacity') === '0') return false; return !!e; },
     har: n => P.f(n).some(P.syns), vis: n => P.f(n).filter(P.syns),
     tall: (n, k) => P.vis(n).map(e => +e.getAttribute('data-' + k)),

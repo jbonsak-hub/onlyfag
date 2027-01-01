@@ -50,7 +50,7 @@ export const ORD = {
   skyvedekke: ['Skyvedekke', 'Et stort flak av berg som er skjøvet inn over annet berg da to kontinenter kolliderte.'],
   oslofeltet: ['Oslofeltet', 'Et belte fra Langesund til Mjøsa der jordskorpa ble strukket, sank inn og fikk vulkaner for rundt 310–260 millioner år siden.'],
 };
-const PLATEDRIFT = { t: 'Platedrift og landformer', href: '/prototyper/platedrift-og-landformer.html' }, drift = h => ({ t: 'Se det skje', href: PLATEDRIFT.href + '#' + h }), FARER = '/geografi.html#indre-geofarer';
+const PLATEDRIFT = { t: 'Platedrift og landformer', href: '/prototyper/platedrift-og-landformer.html' }, drift = h => ({ t: 'Se det skje', href: PLATEDRIFT.href + '#' + h }), farer = (t, h = '') => ({ t: 'Geofarer: ' + t, href: '/geografi.html#indre-geofarer' + h });
 /* De sju tilfellene i temaet om plategrenser. type: kol (mot hverandre), spr (fra hverandre), gli (forbi hverandre), hot (midt på plata). */
 export const GRENSER = [
   { id: 'havkont', type: 'kol', t: 'Havbunn mot kontinent', form: 'Grop, vulkaner og fjellkjede', sted: 'Andesfjellene', skjelv: 'Grunne og dype', mer: 'Grunne ved gropa, dype innover', vulkan: 'På rekke langs kysten', lenke: drift('andes'),
@@ -94,14 +94,14 @@ export const TEMAER = [
   { id: 'skorpa', fane: 'Skorpa', t: 'Havbunn og kontinent', kort: 'Havbunnen er tynn og tung. Kontinentet er tykt og lett.', lenke: PLATEDRIFT,
     p: ['[[havbunnsskorpe|Skorpa under havet]] er rundt 7 km tykk og består av mørk [[basalt]]. [[kontinentalskorpe|Skorpa under land]] er rundt 35 km, og opptil 70 under høye fjell.', 'Kontinentene er mest laget av lysere og lettere stein, som [[granitt]]. Derfor er det alltid havbunnen som synker når en havbunnsplate møter et kontinent.'] },
   { id: 'grenser', fane: 'Grenser', t: 'Plategrenser og landformer', kort: 'Det som møtes, bestemmer hva som dannes.', p: [], lenke: PLATEDRIFT, sider: GRENSER, rute: 1 },
-  { id: 'vulkaner', fane: 'Vulkaner', t: 'Vulkaner', lenke: { t: 'Geofarer: vulkanutbrudd', href: FARER }, sider: [
+  { id: 'vulkaner', fane: 'Vulkaner', t: 'Vulkaner', lenke: farer('vulkanutbrudd', '-vulkan'), sider: [
     { id: 'typer', fane: 'To typer', kort: 'Seig lava gir bratte fjell og farlige utbrudd.', p: ['Tynn [[lava]] slipper ut gassen og renner langt. Den bygger en slak [[skjoldvulkan]].', 'Seig lava holder på gassen til det smeller. Lava og [[aske]] bygger en bratt [[stratovulkan]].'] },
     { id: 'magma', fane: 'Magma', kort: 'Fast berg smelter når trykket synker, eller når det får vann i seg.', p: ['Mantelen er fast, men litt av den kan smelte. Smeltet stein under bakken heter [[magma]]. Når den kommer ut, heter den [[lava]].', 'Ved en dyphavsgrop følger det vann med plata ned. Vannet får berget over til å smelte, omtrent som salt får is til å smelte.'] },
     { id: 'utbrudd', fane: 'Utbrudd', kort: 'Strømmene er farligst, og asken når lengst.', p: ['En [[pyroklastisk|pyroklastisk strøm]] går ofte i rundt 100 km/t og er flere hundre grader varm. Ingen kan løpe fra den.', 'En [[lahar]] følger elvedalene og kan komme lenge etter utbruddet.', 'Svovelgass høyt oppe kan gjøre hele jorda litt kaldere i et par år.'] },
   ] },
-  { id: 'jordskjelv', fane: 'Skjelv', t: 'Jordskjelv og tsunami', lenke: { t: 'Geofarer: jordskjelv og tsunami', href: FARER }, sider: [
+  { id: 'jordskjelv', fane: 'Skjelv', t: 'Jordskjelv og tsunami', lenke: farer('jordskjelv'), sider: [
     { id: 'skjelv', fane: 'Jordskjelv', kort: 'Berget låses, bøyes og slipper.', p: ['Der platene ligger inntil hverandre, holder friksjonen dem fast. Berget bøyes til det plutselig glipper, og bakken rister.', 'Bruddet starter i [[hyposenter|hyposenteret]]. Rett over, på overflata, ligger [[episenter|episenteret]].', 'Skjelvet måles i [[styrke|magnitude]]. Ett tall høyere er 32 ganger så mye energi.'] },
-    { id: 'tsunami', fane: 'Tsunami', kort: 'Når havbunnen løftes, løftes vannet også.', p: ['Et stort jordskjelv kan løfte havbunnen noen meter. Vannet over følger med, og en [[tsunami]] brer seg ut til begge sider.', 'På dypt vann er bølgen lav og like rask som et fly. Inne ved land bremser den og blir høy.', 'Skred og vulkaner kan også lage tsunami.'] },
+    { id: 'tsunami', fane: 'Tsunami', lenke: farer('tsunami', '-tsunami'), kort: 'Når havbunnen løftes, løftes vannet også.', p: ['Et stort jordskjelv kan løfte havbunnen noen meter. Vannet over følger med, og en [[tsunami]] brer seg ut til begge sider.', 'På dypt vann er bølgen lav og like rask som et fly. Inne ved land bremser den og blir høy.', 'Skred og vulkaner kan også lage tsunami.'] },
   ] },
   { id: 'bergarter', fane: 'Bergarter', t: 'Bergarter og kretsløpet', kort: 'Stein blir til ny stein.', lenke: { t: 'Berggrunn og løsmasser i Norge', href: '/geografi.html#indre-geologiske-kart' },
     p: ['En [[bergart]] består av ett eller flere [[mineral|mineraler]] og kan bli til på tre måter.', 'Magma stivner til [[størkning|størkningsbergart]].', 'Regn, is og elver sliter fjellet ned til sand og leire, som presses sammen til [[avsetning|avsetningsbergart]].', 'Dypt nede gjør trykk og varme steinen om til [[omdannet|omdannet bergart]]. Blir det varmt nok, smelter den, og runden begynner på nytt.'] },
