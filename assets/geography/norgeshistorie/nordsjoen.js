@@ -6,7 +6,7 @@ import { nordsjoblokk } from './nordsjoen-blokk.js?v=1';
 import { Draaper, Plankton, vannsnitt } from './nordsjoen-liv.js?v=1';
 import { Lupe, PLANKTON, SANDKORN } from './nordsjoen-lupe.js?v=1';
 import { Bor, plattform } from './nordsjoen-plattform.js?v=1';
-const mobil = innerWidth < 700, MAALT = 22, VARMT = 95, TOPP = 66, BRONN = 84, SLUTT = 145; // stedet der temperaturen måles, tida der steg 3 slutter, toppen av fella og stedet det bores
+const mobil = innerWidth < 700, MAALT = 22, VARMT = 95, TOPP = 66, BRONN = 84, SLUTT = 145; // stedet der temperaturen måles, tida der steg 4 slutter, toppen av fella og stedet det bores
 const K1 = { x: 20, y: -58, z: -112, d: 940, az: 26, el: 31, fov: 30, bredt: 1.2 };
 export default async function (rigg, ctx) {
   const M = rigg.motor(), kort = ctx.app.querySelector('.kort'), oliven = { value: 0 }; let A = null, tid = 0, hvil = 0, fart = 1, kT = 0, sistSteg = -1;
@@ -18,8 +18,11 @@ export default async function (rigg, ctx) {
     { t: 'Elver fyller havet med sand', p: 'Der Nordsjøen er i dag, lå det et grunt og varmt hav. Store elver førte med seg sand og bygde land utover i havet, et <b>delta</b>.\nSanden la seg lag på lag. Den blir viktig senere.', k: K1,
       s: { ...ALT, scene: 40, ma: 170, bstrekk: 0, bslam: 0, bt: 0 }, spor: { ma: [0, 1], bdelta: [700, 8000, 'lin', .02], bsand: [900, 8200, 'lin', .12] }, ms: 9000,
       m: [{ id: 'bhav', t: 'Grunt hav', p: () => [-120, 1, -206], klasse: 'navn' }, { id: 'bdel', t: 'Delta', p: naar(S => S.bdelta > .5, () => [70, 4, -88]), klasse: 'navn' }, { id: 'bsan', t: 'Sand', p: () => A && [30, (A.flate(6, 30) + A.flate(9, 30)) / 2, 1], d: [58, 66] }] },
-    { t: 'Dødt plankton blir til svart slam', p: 'Jordskorpa ble strukket til den brast i store blokker. De veltet som bøker i en hylle, og midten sank.\nPlankton er bitte små alger og dyr. Når de døde, dalte de ned i dypet. Der manglet vannet oksygen, så de råtnet nesten ikke, men ble liggende som <b>svart slam</b>.', k: mobil ? { x: -12, y: -22, z: 0, d: 190, az: 10, el: 5, bredt: 1.1 } : { x: -10, y: -36, z: 0, d: 235, az: 10, el: 5, bredt: 1.1 }, kms: 1,
-      s: { ...ALT, ma: 150, bt: 0, bmork: 1, bliv: 1, blupe: 1 }, spor: { ma: [300, 5000, 'lin'], bdelta: [0, 500], bsand: [0, 500], bstrekk: [700, 4300], bslam: [8600, 7400, 'lin', 0], bkam: [4600, 3800, 'myk', 0], bmork: [4200, 3400], bliv: [5600, 2600], bfall: [7000, 800], blupe: [8200, 900, 'ut', 0] }, ms: 16000,
+    { t: 'Havbunnen synker', p: 'Jordskorpa ble strukket til den brast i store blokker. De veltet som bøker i en hylle, og midten sank.\nDer ble Nordsjøen et dypt hav.', k: K1,
+      s: { ...ALT, ma: 150, bslam: 0, bt: 0 }, spor: { ma: [300, 5000, 'lin'], bdelta: [0, 500], bsand: [0, 500], bstrekk: [700, 5200], bslam: [0, 300], bt: [0, 1] }, ms: 6000,
+      m: [{ id: 'bdyp', t: 'Dypt hav', p: naar(S => S.bstrekk > .8, () => [6, 1, -96]), klasse: 'navn' }, { id: 'bspr', t: 'Sprekk', p: naar(S => S.bstrekk > .5, () => [A.sprekk(3, -42), -42, 1]), d: [66, 44] }] },
+    { t: 'Dødt plankton blir til svart slam', p: 'Plankton er bitte små alger og dyr. Når de døde, dalte de ned i dypet. Der manglet vannet oksygen, så de råtnet nesten ikke, men ble liggende som <b>svart slam</b>.', k: mobil ? { x: -12, y: -22, z: 0, d: 190, az: 10, el: 5, bredt: 1.1 } : { x: -10, y: -36, z: 0, d: 235, az: 10, el: 5, bredt: 1.1 }, kms: 1,
+      s: { ...ALT, ma: 150, bt: 0, bmork: 1, bliv: 1, blupe: 1 }, spor: { ma: [0, 500], bstrekk: [0, 500], bslam: [4800, 7400, 'lin', 0], bkam: [700, 3800, 'myk', 0], bmork: [300, 3400], bliv: [1700, 2600], bfall: [3100, 800, 'myk', 0], blupe: [4300, 900, 'ut', 0] }, ms: 12200,
       m: [{ id: 'bpla', t: 'Plankton', p: () => A?.L1.m.visible && A.L1.x ? ned(A.L1.x, A.L1.y + A.L1.r + 2) : null, klasse: 'navn ned' }, { id: 'boks', t: 'Uten oksygen', p: naar(S => S.bmork > .98 && S.bkam > .9, () => [20, -26, 1]), klasse: 'navn' }, { id: 'bsla', t: 'Svart slam', p: naar(S => S.bslam > .4, () => [-34, (A.flate(5, -34) + A.flate(6, -34)) / 2, 1]), d: [54, 62] }] },
     { t: 'Slik blir slammet til olje', p: 'Ny leire la seg oppå, lag på lag, og presset det svarte slammet dypere ned. For hver kilometer ble det rundt 35 grader varmere.\nVed 60–130 grader ble restene av planktonet til olje. Det svarte laget kalles derfor <b>kildebergart</b>.', k: { x: 66, y: mobil ? -58 : -74, z: 0, d: 505, az: 9, el: 12, bredt: 1.1 }, kms: 2800,
       s: { ...ALT, ma: 50, bt: VARMT, bvarme: 1 }, spor: { ma: [0, 1, 'lin', 145], bt: [2200, 12000, 'lin', 0], bvarme: [3800, 4000], bmork: [0, 3000], bliv: [0, 1200], blupe: [0, 500], bstrekk: [0, 600], bslam: [0, 600], bkam: [0, 600] }, ms: 14200,
@@ -58,15 +61,15 @@ export default async function (rigg, ctx) {
       A ??= lag(); A.G.visible = true; if (i !== sistSteg) { sistSteg = i; hvil = 0; kT = kort.offsetTop; }
       // Bildet lever litt etter at animasjonen er ferdig, og faller så til ro
       hvil += dt; fart = ctx.rolig.matches ? 0 : 1 - myk(45, 49, hvil); tid += dt * fart;
-      if (i === 1 && S.bkam < 1) for (const k in K1) M.k[k] = k === 'd' ? K1.d * (K.d / K1.d) ** S.bkam : bl(K1[k], K[k], S.bkam); if (i === 0) { const u = 1 - S.bdelta / .84; M.k.az += 7 * u; M.k.d *= 1 + .05 * u; } if (i > 1) S.ma = SLUTT - S.bt; M.kamera();
-      const sol = myk(0, 60, S.bt); if (i === 3) M.skyggefelt(70, BRONN, 0, -14); else M.skyggefelt(330, 0, 0, -120); M.lys({ az: bl(-122, -48, sol), el: 40, styrke: 2.9 }); M.bakgrunn({});
+      if (i === 2 && S.bkam < 1) for (const k in K1) M.k[k] = k === 'd' ? K1.d * (K.d / K1.d) ** S.bkam : bl(K1[k], K[k], S.bkam); if (i === 0) { const u = 1 - S.bdelta / .84; M.k.az += 7 * u; M.k.d *= 1 + .05 * u; } if (i > 2) S.ma = SLUTT - S.bt; M.kamera();
+      const sol = myk(0, 60, S.bt); if (i === 4) M.skyggefelt(70, BRONN, 0, -14); else M.skyggefelt(330, 0, 0, -120); M.lys({ az: bl(-122, -48, sol), el: 40, styrke: 2.9 }); M.bakgrunn({});
       const top = A.flate(6, TOPP), ow = bl(top + .6, top - 13, S.bfyll), go = bl(top + 1, top - 5.2, myk(.45, 1, S.bfyll)); A.Us.uVann.value = S.bvann; A.Us.uVarme.value = S.bvarme; A.Us.uModen.value = Math.max(S.bvarme, S.bvann * .7); A.Us.uFelle.value.set(50, 168, go, ow);
       A.b.Uv.uSkum.value = 1 - .85 * myk(0, .05, S.bstrekk) + .55 * myk(.7, 1, S.bstrekk); A.V.uMork.value = S.bmork; A.V.uSno.value = S.bliv; A.P.sett(S.bliv, S.bfall);
       if (A.oppdater({ delta: S.bdelta, sand: S.bsand, strekk: S.bstrekk, slam: S.bslam, t: S.bt }, tid)) hvil = 0;
-      draaper(S, i === 2 ? 1 : i === 3 ? 1 - .65 * myk(0, 1, S.bplatt) : 0, ow); A.D.ferdig();
+      draaper(S, i === 3 ? 1 : i === 4 ? 1 - .65 * myk(0, 1, S.bplatt) : 0, ow); A.D.ferdig();
       const p = S.bplatt, u = 1 - (1 - p) ** 2.4; A.pl.visible = p > .002; A.pl.position.set(BRONN - 2.1 + 74 * (1 - u), 2.6 * (1 - myk(.72, 1, p)) + .12 * Math.sin(tid * 1.7) * (1 - myk(.8, 1, p)), -13 - 200 * (1 - u));
       const bunn = top - 9.5; A.bor.sett(BRONN, 9, bl(9, bunn, S.bbor), bunn, S.bbor > .999 ? bl(bunn - 1, 10, S.bopp) : -1e3);
-      lupene(S); if (i === 2) { const T = grader(), t2 = `${fmt(Math.round(T))} °C`; for (const id of ['bkal', 'bvar']) { const e = M.merker.get(id); if (e && e.el.firstChild.textContent !== t2) { e.el.firstChild.textContent = t2; e.w = null; } } }
+      lupene(S); if (i === 3) { const T = grader(), t2 = `${fmt(Math.round(T))} °C`; for (const id of ['bkal', 'bvar']) { const e = M.merker.get(id); if (e && e.el.firstChild.textContent !== t2) { e.el.firstChild.textContent = t2; e.w = null; } } }
     },
   };
 }

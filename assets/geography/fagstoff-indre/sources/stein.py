@@ -1,4 +1,4 @@
-"""Fem bergarter: mønsteret i steinen, håndstykker og terninger. Bruk: python stein.py mappe"""
+"""Seks bergarter: mønsteret i steinen, håndstykker og terninger. Bruk: python stein.py mappe"""
 import sys
 from tegner import *
 def stoff(navn, X, Y, s=0):
@@ -18,6 +18,10 @@ def stoff(navn, X, Y, s=0):
             if r < .30: d = np.hypot(u, w) / r; leggover(C, lin('#dcdacf') * (.8 + .35 * np.cos(d * 9))[..., None], myk(1, .86, d) * .9)                                     # rund skive av en sjølilje
             else: d = np.hypot(u / 1.25, w + .34 * r) / r; vif = np.arctan2(u, w + r); leggover(C, farge(klem(.5 + .5 * np.cos(vif * 22)), (0, '#7c7c74'), (1, '#e6e4d8')), myk(1, .92, d) * (w > -.9 * r) * .85)      # skjell med ribber
         return C.astype(F)
+    if navn == 'marmor':       # hvit og litt rosa, med bølgete årer. Korna er så små at de bare gir et svakt glitter
+        u = Y * .55 + .95 * n1 + .30 * np.sin(X * .7 + 1.2 * n1) + .05 * n2; d1, d2, k = celler(X * 6, Y * 6, s + 3); C = farge(klem(.56 + .34 * np.sin(u * 5.2) + .35 * n2), (0, '#cfa79c'), (.35, '#e0cbc1'), (.7, '#efe9e2'), (1, '#f7f5f0')); C = C * (1 + .07 * n3 + .09 * (k - .5))[..., None]
+        for f, b, v in ((1.15, .035, .75), (2.3, .018, .5)): leggover(C, lin('#7d7773'), np.exp(-((np.abs((u * f + .2 * n2) % 1 - .5)) / b) ** 2) * v * myk(-.25, .25, n1 + n2))
+        return C.astype(F)
 def stykke(navn, fil, n=420, s=1, aa=2):
     """Et håndstykke med ujevn kant og brutte flater, lyst opp fra venstre."""
     N = n * aa; x, y = np.meshgrid(np.linspace(-1.16, 1.16, N, dtype=F), np.linspace(1.16, -1.16, N, dtype=F)); v = np.arctan2(y, x); R = .93 + .11 * fbm(np.cos(v) * 1.3 + s, np.sin(v) * 1.3, 3, s=60 + s) + .035 * fbm(np.cos(v) * 5, np.sin(v) * 5 + s, 3, s=70 + s); r = np.hypot(x, y * 1.16) / R; d1, d2, k = celler(x * 1.35 + s, y * 1.35, 80 + s); fl = farge_flat(x, y, s)
@@ -36,5 +40,5 @@ def terning(navn, fil, n=260, s=3, aa=3):
     f = lambda a: a.reshape(n, aa, n, aa, -1).mean((1, 3)); Al = f(A[..., None]); lagre(np.dstack([f(C * A[..., None]) / np.maximum(Al, 1e-5), Al]), fil, q=86)
 if __name__ == '__main__':
     m = sys.argv[1]
-    for n, k in (('granitt', 1), ('sandstein', 2), ('gneis', 3), ('basalt', 6), ('kalkstein', 9)): stykke(n, f'{m}/{n}.webp', n=300, s=k)
+    for n, k in (('granitt', 1), ('sandstein', 2), ('gneis', 3), ('basalt', 6), ('kalkstein', 9), ('marmor', 12)): stykke(n, f'{m}/{n}.webp', n=420, s=k)
     for n in ('basalt', 'granitt'): terning(n, f'{m}/liter-{n}.webp')

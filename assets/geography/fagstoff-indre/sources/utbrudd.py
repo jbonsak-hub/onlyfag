@@ -4,7 +4,7 @@ import sys
 from tegner import *
 from tegner import _fbm
 mappe = sys.argv[1]; q = float(sys.argv[2]) if len(sys.argv) > 2 else 3.
-L, B, YB, YT, EL, LOFT = 340, 150, -15, 92, 20, 104
+L, B, YB, YT, EL, LOFT = 340, 150, -24, 92, 20, 156
 V, VZ, R, HV = 122, -74, 112, 76                                   # vulkanen: sted, avstand bakover, bredde og høyde
 SOL = np.array((-.62, .52, .46)); SOL /= np.linalg.norm(SOL)
 ELV = np.array([(136, -60), (146, -47), (160, -39), (176, -35), (189, -28), (197, -19), (211, -12), (229, -7), (239, 2)], float)   # dalen som laharen følger
@@ -58,8 +58,8 @@ e = math.radians(EL); ned = -YB * math.cos(e); opp = B * math.sin(e) + LOFT; W, 
 ut[..., :3] *= ut[..., 3:4]; k = q; kr = pkt(V, hoyde(V, VZ) + 1, VZ); K = []; ask = lambda v: lin('#8f8883') * v
 
 # askeskyen: rett opp fra krateret, og så med vinden mot høyre. Den blir tynnere utover.
-for n in range(1250):
-    t = rng.uniform(0, 1) ** 1.05; cx = kr[0] + k * (292 * max(0, t - .15) ** 1.5 + 3 * t); cy = kr[1] - k * (60 * (1 - (1 - min(1, t * 1.55)) ** 2.1) + 3 * t); rr = k * (4.4 + 27 * min(1, t * 2.1) ** .85) * (1 - .2 * t)
+for n in range(1700):
+    t = rng.uniform(0, 1) ** 1.05; cx = kr[0] + k * (292 * max(0, t - .15) ** 1.5 + 3 * t); cy = kr[1] - k * (112 * (1 - (1 - min(1, t * 1.55)) ** 2.1) + 3 * t); rr = k * (4.4 + 31 * min(1, t * 1.9) ** .85) * (1 - .2 * t)
     v = rng.uniform(0, 2 * math.pi); u = rng.uniform(0, 1) ** .55; dx, dy = math.cos(v) * u * rr * 1.1, math.sin(v) * u * rr * .84; r = rr * rng.uniform(.27, .60) * (1.15 - .6 * u); sk = klem(.95 - .36 * (dx * .62 + dy * .78) / rr, .42, 1.3)
     f = ask(bl(.50, 1.04, myk(0, .22, t)) * rng.uniform(.93, 1.06)); K.append((1 + .5 * math.cos(v * 1.7 + n) * (1 - u) - .6 * (u > .8), cx + dx, cy + dy, r, f, bl(1., .16, myk(.5, 1, t)) * (1 - .3 * (u > .86)), sk, .26))
 skyer(ut, K); K = []

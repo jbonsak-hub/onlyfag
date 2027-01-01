@@ -33,8 +33,8 @@ export default async function (rigg, ctx) {
     s0: { hh: 0, hsl: 0 }, klar,
     steg: [
       { t: 'Opp ned, langt mot sør', p: 'Nå kan vi følge Norge på reisen over kloden. For 500 millioner år siden lå landet omtrent like langt mot <b>sør</b> som New Zealand gjør i dag, og nesten opp ned.\nNorge var en del av kontinentet <b>Baltika</b>, sammen med Sverige, Finland og det vestlige Russland. I dag flytter kontinentene seg omtrent like fort som neglene dine vokser.',
-        s: { scene: 11, ma: 500, klode: 1, hh: 0, hsl: 0 }, spor: { klode: [200, 2600], ma: [1200, 3600] }, ms: 5000, k: { az: -17 } },
-      { t: 'Havet flommer over landet', p: 'Landet var flatt og lavt. Da havet steg litt, rant det inn over nesten hele Norge.\nPå bunnen var det lite oksygen. Der samlet det seg svart slam, som i dag er <b>alunskifer</b>. I Oslo ligger den rett oppå grunnfjellet, og omtrent en milliard år mangler imellom.',
+        s: { scene: 14, ma: 500, klode: 1, hh: 0, hsl: 0 }, spor: { klode: [0, 2000, 'ut'], ma: [1200, 3600] }, ms: 5000, k: { az: -17 } },
+      { t: 'Havet flommer over landet', p: 'Landet var flatt og lavt. Da havet steg litt, rant det inn over nesten hele Norge.\nPå bunnen var det lite oksygen. Der samlet det seg svart slam, som i dag er <b>alunskifer</b>. I Oslo ligger den rett oppå grunnfjell som er rundt 1600 millioner år gammelt. Alt som lå over, var slitt bort før havet kom.',
         s: { scene: 12, ma: 490, klode: 0, hh: 1, hsl: 1 }, spor: { klode: [0, 1900], ma: [0, 7400, 'lin'], hh: [1700, 4200, 'myk', 0], hsl: [4200, 3600, 'myk', 0] }, ms: 8200, k: tk, mms: 5600,
         m: [{ id: 'sl', t: 'Svart slam', p: () => R && ctx.s.hsl > .25 ? [-150, R.b.hoyde(-150, 0) - 2.6, 1] : null, d: [-6, 76] }, { id: 'gf', t: 'Grunnfjell', p: [96, -58, 1], klasse: 'navn' }] },
       { t: 'Blekkspruter med rette skall', p: 'I havet kryr det av dyr. <b>Trilobitter</b> kryper på bunnen, og <b>blekkspruter</b> med rette skall på flere meter svømmer over dem. På land er det fortsatt nesten helt tomt.\nSkallene havnet i kalken på bunnen, og én centimeter kunne ta flere tusen år. Slik kalkstein er brukt i murene på Akershus festning.',
@@ -43,7 +43,7 @@ export default async function (rigg, ctx) {
     ],
     vis(n) { R?.vis('hav', n === 12); if (H) H.G.visible = n === 13; M.S.fog = n === 13 ? taake : null; },
     scene(S, n, t, dt, K, i) {
-      if (n === 11) M.bakgrunn({ topp: '#050b14', midt: '#0b1a2a', bunn: '#03070c', h: .5 });
+      if (n === 14) M.bakgrunn({ topp: '#050b14', midt: '#0b1a2a', bunn: '#03070c', h: .5 });
       if (n === 12 && R) { M.skyggefelt(330, 0, 0, -150); M.lys({ az: -60, el: 32, styrke: 3, farge: '#fff0dc', himmel: 1, hf: '#dbe6f2', jf: '#4b4038' }); M.bakgrunn({ topp: '#4b80a6', midt: '#cfd9dc', bunn: '#101a22', h: .55 }); R.oppdater({ kl: 1, sl: 1, hav: S.hh, slam: S.hsl, is: 0 }, t); }
       if (n === 13 && H) {
         D.tid.value = t; { M.kamera(); const q = M.kam.position, a = Math.hypot(q.x - K.x, q.y - K.y, q.z - K.z); taake.near = a * .88; taake.far = a * 2.1; } M.skyggefelt(330, 0, 0, -140); M.lys({ az: -24, el: 64, styrke: 2.5, farge: '#e6f6ec', himmel: 1.2, hf: '#a4d8de', jf: '#3a4f52' }); M.bakgrunn({ topp: '#3aa0ad', midt: '#14596c', bunn: '#06222e', h: .42 }); if (!H.klar) { H.oppdater({}, t, false); H.klar = true; H.G.add(skall(H)); for (let j = 0; j < D.S.n; j++) { const x = (fro(j * 3 + 1) - .5) * 500, z = -60 - fro(j * 5 + 2) * 250; D.S.sett(j, x, H.hoyde(x, z) - 1, z, 0, j * 2.4, 0, 30 + 26 * fro(j + 31)); } D.S.ferdig(); }
