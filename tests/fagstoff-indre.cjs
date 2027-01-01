@@ -12,12 +12,12 @@ const SAMLET = ['https://www.google.com/maps/d/viewer?mid=105PobuL643Yr0Gh5O478-
 
 /** Alle adressene på siden: oversikten, temaene og sidene i dem. */
 const adresser = p => p.evaluate(async m => { const { TEMAER } = await import(`/${m}/temaer.js?v=1`); return ['oversikt', ...TEMAER.flatMap(t => t.sider ? [...(t.rute ? [t.id] : []), ...t.sider.map(s => `${t.id}-${s.id}`)] : [t.id])]; }, MAPPE);
-const gaa = async (p, a) => { await p.evaluate(a => { location.hash = a; }, a); await p.waitForFunction(() => { const b = [...document.querySelectorAll('.tema:not([hidden]) .visning.paa img, .tema:not([hidden]) .visning.paa canvas, .tema:not([hidden]) > .fig > :not(.visning,.ett,.sju) img, .oversikt img')].filter(i => i.offsetWidth && i.tagName === 'IMG'); return b.every(i => i.complete && i.naturalWidth); }, null, { timeout: 20000 }); await p.waitForTimeout(160); };
+const gaa = async (p, a) => { await p.evaluate(a => { location.hash = a; }, a); await p.waitForFunction(() => { const b = [...document.querySelectorAll('.tema:not([hidden]) .visning.paa img, .tema:not([hidden]) .visning.paa canvas, .tema:not([hidden]) > .fig > :not(.visning,.ett,.sju) img, .oversikt img')].filter(i => i.offsetWidth && i.tagName === 'IMG'); return b.every(i => i.complete && i.naturalWidth) && !document.querySelector('.tema:not([hidden]) .visning.paa .pangea .scene:not(.klar)'); }, null, { timeout: 20000 }); await p.waitForTimeout(160); };
 
 async function innhold(p, base) {
   const d = await p.evaluate(async m => {
     const { TEMAER, ORD, NORGE } = await import(`/${m}/temaer.js?v=1`), figurer = await (await fetch(`/${m}/figurer.js`)).text(), app = await (await fetch(`/${m}/app.js`)).text(), tekst = JSON.stringify([TEMAER, NORGE]);
-    const brukt = new Set([...tekst.matchAll(/\[\[([^\]|]+)/g)].map(v => v[1]).concat([...figurer.matchAll(/ord: '([^']+)'/g)].map(v => v[1]), [...(/\{ kol: [^}]+\}/.exec(app)?.[0] || '').matchAll(/: '([^']+)'/g)].map(v => v[1])));
+    const brukt = new Set([...tekst.matchAll(/\[\[([a-zæøå]+)[|\]]/g)].map(v => v[1]).concat([...figurer.matchAll(/ord: '([^']+)'/g)].map(v => v[1]), [...(/\{ kol: [^}]+\}/.exec(app)?.[0] || '').matchAll(/: '([^']+)'/g)].map(v => v[1])));
     return { brukt: [...brukt], ord: Object.keys(ORD), lenker: [...document.querySelectorAll('dialog a')].map(a => a.getAttribute('href')), videre: [...new Set(TEMAER.flatMap(t => [t.lenke, ...(t.sider || []).map(s => s.lenke)]).filter(Boolean).map(l => l.href))], temaer: TEMAER.map(t => t.id) };
   }, MAPPE);
   assert.equal(d.temaer.join(' '), 'jorda platene skorpa grenser vulkaner jordskjelv bergarter norge');
@@ -57,7 +57,7 @@ const maal = () => {
 };
 async function plass(nySide) {
   const ut = [];
-  for (const [w, h] of STR) { const { p, c, hentet, feil } = await nySide({ viewport: { width: w, height: h }, hasTouch: w < 700, isMobile: w < 700 }), liste = await adresser(p), funn = []; await p.waitForTimeout(300);
+  for (const [w, h] of STR) { const { p, c, hentet, feil } = await nySide({ viewport: { width: w, height: h }, hasTouch: w < 700, isMobile: w < 700, reducedMotion: 'reduce' }), liste = await adresser(p), funn = []; await p.waitForTimeout(300);
     assert.ok(!hentet.some(u => /grense-|norge-|klode|verden|strato/.test(u)), 'oversikten laster ikke bildene til temaene');
     for (const a of liste) { await gaa(p, a); const m = await p.evaluate(maal); for (const f of m) funn.push(`${w}x${h} ${a}: ${f}`); if (a === 'jorda-lagene') assert.ok(!hentet.some(u => /grense-|norge-|strato|verden/.test(u)), 'bare bildene til temaet som vises, lastes'); }
     assert.deepEqual([...funn, ...feil], [], `${w}x${h}`); ut.push(`${w}x${h}`); await c.close(); }

@@ -74,7 +74,8 @@ function jorda(f) {
 
 // ---- 2. Platene ----
 /* Platene på hver side av grensen går hver sin vei. Tallet til slutt sier hvilken side den første plata ligger på når platene glir forbi hverandre. */
-const KARTNAVN = [['Stillehavet', 9, 43], ['Nord-Amerika', 23.5, 17], ['Sør-Amerika', 34, 61], ['Nazca', 22.8, 65], ['Afrika', 52.5, 50], ['Eurasia', 66, 15], ['Arabia', 60.2, 34], ['India', 68.6, 41], ['Australia', 82.5, 68], ['Filippinene', 84.6, 37.6], ['Antarktis', 57, 95]];
+const KARTNAVN = [['Stillehavet', 9, 43], ['Nord-Amerika', 23.5, 17], ['Sør-Amerika', 34, 61], ['Nazca', 21.6, 69], ['Afrika', 52.5, 50], ['Eurasia', 66, 15], ['Arabia', 60.2, 34], ['India', 68.6, 41], ['Australia', 82.5, 68], ['Filippinene', 84.6, 37.6], ['Antarktis', 57, 95]];
+const ALDER = [['Eldst', 32.2, 63, 38.4, 70.5, { m: [29, 62] }], ['Yngst', 43.4, 54, 43.2, 68, { m: [43.4, 51] }], ['Eldst', 55, 65, 49.3, 71, { m: [57.8, 63] }]];
 const BRUK = [[443.4, 25], [434.9, 282.6], [357, 140.2], [165.7, 288.7], [652.8, 233.3], [702.1, 410.3], [165.3, 436], [433.8, 343.6], [276.9, 316.1], [197.1, 186.8], [828, 100.3], [963.9, 332.2], [770.1, 282.1], [721.8, 196.6], [684.5, 140.8], [166.8, 117.5], [874.2, 400.6]];
 let plater; const hentPlater = () => plater ??= fetch(her('plater.json?v=1')).then(r => { if (!r.ok) throw Error('Platene kunne ikke hentes'); return r.json(); });
 function toPiler([type, x, y, v, fart]) {
@@ -92,7 +93,7 @@ function platene(f) {
         t: pil([425, 592], [500, 600], [585, 612], { br: 7 }) + pil([738, 686], [800, 755], [944, 930], { br: 14 }) });
     },
     havbunnen(e) {
-      e.innerHTML = `<div class="kartfigur"><div class="scene kart" style="--a:${rund(1000 / 486.7)}">${bilde('alder', 1100, 535, 'Verdenskart der havbunnen har farge etter alder. Den er yngst langs midthavsryggene og eldst nær kontinentene')}${streker([['Eldst', 32.2, 63, 38.4, 70.5], ['Yngst', 43.4, 54, 43.2, 68], ['Eldst', 55, 65, 49.3, 71]])}${[['Eldst', 32.2, 63, 38.4, 70.5], ['Yngst', 43.4, 54, 43.2, 68], ['Eldst', 55, 65, 49.3, 71]].map(merke).join('')}</div><div class="skala"><span>Helt ny</span><i></i><span>180 millioner år</span></div></div>`;
+      e.innerHTML = `<div class="kartfigur"><div class="scene kart" style="--a:${rund(1000 / 486.7)}">${bilde('alder', 1100, 535, 'Verdenskart der havbunnen har farge etter alder. Den er yngst langs midthavsryggene og eldst nær kontinentene')}${streker(ALDER)}${ALDER.map(merke).join('')}</div><div class="skala"><span>Helt ny</span><i></i><span>180 millioner år</span></div></div>`;
     },
     pangea(e) { let v; import('./pangea.js?v=1').then(m => v = m.pangea(e)); return { start: () => v?.start(), stopp: () => v?.stopp() }; },
   });
@@ -136,7 +137,7 @@ function vulkaner(f) {
       e.innerHTML = `<div class="tovulkaner">${v({ fil: 'skjold', b: 884, h: 398, k: 'snittbilde', alt: 'Skjoldvulkan skåret over: slak og bred, bygd av mange lag lava', navn: [['Lavaen renner langt', 20, 27, 32, 39], ['Lag på lag av lava', 77, 73], ['Magmakammer', 24, 83, 42, 76, { ord: 'magmakammer' }]] }, 'Skjoldvulkan', 'Tynn lava. Slake sider og rolige utbrudd.', 'Mauna Loa, Hawaii')}${v({ fil: 'strato', b: 884, h: 398, k: 'snittbilde', alt: 'Stratovulkan skåret over: bratt, med lag av lava og aske', navn: [['Krater', 64, 16, 52, 26], ['Lag av lava og aske', 21, 42, 40, 53], ['Magmakammer', 77, 86, 58.5, 85, { ord: 'magmakammer' }]] }, 'Stratovulkan', 'Seig lava. Bratte sider og eksplosive utbrudd.', 'Fuji, Japan')}<div class="ekte"><div class="omriss"><svg viewBox="-36 -5.2 156 5.6" aria-label="Omrisset av Mauna Loa og Fuji i samme målestokk" role="img"><path d="${omriss(LOA, 0)}"/><path d="${omriss(FUJI, 103.5, .68)}"/><path class="bakke" d="M-36 0H120"/></svg><span style="left:23%">Mauna Loa</span><span style="left:89.4%">Fuji</span></div><p>Slik er de i virkeligheten, i samme målestokk. Mauna Loa er rundt 100 km bred.</p></div></div>`;
     },
     magma(e) {
-      e.innerHTML = utsnitt({ x: 58, y: 400, b: 980, h: 690, alt: 'Snitt som viser tre steder der berg smelter: under et hotspot, under en midthavsrygg og over en plate som synker', navn: [['Hotspot', 150, 466], ['Midthavsrygg', 396, 500, 396, 556], ['Dyphavsgrop', 620, 470, 637, 588], ['<b>Trykket synker</b>når varmt berg stiger', 273, 850, , , { k: 'varm' }], ['<b>Vann</b>følger med plata ned', 610, 800, 756, 690, { k: 'stor kald', m: [668, 880] }], ['Litt av mantelen<br>smelter', 938, 672, 826, 712]],
+      e.innerHTML = utsnitt({ x: 58, y: 400, b: 980, h: 690, alt: 'Snitt som viser tre steder der berg smelter: under et hotspot, under en midthavsrygg og over en plate som synker', navn: [['Hotspot', 150, 466], ['Midthavsrygg', 396, 500, 396, 556], ['Dyphavsgrop', 620, 470, 637, 588, { m: [655, 462] }], ['<b>Trykket synker</b>når varmt berg stiger', 273, 850, , , { k: 'varm' }], ['<b>Vann</b>følger med plata ned', 610, 800, 756, 690, { k: 'stor kald', m: [668, 880] }], ['Litt av mantelen<br>smelter', 938, 672, 826, 712]],
         t: pil([150, 1010], [150, 880], [150, 672], { br: 13, k: 'varm' }) + pil([396, 1010], [396, 860], [396, 652], { br: 13, k: 'varm' }) + [[752, 628], [787, 671], [821, 713]].map(v => drape(...v, 1.1)).join('') });
     },
     utbrudd(e) {
