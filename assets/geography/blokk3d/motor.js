@@ -15,7 +15,7 @@ c+=(k(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(c,1.);
 export class Motor {
   constructor(el, { rolig = false, skygge = true } = {}) {
     this.el = el; this.rolig = rolig; const r = this.r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.12; r.autoClear = false; r.shadowMap.enabled = skygge; r.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.lerret = r.domElement; this.lerret.setAttribute('aria-hidden', 'true'); el.prepend(this.lerret);
+    this.lerret = r.domElement; this.lerret.setAttribute('aria-hidden', 'true'); el.prepend(this.lerret); this.lerret.addEventListener('webglcontextrestored', () => this.vedMaal?.());
     this.S = new THREE.Scene(); this.kam = new THREE.PerspectiveCamera(30, 1, 2, 9000);
     this.sol = new THREE.DirectionalLight('#fff3e0', 2.6); this.sol.position.set(-300, 420, 260); this.sol.castShadow = skygge; const k = this.sol.shadow; k.mapSize.set(2048, 2048); k.bias = -.0006; k.normalBias = 1.2; this.himmel = new THREE.HemisphereLight('#cfe4ff', '#6b5a48', 1.15); this.S.add(this.sol, this.sol.target, this.himmel);
     this.bU = { uT: { value: new THREE.Color('#5d93c4') }, uM: { value: new THREE.Color('#cfe2ee') }, uB: { value: new THREE.Color('#12283a') }, uH: { value: .5 }, uStj: { value: 0 }, uF: { value: 1 }, uSol: { value: new THREE.Vector3(.2, .8, 0) } };

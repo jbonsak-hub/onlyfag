@@ -20,7 +20,7 @@ const scene = ({ fil, b, h, alt, navn = [], t = '', k = '' }) => `<div class="sc
 /** Et utsnitt av det store bildet på åpningssiden. Navn og piler bruker enhetene i det store bildet. */
 function utsnitt({ x, y, b, h, alt, navn = [], t = '', k = '' }) {
   const N = navn.map(([n, u, v, p, q, o]) => [n, (u - x) / b * 100, (v - y) / h * 100, p == null ? null : (p - x) / b * 100, q == null ? null : (q - y) / h * 100, o]);
-  return `<div class="scene utsnitt ${k}" style="--a:${rund(b / h)}"><div class="rute"><img src="${her('bilder/snitt.webp?v=1')}" alt="${alt}" style="width:${rund(STOR[0] / b * 100)}%;left:${rund(-x / b * 100)}%;top:${rund(-y / h * 100)}%"></div>${tegn(b, h, t, x, y)}${streker(N)}${N.map(merke).join('')}</div>`;
+  return `<div class="scene utsnitt ${k}" style="--a:${rund(b / h)}"><div class="klipp"><img src="${her('bilder/snitt.webp?v=1')}" alt="${alt}" style="width:${rund(STOR[0] / b * 100)}%;left:${rund(-x / b * 100)}%;top:${rund(-y / h * 100)}%"></div>${tegn(b, h, t, x, y)}${streker(N)}${N.map(merke).join('')}</div>`;
 }
 /** Flere visninger i samme figur. Hver av dem lages første gang den trengs. */
 function visninger(f, V) {
