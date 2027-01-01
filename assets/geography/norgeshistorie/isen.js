@@ -26,13 +26,13 @@ export default async function (rigg, ctx) {
   const pkt = (la, lo, o = 0) => () => { if (!N) return null; const p = N.hoyde(la, lo); p[1] += o; return p; }, oversikt = { x: 14, y: -22, z: -156, d: mobil ? 720 : 790, az: -16, el: 40, fov: 30, bredt: 1.62 };
   const fjK = { x: 10, y: -12, z: -140, d: mobil ? 730 : 760, az: -7, el: 31, fov: 30, bredt: 1.65 }, osK = { x: 12, y: -8, z: -180, d: mobil ? 760 : 800, az: -9, el: 41, fov: 30, bredt: 1.6 };
   const velg = i => { if (!N) return; valgt = i; const s = STEDER[i]; ctx.sett({ ma: s.ma }, 1600); ctx.styr(); M.sett(merker()); const [x, , z] = N.hoyde(...s.p); ctx.flytt({ ...oversikt, x: bl(0, x, .75), z: bl(-150, z, .8) - 10, d: oversikt.d * .7, y: -10 }, 1500); };
-  const merker = () => STEDER.map((s, i) => ({ id: 's' + i, t: s.t, p: pkt(...s.p), d: [[-64, -34], [-54, -30], [-30, 34], [-4, -46], [52, -26], [-16, 42], [10, -44], [-58, 26], [60, 6]][i], klasse: i === valgt ? 'pa' : '' }));
+  const merker = () => STEDER.map((s, i) => mobil && i !== valgt ? { id: 'p' + i, t: '', p: pkt(...s.p), klasse: 'prikk' } : ({ id: 's' + i, t: s.t, p: pkt(...s.p), d: [[-64, -34], [-54, -30], [-30, 34], [-4, -46], [52, -26], [-16, 42], [10, -44], [-58, 26], [60, 6]][i], klasse: i === valgt ? 'pa' : '' }));
   return {
     s0: { ...grunn, fg: 0, fis: 0, ffront: 0, fsjo: 0, fsat: 0, tid: 0 }, klar,
     steg: [
       { t: 'Hvorfor er Norge så høyt?', p: 'Mange forskere mener at landet var slitt ned og ble <b>løftet på nytt</b> etter at Atlanterhavet åpnet seg. Andre mener at fjellene <b>aldri ble helt borte</b>.\nUansett begynte elver å grave daler i det høye landet.',
         s: { ...grunn, scene: 60, ma: 5, klode: 0, hev: 1, grav: .42, sat: 0 }, spor: { hev: [900, 4200, 'myk', 0], grav: [3600, 3600, 'myk', 0], ma: [0, 7000, 'myk', 30], sat: [0, 1], gml: [0, 1] }, ms: 7200, k: { ...oversikt, el: 31, az: -14 }, mms: 2600,
-        m: [{ id: 'flate', t: 'Gammel, rolig flate', p: pkt(61.15, 8.9), d: [30, -56] }],
+        m: [{ id: 'flate', t: 'Gammel, rolig flate', p: pkt(61.15, 8.9), d: mobil ? [-46, -46] : [30, -56] }],
         styr: [{ type: 'valg', navn: 'Vis', verdi: 0, alt: [{ t: 'Løftet på nytt', v: 0 }, { t: 'Aldri helt borte', v: 1 }], sett: v => v ? fra({ hev: [1, 1], gml: [1, 0], grav: [0, .42], ma: [60, 5] }, 6500) : fra({ hev: [0, 1], gml: [0, 0], grav: [0, .42], ma: [30, 5] }, 6500) }] },
       { t: 'Hele landet under is', p: 'For 2,6 millioner år siden ble klimaet kaldere. Siden har isen kommet og gått <b>40–50 ganger</b>.\nFor 20 000 år siden lå den over hele Norge og langt ut i havet. Den var tykkest over Sverige, opptil tre kilometer. Vekten presset landet flere hundre meter ned.',
         s: { scene: 60, ma: .02, nis: 1, hav: -120, grav: .8, hev: 1, gml: 0 }, spor: { nis: [600, 9000, 'lin', 0], ma: [600, 9000, 'ut', 2.6], hav: [5200, 4400], grav: [600, 9000] }, ms: 9600, k: { ...oversikt, el: 34, az: -24 }, mms: 7600,
