@@ -2,13 +2,13 @@
    Reisetida er regnet ut på terrenget når scenen lages. Høyden på bølgen er satt så den passer med målingene: 62 m ved raset og rundt 15 m i bygda. */
 import { THREE } from '../trinn/rigg.js?v=1';
 import { Blokk, bl, klem, myk } from '../blokk3d/blokk.js?v=1';
-import { hentSted } from '../blokk3d/steder.js?v=1';
+import { hentOmland, hentSted } from '../blokk3d/steder.js?v=1';
 import { Dotter } from '../blokk3d/roeyk.js?v=1';
 import { Ting } from '../blokk3d/ting.js?v=1';
 import { Vann, felt, fyllFelt } from './tsunami-vann.js?v=1';
 const L = 560, OV = 1.15, OVB = 2, fr = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
 export async function lagFjord() {
-  const T = await hentSted('tafjord'), K = L / T.l, B = T.b * K, m = K * OV / 1000, G = new THREE.Group(), h = (x, z) => T.h((x + L / 2) / L, 1 + z / B) * m;
+  const T = await hentSted('tafjord'), K = L / T.l, om = await hentOmland({ ...T, om: 44 }, '../../geofarer/data/tsunami-tafjord', K), B = T.b * K, m = K * OV / 1000, G = new THREE.Group(), h = (x, z) => T.h((x + L / 2) / L, 1 + z / B) * m;
   const b = new Blokk({ l: L, b: B, dyp: 70, nx: 210, nz: 230, ns: 512, topp: h, teppe: T.bilde, lagene: [{ a: '#8f887c', b: '#736c62', monster: 'gneis', tett: .8 }], lag(x, s, t, u) { u[1][0] = -1e4; u[1][1] = x; } }); b.oppdater({ a: 0 }, 0, false);
   // Rasstedet: 700 meter oppe i fjellsida øst for fjorden
   const zR = -6.45 * K; let xR = -40; while (h(xR, zR) < 0 || h(xR, zR) < 690 * m) xR += 1; let xS = xR; while (h(xS, zR) > 1 * m) xS -= 1;
@@ -18,12 +18,12 @@ export async function lagFjord() {
   // Inn over land: tida og høyden fra nærmeste vann
   const S = new Float32Array(N); for (let k = 0; k < N; k++) S[k] = D[k] && R[k] < 1e5 ? 1 : 0; for (let n = 1; n < 9; n++) { const r = R.slice(), s = S.slice(); for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { const k = j * nx + i; if (S[k]) continue; let a = 0, c = 0; for (const o of [k - 1, k + 1, k - nx, k + nx, k - nx - 1, k - nx + 1, k + nx - 1, k + nx + 1]) if (S[o]) { a += R[o]; c++; } if (c) { r[k] = a / c + 1.5; s[k] = .5; } } R.set(r); S.set(s); }
   const flate = felt(nx, nz), form = p => p < -.9 ? 0 : 1.05 * Math.exp(-(((p - .1) / .42) ** 2)) - .5 * Math.exp(-(((p - 1.05) / .45) ** 2)) + .55 * Math.exp(-(((p - 2) / .45) ** 2)) - .34 * Math.exp(-(((p - 2.9) / .5) ** 2)) + .28 * Math.exp(-(((p - 3.8) / .5) ** 2)) - .15 * Math.exp(-(((p - 4.7) / .5) ** 2)), A = r => 9 + 55 * Math.exp(-r / 26) + 10 * Math.exp(-r / 90), eta = (k, s) => { const r = R[k]; if (r > 1e5) return S[k] ? 0 : -400; const p = (s - r) / 17; return p < -1 ? 0 : A(r) * form(p) * myk(0, 2, s); };
-  const bunn = felt(211, 301, (u, v) => h((u - .5) * L, (v - 1) * B)), vann = new Vann({ x0: -L / 2, x1: L / 2, z0: -B, z1: 0, nx: 150, nz: 220, bunn, h: flate, dyp: 22, klar: 7, sikt: 3, tett: .97, grunn: '#3f8f97', dypt: '#123f52', smaa: .55, glans: .55, skum: .35, skala: 1.7, sideTett: .9, rygg: .5, ryggF: '#8fd3d6' }); G.add(b.G, vann.G);
+  const bunn = felt(211, 301, (u, v) => h((u - .5) * L, (v - 1) * B)), vann = new Vann({ x0: -L / 2, x1: L / 2, z0: -B, z1: 0, nx: 150, nz: 220, bunn, h: flate, dyp: 22, klar: 7, sikt: 3, tett: .97, grunn: '#3f8f97', dypt: '#123f52', smaa: .55, glans: .55, skum: .35, skala: 1.7, sideTett: .9, rygg: .5, ryggF: '#8fd3d6' }); G.add(b.G, vann.G, om.mesh);
   // Steinene, støvet og spruten
   const n = 520, st = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ roughness: .95, flatShading: true }), n), c = new THREE.Color(), o = new THREE.Object3D(); for (let i = 0; i < n; i++) st.setColorAt(i, c.set(['#8d867b', '#756e64', '#a39b8e', '#62605a'][i % 4])); st.castShadow = true; st.frustumCulled = false; G.add(st); const sky = new Dotter(900); G.add(sky.m);
   const hus = []; for (let i = 0; i < 46; i++) { const x = (.02 + .42 * fr(i, 1)) * K, z = -(.45 + .55 * fr(i, 2)) * K, y = T.h((x + L / 2) / L, 1 + z / B); if (y > 3 && y < 46) hus.push({ type: 'hus', x, z, b: 3.4, d: 2.6, h: 3, rot: fr(i, 3) * 3, vegg: ['#f4efe4', '#e9e2d0', '#a8402f', '#d9c27a'][i % 4], tak: ['#4a4f55', '#6b4a3c'][i % 2] }); } const ting = new Ting(hus, { vindu: [1.1, 1.1] }); ting.oppdater(b); G.add(ting.G);
   let sist = null; const FALL = 20; // sekunder fra fjellet løsner til det treffer vannet
-  return { G, b, vann, K, B, m, h, xR, xS, zR, R, ting,
+  return { G, b, vann, om, L, K, B, m, h, xR, xS, zR, R, ting,
     /** s: sekunder etter at fjellet løsner */
     tegn(t, s, M) { vann.tid(t); const w = s - FALL * .8; if (sist !== s) { sist = s; fyllFelt(flate, (u, v, i, j) => { const k = j * nx + i, e = eta(k, w), r = R[k]; return [(S[k] ? e * OVB : -400) * m, r < 1e5 && S[k] ? klem((1 - Math.abs((w - r) / 17 - .05) * 1.5) * Math.exp(-r / 40) * 1.3) * myk(0, 3, w) : 0]; });
         for (let i = 0; i < n; i++) { const a = fr(i, 11), d = fr(i, 12), e = fr(i, 13), start = a * 3.2, u = klem((s - start) / (FALL - 2 + 4 * d)), g = u * u * (1.15 - .15 * u), lz = zR + (d - .5) * 62 * (1 + .25 * g), x = bl(xR + 26 * (a - .2), xS - 18 - 46 * e, g), y = h(x, lz) + (.5 + 6 * e) * myk(0, .15, u) + 7 * Math.abs(Math.sin(u * 9 + i)) * u * (1 - u), r = (1.5 + 4.2 * fr(i, 14) ** 2) * (s > start * .3 ? 1 : 0), dy = klem((-y) / 14); o.position.set(x, y, lz); o.rotation.set(i + u * 9 * (e + .3), i * 2 + u * 5, i * 3); o.scale.setScalar(Math.max(.001, s < .05 || dy >= 1 ? 0 : r)); o.updateMatrix(); st.setMatrixAt(i, o.matrix); } st.instanceMatrix.needsUpdate = true; }
