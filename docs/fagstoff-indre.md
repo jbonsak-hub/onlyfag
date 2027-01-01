@@ -20,7 +20,7 @@ Adressen er `#tema` eller `#tema-side`, for eksempel `#platene-pangea` og `#gren
 | `bilder/` | de ferdige bildene, til sammen 1,3 MB. Bare bildene til temaet som vises, blir hentet |
 | `sources/` | skriptene som tegner bildene |
 
-- **Ord man kan trykke på:** skriv `[[nøkkel|ordet]]` i teksten og legg forklaringen i `ORD`, med samme ordlyd som i Begreper. Et navn i en figur får det samme med `{ ord: 'nøkkel' }`.
+- **Ord man kan trykke på:** skriv `[[nøkkel|ordet]]` i teksten og legg forklaringen i `ORD`. 15 av de 47 forklaringene er ordrett de samme som i Begreper i `geografi.html`. Resten er skrevet enklere, rettet etter faktaarkene eller mangler der. Et navn i en figur får det samme med `{ ord: 'nøkkel' }`.
 - **Navn i figurene:** `[tekst, x, y, pek-x, pek-y, { m: [x, y], kort: '…' }]` i prosent av bildet. `m` og `kort` gjelder på telefon. Det er aldri skrift i selve bildet. Navn som begynner med et tall, blir til numre, og på telefon kommer teksten som en liste under bildet.
 - **Størrelser:** opptil 940 px bredde ruller siden nedover, med figuren først. Over det får alt plass uten rulling. Fra 1580 × 820 blir skriften større, så den kan leses på storskjerm.
 
@@ -60,7 +60,8 @@ Tallene er hentet fra `docs/indre-krefter-fakta/` og kontrollert mot kildene i �
 2. Bytt ut innholdet i `#indre-fagstoff` med `<iframe class="trinn-ramme" data-src="geografi/fagstoff-indre-krefter.html?embedded=1" data-deler="oversikt jorda platene skorpa grenser vulkaner jordskjelv bergarter norge" title="Fagstoff om indre krefter"></iframe>`. Da får temaene egne adresser, for eksempel `#indre-fagstoff-vulkaner`.
 3. Flytter Platedrift og landformer samtidig, må `PLATEDRIFT` øverst i `temaer.js` få den nye adressen.
 4. Fjern prototypen og lenka i `prototyper/index.html`. `assets/geography/earth-layers/` brukes bare av den gamle siden.
-5. Kjør testen. Den har en egen liste over alt eieren har samlet (Google My Maps-kartet, USGS, EarthScope, EarthRef, SERC, de fire filene til Google Earth og kildene), så ingenting av det kan forsvinne uten at det merkes.
+5. Oppdater Begreper for indre krefter med ordlyden i `ORD`, så elevene møter samme forklaring begge steder. Disse mangler der: aske (tefra), P-bølger og S-bølger, øybue, riftdal, grunnfjell, skyvedekke, Oslofeltet, magmakammer, kaldera, basalt og granitt.
+6. Kjør testen. Den har en egen liste over alt eieren har samlet (Google My Maps-kartet, USGS, EarthScope, EarthRef, SERC, de fire filene til Google Earth og kildene), så ingenting av det kan forsvinne uten at det merkes.
 
 ## Test
 

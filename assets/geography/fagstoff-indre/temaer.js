@@ -1,6 +1,6 @@
 /* Innholdet i Fagstoff for indre krefter. Alle temaer har samme form: overskrift, «kort sagt», noen få setninger, én figur og én lenke.
    Temaer med flere ideer er delt i sider, og da skifter tekst og figur sammen. Adressen er #tema eller #tema-side.
-   [[nøkkel|ordet]] blir et ord man kan trykke på. Forklaringen står i ORD, med samme ordlyd som i Begreper. */
+   [[nøkkel|ordet]] blir et ord man kan trykke på. Forklaringen står i ORD. Den er den samme som i Begreper, men enklere eller rettet der det trengtes. */
 export const ORD = {
   skorpe: ['Jordskorpe', 'Jordas ytterste faste lag. Den består av havbunnsskorpe og kontinentalskorpe.'],
   mantel: ['Mantel', 'Det tykke laget mellom jordskorpa og kjernen. Mantelen består hovedsakelig av fast bergart som kan bevege seg langsomt over geologisk tid.'],
