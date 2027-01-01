@@ -50,7 +50,7 @@ export default async function (rigg, ctx) {
 | Felt | Betydning |
 |---|---|
 | `t`, `p` | Tittel og tekst. `\n` gir nytt avsnitt. `<b>` på det nye fagordet |
-| `s` | Tallene scenen skal ende i. De følger med til neste steg |
+| `s` | Tallene scenen skal ende i. De følger med til neste steg. Klikker eleven videre før de er framme, eller har dratt i en spak, glir de dit de skulle |
 | `spor` | `{ navn: [start ms, varighet ms, kurve, fra] }`. Kurver: `lin`, `myk` (standard), `ut`, `inn`, `smell`. `[0, 1]` setter verdien med en gang |
 | `ms` | Hvor lenge tallene uten spor bruker (1600) |
 | `k`, `kms` | Kamera `{ x, y, z, d, az, el, fov, bredt }` og hvor lenge det flytter seg. Følger også med videre |
@@ -78,6 +78,8 @@ kart: { p: [lat, lon], km: 1350, lag: { plater: true, piler: true, vulkaner: tru
 ```
 
 `km` er høyden på det som vises. `over` tegner fritt på et 2D-lerret over kartet, og `pro(lat, lon)` gir `[x, y, synlig]`. Slik er bruddet i Tyrkia tegnet (`bruddkart` i `geofarer/skjelv.js`). Piksler per km: `K.R0 * K.zoom / 6371`.
+
+Kartet tegnes bare når det vises. Ligger 3D-blokka foran, hviler det, så animasjonen går jevnt også på trege maskiner.
 
 Når et sted er viktig, begynner delen på kartet: først der i verden det er, med rød ramme, så ett jevnt zoom.
 
@@ -121,8 +123,10 @@ Regn ut støy én gang med `rutenett(f, x0, x1, z0, z1, n, m)` og bruk resultate
 Legg stedet inn i `STEDER` i `scripts/geofarer/utsnitt.py` og kjør skriptet. Det gir `steder/<navn>.bin` (høyder), `<navn>.webp` (satellittbilde) og `<navn>-om.webp` (landet rundt, til overgangen fra kartet). `retning` er kompassretningen til x-aksen; z-aksen peker 90 grader med klokka fra den. Hold det samlede bildet under ca. 700 kB.
 
 ```js
-const T = await hentSted('tyrkia'), K = L / T.l, om = await hentOmland(T, 'tyrkia', K);   // K = enheter per km
+const T = await hentSted('tyrkia'), K = L / T.l, om = await hentOmland(T, 'tyrkia', K, { vidde: 3.4 });   // K = enheter per km
 ```
+
+`om` er landet rundt. Det dekker hele bildet når man ser rett ned, og tones bort når blokka vippes opp. Synes kanten av det, økes `vidde`. Da fortsetter fargene utover uten detaljer.
 
 ### Trege maskiner og telefon på tvers
 

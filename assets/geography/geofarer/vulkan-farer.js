@@ -50,8 +50,8 @@ export default async function (rigg, ctx) {
   async function hentVei(fra) { const nr = zoomNr, K = await rigg.kart(); for (const v of [.6, 1.05, 1.6, 2.2, 2.8]) { if (nr !== zoomNr) return; if (v >= fra) await Promise.resolve(K.forhent(utsnitt(K, v))).catch(() => {}); } }
   /** Fra kartet til 3D: kameraet skal først se rett ned i samme målestokk som kartet. Steget har allerede begynt å flytte kameraet, så det må stoppes. Kortet vrir seg korteste vei. */
   function ovenfra(x) { const k = { ...ctx.k, ...x.k }, o = rigg.ovenfra(x.blokk, k); o.az = k.az + (((o.az - k.az) % 360) + 540) % 360 - 180; ctx.flytt(o, 0); }
-  /** Er ikke 3D-scenen ferdig laget, blir kartet stående til den er det. */
-  function ventPaa(n) { if (N[n]?.klar) return; const nr = zoomNr, p = klar(n); requestAnimationFrame(() => { if (nr !== zoomNr || N[n]?.klar) return; rigg.vis('kart', true); p.then(() => { if (nr === zoomNr) rigg.vis('3d'); }); }); }
+  /** 3D-laget kommer fram i neste bilde, og da må det tegnes med en gang. Er ikke scenen ferdig laget, blir kartet stående til den er det. */
+  function ventPaa(n) { const nr = zoomNr, p = klar(n); requestAnimationFrame(() => { if (nr !== zoomNr) return; ctx.be(); if (N[n]?.klar) return; rigg.vis('kart', true); p.then(() => { if (nr === zoomNr) { rigg.vis('3d'); ctx.be(); } }); }); }
   let zoomNr = 0, sc = 0; for (const x of steg) { const inn = x.inn, n = sc = x.s?.scene ?? sc; x.inn = (c, o) => { zoomNr++; if (x.blokk && rigg.paa === 'kart') { ovenfra(x); ventPaa(n); } if (x.kart && (x.skarpt || rigg.K?.naer)) rigg.kart().then(K => K.skarpt(x.skarpt || null)); inn?.(c, o); }; }
   // Kartet følger avstanden når man drar i spaken
   let forrige = null; function folg(k, pro, S, t, K) { if (forrige !== S.fAvst) { forrige = S.fAvst; const d = avstand(S.fAvst); K.fly({ lat: bl(VESUV[0], 24, myk(3.2, 4.2, S.fAvst)), lon: VESUV[1], zoom: klem(K.kmZoom(2.75 * d), .92, K.maks) }, { ms: 0 }); } rekkevidde(k, pro, S, t, K); }

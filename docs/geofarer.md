@@ -7,10 +7,14 @@ Hver fane er én fortelling fra et virkelig sted, med én ny ting i hvert steg:
 | Fane | Filer | Fortellingen |
 |---|---|---|
 | Jordskjelv | `skjelv.js` | Tyrkia 2023: stedet, spenningen, bruddet, bølgene, hvorfor noen hus faller, styrke og varsling |
-| Tsunami | `tsunami*.js` | Japan 2011 fra havbunnen til kysten i ett og samme bilde, og så fjellskred og Storegga i Norge |
+| Tsunami | `tsunami*.js` | Andre juledag 2004: fra havbunnen utenfor Sumatra til stranda i Thailand, og så fjellskred og Storegga i Norge |
 | Vulkanutbrudd | `vulkan.js` samler `vulkan-inni*`, `vulkan-typer*` og `vulkan-farer*` | Vesuv år 79: hvorfor steinen smelter, utbruddstypene, vulkantypene, hva som kommer ut og hvor langt det når, og hvordan det varsles |
 
 Hver fane har sin egen adresse, så man kan lenke rett til den fra en presentasjon: `geografi.html#indre-geofarer` (jordskjelv), `#indre-geofarer-tsunami` og `#indre-geofarer-vulkan`. Navnene står i `data-deler` på ramma i `geografi.html`.
+
+I tsunamidelen holder kameraet samme bilde hele veien: kartet vippes opp, ramma blir til blokka, og snittet kommer fram. Det ligger i `tsunami-gli.js`, og hvert steg sier med feltet `gli` hvordan kameraet kommer dit (`ned` til en blokk, `opp` til kartet, `inn` i en ny scene). Rødt betyr løftet og blått betyr senket, både for vannet og for havbunnen.
+
+I vulkandelen sørger `vulkan-inni-bytte.js` for at det forrige bildet blir stående til neste 3D-scene er ferdig laget, så ingen ser et tomt bilde.
 
 Vulkanutbrudd har mange steg og er derfor delt i avsnitt. Stegnummeret hvert avsnitt begynner på, står i `vulkan.js`. Flyttes et steg, må tallene der følge med.
 
