@@ -61,7 +61,7 @@ async function plass(nySide) {
     assert.ok(!hentet.some(u => /grense-|norge-|klode|verden|strato/.test(u)), 'oversikten laster ikke bildene til temaene');
     for (const a of liste) { await gaa(p, a); const m = await p.evaluate(maal); for (const f of m) funn.push(`${w}x${h} ${a}: ${f}`);
       // navnene følger kontinentene, og skal være lesbare hele veien fra Pangea til i dag
-      if (a === 'platene-pangea') for (let t = 20; t <= 200; t += 20) { await p.evaluate(t => { const i = document.querySelector('.pangea input'); i.value = t; i.dispatchEvent(new Event('input')); }, t); await p.waitForTimeout(60); for (const f of await p.evaluate(maal)) funn.push(`${w}x${h} ${a} for ${200 - t} mill. år siden: ${f}`); }
+      if (a === 'platene-pangea') for (let t = 10; t <= 200; t += 10) { await p.evaluate(t => { const i = document.querySelector('.pangea input'); i.value = t; i.dispatchEvent(new Event('input')); }, t); await p.waitForTimeout(60); for (const f of await p.evaluate(maal)) funn.push(`${w}x${h} ${a} for ${200 - t} mill. år siden: ${f}`); }
       if (a === 'jorda-lagene') assert.ok(!hentet.some(u => /grense-|norge-|strato|verden/.test(u)), 'bare bildene til temaet som vises, lastes'); }
     assert.deepEqual([...funn, ...feil], [], `${w}x${h}`); ut.push(`${w}x${h}`); await c.close(); }
   return `alle sidene får plass i ${ut.join(', ')}`;

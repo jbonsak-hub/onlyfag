@@ -46,7 +46,9 @@ export default async function (rigg, ctx) {
   function zoomInn(o, km, vent) { const nr = ++zoomNr; rigg.kart().then(K => { const til = { lat: o.lat, lon: o.lon, zoom: K.kmZoom(km) }, hentet = Promise.resolve(K.forhent(til)).catch(() => 0); rigg.etter(vent, () => hentet.then(() => { if (nr === zoomNr && rigg.paa === 'kart') K.fly(til, { ms: ctx.rolig.matches ? 0 : 3600 }); })); }); }
   /** Henter kartbildene langs hele veien ut fra Vesuv, så de er klare når spaken kommer dit */
   async function hentVei() { const nr = zoomNr, K = await rigg.kart(); for (const v of [1.05, 1.6, 2.2, 2.8]) { if (nr !== zoomNr) return; await Promise.resolve(K.forhent(utsnitt(K, v))).catch(() => {}); } }
-  let zoomNr = 0; for (const x of steg) { const inn = x.inn; x.inn = o => { zoomNr++; if (x.kart && (x.skarpt || rigg.K?.naer)) rigg.kart().then(K => K.skarpt(x.skarpt || null)); inn?.(o); }; }
+  /** Fra kartet til 3D: kameraet skal først se rett ned i samme målestokk som kartet. Steget har allerede begynt å flytte kameraet, så det må stoppes. Kortet vrir seg korteste vei. */
+  function ovenfra(x) { const k = { ...ctx.k, ...x.k }, o = rigg.ovenfra(x.blokk, k); o.az = k.az + (((o.az - k.az) % 360) + 540) % 360 - 180; ctx.flytt(o, 0); }
+  let zoomNr = 0; for (const x of steg) { const inn = x.inn; x.inn = (c, o) => { zoomNr++; if (x.blokk && rigg.paa === 'kart') ovenfra(x); if (x.kart && (x.skarpt || rigg.K?.naer)) rigg.kart().then(K => K.skarpt(x.skarpt || null)); inn?.(c, o); }; }
   // Kartet følger avstanden når man drar i spaken
   let forrige = null; function folg(k, pro, S, t, K) { if (forrige !== S.fAvst) { forrige = S.fAvst; const d = avstand(S.fAvst); K.fly({ lat: bl(VESUV[0], 24, myk(3.2, 4.2, S.fAvst)), lon: VESUV[1], zoom: klem(K.kmZoom(2.75 * d), .92, K.maks) }, { ms: 0 }); } rekkevidde(k, pro, S, t, K); }
 
