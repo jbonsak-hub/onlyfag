@@ -29,7 +29,7 @@ Adressen er `#tema` eller `#tema-side`, for eksempel `#platene-pangea` og `#gren
 Skriptene regner ut alt selv. Bare kartene og havbunnens alder bygger på data som alt ligger på nettstedet. De trenger Python med `numpy`, `scipy`, `numba`, `Pillow` og `shapely`. Lagre først i en egen mappe utenfor nettstedet, og pakk derfra:
 
 ```
-export PYTHONDONTWRITEBYTECODE=1 NUMBA_CACHE_DIR=/tmp/numba
+export PYTHONDONTWRITEBYTECODE=1 NUMBA_CACHE_DIR=/tmp/numba; mkdir -p /tmp/b
 cd assets/geography/fagstoff-indre/sources
 python snitt.py /tmp/b/snitt.webp 1.2          # det store bildet
 python kloden.py ../../../.. /tmp/b            # klode, verden (og plater.json), alder og pangea. Legg til navn for bare noen av dem
