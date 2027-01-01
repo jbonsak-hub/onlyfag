@@ -1,6 +1,6 @@
 /* Felles for landskapene i denne delen: hav som speiler himmelen, skygge fra skyene, dis mot horisonten, og lys og himmel som glir jevnt fra dag til kveld. */
 import * as THREE from '../romlab-vendor/three-0.165.0.module.min.js';
-import { Blokk, STOY, bl, klem, ru } from '../blokk3d/blokk.js?v=1';
+import { Blokk, STOY, bl, klem, myk, ru } from '../blokk3d/blokk.js?v=1';
 import { hentOmland, hentSted } from '../blokk3d/steder.js?v=1';
 import { SKYGGE, himmel } from './vulkan-farer-sky.js?v=1';
 export const mobil = innerWidth < 700, RAD = Math.PI / 180, F = h => new THREE.Color(h);
@@ -62,7 +62,8 @@ export function havflate(U, r = 5200) {
 /** Setter sola, himmelen og disen. v er et tall i LYS, og mellomverdier gir en jevn overgang. */
 export function lagLys(M, Hi, U, { P, om } = {}) {
   return v => { const i = klem(v | 0, 0, LYS.length - 2), u = v - i, p = LYS[i], r = LYS[i + 1], tall = k => bl(p[k], r[k], u), tre = k => p[k].map((c, j) => bl(c, r[k][j], u)), fa = k => p[k].clone().lerp(r[k], u), midt = fa('midt'), topp = fa('topp'), S = fa('farge'), baand = (p.baand || F('#000')).clone().lerp(r.baand || F('#000'), u); M.lys({ az: tall('az'), el: tall('el'), styrke: tall('styrke'), farge: S, himmel: tall('himmel'), hf: fa('hf'), jf: fa('jf') }); Hi.sett(M, topp, midt, fa('sky'), fa('glod'), tre('d'), baand, bl(p.stj || 0, r.stj || 0, u)); if (U.uBaandF) { U.uBaandF.value.copy(baand); U.uBaandR.value.copy(M.sol.position).sub(M.sol.target.position).setY(0).normalize(); }
-    for (const q of P || []) { q.U.uHim.value.setRGB(...tre('him')); q.U.uJord.value.setRGB(...tre('jord')); q.U.uTaake.value.set(midt.r, midt.g, midt.b, tall('taake')); q.U.uTaakeD.value = tall('tett'); } U.uTaake.value.set(midt.r, midt.g, midt.b, tall('taake')); U.uTaakeD.value = tall('tett'); U.uHimF.value.copy(midt).lerp(topp, .5); if (om) om.uniforms.uSolH.value.copy(S).multiplyScalar(tall('styrke') * .32 * Math.sin(tall('el') * RAD) + tall('himmel') * .3); };
+    const dis = tall('tett') * (1 - .95 * myk(28, 72, M.k.el)); // rett ned er det nesten ingen dis, så overgangen fra kartet blir jevn
+    for (const q of P || []) { q.U.uHim.value.setRGB(...tre('him')); q.U.uJord.value.setRGB(...tre('jord')); q.U.uTaake.value.set(midt.r, midt.g, midt.b, tall('taake')); q.U.uTaakeD.value = dis; } U.uTaake.value.set(midt.r, midt.g, midt.b, tall('taake')); U.uTaakeD.value = dis; U.uHimF.value.copy(midt).lerp(topp, .5); if (om) om.uniforms.uSolH.value.copy(S).multiplyScalar(tall('styrke') * .32 * Math.sin(tall('el') * RAD) + tall('himmel') * .3); };
 }
 /** Beholder bare den største sammenhengende landflaten over en høyde. Resten er støy i målingene og blir hav. */
 function storst(T, over) { const [n, m] = T.n, H = T.H, hvem = new Int32Array(n * m), ko = new Int32Array(n * m); let nr = 0, best = 0, mest = 0; for (let s = 0; s < n * m; s++) { if (hvem[s] || H[s] <= over) continue; let a = 0, b = 1; ko[0] = s; hvem[s] = ++nr; while (a < b) { const k = ko[a++], x = k % n; for (const q of [x ? k - 1 : -1, x < n - 1 ? k + 1 : -1, k - n, k + n]) if (q >= 0 && q < n * m && !hvem[q] && H[q] > over) { hvem[q] = nr; ko[b++] = q; } } if (b > mest) { mest = b; best = nr; } } for (let i = 0; i < n * m; i++) if (hvem[i] !== best) H[i] = 0;

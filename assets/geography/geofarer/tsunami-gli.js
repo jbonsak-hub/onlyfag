@@ -2,7 +2,7 @@
    ned: fra kartet til en scene. Kartet flyr til stedet, scenen tones inn sett rett ovenfra i samme målestokk, og så vippes kameraet ned.
    opp: fra en scene til kartet. Kameraet løfter seg til det ser rett ned, og kartet tar over fra samme sted og flyr videre.
    inn: fra én scene til en annen. Kameraet går mot noe i den gamle scenen som ligner det første man ser i den nye.
-   via: et kamera å gå innom på vei ned, når steget ender et annet sted.
+   via: et kamera å gå innom på vei ned, når steget ender et annet sted. videre: et nytt mål mens kameraet ennå er på vei. Det legges oppå bevegelsen, så farten aldri gjør et hopp.
    Et sted er { lat, lon, retning, K: enheter per km, b: bredde i km, km: hvor mye kartet viser der }. x0 og z0 er midten når den ikke er midt i blokka. */
 import { klem } from '../trinn/trinn.js?v=1';
 const RAD = Math.PI / 180, JORD = 6371, NS = 'http://www.w3.org/2000/svg', myk = u => u * u * (3 - 2 * u), naa = () => performance.now(), GUL = '#ffcb3d', ROD = '#ff3b30';
@@ -21,7 +21,7 @@ export function lagGli(rigg, { kam, klar, vist, grenser }) {
   // Kameraet som viser akkurat det samme som kartet gjør nå
   const over = (o, k) => { const [x, z] = fraKart(o, rigg.K.lat, rigg.K.lon); return { ...rigg.ovenfra(o, k), x, z }; }, vent = ms => new Promise(ok => rigg.etter(ms, ok)), zoom = o => rigg.K.kmZoom(o.km);
   const rydKart = () => { const K = rigg.K; K.boks = null; rigg.over = null; rigg.tegnOver(); K.nål([]); rigg.kartmerker([]); K.tegnFigurer([]); };
-  const reis = (a, b, ms, f = myk) => { tur = { a, b, ms, f, t0: naa() }; ctx.be(); };
+  const reis = (a, b, ms, f = myk) => { tur = { a, b, ms, f, t0: naa(), mer: [] }; ctx.be(); };
   const lag = id => [...ctx.scene.children].find(e => e.dataset.lag === id);
   /** Det øverste laget toner alene, så den mørke bakgrunnen aldri skinner gjennom midt i overgangen. */
   function stil(id, ms = 560) { const A = lag(rigg.paa), B = lag(id); if (!A || !B || A === B) return; clearTimeout(rydd); const o = A.compareDocumentPosition(B) & 4; A.style.transition = `opacity ${o ? `0s ${ms}ms` : `${ms}ms`},visibility 0s ${ms}ms`; B.style.transition = o ? `opacity ${ms}ms` : 'none'; rydd = setTimeout(() => { A.style.transition = B.style.transition = ''; }, ms + 90); }
@@ -49,9 +49,10 @@ export function lagGli(rigg, { kam, klar, vist, grenser }) {
     hold = null; const fra = { ...mal, ...inn }; ctx.flytt(fra, 0); reis(fra, mal, 2000, u => 1 - (1 - u) ** 2.6); rigg.merker(x.m || [], 1400);
   }
   return {
+    videre(k, ms) { if (!tur) return ctx.flytt(k, ms); tur.mer.push({ k, ms, t0: naa() }); ctx.flytt(k, 0); },
     get hold() { return hold; }, get i() { return !!(tur || laas || naa() < lysT); }, get etterlys() { return naa() < lysT; }, ramme, stil,
     /** Kameraet i dette bildet. K er kameraet stegmotoren flytter på. */
-    kamera(K) { if (tur) { const { a, b, ms, f, t0 } = tur, u = klem((naa() - t0) / ms), k = f(u), A = typeof a === 'function' ? a() : a, B = typeof b === 'function' ? b() : b; for (const n in B) K[n] = n === 'd' ? A[n] * (B[n] / A[n]) ** k : A[n] + (B[n] - A[n]) * k; if (u >= 1) tur = null; } else if (laas) Object.assign(K, over(laas, K)); Object.assign(M.k, K); },
+    kamera(K) { if (tur) { const { a, b, ms, f, t0, mer } = tur; let u = klem((naa() - t0) / ms); const k = f(u), A = typeof a === 'function' ? a() : a, B = typeof b === 'function' ? b() : b; for (const n in B) K[n] = n === 'd' ? A[n] * (B[n] / A[n]) ** k : A[n] + (B[n] - A[n]) * k; let for1 = B; for (const m of mer) { const v = klem((naa() - m.t0) / m.ms); for (const n in m.k) if (n === 'd') K.d *= (m.k.d / for1.d) ** myk(v); else if (n in for1) K[n] += (m.k[n] - for1[n]) * myk(v); for1 = { ...for1, ...m.k }; u = Math.min(u, v); } if (u >= 1) tur = null; } else if (laas) Object.assign(K, over(laas, K)); Object.assign(M.k, K); },
     /** Går inn i et steg som har `gli`. Gir false når den vanlige overgangen skal brukes. */
     inn(x, n, o) {
       nr++; laas = tur = hold = null; lysT = 0; const g = x.gli, fra = rigg.paa; if (!g || o.tilbake || o.hopp || o.om || ctx.rolig.matches || !rigg.K) return false;
