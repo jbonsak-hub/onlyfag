@@ -1,9 +1,10 @@
 """Jordkloden med et stykke skåret ut, og verdenskartet med platene.
-Bruk: python kloden.py repo mappe [klode] [verden]. Kartet er nettstedets eget relieffkart, platene er linjene fra fagsamtale/data."""
+Bruk: python kloden.py repo mappe [klode] [verden] [alder] [land]. Kartet er nettstedets eget relieffkart, platene er linjene fra
+fagsamtale/data, og havbunnens alder er bildet i google-earth/age-of-lithosphere.kmz. «land» er kartet som flyttes i Pangea-figuren."""
 import sys, json
 from tegner import *
 from PIL import Image
-repo, mappe = sys.argv[1:3]; bare = sys.argv[3:] or ['klode', 'verden']
+repo, mappe = sys.argv[1:3]; bare = sys.argv[3:] or ['klode', 'verden', 'alder', 'land']
 KART = (np.asarray(Image.open(repo + '/assets/geography/physical-globe/earth-relief.webp').convert('RGB'), F) / 255.)
 KART = np.where(KART <= .04045, KART / 12.92, ((KART + .055) / 1.055) ** 2.4).astype(F)
 def slaa(lon, lat):
@@ -36,10 +37,37 @@ def klode(n=1000, aa=3):
 A_ = (1.340264, -.081106, .000893, .003796); M_ = math.sqrt(3) / 2; MIDT = 11.
 def ee(lon, lat): l = rad((np.asarray(lon, float) - MIDT + 540) % 360 - 180); o = np.arcsin(M_ * np.sin(rad(np.asarray(lat, float)))); return l * np.cos(o) / (M_ * (9 * A_[3] * o ** 8 + 7 * A_[2] * o ** 6 + 3 * A_[1] * o ** 2 + A_[0])), A_[3] * o ** 9 + A_[2] * o ** 7 + A_[1] * o ** 3 + A_[0] * o
 XM, YM = ee(MIDT + 179.9999, 0)[0], ee(0, 90)[1]
-def verden(W=1600, aa=2):
-    H = int(W * YM / XM); w, h = W * aa, H * aa; x, y = np.meshgrid(np.linspace(-XM, XM, w), np.linspace(YM, -YM, h)); o = y / A_[0]
+def rutenett(W, aa):
+    """Lengde- og breddegrad i hver piksel på kartet, og hva som er innenfor."""
+    H = int(W * YM / XM); x, y = np.meshgrid(np.linspace(-XM, XM, W * aa), np.linspace(YM, -YM, H * aa)); o = y / A_[0]
     for _ in range(9): o -= (A_[3] * o ** 9 + A_[2] * o ** 7 + A_[1] * o ** 3 + A_[0] * o - y) / (9 * A_[3] * o ** 8 + 7 * A_[2] * o ** 6 + 3 * A_[1] * o ** 2 + A_[0])
-    lat = np.degrees(np.arcsin(klem(np.sin(o) / M_, -1, 1))); l = np.degrees(M_ * x * (9 * A_[3] * o ** 8 + 7 * A_[2] * o ** 6 + 3 * A_[1] * o ** 2 + A_[0]) / np.cos(o)); inne = np.abs(l) < 180; C = slaa(l + MIDT, lat); g = C.mean(-1, keepdims=True); land = myk(-.01, .06, C[..., 0:1] - C[..., 2:3]); C = bl(C, g, .24); C = bl(C * .92, C * 1.02 + .012, land); C = malt(C); f = lambda a: a.reshape(H, aa, W, aa, -1).mean((1, 3)); Al = f(inne[..., None].astype(F)); ut = np.dstack([f(C * inne[..., None]) / np.maximum(Al, 1e-5), Al]); lagre(ut, mappe + '/verden.webp', q=77); print('verden', W, H)
+    lat = np.degrees(np.arcsin(klem(np.sin(o) / M_, -1, 1))); l = np.degrees(M_ * x * (9 * A_[3] * o ** 8 + 7 * A_[2] * o ** 6 + 3 * A_[1] * o ** 2 + A_[0]) / np.cos(o)); return H, lat, l, np.abs(l) < 180
+def skriv(C, inne, fil, W, H, aa, **k): f = lambda a: a.reshape(H, aa, W, aa, -1).mean((1, 3)); Al = f(inne[..., None].astype(F)); lagre(np.dstack([f(C * inne[..., None]) / np.maximum(Al, 1e-5), Al]), fil, **k)
+def alder(W=1100, aa=2):
+    """Havbunnens alder: fargene i kilden leses av mot skalaen der (36 felt på 5 millioner år, og noen få eldre) og males på nytt."""
+    import zipfile, io
+    z = zipfile.ZipFile(repo + '/assets/geography/google-earth/age-of-lithosphere.kmz'); n = {m.rsplit('/', 1)[-1]: m for m in z.namelist()}; K = Image.open(io.BytesIO(z.read(n['globalisochron.png']))).convert('RGBA'); Sk = np.asarray(Image.open(io.BytesIO(z.read(n['scale.png']))).convert('RGB'), int)
+    # feltene i skalaen: midt i hvert av de 47 like høye feltene, nedenfra og opp
+    xm = int(np.median(np.nonzero((Sk.sum(-1) < 30).sum(0) > Sk.shape[0] * .8)[0][[0, 5]])) + 28; sv = np.nonzero(Sk[:, xm].sum(-1) < 30)[0]; g_ = [v for v in np.split(sv, np.nonzero(np.diff(sv) > 1)[0] + 1) if len(v) == 1]; rute = (g_[-1][0] - g_[0][0]) / 45; y1 = g_[-1][0] + rute
+    P = np.array([Sk[int(y1 - (i + .5) * rute), xm] for i in range(47)], float); print('skala', rute, P[0], P[35:38].tolist())
+    A = np.asarray(K.resize((3000, 1500), Image.BOX), F); best = np.full(A.shape[:2], 9e9, F); id_ = np.zeros(A.shape[:2], np.int16)
+    for i, p in enumerate(P):
+        if i == 36: continue
+        e = ((A[..., :3] - p) ** 2).sum(-1); m = e < best; best[m] = e[m]; id_[m] = i
+    mh = np.zeros(id_.shape, bool); mh[400:520, 1560:1850] = True      # den aller yngste stripa er mørkerød i kilden, nesten som den aller eldste. Eldre enn 180 er bare bunnen av Middelhavet.
+    ar = np.where(id_ < 36, id_ * 5 + 2.5, np.where(mh, 200., 1.)).astype(F); ok = (A[..., 3] > 128) & (best < 5200); print('dekning', ok.mean(), 'over 180', (ok & (id_ > 36)).mean())
+    from scipy.ndimage import distance_transform_edt, median_filter
+    i = distance_transform_edt(~ok, return_distances=True, return_indices=True); ar = ar[tuple(i[1])]; ar = gaussian_filter(median_filter(ar, 5), 1.6); naer = i[0] < 7        # fyll små hull langs ryggene
+    H, lat, l, inne = rutenett(W, aa); lon = (l + MIDT + 540) % 360 - 180; u = np.clip((lon + 180) / 360 * 3000 - .5, 0, 2998.9); v = np.clip((90 - lat) / 180 * 1500 - .5, 0, 1498.9); p, q = u.astype(int), v.astype(int); a, b = u - p, v - q; g = lambda M: (M[q, p] * (1 - a) + M[q, p + 1] * a) * (1 - b) + (M[q + 1, p] * (1 - a) + M[q + 1, p + 1] * a) * b
+    t = g(ar); dekk = myk(.35, .65, g(naer.astype(F))); K0 = slaa(lon, lat); gr = K0.mean(-1, keepdims=True); land = np.maximum(myk(-.005, .03, K0[..., :2].max(-1, keepdims=True) - K0[..., 2:3]), myk(.36, .5, gr)); hav = farge(klem(t / 180), *ALDER); rel = klem(1 + 1.5 * (gr - gaussian_filter(gr, (5 * aa, 5 * aa, 0))) / np.maximum(gr, .04), .75, 1.3); hav = hav * rel
+    C = bl(lin('#8fa6b5') * (.8 + 1.0 * gr), hav, dekk[..., None]); tl = gaussian_filter(gr, (3 * aa, 3 * aa, 0)); C = bl(C, lin('#d6d9d8') * klem(.74 + .62 * (gr - tl) / np.maximum(tl, .08) + .3 * tl, .4, 1.1), land); skriv(malt(C), inne, mappe + '/alder.webp', W, H, aa, q=80); print('alder', W, H)
+ALDER = ((0, '#ffe98a'), (.06, '#ffc94d'), (.2, '#f58a3c'), (.38, '#d9484f'), (.56, '#9b3276'), (.75, '#5a2f86'), (1, '#22235f'))      # lys og varm er ung, mørk og kald er gammel
+def land(W=1440):
+    """Landet i dag uten havet, i et rett gradnett. Fargen er roligere enn i de andre kartene."""
+    H = W // 2; lon, lat = np.meshgrid(np.linspace(-180, 180, W * 2, endpoint=False) + 90 / W, 90 - (np.arange(H * 2) + .5) * 90 / H); K0 = slaa(lon, lat); gr = K0.mean(-1, keepdims=True); tl = gaussian_filter(gr, (5, 5, 0)); C = bl(K0, gr, .2) * klem(1 + .5 * (gr - tl) / np.maximum(tl, .05), .7, 1.4); C = C.reshape(H, 2, W, 2, 3).mean((1, 3)); lagre(np.dstack([malt(C), np.ones((H, W), F)]), mappe + '/land.webp', q=72, gjennomsiktig=False); print('land', W, H)
+def verden(W=1400, aa=2):
+    H, lat, l, inne = rutenett(W, aa)
+    C = slaa(l + MIDT, lat); g = C.mean(-1, keepdims=True); land = myk(-.01, .06, C[..., 0:1] - C[..., 2:3]); C = bl(C, g, .24); C = bl(C * .92, C * 1.02 + .012, land); C = malt(C); skriv(C, inne, mappe + '/verden.webp', W, H, aa, q=74); print('verden', W, H)
     # linjene for platene, forenklet, i enheter der kartet er 1000 bredt
     from shapely.geometry import LineString
     from shapely.ops import linemerge
@@ -59,5 +87,5 @@ def verden(W=1600, aa=2):
         a = min(pil, key=lambda p: math.hypot(((p[0] - lon + 540) % 360 - 180) * math.cos(rad(lat)), p[1] - lat)); q = rad(a[2]); d = .6; x0, y0 = ee(a[0], a[1]); x1, y1 = ee(a[0] + d * math.sin(q) / math.cos(rad(a[1])), a[1] + d * math.cos(q)); return [round(float(500 + x0 * k), 1), round(float((YM - y0) * k), 1), round(float(math.degrees(math.atan2(-(y1 - y0), x1 - x0)))), a[3], a[4]], a[:2]
     steder = [('spr', *s) for s in ((-17, 65), (-30, 45), (-44, 24), (-13, -5), (-14, -28), (-108, -12), (-112, -40), (68, -5), (60, -30), (100, -48), (-150, -58), (37, 20), (5, 80), (-88, 1))] + [('kol', *s) for s in ((-72, -22), (-76, -40), (-97, 15), (143, 38), (147, 18), (-173, -20), (108, -10), (94, 12), (-165, 52), (85, 28), (160, 52), (27, 34), (-60, 16), (154, -7), (-79, -2))] + [('gli', *s) for s in ((-121, 36), (168, -44), (-132, 54), (36, 33), (-70, 19), (-35, 53))]
     alle = [[t_, *naer(a, b)[0]] for t_, a, b in steder]; json.dump({'stor': [1000, round(1000 * YM / XM, 1)], **ut, 'piler': alle}, open(mappe + '/plater.json', 'w'), separators=(',', ':')); print(alle); navn = {'Stillehavsplata': (-150, 8), 'Nordamerikanske': (-98, 50), 'Søramerikanske': (-56, -14), 'Nazca': (-88, -18), 'Afrikanske': (18, 4), 'Eurasiske': (75, 56), 'Australske': (134, -26), 'Antarktiske': (60, -72), 'Arabiske': (46, 23), 'Indiske': (79, 14), 'Filippinske': (133, 18)}; print({n: [round(float(500 + ee(*p)[0] * k)), round(float((YM - ee(*p)[1]) * k))] for n, p in navn.items()})
-for f in (klode, verden):
+for f in (klode, verden, alder, land):
     if f.__name__ in bare: f()

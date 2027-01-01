@@ -9,7 +9,7 @@ const mobil = innerWidth < 700, APNING = 54, NS = 'http://www.w3.org/2000/svg';
 const K0 = { x: -26, y: 4, z: -88, d: mobil ? 620 : 560, az: -4, el: 62, fov: 30, bredt: 1.34 };
 const K1 = { x: -31, y: -11, z: -74, d: mobil ? 590 : 508, az: 15, el: 25, fov: 30, bredt: 1.34 };
 const K2 = { x: -66, y: -20, z: -72, d: mobil ? 640 : 500, az: 26, el: 28, fov: 30, bredt: 1.5 }; // når havet begynner å vokse
-const K3 = { x: -177, y: -13, z: -70, d: mobil ? 900 : 672, az: 29, el: 32, bredt: 1.7 }; // når havet er så bredt som i dag
+const K3 = { x: -166, y: -20, z: -70, d: mobil ? 900 : 730, az: 29, el: 32, bredt: 1.7 }; // når havet er så bredt som i dag
 const F1 = new THREE.Color(), F2 = new THREE.Color(), blandet = (L, u) => { const i = Math.min(L.length - 2, u * (L.length - 1) | 0); return '#' + F1.set(L[i]).lerp(F2.set(L[i + 1]), u * (L.length - 1) - i).getHexString(); };
 /* Lyset gjennom scenen: dag, lav sol og kveld */
 const LYS = { farge: ['#fff3e0', '#ffe0ba', '#ffcb9a'], hf: ['#cfe4ff', '#c3d0ee', '#94a8d8'], jf: ['#6b5a48', '#625045', '#4e4044'], topp: ['#4d86ba', '#456f9c', '#22365a'], midt: ['#cfe2ee', '#f2dcc0', '#eab083'], bunn: ['#12283a', '#15283a', '#0e1828'] }, lysFor = u => Object.fromEntries(Object.entries(LYS).map(([k, L]) => [k, blandet(L, u)]));
@@ -28,7 +28,7 @@ export default async function (rigg, ctx) {
       m: [{ id: 'gro', t: 'Grønland', p: pa(-545, -110), klasse: 'plate' }, { id: 'nor', t: 'Norge', p: pa(210, -270), klasse: 'plate' }] },
     { t: 'Havet vokser', p: 'Grønland gled vestover. I sprekken midt i havet steg magma opp og størknet til ny havbunn. Derfor er havbunnen yngst i midten og eldst langs kantene.\nHavet vokser fortsatt 1,5–2 centimeter i året. Kanten av kontinentet som ligger under vann, heter <b>kontinentalsokkelen</b>.', k: K2, kms: 2600,
       s: { scene: 50, ma: 0, akam: 1, astr: 1, akup: 0, agrav: 0, amag: 1, alava: 1, aild: 0, aapen: 1, aT: APNING, akveld: 0 }, spor: { akup: [0, 3000], agrav: [0, 3000], aild: [0, 1800], akveld: [0, 2600], aT: [2400, 12000, 'myk', 0] }, ms: 14600,
-      m: [{ id: 'gro', t: 'Grønland', p: pa(-560, -190, 0, true), klasse: 'plate' }, { id: 'nor', t: 'Norge', p: pa(210, -270), klasse: 'plate' }, { id: 'km', t: '384 km', p: () => A && A.pa((KYST - A.s.F / K) * .3, 0, 9), klasse: 'tall' }, { id: 'ny', t: 'Ny havbunn', p: () => A && [A.midt(-340), 2, -88], klasse: 'navn' }, { id: 'sok', t: 'Kontinentalsokkelen', p: pa(-120, -400), d: [10, -74] }],
+      m: [{ id: 'gro', t: 'Grønland', p: pa(-560, -190, 0, true), klasse: 'plate' }, { id: 'nor', t: 'Norge', p: pa(210, -270), klasse: 'plate' }, { id: 'km', t: '384 km', p: () => A && A.pa((KYST - A.s.F / K) * .3, 0, 9), klasse: 'tall' }, { id: 'ny', t: 'Ny havbunn', p: () => A && [A.midt(-340), 2, -88], klasse: 'navn' }, { id: 'sok', t: 'Kontinentalsokkelen', p: pa(-120, -400), d: mobil ? [-46, -56] : [-6, -70] }],
       styr: [{ type: 'spill', navn: 'Tida', var: 'aT', fra: 0, til: APNING, sek: 12, vis: v => v > APNING - .05 ? 'I dag' : `${fmt(APNING - v)} mill. år siden` }] },
   ];
   return {

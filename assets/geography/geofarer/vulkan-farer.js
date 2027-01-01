@@ -60,6 +60,6 @@ export default async function (rigg, ctx) {
     lever: (S, n, i) => n === 20 ? i < 17 : n === 21 ? S.fKl > 13.2 : n === 22 ? true : n === 23 ? true : n === 24 ? true : n === 25,
     scene(S, n, t, dt, K, i) { const A = N[n]; teller.hidden = !TELL[i]; if (!A) return; if (TELL[i]) { const q = TELL[i](S); if (teller.q !== q) teller.textContent = teller.q = q; }
       if (n === 22 && i === 8 && S.fLah > 0) { const u = myk(.1, 1, S.fLah / 2.42); M.k.z = bl(K.z, -120, u); M.k.d = K.d * (300 / 620) ** u; M.k.el = bl(K.el, 24, u); M.k.y = bl(K.y, 8, u); }
-      A.oppdater(S, t, M); if (n === 20 && A.naar) { sett('herculaneum', i === 5 && S.fMin > A.naar(...A.sted.herculaneum)); sett('pompeii', i === 6 && S.fMin > A.naar(...A.sted.pompeii)); } },
+      A.kamera?.(S.fKl); A.oppdater(S, t, M); if (n === 20 && A.naar) { sett('herculaneum', i === 5 && S.fMin > A.naar(...A.sted.herculaneum)); sett('pompeii', i === 6 && S.fMin > A.naar(...A.sted.pompeii)); } },
     ut() { teller.hidden = true; } };
 }

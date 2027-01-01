@@ -4,6 +4,7 @@
   brudd     hvor mye havbunnen hevet og senket seg, og når bruddet var framme
   havbunn   farger på havbunnen i blokka ved Sumatra (kjør utsnitt.py sumatra først)
   storegga  bølgen over Norskehavet etter Storeggaraset, hvert 5. minutt i 4 timer. Startbølgen er en enkel gjetning, så bare formen og veien er til å stole på
+  omland    satellittbilde av landet rundt blokka ved Tafjord, til overgangen fra kartet
   strand    sjøen som trekker seg ut og kommer inn over en tenkt strand, ruter på 2 meter, med hus som stenger for vannet
 
 Bølgen er regnet ut med lineære gruntvannslikninger (bare tyngde og dyp, ingen friksjon og ingen oversvømmelse) på et rutenett på 5 bueminutter.
@@ -179,6 +180,12 @@ def strandpakk():
         Image.fromarray(A).save(f'{UT}/{navn}.webp', quality=q, method=6); print('  ', navn, A.shape, os.path.getsize(f'{UT}/{navn}.webp') // 1024, 'kB')
     velg = np.arange(0, 260)[:150]; R = np.stack([np.round(np.stack(spor)[:, 0][:, velg] / SX * 255), np.round((np.stack(spor)[:, 1][:, velg] / SZ + 1) * 255)], -1).clip(0, 255).astype('u1'); kod = lambda x: base64.b64encode(x.tobytes()).decode()
     f = f'{UT}/tsunami-strand.json'; json.dump(dict(nx=nx, nz=nz, sx=SX, sz=SZ, kol=kol, lav=-8, hoy=11, tider=[round(float(t), 1) for t in tider], hus=HUS, bunn=kod(np.round(b * 100).astype('<i2')), rusk=kod(R), nrusk=len(velg)), open(f, 'w'), separators=(',', ':')); print('   json', os.path.getsize(f) // 1024, 'kB')
+
+def omland():
+    u = U.STEDER['tafjord']; S, w = 44, 1024; la, lo = U.punkter(dict(u, l=S, b=S), w, w); m = S / w; z = math.ceil(math.log2(2 * math.pi * 6371 * math.cos(math.radians(u['lat'])) / 256 / m))
+    B = U.lys(U.prov(U.SAT, 'sat', z, la, lo, .5), u); h = U.prov(U.DEM, 'dem', z, la, lo, .8); gz, gx = np.gradient(h, m * 1000); n = np.stack([-gx * 1.1, -gz * 1.1, np.ones_like(h)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True)
+    a = math.radians(-50 - u['retning'] + 90); s = np.array([math.sin(a), -math.cos(a), 1.1]); s /= np.linalg.norm(s); B = B * (.42 + .8 * np.clip((n * s).sum(-1), 0, 1)[..., None])
+    f = f'{UT}/tsunami-tafjord-om.webp'; Image.fromarray((np.clip(B, 0, 1) * 255 + .5).astype('u1')).save(f, quality=46, method=6); print('   omland', w, os.path.getsize(f) // 1024, 'kB')
 
 if __name__ == '__main__':
     os.makedirs(UT, exist_ok=True)
