@@ -33,7 +33,7 @@ export class Bor {
     this.U = { uTid: tid, uTopp: { value: 9 }, uNed: { value: 0 }, uOlje: { value: -1e3 }, uBunn: { value: -50 } };
     this.m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: this.U, transparent: true, depthWrite: false, vertexShader: 'uniform float uTopp,uNed;varying vec2 vP;void main(){float y=mix(uNed-.9,uTopp,position.y+.5);vP=vec2(position.x*2.6,y);gl_Position=projectionMatrix*modelViewMatrix*vec4(vP.x,y,0.,1.);}', fragmentShader: `precision highp float;varying vec2 vP;uniform float uTid,uTopp,uNed,uOlje,uBunn;
       #include <common>
-      void main(){float x=abs(vP.x),y=vP.y,e=fwidth(vP.x)*1.1,for1=step(uBunn*.34,y),for2=step(uBunn*.68,y),b=.30+.11*for2+.12*for1,a=1.-smoothstep(b-e,b,x);float k=clamp(1.-x/b,0.,1.);vec3 c=mix(vec3(.16,.19,.21),vec3(.93,.95,.96),smoothstep(0.,.75,k*(.72+.28*smoothstep(.1,-.1,vP.x))));c*=1.-.28*step(.86,fract(y/3.2));
+      void main(){float x=abs(vP.x),y=vP.y,e=fwidth(vP.x)*1.1,for1=step(uBunn*.34,y),for2=step(uBunn*.68,y),b=.36+.12*for2+.14*for1,a=1.-smoothstep(b-e,b,x);float k=clamp(1.-x/b,0.,1.);vec3 c=mix(vec3(.16,.19,.21),vec3(.93,.95,.96),smoothstep(0.,.75,k*(.72+.28*smoothstep(.1,-.1,vP.x))));c*=1.-.28*step(.86,fract(y/3.2));
         float o=smoothstep(.05,-.05,y-uOlje)*(1.-smoothstep(b*.52-e,b*.52+e*.5,x));c=mix(c,mix(vec3(.05,.018,.004),vec3(.50,.19,.03),smoothstep(.35,.9,sin(y*1.5-uTid*5.)*.5+.5)*.8),o);
         float d=y-uNed;if(d<1.1){float kr=.30+.52*smoothstep(1.1,.25,d)*smoothstep(-.9,-.1,d)+.02;a=1.-smoothstep(kr-e,kr,x);float w=sin((d*2.2+vP.x*1.6)*5.+uTid*9.);c=mix(vec3(.28,.25,.20),vec3(.86,.72,.42),.5+.5*w*(1.-x));}
         gl_FragColor=vec4(c,a*step(uNed-.9,y));

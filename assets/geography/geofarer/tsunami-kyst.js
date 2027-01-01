@@ -16,7 +16,7 @@ const TT = new Float32Array(N + 1); { let s = 0; for (let i = 0; i <= N; i++) { 
 export const reise = x => { if (x < -L / 2) return (x + L / 2) / V0; const f = klem((x + L / 2) / L) * N, i = Math.min(N - 1, f | 0); return bl(TT[i], TT[i + 1], f - i); };
 /** Hvor toppen av bølgen er etter t sekunder. */
 export const sted = t => { if (t <= 0) return -L / 2 + t * V0; let a = 0, b = N; while (b - a > 1) { const m = (a + b) >> 1; TT[m] < t ? a = m : b = m; } return -L / 2 + L * (a + klem((t - TT[a]) / (TT[b] - TT[a]))) / N; };
-export const LAND = reise(S0), SLUTT = LAND + 7.5;
+export const STRAND = S0, LAND = reise(S0), SLUTT = LAND + 7.5;
 // Bølgen som funksjon av tida etter toppen: bratt foran, lang og slak bak, og så en dal
 const form = p => p < 0 ? Math.exp(-((p / .46) ** 2)) : Math.exp(-((p / 1.15) ** 2)) - .36 * klokke(p, 2.5, .7);
 export function lagKyst() {
@@ -35,7 +35,7 @@ export function lagKyst() {
   // Vrakgods og gjørme
   const nv = 190, vrak = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .9 }), nv); { const c = new THREE.Color(); for (let i = 0; i < nv; i++) vrak.setColorAt(i, c.set(['#6b4f33', '#8a6b47', '#4d3a28', '#a58a63', '#c9bfa8', '#8f4f3d', '#55606b'][i % 7])); } vrak.castShadow = vrak.receiveShadow = true; vrak.frustumCulled = false; G.add(vrak);
   const lera = (() => { const n = 90, m = 120, x0 = S0 - 52, x1 = S0 + 82, p = [], c = [], I = []; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const x = bl(x0, x1, i / (n - 1)), z = -B * (1 - j / (m - 1)), y = b.hoyde(x, z), q = ru(x * .09, z * .09, 4); p.push(x, y + .22, z); c.push(.27 + .1 * q, .2 + .08 * q, .125 + .06 * q, myk(-.5, 1.5, y) * myk(13 - 3.5 * q, 7.5, y) * (.55 + .7 * myk(.36, .62, q))); if (i && j) { const a = j * n + i; I.push(a - n - 1, a - 1, a - n, a - n, a - 1, a); } } const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g2.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g2.setIndex(I); g2.computeVertexNormals(); const M = new THREE.Mesh(g2, new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, roughness: .55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); M.receiveShadow = true; M.renderOrder = 1; G.add(M); return M; })();
-  const A0 = 3.3, flate = (x, tid) => { const s = S0 - 12, a = A0 * vekst(Math.min(x, s)) * (x > S0 ? bl(1, .52, klem((x - S0) / 64)) : 1); return a * form((tid - reise(x)) / 1.45); }, gaatt = (x, tid) => tid - reise(x) + .45; let sist = null, sistH = -1;
+  const A0 = 3.3, flate = (x, tid) => { const s = S0 - 12, a = A0 * vekst(Math.min(x, s)) * (x > S0 ? bl(1, .52, klem((x - S0) / 64)) * myk(S0 + 88, S0 + 62, x) : 1); return a * form((tid - reise(x)) / 1.45); }, gaatt = (x, tid) => tid - reise(x) + .45; let sist = null, sistH = -1;
   return { G, b, vann, L, B, flate, sted, toppen: (tid, z = 0) => { const x = sted(tid); return [x, flate(x, tid), z]; },
     /** tid: sekunder siden toppen gikk inn fra venstre. hjem: 0–1, sjarken går mot havna etterpå. */
     tegn(t, tid, hjem = 0) { vann.tid(t); vann.U.uTone.value = .95 * (1 - myk(LAND - 1.6, LAND - .2, tid));

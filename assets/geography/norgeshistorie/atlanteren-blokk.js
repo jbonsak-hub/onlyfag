@@ -50,7 +50,7 @@ async function hent(navn, deler) {
 
 export async function atlanter() {
   const G = { x0: VEST, x1: -230 }, N = { x0: -500, x1: OST }, [[nG, nN], [fG, fN], bilde] = await Promise.all([hent('atlanteren-land.bin', [{ n: 147, m: 258, ...G }, { n: 322, m: 258, ...N }]), hent('atlanteren-foer.bin', [{ n: 35, m: 65, ...G }, { n: 76, m: 65, ...N }]), new THREE.TextureLoader().loadAsync(fil('atlanteren-land.webp').href)]);
-  const foer = s => { const f = s < 0 ? fG : fN; return (x, z) => { const h = f(x, z); return h > 0 ? h * (.74 + .6 * ru(x * .021 + 4, z * .021, 3)) : h; }; }, naa = f => (x, z) => { const h = f(x, z); return h > 0 ? h * .8 : h; }, hA = { '-1': foer(-1), 1: foer(1) }, hB = { '-1': naa(nG), 1: naa(nN) };
+  const foer = s => { const f = s < 0 ? fG : fN, g = s < 0 ? fN : fG; return (x, z) => { const h = f(x, z); return h > 0 ? h * (.74 + .6 * ru(x * .021 + 4, z * .021, 3)) : Math.max(h, Math.min(g(x, z), -.12)); }; }, naa = f => (x, z) => { const h = f(x, z); return h > 0 ? h * .8 : h; }, hA = { '-1': foer(-1), 1: foer(1) }, hB = { '-1': naa(nG), 1: naa(nN) };
 
   /* Kolonnene fra vest til øst: Grønland, sokkelen, havbunn, ryggen, havbunn, sokkelen, Norge. Havbunnen sitter fast i plata si og dukker opp ved ryggen. */
   const f = mobil ? .5 : 1, nL = Math.round(92 * f), nS = Math.round(26 * f), nH = Math.round(92 * f), nT = Math.round(54 * f), nR = Math.round(138 * f), nz = Math.round(206 * f), D = [0, .35, .8, 1.5, 2.3, 3.3, 4.5, 6, 8, AX], dE = 552.5 / nH;

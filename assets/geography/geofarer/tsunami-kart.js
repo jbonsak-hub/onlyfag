@@ -7,7 +7,7 @@ const bane = (k, pro, P, lukk) => { k.beginPath(); for (let i = 0; i < P.length;
 const strek = (k, b, f) => { k.lineWidth = b; k.strokeStyle = f; k.stroke(); };
 /** Burma-plata som en flate, og gropa som en linje med tagger mot plata som ligger øverst. a: 0–1 */
 export function plater(k, pro, a) {
-  if (a < .01) return; k.globalAlpha = a; k.lineJoin = k.lineCap = 'round'; bane(k, pro, [...GROP, ...BAK], true); k.fillStyle = 'rgba(232,178,112,.34)'; k.fill(); strek(k, 1.4, 'rgba(255,232,198,.75)'); const P = [...GROP, ...SOR.slice(2)]; bane(k, pro, P); strek(k, 7, 'rgba(6,19,31,.55)'); strek(k, 3.6, '#ff7055');
+  if (a < .01) return; k.globalAlpha = a; k.lineJoin = k.lineCap = 'round'; bane(k, pro, [...GROP, ...BAK], true); k.fillStyle = 'rgba(255,186,104,.36)'; k.fill(); strek(k, 1.4, 'rgba(255,232,198,.75)'); const P = [...GROP, ...SOR.slice(2)]; bane(k, pro, P); strek(k, 7, 'rgba(6,19,31,.55)'); strek(k, 3.6, '#ff7055');
   let rest = 12; const q = []; for (let i = 0; i < P.length; i += 2) q.push(pro(P[i + 1], P[i])); k.fillStyle = '#ff7055'; k.strokeStyle = 'rgba(6,19,31,.55)'; k.lineWidth = 1.5; for (let i = 1; i < q.length; i++) { const [x0, y0] = q[i - 1], [x1, y1] = q[i], l = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / l, uy = (y1 - y0) / l; while (rest < l) { const x = x0 + ux * rest, y = y0 + uy * rest; k.beginPath(); k.moveTo(x - ux * 6, y - uy * 6); k.lineTo(x + ux * 6, y + uy * 6); k.lineTo(x + uy * 10, y - ux * 10); k.closePath(); k.stroke(); k.fill(); rest += 27; } rest -= l; } k.globalAlpha = 1;
 }
 /** Stedene bølgen når: minutter etter skjelvet (målt), og hvor navnet står. */

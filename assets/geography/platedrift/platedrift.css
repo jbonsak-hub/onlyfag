@@ -6,3 +6,4 @@
 .pl .b3-strek,.pl .b3-merker{z-index:1}
 .pl-natt{fill:#071a33;opacity:0;transition:opacity .4s}[data-theme=dark] .pl-natt{opacity:.38}
 [data-theme=dark] .pl-sky{filter:brightness(.55)}
+.pl-foto{position:absolute;right:10px;bottom:8px;z-index:2;margin:0;padding:3px 8px;border-radius:8px;background:#06121fb3;color:#fff;font-size:11px}

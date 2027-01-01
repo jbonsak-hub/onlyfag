@@ -41,7 +41,7 @@ STEDER = {
   # Hawaii sett fra sør, med havbunnen rundt. Snittet går 8 km foran toppen av Mauna Loa, og Mauna Kea ligger bak
   'maunaloa': dict(lat=20.1675, lon=-155.6, l=300, b=170, retning=90, n=(401, 229), px=2048, zs=10, zd=9),
   # Nevado del Ruiz i Colombia sett fra øst: byen Armero foran, vulkanen bakerst og elvedalen laharen fulgte i 1985, imellom
-  'ruiz': dict(lat=4.9256, lon=-75.128, l=40, b=60, retning=350, n=(281, 421), px=1440, zs=12, zd=12, q=70),
+  'ruiz': dict(lat=4.9256, lon=-75.128, l=40, b=60, retning=350, n=(281, 421), px=1440, zs=12, zd=12, q=70, om=170, omq=58, ompx=1024),
   # Beerenberg på Jan Mayen sett fra nord
   'beerenberg': dict(lat=71.075, lon=-8.17, l=34, b=26, retning=270, n=(341, 261), px=1536, zs=12, zd=11, hav=True),
   # Fuji sett fra sør. Snittet går 1,2 km foran toppen, så både snøen og lagene synes. Innsjøen Kawaguchi ligger bak
