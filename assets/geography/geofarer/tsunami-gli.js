@@ -3,7 +3,7 @@
    opp: fra en scene til kartet. Kameraet løfter seg til det ser rett ned, og kartet tar over fra samme sted og flyr videre.
    inn: fra én scene til en annen. Kameraet går mot noe i den gamle scenen som ligner det første man ser i den nye.
    via: et kamera å gå innom på vei ned, når steget ender et annet sted. videre: et nytt mål mens kameraet ennå er på vei. Det legges oppå bevegelsen, så farten aldri gjør et hopp.
-   Et sted er { lat, lon, retning, K: enheter per km, b: bredde i km, km: hvor mye kartet viser der }. x0 og z0 er midten når den ikke er midt i blokka. */
+   Et sted er { scene: nummeret på scenen, lat, lon, retning, K: enheter per km, b: bredde i km, km: hvor mye kartet viser der }. x0 og z0 er midten når den ikke er midt i blokka. */
 import { klem } from '../trinn/trinn.js?v=1';
 const RAD = Math.PI / 180, JORD = 6371, NS = 'http://www.w3.org/2000/svg', myk = u => u * u * (3 - 2 * u), naa = () => performance.now(), GUL = '#ffcb3d', ROD = '#ff3b30';
 const midt = o => [o.x0 ?? 0, o.z0 ?? -o.b * o.K / 2];
@@ -57,6 +57,7 @@ export function lagGli(rigg, { kam, klar, vist, grenser }) {
     inn(x, n, o) {
       nr++; laas = tur = hold = null; lysT = 0; const g = x.gli, fra = rigg.paa; if (!g || o.tilbake || o.hopp || o.om || ctx.rolig.matches || !rigg.K) return false;
       const start = () => { rigg.nyttSteg(); M.grenser = x.grenser || grenser; M.dra.az = M.dra.el = 0; rigg.merker([]); rigg.sceneNr = ctx.s.scene; };
+      if (fra === '3d' && g.opp && g.opp.scene !== vist()) return false; // klikket seg videre før scenen kom fram: vanlig overtoning
       if (x.kart) { if (fra !== '3d' || !g.opp) return false; start(); opp(g.opp, () => rigg.visKart(x.kart).catch(e => console.warn(e))); return true; }
       if (fra === 'kart') { if (!g.ned) return false; start(); ned(g.ned, x, n); return true; }
       if (vist() === x.s?.scene) return false; if (g.opp && g.ned) { start(); opp(g.opp, () => ned(g.ned, x, n)); return true; } if (g.inn) { start(); gjennom(g.inn, x, n); return true; } return false;
