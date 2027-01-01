@@ -33,7 +33,7 @@ return lagFane(rigg, D, { s0, k0: { x, y, d }, steg: [
 - Kartsteg: `kart` som i `docs/blokk3d.md`. Navn med `d` får strek her også, og alle navn holdes innenfor bildet. `inn: zoomTil(rigg, { … }, vent)` viser først et vidt kart og zoomer så inn én gang. `m` kan være en funksjon. Den leses på nytt når kartet er framme, så alderen på øyene i Hawaii kommer med selv om eleven svarer underveis. `skarpt: { p, km, maks }` henter flybilder helt nær (Carrizo).
 - Kameraet og tallene gjelder til et senere steg endrer dem. Setter du `a` i `k` i ett steg, må steget etter sette den tilbake.
 - Blar noen videre før en bevegelse er ferdig, henter `trinn.js` resten inn på et knapt halvsekund. Testen prøver dette i hver fane, for uten det blir tegningen stående halvferdig i alle stegene etter.
-- Fra 1440 × 810 og oppover vokser kortet, knappene og navnene i takt med vinduet, så de bakerste i klasserommet kan lese. Regelen står to steder og må være lik: `--s` i `platedrift.css` og `skala()` i `tegn.js`.
+- Fra 1440 × 810 og oppover vokser kortet, knappene og navnene i takt med vinduet. Det er felles for alle sidene og står i `docs/blokk3d.md`. Tegningene her regner selv med `skala()`, også på kartet (`over.egen`).
 
 ## Hvordan de tegnede stedene begynner
 

@@ -135,6 +135,10 @@ Overgangen fra kart til blokk ser best ut når landet rundt har samme lysstyrke 
 - Har et materiale en egen `onBeforeCompile`, må det også ha sin egen `customProgramCacheKey`. Ellers kan to steder få samme ferdige program, og det ene ser ut som det andre.
 - `geofarer/vulkan-farer-*.js` bytter ut linjer i shaderne fra `blokk.js` og `steder.js`. Endres teksten i dem, må vulkansteg 26–28, 30, 31 og 33 ses på igjen.
 
+### Storskjerm
+
+Fra 1440 × 810 og oppover vokser kortet, knappene, navnene og det som er tegnet på kartet, i takt med vinduet, så de bakerste i klasserommet kan lese. Regelen står to steder og må være lik: `--s` nederst i `trinn.css` og `skala()` i `trinn.js`. En tegning med `over` får mål som på en vanlig skjerm, og lerretet forstørrer den. Regner den selv med skalaen, settes `over.egen = true`. Ny CSS med faste mål skrives `calc(14*var(--s,1px))`.
+
 ### Trege maskiner og telefon på tvers
 
 Går en animasjon tregere enn 30 bilder i sekundet, senker `Motor.fart` oppløsningen på 3D-bildet trinnvis, ned til omtrent halvparten. Automatiske tester tegner alltid skarpt. Telefon på tvers (under 460 punkter høy) har tettere kort, så tekst, spak og knapp får plass ved siden av bildet.
@@ -143,6 +147,7 @@ Går en animasjon tregere enn 30 bilder i sekundet, senker `Motor.fart` oppløsn
 
 - Går det galt å hente en del, kartet eller en 3D-scene, sier kortet eller bildet fra med «Prøv igjen». `ctx.melding(tekst, igjen)` viser en slik beskjed over bildet.
 - `engang(last, etter)` i `samle.js` laster hver 3D-scene én gang. Feiler den, glemmes løftet, så neste forsøk henter den på nytt.
+- Kartet vises først når selve kartbildet er der. Tar det tid, står det «Laster …». Da blir ikke navn og rammer stående på mørk bunn.
 - Uten 3D-grafikk får eleven beskjed om å prøve en annen nettleser eller maskin.
 - Går bredden forbi 700 piksler, for eksempel når nettbrettet snus, lastes siden på nytt på samme steg. Figurene er bygd for enten smal eller bred flate.
 
