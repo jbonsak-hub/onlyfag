@@ -19,7 +19,7 @@ export function vent(rigg, ctx, n, p, klar) {
 }
 /** Neste steg er et kart. Bildet fra 3D-scenen blir liggende over kartet til kartet er skarpt, men høyst tre sekunder, og tones så bort. */
 export function tilKart(rigg, ctx) {
-  frys(rigg.M, ctx.s.scene, () => false); const f = fast; if (!f) return; let t0 = 0; f.c.style.visibility = 'visible'; f.c.style.opacity = 1; ctx.scene.append(f.c); // Utenfor 3D-laget, for det toner bort når kartet kommer
+  frys(rigg.M, ctx.s.scene, () => false); const f = fast; if (!f) return; let t0 = 0; Object.assign(f.c.style, { width: '100%', height: '100%', visibility: 'visible', opacity: 1 }); ctx.scene.append(f.c); // Utenfor 3D-laget, for det toner bort når kartet kommer
   const se = () => { if (fast !== f) return; if (rigg.paa === 'kart') t0 ||= naa(); if (!ctx.steg.kart || t0 && naa() - t0 > 250 && (rigg.K.skarp || naa() - t0 > 3000)) bort(); else setTimeout(se, 80); }; se();
 }
 /** Gjør stegene klare for bytte av scene. Når bildet toner over i en ny scene, står kameraet allerede riktig og glir bare litt nærmere. Steg som flytter kameraet selv, har fly: true.

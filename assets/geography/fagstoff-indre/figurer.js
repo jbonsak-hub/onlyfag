@@ -168,11 +168,12 @@ function jordskjelv(f) {
 }
 
 // ---- 7. Bergarter ----
-const STEIN = [['Størknet', [['granitt', 'Granitt', 'Størknet sakte i dypet'], ['basalt', 'Basalt', 'Størknet raskt på overflata']]], ['Avsatt', [['sandstein', 'Sandstein', 'Sand som er presset sammen'], ['kalkstein', 'Kalkstein', 'Skall av dyr fra havet']]], ['Omdannet', [['gneis', 'Gneis', 'Presset og varmet opp']]]];
+/* Gruppe, så [bilde, navn, hvordan den ble til, sted i Norge]. Stedene er kontrollert i docs/indre-krefter-fakta/norge-1.md og norge-2.md. */
+const STEIN = [['Størknet', [['granitt', 'Granitt', 'Størknet sakte i dypet', 'Monolitten i Oslo'], ['basalt', 'Basalt', 'Størknet raskt på overflata', 'Kolsås']]], ['Avsatt', [['sandstein', 'Sandstein', 'Sand som er presset sammen', 'Ringerike'], ['kalkstein', 'Kalkstein', 'Skall av dyr fra havet', 'Hovedøya']]], ['Omdannet', [['gneis', 'Gneis', 'Presset og varmet opp', 'Geiranger']]]];
 const KR = [['1 Magma stivner', 11.5, 48], ['2 Fjellet slites ned', 64, 9], ['3 Sand og leire presses sammen', 79, 36], ['4 Trykk og varme gjør om steinen', 78, 84], ['5 Noe smelter', 51, 95.3]];
 function bergarter(f) {
   f.innerHTML = `<div class="kretslop">${scene({ fil: 'kretslop', b: 1118, h: 700, k: 'snittbilde', alt: 'Landskap skåret over: vulkan, fjell, elv, hav og lag av stein som presses ned, omdannes og smelter', navn: KR,
-    t: pil([232, 470], [250, 400], [222, 290], { br: 11, k: 'varm' }) + pil([520, 130], [640, 150], [690, 228], { br: 11 }) + pil([742, 300], [850, 306], [912, 366], { br: 11 }) + pil([880, 452], [760, 470], [668, 548], { br: 11 }) + pil([600, 612], [500, 655], [396, 640], { br: 11 }) + pil([262, 650], [212, 600], [196, 500], { br: 11, k: 'varm' }) })}${nummer(KR)}<div class="steiner">${STEIN.map(([t, l]) => `<section style="--n:${l.length}"><h3>${t}</h3><ul>${l.map(s => `<li>${bilde(s[0], 300, 300)}<b>${s[1]}</b><span>${s[2]}</span></li>`).join('')}</ul></section>`).join('')}</div></div>`; passPaa(f);
+    t: pil([232, 470], [250, 400], [222, 290], { br: 11, k: 'varm' }) + pil([520, 130], [640, 150], [690, 228], { br: 11 }) + pil([742, 300], [850, 306], [912, 366], { br: 11 }) + pil([880, 452], [760, 470], [668, 548], { br: 11 }) + pil([600, 612], [500, 655], [396, 640], { br: 11 }) + pil([262, 650], [212, 600], [196, 500], { br: 11, k: 'varm' }) })}${nummer(KR)}<div class="steiner">${STEIN.map(([t, l]) => `<section style="--n:${l.length}"><h3>${t}</h3><ul>${l.map(s => `<li>${bilde(s[0], 300, 300)}<b>${s[1]}</b><span>${s[2]}</span><span class="sted">${s[3]}</span></li>`).join('')}</ul></section>`).join('')}</div></div>`; passPaa(f);
 }
 
 // ---- 8. Norge ----

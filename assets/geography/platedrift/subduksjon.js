@@ -17,7 +17,7 @@ export function subduksjon(o) {
   const X = [...rekke(-4, 560, 94, x => x), 640, 760, 1000, 2400], under = (f, S, O) => X.map(x => [x, Math.max(ved(O, x), Math.min(f(x, S), topp(x) - .5))]);
   const VY = S => HAV ? 39 : ved(over(S), N.vx), VB = HAV ? 96 : 74, VH = S => (HAV ? 76 : 80) * S.v ** .85, kon = u => .3 * (1 - u) + .7 * (1 - u) ** 1.75; // vulkanen: halve bredden ved foten, og høyden
   const kjegleprofil = (S, k) => { const h = VH(S) * k, w = VB * (.35 + .65 * k) * (.5 + .5 * S.v), y = VY(S), r = 5; return [...rekke(0, 1, 14, u => [N.vx - r - (w - r) * kon(u), y - h * u]), [N.vx, y - h + 3.4 * S.v], ...rekke(1, 0, 14, u => [N.vx + r + (w - r) * kon(u), y - h * u])]; };
-  const smX = N.vx - 2, smY = HAV ? 184 : 158, gang = S => `M${smX} ${smY - 4}C${smX + 20} ${smY - 34} ${N.vx - 15} ${smY - 58} ${N.vx - 1} 40S${N.vx + 4} ${VY(S) - 6} ${N.vx} ${(VY(S) - VH(S) + 3).toFixed(1)}`;
+  const smX = N.vx - 2, smY = HAV ? 184 : 158, gang = S => gangkurver(S).map((c, i) => (i ? 'C' : `M${c[0].join(' ')}C`) + c.slice(1).map(p => p.map(v => v.toFixed(1)).join(' ')).join(' ')).join('');
   const FOKUS = HAV ? [[-26, 3, 0], [44, -2, 0], [104, 4, 0], [158, 26, 0], [226, 24, 1], [292, 28, 1], [352, 24, 1], [428, 28, 2], [492, 24, 2]] : [[-20, 4, 0], [56, -2, 0], [116, 2, 0], [176, 24, 0], [250, 26, 1], [318, 22, 1], [384, 28, 1], [468, 24, 2], [548, 26, 2]];
   const FF = ['#ffd257', '#ff8a5c', '#b58cf0'];
 
@@ -83,8 +83,10 @@ export function subduksjon(o) {
     lever: S => o.lever?.(S) ?? true,
   };
 
-  /** Punktene på magmaens vei opp, for gnistene */
-  function gangpunkter(S) { const e = VY(S) - VH(S) + 3, a = [[smX, smY - 4], [smX + 20, smY - 34], [N.vx - 15, smY - 58], [N.vx - 1, 40]], c = [[N.vx - 1, 40], [2 * (N.vx - 1) - (N.vx - 15), 80 - (smY - 58)], [N.vx + 4, VY(S) - 6], [N.vx, e]], q = (p, u) => [0, 1].map(j => (1 - u) ** 3 * p[0][j] + 3 * (1 - u) ** 2 * u * p[1][j] + 3 * (1 - u) * u * u * p[2][j] + u ** 3 * p[3][j]); return u => u < .5 ? q(a, u * 2) : q(c, u * 2 - 1); }
+  /** Magmaens vei opp, i to kurver. Den går aldri høyere enn bakken eller vulkanen som er bygd til nå. */
+  function gangkurver(S) { const e = VY(S) - VH(S) + 3; return [[[smX, smY - 4], [smX + 20, smY - 34], [N.vx - 15, smY - 58], [N.vx - 1, 40]], [[N.vx - 1, 40], [N.vx + 13, Math.max(138 - smY, e)], [N.vx + 4, Math.max(VY(S) - 6, e)], [N.vx, e]]]; }
+  /** Punktene på veien, for gnistene */
+  function gangpunkter(S) { const [a, c] = gangkurver(S), q = (p, u) => [0, 1].map(j => (1 - u) ** 3 * p[0][j] + 3 * (1 - u) ** 2 * u * p[1][j] + 3 * (1 - u) * u * u * p[2][j] + u ** 3 * p[3][j]); return u => u < .5 ? q(a, u * 2) : q(c, u * 2 - 1); }
   /** Snittet gjennom vulkanen: lag på lag av lava og aske */
   function kjeglen(b, S) {
     b.g('vulkan', { o: myk(0, .04, S.v), f: 'vulkan' }, () => {
