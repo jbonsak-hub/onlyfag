@@ -1,6 +1,7 @@
 /* En havbunnsplate synker. Samme tegning brukes for Andesfjellene (plata over er et kontinent) og Marianene (plata over er også havbunn).
    Nullpunktet er havflata rett over gropa. Nedover er pluss. Høyder er tegnet rundt fem ganger for store.
-   S: syn hvor langt ned plata har nådd (0–1) · gli hvor langt den har flyttet seg · kile sand som er skrapt av · skj skjelv · vann · smelt · mag · v vulkan · fj fjell og tykk skorpe · pil */
+   S: syn hvor langt ned plata har nådd (0–1) · gli hvor langt den har flyttet seg · kile sand som er skrapt av · skj skjelv · vann · smelt · mag · v vulkan · fj fjell og tykk skorpe · pil ·
+   flat 1 når begge platene ligger flate, kant i kant, og 0 når den ene er bøyd ned */
 import { bland, blend, bolger, fro, gnist, linje, myk, rekke, royk, ru, skyer, ved } from './tegn.js?v=1';
 import { fjell, kjegle, legg } from './land.js?v=1';
 import { lagPlate } from './plate.js?v=1';
@@ -14,7 +15,7 @@ export function subduksjon(o) {
     ? [[-6, N.grop], [10, N.grop - 5 - 9 * S.kile], [34, 84 - 8 * S.kile], [62, 62], [96, 46], [130, 40], [150, 39], [262, 38], [330, 41], [420, 40], [700, 42], [2400, 42]]
     : [[-4, N.grop], [14, N.grop - 7 - 11 * S.kile], [40, 50 - 9 * S.kile], [62, 20], [79, 0], [92, -7], [130, -11 - 9 * f], [168, -13 - 15 * f], [200, -14 - 21 * f], [240, -15 - 25 * f], [284, -14 - 27 * f], [304, -14 - 46 * f], [320, -14 - 40 * f], [336, -13 - 62 * f], [356, -13 - 38 * f], [374, -12 - 52 * f], [394, -12 - 80 * f], [412, -11 - 56 * f], [428, -11 - 40 * f], [448, -11 - 58 * f], [466, -10 - 50 * f], [492, -10 - 24 * f], [530, -9 - 12 * f], [600, -8 - 2 * f], [720, -7], [2400, -7]]; };
   const skB = (x, S) => HAV ? 53 : blend(50, 58, myk(80, 400, x)) + 30 * S.fj * Math.exp(-(((x - 330) / 150) ** 2)), plB = (x, S) => HAV ? blend(84, 108, myk(240, 620, x)) : blend(98, 132, myk(200, 620, x)) + 20 * S.fj * Math.exp(-(((x - 330) / 190) ** 2));
-  const X = [...rekke(-4, 560, 94, x => x), 640, 760, 1000, 2400], under = (f, S, O) => X.map(x => [x, Math.max(ved(O, x), Math.min(f(x, S), topp(x) - .5))]);
+  const X = [...rekke(-4, 560, 94, x => x), 640, 760, 1000, 2400];
   const VY = S => HAV ? 39 : ved(over(S), N.vx), VB = HAV ? 96 : 74, VH = S => (HAV ? 76 : 80) * S.v ** .85, kon = u => .3 * (1 - u) + .7 * (1 - u) ** 1.75; // vulkanen: halve bredden ved foten, og høyden
   const kjegleprofil = (S, k) => { const h = VH(S) * k, w = VB * (.35 + .65 * k) * (.5 + .5 * S.v), y = VY(S), r = 5; return [...rekke(0, 1, 14, u => [N.vx - r - (w - r) * kon(u), y - h * u]), [N.vx, y - h + 3.4 * S.v], ...rekke(1, 0, 14, u => [N.vx + r + (w - r) * kon(u), y - h * u])]; };
   const smX = N.vx - 2, smY = HAV ? 184 : 158, gang = S => gangkurver(S).map((c, i) => (i ? 'C' : `M${c[0].join(' ')}C`) + c.slice(1).map(p => p.map(v => v.toFixed(1)).join(' ')).join(' ')).join('');
@@ -39,16 +40,7 @@ export function subduksjon(o) {
       b.p('glo', `M${smX - 150} ${smY - 78}h300v156h-300z`, { fill: 'url(#pl-smelte)', o: S.smelt * .96, f: 'smelte' });
       PL.tegn(b, 'pl', e, S.gli);
       // plata over
-      const skorpe = under(skB, S, O), bunn = under(plB, S, O), oo = O.filter(p => p[0] >= -4), flate = oo;
-      b.klipp('pl-over', linje([...flate, ...[...skorpe].reverse()]) + 'Z');
-      b.p('stivo', linje([...skorpe, ...[...bunn].reverse()]) + 'Z', { fill: HAV ? '#4c7f86' : 'url(#pl-stiv)', f: 'plata-over' }); b.p('stivok', linje([...skorpe, ...[...bunn].reverse()]) + 'Z', { fill: 'url(#pl-seig)', opacity: .5 });
-      b.p('bunnk', linje(bunn), { fill: 'none', stroke: '#1d1a26', 'stroke-width': 3, opacity: .22 });
-      b.p('skorpe', linje([...flate, ...[...skorpe].reverse()]) + 'Z', { fill: HAV ? '#a9c9b2' : 'url(#pl-skorpe)', f: 'skorpa-over' });
-      b.g('lagene', { 'clip-path': 'url(#pl-over)' }, () => {
-        if (!HAV) { for (let k = 0; k < 8; k++) { const n = k / 8 + .03, lag = (q, id, at) => b.p(id, () => { const P = []; for (let x = 0; x <= 1160; x += x < 620 ? 9 : 60) { const a = ved(O, x), c = Math.min(skB(x, S), topp(x)), env = Math.exp(-(((x - 320) / 165) ** 2)), y = blend(a, c, q); P.push([x, y + S.fj * env * 9 * Math.sin((x + k * 9) / 15.5) * (1 - q * .55) + 1.6 * ru(x * .02, k)]); } return linje(P); }, at); lag(n + .055, 'lagb' + k, { fill: 'none', stroke: k % 2 ? '#8a6049' : '#f4dcae', 'stroke-width': k % 2 ? 3.4 : 5, opacity: k % 2 ? .28 : .3 }); lag(n, 'lag' + k, { fill: 'none', stroke: '#6f4b3b', 'stroke-width': .8, opacity: .42 }); } b.fast('stein', () => b.p('stein1', 'M-10 -140H2400V150H-10Z', { fill: 'url(#pl-stein)', opacity: .5 })); }
-        b.fast('kornet', () => b.p('korn1', 'M-10 -140H2400V150H-10Z', { fill: 'url(#pl-korn)', opacity: .55 }));
-      });
-      b.p('skille', linje(skorpe), { fill: 'none', stroke: HAV ? '#234e57' : '#5a4238', 'stroke-width': 1.5, opacity: .55 });
+      const oo = plataOver(b, '', S, O, topp);
       // sand og leire som blir skrapt av og hoper seg opp ved gropa
       b.g('kile', { f: 'sandkile' }, () => { const w = 24 + 54 * S.kile, n = 5, yo = x => ved(O, x) + .3, sp = i => { const a = .6 * w * i / n, c = w * i / n, A = [a - 4 * (1 - i / n), topp(a) - .3], C = [c - 5 * (1 - i / n), yo(c)]; return rekke(0, 1, 6, u => [blend(A[0], C[0], u ** 1.15), blend(A[1], C[1], u ** .8)]); };
         for (let i = 0; i < n; i++) { const a = sp(i), c = sp(i + 1), x0 = a[6][0], x1 = c[6][0]; b.p('kile' + i, linje([...a, ...rekke(x0, x1, 3, x => [x, yo(x)]), ...c.reverse()]) + 'Z', { fill: ['#dcc793', '#cdb47c', '#d8c28b', '#c6ab73', '#d2ba82'][i], stroke: '#7f6a41', 'stroke-width': 1.1, 'stroke-linejoin': 'round' }); } });
@@ -61,7 +53,7 @@ export function subduksjon(o) {
       b.p('vann', linje([...vann, ...bunnv]) + 'Z', { fill: 'url(#pl-vann)', opacity: HAV ? .8 : .9, f: 'hav' });
       if (HAV) magma();
       b.fast('straaler', () => { let d = ''; for (let i = 0; i < 16; i++) { const x = -1000 + i * 78 + 30 * fro(i), w = 9 + 22 * fro(i + 4), h = 34 + 16 * fro(i + 7); if (x > (HAV ? 900 : 30)) continue; d += `M${x} 0h${w}l${-h * .5 - 6} ${h}h${-w - 8}Z`; } b.p('straale', d, { fill: '#d8f6f6', opacity: .07 }); });
-      b.p('flate', linje(oo.filter(p => p[0] >= (HAV ? 0 : 78))), { fill: 'none', stroke: HAV ? '#dcead2' : '#7f8553', 'stroke-width': HAV ? 1.2 : 3.4, 'stroke-linejoin': 'round', opacity: HAV ? .7 : 1 }); if (!HAV) b.p('flate2', linje(oo.filter(p => p[0] >= 78).map(([x, y]) => [x, y - 1.6])), { fill: 'none', stroke: '#c9c58c', 'stroke-width': 1.1, opacity: .85 });
+      b.g('flaten', { o: 1 - S.flat }, () => flatelinje(b, '', oo)); b.g('for', { o: S.flat, f: 'flate-plater' }, () => b.fast('for1', () => flatePlater(b, S)));
       // piler på platene
       b.g('piler', { o: S.pil, f: 'piler' }, () => { pil(b, 'p1', -206, N.bunn + N.tykk * .55, 0, 104); if (HAV) pil(b, 'p2', 470, 76, 180, 58); else pil(b, 'p2', 470, 84, 180, 84); });
       b.g('pilned', { o: S.piln }, () => { const a = pkt(blend(sA + 40, e - 150, klem(S.syn * 1.3))); const n = [a[0] - 44 * Math.sin(a[2]), a[1] + 44 * Math.cos(a[2])]; pil(b, 'p3', n[0], n[1], a[2] * 180 / Math.PI, 92); });
@@ -83,6 +75,31 @@ export function subduksjon(o) {
     },
     lever: S => o.lever?.(S) ?? true,
   };
+
+  /** Plata over. O er overflata, lav gir oversiden av plata under, som den aldri går lavere enn. n skiller den flate utgaven fra den vanlige. */
+  function plataOver(b, n, S, O, lav) {
+    const grense = f => X.map(x => [x, Math.max(ved(O, x), Math.min(f(x, S), lav(x) - .5))]), skorpe = grense(skB), bunn = grense(plB), flate = O.filter(p => p[0] >= -4);
+    b.klipp('pl-over' + n, linje([...flate, ...[...skorpe].reverse()]) + 'Z');
+    b.p('stivo' + n, linje([...skorpe, ...[...bunn].reverse()]) + 'Z', { fill: HAV ? '#4c7f86' : 'url(#pl-stiv)', f: 'plata-over' }); b.p('stivok' + n, linje([...skorpe, ...[...bunn].reverse()]) + 'Z', { fill: 'url(#pl-seig)', opacity: .5 });
+    b.p('bunnk' + n, linje(bunn), { fill: 'none', stroke: '#1d1a26', 'stroke-width': 3, opacity: .22 });
+    b.p('skorpe' + n, linje([...flate, ...[...skorpe].reverse()]) + 'Z', { fill: HAV ? '#a9c9b2' : 'url(#pl-skorpe)', f: 'skorpa-over' });
+    b.g('lagene' + n, { 'clip-path': `url(#pl-over${n})` }, () => {
+      if (!HAV) { for (let k = 0; k < 8; k++) { const q0 = k / 8 + .03, lag = (q, id, at) => b.p(id, () => { const P = []; for (let x = 0; x <= 1160; x += x < 620 ? 9 : 60) { const a = ved(O, x), c = Math.min(skB(x, S), lav(x)), env = Math.exp(-(((x - 320) / 165) ** 2)), y = blend(a, c, q); P.push([x, y + S.fj * env * 9 * Math.sin((x + k * 9) / 15.5) * (1 - q * .55) + 1.6 * ru(x * .02, k)]); } return linje(P); }, at); lag(q0 + .055, 'lagb' + n + k, { fill: 'none', stroke: k % 2 ? '#8a6049' : '#f4dcae', 'stroke-width': k % 2 ? 3.4 : 5, opacity: k % 2 ? .28 : .3 }); lag(q0, 'lag' + n + k, { fill: 'none', stroke: '#6f4b3b', 'stroke-width': .8, opacity: .42 }); } b.fast('stein' + n, () => b.p('stein1' + n, 'M-10 -140H2400V150H-10Z', { fill: 'url(#pl-stein)', opacity: .5 })); }
+      b.fast('kornet' + n, () => b.p('korn1' + n, 'M-10 -140H2400V150H-10Z', { fill: 'url(#pl-korn)', opacity: .55 }));
+    });
+    b.p('skille' + n, linje(skorpe), { fill: 'none', stroke: HAV ? '#234e57' : '#5a4238', 'stroke-width': 1.5, opacity: .55 });
+    return flate;
+  }
+  /** Før eleven har svart på hvem som synker: begge platene ligger flate, kant i kant */
+  function flatePlater(b, S0) {
+    const S = { ...S0, fj: 0, kile: 0, v: 0 }, O = HAV ? [[-4, 41], [150, 40], [330, 41], [700, 42], [2400, 42]] : [[-4, 42], [12, 40], [34, 27], [56, 9], [79, 0], ...over(S).filter(p => p[0] > 79)];
+    b.p('for-sjo', 'M-2400 0H2400V9H-2400Z', { fill: '#3f8ba8' }); b.p('for-luft', 'M-2400 8H2400V21H-2400Z', { fill: 'url(#pl-himmel)' }); b.p('for-natt', 'M-2400 0H2400V60H-2400Z', { class: 'pl-natt' });
+    b.p('for-mantel', 'M-4000 20H4200V2600H-4000Z', { fill: 'url(#pl-mantel)' }); b.p('for-mantel2', 'M-1800 20H2400V1400H-1800Z', { fill: 'url(#pl-drag)', opacity: .8 });
+    PL.flat(b, 'for-pl', -5.5); const oo = plataOver(b, '0', S, O, () => 1e4);
+    b.p('for-vann', linje([[-2200, 0], ...(HAV ? [[2400, 0]] : [[79, 0]]), ...oo.filter(p => HAV || p[0] < 79).reverse(), [-5, N.bunn - 2], [-2200, N.bunn - 2]]) + 'Z', { fill: 'url(#pl-vann)', opacity: HAV ? .8 : .9 });
+    flatelinje(b, '0', oo);
+  }
+  function flatelinje(b, n, oo) { b.p('flate' + n, linje(oo.filter(p => p[0] >= (HAV ? 0 : 78))), { fill: 'none', stroke: HAV ? '#dcead2' : '#7f8553', 'stroke-width': HAV ? 1.2 : 3.4, 'stroke-linejoin': 'round', opacity: HAV ? .7 : 1 }); if (!HAV) b.p('flate2' + n, linje(oo.filter(p => p[0] >= 78).map(([x, y]) => [x, y - 1.6])), { fill: 'none', stroke: '#c9c58c', 'stroke-width': 1.1, opacity: .85 }); }
 
   /** Magmaens vei opp, i to kurver. Den går aldri høyere enn bakken eller vulkanen som er bygd til nå. */
   function gangkurver(S) { const e = VY(S) - VH(S) + 3, h = 40 - e, k = .4 * h / (smY - 98); return [[[smX, smY - 4], [smX + 20, smY - 34], [N.vx - 15, smY - 58], [N.vx - 1, 40]], [[N.vx - 1, 40], [N.vx - 1 + 14 * k, 40 - .4 * h], [N.vx + 3, 40 - .74 * h], [N.vx, e]]]; }
