@@ -106,7 +106,8 @@ export function lagFane(rigg, D, { steg, s0, k0, mer = {} }) {
     scene(S, t, dt, K) { T.bilde(D, S, t, K); }, lever: (S, i) => D.lever?.(S, steg[i]) ?? true,
     vedSteg(x, n, o) { const m = x.m || [], naar = v => o.tilbake ? 500 : v.vent ?? x.mms ?? 950, alt = m.filter(v => T.merker.has(v.id ?? v.t)); if (o.hopp || rigg.ctx.rolig.matches) { T.navn(m); return; } T.navn(alt); for (const t of new Set(m.map(naar))) rigg.etter(t, () => { T.navn(m.filter(v => alt.includes(v) || naar(v) <= t)); rigg.ctx.be(); }); },
     ut() { T.navn([]); flybilde(rigg, null); }, ...mer }), inn = del.inn;
-  del.inn = function (x, n, o) { flybilde(rigg, x.skarpt); inn.call(this, x, n, o); }; return del;
+  // tegnOver må kjenne tilstanden før kartet tegnes første gang. Ellers havner ikke navnene på plass når bevegelse er slått av
+  del.inn = function (x, n, o) { flybilde(rigg, x.skarpt); inn.call(this, x, n, o); if (x.kart) rigg.tegnOver(rigg.ctx.s, 0); }; return del;
 }
 /** Brukes som inn på et kartsteg: kartet vises først bredt (steget sitt eget kart), og så kommer ett rolig zoom inn til naer. */
 export const zoomTil = (rigg, naer, vent = 2600) => (ctx, o) => { if (o.tilbake || ctx.rolig.matches) rigg.visKart(kartvis(rigg, naer), ctx.rolig.matches); else rigg.etter(vent, () => rigg.visKart({ ms: 2800, ...kartvis(rigg, naer) })); };

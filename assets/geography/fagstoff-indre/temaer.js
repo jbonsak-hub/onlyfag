@@ -49,7 +49,6 @@ export const ORD = {
   kaledonske: ['Den kaledonske fjellkjeden', 'Fjellkjede dannet da kontinentene Laurentia og Baltika kolliderte for omtrent 430–400 millioner år siden. Norge var en del av Baltika. Restene preger norsk berggrunn.'],
   skyvedekke: ['Skyvedekke', 'Et stort flak av berg som er skjøvet inn over annet berg da to kontinenter kolliderte.'],
   oslofeltet: ['Oslofeltet', 'Et belte fra Langesund til Mjøsa der jordskorpa ble strukket, sank inn og fikk vulkaner for rundt 310–260 millioner år siden.'],
-  sokkel: ['Kontinentalsokkel', 'Den relativt grunne, undersjøiske fortsettelsen av et kontinent fram til sokkelkanten.'],
 };
 const PLATEDRIFT = { t: 'Platedrift og landformer', href: '/prototyper/platedrift-og-landformer.html' }, drift = h => ({ t: 'Se det skje', href: PLATEDRIFT.href + '#' + h }), FARER = '/geografi.html#indre-geofarer';
 /* De sju tilfellene i temaet om plategrenser. type: kol (mot hverandre), spr (fra hverandre), gli (forbi hverandre), hot (midt på plata). */
@@ -72,9 +71,9 @@ export const GRENSER = [
 export const TYPER = { kol: 'Mot hverandre', spr: 'Fra hverandre', gli: 'Forbi hverandre', hot: 'Hotspot' };
 /* Norges historie: [bilde, når, i millioner år siden?, hva, setning] */
 export const NORGE = [
-  ['grunnfjell', '2 900–900', 1, 'Grunnfjellet', 'Magma stivner, og fjellkjeder reiser seg og slites ned. Igjen ligger gneis og granitt.'],
+  ['grunnfjell', '2 900–900', 1, 'Grunnfjellet', 'Magma stivner, og fjellkjeder reiser seg og slites ned. Igjen ligger [[grunnfjell|grunnfjellet]] av gneis og granitt.'],
   ['hav', '538–419', 1, 'Et grunt, varmt hav', 'Landet ligger sør for ekvator. Dyr fra havet er fossiler ved Oslofjorden i dag.'],
-  ['fjellkjede', '430–400', 1, 'To kontinenter kolliderer', 'Skandinavia og Grønland støter sammen. Flak av berg skyves inn over landet.'],
+  ['fjellkjede', '430–400', 1, 'To kontinenter kolliderer', 'Skandinavia og Grønland støter sammen, og [[kaledonske|en fjellkjede]] reiser seg. [[skyvedekke|Flak av berg]] skyves inn over landet.'],
   ['oslofeltet', '310–260', 1, 'Oslofeltet sprekker', 'Skorpa strekkes og synker, og det kommer vulkaner fra Langesund til Mjøsa.'],
   ['nordsjoen', '160–140', 1, 'Opphavet til oljen', 'Svart slam med døde alger samler seg i Nordsjøen. Mye senere blir det til olje.'],
   ['atlanteren', '55', 1, 'Atlanterhavet åpner seg', 'Norge og Grønland glir fra hverandre, og havet imellom blir stadig bredere.'],
@@ -105,6 +104,6 @@ export const TEMAER = [
     { id: 'tsunami', fane: 'Tsunami', kort: 'Når havbunnen løftes, løftes vannet også.', p: ['Et stort jordskjelv kan løfte havbunnen noen meter. Vannet over følger med, og en [[tsunami]] brer seg ut til begge sider.', 'På dypt vann er bølgen lav og like rask som et fly. Inne ved land bremser den og blir høy.', 'Skred og vulkaner kan også lage tsunami.'] },
   ] },
   { id: 'bergarter', fane: 'Bergarter', t: 'Bergarter og kretsløpet', kort: 'Stein blir til ny stein.', lenke: { t: 'Berggrunn og løsmasser i Norge', href: '/geografi.html#indre-geologiske-kart' },
-    p: ['Magma stivner til [[størkning|størkningsbergart]].', 'Regn, is og elver sliter fjellet ned til sand og leire, som presses sammen til [[avsetning|avsetningsbergart]].', 'Dypt nede gjør trykk og varme steinen om til [[omdannet|omdannet bergart]]. Blir det varmt nok, smelter den, og runden begynner på nytt.'] },
+    p: ['En [[bergart]] består av ett eller flere [[mineral|mineraler]] og kan bli til på tre måter.', 'Magma stivner til [[størkning|størkningsbergart]].', 'Regn, is og elver sliter fjellet ned til sand og leire, som presses sammen til [[avsetning|avsetningsbergart]].', 'Dypt nede gjør trykk og varme steinen om til [[omdannet|omdannet bergart]]. Blir det varmt nok, smelter den, og runden begynner på nytt.'] },
   { id: 'norge', fane: 'Norge', t: 'Norges geologiske historie', kort: 'Gammelt berg, ungt landskap.', p: [], lenke: { t: 'Se hele historien', href: '/geografi.html#indre-historie' }, rute: 1 },
 ];

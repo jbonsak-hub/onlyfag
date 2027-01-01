@@ -2,7 +2,7 @@
    Alle temaer har samme form: tekst til venstre, én figur til høyre. Tekstene står i temaer.js, figurene i figurer.js og lenkene i lenker.js. */
 import { TEMAER, ORD, TYPER } from './temaer.js?v=1';
 import { B, DELER, LYS } from './snitt.js?v=1';
-import { FIGUR, fakta } from './figurer.js?v=1';
+import { FIGUR, fakta, TEGN } from './figurer.js?v=1';
 import { LENKER, FORENKLET, USIKKERT, KILDER } from './lenker.js?v=1';
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], app = $('#app'), rot = document.documentElement, rolig = matchMedia('(prefers-reduced-motion: reduce)'), smal = matchMedia('(max-width: 760px)');
 const IKON = { lys: '<path d="M20 14.5A8.5 8.5 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>', lukk: '<path d="m6 6 12 12m0-12L6 18"/>', videre: '<path d="M5 12h14M13 6l6 6-6 6"/>', tilbake: '<path d="M19 12H5M11 6l-6 6 6 6"/>', ut: '<path d="M8 16 18 6M9 6h9v9"/>', fil: '<path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/>', lenke: '<path d="M10 14a4.500 4.500 0 0 0 6.400 0l3-3A4.500 4.500 0 0 0 13 4.600l-1 1M14 10a4.500 4.500 0 0 0-6.400 0l-3 3A4.500 4.500 0 0 0 11 19.400l1-1"/>' };
@@ -30,7 +30,7 @@ function lag(t) {
 function fyll({ e, t }, s) {
   const d = s || t, kort = t.rute && s;
   $('h2', e).innerHTML = kort ? s.t : t.t;
-  $('.innmat', e).innerHTML = `${kort ? `<p class="type ${s.type}"><button type="button" class="ord" data-ord="${{ kol: 'kollisjonssone', spr: 'spredningssone', gli: 'glidegrense', hot: 'hotspot' }[s.type]}" aria-expanded="false">${TYPER[s.type]}</button></p>` : d.kort ? `<p class="kort">${d.kort}</p>` : ''}${d.p?.length ? `<div class="tekst">${d.p.map(p => `<p>${sats(p)}</p>`).join('')}</div>` : ''}${kort ? `<dl class="sammen"><div><dt>Landform</dt><dd>${s.form}</dd></div><div><dt>Eksempel</dt><dd>${s.sted}</dd></div></dl>${fakta(s, 1)}` : ''}<div class="lenker">${kort ? `<a class="tilbake" href="#${t.id}">${ikon('tilbake')}Alle sju</a>` : ''}${lenke(d.lenke || t.lenke)}</div>`;
+  $('.innmat', e).innerHTML = `${kort ? `<p class="type ${s.type}"><button type="button" class="ord" data-ord="${{ kol: 'kollisjonssone', spr: 'spredningssone', gli: 'glidegrense', hot: 'hotspot' }[s.type]}" aria-expanded="false">${TYPER[s.type]}</button></p>` : d.kort ? `<p class="kort">${d.kort}</p>` : ''}${t.id === 'grenser' && !s ? TEGN : ''}${d.p?.length ? `<div class="tekst">${d.p.map(p => `<p>${sats(p)}</p>`).join('')}</div>` : ''}${kort ? `<dl class="sammen"><div><dt>Landform</dt><dd>${s.form}</dd></div><div><dt>Eksempel</dt><dd>${s.sted}</dd></div></dl>${fakta(s, 1)}` : ''}<div class="lenker">${kort ? `<a class="tilbake" href="#${t.id}">${ikon('tilbake')}Alle sju</a>` : ''}${lenke(d.lenke || t.lenke)}</div>`;
   for (const a of $$('.valg a', e)) a.hash === `#${t.id}-${s?.id}` ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
 }
 function vis(adresse, fokus) {
@@ -40,7 +40,7 @@ function vis(adresse, fokus) {
   document.title = (t ? (t.rute && s ? s.t : t.t) + ' | ' : '') + 'Fagstoff: indre krefter | OnlyFag';
   if (t) {
     const L = laget[id] ??= lag(t); for (const [k, v] of Object.entries(laget)) v.e.hidden = k !== id; fyll(L, s); L.fig.side?.(s?.id); if (bytte) L.fig.start?.();
-    $('#lysmaske g').innerHTML = LYS[id].map(e => `<ellipse cx="${e[0]}" cy="${e[1]}" rx="${e[2]}" ry="${e[3]}"/>`).join('');
+    $('#lysmaske g').innerHTML = (LYS[`${id}-${s?.id}`] || LYS[id]).map(e => `<ellipse cx="${e[0]}" cy="${e[1]}" rx="${e[2]}" ry="${e[3]}"/>`).join('');
     if (fokus && (bytte || t.rute)) { $('h2', L.e).focus({ preventScroll: true }); }
   }
   lokator(); if (smal.matches && (bytte || t?.rute)) scrollTo(0, 0); $('.snitt').inert = !!t; $('.oversikt').inert = !!t; felt.inert = !t;
@@ -67,8 +67,8 @@ function lukkOrd(tilbake) { if (!ordet) return; const b = ordet; b.setAttribute(
 
 // ---- vinduene ----
 const hode = (id, t) => `<header><h2 id="${id}">${t}</h2><button type="button" class="rund" data-lukk aria-label="Lukk" title="Lukk">${ikon('lukk')}</button></header>`, lenkeliste = l => l.map(([t, h]) => `<li><a href="${trygg(h)}" target="_blank" rel="noopener">${t}</a></li>`).join('');
-$('#lenker').innerHTML = hode('lenker-t', 'Lenker og filer') + `<div class="grupper">${LENKER.map(([t, l, hjelp]) => `<section><h3>${t}</h3>${hjelp ? `<p>${hjelp}</p>` : ''}<ul>${l.map(([n, h, om]) => { const fil = h.endsWith('.kmz'); return `<li><a href="${trygg(h)}" ${fil ? 'download' : 'target="_blank" rel="noopener"'}>${ikon(fil ? 'fil' : 'ut')}<span><b>${n}</b>${om ? `<small>${om}</small>` : ''}</span></a></li>`; }).join('')}</ul></section>`).join('')}</div>`;
-$('#om').innerHTML = hode('om-t', 'Kilder og forenklinger') + `<h3>Tegnet annerledes enn det er</h3><ul>${FORENKLET.map(t => `<li>${t}</li>`).join('')}</ul><h3>Ikke avklart</h3><ul>${USIKKERT.map(t => `<li>${t}</li>`).join('')}</ul><h3>Kilder</h3><dl>${KILDER.map(([t, l]) => `<div><dt>${t}</dt><dd><ul>${lenkeliste(l)}</ul></dd></div>`).join('')}</dl>`;
+$('#lenker').innerHTML = hode('lenker-t', 'Lenker og filer') + `<div class="grupper lenkene">${LENKER.map(([t, l, hjelp]) => `<section><h3>${t}</h3>${hjelp ? `<p>${hjelp}</p>` : ''}<ul>${l.map(([n, h, om]) => { const fil = h.endsWith('.kmz'); return `<li><a href="${trygg(h)}" ${fil ? 'download' : 'target="_blank" rel="noopener"'}>${ikon(fil ? 'fil' : 'ut')}<span><b>${n}</b>${om ? `<small>${om}</small>` : ''}</span></a></li>`; }).join('')}</ul></section>`).join('')}</div>`;
+$('#om').innerHTML = hode('om-t', 'Kilder og forenklinger') + `<div class="grupper to"><section><h3>Tegnet annerledes enn det er</h3><ul>${FORENKLET.map(t => `<li>${t}</li>`).join('')}</ul></section><section><h3>Ikke avklart</h3><ul>${USIKKERT.map(t => `<li>${t}</li>`).join('')}</ul></section><section><h3>Kilder</h3><dl>${KILDER.map(([t, l]) => `<div><dt>${t}</dt><dd><ul>${lenkeliste(l)}</ul></dd></div>`).join('')}</dl></section></div>`;
 const modus = m => { rot.dataset.theme = m ? 'dark' : 'light'; try { localStorage.setItem('geoDarkMode', m ? '1' : '0'); } catch { } };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ord]'), a = e.target.closest('[data-apne]'); if (b) return b === ordet ? lukkOrd() : visOrd(b); if (e.target.closest('#forklaring .lukk')) return lukkOrd(true); if (!e.target.closest('#forklaring')) lukkOrd();

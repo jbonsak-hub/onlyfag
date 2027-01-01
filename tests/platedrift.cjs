@@ -11,7 +11,7 @@ const valg = process.argv.slice(2), kjor = valg.length ? valg : ['felles', ...Ob
 /** Hjelpere som kjører i siden. Punkter regnes om til skjermen, så det som måles, er det eleven ser. */
 const hjelpere = () => {
   const P = window.P = {
-    rute: () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))),
+    async rute(n = 4) { while (n--) await new Promise(r => requestAnimationFrame(r)); }, // getBBox henger noen bilder etter
     async gaa(n) { trinn.gaa(n - 1, { hopp: true }); await P.rute(); },
     merker: () => [...document.querySelectorAll('.scene > .paa .b3-merke.inne > span')].filter(e => getComputedStyle(e.parentElement).visibility !== 'hidden' && e.offsetWidth).map(e => { const q = e.getBoundingClientRect(); return [e.textContent, [q.left, q.top, q.right, q.bottom]]; }),
     /** Venter til navnelappene har funnet plassen sin */
@@ -74,7 +74,7 @@ const REGLER = {
   async hawaii(p) {
     const r = await p.evaluate(async () => { await P.gaa(6); const ut = []; for (const gli of [0, 1, 1.5, 2, 3.02]) { await P.sett({ gli }); const s = P.boks(P.f('soyle')[0]); ut.push({ gli, soyle: [s.v, s.h, s.t], plate: +P.f('flytter-seg')[0].dataset.gli, v: P.f('vulkan').map(e => ({ x: +e.dataset.x, topp: +e.dataset.topp, vekst: +e.dataset.vekst, varme: +e.dataset.varme })), magma: P.vis('magma').map(e => +e.dataset.x) }); } return ut; });
     for (const v of r) v.soyle.forEach((x, i) => naer(x, r[0].soyle[i], .5, 'hotspotet står stille')); for (let i = 1; i < r.length; i++) { const d = r[i].v[0].x - r[i - 1].v[0].x, q = r[i].plate - r[i - 1].plate; assert.ok(d < -20, 'øya flytter seg med plata, mot nordvest'); naer(Math.abs(d), Math.abs(q), .2, 'øya og havbunnen flytter seg like langt'); }
-    const s = r.at(-1).v.filter(v => v.vekst > .9); assert.ok(s.length >= 4, 'flere øyer på rekke'); stiger(s.map(v => v.x), 'de eldste er lengst fra hotspotet'); stiger(s.map(v => -v.topp), 'eldre øyer er lavere'); assert.ok(s[0].topp > 0 && s.at(-1).topp < 0, 'den eldste er under vann, den yngste er en øy'); stiger(s.map(v => v.varme), 'vulkanene slokner etter hvert'); assert.ok(r.at(-1).magma.every(x => Math.abs(x) < 60), `magma bare over hotspotet: ${r.at(-1).magma}`);
+    const s = r.at(-1).v.filter(v => v.vekst > .9); assert.ok(s.length >= 4, 'flere øyer på rekke'); stiger(s.map(v => v.x), 'de eldste er lengst fra hotspotet'); stiger(s.map(v => -v.topp), 'eldre øyer er lavere'); assert.ok(s[0].topp > 0 && s.at(-1).topp < 0, 'den eldste er under vann, den yngste er en øy'); assert.ok(s[0].varme === 0 && s.at(-1).varme === 1, 'vulkanene slokner når de forlater hotspotet'); assert.ok(r.at(-1).magma.every(x => Math.abs(x) < 60), `magma bare over hotspotet: ${r.at(-1).magma}`);
     const a = await p.evaluate(async () => { await P.gaa(7); const q = () => [...document.querySelectorAll('.b3-merke')].map(e => e.textContent).join(' '), for_ = q(); [...document.querySelectorAll('.styr .alt button')].find(b => b.textContent === 'Kauai').click(); await new Promise(r => setTimeout(r, 900)); return [for_, q()]; }); assert.ok(!/mill/.test(a[0]), 'alderen avslører ikke svaret'); assert.match(a[1], /mill/, 'alderen vises etterpå');
   },
 };
@@ -85,10 +85,11 @@ async function steg(p, del, [b, h], feil) {
   await p.setViewportSize({ width: b, height: h }); await p.evaluate(async d => { trinn.bytt(d); await new Promise(r => { const f = () => document.getElementById('app').dataset.del === d && trinn.del?.id === d && document.getElementById('app').dataset.klar ? r() : setTimeout(f, 30); f(); }); await P.rute(); }, del);
   assert.equal(await p.evaluate(() => trinn.del.steg.length), FANER[del], `${del}: antall steg`);
   for (let n = 1; n <= FANER[del]; n++) {
-    const m = await p.evaluate(async n => { await P.gaa(n); await P.stille(trinn.del.steg[n - 1].kart ? 300 : 60); const r = e => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; }, rull = document.querySelector('.rull'), lag = document.querySelector('.scene > .paa');
+    const t0 = Date.now(), m = await p.evaluate(async n => { await P.gaa(n); await P.stille(trinn.del.steg[n - 1].kart ? 300 : 60); const r = e => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; }, rull = document.querySelector('.rull'), lag = document.querySelector('.scene > .paa');
       return { t: document.querySelector('.kort h2').textContent, tekst: document.querySelector('.tekst').innerText, kort: r(document.querySelector('.kort')), verktoy: r(document.querySelector('.verktoy')), rull: rull.scrollHeight - rull.clientHeight, bredde: document.documentElement.scrollWidth, tegnet: !!lag && (lag.querySelectorAll('[data-feature]').length > 5 || !!lag.querySelector('canvas')), merker: P.merker() }; }, n);
     const hvor = `${del} ${n} «${m.t}» ${b}x${h}`, ord = m.tekst.trim().split(/\s+/).length, treff = (a, c) => Math.min(a[2], c[2]) - Math.max(a[0], c[0]) > 2 && Math.min(a[3], c[3]) - Math.max(a[1], c[1]) > 2;
     assert.ok(m.t && m.t.split(/\s+/).length <= 7 && ord >= 12 && ord <= 60, `${hvor}: tittel og ${ord} ord`); for (const u of ULOV) assert.ok(!u.test(m.t + ' ' + m.tekst), `${hvor}: ${u}`); if (titler.has(m.t)) assert.equal(titler.get(m.t), del + n, `${hvor}: overskriften er brukt før`); titler.set(m.t, del + n);
+    if (process.env.VIS) console.log(`  ${hvor}: ${ord} ord, ${m.merker.length} navn, ${Date.now() - t0} ms`);
     assert.ok(m.tegnet, `${hvor}: figuren mangler`); assert.ok(m.rull <= 2, `${hvor}: teksten må rulles`); assert.ok(m.bredde <= b + 1, `${hvor}: siden er for bred`); assert.ok(m.kort[0] > -1 && m.kort[2] < b + 1 && m.kort[3] < h + 1, `${hvor}: kortet går utenfor`);
     m.merker.forEach(([a, q], i) => { assert.ok(q[0] >= -1 && q[1] >= -1 && q[2] <= b + 1 && q[3] <= h + 1, `${hvor}: «${a}» går utenfor bildet`); assert.ok(!treff(q, m.kort), `${hvor}: «${a}» ligger bak kortet`); assert.ok(!treff(q, m.verktoy), `${hvor}: «${a}» ligger bak knappene`); for (const [c, v] of m.merker.slice(i + 1)) assert.ok(!treff(q, v), `${hvor}: «${a}» og «${c}» overlapper`); });
   }

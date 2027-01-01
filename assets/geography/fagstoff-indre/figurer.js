@@ -32,10 +32,10 @@ function utsnitt({ x, y, b, h, alt, navn = [], t = '', k = '' }) {
   const N = navn.map(([n, u, v, p, q, o]) => [n, (u - x) / b * 100, (v - y) / h * 100, p == null ? null : (p - x) / b * 100, q == null ? null : (q - y) / h * 100, o?.m ? { ...o, m: [(o.m[0] - x) / b * 100, (o.m[1] - y) / h * 100] } : o]);
   return `<div class="scene utsnitt ${k}" style="--a:${rund(b / h)}"><div class="klipp"><img src="${her('bilder/snitt.webp?v=1')}" alt="${alt}" style="width:${rund(STOR[0] / b * 100)}%;left:${rund(-x / b * 100)}%;top:${rund(-y / h * 100)}%"></div>${tegn(b, h, t, x, y)}${streker(N)}${N.map(merke).join('')}</div>`;
 }
-/** Flere visninger i samme figur. Hver av dem lages første gang den trengs. */
-function visninger(f, V) {
+/** Flere visninger i samme figur. Hver av dem lages første gang den trengs. overgang(fra, til, id) kan lage en egen overgang mellom to av dem. */
+function visninger(f, V, overgang) {
   const laget = {}; let naa; new ResizeObserver(() => naa && innenfor(laget[naa].e)).observe(f);
-  return { side(id) { if (!laget[id]) { const e = document.createElement('div'); e.className = 'visning'; e.dataset.v = id; f.append(e); laget[id] = { e, d: V[id](e) || {} }; void e.offsetWidth; } if (naa && naa !== id) laget[naa].d.stopp?.(); naa = id; for (const [k, v] of Object.entries(laget)) { v.e.classList.toggle('paa', k === id); v.e.inert = k !== id; } laget[id].d.start?.(); innenfor(laget[id].e); }, stopp() { laget[naa]?.d.stopp?.(); }, start() { laget[naa]?.d.start?.(); } };
+  return { side(id) { if (!laget[id]) { const e = document.createElement('div'); e.className = 'visning'; e.dataset.v = id; f.append(e); laget[id] = { e, d: V[id](e) || {} }; void e.offsetWidth; } const fra = naa !== id && laget[naa]; if (fra) fra.d.stopp?.(); naa = id; for (const [k, v] of Object.entries(laget)) { v.e.classList.toggle('paa', k === id); v.e.inert = k !== id; } laget[id].d.start?.(); innenfor(laget[id].e); if (fra) overgang?.(fra.e, laget[id].e, id); }, stopp() { laget[naa]?.d.stopp?.(); }, start() { laget[naa]?.d.start?.(); } };
 }
 
 // ---- 1. Jorda innenfra. Kloden er tegnet av kloden.py og sett fra (52° øst, 22° nord). Stykket mellom 21° og 120° øst er tatt bort. ----
@@ -45,6 +45,15 @@ const LAG = [['Skorpe', '5–70 km tykk', 'fast', .989, 1, '#5d6b75', 'skorpe'],
 function iKloden(lo, fi, r) { const { la, lo: L, k } = KL, h = r * Math.cos(fi), z = r * Math.sin(fi), x = h * Math.cos(lo), y = h * Math.sin(lo), w = [Math.cos(la) * Math.cos(L), Math.cos(la) * Math.sin(L), Math.sin(la)], a = [-Math.sin(L), Math.cos(L), 0], u = [w[1] * a[2] - w[2] * a[1], w[2] * a[0] - w[0] * a[2], w[0] * a[1] - w[1] * a[0]]; return [rund(500 + k * (x * a[0] + y * a[1])), rund(500 - k * (x * u[0] + y * u[1] + z * u[2]))]; }
 const lagform = (r1, r2) => KL.snitt.map(lo => { const bue = (r, a, b) => Array.from({ length: 41 }, (_, i) => iKloden(lo, (a + (b - a) * i / 40) * RAD, r).join(' ')).join('L'); return `M${bue(r2, 90, -90)}L${r1 ? bue(r1, -90, 90) : iKloden(lo, 0, 0).join(' ')}Z`; }).join('');
 const PEK = [[80.5, 22.4], [88.3, 33], [82, 41], [71, 50], [54, 54]];
+/** Kameraet går inn i kanten av kloden til det bare er de ytterste 200 km igjen, og ut igjen når man går tilbake. Bildet vris så «opp» blir opp. */
+function innIKanten(fra, til, id) {
+  if (matchMedia('(prefers-reduced-motion: reduce), (max-width: 760px)').matches) return;
+  const inn = id === 'ytterst', kl = (inn ? fra : til).querySelector('.klode'), lu = (inn ? til : fra).querySelector('.lupe'), a = kl?.getBoundingClientRect(), b = lu?.getBoundingClientRect(); if (!a?.width || !b?.width) return;
+  const P = [80.5, 22.4], M = [50, 17.5], S = 34, V = 44, d = [b.left + b.width * M[0] / 100 - a.left - a.width * P[0] / 100, b.top + b.height * M[1] / 100 - a.top - a.height * P[1] / 100], N = 24, mjuk = u => u * u * (3 - 2 * u), kant = (v, p, q) => Math.max(0, Math.min(1, (v - p) / (q - p))), bilder = lag => Array.from({ length: N + 1 }, (_, i) => lag(mjuk(i / N)));
+  const valg = { duration: 1300, direction: inn ? 'normal' : 'reverse', fill: 'both' }, f = fra.parentElement; for (const e of [fra, til]) e.classList.add('zoomer'); f.classList.add('zoomer');
+  const A = [kl.animate(bilder(t => ({ transformOrigin: P.map(v => v + '%').join(' '), transform: `translate(${rund(d[0] * t)}px,${rund(d[1] * t)}px) rotate(${rund(-V * t)}deg) scale(${S ** t})`, opacity: 1 - kant(t, .62, .9) })), valg), lu.animate(bilder(t => ({ transformOrigin: M.map(v => v + '%').join(' '), transform: `translate(${rund(-d[0] * (1 - t))}px,${rund(-d[1] * (1 - t))}px) rotate(${rund(V * (1 - t))}deg) scale(${S ** (t - 1)})`, opacity: kant(t, .1, .45) })), valg)];
+  Promise.allSettled(A.map(v => v.finished)).then(() => { for (const v of A) v.cancel(); for (const e of [fra, til, f]) e.classList.remove('zoomer'); });
+}
 function jorda(f) {
   f.classList.add('jordfigur');
   return visninger(f, {
@@ -59,7 +68,7 @@ function jorda(f) {
     ytterst(e) {
       e.innerHTML = `<div class="scene lupe" style="--a:1.16">${bilde('lupe', 720, 720, 'De ytterste 200 kilometerne av jorda: skorpa, den stive delen av mantelen og den seige delen under')}${streker([[0, 17.5, 14, 17.5, 21.6], [0, 74, 30, 74, 22]].map(v => [0, v[1], v[2], v[3], v[4]]))}<div class="klamme" style="top:17.5%;height:45.6%"></div>${[['Havbunnsskorpe', 17.5, 12], ['Kontinentalskorpe', 74, 33], ['Stiv del av mantelen', 31, 45, , , { m: [21, 42] }], ['<b>Litosfæren: dette er platene</b>Rundt 100 km tykk', 96.5, 52, , , { k: 'hoyre stor', m: [95, 54] }], ['<b>Astenosfæren</b>Varm og seig, men fast', 50, 80, , , { k: 'stor' }]].map(merke).join('')}</div>`;
     },
-  });
+  }, innIKanten);
 }
 
 // ---- 2. Platene ----
@@ -96,6 +105,7 @@ function skorpa(f) {
 
 // ---- 4. Plategrensene: sju kort, og ett stort bilde når man velger et av dem ----
 const SK = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l2-5 3 11 3-14 3 11 2-3h3"/></svg>', VU = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 9.5 8h5L21 20zM12 8V3M8.5 5 7 3.5M15.5 5 17 3.5"/></svg>';
+export const TEGN = `<p class="tegnene" aria-hidden="true"><span>${SK}Jordskjelv</span><span>${VU}Vulkaner</span></p>`;
 export const fakta = (g, alt) => `<dl class="fakta"><div><dt>${SK}Jordskjelv</dt><dd>${alt && g.mer || g.skjelv}</dd></div><div><dt>${VU}Vulkaner</dt><dd>${g.vulkan}</dd></div></dl>`;
 /* Navn og piler i de store bildene. Tallene er prosent av bildet (918 × 612). */
 const P = (x, y) => [x * 9.18, y * 6.12], rett = (a, b, br = 10, k) => pil(P(...a), P((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), P(...b), { br, k }), bue = (a, c, b, br = 11, k) => pil(P(...a), P(...c), P(...b), { br, k }), vann = (...p) => p.map(v => drape(...P(...v))).join('');
@@ -122,7 +132,7 @@ function vulkaner(f) {
   return visninger(f, {
     typer(e) {
       const v = (o, n, t, s) => `<figure>${scene(o)}<figcaption><h3>${n}</h3><p>${t}</p><p class="sted">Eksempel: ${s}</p></figcaption></figure>`;
-      e.innerHTML = `<div class="tovulkaner">${v({ fil: 'skjold', b: 884, h: 398, k: 'snittbilde', alt: 'Skjoldvulkan skåret over: slak og bred, bygd av mange lag lava', navn: [['Lavaen renner langt', 20, 27, 32, 39], ['Lag på lag av lava', 77, 73], ['Magmakammer', 24, 83, 42, 76, { ord: 'magmakammer' }]] }, 'Skjoldvulkan', 'Tynn lava. Slake sider og rolige utbrudd.', 'Mauna Loa, Hawaii')}${v({ fil: 'strato', b: 884, h: 398, k: 'snittbilde', alt: 'Stratovulkan skåret over: bratt, med lag av lava og aske', navn: [['Krater', 64, 16, 52, 26], ['Lag av lava og aske', 21, 42, 40, 53], ['Magmakammer', 77, 86, 58.5, 85, { ord: 'magmakammer' }]] }, 'Stratovulkan', 'Seig lava. Bratte sider og eksplosive utbrudd.', 'Fuji, Japan')}<div class="ekte"><div class="omriss"><svg viewBox="-36 -5.2 156 5.6" aria-label="Omrisset av Mauna Loa og Fuji i samme målestokk" role="img"><path d="${omriss(LOA, 0)}"/><path d="${omriss(FUJI, 103.5, .68)}"/><path class="bakke" d="M-36 0H120"/></svg><span style="left:23%">Mauna Loa</span><span style="left:89.4%">Fuji</span></div><p>Slik er de i virkeligheten, i samme målestokk. Mauna Loa er over ti mil bred.</p></div></div>`;
+      e.innerHTML = `<div class="tovulkaner">${v({ fil: 'skjold', b: 884, h: 398, k: 'snittbilde', alt: 'Skjoldvulkan skåret over: slak og bred, bygd av mange lag lava', navn: [['Lavaen renner langt', 20, 27, 32, 39], ['Lag på lag av lava', 77, 73], ['Magmakammer', 24, 83, 42, 76, { ord: 'magmakammer' }]] }, 'Skjoldvulkan', 'Tynn lava. Slake sider og rolige utbrudd.', 'Mauna Loa, Hawaii')}${v({ fil: 'strato', b: 884, h: 398, k: 'snittbilde', alt: 'Stratovulkan skåret over: bratt, med lag av lava og aske', navn: [['Krater', 64, 16, 52, 26], ['Lag av lava og aske', 21, 42, 40, 53], ['Magmakammer', 77, 86, 58.5, 85, { ord: 'magmakammer' }]] }, 'Stratovulkan', 'Seig lava. Bratte sider og eksplosive utbrudd.', 'Fuji, Japan')}<div class="ekte"><div class="omriss"><svg viewBox="-36 -5.2 156 5.6" aria-label="Omrisset av Mauna Loa og Fuji i samme målestokk" role="img"><path d="${omriss(LOA, 0)}"/><path d="${omriss(FUJI, 103.5, .68)}"/><path class="bakke" d="M-36 0H120"/></svg><span style="left:23%">Mauna Loa</span><span style="left:89.4%">Fuji</span></div><p>Slik er de i virkeligheten, i samme målestokk. Mauna Loa er rundt 100 km bred.</p></div></div>`;
     },
     magma(e) {
       e.innerHTML = utsnitt({ x: 58, y: 400, b: 980, h: 690, alt: 'Snitt som viser tre steder der berg smelter: under et hotspot, under en midthavsrygg og over en plate som synker', navn: [['Hotspot', 150, 466], ['Midthavsrygg', 396, 500, 396, 556], ['Dyphavsgrop', 620, 470, 637, 588], ['<b>Trykket synker</b>når varmt berg stiger', 273, 850, , , { k: 'varm' }], ['<b>Vann</b>følger med plata ned', 610, 800, 756, 690, { k: 'stor kald', m: [668, 880] }], ['Litt av mantelen<br>smelter', 938, 672, 826, 712]],
@@ -142,7 +152,7 @@ function jordskjelv(f) {
   const ringer = [60, 120, 180, 240].map((r, i) => `<circle class="ring" cx="${HYP[0]}" cy="${HYP[1]}" r="${r}" style="--i:${i}"/>`).join('');
   return visninger(f, {
     skjelv(e) {
-      e.innerHTML = `<div class="skjelvfigur">${scene({ fil: 'skjelv', b: 1007, h: 559, k: 'snittbilde', alt: 'Snitt gjennom en kyst der en havbunnsplate synker. Skjelvet starter nede i grensen mellom platene', navn: [['Episenter', 60, 26, 49.4, 33.6, { ord: 'episenter', k: 'stor' }], ['Hyposenter', 65, 86, 49.4, 80.1, { ord: 'hyposenter', k: 'stor' }], ['Her satt platene fast', 22, 83, 37, 66.5], ['Bølgene brer seg', 82, 47, 68.4, 56.5]],
+      e.innerHTML = `<div class="skjelvfigur">${scene({ fil: 'skjelv', b: 1007, h: 559, k: 'snittbilde', alt: 'Snitt gjennom en kyst der en havbunnsplate synker. Skjelvet starter nede i grensen mellom platene', navn: [['Episenter', 60, 26, 49.4, 33.6, { ord: 'episenter', k: 'stor' }], ['Hyposenter', 65, 86, 49.4, 80.1, { ord: 'hyposenter', k: 'stor' }], ['Her satt platene fast', 22, 83, 37, 66.5], ['Bølgene brer seg', 82, 47, 68.4, 56.5, { ord: 'bølger' }]],
         t: `<defs><clipPath id="berg"><path d="M0 300L205 302 330 262 560 236 740 205 860 168 1007 110V559H0z"/></clipPath></defs><g clip-path="url(#berg)">${ringer}</g><path class="brudd" d="${KONTAKT}"/><path class="lodd" d="M${HYP.join(' ')}L${EPI.join(' ')}"/><circle class="hyp" cx="${HYP[0]}" cy="${HYP[1]}" r="11"/><circle class="epi" cx="${EPI[0]}" cy="${EPI[1]}" r="8"/>` })}<div class="energi"><p><b>Energien i et jordskjelv</b>ved magnitude 5, 6 og 7</p><svg viewBox="0 0 330 112" role="img" aria-label="Tre sirkler med areal etter energien: magnitude 5, 6 og 7"><circle cx="40" cy="82" r="1.7"/><circle cx="120" cy="74" r="9.300"/><circle cx="252" cy="56" r="52.500"/><text x="40" y="106">5</text><text x="120" y="106">6</text><text class="inni" x="252" y="62">7</text></svg></div></div>`;
     },
     tsunami(e) {
