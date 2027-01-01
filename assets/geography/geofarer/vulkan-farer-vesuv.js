@@ -2,6 +2,7 @@
 import { bl, klem, myk, ru } from '../blokk3d/blokk.js?v=1';
 import { Puff, fro } from './vulkan-farer-sky.js?v=1';
 import { BYLYS, byer } from './vulkan-farer-by.js?v=1';
+import { forheng, linjal } from './vulkan-farer-soyle.js?v=1';
 import { LYS, THREE, himmel, lagLys, lapp, lappOmland, mobil, terreng, verdier } from './vulkan-farer-land.js?v=1';
 const { sin, cos, sqrt, exp, hypot, floor, max, min, PI } = Math;
 const F0 = { x: 0, y: 30, z: -219, r: 300 }, F1 = { x: 110, y: 170, z: -236, r: 440 }; // der skyggene fra skyene regnes ut: langs bakken, og for den høye søyla
@@ -39,13 +40,12 @@ export async function vesuv(M) {
     for (let g = 0; g < SM; g++) { const f = t / PER + g / SM, nr = floor(f), s = (f - nr) * PER; for (let i = 0; i < (mobil ? 18 : 34); i++) { const q = j => fro(i * 3.1 + nr * 17.9 + g * 41 + j * 57.7), o = q(0), e = 1 - exp(-s * (1.5 - .8 * o)), v = q(1) * 6.283, y = (6 + 44 * o) * e + s * 2.4, R = (2 + 13 * sqrt(q(2)) * (1 - .45 * o)) * e; P.legg(C[0] + sin(v) * R + s * s * .5, cy - 3 + y, C[1] + cos(v) * R, 3 + 7.5 * e * (.6 + .7 * q(3)), st * myk(0, .12, s) * (1 - myk(3.2, 5.8, s)), .03 + .3 * e * o + .05 * s, 0, v, i % 6, .08 + .09 * s); } } };
 
   /* ---- Askesøyla: 30 kilometer høy i samme målestokk som kartet. Dottene stiger, bremser på toppen og brer seg ut med vinden mot sørøst ---- */
-  const HT = 365, soyle = (t, h) => { if (h <= .01) return; const N = mobil ? 480 : 1050, topp = HT * h, br = myk(.55, 1, h); for (let i = 0; i < N; i++) { const a = fro(i + .5), b = fro(i + 991), c = fro(i + 4217), e = fro(i * 1.7 + 77), f = t / 26 + (i * .6180339) % 1, u = f - floor(f), v = a * 6.283 + u * 1.2, OPP = .4; let x, y, z, r, tone, dekk = myk(0, .02, u), tynn = .05 + .1 * e;
+  const HT = 365, soyle = (t, h) => { if (h <= .01) return; const N = mobil ? 640 : 1150, SR = mobil ? 1.22 : 1, topp = HT * h, br = myk(.55, 1, h); for (let i = 0; i < N; i++) { const a = fro(i + .5), b = fro(i + 991), c = fro(i + 4217), e = fro(i * 1.7 + 77), f = t / 26 + (i * .6180339) % 1, u = f - floor(f), v = a * 6.283 + u * 1.2, OPP = .4; let x, y, z, r, tone, dekk = myk(0, .02, u), tynn = .05 + .1 * e;
       const s = min(1, u / OPP), g = 1 - (1 - s) ** 1.7, yk = topp * g, R = (7 + .1 * yk + 26 * g ** 5) * sqrt(c);
-      if (u < OPP) { x = C[0] + cos(v) * R + 16 * g * g; y = cy - 4 + yk; z = C[1] + sin(v) * R; r = (6.5 + .085 * yk) * (.75 + .7 * b); tone = .02 + .5 * g * g; }
-      else { const w = (u - OPP) / (1 - OPP), ut = br * sqrt(w) * (40 + 120 * sqrt(c)); x = C[0] + 16 + cos(v) * (R + ut) + br * 300 * w ** 1.25; z = C[1] + sin(v) * (R + ut * .72) + br * 24 * w; y = cy - 4 + topp * (1 + .05 * (b - .5) * 2 * (1 + w)) - 10 * w + 14 * (e - .4) * (1 - w); r = (6.5 + .085 * topp) * (.75 + .7 * b) * (1 + .55 * w); tone = .5 + .16 * e; dekk *= 1 - myk(.72, 1, w); tynn += .25 * w; }
+      if (u < OPP) { x = C[0] + cos(v) * R + 16 * g * g; y = cy - 4 + yk; z = C[1] + sin(v) * R; r = (6.5 + .085 * yk) * (.7 + .8 * b * b) * SR; tone = .02 + .3 * g * g; }
+      else { const w = (u - OPP) / (1 - OPP), ut = br * sqrt(w) * (40 + 120 * sqrt(c)); x = C[0] + 16 + cos(v) * (R + ut) + br * 300 * w ** 1.25; z = C[1] + sin(v) * (R + ut * .72) + br * 24 * w; y = cy - 4 + topp * (1 + .05 * (b - .5) * 2 * (1 + w)) - 10 * w + 14 * (e - .4) * (1 - w); r = (6.5 + .085 * topp) * (.7 + .8 * b * b) * (1 + .5 * w) * SR; tone = .32 + .16 * e; dekk *= 1 - myk(.72, 1, w); tynn += .25 * w; }
       P.legg(x, y, z, r, dekk, tone, 0, v * 2 + u * 1.5 * (b - .5), i % 6, tynn); } };
-  // Stein og aske som drysser ned fra skya, som regn sett på lang avstand
-  const dryss = (t, st) => { if (st <= .01) return; const N = mobil ? 70 : 150; for (let i = 0; i < N; i++) { const a = fro(i + 21), b = fro(i + 61), c = fro(i + 131), f = t / 15 + b, u = f - floor(f), x = C[0] + 34 + 300 * a ** .8, z = C[1] + 10 + (c - .5) * (36 + 120 * a), y0 = HT * .93, y = H(x, z) + (1 - u) * y0; P.legg(x + 10 * u, y, z, 26 + 16 * a, st * .17 * myk(0, .1, u) * (1 - myk(.9, 1, u)) * (1 - .6 * a), .42, 0, a * 6, 6 + i % 2, .25); } };
+  const FH = forheng({ topp: HT * .9 }), LJ = linjal({ km: HT / 30 }); G.add(FH.m, LJ.G);
 
   /* ---- Når lavaen i 1944 og den pyroklastiske strømmen nådde hvert sted, lagt i to små kart ---- */
   const LN = 512, lava = (() => { const V = veier.lava.map(l => l.map(([x, z]) => [x * K / 1000, z * K / 1000])), X = V.flat().map(p => p[0]), Z = V.flat().map(p => p[1]), x0 = min(...X) - 5, z0 = min(...Z) - 5, w = max(max(...X) - x0, max(...Z) - z0) + 5, D = new Float32Array(LN * LN * 2).fill(900), e = LN / w;
@@ -78,7 +78,7 @@ export async function vesuv(M) {
   const omM = lappOmland(om, U, { felles, farge: `c=ringer(dekke(mix(landfarge(c,.5),${HAV},hv),vW.xz,.5),vW.xz);c=blaa(c);`, lys: 'if(uBla>0.&&hv>.3)c=mix(c,speil(vW),hv*uBla);' }), lys = lagLys(M, Hi, U, { P: [P], om: omM });
   // Faresonen: omtrent så langt den når fra krateret i tolv retninger, i kilometer
   const SO = [12.6, 10.6, 11, 11, 11, 11.4, 9, 8.6, 8.4, 10.6, 12.6, 11.6], sone = (x, z) => { const dx = x - C[0], dz = z - C[1], a = (Math.atan2(dz, dx) / 6.28318 + 1) * 12, i = floor(a), f = a - i; return hypot(dx, dz) / K < bl(SO[i % 12], SO[(i + 1) % 12], f * f * (3 - 2 * f)); }, N = await byer(M, { H, L, B, K, sone }); G.add(N.G); U.uByT.value = N.T;
-  return { ...A, G, C, cy, sted, P, lavafront, HT, naar: askekart.naar, pos: (x, z, o = 2) => [x, H(x, z) + o, z],
-    oppdater(S, t) { const hoy = S.fSoyle > .01; P.felt = hoy ? F1 : F0; M.skyggefelt(250, 0, 0, -B * .5); lys(S.fLys); om.vis(S.fOm, 0, -.02); b.oppdater({ a: 1 }, 0); U.uTidH.value = t; U.uRa.value.set(S.fR5, S.fR15, 0, 0); U.uRod.value = S.fRod; U.uGraa.value = S.fGammel; U.uBy.value = S.fBy; U.uPim.value = S.fPim; U.uLava.value = S.fLava; U.uMinu.value = S.fMin; U.uSone.value = S.fSone; U.uBla.value = myk(3, 4, S.fLys); N.oppdater(S, t, LYS[4]);
-      bomber(t, S.fBomb); roeyk(t, S.fRoyk, S.fLava); soyle(t, S.fSoyle); dryss(t, S.fDryss); fontene(S.fMin, S.fFall); strom(S.fMin); P.ferdig(M); } };
+  return { ...A, G, C, cy, sted, P, lavafront, HT, LJ, naar: askekart.naar, pos: (x, z, o = 2) => [x, H(x, z) + o, z],
+    oppdater(S, t) { const hoy = S.fSoyle > .01; P.felt = hoy ? F1 : F0; M.skyggefelt(250, 0, 0, -B * .5); lys(S.fLys); const ho = S.fSoyle; P.tett = 1.25 + 1.1 * ho; P.gulv = .1 - .05 * ho; P.jevn = .8 - .25 * ho; for (const q of [P.U, U]) q.uTaakeD.value *= 1 - .7 * ho; om.vis(S.fOm, 0, -.02); b.oppdater({ a: 1 }, 0); U.uTidH.value = t; U.uRa.value.set(S.fR5, S.fR15, 0, 0); U.uRod.value = S.fRod; U.uGraa.value = S.fGammel; U.uBy.value = S.fBy; U.uPim.value = S.fPim; U.uLava.value = S.fLava; U.uMinu.value = S.fMin; U.uSone.value = S.fSone; U.uBla.value = myk(3, 4, S.fLys); N.oppdater(S, t, LYS[4]);
+      bomber(t, S.fBomb); roeyk(t, S.fRoyk, S.fLava); soyle(t, S.fSoyle); FH.vis(S.fDryss, t); LJ.vis(S.fMaal); fontene(S.fMin, S.fFall); strom(S.fMin); P.ferdig(M); } };
 }

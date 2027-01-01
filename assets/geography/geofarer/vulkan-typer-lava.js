@@ -55,21 +55,21 @@ void main(){float fr=uFront*uL*1.04,r=fr-vU.x,a=exp(-vU.y*vU.y*5.)-.007;a*=smoot
 
 /* Mykt lys rundt noe som gløder */
 let haloT; export class Halo extends THREE.Sprite {
-  constructor(farge = '#ff7a2a', a = .5) { if (!haloT) { const c = document.createElement('canvas'); c.width = c.height = 128; const k = c.getContext('2d'), g = k.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 12; i++) { const r = i / 12; g.addColorStop(r, `rgba(255,255,255,${(Math.exp(-r * r * 5) - .0067) * (1 - r)})`); } k.fillStyle = g; k.fillRect(0, 0, 128, 128); haloT = new THREE.CanvasTexture(c); haloT.colorSpace = THREE.SRGBColorSpace; } super(new THREE.SpriteMaterial({ map: haloT, color: farge, transparent: true, opacity: a, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); this.renderOrder = 8; }
+  constructor(farge = '#ff7a2a', a = .5, dybde = false) { if (!haloT) { const c = document.createElement('canvas'); c.width = c.height = 128; const k = c.getContext('2d'), g = k.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 12; i++) { const r = i / 12; g.addColorStop(r, `rgba(255,255,255,${(Math.exp(-r * r * 5) - .0067) * (1 - r)})`); } k.fillStyle = g; k.fillRect(0, 0, 128, 128); haloT = new THREE.CanvasTexture(c); haloT.colorSpace = THREE.SRGBColorSpace; } super(new THREE.SpriteMaterial({ map: haloT, color: farge, transparent: true, opacity: a, depthWrite: false, depthTest: dybde, blending: THREE.AdditiveBlending, toneMapped: false })); this.renderOrder = 8; }
   sett(x, y, z, r, a) { this.position.set(x, y, z); this.scale.set(r * 2, r * 2, 1); this.material.opacity = a; this.visible = a > .004; return this; }
 }
 
 /** Magma i snittet: en firkant litt foran snittflata der form(p) gir avstanden til kanten (negativ inni). Seig grøt med krystaller inni, varmt fjell rundt. */
 export class Kammer {
   constructor({ x0, y0, x1, y1, z = .7, form, U = {}, ekstra = '', skala = 1 }) {
-    this.U = pakk({ uT: 0, uVarm: 1, uSk: skala, uStig: 3, ...U }); const g = new THREE.PlaneGeometry(x1 - x0, y1 - y0); g.translate((x0 + x1) / 2, (y0 + y1) / 2, z);
-    const m = new THREE.ShaderMaterial({ uniforms: this.U, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, vertexShader: 'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `precision highp float;varying vec2 vP;uniform float uT,uVarm,uSk,uStig;${navn(U)}${STOY}${GLO}
+    this.U = pakk({ uT: 0, uVarm: 1, uSk: skala, uStig: 3, uKb: new THREE.Vector4(x0, y0, x1, y1), ...U }); const g = new THREE.PlaneGeometry(x1 - x0, y1 - y0); g.translate((x0 + x1) / 2, (y0 + y1) / 2, z);
+    const m = new THREE.ShaderMaterial({ uniforms: this.U, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, vertexShader: 'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `precision highp float;varying vec2 vP;uniform float uT,uVarm,uSk,uStig;uniform vec4 uKb;${navn(U)}${STOY}${GLO}
 #include <common>
 float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
 ${form}
 void main(){vec2 p=vP,q=p*uSk;float d=form(p)+(ru(q*.16)-.47)*3.4/uSk,w=fwidth(d)+1e-4;float inne=smoothstep(w,-w,d);float n=ru(vec2(q.x*.1,q.y*.07-uT*.02*uStig)),m=ru(q*.45+vec2(0.,-uT*.05*uStig)+9.);vec2 c=q*.62-vec2(0.,uT*.04*uStig),gg=floor(c);vec2 o=vec2(kast(gg),kast(gg+5.))*.5+.25;float kr=smoothstep(.24,.16,length(fract(c)-o)*(.8+.7*kast(gg+2.)))*step(.45,kast(gg+8.));
 float v=(.66+.34*smoothstep(.3,.7,n)-.2*smoothstep(.45,.7,m)*.6)*uVarm;v-=.34*smoothstep(-5./uSk,0.,d);vec3 f=glo(v)*1.15;f=mix(f,f*vec3(.5,.34,.3),kr*.55*smoothstep(0.,-4./uSk,d));
-float ut=exp(-max(d,0.)*.17*uSk)*.5*uVarm;vec3 col=mix(vec3(1.,.2,.04),f,inne);float a=mix(ut,1.,inne);${ekstra}
+float ut=exp(-max(d,0.)*.17*uSk)*.5*uVarm*smoothstep(0.,10./uSk,min(p.x-uKb.x,uKb.z-p.x))*smoothstep(0.,8./uSk,uKb.w-p.y);vec3 col=mix(vec3(1.,.2,.04),f,inne);float a=mix(ut,1.,inne);${ekstra}
 gl_FragColor=vec4(col,a);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>

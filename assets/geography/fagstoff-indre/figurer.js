@@ -34,7 +34,7 @@ const LAG = [['Skorpe', '5–70 km tykk', 'fast', .989, 1, '#5d6b75', 'skorpe'],
 /** Hvor et punkt i jorda havner i bildet: i snittflata med lengdegrad lo, med breddegrad fi og avstand r fra midten. */
 function iKloden(lo, fi, r) { const { la, lo: L, k } = KL, h = r * Math.cos(fi), z = r * Math.sin(fi), x = h * Math.cos(lo), y = h * Math.sin(lo), w = [Math.cos(la) * Math.cos(L), Math.cos(la) * Math.sin(L), Math.sin(la)], a = [-Math.sin(L), Math.cos(L), 0], u = [w[1] * a[2] - w[2] * a[1], w[2] * a[0] - w[0] * a[2], w[0] * a[1] - w[1] * a[0]]; return [rund(500 + k * (x * a[0] + y * a[1])), rund(500 - k * (x * u[0] + y * u[1] + z * u[2]))]; }
 const lagform = (r1, r2) => KL.snitt.map(lo => { const bue = (r, a, b) => Array.from({ length: 41 }, (_, i) => iKloden(lo, (a + (b - a) * i / 40) * RAD, r).join(' ')).join('L'); return `M${bue(r2, 90, -90)}L${r1 ? bue(r1, -90, 90) : iKloden(lo, 0, 0).join(' ')}Z`; }).join('');
-const PEK = [[80.5, 22.4], [88.3, 33], [80, 50], [67, 62], [54, 54]];
+const PEK = [[80.5, 22.4], [88.3, 33], [82, 41], [71, 50], [54, 54]];
 function jorda(f) {
   f.classList.add('jordfigur');
   return visninger(f, {
@@ -58,14 +58,14 @@ const KARTNAVN = [['Stillehavsplata', 8.6, 44], ['Nord-Amerika', 23.5, 17], ['S�
 const BRUK = [[443.4, 25], [434.9, 282.6], [357, 140.2], [165.7, 288.7], [652.8, 233.3], [702.1, 410.3], [165.3, 436], [433.8, 343.6], [276.9, 316.1], [197.1, 186.8], [828, 100.3], [963.9, 332.2], [770.1, 282.1], [721.8, 196.6], [684.5, 140.8], [166.8, 117.5], [874.2, 400.6]];
 let plater; const hentPlater = () => plater ??= fetch(her('plater.json?v=1')).then(r => { if (!r.ok) throw Error('Platene kunne ikke hentes'); return r.json(); });
 function toPiler([type, x, y, v, fart]) {
-  const a = v * RAD, c = Math.cos(a), s = Math.sin(a), l = 9 + Math.sqrt(fart) * 1.35, P = (p, q) => `${rund(x + c * p - s * q)} ${rund(y + s * p + c * q)}`, en = (p, q, r) => `<path d="M${P(p, q)}L${P(p + r * l, q)}M${P(p + r * (l - 4.6), q - 3.6)}L${P(p + r * l, q)}L${P(p + r * (l - 4.6), q + 3.6)}"/>`;
-  const ut = type === 'spr' ? en(4.5, 0, 1) + en(-4.5, 0, -1) : type === 'kol' ? en(-l - 5, 0, 1) + en(l + 5, 0, -1) : en(-l / 2, -5.4, 1) + en(l / 2, 5.4, -1); return `<g class="platepil">${ut}</g>`;
+  const a = v * RAD, c = Math.cos(a), s = Math.sin(a), l = 13 + Math.sqrt(fart) * 1.9, P = (p, q) => `${rund(x + c * p - s * q)} ${rund(y + s * p + c * q)}`, en = (p, q, r) => `<path d="M${P(p, q)}L${P(p + r * l, q)}M${P(p + r * (l - 6), q - 5)}L${P(p + r * l, q)}L${P(p + r * (l - 6), q + 5)}"/>`;
+  const ut = type === 'spr' ? en(4.5, 0, 1) + en(-4.5, 0, -1) : type === 'kol' ? en(-l - 5, 0, 1) + en(l + 5, 0, -1) : en(-l / 2, -7, 1) + en(l / 2, 7, -1); return `<g class="platepil">${ut}</g>`;
 }
 function platene(f) {
   return visninger(f, {
     idag(e) {
-      e.innerHTML = `<div class="kartfigur"><div class="scene kart" style="--a:${rund(1000 / 486.7)}">${bilde('verden', 1400, 681, 'Verdenskart med jordas plater, grensene mellom dem og piler som viser hvilken vei platene går')}<svg class="tegn plater" viewBox="0 0 1000 486.7" aria-hidden="true"></svg>${KARTNAVN.map(n => `<span class="kartnavn" style="left:${n[1]}%;top:${n[2]}%">${n[0]}</span>`).join('')}</div><ul class="forklar"><li><i class="spr"></i>Platene går fra hverandre</li><li><i class="kol"></i>Platene går mot hverandre</li><li><i class="gli"></i>Platene glir forbi hverandre</li></ul></div>`;
-      hentPlater().then(P => { e.querySelector('.plater').innerHTML = ['gli', 'spr', 'kol'].map(k => `<path class="kant" d="${P[k]}"/>`).join('') + ['gli', 'spr', 'kol'].map(k => `<path class="${k}" d="${P[k]}"/>`).join('') + BRUK.map(([x, y]) => P.piler.find(p => p[1] === x && p[2] === y)).filter(Boolean).map(toPiler).join(''); }).catch(() => { });
+      e.innerHTML = `<div class="kartfigur"><div class="scene kart" style="--a:${rund(1000 / 486.7)}">${bilde('verden', 1400, 681, 'Verdenskart med jordas plater, grensene mellom dem og piler som viser hvilken vei platene går')}<svg class="tegn plater" viewBox="0 0 1000 486.7" aria-hidden="true"></svg>${KARTNAVN.map(n => `<span class="kartnavn" style="left:${n[1]}%;top:${n[2]}%">${n[0]}</span>`).join('')}</div><ul class="forklar">${[['M23 3V21', '#53e9ff', 'M18 12H7m4-4-4 4 4 4M28 12H39m-4-4 4 4-4 4', 'Fra hverandre'], ['M23 3V21', '#ff6a4d', 'M6 12H17m-4-4 4 4-4 4M40 12H29m4-4-4 4 4 4', 'Mot hverandre'], ['M5 12H41', '#ffd557', 'M12 6H32m-3-3 3 3-3 3M34 18H14m3-3-3 3 3 3', 'Forbi hverandre']].map(v => `<li><svg viewBox="0 0 46 24" aria-hidden="true"><path d="${v[0]}" stroke="${v[1]}" stroke-width="3"/><path d="${v[2]}"/></svg>${v[3]}</li>`).join('')}</ul></div>`;
+      hentPlater().then(P => { e.querySelector('.plater').innerHTML = ['gli', 'spr', 'kol'].map(k => `<path class="kant" d="${P[k]}"/>`).join('') + ['gli', 'spr', 'kol'].map(k => `<path class="${k}" d="${P[k]}"/>`).join('') + '<g class="platepiler">' + BRUK.map(([x, y]) => P.piler.find(p => p[1] === x && p[2] === y)).filter(Boolean).map(toPiler).join('') + '</g>'; }).catch(() => { });
     },
     hvorfor(e) {
       e.innerHTML = utsnitt({ x: 262, y: 452, b: 800, h: 640, alt: 'Snitt gjennom havbunnen fra midthavsryggen til dyphavsgropa, der plata synker ned i mantelen', navn: [['Midthavsrygg', 396, 502, 396, 556], ['Ryggskyv', 470, 655], ['Kald og tung havbunn', 585, 557, 585, 582], ['Dyphavsgrop', 668, 502, 638, 588], ['Platedrag', 890, 985, , , { k: 'stor' }], ['Mantelen er fast, men seig', 480, 905]],

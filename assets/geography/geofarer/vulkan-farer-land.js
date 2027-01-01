@@ -33,7 +33,8 @@ export function lapp(b, U, { felles = '', farge = '', lys = '', hav = true } = {
 }
 /** Omlandet får samme farger, skygge og dis som blokka. farge er GLSL der c er fargen og vW stedet. */
 export function lappOmland(om, U, { felles = '', farge = '', lys = '' } = {}) {
-  const o = om.mesh.material; Object.assign(o.uniforms, U, { uSolH: { value: F('#fff') } }); o.vertexShader = 'varying vec2 v;varying vec3 vW;void main(){v=uv;vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}';
+  const o = om.mesh.material; Object.assign(o.uniforms, U, { uSolH: { value: F('#fff') } }); o.uniforms.uHull.value.multiplyScalar(.9965); // litt overlapp, ellers vises skjøten som en stiplet strek
+  o.vertexShader = 'varying vec2 v;varying vec3 vW;void main(){v=uv;vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}';
   o.fragmentShader = o.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;uniform vec3 uSolH;${FELLES}${felles}`).replace('vec3 c=texture2D(uT,v).rgb;', `vec3 c=texture2D(uT,v).rgb;float hv=smoothstep(.0,.16,c.b-c.r);${farge}c*=uSolH*skySk(vW);{vec3 V=normalize(cameraPosition-vW);float fr=pow(1.-clamp(V.y,0.,1.),4.);c=mix(c,uHimF,hv*(.05+.62*fr));}${lys}c=iDis(c,vW);`).replace('#include <colorspace_fragment>', '#include <tonemapping_fragment>\n#include <colorspace_fragment>'); return o;
 }
 /** Åpent hav rundt ei øy, med samme farge, bølger og dis som havet i de andre landskapene. */
