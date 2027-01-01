@@ -3,7 +3,7 @@ import { lagFane, mobil, zoomTil } from './tegn.js?v=1';
 import { hotspot } from './hotspot.js?v=1';
 // Alderen er for det meste av vulkanen (USGS). Navnene kommer først, alderen når eleven har svart
 const OYER = [['Kauai', 22.06, -159.52, '5 mill. år', [0, -34]], ['Oahu', 21.48, -157.97, '3 mill. år', [0, -32]], ['Molokai', 21.13, -157.02, '1,5 mill. år', [30, -28]], ['Maui', 20.8, -156.33, '1 mill. år', [58, -18]], ['Hawaii', 19.6, -155.5, 'vokser ennå', [0, 0]]];
-const navn = alder => OYER.map(([t, lat, lon, a, d]) => ({ t: alder ? `${t}<small>${a}</small>` : t, p: [lat, lon], d }));
+const navn = alder => OYER.map(([t, lat, lon, a, d]) => ({ t: alder ? `${t}<small>${a}</small>` : t, p: [lat, lon], d, fri: true }));
 // et mykt, varmt skinn der hotspotet ligger, under den nordvestlige delen av Vatnajökull
 const varmt = (k, pro, S, t, K) => { const [x, y, syn] = pro(64.5, -17.4), r = 130 * K.R0 * K.zoom / 6371; if (!syn) return; const g = k.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, '#ffb15ccc'); g.addColorStop(.45, '#f0793f88'); g.addColorStop(1, '#f0793f00'); k.fillStyle = g; k.beginPath(); k.arc(x, y, r, 0, 7); k.fill(); k.strokeStyle = '#ffd9a8'; k.lineWidth = 2; k.setLineDash([7, 6]); k.beginPath(); k.arc(x, y, r * .72, 0, 7); k.stroke(); };
 export default rigg => {

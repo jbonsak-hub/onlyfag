@@ -31,7 +31,7 @@ def klode(n=1000, aa=3):
         for g, mk in ((R_['nedre'], .30), (R_['stiv'], .35)): c = c * (1 - mk * np.exp(-((rho - g) / .0032) ** 2))[..., None]
         c = bl(c, ytre, kv(R_['ytre'])); c = bl(c, indre, kv(R_['indre'])); fl = (rho < R_['ytre']); sk = klem(nn @ L) * 1.25 + .48; ao = .62 + .38 * myk(0, .30, h); c = c * np.where(fl, 1.12, sk * ao)[..., None]
         c = c * np.where(fl, bl(.80, 1.18, myk(R_['ytre'], .25, rho)), 1)[..., None]; c += lin('#ff7a2a') * (np.exp(-np.maximum(rho - R_['ytre'], 0) / .07) * ~fl * .22)[..., None]; c += lin('#ffb45e') * (np.exp(-((rho - R_['indre']) / .05) ** 2) * .25)[..., None]; S[ok] = malt(c)[ok]; best = np.where(ok, s, best)
-    C = np.where(borte[..., None], S, C * .92); kant = myk(1.0, .9965, np.sqrt(r2)) * ~(borte & (best < -8)); A = kant + (1 - kant) * np.where(r2 > .99, np.exp(-np.maximum(np.sqrt(r2) - 1, 0) / .010) * .42 * (.25 + .75 * myk(-.9, .6, (px * (L @ r) + py * (L @ u)))), 0); C = np.where(inne[..., None], C, lin('#a9d6ff') * 1.0); f = lambda a: a.reshape(n, aa, n, aa, -1).mean((1, 3)); Ap = f(A[..., None]); ut = np.dstack([f(C * A[..., None]) / np.maximum(Ap, 1e-5), Ap]); lagre(ut, mappe + '/klode.webp', q=84); print('klode', n)
+    C = np.where(borte[..., None], S, C * .92); kant = myk(1.0, .9965, np.sqrt(r2)) * ~(borte & (best < -8)); hull = borte & (best < -8); ro = np.sqrt(np.maximum(r2, 1e-6)); ix = lambda v: np.clip(((v / ro * .985 + M) / (2 * M) * N).astype(int), 0, N - 1); ute = hull[N - 1 - ix(py), ix(px)] & (r2 > .96); A = kant + (1 - kant) * np.where(r2 > .99, np.exp(-np.maximum(np.sqrt(r2) - 1, 0) / .010) * .42 * (.25 + .75 * myk(-.9, .6, (px * (L @ r) + py * (L @ u)))), 0); A = A * ~(ute & ((r2 >= 1) | hull)); C = np.where(inne[..., None], C, lin('#a9d6ff') * 1.0); f = lambda a: a.reshape(n, aa, n, aa, -1).mean((1, 3)); Ap = f(A[..., None]); ut = np.dstack([f(C * A[..., None]) / np.maximum(Ap, 1e-5), Ap]); lagre(ut, mappe + '/klode.webp', q=84); print('klode', n)
 
 # Verdenskartet: Equal Earth med midten i 11 grader øst
 A_ = (1.340264, -.081106, .000893, .003796); M_ = math.sqrt(3) / 2; MIDT = 11.
@@ -72,18 +72,20 @@ def verden(W=1400, aa=2):
     H, lat, l, inne = rutenett(W, aa)
     C = slaa(l + MIDT, lat); g = C.mean(-1, keepdims=True); land = myk(-.01, .06, C[..., 0:1] - C[..., 2:3]); C = bl(C, g, .24); C = bl(C * .92, C * 1.02 + .012, land); C = malt(C); skriv(C, inne, mappe + '/verden.webp', W, H, aa, q=74); print('verden', W, H)
     # linjene for platene, forenklet, i enheter der kartet er 1000 bredt
-    from shapely.geometry import LineString
-    from shapely.ops import linemerge
-    k = 500 / XM; P = json.load(open(repo + '/assets/geography/fagsamtale/data/plater.json')); ut = {}
+    from shapely.geometry import LineString, Point
+    from shapely.ops import linemerge, unary_union
+    k = 500 / XM; P = json.load(open(repo + '/assets/geography/fagsamtale/data/plater.json')); G = {}; slaa_sammen = lambda b: (lambda m: list(m.geoms) if hasattr(m, 'geoms') else [m])(linemerge(b))
     for navn, gruppe in zip(('spr', 'kol', 'gli'), P):
-        biter = []
+        G[navn] = []
         for l_ in gruppe:
             a = np.cumsum(np.array(l_, float).reshape(-1, 2), 0) / 1e4; X, Y = ee(a[:, 0], a[:, 1]); p = np.c_[500 + X * k, (YM - Y) * k]; hopp = np.nonzero(np.abs(np.diff(p[:, 0])) > 300)[0]
-            for q in np.split(p, hopp + 1):
-                if len(q) > 1: biter.append(LineString(np.round(q, 2)))
-        m = linemerge(biter); m = list(m.geoms) if hasattr(m, 'geoms') else [m]; d = ''
+            G[navn] += [LineString(np.round(q, 2)) for q in np.split(p, hopp + 1) if len(q) > 1]
+    # korte tverrbrudd som binder sammen to biter av en midthavsrygg, tegnes som en del av ryggen
+    rygg_ = unary_union(G['spr']); G['gli'] = slaa_sammen(G['gli']); hoer = lambda g_: g_.length < 34 and all(rygg_.distance(Point(g_.coords[i])) < 1.3 for i in (0, -1)); G['spr'] += [g_ for g_ in G['gli'] if hoer(g_)]; G['gli'] = [g_ for g_ in G['gli'] if not hoer(g_)]; ut = {}
+    for navn in G:
+        m = slaa_sammen(G[navn]); d = ''
         for g_ in m:
-            c = np.round(np.array(g_.simplify(.45).coords), 1); d += f'M{c[0][0]:g} {c[0][1]:g}' + ''.join(f'L{u:g} {v:g}' for u, v in c[1:])
+            c = np.round(np.array(g_.simplify(.6).coords), 1); d += f'M{c[0][0]:g} {c[0][1]:g}' + ''.join(f'L{u:g} {v:g}' for u, v in c[1:])
         ut[navn] = d; print(navn, len(m), len(d))
     pil = json.load(open(repo + '/assets/geography/fagsamtale/data/piler.json'))
     def naer(lon, lat):

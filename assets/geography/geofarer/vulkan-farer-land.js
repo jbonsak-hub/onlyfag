@@ -16,9 +16,10 @@ vec3 iDis(vec3 c,vec3 p){float d=distance(cameraPosition,p);return mix(c,uTaake.
 const hvit = (() => { const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; })();
 /** Verdiene som deles av landet, omlandet og skyene. P er skyene som kaster skygge, hvis det er noen. */
 export const verdier = P => ({ uTaake: { value: new THREE.Vector4(.7, .8, .88, .8) }, uTaakeD: { value: .0006 }, uSkyT: { value: P?.S || hvit }, uSkyA: { value: P?.sA || new THREE.Vector4() }, uSkyB: { value: P?.sB || new THREE.Vector4() }, uSkyS: { value: P ? 1 : 0 }, uHimF: { value: F('#9db9d0') }, uTidH: { value: 0 } });
+let lappNr = 0;
 /** Legger til hav, skygge, dis og egne farger (GLSL der f er fargen, y høyden og vW stedet) i landskapet til en blokk. */
 export function lapp(b, U, { felles = '', farge = '', lys = '', hav = true } = {}) {
-  const f0 = b.landM.onBeforeCompile; b.landM.onBeforeCompile = s => { f0(s); Object.assign(s.uniforms, U); s.fragmentShader = s.fragmentShader.replace('float gGlo;', 'float gGlo,gHav;' + FELLES + felles)
+  const f0 = b.landM.onBeforeCompile, nr = ++lappNr; b.landM.customProgramCacheKey = () => 'farer' + nr; /* ellers deler stedene samme ferdige program */ b.landM.onBeforeCompile = s => { f0(s); Object.assign(s.uniforms, U); s.fragmentShader = s.fragmentShader.replace('float gGlo;', 'float gGlo,gHav;' + FELLES + felles)
     .replace('diffuseColor.rgb=f;', `gHav=${hav ? '1.-smoothstep(.006,.035,y)' : '0.'};${farge}diffuseColor.rgb=f;`)
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.34,gHav);')
     .replace('#include <clearcoat_normal_fragment_begin>', `if(gHav>0.){vec2 p=vW.xz;float pi=length(fwidth(p)),e=.5;vec2 t=vec2(uTidH*.6,uTidH*.35);float h0=sus(p*.55+t)+.5*sus(p*1.3-t*1.4),h1=sus((p+vec2(e,0.))*.55+t)+.5*sus((p+vec2(e,0.))*1.3-t*1.4),h2=sus((p+vec2(0.,e))*.55+t)+.5*sus((p+vec2(0.,e))*1.3-t*1.4);vec3 g=normalize(vec3((h0-h1)*.22,1.,(h0-h2)*.22)/vec3(1.+pi*2.,1.,1.+pi*2.));normal=normalize(mix(normal,(viewMatrix*vec4(g,0.)).xyz,gHav));}

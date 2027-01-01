@@ -18,6 +18,13 @@ Siden er en film eleven klikker seg gjennom, fra de eldste steinene i Finnmark t
 | `oslofeltet*.js`, `nordsjoen*.js`, `atlanteren*.js` | Oslofeltet, olja i Nordsjøen og Atlanterhavet |
 | `norge.js`, `fjord.js`, `oslo.js` | blokkene med ekte terreng |
 
+## Kloden
+
+- `klode_rot.py` regner ut hvor hvert kontinent ligger. Fra i dag til 430 mill. år siden følges platemodellen. Før det er breddegradene tatt fra magnetiske målinger (`LAT`), og Grønland og Nord-Amerika er flyttet så Øst-Grønland ligger ved 10° sør. Da blir Iapetushavet nesten 5000 km bredt.
+- `klode_kart.py` lager kystlinjer, fjell og «ungt land». `ungt()` er land som ikke fantes i eldre tid, for eksempel Island. Det får en uregelmessig kyst og vokser fram av havet når tida kommer dit.
+- Landene har dagens form, så elevene kjenner dem igjen. Klimabeltene og fjellene er tegnet etter breddegrad og alder.
+- `node tests/norgesklode.mjs` sjekker breddegradene, bredden på havet og farten.
+
 ## Fakta
 Grunnlaget med kilder og usikkerhet ligger i `docs/indre-krefter-fakta/norge-1.md` (til 400 mill. år siden) og `norge-2.md` (etter). Viktigst når noe endres:
 

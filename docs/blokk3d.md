@@ -141,6 +141,9 @@ En lang fortelling deles i flere filer. Hver fil eier sine egne scenenumre og la
 
 `samle(rigg, ctx, filer, { felles, lever, kapitler })` setter dem sammen. `felles` kjøres til slutt i hvert bilde (for eksempel tida og kloden i historien). `kapitler: [{ navn, fil }]` gir én fane for hvert kapittel, og stegstreken viser bare stegene i kapittelet.
 
+### Avsnitt i en lang del
+Har en del mange steg, deles den i avsnitt. De får sin egen rad ved siden av fanene (under fanene på mobil), og stegstreken viser bare stegene i avsnittet eleven er i. Enten har steget der avsnittet begynner, feltet `avsnitt: 'Navn'`, eller så settes `avsnitt: [{ navn, fra }]` på den ferdige delen, slik `geofarer/vulkan.js` gjør. Hold hvert avsnitt under 13 steg.
+
 Siden kan åpnes på ett sted med `?del=vulkan&steg=4`, og en del av en samlet side med `?bit=…`.
 
 ## Inn i geografisiden

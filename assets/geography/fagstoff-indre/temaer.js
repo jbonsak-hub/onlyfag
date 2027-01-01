@@ -1,4 +1,5 @@
 /* Innholdet i Fagstoff for indre krefter. Alle temaer har samme form: overskrift, «kort sagt», noen få setninger, én figur og én lenke.
+   Temaer med flere ideer er delt i sider, og da skifter tekst og figur sammen. Adressen er #tema eller #tema-side.
    [[nøkkel|ordet]] blir et ord man kan trykke på. Forklaringen står i ORD, med samme ordlyd som i Begreper. */
 export const ORD = {
   skorpe: ['Jordskorpe', 'Jordas ytterste faste lag. Den består av havbunnsskorpe og kontinentalskorpe.'],
@@ -47,29 +48,63 @@ export const ORD = {
   grunnfjell: ['Grunnfjell', 'De eldste, harde bergartene som alt annet ligger oppå. Gneis og granitt er vanlig.'],
   kaledonske: ['Den kaledonske fjellkjeden', 'Fjellkjede dannet da kontinentene Laurentia og Baltika kolliderte for omtrent 430–400 millioner år siden. Norge var en del av Baltika. Restene preger norsk berggrunn.'],
   skyvedekke: ['Skyvedekke', 'Et stort flak av berg som er skjøvet inn over annet berg da to kontinenter kolliderte.'],
-  oslofeltet: ['Oslofeltet', 'Et belte fra Langesund til Mjøsa der jordskorpa ble strukket, sank inn og fikk vulkaner for rundt 300–250 millioner år siden.'],
+  oslofeltet: ['Oslofeltet', 'Et belte fra Langesund til Mjøsa der jordskorpa ble strukket, sank inn og fikk vulkaner for rundt 310–260 millioner år siden.'],
   sokkel: ['Kontinentalsokkel', 'Den relativt grunne, undersjøiske fortsettelsen av et kontinent fram til sokkelkanten.'],
 };
-const PLATEDRIFT = { t: 'Platedrift og landformer', href: '/prototyper/platedrift-og-landformer.html' };
+const PLATEDRIFT = { t: 'Platedrift og landformer', href: '/prototyper/platedrift-og-landformer.html' }, drift = h => ({ t: 'Se det skje, steg for steg', href: PLATEDRIFT.href + '#' + h }), FARER = '/geografi.html#indre-geofarer';
+/* De sju tilfellene i temaet om plategrenser. type: kol (mot hverandre), spr (fra hverandre), gli (forbi hverandre), hot (midt på plata). */
+export const GRENSER = [
+  { id: 'havkont', type: 'kol', t: 'Havbunn mot kontinent', form: 'Dyphavsgrop, vulkaner og fjellkjede', sted: 'Andesfjellene', skjelv: 'Grunne ved gropa, dype innover', vulkan: 'På rekke langs kysten', lenke: drift('andes'),
+    p: ['Den tunge havbunnsplata synker skrått ned under kontinentet. Det kalles [[subduksjon]].', 'Rundt 100 km nede får vann fra plata litt av mantelen over til å smelte. Magmaen bygger vulkaner, og landet presses opp til fjell.'] },
+  { id: 'havhav', type: 'kol', t: 'Havbunn mot havbunn', form: 'Dyphavsgrop og øybue', sted: 'Marianene', skjelv: 'Grunne og dype', vulkan: 'En bue av øyer', lenke: drift('marianene'),
+    p: ['Den eldste plata er kaldest og tyngst, så det er den som synker. Her ligger Marianegropa, 10 935 meter under havflata.', 'Vulkaner vokser opp fra havbunnen. Når de når over vannet, blir de en [[øybue]].'] },
+  { id: 'kontkont', type: 'kol', t: 'Kontinent mot kontinent', form: 'Høy fjellkjede og tykk skorpe', sted: 'Himalaya', skjelv: 'Mange og kraftige', vulkan: 'Nesten ingen', lenke: drift('himalaya'),
+    p: ['Begge er for lette til å synke. Skorpa presses sammen, foldes og skyves i flak over hverandre. Det kalles [[fjellkjede|fjellkjedefolding]].', 'India møtte Asia for 60–50 millioner år siden og presser fortsatt.'] },
+  { id: 'rygg', type: 'spr', t: 'Havbunn fra havbunn', form: 'Midthavsrygg og ny havbunn', sted: 'Den midtatlantiske ryggen', skjelv: 'Grunne', vulkan: 'Mange, mest under vann', lenke: drift('atlanterhavet'),
+    p: ['Platene glir fra hverandre, og varmt berg stiger opp imellom. Da synker trykket, og litt av det smelter.', 'Magmaen størkner til ny havbunn langs [[midthavsrygg|midthavsryggen]]. På Island stikker ryggen opp av havet.'] },
+  { id: 'rift', type: 'spr', t: 'Et kontinent deler seg', form: 'Riftdal', sted: 'Øst-Afrika', skjelv: 'Grunne', vulkan: 'Noen', lenke: drift('atlanterhavet'),
+    p: ['Skorpa strekkes, blir tynnere og sprekker. Blokker av berg synker inn, og det blir en [[riftdal]].', 'Fortsetter det, kan dalen bli et nytt hav. I [[oslofeltet|Oslofeltet]] stoppet det.'] },
+  { id: 'glide', type: 'gli', t: 'Platene glir forbi', form: 'Forkastning, forskjøvne elver', sted: 'San Andreas', skjelv: 'Kraftige og grunne', vulkan: 'Ingen', lenke: drift('sanandreas'),
+    p: ['Kantene henger seg opp i hverandre, og berget bøyes. Når det glipper, kommer jordskjelvet. I California går det rundt 5 cm i året.', 'Ingen plate synker, og ingenting smelter. Derfor er det ingen vulkaner langs [[forkastning|forkastningen]].'] },
+  { id: 'hotspot', type: 'hot', t: 'Midt på en plate', form: 'Skjoldvulkaner, øyer på rekke', sted: 'Hawaii', skjelv: 'Noen', vulkan: 'Store og slake', lenke: drift('hawaii'),
+    p: ['Over et [[hotspot]] stiger varmt, fast berg fra dypet. Litt av det smelter og bygger vulkaner.', 'Plata flytter seg, men hotspotet blir liggende. Derfor blir øyene eldre og lavere bortover. Under Island ligger et hotspot og en midthavsrygg på samme sted.'] },
+];
+export const TYPER = { kol: 'Mot hverandre', spr: 'Fra hverandre', gli: 'Forbi hverandre', hot: 'Hotspot' };
+/* Norges historie: [bilde, når, i millioner år siden?, hva, setning] */
+export const NORGE = [
+  ['grunnfjell', '2 900–900', 1, 'Grunnfjellet', 'Magma stivner, og fjellkjeder reiser seg og slites ned. Igjen ligger gneis og granitt.'],
+  ['hav', '538–419', 1, 'Et grunt, varmt hav', 'Landet ligger sør for ekvator. Dyr fra havet er fossiler ved Oslofjorden i dag.'],
+  ['fjellkjede', '430–400', 1, 'To kontinenter kolliderer', 'Skandinavia og Grønland støter sammen. Flak av berg skyves inn over landet.'],
+  ['oslofeltet', '310–260', 1, 'Oslofeltet sprekker', 'Skorpa strekkes og synker, og det kommer vulkaner fra Langesund til Mjøsa.'],
+  ['nordsjoen', '160–140', 1, 'Opphavet til oljen', 'Svart slam med døde alger samler seg i Nordsjøen. Mye senere blir det til olje.'],
+  ['atlanteren', '55', 1, 'Atlanterhavet åpner seg', 'Norge og Grønland glir fra hverandre, og havet imellom blir stadig bredere.'],
+  ['istid', '2,6', 1, 'Istidene begynner', 'Isen vokser og smelter 40–50 ganger. Den graver ut daler og fjorder.'],
+  ['strandlinjer', 'I dag', 0, 'Landet stiger', 'Isen som tynget landet, er borte. Det hever seg fortsatt, opptil 7 mm i året.'],
+];
 export const TEMAER = [
-  { id: 'jorda', fane: 'Jorda innenfra', t: 'Jorda innenfra', kort: 'Platene er skorpa og den stive, øverste delen av mantelen.',
-    p: ['[[mantel|Mantelen]] er varm, men fast. Trykket er så høyt at steinen ikke smelter.', 'Ytterst henger [[skorpe|skorpa]] sammen med den stive delen av mantelen. Det laget heter [[litosfære|litosfæren]], og det er det som er delt i plater.', 'Under platene ligger [[astenosfære|astenosfæren]]. Der er steinen så varm at den sakte gir etter.'],
-    lenke: { t: 'Test deg selv', href: '/geografi.html#indre-sporsmal' } },
-  { id: 'platene', fane: 'Platene', t: 'Platene flytter seg', kort: 'Kald havbunn synker og trekker plata etter seg.',
-    p: ['Jordas ytterste lag er delt i noen få store [[plate|plater]] og mange små. De flytter seg noen centimeter i året.', 'Havbunnen blir kaldere og tyngre med alderen. I [[dyphavsgrop|dyphavsgropene]] synker den ned i mantelen og drar resten av plata med seg. Det kalles [[platedrag]].', 'Ved [[midthavsrygg|midthavsryggene]] ligger havbunnen høyt og skyver litt i tillegg.'],
-    lenke: { t: 'Plategrensene i Google My Maps', href: 'https://www.google.com/maps/d/viewer?mid=105PobuL643Yr0Gh5O478-RHzWksbtCc&ll=1.9227332786788196%2C0&z=2', ut: 1 } },
-  { id: 'skorpa', fane: 'Skorpa', t: 'Havbunn og kontinent', kort: 'Havbunnen er tynn og tung. Kontinentet er tykt og lett.',
-    p: ['[[havbunnsskorpe|Skorpa under havet]] er rundt 7 kilometer tykk og består av mørk [[basalt]]. [[kontinentalskorpe|Skorpa under land]] er rundt 35 kilometer, og under høye fjell opptil 70.', 'Kontinentene er mest laget av lysere og lettere stein, som [[granitt]]. Derfor er det alltid havbunnen som synker når en havbunnsplate møter et kontinent.'],
-    lenke: PLATEDRIFT },
-  { id: 'grenser', fane: 'Plategrenser', t: 'Plategrenser og landformer', kort: 'Det som møtes, bestemmer hva som dannes.', p: [], lenke: PLATEDRIFT },
-  { id: 'vulkaner', fane: 'Vulkaner', t: 'Vulkaner', kort: 'Seig lava gir bratte fjell og farlige utbrudd.',
-    p: ['Mantelen er fast, men litt av den smelter når det kommer vann til, eller når trykket synker. Smeltet stein heter [[magma]]. Når den kommer ut, heter den [[lava]].', 'Tynn lava slipper ut gassen og renner langt. Den bygger en slak [[skjoldvulkan]].', 'Seig lava holder på gassen til det smeller. Lava og [[aske]] bygger en bratt [[stratovulkan]].'],
-    lenke: { t: 'Geofarer: vulkanutbrudd', href: '/geografi.html#indre-geofarer' } },
-  { id: 'jordskjelv', fane: 'Jordskjelv', t: 'Jordskjelv og tsunami', kort: 'Berget låses, bøyes og slipper.',
-    p: ['Der platene ligger inntil hverandre, holder friksjonen dem fast. Berget bøyes til det plutselig glipper, og bakken rister.', 'Bruddet starter i [[hyposenter|hyposenteret]]. Rett over, på overflaten, ligger [[episenter|episenteret]].', 'Løftes havbunnen, løftes også vannet over. Da brer en [[tsunami]] seg utover: lav og rask på dypt vann, høy inne ved land.'],
-    lenke: { t: 'Geofarer: jordskjelv og tsunami', href: '/geografi.html#indre-geofarer' } },
-  { id: 'bergarter', fane: 'Bergarter', t: 'Bergarter og kretsløpet', kort: 'Stein blir til ny stein.',
-    p: ['Magma stivner til [[størkning|størkningsbergart]].', 'Regn, is og elver sliter fjellet ned til sand og leire, som presses sammen til [[avsetning|avsetningsbergart]].', 'Dypt nede gjør trykk og varme steinen om til [[omdannet|omdannet bergart]]. Blir det varmt nok, smelter den, og runden begynner på nytt.'],
-    lenke: { t: 'Berggrunn og løsmasser i Norge', href: '/geografi.html#indre-geologiske-kart' } },
-  { id: 'norge', fane: 'Norge', t: 'Norges geologiske historie', kort: 'Gammelt berg, ungt landskap.', p: [], lenke: { t: 'Norges geologiske historie', href: '/geografi.html#indre-historie' } },
+  { id: 'jorda', fane: 'Jorda', t: 'Jorda innenfra', lenke: { t: 'Test deg selv', href: '/geografi.html#indre-sporsmal' }, sider: [
+    { id: 'lagene', fane: 'Lagene', kort: 'Mantelen er varm, men fast.', p: ['Jorda har ei tynn [[skorpe]], en tykk [[mantel]] og en [[kjerne]] av jern og nikkel.', 'Steinen i mantelen er så varm at den ville smeltet her oppe. Nede i dypet holder trykket den fast, men den kan flyte svært sakte.', 'Bare den ytre kjernen er flytende.'] },
+    { id: 'ytterst', fane: 'Ytterst', kort: 'Platene er skorpa og den stive, øverste delen av mantelen.', p: ['Skorpa sitter fast i den stive delen av mantelen. Sammen heter de [[litosfære|litosfæren]], og det er den som er delt i plater.', 'Under ligger [[astenosfære|astenosfæren]]. Der er steinen så varm at den sakte gir etter. Derfor kan platene flytte seg.'] },
+  ] },
+  { id: 'platene', fane: 'Platene', t: 'Platene flytter seg', lenke: { t: 'Plategrensene i Google My Maps', href: 'https://www.google.com/maps/d/viewer?mid=105PobuL643Yr0Gh5O478-RHzWksbtCc&ll=1.9227332786788196%2C0&z=2', ut: 1 }, sider: [
+    { id: 'idag', fane: 'I dag', kort: 'Platene flytter seg noen centimeter i året.', p: ['Jordas ytterste lag er delt i noen få store [[plate|plater]] og mange små.', 'Nesten alle vulkaner og jordskjelv ligger langs grensene mellom dem. Derfor må du vite hvilken vei platene går.'] },
+    { id: 'hvorfor', fane: 'Hvorfor', kort: 'Kald havbunn synker og trekker plata etter seg.', p: ['Havbunnen blir kaldere og tyngre med alderen. I [[dyphavsgrop|dyphavsgropene]] synker den ned i mantelen og drar resten av plata med seg. Det kalles [[platedrag]], og er det som betyr mest.', 'Ved [[midthavsrygg|midthavsryggene]] ligger plata høyt og glir litt nedover. Det kalles [[ryggskyv]].'] },
+    { id: 'havbunnen', fane: 'Havbunnen', kort: 'Ny havbunn blir til midt i havet.', p: ['Langs [[midthavsrygg|midthavsryggene]] er havbunnen helt ny. Den blir eldre utover, like mye på begge sider.', 'Nesten all havbunn er yngre enn 200 millioner år. Det som var eldre, har sunket ned i [[dyphavsgrop|dyphavsgropene]].'] },
+    { id: 'pangea', fane: 'Pangea', kort: 'En gang hang kontinentene sammen.', p: ['[[wegener|Alfred Wegener]] la fram ideen i 1912. Sør-Amerika og Afrika passer sammen som biter i et puslespill, og de samme fossilene finnes på begge sider av havet.', 'Det gikk flere tiår før han ble trodd. For 200 millioner år siden lå nesten alt land samlet i [[pangea|Pangea]].'] },
+  ] },
+  { id: 'skorpa', fane: 'Skorpa', t: 'Havbunn og kontinent', kort: 'Havbunnen er tynn og tung. Kontinentet er tykt og lett.', lenke: PLATEDRIFT,
+    p: ['[[havbunnsskorpe|Skorpa under havet]] er rundt 7 km tykk og består av mørk [[basalt]]. [[kontinentalskorpe|Skorpa under land]] er rundt 35 km, og opptil 70 under høye fjell.', 'Kontinentene er mest laget av lysere og lettere stein, som [[granitt]]. Derfor er det alltid havbunnen som synker når en havbunnsplate møter et kontinent.'] },
+  { id: 'grenser', fane: 'Grenser', t: 'Plategrenser og landformer', kort: 'Det som møtes, bestemmer hva som dannes.', p: [], lenke: PLATEDRIFT, sider: GRENSER, rute: 1 },
+  { id: 'vulkaner', fane: 'Vulkaner', t: 'Vulkaner', lenke: { t: 'Geofarer: vulkanutbrudd', href: FARER }, sider: [
+    { id: 'typer', fane: 'To typer', kort: 'Seig lava gir bratte fjell og farlige utbrudd.', p: ['Tynn [[lava]] slipper ut gassen og renner langt. Den bygger en slak [[skjoldvulkan]].', 'Seig lava holder på gassen til det smeller. Lava og [[aske]] bygger en bratt [[stratovulkan]].'] },
+    { id: 'magma', fane: 'Magma', kort: 'Fast berg smelter når trykket synker, eller når det får vann i seg.', p: ['Mantelen er fast, men litt av den kan smelte. Smeltet stein under bakken heter [[magma]]. Når den kommer ut, heter den [[lava]].', 'Ved en dyphavsgrop følger det vann med plata ned. Vannet får berget over til å smelte, omtrent som salt får is til å smelte.'] },
+    { id: 'utbrudd', fane: 'Utbrudd', kort: 'Strømmene er farligst, og asken når lengst.', p: ['En [[pyroklastisk|pyroklastisk strøm]] går ofte i rundt 100 km/t og er flere hundre grader varm. Ingen kan løpe fra den.', 'En [[lahar]] følger elvedalene og kan komme lenge etter utbruddet.', 'Svovelgass høyt oppe kan gjøre hele jorda litt kaldere i et par år.'] },
+  ] },
+  { id: 'jordskjelv', fane: 'Skjelv', t: 'Jordskjelv og tsunami', lenke: { t: 'Geofarer: jordskjelv og tsunami', href: FARER }, sider: [
+    { id: 'skjelv', fane: 'Jordskjelv', kort: 'Berget låses, bøyes og slipper.', p: ['Der platene ligger inntil hverandre, holder friksjonen dem fast. Berget bøyes til det plutselig glipper, og bakken rister.', 'Bruddet starter i [[hyposenter|hyposenteret]]. Rett over, på overflata, ligger [[episenter|episenteret]].', 'Skjelvet måles i [[styrke|magnitude]]. Ett tall høyere er 32 ganger så mye energi.'] },
+    { id: 'tsunami', fane: 'Tsunami', kort: 'Når havbunnen løftes, løftes vannet også.', p: ['Et stort jordskjelv kan løfte havbunnen noen meter. Vannet over følger med, og en [[tsunami]] brer seg ut til begge sider.', 'På dypt vann er bølgen lav og like rask som et fly. Inne ved land bremser den og blir høy.', 'Skred og vulkaner kan også lage tsunami.'] },
+  ] },
+  { id: 'bergarter', fane: 'Bergarter', t: 'Bergarter og kretsløpet', kort: 'Stein blir til ny stein.', lenke: { t: 'Berggrunn og løsmasser i Norge', href: '/geografi.html#indre-geologiske-kart' },
+    p: ['Magma stivner til [[størkning|størkningsbergart]].', 'Regn, is og elver sliter fjellet ned til sand og leire, som presses sammen til [[avsetning|avsetningsbergart]].', 'Dypt nede gjør trykk og varme steinen om til [[omdannet|omdannet bergart]]. Blir det varmt nok, smelter den, og runden begynner på nytt.'] },
+  { id: 'norge', fane: 'Norge', t: 'Norges geologiske historie', kort: 'Gammelt berg, ungt landskap.', p: [], lenke: { t: 'Se hele historien', href: '/geografi.html#indre-historie' }, rute: 1 },
 ];

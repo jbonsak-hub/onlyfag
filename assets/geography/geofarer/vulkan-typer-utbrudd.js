@@ -72,23 +72,43 @@ void bane(vec4 f,float i,out vec3 p,out float R,out vec4 fa,out float ly,out flo
 }
 
 /* ---------- 3. Askesøyla over Vesuv. 12,2 enheter er én km, og høydene er ikke strukket ---------- */
-const SOYLE = `
+/** Søyla og skiva som brer seg ut. uF er hvor høyt den har kommet (0–1), uBr hvor langt skiva har bredt seg (0–1). Skiva er ujevn i kanten, tynnere ytterst, og bulende i midten der det kommer nytt opp. */
+export const SKIVE = `float flik(float a){return 1.+.10*sin(a*2.+.9)+.07*sin(a*3.+2.3)+.05*sin(a*5.+4.)+.04*sin(a*9.+1.);}`;
+export const SOYLE = `${SKIVE}
 void bane(vec4 f,float i,out vec3 p,out float R,out vec4 fa,out float glo,out vec3 akse,out float rull){
-  float u=fract(uT/uLiv+i*.61803399),o=.36,s=min(u/o,1.),w=max(0.,(u-o)/(1.-o)),H=uH*uF,y=1.-pow(1.-s,1.45),br=smoothstep(.62,1.,uF);
-  float a=f.x*6.28318+u*1.4,rk=uR0+H*(.075*y+.085*y*y),c=sqrt(mix(.3,1.,f.y));
-  vec2 e=vec2(cos(a),sin(a));p=vec3(e.x*rk*c,H*y,e.y*rk*c);R=uR0*.8+rk*(.46+.26*f.z);
-  float E=uH*uPar*pow(w,.62)*(.3+.7*sqrt(f.w))*(.12+.88*br);p.xz+=e*E*vec2(1.,.8);p.y+=uH*uF*((.5-f.z)*.1*w-.1*w*w+.05*exp(-w*9.)*sin(w*20.));R*=1.+.45*w*br;R*=1.-smoothstep(mix(.3,.86,br),1.,w);R*=smoothstep(0.,.004,u);
-  p.xz+=uVind*uH*(y*y*.12+w*.8*br);p+=uSted;
-  float l=smoothstep(0.,1.,p.y/uH);fa=vec4(mix(uMork,uLyse,l*l*.7+.3*l),1.);glo=(1.-smoothstep(0.,.02,y))*.25;akse=vec3(-e.y,0.,e.x);rull=-(u*5.+f.y*6.);
+  float u=fract(uT/uLiv+i*.61803399),o=.36,s=min(u/o,1.),w=max(0.,(u-o)/(1.-o)),H=uH*uF,y=1.-pow(1.-s,1.45);
+  float a=f.x*6.28318+u*.9,rk=uR0+H*(.06*y+.11*y*y),c=sqrt(mix(.3,1.,f.y));vec2 e=vec2(cos(a),sin(a));
+  p=vec3(e.x*rk*c,H*y,e.y*rk*c);R=uR0*.8+rk*(.44+.26*f.z);
+  float ned=smoothstep(0.,.3,w),q=sqrt(w)*mix(.5,1.,sqrt(f.w)),E=uH*uPar*q*flik(a)*(.16*smoothstep(0.,.3,uF)+.84*uBr),tyk=mix(.082,.034,smoothstep(.1,1.,q));
+  p.xz+=e*E*vec2(1.,.82);p.y=mix(p.y-H*.05*ned*(1.-f.z),H*(.845+2.*(f.z-.45)*tyk-.02*q),ned*(.35+.65*uBr));
+  R=mix(R,uH*mix(.060,.034,smoothstep(.15,1.,q))*(.7+.6*f.y),ned*(.2+.8*uBr));R*=1.-smoothstep(mix(.4,.9,uBr),1.,w);R*=smoothstep(0.,.004,u);
+  p.xz+=uVind*uH*(y*y*.10+q*.55*uBr);p+=uSted;
+  float l=smoothstep(0.,.9,y),under=mix(1.,.62+.46*f.z,ned*uBr);fa=vec4(mix(uMork,uLyse,l*l*.7+.3*l)*under,1.);glo=(1.-smoothstep(0.,.02,y))*.25;akse=vec3(-e.y,0.,e.x);rull=-(u*5.+f.y*6.);
 }`;
+/** Tynne slør langs kanten og over skiva, så den går mykt over i lufta */
+const SKIVESLOR = `${SKIVE}
+void bane(vec4 f,float i,out vec3 p,out float R,out vec4 fa,out float ly,out float vr,out float sk){
+  float u=fract(uT/uLiv+i*.61803399),a=f.x*6.28318+u*.5,q=mix(.55,1.09,pow(u,.7)),E=uH*uPar*q*flik(a)*(.16+.84*uBr);p=vec3(cos(a)*E,uH*uF*(.845+(f.z-.5)*mix(.13,.05,smoothstep(.5,1.,q))-.02*q),sin(a)*E*.82);p.xz+=uVind*uH*(.10+q*.55*uBr);p+=uSted;
+  R=uH*mix(.055,.085,f.w)*(.6+.5*u);fa=vec4(uLyse*mix(.95,1.25,f.z),.62*uBr*smoothstep(0.,.16,u)*(1.-smoothstep(.55,1.,u)));ly=mix(.5,1.,f.z);vr=uT*.02*(f.y-.5);sk=1.;
+}`;
+function fly() { // Et lite rutefly med kondensstripe. Det er tegnet mye større enn i virkeligheten
+  const G = new THREE.Group(), m = new THREE.MeshLambertMaterial({ color: '#3d586d', emissive: '#16324a', emissiveIntensity: .6 }), del = (g, x, y, z, r = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.y = r; G.add(o); return o; }, kropp = new THREE.CapsuleGeometry(.95, 12.5, 4, 10); kropp.rotateZ(Math.PI / 2); del(kropp, 0, 0, 0);
+  for (const k of [-1, 1]) { del(new THREE.BoxGeometry(2.5, .3, 8.6), 1.3, -.2, k * 4.3, k * -.5); del(new THREE.BoxGeometry(1.3, .22, 3.1), 6.4, .5, k * 1.6, k * -.5); } del(new THREE.BoxGeometry(1.9, 3, .25), 6.3, 1.9, 0);
+  const g = new THREE.PlaneGeometry(74, 1.1); g.translate(45, 0, 0); const st = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 v;void main(){float k=abs(v.y*2.-1.);gl_FragColor=vec4(1.,1.,1.,.8*smoothstep(0.,.06,v.x)*pow(1.-v.x,1.3)*(1.-k*k));}' })); G.add(st); return G;
+}
 export async function pliniansk(M) {
   const T = await hentSted('vesuv'), L = 560, K = L / T.l, B = T.b * K, G = new THREE.Group(), KRX = -24, KRZ = -240, d0 = kyst(T, L, B);
   const g = rutenett((x, z) => { const d = d0(x, z); return d > .5 ? -Math.min(14, 1 + d * .16) : Math.max(.25, T.h((x + L / 2) / L, 1 + z / B) / 1000 * K - 5 * klokke(Math.hypot(x - KRX, z - KRZ), 0, 3.4)); }, -L / 2, L / 2, -B, 0, 369, 289);
   const b = new Blokk({ l: L, b: B, dyp: 70, nx: mobil ? 210 : 330, nz: mobil ? 90 : 150, topp: g, teppe: T.bilde, hav: { topp: () => 0, dyp: 16, farge: '#1f6f96', tett: .55, snitt: .84 }, lagene: [{ a: '#b59c84', b: '#8f7863', monster: 'lag', tett: 2 }, { a: '#cbbd9e', b: '#a6977a', monster: 'kalk', tett: 1.4 }, { a: '#b08a72', b: '#8a6a58', monster: 'gneis' }], lag: (x, s, t, ut) => { const h = ut[0][0]; ut[1][0] = Math.min(h, -2) - 5 - 2 * Math.sin(x * .02); ut[2][0] = -42 + 5 * Math.sin(x * .012 + 1); ut[3][0] = -1e4; for (let i = 1; i < 4; i++) ut[i][1] = x; } });
   b.U.uSjo.value = 0; b.U.uSno.value = 900; b.U.uSkog.value = 0; b.oppdater({}, 0);
-  const s = new Skyer({ n: mobil ? 360 : 560, detalj: mobil ? 4 : 5, U: { uLiv: 46, uH: 30 * K, uF: 1, uR0: 5, uPar: .62, uVind: new THREE.Vector2(.18, .02), uSted: V3(KRX, g(KRX, KRZ), KRZ), uMork: V3(.20, .18, .17), uLyse: V3(.47, .44, .42) }, bane: SOYLE });
-  G.add(b.G, s.m);
-  return { G, b, s, K, KR: [KRX, g(KRX, KRZ), KRZ], k: { x: 0, y: 140, z: -210, d: 1180, az: -12, el: 10 }, S: { ymin: 15 }, lys: { az: -62, el: 30, styrke: 3.4, farge: '#ffe9cf', himmel: .95 }, bak: { topp: '#4f83b4', midt: '#cfe0ea', bunn: '#12283a', h: .36 }, skygge: [480, 0, 60, -200], hoyde: m => 30 * (1 - (1 - klem(m / 20)) ** 1.6), oppdater(S, t) { b.oppdater({}, t); s.sol(M); const F = this.hoyde(S.ymin) / 30; s.m.visible = F > .01; s.sett(t, { uF: F, uR0: 3 + 2 * Math.min(1, F * 3) }); } };
+  const Y0 = g(KRX, KRZ), U = { uLiv: 50, uH: 30 * K, uF: 1, uBr: 1, uPar: .5, uVind: new THREE.Vector2(.14, .02), uSted: V3(KRX, Y0, KRZ), uLyse: V3(.33, .312, .302) };
+  const s = new Skyer({ n: mobil ? 420 : 760, detalj: mobil ? 3 : 4, U: { ...U, uR0: 5, uMork: V3(.13, .117, .112) }, bane: SOYLE }), slor = new Slor({ n: mobil ? 90 : 170, U: { ...U, uSted: U.uSted.clone(), uVind: U.uVind.clone(), uLyse: U.uLyse.clone() }, bane: SKIVESLOR });
+  // Høydelinjer bak søyla: 10, 20 og 30 km
+  const lin = [10, 20, 30].map(km => { const o = new THREE.Mesh(new THREE.PlaneGeometry(470, .9), new THREE.MeshBasicMaterial({ color: '#12324a', transparent: true, opacity: 0, depthWrite: false })); o.position.set(KRX + 15, km * K, KRZ); o.renderOrder = 1; G.add(o); return o; }), f = fly(); f.position.set(KRX - 70, 11 * K, KRZ + 96); G.add(b.G, s.m, slor.m, f);
+  return { G, b, s, K, KR: [KRX, Y0, KRZ], km: 0, hoy: 0, fly: [0, 0, 0], merke(km) { return this.hoy > km - 1.5 ? [KRX + 255, km * K, KRZ] : null; }, k: { x: 0, y: 140, z: -210, d: 1180, az: -12, el: 10 }, S: { ymin: 15 }, lys: { az: -62, el: 30, styrke: 3.4, farge: '#ffe9cf', himmel: .95 }, bak: { topp: '#4f83b4', midt: '#cfe0ea', bunn: '#12283a', h: .36 }, skygge: [480, 0, 60, -200], hoyde: m => 30 * (1 - (1 - klem(m / 20)) ** 1.6), oppdater(S, t, M, k) {
+    b.oppdater({}, t); const h = this.hoy = this.hoyde(S.ymin), F = h / 30, V = { uF: F, uBr: myk(8.5, 20, S.ymin) }; s.m.visible = F > .01; s.sol(M); s.sett(t, { ...V, uR0: 3 + 2 * Math.min(1, F * 3) }); slor.m.visible = V.uBr > .01; slor.sol(M); slor.sett(t, V); lin.forEach((o, i) => { o.material.opacity = .42 * myk(10 * i + 8, 10 * i + 10, h); });
+    if (t - (this.sist ?? -9) > .6) this.t0 = t; this.sist = t; const x = KRX - 78 - Math.min(150, (t - this.t0) * 2.2); f.position.x = x; f.position.y = 11 * K; f.scale.setScalar(1.7 * klem(k.d / 1180, .3, 1)); this.fly = [x, 11 * K + 2, KRZ + 96];
+  } };
 }
 
 /* ---------- 4. Når vann møter magma: Surtsey. 1 enhet er 4 meter ---------- */
