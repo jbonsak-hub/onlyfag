@@ -63,7 +63,7 @@ export default async function (rigg, ctx) {
 | `neste`, `igjen`, `ro` | Tekst på knappen, om «Spill av igjen» vises, og verdier ved redusert bevegelse |
 | `inn(ctx, { tilbake, hopp, om })` | Kjøres når steget åpnes |
 
-`S.scene` er et nummer på hvilken 3D-scene som vises. Den byttes med en gang, og bildet toner over.
+`S.scene` er et nummer på hvilken 3D-scene som vises. Den byttes med en gang, og bildet toner over. Kameraet flyr ellers fra det forrige steget. Er de to scenene ulike steder, skal kameraet i stedet stå riktig fra første bilde og bare gli litt nærmere. Ellers ser man det nye stedet fra en vinkel landskapet ikke er laget for. Det gjelder også når man går tilbake. Se `merk` i `vulkan-inni-bytte.js` og løkka over stegene i `vulkan-farer.js`.
 
 Styring: `{ type: 'valg', navn, alt: [{ t, v }], verdi, sett(v) }`, `{ type: 'knapp', t, gjor(ctx) }`, `{ type: 'spak', navn, var, min, maks, steg, vis(v), ender: ['', ''], sett }`, `{ type: 'spill', navn, var, fra, til, sek, vis }` (tidsspak med avspilling), `{ type: 'sporsmal', t, alt: [{ t, rett, svar }], svar }` og `{ type: 'html', klasse, html, koble(el, ctx), hver(el, S) }`.
 
