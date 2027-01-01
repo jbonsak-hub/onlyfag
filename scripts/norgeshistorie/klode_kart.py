@@ -59,7 +59,7 @@ def ungt():
     return np.clip(128 + .6 * (best + np.clip(kyst, -120, 120) - 20), 0, 255), ald / 3
 def felter():
     _, _, avst = plater(); a = np.asarray(Image.fromarray(np.minimum(avst, 210).astype(np.float32)).resize((w, h), Image.BOX)); G = {'avst': a * 1.2}
-    G['ung'] = mal(130, GAMMEL + UNG, 2.2) / 2.2; G['kal'] = belte(KAL, 3.2) * 330; G['var'] = belte(VAR, 3) * 330
+    G['ung'] = mal(130, GAMMEL + UNG, 2.2) / 2.2; G['kal'] = belte(KAL, 4.2) * 330; G['var'] = belte(VAR, 5) * 350
     f = np.full((h, w), 255, np.float32)
     G['fodt'] = ungt()[0]; til, fra, vekt = np.zeros((h, w), np.float32), np.zeros((h, w), np.float32), np.zeros((h, w), np.float32)
     for x, y, p in LUKK: m = myk(flate(p), 3); n = m > vekt; til = np.where(n, x / 2.2, til); fra = np.where(n, y / 2.2, fra); vekt = np.maximum(vekt, m)

@@ -9,7 +9,11 @@ const { bredde, ELDST, flytt, hentPoler, NAVN, norge, PLATER, rotasjon, utsikt, 
 await hentPoler(); const prikk = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], km = (a, b) => Math.acos(Math.min(1, prikk(a, b))) * 6371, lengdeforskjell = (a, b) => Math.abs((a - b + 540) % 360 - 180);
 
 test('Norge lå på riktig bredde', () => {
-  for (const [ma, lat] of [[550, -40], [480, -50], [450, -25], [430, -12], [420, -5], [400, -5], [380, -5], [360, -5], [345, 0], [300, 15], [250, 30], [200, 47], [150, 43], [100, 53], [55, 51], [0, 61]]) { const n = norge(ma).lat; assert.ok(Math.abs(n - lat) <= 4, `${ma} mill. år: ${n.toFixed(1)}°, skulle vært ${lat}°`); }
+  for (const [ma, lat] of [[550, -40], [500, -45], [480, -50], [470, -55], [450, -25], [440, -18], [430, -12], [420, -5], [400, -5], [380, -10], [360, -10], [340, 0], [330, 4], [320, 8], [300, 15], [250, 30], [200, 47], [150, 43], [100, 53], [55, 51], [0, 61]]) { const n = norge(ma).lat; assert.ok(Math.abs(n - lat) <= 4, `${ma} mill. år: ${n.toFixed(1)}°, skulle vært ${lat}°`); }
+});
+test('Øst-Grønland lå like sør for ekvator, og havet mot Norge var nesten 5000 km bredt', () => {
+  for (const ma of [550, 520, 500, 480, 470, 460, 450, 440, 430]) { const b = bredde(flytt('gro', -25, 72, ma)); assert.ok(Math.abs(b + 10) < 2, `${ma} mill. år: ${b.toFixed(1)}°`); }
+  const mest = Math.max(...[520, 500, 490, 480, 475, 470].map(ma => km(flytt('bal', 5.1, 62.2, ma), flytt('gro', -22.5, 70.2, ma)))); assert.ok(mest > 4400 && mest < 5400, Math.round(mest) + ' km');
 });
 test('landet var vridd andre veier før kollisjonen', () => {
   for (const [ma, v] of [[535, 135], [478, 67], [454, 0], [430, -45], [0, 0]]) { const n = norge(ma).vinkel; assert.ok(lengdeforskjell(n, v) < 12, `${ma} mill. år: vridd ${n.toFixed(0)}°, skulle vært ${v}°`); }
