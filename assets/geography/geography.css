@@ -3059,86 +3059,6 @@ body.demography-jeopardy-fullscreen #demography-jeopardy-board .jeopardy-categor
 }
 
 
-#indre-fagstoff .indre-geo-grid{align-items:start}
-#indre-fagstoff .geo-wide{grid-column:1/-1}
-#indre-fagstoff .geo-concept-card>p{margin:7px 0;line-height:1.48}
-#indre-fagstoff .geo-mini-table{
-  width:100%;
-  margin:10px 0 6px;
-  border-collapse:collapse;
-  font-size:.84rem;
-}
-#indre-fagstoff .geo-mini-table th,
-#indre-fagstoff .geo-mini-table td{
-  padding:7px 8px;
-  border:1px solid #dce8e1;
-  text-align:left;
-  vertical-align:top;
-}
-#indre-fagstoff .geo-mini-table th{
-  background:#edf6f1;
-  color:#244a3a;
-  font-weight:900;
-}
-#indre-fagstoff .geo-keyline{
-  margin-top:9px;
-  padding:8px 10px;
-  border-left:3px solid #3b8f68;
-  background:#f1f7f3;
-  border-radius:0 7px 7px 0;
-  line-height:1.42;
-  font-size:.84rem;
-}
-#indre-fagstoff .geo-compact-list{
-  margin:8px 0 4px;
-  padding-left:20px;
-}
-#indre-fagstoff .geo-compact-list li{
-  margin:5px 0;
-  line-height:1.42;
-}
-#indre-fagstoff .geo-table-heading{
-  margin:15px 0 5px;
-  color:#31483e;
-  font-size:.92rem;
-}
-#indre-fagstoff .plate-detail-table td:first-child{
-  width:18%;
-  font-weight:800;
-}
-#indre-fagstoff .norway-geo-timeline{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:8px;
-  margin-top:10px;
-}
-#indre-fagstoff .norway-geo-timeline>div{
-  padding:9px 10px;
-  border:1px solid #dde8e2;
-  border-radius:9px;
-  background:#fbfdfc;
-}
-#indre-fagstoff .norway-geo-timeline b{
-  display:block;
-  margin-bottom:3px;
-  color:#285742;
-  font-size:.84rem;
-}
-#indre-fagstoff .norway-geo-timeline span{
-  font-size:.8rem;
-  line-height:1.4;
-}
-#indre-fagstoff .geo-relations-table td:first-child{
-  width:28%;
-  font-weight:850;
-}
-@media(max-width:900px){
-  #indre-fagstoff .geo-wide{grid-column:auto}
-  #indre-fagstoff .norway-geo-timeline{grid-template-columns:1fr}
-  #indre-fagstoff .geo-mini-table{font-size:.78rem}
-}
-
-
 #ytre-fagstoff .ytre-geo-grid{align-items:start}
 #ytre-fagstoff .geo-wide{grid-column:1/-1}
 #ytre-fagstoff .geo-concept-card>p{margin:7px 0;line-height:1.48}
@@ -3551,7 +3471,6 @@ body.dark-mode .geo-concept-card>strong{
 }
 body.dark-mode .geo-concept-card h4,
 body.dark-mode .geo-subtopic h4,
-body.dark-mode #indre-fagstoff .geo-table-heading,
 body.dark-mode #ytre-fagstoff .geo-table-heading{
   color:#cfe1d7;
 }
@@ -3560,14 +3479,12 @@ body.dark-mode .geo-subtopic+.geo-subtopic{
 }
 
 /* Tabeller inne i de nye kortene */
-body.dark-mode #indre-fagstoff .geo-mini-table,
 body.dark-mode #ytre-fagstoff .geo-mini-table,
 body.dark-mode #demografi-fagstoff .geo-mini-table,
 body.dark-mode #ressurs-fagstoff .geo-mini-table{
   background:#151b23;
   color:#e4ece8;
 }
-body.dark-mode #indre-fagstoff .geo-mini-table th,
 body.dark-mode #ytre-fagstoff .geo-mini-table th,
 body.dark-mode #demografi-fagstoff .geo-mini-table th,
 body.dark-mode #ressurs-fagstoff .geo-mini-table th{
@@ -3575,7 +3492,6 @@ body.dark-mode #ressurs-fagstoff .geo-mini-table th{
   color:#a9f0c6;
   border-color:#3a4841;
 }
-body.dark-mode #indre-fagstoff .geo-mini-table td,
 body.dark-mode #ytre-fagstoff .geo-mini-table td,
 body.dark-mode #demografi-fagstoff .geo-mini-table td,
 body.dark-mode #ressurs-fagstoff .geo-mini-table td{
@@ -3583,7 +3499,6 @@ body.dark-mode #ressurs-fagstoff .geo-mini-table td{
   color:#dfe8e3;
   border-color:#34413b;
 }
-body.dark-mode #indre-fagstoff .geo-mini-table tr:nth-child(even) td,
 body.dark-mode #ytre-fagstoff .geo-mini-table tr:nth-child(even) td,
 body.dark-mode #demografi-fagstoff .geo-mini-table tr:nth-child(even) td,
 body.dark-mode #ressurs-fagstoff .geo-mini-table tr:nth-child(even) td{
@@ -3591,7 +3506,6 @@ body.dark-mode #ressurs-fagstoff .geo-mini-table tr:nth-child(even) td{
 }
 
 /* Fremhevede forklaringsfelt */
-body.dark-mode #indre-fagstoff .geo-keyline,
 body.dark-mode #ytre-fagstoff .geo-keyline,
 body.dark-mode #demografi-fagstoff .geo-keyline,
 body.dark-mode #ressurs-fagstoff .geo-keyline{
@@ -3606,7 +3520,6 @@ body.dark-mode #demografi-fagstoff .geo-formula-line{
 }
 
 /* Små underkort i de fire nye fagstoffsidene */
-body.dark-mode #indre-fagstoff .norway-geo-timeline>div,
 body.dark-mode #ytre-fagstoff .ytre-def,
 body.dark-mode #ytre-fagstoff .ytre-two>div,
 body.dark-mode #demografi-fagstoff .demo-phase,
@@ -3621,7 +3534,6 @@ body.dark-mode #ressurs-fagstoff .conflict-method span{
   border-color:#33413b;
   color:#dce6e1;
 }
-body.dark-mode #indre-fagstoff .norway-geo-timeline b,
 body.dark-mode #ytre-fagstoff .ytre-def b,
 body.dark-mode #ytre-fagstoff .ytre-two h4,
 body.dark-mode #demografi-fagstoff .demo-phase b,

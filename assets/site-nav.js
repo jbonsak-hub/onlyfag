@@ -99,9 +99,9 @@
     fylker: ['Norske fylker', 'Finn fylkene på norgeskartet.'],
     kommuner: ['Norske kommuner', 'Øv på å plassere kommunene på kartet.'],
     'oslo-bydeler': ['Oslo', 'Bli kjent med bydelene og stedene i Oslo.'],
-    hotspot: ['Hotspot', 'Se hvordan ei vulkansk øyrekke dannes når en plate beveger seg over en varm flekk.'],
-    plategrenser: ['Plategrenser', 'Sammenlign det som skjer der jordplater møtes, går fra hverandre eller glir forbi hverandre.'],
-    tsunami: ['Tsunami', 'Følg en tsunami fra bevegelsen i havbunnen til bølgen når kysten.'],
+    platedrift: ['Platedrift og landformer', 'Se steg for steg hva som skjer der platene møtes, går fra hverandre eller glir forbi hverandre, og hvordan Hawaii blir til.'],
+    geofarer: ['Geofarer', 'Se hvordan jordskjelv, tsunamier og vulkanutbrudd oppstår, og hva de kan gjøre.'],
+    historie: ['Norges geologiske historie', 'Følg Norge fra de eldste steinene til i dag: kollisjoner, fjellkjeder, vulkaner, olje og istider.'],
     vassdrag: ['Vassdrag og nedbørfelt', 'Følg vannets vei gjennom landskapet.'],
     'geologiske-kart': ['Geologiske kart', 'Undersøk berggrunn og løsmasser i Norge.'],
     'marin-grense': ['Marin grense', 'Se hvor høyt havet sto etter siste istid.'],
@@ -134,6 +134,7 @@
     const id = section.id;
     const topic = id.replace(/^(?:indre|ytre)-/, '');
     if (descriptions[topic]) return descriptions[topic];
+    if (id === 'indre-fagstoff') return ['Fagstoff: indre krefter', 'Jordas oppbygning, platene, vulkaner, jordskjelv, bergarter og Norges historie, med én figur til hvert tema.'];
     if (id === 'page-nutrition') return descriptions.ernaering;
     if (id === 'page-waves') return descriptions['bolger-straling'];
     if (id === 'klima-lokal-sirkulasjon') return descriptions['lokal-sirkulasjon'];

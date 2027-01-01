@@ -1,10 +1,10 @@
 # Fagstoff for indre krefter
 
-`prototyper/fagstoff-indre-krefter.html`, kode i `assets/geography/fagstoff-indre/`. Siden skal erstatte Fagstoff (`#indre-fagstoff` i `geografi.html`) når eieren har prøvd den. Til da skal den gamle stå urørt.
+`geografi/fagstoff-indre-krefter.html`, kode i `assets/geography/fagstoff-indre/`. Siden er Fagstoff under Indre krefter på `geografi.html#indre-fagstoff`, der den ligger i en ramme (se «Inn i geografisiden» i `docs/blokk3d.md`). Den tok over for den gamle fagstoffsiden 2. januar 2027, etter at eieren hadde prøvd den.
 
 Ett bilde er innholdsfortegnelsen: et snitt fra en vulkanøy i havet til en fjord i Norge. Velger man et tema, krymper bildet til en stripe over teksten, og delen temaet handler om, lyser opp. Alle de åtte temaene har samme form: overskrift, én setning som sier det viktigste, litt tekst, én figur og én lenke videre. Har et tema flere ideer, er det delt i sider, og da skifter tekst og figur sammen.
 
-Adressen er `#tema` eller `#tema-side`, for eksempel `#platene-pangea` og `#grenser-rift`. I ramme virker også `?del=tema`.
+Adressen er `#tema` eller `#tema-side`, for eksempel `#platene-pangea` og `#grenser-rift`. I ramme virker også `?del=tema`, og temaene har egne adresser på geografisiden, for eksempel `geografi.html#indre-fagstoff-vulkaner`.
 
 ## Filene
 
@@ -20,7 +20,7 @@ Adressen er `#tema` eller `#tema-side`, for eksempel `#platene-pangea` og `#gren
 | `bilder/` | de ferdige bildene, til sammen knapt 1,4 MB. Testen sier fra hvis det blir mer. Bare bildene til temaet som vises, blir hentet |
 | `sources/` | skriptene som tegner bildene |
 
-- **Ord man kan trykke på:** skriv `[[nøkkel|ordet]]` i teksten og legg forklaringen i `ORD`. 15 av de 47 forklaringene er ordrett de samme som i Begreper i `geografi.html`. Resten er skrevet enklere, rettet etter faktaarkene eller mangler der. Et navn i en figur får det samme med `{ ord: 'nøkkel' }`.
+- **Ord man kan trykke på:** skriv `[[nøkkel|ordet]]` i teksten og legg forklaringen i `ORD`. Forklaringene er de samme som i Begreper i `geografi.html`. Et navn i en figur får det samme med `{ ord: 'nøkkel' }`.
 - **Navn i figurene:** `[tekst, x, y, pek-x, pek-y, { m: [x, y], kort: '…' }]` i prosent av bildet. `m` og `kort` gjelder på telefon. Det er aldri skrift i selve bildet. Navn som begynner med et tall, blir til numre, og på telefon kommer teksten som en liste under bildet.
 - **Størrelser:** opptil 940 px bredde ruller siden nedover, med figuren først. Over det får alt plass uten rulling. Fra 1580 × 820 blir skriften større, så den kan leses på storskjerm.
 
@@ -57,14 +57,11 @@ Tallene er hentet fra `docs/indre-krefter-fakta/` og kontrollert mot kildene i �
 - Ett tall høyere magnitude er 32 ganger så mye energi, ikke så mye kraftigere risting.
 - Søylene av havbunn og kontinent, og omrisset av Mauna Loa og Fuji, er i riktig målestokk. I de andre snittene er høydene overdrevet.
 
-## Når siden erstatter den gamle
+## Lenker ut av siden
 
-1. Flytt siden til `geografi/` og rett stiene, adressen i `SIDE` i testen og `hjem`-lenka.
-2. Bytt ut innholdet i `#indre-fagstoff` med `<iframe class="trinn-ramme" data-src="geografi/fagstoff-indre-krefter.html?embedded=1" data-deler="oversikt jorda platene skorpa grenser vulkaner jordskjelv bergarter norge" title="Fagstoff om indre krefter"></iframe>`. Da får temaene egne adresser, for eksempel `#indre-fagstoff-vulkaner`.
-3. Flytter Platedrift og landformer samtidig, må `PLATEDRIFT` øverst i `temaer.js` få den nye adressen.
-4. Fjern prototypen og lenka i `prototyper/index.html`. `assets/geography/earth-layers/` brukes bare av den gamle siden.
-5. Oppdater Begreper for indre krefter med ordlyden i `ORD`, så elevene møter samme forklaring begge steder. Disse mangler der: aske (tefra), P-bølger og S-bølger, øybue, riftdal, grunnfjell, skyvedekke, Oslofeltet, magmakammer, kaldera, basalt og granitt.
-6. Kjør testen. Den har en egen liste over alt eieren har samlet (Google My Maps-kartet, USGS, EarthScope, EarthRef, SERC, de fire filene til Google Earth og kildene), så ingenting av det kan forsvinne uten at det merkes.
+- «Se det skje» går til fanen i Platedrift og landformer, og «Geofarer: …» til delen i Geofarer. Begge er adresser på geografisiden (`/geografi.html#indre-platedrift-himalaya`), så menyen følger med og siden lastes ikke på nytt.
+- Alt eieren har samlet, står i «Lenker og filer» (`lenker.js`): Google My Maps-kartet, USGS, EarthScope, EarthRef, SERC og de fire filene til Google Earth. Testen har en egen liste over det, så ingenting kan forsvinne uten at det merkes.
+- Begreper (`#indre-begreper` i `geografi.html`) bygger på de samme forklaringene som `ORD`. Endrer du en av dem, så se på den andre også.
 
 ## Test
 

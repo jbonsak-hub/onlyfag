@@ -3,7 +3,7 @@
 // BASE_URL bruker en server som alt kjører. Ellers starter testen sin egen. STR=1066x651,402x780 velger størrelser.
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const root = path.resolve(__dirname, '..'), SIDE = '/prototyper/fagstoff-indre-krefter.html', MAPPE = 'assets/geography/fagstoff-indre';
+const root = path.resolve(__dirname, '..'), SIDE = '/geografi/fagstoff-indre-krefter.html', MAPPE = 'assets/geography/fagstoff-indre';
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.kmz': 'application/vnd.google-earth.kmz' };
 const DELER = ['innhold', 'plass', 'ord', 'vinduer', 'ramme'], valgt = process.argv.slice(2), kjor = valgt.length ? valgt : DELER; for (const d of kjor) assert.ok(DELER.includes(d), `Ukjent del: ${d}`);
 const STR = (process.env.STR || '1066x651,1357x651,1290x640,402x780').split(',').map(s => s.split('x').map(Number));
@@ -23,12 +23,9 @@ async function innhold(p, base) {
   assert.equal(d.temaer.join(' '), 'jorda platene skorpa grenser vulkaner jordskjelv bergarter norge');
   assert.deepEqual(d.brukt.filter(k => !d.ord.includes(k)), [], 'ord uten forklaring'); assert.deepEqual(d.ord.filter(k => !d.brukt.includes(k)), [], 'forklaringer som ikke brukes');
   for (const l of SAMLET) assert.ok(d.lenker.includes(l) || d.videre.includes(l), `mangler lenken ${l}`);
-  // Ligger den gamle siden der ennå, skal alt på den også være her
-  const gammel = fs.readFileSync(path.join(root, 'geografi.html'), 'utf8').split('<section class="page-section" id="').find(s => s.startsWith('indre-fagstoff"') && !/trinn-ramme/.test(s.slice(0, 600)));
-  if (gammel) for (const [, h] of gammel.matchAll(/href="([^"#][^"]*)"/g)) { const l = h.replace(/&amp;/g, '&'), full = /^https?:/.test(l) ? l : '/' + l.replace(/^\.?\//, ''); assert.ok(d.lenker.some(v => v.split('?v=')[0] === full.split('?v=')[0]) || d.videre.includes(full), `den gamle siden har en lenke som mangler her: ${l}`); }
   for (const l of SAMLET.filter(l => l.startsWith('/'))) assert.ok(fs.statSync(path.join(root, l)).size > 1000, l);
   const html = fs.readFileSync(path.join(root, 'geografi.html'), 'utf8');
-  for (const l of d.videre.filter(l => l.startsWith('/'))) { const [f, h] = l.split('#'); assert.ok(fs.existsSync(path.join(root, f)), `siden finnes ikke: ${l}`); if (f === '/geografi.html') assert.ok(new RegExp(`id="${h.replace(/-(vulkan|tsunami|jordskjelv)$/, '')}"`).test(html), `delen finnes ikke: ${l}`); }
+  for (const l of d.videre.filter(l => l.startsWith('/'))) { const [f, h] = l.split('#'); assert.ok(fs.existsSync(path.join(root, f)), `siden finnes ikke: ${l}`); if (f === '/geografi.html') assert.ok([...html.matchAll(/<section class="page-section" id="([^"]+)"[^>]*>(?:<iframe[^>]*data-deler="([^"]+)")?/g)].some(([, id, deler]) => h === id || (deler || '').split(' ').some(d => h === id + '-' + d)), `delen finnes ikke: ${l}`); }
   // bildene: alle brukes, og de er små nok til sammen
   const kode = ['app.js', 'figurer.js', 'pangea.js', 'temaer.js'].map(f => fs.readFileSync(path.join(root, MAPPE, f), 'utf8')).join('\n'), b = fs.readdirSync(path.join(root, MAPPE, 'bilder')); let sum = 0;
   for (const f of b) { sum += fs.statSync(path.join(root, MAPPE, 'bilder', f)).size; const n = f.replace('.webp', ''), [foran, bak] = [n.split('-')[0] + '-', n.split('-').slice(1).join('-')]; assert.ok(kode.includes(`'${n}'`) || kode.includes(`/${n}.webp`) || kode.includes(`'${foran}'`) && kode.includes(`'${bak}'`), `bildet brukes ikke: ${f}`); }
@@ -107,7 +104,7 @@ async function ramme(nySide, base) {
   await p.evaluate(() => document.querySelector('iframe').contentWindow.postMessage({ type: 'trinn-host', visible: true, dark: true, del: 'skorpa' }, location.origin)); await p.waitForTimeout(500);
   assert.equal(await f.evaluate(() => document.documentElement.dataset.theme), 'dark'); assert.equal(await f.locator('.tema:not([hidden]) h2').innerText(), 'Havbunn og kontinent'); assert.ok(await p.evaluate(() => meldt.some(m => m.type === 'trinn-del' && m.del === 'skorpa')), 'menyen får vite hvilket tema som vises');
   for (const a of await adresser(f)) { await gaa(f, a); const l = await f.evaluate(() => [...document.querySelectorAll('.tema:not([hidden]) .lenker .videre')].map(a => [a.href, a.target])); for (const [h, t] of l) assert.equal(t, h.startsWith(base) ? '_top' : '_blank', `${a}: ${h}`); assert.deepEqual(await f.evaluate(maal), [], `${a} i rammen`); }
-  await gaa(f, 'skorpa'); await f.locator('.tema:not([hidden]) .lenker .videre').click(); await p.waitForURL('**/prototyper/platedrift-og-landformer.html*', { timeout: 15000, waitUntil: 'commit' }); assert.deepEqual(feil, []); await c.close(); return 'virker i ramme';
+  await gaa(f, 'skorpa'); await f.locator('.tema:not([hidden]) .lenker .videre').click(); await p.waitForURL('**/geografi.html#indre-platedrift', { timeout: 15000, waitUntil: 'commit' }); assert.deepEqual(feil, []); await c.close(); return 'virker i ramme';
 }
 
 (async () => {

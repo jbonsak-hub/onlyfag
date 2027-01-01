@@ -50,7 +50,7 @@ export const ORD = {
   skyvedekke: ['Skyvedekke', 'Et stort flak av berg som er skjøvet inn over annet berg da to kontinenter kolliderte.'],
   oslofeltet: ['Oslofeltet', 'Et belte fra Langesund til Mjøsa der jordskorpa ble strukket, sank inn og fikk vulkaner for rundt 310–260 millioner år siden.'],
 };
-const PLATEDRIFT = { t: 'Platedrift og landformer', href: '/prototyper/platedrift-og-landformer.html' }, drift = h => ({ t: 'Se det skje', href: PLATEDRIFT.href + '#' + h }), farer = (t, h = '') => ({ t: 'Geofarer: ' + t, href: '/geografi.html#indre-geofarer' + h });
+const PLATEDRIFT = { t: 'Platedrift og landformer', href: '/geografi.html#indre-platedrift' }, drift = h => ({ t: 'Se det skje', href: PLATEDRIFT.href + '-' + h }), farer = (t, h = '') => ({ t: 'Geofarer: ' + t, href: '/geografi.html#indre-geofarer' + h });
 /* De sju tilfellene i temaet om plategrenser. type: kol (mot hverandre), spr (fra hverandre), gli (forbi hverandre), hot (midt på plata). */
 export const GRENSER = [
   { id: 'havkont', type: 'kol', t: 'Havbunn mot kontinent', form: 'Grop, vulkaner og fjellkjede', sted: 'Andesfjellene', skjelv: 'Grunne og dype', mer: 'Grunne ved gropa, dype innover', vulkan: 'På rekke langs kysten', lenke: drift('andes'),

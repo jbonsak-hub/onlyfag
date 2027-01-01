@@ -53,8 +53,8 @@ body.geo-home.dark-mode .earth-home{
   body[data-geography-page]{display:flex;flex-direction:column}
   body[data-geography-page]>.content{width:100%;min-width:0}
   body.geo-home>.content{flex:1;width:100%;height:auto}
-  body:is(.plate-model-open,.hotspot-model-open,.watershed-model-open,.tsunami-model-open,.geology-map-open,.marine-limit-open)>.content,
-  :is(#indre-plategrenser,#indre-hotspot,#ytre-vassdrag,#indre-tsunami,#indre-geologiske-kart,#ytre-marin-grense).active{height:calc(100dvh - 46px)}
+  body:is(.watershed-model-open,.geology-map-open,.marine-limit-open)>.content,
+  :is(#ytre-vassdrag,#indre-geologiske-kart,#ytre-marin-grense).active{height:calc(100dvh - 46px)}
   body[data-geography-page] .earth-mobile-nav{
     position:sticky;top:0;z-index:1000;display:flex;flex:none;align-items:center;gap:6px;height:46px;padding:0 12px;background:var(--onlyfag-page-bg,#e9ede6);color:var(--of-ink);border-bottom:1px solid var(--of-line)
   }

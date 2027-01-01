@@ -62,7 +62,7 @@
     if (path === '/geokampen') return ['geografi', 'verden', 'geokampen'];
     if (!path.startsWith('/geografi/')) return null;
     const page = path.slice('/geografi/'.length);
-    if (/^(plategrenser|hotspot|tsunami|geologiske-kart|geofarer|norges-geologiske-historie)$/.test(page)) return ['geografi', 'indre', ''];
+    if (/^(plategrenser|hotspot|tsunami|geologiske-kart|geofarer|norges-geologiske-historie|platedrift-og-landformer|fagstoff-indre-krefter)$/.test(page)) return ['geografi', 'indre', ''];
     if (/^(marin-grense|vassdrag)$/.test(page)) return ['geografi', 'ytre', ''];
     if (/^(lokal-sirkulasjon|global-sirkulasjon|havstrommer|himmelen|hva-varmer-verden|milankovitch|fagsamtale-klima)$/.test(page)) return ['geografi', 'klima', ''];
     if (page === 'fagsamtale') return ['geografi', new URLSearchParams(location.search).get('tema') === 'ytre' ? 'ytre' : 'indre', ''];

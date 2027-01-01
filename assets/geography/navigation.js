@@ -4,6 +4,8 @@
   const mapTabs = ['projection','coordinates','coordinatequiz','routes','antipodes','scale','terrain','daynight'];
   const spaceTabs = ['klima-oppvarming','havstrommer','himmelen','system','seasons','milankovitch'];
   const aliases = {wordle:'detective2',worldle:'detective2',geowiz:'geoguessr',mapwiz:'geoguessr',flaggquiz:'flags'};
+  // Sider som har flyttet. Elever og presentasjoner lenker fortsatt til de gamle adressene.
+  const flyttet = {'indre-plategrenser':'indre-platedrift','indre-hotspot':'indre-platedrift-hawaii','indre-tsunami':'indre-geofarer-tsunami'};
   function quizKey(value) { const key = value.replace(/^quiz-/, ''); return aliases[key] || key; }
   window.showQuizMode = function (mode) { if (routes[mode]) location.assign(routes[mode][0]); };
   window.openMapLabFromGeoQuiz = function (mode) { if (routes[mode]) location.assign(routes[mode][0]); };
@@ -14,7 +16,9 @@
   };
   function openLink() {
     const params = new URLSearchParams(location.search);
-    const raw = location.hash.slice(1) || params.get('quiz') || params.get('mode') || params.get('tab') || params.get('section') || '';
+    let raw = location.hash.slice(1) || params.get('quiz') || params.get('mode') || params.get('tab') || params.get('section') || '';
+    // trinn/embed.js åpner fanen som står sist i den nye adressen.
+    if (Object.hasOwn(flyttet, raw)) { raw = flyttet[raw]; history.replaceState(null, '', location.pathname + location.search + '#' + raw); }
     if (raw === 'verden-landformer') { window.__onlyfagRedirecting = true; location.replace('/geografi/mapwiz-steder.html'); return; }
     const mode = quizKey(raw);
     if (routes[mode]) { window.__onlyfagRedirecting = true; location.replace(routes[mode][0]); return; }

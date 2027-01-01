@@ -1,4 +1,4 @@
-// Geofarer og Norges geologiske historie i menyen på geografisiden: riktig side, full flate, tema, tastatur og redusert bevegelse.
+// Indre krefter i menyen på geografisiden: riktig side, full flate, tema, tastatur, redusert bevegelse, og gamle adresser som fortsatt virker.
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.BASE_URL || 'http://127.0.0.1:8000';
@@ -21,7 +21,7 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:8000';
     const punkter = page.locator('.submenu-item', { hasText: /^Norges geologiske historie$/ }); assert.equal(await punkter.count(), 2, 'historien ligger under både indre og ytre krefter');
     for (const i of [1, 0]) { await punkter.nth(i).evaluate(e => e.click()); await page.waitForFunction(() => document.querySelector('.page-section.active')?.id === 'indre-historie'); assert.equal(await punkter.nth(i).evaluate(e => e.classList.contains('active')), true); }
     assert.equal(new URL(page.url()).hash, '#indre-historie'); const h = await ramme(page, 'indre-historie'); assert.ok((await h.locator('.seg [role=tab]').count()) >= 4, 'fire kapitler');
-    assert.equal(await page.locator('.submenu-item', { hasText: /^Tsunami$/ }).count(), 1, 'den gamle tsunamisiden er med til den nye er godkjent');
+    assert.deepEqual(await page.locator('.submenu-item[onclick*="\'indre-"]').evaluateAll(l => l.map(e => e.textContent)), ['Fagstoff', 'Berggrunn og løsmasser', 'Platedrift og landformer', 'Geofarer', 'Norges geologiske historie', 'Begrepsliste', 'Test deg selv', 'Norges geologiske historie'], 'menyen');
     assert.deepEqual(feil, []); await page.context().close(); console.log('PC: ok');
   };
   const liten = async () => {
@@ -40,5 +40,27 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:8000';
     await page.evaluate(() => { location.hash = '#indre-historie'; }); await page.waitForFunction(() => document.querySelector('.page-section.active')?.id === 'indre-historie'); await page.evaluate(() => { location.hash = '#indre-geofarer-tsunami'; }); await valgt(f, 'tsunami'); assert.equal(await page.evaluate(() => document.querySelector('.page-section.active').id), 'indre-geofarer'); assert.equal(hash(), '#indre-geofarer-tsunami');
     assert.deepEqual(feil, []); await page.context().close(); console.log('Adresser til hver geofare: ok');
   };
-  try { await Promise.all([stor(), liten(), lenker()]); } finally { await browser.close(); }
+  // Sidene som er byttet ut: #indre-tsunami, #indre-plategrenser og #indre-hotspot står i presentasjoner og skal åpne det nye
+  const gamle = async () => {
+    const feil = [], page = await ny({ viewport: { width: 1290, height: 640 }, reducedMotion: 'reduce' }, feil), hash = () => new URL(page.url()).hash, del = async (id, d) => { const f = await ramme(page, id); await f.waitForFunction(d => document.getElementById('app').dataset.klar && document.querySelector('.seg [aria-selected=true]').dataset.del === d, d, { timeout: 45000 }); assert.equal(await page.evaluate(() => document.querySelector('.page-section.active').id), id); };
+    await page.goto(base + '/geografi.html#indre-tsunami', { waitUntil: 'domcontentloaded' }); await del('indre-geofarer', 'tsunami'); assert.equal(hash(), '#indre-geofarer-tsunami');
+    for (const [fra, til, d] of [['plategrenser', '#indre-platedrift', 'andes'], ['hotspot', '#indre-platedrift-hawaii', 'hawaii'], ['platedrift-himalaya', '#indre-platedrift-himalaya', 'himalaya']]) { await page.evaluate(h => { location.hash = h; }, '#indre-' + fra); await del('indre-platedrift', d); assert.equal(hash(), til, fra); }
+    assert.equal(await page.locator('.submenu-item.active').innerText(), 'Platedrift og landformer');
+    for (const [fra, til] of [['plategrenser.html#transform', 'platedrift-og-landformer.html'], ['hotspot.html', 'platedrift-og-landformer.html'], ['tsunami.html', 'geofarer.html']]) { await page.goto(base + '/geografi/' + fra, { waitUntil: 'domcontentloaded' }); await page.waitForURL('**/' + til + '*'); await page.waitForFunction(() => document.getElementById('app')?.dataset.klar, null, { timeout: 45000 }); assert.equal(await page.locator('.seg [aria-selected=true]').getAttribute('data-del'), { plategrenser: 'sanandreas', hotspot: 'hawaii', tsunami: 'tsunami' }[fra.split('.')[0]], fra); }
+    assert.deepEqual(feil, []); await page.context().close(); console.log('Gamle adresser: ok');
+  };
+  // Fagstoff: adresse til hvert tema, og lenkene går til riktig fane uten ny lasting
+  const fagstoff = async () => {
+    const feil = [], page = await ny({ viewport: { width: 1290, height: 640 }, reducedMotion: 'reduce' }, feil), hash = () => new URL(page.url()).hash, tema = (f, t) => f.waitForFunction(t => document.getElementById('app').dataset.tema === t, t, { timeout: 20000 });
+    await page.goto(base + '/geografi.html#indre-fagstoff-skorpa', { waitUntil: 'domcontentloaded' }); const f = await (await page.waitForSelector('#indre-fagstoff > iframe[src]', { timeout: 20000, state: 'attached' })).contentFrame(); await f.waitForSelector('#app[data-tema]', { state: 'attached' }); await tema(f, 'skorpa'); assert.equal(hash(), '#indre-fagstoff-skorpa');
+    await page.evaluate(() => { window.samme = true; });
+    for (const [fra, til] of [['skorpa', '#indre-platedrift'], ['grenser-kontkont', '#indre-platedrift-himalaya'], ['vulkaner', '#indre-geofarer-vulkan']]) {
+      await page.evaluate(() => { location.hash = '#indre-fagstoff'; }); await page.waitForFunction(() => document.querySelector('.page-section.active')?.id === 'indre-fagstoff'); await f.evaluate(h => { location.hash = h; }, fra); await tema(f, fra.split('-')[0]); await f.locator('.tema:not([hidden]) .lenker .videre').click();
+      const id = til.slice(1).split('-').slice(0, 2).join('-'); await page.waitForFunction(i => document.querySelector('.page-section.active')?.id === i, id); await ramme(page, id); await page.waitForFunction(h => location.hash === h, til, { timeout: 30000 });
+    }
+    assert.equal(await page.evaluate(() => window.samme), true, 'lenkene laster ikke siden på nytt');
+    assert.deepEqual(feil, []); await page.context().close(); console.log('Fagstoff i menyen: ok');
+  };
+  const DEL = { stor, liten, lenker, gamle, fagstoff }, kjor = (process.env.DEL || 'stor liten lenker gamle fagstoff').split(' ').map(n => DEL[n]); // DEL=gamle kjører bare den delen
+  try { for (let i = 0; i < kjor.length; i += 3) await Promise.all(kjor.slice(i, i + 3).map(f => f())); } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

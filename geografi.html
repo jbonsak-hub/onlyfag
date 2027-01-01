@@ -58,24 +58,17 @@ try {
 
 
 
-<link rel="stylesheet" href="assets/geography/quiz-assets/geography-88ede487462f.css">
+<link rel="stylesheet" href="assets/geography/quiz-assets/geography-9440620ca4bd.css">
 <script src="assets/geography/quiz-assets/routes-82958073e925.js"></script>
-<script src="assets/geography/quiz-assets/navigation-e84fc4eddbe2.js" defer></script>
+<script src="assets/geography/quiz-assets/navigation-01c3e3bad078.js" defer></script>
 <script src="assets/analytics.js?v=g44-ac9bc048" defer></script>
 <link rel="stylesheet" href="assets/geography/quiz-assets/quiz-overview-9fb3a4584b89.css">
-<link rel="stylesheet" href="assets/geography/plate-boundaries/embed.css?v=a364f52682dc">
-<script src="assets/geography/plate-boundaries/embed.js" defer></script>
-<link rel="stylesheet" href="assets/geography/hotspot/embed.css?v=dcdf6ddd20a6">
-<script src="assets/geography/hotspot/embed.js?v=8f3d3fafe1ab" defer></script>
-<link rel="stylesheet" href="assets/geography/tsunami/embed.css?v=634d8c2a4e1e">
-<script src="assets/geography/tsunami/embed.js?v=6b8790405a62" defer></script>
 <link rel="stylesheet" href="assets/geography/trinn/embed.css?v=2">
 <script src="assets/geography/trinn/embed.js?v=2" defer></script>
 <link rel="stylesheet" href="assets/geography/marine-limit/embed.css?v=54f470af9aac">
 <script src="assets/geography/marine-limit/embed.js?v=405d3d9fe019" defer></script>
 <link rel="stylesheet" href="assets/geography/geology/embed.css?v=e1900aeae66f">
 <script src="assets/geography/geology/embed.js?v=f1e31fe6d184" defer></script>
-<link rel="stylesheet" href="assets/geography/quiz-assets/inner-forces-b7ca636d82aa.css">
 <link rel="stylesheet" href="assets/geography/landform-exercises/exercises.css?v=20261231">
 <link rel="stylesheet" href="assets/geography/landform-exercises/practice.css?v=20261230-2">
 <link rel="stylesheet" href="assets/geography/test-meny/meny.css?v=1">
@@ -87,13 +80,11 @@ try {
 <script src="assets/geography/flashcards.js?v=20261207-2" defer></script>
 <link rel="stylesheet" href="assets/geography/readiness.css?v=20261207-1">
 <script type="module" src="assets/geography/readiness.js?v=20261230-1"></script>
-<link rel="stylesheet" href="assets/geography/earth-layers/model.css?v=190bce194b1c">
-<script src="assets/geography/earth-layers/model.js?v=36bf7abadd41" defer></script>
 <link rel="stylesheet" href="assets/geography/local-circulation/embed.css?v=e673cd0ac220">
 <link rel="stylesheet" href="assets/geography/drop-prototype/embed.css?v=6861a6f7e237"><script src="assets/geography/drop-prototype/embed.js?v=b4656d49ca6b" defer></script>
-<link rel="stylesheet" href="assets/geography/physical-globe/welcome.css?v=g54">
+<link rel="stylesheet" href="assets/geography/physical-globe/welcome.css?v=g55">
 <link rel="stylesheet" href="/assets/site-nav.css?v=20261205-geo-compact">
-<script src="/assets/site-nav.js?v=20261229-global" defer></script>
+<script src="/assets/site-nav.js?v=20270102-indre" defer></script>
 <link rel="preload" as="image" href="assets/geography/physical-globe/poster.webp?v=g54" fetchpriority="high">
 <link rel="preload" as="script" fetchpriority="high" href="assets/geography/physical-globe/welcome.js?v=g54">
 <link rel="modulepreload" href="assets/geography/physical-globe/tiles.js?v=g54">
@@ -138,9 +129,7 @@ if (document.documentElement.dataset.theme === 'dark') document.body.classList.a
 <div class="menu-item"><div data-nav-group data-nav-icon="interior" class="menu-header" onclick="toggleMenu(this)">Indre krefter og landformer</div><div class="submenu">
 <div class="submenu-item" onclick="showContent('indre-fagstoff', this)">Fagstoff</div>
 <div class="submenu-item" onclick="showContent('indre-geologiske-kart', this)">Berggrunn og løsmasser</div>
-<div class="submenu-item" onclick="showContent('indre-plategrenser', this)">Plategrenser</div>
-<div class="submenu-item" onclick="showContent('indre-hotspot', this)">Hotspot-vulkanisme</div>
-<div class="submenu-item" onclick="showContent('indre-tsunami', this)">Tsunami</div>
+<div class="submenu-item" onclick="showContent('indre-platedrift', this)">Platedrift og landformer</div>
 <div class="submenu-item" onclick="showContent('indre-geofarer', this)">Geofarer</div>
 <div class="submenu-item" onclick="showContent('indre-historie', this)">Norges geologiske historie</div>
 <div class="submenu-item" onclick="showContent('indre-begreper', this)">Begrepsliste</div>
@@ -274,349 +263,93 @@ if (document.documentElement.dataset.theme === 'dark') document.body.classList.a
 </section>
 <section class="page-section" id="kart-begreper"><span class="topic-label">Begrepsliste</span><h2>Kart – begreper</h2><p class="lead">Sentrale begreper for å lese, tolke og diskutere kart.</p><table><tr><th>Begrep</th><th>Forklaring</th></tr><tr><td>Breddegrad</td><td>Markerer hvor langt nord eller sør man befinner seg på jorda. Ekvator er 0° bredde.</td></tr><tr><td>Ekvidistanse</td><td>Den virkelige høydeforskjellen mellom to høydekurver som ligger ved siden av hverandre.</td></tr><tr><td>Høydekurve</td><td>Linje på kartet som binder sammen punkter med samme høyde over havet.</td></tr><tr><td>Kartprojeksjon</td><td>Måte å overføre jordas krumme overflate til et flatt kart på.</td></tr><tr><td>Lengdegrad</td><td>Markerer hvor langt øst eller vest man befinner seg på jorda. Nullmeridianen går gjennom Greenwich.</td></tr><tr><td>Mercatorprojeksjon</td><td>Kartprojeksjon som bevarer retninger og derfor har vært nyttig til navigasjon, men som overdriver størrelsen på områder nær polene.</td></tr><tr><td>Målestokk</td><td>Viser forholdet mellom avstand på kartet og avstand i virkeligheten.</td></tr><tr><td>Temakart</td><td>Kart som viser ett bestemt geografisk tema, for eksempel klima, befolkning, ressurser eller arealbruk.</td></tr><tr><td>Topografisk kart</td><td>Kart som viser terrengformer, høyder, vann, veier, bygninger og andre fysiske detaljer i landskapet.</td></tr></table></section>
 <section class="page-section" id="kart-sporsmal"><span class="topic-label">Test deg selv</span><h2>Kart – Test deg selv</h2><div class="question-list"><article class="q-card"><div class="q-title"><span class="badge">1</span>Hva er problemet med å lage et flatt verdenskart?</div><p>Forklar hvorfor alle kartprojeksjoner forvrenger noe.</p><button class="answer-toggle" onclick="toggleAnswer(this)">Vis fasit</button><div class="answer-box">Jorda er omtrent kuleformet, mens et kart er flatt. Når en krum overflate overføres til en flat flate, må enten form, areal, avstand eller retning forvrenges.</div></article><article class="q-card"><div class="q-title"><span class="badge">2</span>Hva viser tette høydekurver?</div><p>Forklar med terreng.</p><button class="answer-toggle" onclick="toggleAnswer(this)">Vis fasit</button><div class="answer-box">Tette høydekurver betyr at høyden endrer seg mye over kort avstand. Terrenget er derfor bratt.</div></article><article class="q-card"><div class="q-title"><span class="badge">3</span>Hva er forskjellen på breddegrad og lengdegrad?</div><p>Bruk ekvator og nullmeridianen i forklaringen.</p><button class="answer-toggle" onclick="toggleAnswer(this)">Vis fasit</button><div class="answer-box">Breddegrad viser hvor langt nord eller sør man er fra ekvator. Lengdegrad viser hvor langt øst eller vest man er fra nullmeridianen i Greenwich.</div></article></div></section>
-<section class="page-section" id="indre-tsunami" aria-label="Slik oppstår en tsunami – interaktiv animasjon">
-<iframe id="tsunami-model-frame" class="tsunami-model-frame" title="Slik oppstår en tsunami – 11 animerte trinn" data-src="geografi/tsunami.html?embedded=1&amp;v=5d2e9843af64"></iframe>
-</section>
-<section class="page-section" id="indre-plategrenser" aria-label="Plategrenser – interaktive modeller">
-<iframe id="plate-model-frame" class="plate-model-frame" title="Plategrenser – fem interaktive modeller" data-src="geografi/plategrenser.html?embedded=1&amp;v=dce81ace4133" allow="fullscreen"></iframe>
-</section>
+<section class="page-section" id="indre-platedrift" aria-label="Platedrift og landformer"><iframe class="trinn-ramme" title="Platedrift og landformer: Andesfjellene, Marianegropa, Himalaya, Atlanterhavet, San Andreas og Hawaii" data-deler="andes marianene himalaya atlanterhavet sanandreas hawaii" data-src="geografi/platedrift-og-landformer.html?embedded=1&amp;v=20270102" allow="fullscreen"></iframe></section>
 <section class="page-section" id="indre-geofarer" aria-label="Geofarer: jordskjelv, tsunami og vulkanutbrudd"><iframe class="trinn-ramme" title="Geofarer: jordskjelv, tsunami og vulkanutbrudd" data-deler="jordskjelv tsunami vulkan" data-src="geografi/geofarer.html?embedded=1&amp;v=20270102" allow="fullscreen"></iframe></section>
 <section class="page-section" id="indre-historie" aria-label="Norges geologiske historie"><iframe class="trinn-ramme" title="Norges geologiske historie, fra de eldste steinene til i dag" data-src="geografi/norges-geologiske-historie.html?embedded=1&amp;v=20270102" allow="fullscreen"></iframe></section>
 <section class="page-section" id="ytre-vassdrag" aria-label="Vassdrag og nedbørfelt"><iframe id="watershed-model-frame" class="watershed-model-frame" title="Vassdrag og nedbørfelt" data-src="geografi/vassdrag.html?embedded=1&amp;v=67f0de2cd90c" allow="fullscreen"></iframe></section>
-<section class="page-section" id="indre-hotspot" aria-label="Hotspot-vulkanisme – Hawaii, interaktiv prototype">
-<iframe id="hotspot-model-frame" class="hotspot-model-frame" title="Hotspot-vulkanisme – Hawaii" data-src="geografi/hotspot.html?embedded=1&amp;v=4132e76478c7" allow="fullscreen"></iframe>
-</section>
 <section class="page-section" id="indre-geologiske-kart" aria-label="Berggrunn og løsmasser – geologisk kart over Norge">
 <iframe id="geology-map-frame" class="geology-map-frame" title="Berggrunn og løsmasser i Norge" data-src="geografi/geologiske-kart.html?embedded=1&amp;v=20261122-canvas"></iframe>
 </section>
-<section class="page-section" id="indre-fagstoff">
-<span class="topic-label">Fagstoff</span>
-<h2>Indre krefter og landformer</h2>
-<p class="lead">Jordas oppbygning → litosfæreplater → platebevegelse → plategrenser → landformer, jordskjelv og vulkanisme.</p>
-<div class="geo-concept-grid indre-geo-grid">
-<div class="earth-intro geo-wide">
-<article class="geo-concept-card earth-description">
-<strong>1. Jordas oppbygning</strong>
-<p>Jorda ble dannet for omtrent <strong>4,6 milliarder år siden</strong>. Tidlig var store deler av jorda smeltet. Tunge grunnstoffer som jern og nikkel sank mot sentrum, mens lettere materiale ble liggende høyere. Slik ble jorda lagdelt.</p>
-<table class="geo-mini-table">
-<tr><th>Lag</th><th>Kjennetegn</th></tr>
-<tr><td>Jordskorpe</td><td>Fast. Havbunnsskorpa er vanligvis ca. 5–10 km tykk; kontinentskorpa ca. 30–70 km.</td></tr>
-<tr><td>Mantel</td><td>Når ned til ca. 2 890 km. Hovedsakelig fast bergart som kan deformeres svært langsomt.</td></tr>
-<tr><td>Ytre kjerne</td><td>Flytende metall, hovedsakelig jern. Fra ca. 2 890 til 5 150 km dyp.</td></tr>
-<tr><td>Indre kjerne</td><td>Fast metall, hovedsakelig jern. Fra ca. 5 150 km til sentrum på 6 371 km dyp.</td></tr>
-</table>
-<div class="geo-keyline"><strong>Litosfæren</strong> = jordskorpa + den stive, øverste delen av mantelen. <strong>Astenosfæren</strong> ligger under og er hovedsakelig fast, men kan deformeres langsomt. Litosfæreplatene beveger seg over dette svakere laget.</div>
-</article>
-<figure class="geo-concept-card earth-figure" id="earth-layers" aria-labelledby="earth-layers-title">
-<figcaption><strong id="earth-layers-title">Fra overflata til sentrum</strong><span>Hold over, trykk eller bruk Tab. Se «Valgt lag i figuren».</span></figcaption>
-<svg class="earth-diagram" viewBox="0 0 540 550" role="group" aria-label="Jordas lag i et forenklet utsnitt" xmlns="http://www.w3.org/2000/svg">
-<defs>
-<linearGradient id="earth-crust" x2="0" y2="1"><stop stop-color="#e9d09c"/><stop offset="1" stop-color="#c8a267"/></linearGradient>
-<linearGradient id="earth-upper" x2="0" y2="1"><stop stop-color="#f3c16f"/><stop offset="1" stop-color="#e9ac62"/></linearGradient>
-<linearGradient id="earth-lower" x2="0" y2="1"><stop stop-color="#e8b176"/><stop offset="1" stop-color="#d78c5e"/></linearGradient>
-<linearGradient id="earth-outer" x2="0" y2="1"><stop stop-color="#dd845c"/><stop offset="1" stop-color="#c45e43"/></linearGradient>
-<linearGradient id="earth-inner" x2="0" y2="1"><stop stop-color="#bc533d"/><stop offset="1" stop-color="#963d32"/></linearGradient>
-</defs>
-<path d="M90 77Q140 68 193 73T268 75L248 89H90Z" fill="#95c9da"/>
-<text class="earth-surface-label" x="165" y="61">Hav</text><text class="earth-surface-label" x="360" y="30">Kontinent</text>
-<g data-earth-layer="crust" role="button" tabindex="0" aria-label="Jordskorpa" aria-controls="earth-layer-info" aria-pressed="true">
-<path class="earth-zone" d="M90 88L248 88Q295 82 325 48L341 63L354 53L377 76L430 86L421 113Q280 96 102 115Z" fill="url(#earth-crust)"/>
-<text class="earth-layer-label earth-crust-label" x="296" y="88">Skorpe</text>
-</g>
-<g data-earth-layer="upper" role="button" tabindex="0" aria-label="Øvre mantel" aria-controls="earth-layer-info" aria-pressed="false">
-<path class="earth-zone" d="M102 115Q280 96 421 113L386 215Q278 182 146 215Z" fill="url(#earth-upper)"/>
-<path d="M102 115Q280 96 421 113L407 153Q278 124 119 153Z" fill="#71815a"/>
-<path d="M119 153Q278 124 407 153L395 189Q278 160 135 189Z" fill="#efbd70"/>
-<path d="M119 153Q278 124 407 153" fill="none" stroke="#59684a" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text class="earth-layer-label" x="269" y="181">Øvre mantel</text>
-</g>
-<g data-earth-layer="lower" role="button" tabindex="0" aria-label="Nedre mantel" aria-controls="earth-layer-info" aria-pressed="false">
-<path class="earth-zone" d="M146 215Q278 182 386 215L345 332Q278 305 197 332Z" fill="url(#earth-lower)"/>
-<text class="earth-layer-label" x="270" y="269">Nedre mantel</text>
-</g>
-<g data-earth-layer="outer" role="button" tabindex="0" aria-label="Ytre kjerne, flytende" aria-controls="earth-layer-info" aria-pressed="false">
-<path class="earth-zone" d="M197 332Q278 305 345 332L306 446Q278 431 247 446Z" fill="url(#earth-outer)"/>
-<text class="earth-layer-label" x="275" y="367">Ytre kjerne</text><text class="earth-state-label" x="275" y="390">flytende</text>
-</g>
-<g data-earth-layer="inner" role="button" tabindex="0" aria-label="Indre kjerne, fast" aria-controls="earth-layer-info" aria-pressed="false">
-<path class="earth-zone" d="M247 446Q278 431 306 446L280 520Z" fill="url(#earth-inner)"/>
-<text class="earth-layer-label earth-core-label" x="279" y="459">Indre</text><text class="earth-layer-label earth-core-label" x="279" y="476">kjerne</text><text class="earth-state-label earth-core-label" x="279" y="491">fast</text>
-</g>
-<g class="earth-mechanical" data-earth-layer="lithosphere" role="button" tabindex="0" aria-label="Litosfæren, skorpe og stiv øverste mantel" aria-controls="earth-layer-info" aria-pressed="false">
-<path class="earth-bracket" d="M87 99H76V150H99"/>
-<text x="70" y="124" text-anchor="end">Litosfære</text>
-<path class="earth-hit" d="M5 103H99V148H5Z"/>
-</g>
-<g class="earth-mechanical" data-earth-layer="asthenosphere" role="button" tabindex="0" aria-label="Astenosfæren, svakere og hovedsakelig fast mantel" aria-controls="earth-layer-info" aria-pressed="false">
-<path class="earth-bracket" d="M106 158H96V194H122"/>
-<text x="90" y="178" text-anchor="end">Astenosfære</text>
-<path class="earth-hit" d="M0 158H122V194H0Z"/>
-</g>
-<path class="earth-mechanical-outline" data-earth-outline="lithosphere" d="M90 88L248 88Q295 82 325 48L341 63L354 53L377 76L430 86L407 153Q278 124 119 153Z"/>
-<path class="earth-mechanical-outline" data-earth-outline="asthenosphere" d="M119 153Q278 124 407 153L395 189Q278 160 135 189Z"/>
-<g class="earth-depth" aria-label="Omtrentlig dybde under overflata">
-<text x="451" y="81">Dybde</text><path d="M446 88V520M430 88H454M386 215H454M345 332H454M306 446H454M280 520H454"/>
-<text x="460" y="93">0 km</text><text x="460" y="220">660 km</text><text x="460" y="337">2 890 km</text><text x="460" y="451">5 150 km</text><text x="460" y="525">6 371 km</text>
-</g>
-</svg>
-<p class="earth-model-note">Forenklet snitt. De ytterste lagene er tegnet tykkere enn i virkeligheten. Dybdene er omtrentlige.</p>
-<details class="earth-sources"><summary>Fagkilder</summary><p><a href="https://www.bgs.ac.uk/discovering-geology/earth-hazards/earthquakes/what-causes-earthquakes/" target="_blank" rel="noopener">BGS: Jordas oppbygning</a> · <a href="https://www.usgs.gov/faqs/are-tectonic-plates-floating-magma" target="_blank" rel="noopener">USGS: Fast mantel og platebevegelse</a></p></details>
-</figure>
-<div id="earth-layer-info" class="earth-layer-info" aria-live="polite" aria-atomic="true"><div class="earth-info-label" id="earth-info-label"><span>Valgt lag i figuren</span><span class="earth-info-arrow" aria-hidden="true">→</span></div><strong id="earth-layer-name">Jordskorpa</strong><p id="earth-layer-description">Det tynne, faste ytterlaget. Havbunnsskorpa er vanligvis ca. 5–10 km tykk, mens kontinentskorpa er ca. 30–70 km.</p></div>
-</div>
-<article class="geo-concept-card">
-<strong>2. To typer litosfæreplater</strong>
-<table class="geo-mini-table geo-compare-table">
-<tr><th></th><th>Kontinentalplate</th><th>Havbunnsplate</th></tr>
-<tr><td>Skorpe</td><td>Tykk, vanligvis ca. 30–70 km</td><td>Tynn, vanligvis ca. 5–8 km</td></tr>
-<tr><td>Tetthet</td><td>Lavere</td><td>Høyere</td></tr>
-<tr><td>Typisk sammensetning</td><td>Mer granittisk</td><td>Basaltisk, ofte med sedimenter oppå</td></tr>
-<tr><td>Konsekvens</td><td>Vanskelig å presse ned i mantelen</td><td>Kan subduseres når den blir kald og tett</td></tr>
-</table>
-<div class="geo-keyline">Jordoverflata er delt i omtrent <strong>15 store litosfæreplater</strong> og mange mindre. De beveger seg vanligvis noen centimeter per år.</div>
-</article>
-<article class="geo-concept-card">
-<strong>3. Hvorfor beveger platene seg?</strong>
-<p>Varme fra jordas indre gir langsomme strømninger og deformasjon i mantelen. Sammen med tyngdekraften driver dette platedriften.</p>
-<ul class="geo-compact-list">
-<li><strong>Ridge push:</strong> Ny og varm havbunn ligger høyt ved midthavsryggen og glir utover når den kjøles.</li>
-<li><strong>Slab pull:</strong> Kald og tett havbunn synker i en subduksjonssone og trekker resten av plata etter seg.</li>
-</ul>
-<div class="geo-keyline"><strong>Viktigst å forstå:</strong> Ny havbunn dannes ved spredningssoner, flyttes bort fra ryggen, kjøles og kan til slutt synke tilbake i mantelen.</div>
-</article>
-<article class="geo-concept-card geo-wide" id="indre-platetektonikk">
-<strong>4. Platetektonikk</strong>
-<div class="indre-tectonics-columns">
-<p><strong>Alfred Wegener</strong> foreslo i 1912 at kontinentene beveger seg. Fossiler, bergarter og kontinenter som passer sammen støttet ideen om at kontinentene tidligere var samlet i <strong>Pangea</strong>.</p>
-<p>Senere viste kartlegging av havbunnen at det dannes ny havbunn ved midthavsrygger. Havbunnen blir <strong>eldre jo lenger fra spredningsaksen</strong> den ligger. Dette ble en viktig del av teorien om platetektonikk.</p>
-</div>
-</article>
-<figure class="geo-concept-card geo-wide indre-plate-map" id="indre-platekart" aria-labelledby="indre-platekart-title">
-<figcaption>
-<div class="indre-map-heading"><h3 id="indre-platekart-title">Plategrensene på verdenskartet</h3><a href="https://www.google.com/maps/d/viewer?mid=105PobuL643Yr0Gh5O478-RHzWksbtCc&amp;ll=1.9227332786788196%2C0&amp;z=2" target="_blank" rel="noopener">Åpne større kart</a></div>
-<p>Zoom inn og dra i kartet for å følge plategrensene. Sammenlign plasseringen med de ulike plategrensene i punkt 5.</p>
-</figcaption>
-<div class="indre-map-layout">
-<iframe class="indre-plate-map-frame" title="Interaktivt Google-kart med plategrenser" src="https://www.google.com/maps/d/embed?mid=105PobuL643Yr0Gh5O478-RHzWksbtCc&amp;ll=1.9227332786788196%2C0&amp;z=2" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-<aside class="indre-map-legend" aria-labelledby="indre-map-legend-title">
-<h4 id="indre-map-legend-title">Tegnforklaring</h4>
-<ul>
-<li><span class="indre-map-swatch" style="--boundary-color:#55ff00" aria-hidden="true"></span><div><strong>Spredningssone</strong><small>Platene går fra hverandre</small></div></li>
-<li><span class="indre-map-swatch" style="--boundary-color:#ff0000" aria-hidden="true"></span><div><strong>Glidegrense</strong><small>Platene glir sidelengs</small></div></li>
-<li><span class="indre-map-swatch" style="--boundary-color:#0070ff" aria-hidden="true"></span><div><strong>Kollisjonssone</strong><small>Platene beveger seg mot hverandre</small></div></li>
-<li><span class="indre-map-swatch" style="--boundary-color:#ffffff" aria-hidden="true"></span><div><strong>Andre grenser</strong><small>Øvrige grenser i kartlaget</small></div></li>
-</ul>
-</aside>
-</div>
-<p class="indre-map-source">Plategrensedata: <a href="https://earthref.org/ERDA/1367/" target="_blank" rel="noopener">EarthRef</a> · Kart: Google My Maps</p>
-</figure>
-<article class="geo-concept-card geo-wide">
-<strong>5. Tre hovedtyper plategrenser</strong>
-<table class="geo-mini-table plate-main-table">
-<tr><th>Plategrense</th><th>Bevegelse</th><th>Også kalt</th><th>Typisk resultat</th></tr>
-<tr><td><strong>Spredningssone</strong></td><td>Platene går fra hverandre</td><td>Divergerende / konstruktiv</td><td>Ny jordskorpe, midthavsrygg eller rift</td></tr>
-<tr><td><strong>Kollisjonssone</strong></td><td>Platene beveger seg mot hverandre</td><td>Konvergerende / destruktiv</td><td>Subduksjon eller fjellkjedefolding</td></tr>
-<tr><td><strong>Glidegrense</strong></td><td>Platene glir sidelengs</td><td>Transform</td><td>Forkastninger og jordskjelv</td></tr>
-</table>
-<h4 class="geo-table-heading">Hva dannes ved de ulike plategrensene?</h4>
-<table class="geo-mini-table plate-detail-table">
-<tr><th>Situasjon</th><th>Prosess</th><th>Landformer / aktivitet</th><th>Eksempel</th></tr>
-<tr>
-<td>Havbunn – havbunn, spredning</td>
-<td>Platene går fra hverandre. Magma størkner til ny havbunn.</td>
-<td>Midthavsrygg, vulkanisme, jordskjelv</td>
-<td>Den midtatlantiske ryggen / Island</td>
-</tr>
-<tr>
-<td>Kontinent – kontinent, spredning</td>
-<td>Kontinentet strekkes og sprekker opp.</td>
-<td>Riftdal, forkastninger, vulkanisme</td>
-<td>Den østafrikanske riften</td>
-</tr>
-<tr>
-<td>Havbunn – havbunn, kollisjon</td>
-<td>Den kaldeste og tetteste plata subduseres.</td>
-<td>Dyphavsgrop, vulkanske øybuer, jordskjelv</td>
-<td>Marianergropa / Japan-området</td>
-</tr>
-<tr>
-<td>Havbunn – kontinent, kollisjon</td>
-<td>Havbunnsplata subduseres under kontinentalplata.</td>
-<td>Dyphavsgrop, vulkaner, fjellkjede, jordskjelv</td>
-<td>Andesfjellene og Peru–Chile-gropa</td>
-</tr>
-<tr>
-<td>Kontinent – kontinent, kollisjon</td>
-<td>Ingen av platene synker lett. Skorpa presses sammen og tykner.</td>
-<td>Foldfjell, overskyvninger, jordskjelv; lite vulkanisme</td>
-<td>Himalaya</td>
-</tr>
-<tr>
-<td>Transform</td>
-<td>Platene glir sidelengs og kan låses av friksjon.</td>
-<td>Forkastning og jordskjelv</td>
-<td>San Andreas-forkastningen</td>
-</tr>
-</table>
-<div class="geo-keyline"><strong>Subduksjon:</strong> Når en havbunnsplate synker under en annen plate. Vann fra den synkende plata senker smeltepunktet i mantelen over, slik at magma kan dannes og stige.</div>
-<a href="#indre-plategrenser" class="notice indre-model-link"><strong>Utforsk plategrensene →</strong> Sammenlign subduksjon, kontinentkollisjon, spredning og glidegrense i den interaktive modellen.</a>
-</article>
-<article class="geo-concept-card">
-<strong>6. Jordskjelv og tsunami</strong>
-<p>Jordskjelv oppstår når spenning i berggrunnen bygges opp og plutselig frigjøres langs en forkastning. De fleste kraftige skjelv ligger ved aktive plategrenser.</p>
-<p>Se hvor jorda rister akkurat nå i <a href="https://earthquake.usgs.gov/earthquakes/map/?extent=-68.00757,-68.90625&amp;extent=74.77584,298.82813" target="_blank" rel="noopener">USGS-kartet over de siste jordskjelvene</a>, og sammenlign mønsteret med plategrensene.</p>
-<ul class="geo-compact-list">
-<li><strong>Fokus / hyposenter:</strong> punktet i jordskorpa der bruddet starter.</li>
-<li><strong>Episenter:</strong> punktet på jordoverflata rett over fokus.</li>
-<li><strong>Magnitude:</strong> mål på energien som frigjøres. Skalaen er logaritmisk.</li>
-<li><strong>P-bølger:</strong> går gjennom både faste stoffer og væske.</li>
-<li><strong>S-bølger:</strong> går bare gjennom faste stoffer.</li>
-</ul>
-<p>I subduksjonssoner ligger jordskjelvene ofte dypere jo lenger inn fra dyphavsgropa man kommer. Det viser retningen på den synkende plata.</p>
-<p><strong>Tsunami:</strong> Oppstår når havbunnen forskyves raskt og setter en stor vannmasse i bevegelse. Bølgen er lav og rask på dypt vann, men vokser når den nærmer seg grunt vann.</p>
-<p>Jordskjelvet ved Sumatra 26. desember 2004 utløste en ødeleggende tsunami i Indiahavet. I <a href="https://www.earthscope.org/app/swaves/" target="_blank" rel="noopener">EarthScopes bølgeanimasjon</a> kan du følge hvordan jordskjelvbølgene forplanter seg gjennom jorda. Havbunnens bevegelse satte samtidig havvannet i bevegelse og dannet tsunamien.</p>
-<a href="#indre-tsunami" class="notice indre-model-link"><strong>Slik oppstår en tsunami →</strong> Følg Sumatra-skjelvet, havbunnens bevegelse og bølgene inn mot land i elleve animerte trinn.</a>
-</article>
-<article class="geo-concept-card">
-<strong>7. Vulkaner og hotspots</strong>
-<p>Vulkanisme er særlig vanlig ved <strong>subduksjonssoner</strong> og <strong>spredningssoner</strong>. Vulkaner kan også finnes midt på plater ved <strong>hotspots</strong>.</p>
-<table class="geo-mini-table">
-<tr><th>Type</th><th>Kjennetegn</th><th>Eksempel</th></tr>
-<tr><td>Skjoldvulkan</td><td>Tyntflytende basaltlava, brede og slake sider</td><td>Mauna Loa, Hawaii</td></tr>
-<tr><td>Kjeglevulkan</td><td>Bratt kjegle bygd opp av løst vulkansk materiale</td><td>Typisk mindre vulkankjegle</td></tr>
-<tr><td>Stratovulkan</td><td>Lag av lava og løsmasser; ofte mer eksplosive utbrudd</td><td>Fuji / Mount St. Helens</td></tr>
-</table>
-<p><strong>Hotspot:</strong> Varmt mantelmateriale stiger under en plate. Når plata beveger seg, kan det dannes en kjede av vulkaner. Hawaii viser retningen på Stillehavsplatas bevegelse. Island ligger både på en midthavsrygg og over et område med stor magmatilførsel. Beerenberg på Jan Mayen er Norges aktive vulkan.</p>
-<a href="#indre-hotspot" class="notice indre-model-link"><strong>Utforsk hotspot-vulkanisme →</strong> Dra i glideren og se hvordan øyrekken Hawaii dannes i den nye prototypen.</a>
-<p><strong>Materiale og prosesser ved utbrudd:</strong> lava, aske/tefra, pyroklastiske strømmer og laharer. Store eksplosive utbrudd kan sende svovelholdige partikler høyt i atmosfæren og gi midlertidig global avkjøling, slik Tambora-utbruddet i 1815 bidro til «året uten sommer» i 1816.</p>
-</article>
-<article class="geo-concept-card">
-<strong>8. Mineraler, bergarter og bergartenes kretsløp</strong>
-<p><strong>Mineral:</strong> naturlig stoff med bestemt kjemisk sammensetning og krystallstruktur. <strong>Bergart:</strong> fast materiale bygd opp av ett eller flere mineraler.</p>
-<table class="geo-mini-table">
-<tr><th>Bergartstype</th><th>Dannelse</th><th>Eksempel</th></tr>
-<tr><td>Magmatisk</td><td>Magma eller lava størkner</td><td>Granitt / basalt</td></tr>
-<tr><td>Sedimentær</td><td>Sedimenter avsettes, presses sammen og sementeres</td><td>Sandstein / kalkstein</td></tr>
-<tr><td>Metamorf</td><td>Eldre bergart omdannes av trykk og temperatur uten å smelte</td><td>Gneis</td></tr>
-</table>
-<div class="geo-keyline"><strong>Bergartenes kretsløp:</strong> størkning ↔ forvitring og avsetning ↔ begravelse og omdanning ↔ oppsmelting.</div>
-</article>
-<article class="geo-concept-card geo-wide">
-<strong>9. Norges geologiske historie</strong>
-<div class="norway-geo-timeline">
-<div><b>Grunnfjellet</b><span>Svært gamle bergarter. Gneis i Finnmark er opptil rundt 2,9 milliarder år gammel.</span></div>
-<div><b>Baltika</b><span>Norge ligger på den gamle jordskorpeplata Baltika, som gjennom geologisk tid har flyttet seg over store avstander.</span></div>
-<div><b>Den kaledonske fjellkjedefoldingen</b><span>For rundt 400 millioner år siden kolliderte Baltika og Laurentia. Skorpa ble foldet, omdannet og skjøvet i store skyvedekker.</span></div>
-<div><b>Oslofeltet</b><span>For omtrent 250–300 millioner år siden ble jordskorpa strukket og sprakk opp. Det ga forkastninger, vulkanisme og magmatiske bergarter som larvikitt og rombeporfyr.</span></div>
-<div><b>Atlanterhavet åpnes</b><span>Norge og Grønland trekkes fra hverandre. Riftdannelse og havbunnsspredning danner Nord-Atlanteren.</span></div>
-<div><b>Kontinentalsokkelen</b><span>Erosjon av fjellområdene ga store sedimentmengder på sokkelen. Sedimentære bergarter og organisk materiale la grunnlaget for norske olje- og gassforekomster.</span></div>
-</div>
-<div class="geo-keyline"><strong>Havbunnen utenfor kontinentene:</strong> kontinentalsokkel → kontinentalskråning → dyphavsslette → midthavsrygg.</div>
-</article>
-</div>
-<h3 class="geo-relations-title">Sentrale sammenhenger</h3>
-<table class="geo-relations-table">
-<tr><th>Du bør kunne</th><th>Kortversjon</th></tr>
-<tr><td>Jordas oppbygning</td><td>Skorpe, mantel og kjerne. Litosfæren ligger over den plastiske astenosfæren.</td></tr>
-<tr><td>To typer plater</td><td>Kontinentalplate: tykkere og mindre tett. Havbunnsplate: tynnere og tettere.</td></tr>
-<tr><td>Hvorfor platene beveger seg</td><td>Mantelbevegelse + tyngdekraft; særlig ridge push og slab pull.</td></tr>
-<tr><td>Tre plategrenser</td><td>Spredning, kollisjon og transform/glidegrense.</td></tr>
-<tr><td>Spredning</td><td>Ny havbunn eller riftdal.</td></tr>
-<tr><td>Havbunn i kollisjon</td><td>Subduksjon → dyphavsgrop, jordskjelv og ofte vulkanisme.</td></tr>
-<tr><td>Kontinentkollisjon</td><td>Skorpa foldes og tykner → høye fjellkjeder og jordskjelv.</td></tr>
-<tr><td>Transformgrense</td><td>Sidelengs bevegelse → forkastninger og jordskjelv.</td></tr>
-<tr><td>Jordskjelv</td><td>Spenning bygges opp og frigjøres plutselig langs en forkastning.</td></tr>
-<tr><td>Vulkanisme</td><td>Vanlig ved subduksjon, spredning og hotspots.</td></tr>
-<tr><td>Norges geologi</td><td>Grunnfjell, kaledonsk kollisjon, Oslofelt-rift og senere åpning av Nord-Atlanteren.</td></tr>
-</table>
-<div class="ww-method geo-source-note">
-<strong>Kilder:</strong>
-<a href="https://skole.aschehoug.no/produktkatalog/terra-nova" rel="noopener" target="_blank">Terra Nova</a> (nyeste utgave),
-  <a href="https://geografi.cappelendamm.no/" rel="noopener" target="_blank">Geografi</a> (nyeste utgave),
-  <a href="https://ndla.no/" rel="noopener" target="_blank">NDLA</a>,
-  <a href="https://snl.no/" rel="noopener" target="_blank">Store norske leksikon (SNL)</a>
-  og <a href="https://no.wikipedia.org/" rel="noopener" target="_blank">Wikipedia</a>.
-</div>
-<aside class="indre-earth-box" id="indre-google-earth" aria-labelledby="indre-earth-title">
-<div class="indre-earth-heading"><h3 id="indre-earth-title">Utforsk i Google Earth</h3><a href="https://earth.google.com/" target="_blank" rel="noopener">Åpne Google Earth <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l6-6M4.2 3H9v4.8"/></svg></a></div>
-<p>Last ned en KMZ-fil og åpne den i <a href="https://www.google.com/earth/about/versions/#earth-pro" target="_blank" rel="noopener">Google Earth Pro</a>, eller dra filen inn i kartet.</p>
-<ul class="indre-earth-downloads">
-<li><a href="assets/geography/google-earth/plategrenser.kmz" download>Plategrenser <span>KMZ ↓</span></a><span>Legger plategrensene oppå kartet.</span></li>
-<li><a href="assets/geography/google-earth/vulkaner-holocen.kmz" download>Vulkaner <span>KMZ ↓</span></a><span>Vulkaner som har vært aktive siden siste istid.</span></li>
-<li><a href="assets/geography/google-earth/jordskjelv-m5-1994-2023.kmz" download>Jordskjelv <span>KMZ ↓</span></a><span>Magnitude 5 og høyere, 1994–2023. Fargene viser dybde.</span></li>
-<li><a href="assets/geography/google-earth/age-of-lithosphere.kmz" download>Jordskorpas alder <span>KMZ ↓</span></a><span>Viser alderen på kontinenter og havbunn.</span></li>
-</ul>
-<p class="indre-earth-sources">Kilder: <a href="https://earthref.org/ERDA/1367/" target="_blank" rel="noopener">EarthRef – plategrenser</a> · <a href="https://serc.carleton.edu/sp/library/google_earth/examples/49004.html" target="_blank" rel="noopener">SERC – vulkaner, jordskjelv og alder</a></p>
-</aside>
-</section>
+<section class="page-section" id="indre-fagstoff" aria-label="Fagstoff om indre krefter"><iframe class="trinn-ramme" title="Fagstoff om indre krefter" data-deler="oversikt jorda platene skorpa grenser vulkaner jordskjelv bergarter norge" data-src="geografi/fagstoff-indre-krefter.html?embedded=1&amp;v=20270102"></iframe></section>
 <section class="page-section" id="indre-begreper">
 <span class="topic-label">Begrepsliste</span>
 <h2>Indre krefter og landformer – begreper</h2>
 <table>
 <tr><th>Begrep</th><th>Forklaring</th></tr>
-<tr data-category="Plater og fjellkjeder"><td>Aconcagua</td><td>Fjell i Andes, 6961 moh. Det er verdens høyeste fjell utenfor Asia.</td></tr>
+<tr data-category="Plater og fjellkjeder"><td>Aconcagua</td><td>Fjell i Andes, 6962 moh. Det er verdens høyeste fjell utenfor Asia.</td></tr>
 <tr data-category="Plater og fjellkjeder"><td>Alfred Wegener</td><td>Tysk naturforsker som i 1912 la fram hypotesen om kontinentaldrift og argumenterte for at kontinentene tidligere hadde hengt sammen.</td></tr>
 <tr data-category="Plater og fjellkjeder"><td>Andes</td><td>Lang fjellkjede langs vestkysten av Sør-Amerika, dannet der Nazcaplaten subduseres under den søramerikanske platen.</td></tr>
-<tr data-category="Jordas oppbygning"><td>Astenosfære</td><td>Mekanisk svak og seig del av den øvre mantelen under litosfæren. Bergarten er hovedsakelig fast, men kan deformeres og strømme svært langsomt.</td></tr>
+<tr data-category="Vulkaner og varmepunkt"><td>Aske / tefra</td><td>Aske er knust stein og glass fra et eksplosivt utbrudd. Tefra er fellesordet for aske, sand og steiner fra en vulkan.</td></tr>
+<tr data-category="Jordas oppbygning"><td>Astenosfære</td><td>Svak og seig del av den øvre mantelen under litosfæren. Bergarten er hovedsakelig fast, men kan deformeres og strømme svært langsomt.</td></tr>
+<tr data-category="Bergarter og mineraler"><td>Basalt</td><td>Mørk og tung bergart som dannes når tyntflytende lava størkner. Havbunnen er laget av basalt.</td></tr>
 <tr data-category="Bergarter og mineraler"><td>Bergart</td><td>Fast materiale som består av ett eller flere mineraler. Bergarter deles i magmatiske, sedimentære og metamorfe bergarter.</td></tr>
 <tr data-category="Bergarter og mineraler"><td>Bergartenes kretsløp</td><td>Sammenhengen der bergarter dannes og omdannes gjennom størkning, forvitring, avsetning, begravelse, metamorfose og oppsmelting.</td></tr>
 <tr data-category="Bergarter og mineraler"><td>Dagbergart</td><td>Magmatisk bergart dannet når lava eller magma størkner raskt på eller nær jordoverflaten. Basalt er et eksempel.</td></tr>
-<tr data-category="Plater og fjellkjeder"><td>Den kaledonske fjellkjeden</td><td>Fjellkjede dannet da Laurentia og Baltika kolliderte for rundt 430–400 millioner år siden. Restene preger norsk berggrunn.</td></tr>
+<tr data-category="Plater og fjellkjeder"><td>Den kaledonske fjellkjeden</td><td>Fjellkjede dannet da kontinentene Laurentia og Baltika kolliderte for omtrent 430–400 millioner år siden. Norge var en del av Baltika. Restene preger norsk berggrunn.</td></tr>
 <tr data-category="Bergarter og mineraler"><td>Dypbergart</td><td>Magmatisk bergart dannet når magma størkner langsomt i dypet. Langsom avkjøling gir ofte store mineralkorn; granitt er et eksempel.</td></tr>
 <tr data-category="Plater og fjellkjeder"><td>Dyphavsgrop</td><td>Lang og dyp forsenkning i havbunnen der en havbunnsplate bøyes ned i en subduksjonssone.</td></tr>
-<tr data-category="Jordskjelv og tsunami"><td>Episenter</td><td>Punktet på jordoverflaten rett over jordskjelvets fokus.</td></tr>
+<tr data-category="Jordskjelv og tsunami"><td>Episenter</td><td>Punktet på jordoverflaten rett over jordskjelvets hyposenter.</td></tr>
 <tr data-category="Jordskjelv og tsunami"><td>Etterskjelv</td><td>Mindre jordskjelv som følger hovedskjelvet mens berggrunnen tilpasser seg den nye spenningssituasjonen.</td></tr>
 <tr data-category="Plater og fjellkjeder"><td>Fjellkjedefolding</td><td>Danning av fjellkjeder når jordskorpa presses sammen, foldes, forkastes og skyves over hverandre ved platekollisjon.</td></tr>
-<tr data-category="Jordskjelv og tsunami"><td>Fokus / hyposenter</td><td>Punktet i berggrunnen der bruddet starter og energien i et jordskjelv utløses.</td></tr>
+<tr data-category="Jordskjelv og tsunami"><td>Fokus / hyposenter</td><td>Punktet i berggrunnen der bruddet starter og energien i et jordskjelv utløses. Det kan ligge helt ned til rundt 700 km.</td></tr>
 <tr data-category="Jordskjelv og tsunami"><td>Forkastning</td><td>Bruddflate i berggrunnen der blokker har beveget seg i forhold til hverandre.</td></tr>
 <tr data-category="Jordskjelv og tsunami"><td>Fukushima</td><td>Område i Japan der tsunamien etter jordskjelvet i 2011 førte til en alvorlig ulykke ved et atomkraftverk.</td></tr>
 <tr data-category="Plater og fjellkjeder"><td>Glidegrense / transform plategrense</td><td>Plategrense der to plater glir sidelengs forbi hverandre. Fastlåsing og plutselige brudd kan gi sterke jordskjelv.</td></tr>
 <tr data-category="Bergarter og mineraler"><td>Gneis</td><td>Metamorf bergart som ofte har tydelige lyse og mørke bånd.</td></tr>
-<tr data-category="Jordas oppbygning"><td>Havbunnsskorpe</td><td>Tett, basaltisk jordskorpe under havene, vanligvis omtrent 5–8 km tykk.</td></tr>
+<tr data-category="Bergarter og mineraler"><td>Granitt</td><td>Lys bergart med store korn. Den dannes når magma størkner langsomt dypt nede.</td></tr>
+<tr data-category="Bergarter og mineraler"><td>Grunnfjell</td><td>De eldste, harde bergartene som alt annet ligger oppå. Gneis og granitt er vanlig.</td></tr>
+<tr data-category="Jordas oppbygning"><td>Havbunnsskorpe</td><td>Tett, basaltisk jordskorpe under havene, vanligvis omtrent 7 km tykk.</td></tr>
 <tr data-category="Plater og fjellkjeder"><td>Havbunnsspredning</td><td>Prosess der magma størkner til ny havbunn ved en midthavsrygg, før havbunnen beveger seg ut til sidene.</td></tr>
 <tr data-category="Vulkaner og varmepunkter"><td>Hawaii</td><td>Vulkanøygruppe i Stillehavet dannet mens Stillehavsplaten har beveget seg over et hotspot.</td></tr>
-<tr data-category="Vulkaner og varmepunkter"><td>Hotspot</td><td>Område med ekstra stor tilførsel av varmt mantelmateriale som kan gi vulkanisme inne på en plate, for eksempel Hawaii.</td></tr>
+<tr data-category="Vulkaner og varmepunkter"><td>Hotspot</td><td>Område der ekstra varmt, fast berg stiger opp gjennom mantelen. Litt av det smelter og gir vulkaner, også midt på en plate. Hawaii er et eksempel.</td></tr>
+<tr data-category="Vulkaner og varmepunkter"><td>Ildringen / Ring of Fire</td><td>Jordskjelv- og vulkanbelte rundt Stillehavet, særlig knyttet til mange subduksjonssoner.</td></tr>
 <tr data-category="Jordas oppbygning"><td>Indre kjerne</td><td>Fast kule hovedsakelig av jern og nikkel innerst i jorda. Den er svært varm, men holdes fast av det enorme trykket.</td></tr>
 <tr data-category="Plater og fjellkjeder"><td>Island</td><td>Vulkanøy på Den midtatlantiske ryggen. Øya ligger både ved en spredningssone og over et område med stor magmatilførsel.</td></tr>
-<tr data-category="Vulkaner og varmepunkter"><td>Ildringen / Ring of Fire</td><td>Jordskjelv- og vulkanbelte rundt Stillehavet, særlig knyttet til mange subduksjonssoner.</td></tr>
 <tr data-category="Jordskjelv og tsunami"><td>Jordskjelv</td><td>Rystelser som oppstår når oppbygde spenninger får berggrunnen til å briste og bevege seg langs en forkastning.</td></tr>
 <tr data-category="Jordas oppbygning"><td>Jordskorpe</td><td>Jordas ytterste faste lag. Den består av havbunnsskorpe og kontinentalskorpe.</td></tr>
+<tr data-category="Vulkaner og varmepunkt"><td>Kaldera</td><td>Stor grop som dannes når mye av et magmakammer tømmes og toppen av vulkanen raser ned. Den er langt større enn et vanlig krater.</td></tr>
 <tr data-category="Plater og fjellkjeder"><td>Kollisjonssone / konvergerende plategrense</td><td>Plategrense der to plater beveger seg mot hverandre. Det kan oppstå subduksjon eller kontinentkollisjon.</td></tr>
 <tr data-category="Plater og fjellkjeder"><td>Kontinentaldrift</td><td>Wegeners hypotese om at kontinentene beveger seg og tidligere har vært samlet. Den ble en forløper til platetektonikken.</td></tr>
-<tr data-category="Jordas oppbygning"><td>Kontinentalskorpe</td><td>Relativt tykk og lett jordskorpe som bygger opp kontinentene og deres undersjøiske randsoner. Den er vanligvis 30–50 km tykk, og opptil rundt 70 km under høye fjell.</td></tr>
+<tr data-category="Jordas oppbygning"><td>Kontinentalskorpe</td><td>Relativt tykk og lett jordskorpe som bygger opp kontinentene og kantene deres under havet. Den er 30–50 km tykk de fleste steder, opptil rundt 70 km under høye fjell.</td></tr>
 <tr data-category="Jordas oppbygning"><td>Kontinentalsokkel</td><td>Den relativt grunne, undersjøiske fortsettelsen av et kontinent fram til sokkelkanten.</td></tr>
 <tr data-category="Plater og fjellkjeder"><td>Konveksjon</td><td>Varmebevegelse der materiale stiger når det blir varmere og mindre tett, og synker når det avkjøles. Langsom bevegelse i mantelen inngår i platebevegelsene.</td></tr>
 <tr data-category="Vulkaner og varmepunkter"><td>Krater</td><td>Skålformet åpning eller forsenkning rundt et vulkansk utbruddssted.</td></tr>
-<tr data-category="Vulkaner og varmepunkter"><td>Lahar</td><td>Rask strøm av vann, vulkansk aske og løsmasser ned langs en vulkan.</td></tr>
+<tr data-category="Vulkaner og varmepunkter"><td>Lahar</td><td>Rask strøm av vann, vulkansk aske og løsmasser ned langs en vulkan. Kalles også gjørmestrøm.</td></tr>
 <tr data-category="Vulkaner og varmepunkter"><td>Lava</td><td>Magma som har nådd jordoverflaten. Lava kan fortsatt inneholde gasser.</td></tr>
-<tr data-category="Jordas oppbygning"><td>Litosfære</td><td>Jordskorpa og den stive øverste delen av mantelen. Litosfæren er delt i bevegelige plater.</td></tr>
+<tr data-category="Jordas oppbygning"><td>Litosfære</td><td>Jordskorpa og den stive øverste delen av mantelen, til sammen rundt 100 km tykk. Litosfæren er delt i bevegelige plater.</td></tr>
+<tr data-category="Jordas oppbygning"><td>Litosfæreplate</td><td>Et stort stykke av jordskorpa og den stive øverste delen av mantelen. Platene flytter seg noen centimeter i året.</td></tr>
 <tr data-category="Vulkaner og varmepunkter"><td>Magma</td><td>Delvis eller helt smeltet bergart under jordoverflaten, ofte med krystaller og oppløste gasser.</td></tr>
+<tr data-category="Vulkaner og varmepunkt"><td>Magmakammer</td><td>Et område nede i berget der magma samler seg. Det meste er en glovarm grøt av krystaller med smeltet stein imellom.</td></tr>
 <tr data-category="Bergarter og mineraler"><td>Magmatisk bergart</td><td>Bergart dannet når magma eller lava størkner, for eksempel granitt eller basalt.</td></tr>
-<tr data-category="Jordskjelv og tsunami"><td>Magnitude / momentmagnitude</td><td>Mål på energien som frigjøres i et jordskjelv. Momentmagnitudeskalaen brukes vanligvis for store skjelv og er logaritmisk.</td></tr>
+<tr data-category="Jordskjelv og tsunami"><td>Magnitude / momentmagnitude</td><td>Mål på energien som frigjøres i et jordskjelv. Skalaen er logaritmisk: Ett tall høyere betyr 32 ganger så mye energi.</td></tr>
 <tr data-category="Jordas oppbygning"><td>Mantel</td><td>Det tykke laget mellom jordskorpa og kjernen. Mantelen består hovedsakelig av fast bergart som kan bevege seg langsomt over geologisk tid.</td></tr>
-<tr data-category="Bergarter og mineraler"><td>Metamorf bergart</td><td>Bergart omdannet av høyt trykk og/eller temperatur uten å smelte, for eksempel gneis.</td></tr>
+<tr data-category="Bergarter og mineraler"><td>Metamorf bergart</td><td>Bergart omdannet av høyt trykk og varme uten å smelte, for eksempel gneis og marmor.</td></tr>
 <tr data-category="Plater og fjellkjeder"><td>Midthavsrygg</td><td>Lang undersjøisk fjellkjede ved en spredningssone, der ny havbunn dannes.</td></tr>
 <tr data-category="Bergarter og mineraler"><td>Mineral</td><td>Naturlig, fast stoff med bestemt kjemisk sammensetning og krystallstruktur, for eksempel kvarts eller feltspat.</td></tr>
 <tr data-category="Plater og fjellkjeder"><td>Mount Everest</td><td>Verdens høyeste fjell over havet, dannet i kollisjonssonen mellom den indiske og den eurasiske platen.</td></tr>
 <tr data-category="Vulkaner og varmepunkter"><td>Mount Fuji</td><td>Aktiv stratovulkan i Japan, dannet i et område med subduksjon.</td></tr>
 <tr data-category="Plater og fjellkjeder"><td>Nazcaplaten</td><td>Havbunnsplate vest for Sør-Amerika. Den subduseres under den søramerikanske platen og bidrar til Andes og vulkanismen der.</td></tr>
+<tr data-category="Plater og fjellkjeder"><td>Oslofeltet</td><td>Et belte fra Langesund til Mjøsa der jordskorpa ble strukket, sank inn og fikk vulkaner for rundt 310–260 millioner år siden.</td></tr>
+<tr data-category="Jordskjelv og tsunami"><td>P-bølger og S-bølger</td><td>P-bølgene er raskest og kommer først, som et lite rykk. De går gjennom både fast stoff og væske. S-bølgene rister kraftigere og går bare gjennom fast stoff.</td></tr>
 <tr data-category="Plater og fjellkjeder"><td>Pangea</td><td>Superkontinent som samlet nesten alle jordas landområder. Det var samlet for rundt 300 millioner år siden og begynte å brytes opp for omtrent 200 millioner år siden.</td></tr>
 <tr data-category="Plater og fjellkjeder"><td>Platetektonikk</td><td>Teorien om at litosfæren er delt i plater som beveger seg, og at samspillet mellom platene forklarer mange geologiske prosesser og landformer.</td></tr>
 <tr data-category="Vulkaner og varmepunkter"><td>Pyroklastisk strøm</td><td>Svært rask og varm strøm av gass, aske og steinfragmenter fra et eksplosivt vulkanutbrudd.</td></tr>
-<tr data-category="Plater og fjellkjeder"><td>Ridge push / ryggskyv</td><td>Tyngdekraftdrevet glidning der en plate beveger seg ned og bort fra en høytliggende midthavsrygg.</td></tr>
-<tr data-category="Plater og fjellkjeder"><td>Riftsone</td><td>Langstrakt område der kontinentalskorpa strekkes, forkastes og synker inn. Fortsatt oppsprekking kan åpne et nytt hav.</td></tr>
+<tr data-category="Plater og fjellkjeder"><td>Ridge push / ryggskyv</td><td>Skyv fra midthavsryggen: Plata ligger høyt der, og tyngdekraften får den til å gli ned og bort.</td></tr>
+<tr data-category="Plater og fjellkjeder"><td>Riftdal / riftsone</td><td>Bred dal som dannes når et kontinent strekkes, sprekker opp og synker inn. Fortsetter det, kan dalen bli et nytt hav.</td></tr>
 <tr data-category="Jordskjelv og tsunami"><td>San Andreas-forkastningen</td><td>Stor transformforkastning i California mellom Stillehavsplaten og den nordamerikanske platen.</td></tr>
-<tr data-category="Bergarter og mineraler"><td>Sedimentær bergart</td><td>Bergart dannet når sedimenter avsettes, presses sammen og sementeres, eller ved kjemisk/organisk utfelling.</td></tr>
+<tr data-category="Bergarter og mineraler"><td>Sedimentær bergart</td><td>Bergart dannet når sand, leire eller skall avsettes, presses sammen og kittes sammen, for eksempel sandstein og kalkstein.</td></tr>
 <tr data-category="Jordskjelv og tsunami"><td>Seismiske bølger</td><td>Energibølger som brer seg gjennom jorda og langs overflaten fra et jordskjelv.</td></tr>
 <tr data-category="Vulkaner og varmepunkter"><td>Skjoldvulkan</td><td>Bred vulkan med slake sider, vanligvis bygd opp av mange utbrudd med tyntflytende basaltlava.</td></tr>
+<tr data-category="Plater og fjellkjeder"><td>Skyvedekke</td><td>Et stort flak av berg som ble skjøvet inn over annet berg da to kontinenter kolliderte. Jotunheimen er en rest av et slikt flak.</td></tr>
 <tr data-category="Plater og fjellkjeder"><td>Slab pull / platedrag</td><td>Trekkraft når en kald og tett havbunnsplate synker i en subduksjonssone og drar resten av platen etter seg.</td></tr>
 <tr data-category="Plater og fjellkjeder"><td>Spredningssone / divergerende plategrense</td><td>Plategrense der to plater beveger seg fra hverandre. Ny havbunn dannes ved midthavsrygger, og rifter kan dannes på kontinenter.</td></tr>
-<tr data-category="Vulkaner og varmepunkter"><td>Stratovulkan</td><td>Bratt, lagdelt vulkan bygd opp av lava og løsmasser. Seig og gassrik magma kan gi eksplosive utbrudd.</td></tr>
-<tr data-category="Plater og fjellkjeder"><td>Subduksjonssone</td><td>Område ved en konvergerende plategrense der en havbunnsplate synker ned under en annen plate.</td></tr>
+<tr data-category="Vulkaner og varmepunkter"><td>Stratovulkan</td><td>Bratt, lagdelt vulkan bygd opp av lava og løsmasser. Kalles også kjeglevulkan. Seig og gassrik magma kan gi eksplosive utbrudd.</td></tr>
+<tr data-category="Plater og fjellkjeder"><td>Subduksjonssone</td><td>Område der en havbunnsplate synker ned under en annen plate. Selve synkingen kalles subduksjon.</td></tr>
 <tr data-category="Vulkaner og varmepunkter"><td>Toba</td><td>Stor kaldera i Indonesia etter et svært kraftig utbrudd for omtrent 74 000 år siden. Utbruddet kan ha gitt midlertidig avkjøling; menneskelige følger er omdiskutert.</td></tr>
-<tr data-category="Jordskjelv og tsunami"><td>Tsunami</td><td>Serie lange havbølger som oppstår når en stor vannmasse plutselig forskyves, oftest ved vertikal bevegelse av havbunnen i et jordskjelv.</td></tr>
+<tr data-category="Jordskjelv og tsunami"><td>Tsunami</td><td>Serie lange havbølger som oppstår når en stor vannmasse plutselig forskyves, oftest når havbunnen løftes eller synker i et jordskjelv. Skred og vulkanutbrudd kan også gi tsunami.</td></tr>
 <tr data-category="Vulkaner og varmepunkter"><td>Vesuv</td><td>Aktiv stratovulkan ved Napoli i Italia, kjent for utbruddet i år 79 som begravde Pompeii og Herculaneum.</td></tr>
 <tr data-category="Jordas oppbygning"><td>Ytre kjerne</td><td>Flytende lag hovedsakelig av jern og nikkel rundt den indre kjernen. Bevegelsene i laget bidrar til jordas magnetfelt.</td></tr>
+<tr data-category="Plater og fjellkjeder"><td>Øybue</td><td>En bue av vulkanøyer langs en dyphavsgrop. Vulkanene står på plata som ikke synker.</td></tr>
 </table>
 </section>
 <section class="page-section" id="indre-sporsmal">
@@ -2258,6 +1991,6 @@ function toggleExtendedGlossary(sectionId, button){
 
 
 
-<script fetchpriority="low" src="assets/geography/quiz-assets/quiz-language-d24c071dddae.js"></script><script src="assets/geography/local-circulation/embed.js?v=781338b7393d"></script>
+<script fetchpriority="low" src="assets/geography/quiz-assets/quiz-language-0b481718cb24.js"></script><script src="assets/geography/local-circulation/embed.js?v=781338b7393d"></script>
 </body>
 </html>

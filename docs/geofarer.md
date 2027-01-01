@@ -38,6 +38,6 @@ Kilder og usikkerhet står i `docs/indre-krefter-fakta/` (`jordskjelv.md`, `tsun
 - **Styrke:** Si «styrke 7,8», ikke «Richters skala». Ett trinn opp er omtrent 32 ganger mer energi.
 - **Vesuv:** Ikke oppgi klokkeslett som sikre.
 
-## Den gamle tsunamisiden
+## Den gamle adressen
 
-`geografi.html#indre-tsunami` er den eldre animasjonen. Den står i menyen til den nye er godkjent. Adressen skal virke også etterpå, for den er delt med elever.
+Tsunami hadde tidligere en egen side. `geografi.html#indre-tsunami` og `geografi/tsunami.html` er delt med elever og åpner nå tsunamidelen her. Det styres av `flyttet` i `assets/geography/navigation.js` og av den korte siden `geografi/tsunami.html`.
