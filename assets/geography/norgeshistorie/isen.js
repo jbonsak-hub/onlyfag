@@ -1,6 +1,7 @@
 /* Nytida etter at Atlanterhavet åpnet seg: det høye landet, isen, fjordene, landhevingen og Norge i dag. */
 import { bl, klem, myk } from '../blokk3d/blokk.js?v=1';
 import { fmt } from '../trinn/trinn.js?v=1';
+import { engang } from '../trinn/samle.js?v=1';
 import { norge } from './norge.js?v=1';
 import { fjord } from './fjord.js?v=1';
 import { havnivaa, oslo } from './oslo.js?v=1';
@@ -19,7 +20,7 @@ const STEDER = [
 ];
 export default async function (rigg, ctx) {
   const M = rigg.motor(); let N, F, O, valgt = -1, paaPil = false; const grunn = { hev: 1, grav: 1, nis: 0, hav: 0, sat: 1, gml: 0, skog: 1 };
-  const LAST = { 60: async () => { N = await norge(); M.S.add(N.G); }, 61: async () => { F = await fjord(); M.S.add(F.G); }, 62: async () => { O = await oslo(); M.S.add(O.G); } }, lover = {}, klar = n => lover[n] ??= LAST[n]?.().then(() => ctx.be());
+  const LAST = { 60: async () => { N = await norge(); M.S.add(N.G); }, 61: async () => { F = await fjord(); M.S.add(F.G); }, 62: async () => { O = await oslo(); M.S.add(O.G); } }, klar = engang(LAST, () => ctx.be());
   const puls = u => klem(u - .5 * (1 - u) * (.5 - .5 * Math.cos(u * 37.7))), is = S => puls(klem(S.nis)); // isen kommer og går før den er størst
   const himmel = { topp: '#2f6593', midt: '#a9cbe0', bunn: '#0c1d2b', h: .56 }, kald = { topp: '#39618a', midt: '#c3d6e4', bunn: '#0c1a28', h: .56 };
   const fra = (v, ms) => { for (const k in v) ctx.s[k] = v[k][0]; ctx.sett(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x[1]])), ms); };
@@ -51,7 +52,7 @@ export default async function (rigg, ctx) {
     ],
     vis(n) { N?.vis('isen', n === 60); if (F) F.G.visible = n === 61; if (O) O.G.visible = n === 62; },
     scene(S, n, t, dt, K, i) {
-      if (!lover[n]) klar(n); if (n === 60 && N) { const v = is(S), f = klem(v * 1.6); M.skyggefelt(330, 0, 0, -150); M.lys({ az: -62, el: bl(34, 30, f), styrke: bl(3, 2.9, f), himmel: bl(1.05, 1.15, f), hf: '#cfe3ff', jf: '#4b4640' }); M.bakgrunn(f > .5 ? kald : himmel); N.oppdater({ hev: S.hev, grav: S.grav, is: v, hav: S.hav * v, sat: S.sat, gml: S.gml, skog: S.skog * (1 - f) }, t); }
+      if (n === 60 && N) { const v = is(S), f = klem(v * 1.6); M.skyggefelt(330, 0, 0, -150); M.lys({ az: -62, el: bl(34, 30, f), styrke: bl(3, 2.9, f), himmel: bl(1.05, 1.15, f), hf: '#cfe3ff', jf: '#4b4640' }); M.bakgrunn(f > .5 ? kald : himmel); N.oppdater({ hev: S.hev, grav: S.grav, is: v, hav: S.hav * v, sat: S.sat, gml: S.gml, skog: S.skog * (1 - f) }, t); }
       if (n === 61 && F) { M.skyggefelt(330, 0, 0, -170); M.lys({ az: -70, el: 36, styrke: 3, himmel: 1.1, hf: '#d3e5ff', jf: '#4b4640' }); M.bakgrunn(S.fis > .4 && S.ffront < .6 ? kald : himmel); F.b.U.uSkog.value = 1 - klem(S.fis * 2) + S.fsat; F.oppdater({ g: S.fg, is: S.fis, front: S.ffront, sjo: S.fsjo, sat: S.fsat }, t); const a = klem((S.fis - .8) * 5) * (1 - klem(S.ffront * 6)); M.piler(a > .01 ? [-230, -130, -30].map((z, j) => { const q = z + ((t * 16 + j * 33) % 100) - 20, x = F.midt(q); return { p: [x, F.b.hoyde(x, q) + F.b.isMesh.visible * 0 + 46 - 8 * klem(-q / F.B), q], r: 180, l: 52, b: 11, farge: '#1f6fb8', a: a * klem((q + 250) / 30) * klem((10 - q) / 30) }; }) : []); paaPil = true; } else if (paaPil) { paaPil = false; M.piler([]); }
       if (n === 62 && O) { const aar = AAR - S.tid; if (i === 3) S.ma = aar / 1e6; M.skyggefelt(330, 0, 0, -190); M.lys({ az: -60, el: 36, styrke: 2.9, himmel: 1.1, hf: '#d3e5ff', jf: '#4b4640' }); M.bakgrunn(aar > 10800 ? kald : himmel); O.b.U.uSkog.value = myk(10900, 9500, aar); O.oppdater({ hav: havnivaa(aar), leire: myk(11300, 10300, aar), isz: bl(-150, -O.B - 90, klem((AAR - aar) / 320)), sat: bl(.25, 1, myk(10800, 3000, aar)) }, t); }
     },

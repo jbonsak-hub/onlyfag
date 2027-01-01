@@ -2,6 +2,7 @@
 import { Blokk, bl, klem, klokke, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=1';
 import { Dotter, soyle } from '../blokk3d/roeyk.js?v=1';
 import { fmt } from '../trinn/trinn.js?v=1';
+import { engang } from '../trinn/samle.js?v=1';
 const mobil = innerWidth < 700, L = 560, B = 340, N = [-L / 2, L / 2, -B, 0, mobil ? 220 : 340, mobil ? 110 : 170];
 /* Hele kollisjonen i ett snitt. Grønland ligger til venstre og Norge til høyre.
    xG er kanten av Grønland (der havbunnen synker ned), xN er kanten av Norge, f er hvor langt flakene er skjøvet inn over Norge. */
@@ -37,7 +38,7 @@ function dekker() {
   b.U.uSkog.value = 0; b.Uv.uSkum.value = .4; b.G.visible = false; return { b, oppdater(s, t) { b.U.uSjo.value = bl(1.2, -14, s.hevet); b.oppdater({ skyv: s.skyv, ras: s.ras, hevet: s.hevet }, t, false); } };
 }
 export default async function (rigg, ctx) {
-  const M = rigg.motor(); let H, D, F, lover = {}; const LAST = { 20: async () => { H = hav(); D = new Dotter(1400); H.b.G.add(D.m); M.S.add(H.b.G); }, 21: async () => { F = dekker(); M.S.add(F.b.G); } }, klar = n => lover[n] ??= LAST[n]?.().then(() => ctx.be());
+  const M = rigg.motor(); let H, D, F; const LAST = { 20: async () => { H = hav(); D = new Dotter(1400); H.b.G.add(D.m); M.S.add(H.b.G); }, 21: async () => { F = dekker(); M.S.add(F.b.G); } }, klar = engang(LAST, () => ctx.be());
   const k1 = { x: 6, y: -50, z: -104, d: mobil ? 760 : 800, az: -15, el: 21, fov: 30, bredt: 1.5 }, k2 = { x: 8, y: -30, z: -116, d: mobil ? 730 : 760, az: -14, el: 21, fov: 30, bredt: 1.58 };
   const xs = S => ({ xG: bl(-60, 64, S.kg), xN: bl(206, -40, S.kn), xF: bl(70, 190, S.kf), fj: S.kfj }), paa = (x, z, o = 0) => () => H ? [x, H.b.hoyde(x, z) + o, z] : null, km = S => Math.round(300 * S.dsk / 10) * 10;
   const gald = () => F ? (x => [x, F.b.hoyde(x, 0) + .5, 1])(GALD - 300 * (1 - ctx.s.dsk)) : null;
@@ -64,7 +65,6 @@ export default async function (rigg, ctx) {
     vis(n) { if (H) H.b.G.visible = n === 20; if (F) F.b.G.visible = n === 21; },
     scene(S, n, t) {
       if (n === 22) { S.ma = 390 - S.tur; M.bakgrunn({ topp: '#050b14', midt: '#0b1a2a', bunn: '#03070c', h: .5 }); return; }
-      if (!lover[n]) klar(n);
       if (n === 20 && H) { const s = xs(S); M.skyggefelt(330, 0, 0, -140); M.lys({ az: -58, el: 31, styrke: 3, farge: '#fff0dc', himmel: 1.02, hf: '#d6e3f2', jf: '#4b4038' }); M.bakgrunn({ topp: '#3c6f9a', midt: '#c9d8de', bunn: '#121a22', h: .55 }); H.b.U.uSno.value = bl(400, 50, S.kfj); H.b.oppdater(s, t, S.kfj < .7);
         M.kamera(); const a = 1 - klem(S.kfj * 2.4); if (a > .01) for (const [j, [oz, r]] of H.OY.entries()) { const x = s.xG - 62; soyle(D, { x, y: H.b.hoyde(x, oz) + 1, z: oz, h: 40 + 16 * r, r: 4.5, styrke: a * (.55 + .45 * Math.sin(t * .5 + j * 2)) * .8, vind: 16, paraply: 0 }, t + j * 9); } D.ferdig(M.kam, t); }
       if (n === 21 && F) { M.skyggefelt(330, 0, 0, -140); M.lys({ az: -58, el: 31, styrke: 3, farge: '#ffeeda', himmel: 1.02, hf: '#dbe3ee', jf: '#4b4038' }); M.bakgrunn({ topp: '#41709a', midt: '#d3d9d6', bunn: '#14181e', h: .55 }); F.b.U.uSno.value = bl(60, 30, S.dsk) + 14 * S.dras; F.oppdater({ skyv: S.dsk, ras: S.dras, hevet: S.dhev }, t); }

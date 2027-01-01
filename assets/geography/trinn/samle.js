@@ -2,6 +2,8 @@
    n er scenenummeret (S.scene), i er steget innenfor fila. vis(n) skjuler alt unntatt scene n, og får 0 når en annen fil eier scenen.
    felles(S, t, dt, K, steg) kjøres til slutt i hvert bilde. kapitler: [{ navn, fil }] gir én fane for hvert kapittel, der fil er nummeret på fila kapittelet begynner med. */
 import { lagDel } from './rigg.js?v=1';
+/** Lager hver scene én gang. last er { nummer: async () => … }. Går det galt, blir løftet glemt, så scenen kan hentes på nytt. */
+export const engang = (last, etter) => { const lover = {}; return n => last[n] ? lover[n] ??= last[n]().then(v => { etter?.(v, n); return v; }).catch(e => { delete lover[n]; throw e; }) : null; };
 export async function samle(rigg, ctx, filer, { felles, lever, kapitler, ...mer } = {}) {
   const D = await Promise.all(filer.map(async f => (await f()).default(rigg, ctx))), start = []; let n = 0; for (const d of D) { start.push(n); n += d.steg.length; }
   const finn = i => { let j = D.length - 1; while (start[j] > i) j--; return [D[j], i - start[j]]; }, steg = D.flatMap(d => d.steg);
@@ -11,6 +13,6 @@ export async function samle(rigg, ctx, filer, { felles, lever, kapitler, ...mer 
     ut() { for (const d of D) { d.vis?.(0); d.ut?.(); } } });
   // Filer med klar(n) lager 3D-scenen n først når den trengs. Neste scene gjøres klar mens man leser. Et steg med kart trenger ingen 3D-scene selv, så der venter det til kartet er framme.
   const nrFor = []; { let v = 0; for (const x of steg) nrFor.push(v = x.s?.scene ?? v); } const klargjor = i => i < steg.length ? finn(i)[0].klar?.(nrFor[i]) : null, inn = del.inn;
-  del.inn = (x, i, o) => { inn.call(del, x, i, o); const p = x.kart ? null : klargjor(i); let ferdig = !p; p?.then(() => { ferdig = true; ctx.app.querySelector('.venter')?.remove(); ctx.be(); }, e => console.error(e)); if (p) setTimeout(() => { if (!ferdig && !ctx.app.querySelector('.venter')) ctx.app.append(Object.assign(document.createElement('p'), { className: 'venter', textContent: 'Laster …' })); }, 350); setTimeout(() => { if (ctx.nr === i) (window.requestIdleCallback || setTimeout)(() => { if (x.kart) klargjor(i); klargjor(i + 1); }); }, 1400); };
+  del.inn = (x, i, o) => { inn.call(del, x, i, o); const p = x.kart ? null : klargjor(i), bort = () => { ferdig = true; if (ctx.steg === x) ctx.app.querySelector('.venter')?.remove(); }; let ferdig = !p; p?.then(() => { bort(); ctx.be(); }, e => { console.error(e); bort(); if (ctx.steg === x) ctx.melding('Bildet kunne ikke lastes.', () => ctx.gaa(i, { om: true })); }); if (p) setTimeout(() => { if (!ferdig && ctx.steg === x && !ctx.app.querySelector('.venter')) ctx.app.append(Object.assign(document.createElement('p'), { className: 'venter', textContent: 'Laster …' })); }, 350); setTimeout(() => { if (ctx.steg === x) (window.requestIdleCallback || setTimeout)(() => { for (const n of x.kart ? [i, i + 1] : [i + 1]) klargjor(n)?.catch(() => {}); }); }, 1400); };
   if (kapitler) del.kapitler = kapitler.map(k => ({ navn: k.navn, fra: start[k.fil] })); return del;
 }

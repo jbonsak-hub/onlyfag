@@ -8,14 +8,16 @@ function frys(M, n, klar) {
 }
 /** Kalles i hvert bilde med nummeret på scenen som skal vises. Toner bort det frosne bildet når det ikke trengs lenger. */
 export function tin(n) { vist = n; if (fast && (fast.n !== n || fast.klar())) bort(); }
+/** Når man går til en annen fane, skal ikke bildet bli liggende over den. */
+export function rydd() { fast?.c.remove(); fast = null; vist = null; }
 function bort() { const { c } = fast; fast = null; requestAnimationFrame(() => requestAnimationFrame(() => { c.style.opacity = 0; })); setTimeout(() => c.remove(), 850); }
 
 /** Et steg trenger scene n, men den er ikke klar ennå. p er løftet som lager den, og klar() sier om den er ferdig. */
 export function vent(rigg, ctx, n, p, klar) {
-  const nr = ctx.nr, t0 = naa(), kart = !!rigg.K && (rigg.paa === 'kart' || rigg.borteT - t0 > 700);
+  const x = ctx.steg, nr = ctx.nr, t0 = naa(), kart = !!rigg.K && (rigg.paa === 'kart' || rigg.borteT - t0 > 700);
   // Kommer vi fra kartet, blir kartet stående. Overgangen fra kartet spilles når scenen er klar
-  if (kart) { const hold = () => { if (!klar() && ctx.nr === nr) rigg.vis('kart', true); }; hold(); requestAnimationFrame(hold); } else frys(rigg.M, n, klar);
-  p.then(() => { if (ctx.nr !== nr || ctx.s.scene !== n) return; if (sisteHopp) { if (kart) rigg.vis('3d'); } else if (kart || naa() - t0 > 300) { const x = ctx.steg; ctx.gaa(nr, { om: true }); if (!kart && !x.fly) Object.assign(ctx.k, x.k); } ctx.be(); });
+  if (kart) { const hold = () => { if (!klar() && ctx.steg === x) rigg.vis('kart', true); }; hold(); requestAnimationFrame(hold); } else frys(rigg.M, n, klar);
+  p.then(() => { if (ctx.steg !== x || ctx.s.scene !== n) return; if (sisteHopp) { if (kart) rigg.vis('3d'); } else if (kart || naa() - t0 > 300) { ctx.gaa(nr, { om: true }); if (!kart && !x.fly) Object.assign(ctx.k, x.k); } ctx.be(); }, () => { if (ctx.steg === x) { rydd(); rigg.vis('3d', true); } }); // Feiler den, sier samle.js fra
 }
 /** Neste steg er et kart. Bildet fra 3D-scenen blir liggende over kartet til kartet er skarpt, men høyst tre sekunder, og tones så bort. */
 export function tilKart(rigg, ctx) {

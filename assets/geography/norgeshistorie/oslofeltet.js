@@ -1,6 +1,7 @@
 /* Norge for rundt 300–260 millioner år siden: Oslo sprekker, magmaen under vulkanene stivner, og rød sand blåser over Mjøsa. */
 import { THREE } from '../blokk3d/motor.js?v=1';
 import { fmt } from '../trinn/trinn.js?v=1';
+import { engang } from '../trinn/samle.js?v=1';
 import { bl, klem, myk } from '../blokk3d/blokk.js?v=1';
 const mobil = innerWidth < 700, fa = new THREE.Color(), farge = (a, b, u) => '#' + new THREE.Color(a).lerp(fa.set(b), u).getHexString();
 export default async function (rigg, ctx) {
@@ -9,8 +10,8 @@ export default async function (rigg, ctx) {
     31: async () => (await import('./oslofeltet-nordmarka.js?v=1')).nordmarka(),
     32: async () => (await import('./oslofeltet-ski.js?v=1')).ski(), // nærbildet som hører til steget i Nordmarka
     33: async () => (await import('./oslofeltet-orken.js?v=1')).orken(),
-  }, SC = {}, venter = {}; let naer = false; // naer: viser vi skiløperen nå?
-  const klar = n => lager[n] ? venter[n] ??= lager[n]().then(o => { SC[n] = o; M.S.add(o.G); ctx.be(); if (n === 31) klar(32); return o; }) : null;
+  }, SC = {}; let naer = false; // naer: viser vi skiløperen nå?
+  const klar = engang(lager, (o, n) => { SC[n] = o; M.S.add(o.G); ctx.be(); if (n === 31) klar(32).catch(() => {}); });
   const h = (n, x, z, y = 0) => () => SC[n] ? [x, SC[n].hoyde(x, z) + y, z] : null;
   // INN: dit kameraet går på vei ned mot snøen. NAER: kameraet ved skisporet
   const INN = { x: 8, y: 6, z: 0, d: 190, el: 9 }, NAER = { x: 10, y: 22, z: -45, d: mobil ? 620 : 600, az: -12, el: 7.5, fov: 30, bredt: 1.3 };

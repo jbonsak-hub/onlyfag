@@ -2,6 +2,7 @@
 import { Blokk, bl, klem, myk, ru, rutenett } from '../blokk3d/blokk.js?v=1';
 import { THREE } from '../blokk3d/motor.js?v=1';
 import { fro } from '../blokk3d/roeyk.js?v=1';
+import { engang } from '../trinn/samle.js?v=1';
 import { slette } from './slette.js?v=1';
 import { lagDyr } from './dyr.js?v=1';
 const mobil = innerWidth < 700, L = 560, B = 330;
@@ -25,7 +26,7 @@ function vann(tid) {
   const n = 320, g = new THREE.BufferGeometry(), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[3 * i] = (fro(i) - .5) * 900; a[3 * i + 1] = fro(i + 400) * 330; a[3 * i + 2] = -fro(i + 900) * 420 + 90; } g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const p = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { uTid: tid }, transparent: true, depthWrite: false, vertexShader: 'uniform float uTid;varying float a;void main(){vec3 q=position;q.y=mod(q.y-uTid*3.,330.);q.x+=8.*sin(uTid*.2+position.z*.05);vec4 m=modelViewMatrix*vec4(q,1.);a=.5*smoothstep(0.,24.,q.y)*smoothstep(330.,280.,q.y);gl_PointSize=clamp(1900./-m.z,1.,5.);gl_Position=projectionMatrix*m;}', fragmentShader: 'precision mediump float;varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(.78,.93,.9,a*smoothstep(.5,.1,d));}' })); p.frustumCulled = false; p.renderOrder = 5; const G = new THREE.Group(); G.add(m, p); return G;
 }
 export default async function (rigg, ctx) {
-  const M = rigg.motor(); let R, H, D, V, lover = {}; const LAST = { 12: async () => { R = await slette(); M.S.add(R.G); }, 13: async () => { H = bunn(); D = lagDyr(); V = vann(D.tid); D.G.add(V); H.G.add(D.G); M.S.add(H.G); } }, klar = n => lover[n] ??= LAST[n]?.().then(() => ctx.be());
+  const M = rigg.motor(); let R, H, D, V; const LAST = { 12: async () => { R = await slette(); M.S.add(R.G); }, 13: async () => { H = bunn(); D = lagDyr(); V = vann(D.tid); D.G.add(V); H.G.add(D.G); M.S.add(H.G); } }, klar = engang(LAST, () => ctx.be());
   const tk = { x: 4, y: -30, z: -128, d: mobil ? 720 : 760, az: -17, el: 26, fov: 30, bredt: 1.58 }, bk = { x: 0, y: 22, z: -78, d: mobil ? 640 : 640, az: -14, el: 13, fov: 30, bredt: 1.4 }, taake = new THREE.Fog('#0f4a5c', 560, 1350);
   const TR = [[-60, -34, 30, .9, 21], [96, -58, 26, -.7, 17], [-150, -92, 34, .6, 24], [30, -128, 30, -.8, 20], [176, -120, 26, .8, 23], [-236, -40, 20, .7, 15], [226, -36, 22, -.9, 16], [-96, -186, 30, .6, 25], [120, -214, 34, -.6, 22], [-20, -262, 30, .5, 26], [232, -232, 26, .7, 20]], spr = { p: null, q: null };
   return {
@@ -42,7 +43,6 @@ export default async function (rigg, ctx) {
     ],
     vis(n) { R?.vis('hav', n === 12); if (H) H.G.visible = n === 13; M.S.fog = n === 13 ? taake : null; },
     scene(S, n, t, dt, K, i) {
-      if (n > 11 && !lover[n]) klar(n);
       if (n === 11) M.bakgrunn({ topp: '#050b14', midt: '#0b1a2a', bunn: '#03070c', h: .5 });
       if (n === 12 && R) { M.skyggefelt(330, 0, 0, -150); M.lys({ az: -60, el: 32, styrke: 3, farge: '#fff0dc', himmel: 1, hf: '#dbe6f2', jf: '#4b4038' }); M.bakgrunn({ topp: '#4b80a6', midt: '#cfd9dc', bunn: '#101a22', h: .55 }); R.oppdater({ kl: 1, sl: 1, hav: S.hh, slam: S.hsl, is: 0 }, t); }
       if (n === 13 && H) {

@@ -1,6 +1,7 @@
 /* Atlanterhavet: Norge og Grønland skiller lag, og havet vokser til i dag. Scene 50–59. */
 import { THREE } from '../blokk3d/motor.js?v=1';
 import { fmt, klem } from '../trinn/trinn.js?v=1';
+import { engang } from '../trinn/samle.js?v=1';
 import { bl, myk } from '../blokk3d/blokk.js?v=1';
 import { fro } from '../blokk3d/roeyk.js?v=1';
 import { atlanter, avstand, B, K, KYST, V } from './atlanteren-blokk.js?v=1';
@@ -14,9 +15,9 @@ const F1 = new THREE.Color(), F2 = new THREE.Color(), blandet = (L, u) => { cons
 /* Lyset gjennom scenen: dag, lav sol og kveld */
 const LYS = { farge: ['#fff3e0', '#ffe0ba', '#ffcb9a'], hf: ['#cfe4ff', '#c3d0ee', '#94a8d8'], jf: ['#6b5a48', '#625045', '#4e4044'], topp: ['#4d86ba', '#456f9c', '#22365a'], midt: ['#cfe2ee', '#f2dcc0', '#eab083'], bunn: ['#12283a', '#15283a', '#0e1828'] }, lysFor = u => Object.fromEntries(Object.entries(LYS).map(([k, L]) => [k, blandet(L, u)]));
 export default async function (rigg, ctx) {
-  const M = rigg.motor(); let A = null, I = null, venter = null;
+  const M = rigg.motor(); let A = null, I = null;
   const STED = Array.from({ length: 30 }, (_, i) => ({ z: -1.5 - i * (B - 6) / 29 - 2 * fro(i), dx: 1.6 * (fro(i + 50) - .5), s: .55 + .45 * fro(i * 3 + 2) }));
-  const lag = () => venter ??= atlanter().then(a => { M.S.add(a.G); a.G.visible = false; I = ild(STED); M.S.add(I.G); I.G.visible = false; A = a; ctx.be(); });
+  const lag = engang([atlanter], a => { M.S.add(a.G); a.G.visible = false; I = ild(STED); M.S.add(I.G); I.G.visible = false; A = a; ctx.be(); });
   const pa = (...p) => () => A && A.pa(...p);
   // Målestreken fra kyst til kyst
   const maal = document.createElementNS(NS, 'g'); maal.innerHTML = '<path class="u" style="stroke-width:5"/><path class="o" style="stroke-width:2.2"/>'; M.svg.append(maal);
@@ -32,11 +33,11 @@ export default async function (rigg, ctx) {
       styr: [{ type: 'spill', navn: 'Tida', var: 'aT', fra: 0, til: APNING, sek: 12, vis: v => v > APNING - .05 ? 'I dag' : `${fmt(APNING - v)} mill. år siden` }] },
   ];
   return {
-    s0: { akam: 1, astr: 0, akup: 0, agrav: 0, amag: 0, alava: 0, aild: 0, aapen: 0, aT: 0, akveld: 0 }, k0: K1, steg, klar: () => lag(),
+    s0: { akam: 1, astr: 0, akup: 0, agrav: 0, amag: 0, alava: 0, aild: 0, aapen: 0, aT: 0, akveld: 0 }, k0: K1, steg, klar: () => lag(0),
     vis(n) { if (A) { A.G.visible = n === 50; I.G.visible = n === 50; } if (n !== 50) maal.style.opacity = 0; },
     lever: (S, n, i) => i === 0 || S.aild > .01,
     scene(S, n, t, dt, Kam, i) {
-      lag(); if (!A) return; if (i === 1) S.ma = APNING - S.aT; if (i === 0 && S.akam < 1) for (const k in K0) M.k[k] = bl(K0[k], M.k[k], S.akam); if (i === 1) { const u = (avstand(S.ma) - 429) / 1060; for (const k in K3) M.k[k] += (K3[k] - K2[k]) * u; }
+      if (!A) return; if (i === 1) S.ma = APNING - S.aT; if (i === 0 && S.akam < 1) for (const k in K0) M.k[k] = bl(K0[k], M.k[k], S.akam); if (i === 1) { const u = (avstand(S.ma) - 429) / 1060; for (const k in K3) M.k[k] += (K3[k] - K2[k]) * u; }
       const ma = S.ma, gaatt = APNING - ma, F = i === 1 ? (avstand(ma) - 384) * K : S.aapen * 45 * K, mod = i === 1 ? myk(0, 5, gaatt) : 0, kv = S.akveld;
       const Ly = lysFor(kv); M.skyggefelt(330, -60, 0, -90); M.lys({ az: bl(-58, -72, kv), el: bl(36, 19, kv), styrke: bl(2.9, 3.2, kv), farge: Ly.farge, himmel: bl(1.15, 1.15, kv), hf: Ly.hf, jf: Ly.jf }); M.bakgrunn({ topp: Ly.topp, midt: Ly.midt, bunn: Ly.bunn, h: .5, sol: [.14, .5, .6 * kv] });
       A.U.uLava.value.set(S.alava * 30, klem(S.alava * 1.5), S.aild * (.35 + .65 * kv), 1 - myk(0, 12, gaatt)); A.U.uRygg.value = i === 1 ? myk(0, 3, gaatt) * 1.3 : 0; A.U.uStr.value = mod;
