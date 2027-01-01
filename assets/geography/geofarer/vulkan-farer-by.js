@@ -10,7 +10,7 @@ vec3 byt(vec2 p){vec2 q=(p-uAsR.xy)/uAsR.zw,e=smoothstep(vec2(0.),vec2(.012),q)*
 vec3 bybakke(vec2 p,vec3 f){vec3 b=byt(p);return(f*.5+.012)*mix(b.r*vec3(1.,.60,.27),(b.r-b.b)*vec3(.62,.50,.36)+b.b*vec3(1.35,.50,.13),uSone);}
 vec3 blaahim(vec3 r){float h=max(r.y,0.),a=pow(.5+.5*dot(uBaandR.xz,normalize(r.xz)),4.);vec3 m=uTaake.rgb,c=mix(m,max(uHimF*2.-m,0.),1.-exp(-h*8.));c=mix(c,uBaandF*vec3(.5,2.3,9.5),.85*a*exp(-h*15.));c=mix(c,uBaandF*vec3(1.1,1.6,1.9),.9*a*exp(-h*22.));return mix(c,uBaandF,.8*a*exp(-h*48.));}
 vec3 speil(vec3 w){vec2 v=w.xz-cameraPosition.xz;float D=length(v);v/=D;vec2 n=vec2(-v.y,v.x);float u=dot(w.xz,n),l=log(D)*46.,b1=suf(vec2(u*.5+uTidH*.10,l-uTidH*.5)),b2=suf(vec2(u*1.9-uTidH*.16,l*2.6-uTidH*.9)),b=b1*.6+b2*.4,s=0.;
-  for(int i=0;i<14;i++){float k=float(i)+.3+.6*b2,d=.42*k*k+.3*k;s+=byt(w.xz+v*d+n*(b-.5)*(.4+.04*d)).g*(k*.84+.3)*exp(-d/26.);}
+  for(int i=0;i<14;i++){float k=float(i)+.3+.6*b2,d=.42*k*k+.3*k;s+=byt(w.xz+v*d+n*(b-.5)*(.4+.04*d)).g*(k*.84+.3)*exp(-d/24.)*(1.-smoothstep(22.,80.,d));}
   float y=clamp(normalize(cameraPosition-w).y,0.,1.),fr=pow(1.-y,3.);return(blaahim(vec3(v.x,y*1.5+.05+.09*(b-.3),v.y))*(.70+.25*b)+vec3(1.,.40,.10)*(1.-exp(-s*1.5))*.85*uBy*(.12+1.9*b*b))*fr;}`;
 export async function byer(M, { H, L, B, sone, K }) {
   const r = await fetch(new URL('data/vulkan-bylys.bin?v=1', import.meta.url)), R = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), A = new Uint16Array(R.buffer, 0, GR * GR), N0 = (R.length - GR * GR * 2) / 3, D = R.subarray(GR * GR * 2), G = new THREE.Group(), pos = [], dat = [];
@@ -35,5 +35,5 @@ export async function byer(M, { H, L, B, sone, K }) {
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }` }), e = new THREE.Mesh(q, mat); e.renderOrder = -3 - n; e.userData = blek; G.add(e); return e; });
-  return { G, T, oppdater(S, t, { tett }) { const paa = S.fBy > .004; G.visible = paa; if (!paa) return; U.uF.value = M.H / 2 / Math.tan(M.kam.fov * PI / 360); U.uP.value = M.P; U.uT.value = t; U.uA.value = S.fBy; U.uS.value = S.fSone; U.uD.value = tett; for (const e of fjell) { e.material.uniforms.uM.value.set('#7c86a6'); e.material.uniforms.uL.value.copy(MORK).lerp(DIS, e.userData); } } };
+  return { G, T, oppdater(S, t, { tett }) { const paa = S.fLys > 3.5 || S.fBy > .004; G.visible = paa; if (!paa) return; lys.visible = S.fBy > .004; U.uF.value = M.H / 2 / Math.tan(M.kam.fov * PI / 360); U.uP.value = M.P; U.uT.value = t; U.uA.value = S.fBy; U.uS.value = S.fSone; U.uD.value = tett; for (const e of fjell) { e.material.uniforms.uM.value.set('#7c86a6'); e.material.uniforms.uL.value.copy(MORK).lerp(DIS, e.userData); } } };
 }

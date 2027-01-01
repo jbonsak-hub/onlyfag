@@ -58,7 +58,9 @@ export default async function (rigg, ctx, rot) {
     const nr = zoomNr, t0 = performance.now(), hold = () => { if (nr === zoomNr && !N[n]?.klar) rigg.vis('kart', true); }; hold(); requestAnimationFrame(() => { hold(); if (nr === zoomNr) ctx.be(); });
     if (!N[n]?.klar) klar(n).then(() => { if (nr !== zoomNr) return; if (!hopp && performance.now() - t0 > 500) ctx.gaa(ctx.nr, { om: true }); else { rigg.vis('3d'); ctx.be(); } }, () => {});
   }
-  let zoomNr = 0, sc = 0, paaKart = false; for (const x of steg) { const inn = x.inn, n = sc = x.s?.scene ?? sc; x.inn = (c, o) => { zoomNr++; const fra = paaKart, midt = rigg.paa === 'kart'; paaKart = !!x.kart; if (x.blokk && (fra || midt)) ventPaa(n, o.hopp); if (x.kart && (x.skarpt || rigg.K?.naer)) rigg.kart().then(K => K.skarpt(x.skarpt || null)); inn?.(c, o); }; }
+  // Går vi rett fra ett 3D-sted til et annet, toner bildet over, og da skal kameraet alt stå riktig. Ellers ser man det nye stedet fra det gamle stedets vinkel, og der er landskapet ikke laget for å ses
+  let zoomNr = 0, sc = 0, kam = K0, paaKart = false, vist = null; for (const x of steg) { const inn = x.inn, n = sc = x.s?.scene ?? sc, k = kam = { ...kam, ...x.k }; x.inn = (c, o) => { zoomNr++; const fra = paaKart, midt = rigg.paa === 'kart', sted = vist; paaKart = !!x.kart; vist = x.kart ? null : n; if (x.blokk && (fra || midt)) ventPaa(n, o.hopp); if (x.kart && (x.skarpt || rigg.K?.naer)) rigg.kart().then(K => K.skarpt(x.skarpt || null));
+    if (!x.kart && !o.hopp && !o.om && sted !== null && sted !== n) { Object.assign(c.k, k); if (o.tilbake) c.flytt(k, 1); else { c.k.d *= 1.09; c.flytt(k, Math.max(x.kms || 0, 2800)); } } inn?.(c, o); }; }
   // Kartet følger avstanden når man drar i spaken
   let forrige = null; function folg(k, pro, S, t, K) { if (forrige !== S.fAvst) { forrige = S.fAvst; const d = avstand(S.fAvst); K.fly({ lat: bl(VESUV[0], 24, myk(3.2, 4.2, S.fAvst)), lon: VESUV[1], zoom: klem(K.kmZoom(2.75 * d), .92, K.maks) }, { ms: 0 }); } rekkevidde(k, pro, S, t, K); }
 
@@ -77,11 +79,11 @@ export default async function (rigg, ctx, rot) {
   // På smale skjermer: samme utsnitt, men nesten like nær som på PC. Ellers forsvinner landskapet i disen
   const naer = () => { const [v, o, h, u] = M.fri, k = M.k, fh = Math.max(80, M.H - o - u), f = M.H / fh * Math.max(1, (k.bredt || 1.5) * fh / Math.max(80, M.W - v - h)), g = Math.min(f, 1.4); if (g === f) return; k.d *= g / f; k.fov = Math.atan(Math.tan(k.fov * Math.PI / 360) * f / g) * 360 / Math.PI; };
   const sett = (id, paa) => { const g = M.merker.get(id); if (g && g.paa !== paa) { g.paa = paa; g.el.classList.toggle('sted', paa); } };
-  return { s0: S0, k0: K0, steg, klar, vis(n) { for (const k in N) N[k].G.visible = +k === n; if (!n) teller.hidden = true; },
+  return { s0: S0, k0: K0, steg, klar, vis(n) { for (const k in N) N[k].G.visible = +k === n; if (!n) { teller.hidden = true; vist = null; } },
     lever: (S, n) => n === 21 ? S.fKl > 13.2 : n >= 20 && n <= 25,
     scene(S, n, t, dt, K, i) { const A = N[n]; teller.hidden = !TELL[i]; if (!A) return; if (TELL[i]) { const q = TELL[i](S); if (teller.q !== q) teller.textContent = teller.q = q; }
       if (n === 22 && i === 8 && S.fLah > 0) { const u = myk(.1, 1, S.fLah / 2.42); M.k.z = bl(K.z, -228, u); M.k.d = K.d * .77 ** u; M.k.el = bl(K.el, 15.5, u); M.k.y = bl(K.y, 8, u); }
       if (n === 22 && M.W < 700) { const u = 1 - myk(28, 60, M.k.el); M.k.y += 20 * u; M.k.d *= 1 + .07 * u; } // på telefon skal toppen være under fanene
       naer(); A.kamera?.(S.fKl); A.oppdater(S, t, M); if (n === 21) skriv('lag', A.LAG(S.fKl) < .05 ? '0 meter' : fmt(A.LAG(S.fKl), 1) + ' meter'); if (n === 20 && A.naar) { sett('herculaneum', i === 5 && S.fMin > A.naar(...A.sted.herculaneum)); sett('pompeii', i === 3 ? S.fDryss > .9 : i === 6 && S.fMin > A.naar(...A.sted.pompeii)); } },
-    ut() { zoomNr++; teller.hidden = true; } };
+    ut() { zoomNr++; teller.hidden = true; vist = null; } };
 }
