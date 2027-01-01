@@ -1,0 +1,58 @@
+/* Tegninger oppå kartet: avstandsringer, asken over Europa i 2010, Ildringen og rekkevidden til det som kommer ut av en vulkan. */
+import { klem, myk } from '../blokk3d/blokk.js?v=1';
+import { fmt } from '../trinn/trinn.js?v=1';
+const RAD = Math.PI / 180, liten = () => innerWidth < 700, SKRIFT = '"Segoe UI",system-ui,sans-serif', fro = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+export const VESUV = [40.8213, 14.426], BYER = [['Pompeii', 40.7505, 14.489], ['Herculaneum', 40.806, 14.348], ['Napoli', 40.846, 14.262]];
+/** Punktene på en sirkel med radius km rundt et sted */
+const sirkel = (la, lo, km, n = 120) => { const d = km / 6371, a = la * RAD, s = Math.sin(a), c = Math.cos(a), sd = Math.sin(d), cd = Math.cos(d); return Array.from({ length: n + 1 }, (_, i) => { const t = i / n * 2 * Math.PI, b = Math.asin(s * cd + c * sd * Math.cos(t)); return [b / RAD, lo + Math.atan2(Math.sin(t) * sd * c, cd - s * Math.sin(b)) / RAD]; }); };
+const strek = (k, pro, P) => { k.beginPath(); let paa = false; for (const [a, o] of P) { const [x, y, z] = pro(a, o); if (!z) { paa = false; continue; } paa ? k.lineTo(x, y) : k.moveTo(x, y); paa = true; } };
+const tekst = (k, t, x, y, { st = 14, fet = 700, farge = '#fff', just = 'center', under } = {}) => { k.textAlign = just; k.textBaseline = 'middle'; k.lineJoin = 'round'; k.font = `${fet} ${st}px ${SKRIFT}`; k.lineWidth = 4; k.strokeStyle = '#06131fd8'; k.strokeText(t, x, y); k.fillStyle = farge; k.fillText(t, x, y); if (under) { k.font = `600 ${st - 1.5}px ${SKRIFT}`; k.strokeText(under, x, y + st + 3); k.fillStyle = '#d5e2ec'; k.fillText(under, x, y + st + 3); } };
+const ring = (k, pro, la, lo, km, farge, a = 1, b = 2.6) => { if (a <= .01) return; strek(k, pro, sirkel(la, lo, km)); k.globalAlpha = a; k.lineWidth = b + 2.6; k.strokeStyle = '#06131f99'; k.stroke(); k.lineWidth = b; k.strokeStyle = farge; k.stroke(); k.globalAlpha = 1; };
+const krater = (k, pro) => { const [x, y, z] = pro(...VESUV); if (!z) return; const s = 8; k.beginPath(); k.moveTo(x, y - s); k.lineTo(x + s, y + s * .75); k.lineTo(x - s, y + s * .75); k.closePath(); k.lineWidth = 3; k.strokeStyle = '#fff'; k.stroke(); k.fillStyle = '#d8261c'; k.fill(); };
+
+/** Steg 1: ringene på 5 og 15 km vokser fram */
+export function ringkart(k, pro, S, t, K) {
+  const u = klem(S.fRing); ring(k, pro, ...VESUV, 5 * myk(0, .45, u), '#fff', u > .01 ? 1 : 0); ring(k, pro, ...VESUV, 5 + 10 * myk(.45, 1, u), '#fff', u > .46 ? 1 : 0);
+  krater(k, pro); for (const [, a, o] of BYER) { const [x, y] = pro(a, o); k.beginPath(); k.arc(x, y, 5, 0, 7); k.fillStyle = '#fff'; k.fill(); k.lineWidth = 2; k.strokeStyle = '#0e2437'; k.stroke(); }
+  for (const [km, v] of [[5, .4], [15, .95]]) if (u > v) { const [x, y] = pro(...sirkel(...VESUV, km)[10]); tekst(k, km + ' km', x, y, { st: liten() ? 13 : 15 }); }
+}
+
+/* ---- Asken over Europa, 14.–18. april 2010. Banene er regnet ut på forhånd fra vinden de dagene (ERA5). ---- */
+let aske; const hentAske = () => aske ??= (async () => {
+  const r = await fetch(new URL('data/vulkan-aske.bin?v=1', import.meta.url)), b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), [N, T] = new Uint16Array(b, 0, 2), start = new Uint8Array(b, 4, N), D = new DataView(b), P = [0, 1].map(() => new Float32Array(N * T)); let i = 4 + N;
+  for (const p of P) for (let n = 0; n < N; n++) { let v = 0; for (let j = start[n]; j < T; j++, i += 2) { v += D.getInt16(i, true); p[n * T + j] = v / 100; } } return { N, T, start, la: P[0], lo: P[1] };
+})(); hentAske.klar = null;
+export const forhentAske = () => hentAske().then(v => { hentAske.klar = v; });
+let prikk; const sprett = () => prikk ??= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const k = c.getContext('2d'), g = k.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(96,84,76,.62)'); g.addColorStop(.35, 'rgba(104,92,84,.4)'); g.addColorStop(.7, 'rgba(112,100,92,.13)'); g.addColorStop(1, 'rgba(120,108,100,0)'); k.fillStyle = g; k.fillRect(0, 0, 64, 64); return c; })();
+// Flyruter mellom store flyplasser: [fra, til]. Flyene forsvinner der asken er
+const FP = { osl: [60.2, 11.1], bgo: [60.3, 5.2], trd: [63.5, 10.9], tos: [69.7, 18.9], arn: [59.7, 17.9], hel: [60.3, 25], cph: [55.6, 12.6], lhr: [51.5, -.5], edi: [55.9, -3.4], dub: [53.4, -6.2], ams: [52.3, 4.8], cdg: [49, 2.5], fra: [50, 8.6], ber: [52.4, 13.5], waw: [52.2, 21], muc: [48.4, 11.8], vie: [48.1, 16.6], mad: [40.5, -3.6], rom: [41.8, 12.3], ath: [37.9, 23.9], bud: [47.4, 19.3], rix: [56.9, 24], kef: [64, -22.6], bcn: [41.3, 2.1], lis: [38.8, -9.1] };
+const RUTER = 'osl-lhr bgo-osl trd-osl tos-osl arn-cph osl-cph hel-arn cph-fra lhr-ams lhr-edi dub-lhr cdg-ber fra-waw muc-osl vie-ams mad-cdg rom-fra ath-vie bud-lhr rix-cph kef-osl bcn-ams lis-mad lhr-rom ams-arn cdg-cph waw-hel bgo-edi osl-hel lhr-mad fra-bud ber-arn lis-lhr ath-rom bcn-rom trd-bgo edi-ams dub-cdg vie-waw muc-bcn'.split(' ').map(r => r.split('-').map(f => FP[f]));
+const fly = (k, x, y, a, s, farge) => { k.save(); k.translate(x, y); k.rotate(a); k.scale(s, s); k.beginPath(); k.moveTo(9, 0); k.quadraticCurveTo(7, -1.5, 4, -1.5); k.lineTo(-1, -8); k.lineTo(-3.4, -8); k.lineTo(-.8, -1.5); k.lineTo(-5.6, -1.3); k.lineTo(-7.4, -3.8); k.lineTo(-9, -3.8); k.lineTo(-7.8, 0); k.lineTo(-9, 3.8); k.lineTo(-7.4, 3.8); k.lineTo(-5.6, 1.3); k.lineTo(-.8, 1.5); k.lineTo(-3.4, 8); k.lineTo(-1, 8); k.lineTo(4, 1.5); k.quadraticCurveTo(7, 1.5, 9, 0); k.closePath(); k.lineWidth = 2.4; k.strokeStyle = '#06131fb0'; k.stroke(); k.fillStyle = farge; k.fill(); k.restore(); };
+export const DAG = v => { const t = 9 + v, d = 14 + Math.floor(t / 24); return `${d}. april`; };
+export function askekart(k, pro, S, t, K) {
+  const A = hentAske.klar; if (!A) return; const { N, T, start, la, lo } = A, v = klem(S.fAskeT / 3, 0, T - 1.001), j = v | 0, u = v - j, R = 62 * K.R0 * K.zoom / 6371, B = sprett(), P = []; const W = K.W, H = K.H;
+  // Flyene: er det mye aske i nærheten, blir de stående på bakken
+  for (let n = 0; n < N; n++) { const s = start[n]; if (s > j) continue; const q = n * T + j, a = la[q] + (la[q + 1] - la[q]) * u, o = lo[q] + (lo[q + 1] - lo[q]) * u; if (o < -45 || o > 50 || a < 33 || a > 77) continue; const [x, y, z] = pro(a, o); if (!z || x < -90 || y < -90 || x > W + 90 || y > H + 90) continue; const alder = v - s; P.push(x, y, alder, n); }
+  for (let i = 0; i < P.length; i += 4) { const alder = P[i + 2], n = P[i + 3], r = R * (.55 + .95 * Math.min(1, alder / 7) + .35 * fro(n)); k.globalAlpha = Math.min(1, alder * 1.5) * (1 - .55 * myk(10, 32, alder)); k.drawImage(B, P[i] - r, P[i + 1] - r, 2 * r, 2 * r); } k.globalAlpha = 1;
+  const s = liten() ? .62 : .85, D2 = (150 * K.R0 * K.zoom / 6371) ** 2; RUTER.forEach(([a, b], i) => { for (const r of [0, .5]) { const w = (S.fAskeT * .052 + fro(i * 3 + 1) + r) % 1, f = (i + r * 2) % 2 < 1 ? w : 1 - w, la1 = a[0] + (b[0] - a[0]) * f, lo1 = a[1] + (b[1] - a[1]) * f, [x, y, z] = pro(la1, lo1); if (!z) continue; let m = 0; for (let q = 0; q < P.length; q += 4) if ((P[q] - x) ** 2 + (P[q + 1] - y) ** 2 < D2) m++; const vis = 1 - myk(1, 5, m), kant = myk(0, .05, w) * (1 - myk(.95, 1, w)); if (vis * kant < .03) continue; const [x2, y2] = pro(a[0] + (b[0] - a[0]) * (f + .02), a[1] + (b[1] - a[1]) * (f + .02)), ret = (i + r * 2) % 2 < 1 ? 1 : -1; k.globalAlpha = vis * kant; fly(k, x, y, Math.atan2((y2 - y) * ret, (x2 - x) * ret), s, '#fff'); k.globalAlpha = 1; } });
+  const [x, y] = pro(63.63, -19.63); k.beginPath(); k.moveTo(x, y - 8); k.lineTo(x + 8, y + 6); k.lineTo(x - 8, y + 6); k.closePath(); k.lineWidth = 3; k.strokeStyle = '#fff'; k.stroke(); k.fillStyle = '#d8261c'; k.fill();
+}
+
+/* ---- Ildringen: et bredt bånd rundt Stillehavet ---- */
+const RINGEN = [[-41, 176], [-30, -178], [-20, -174], [-15, -174], [-13, 168], [-7, 156], [-5, 146], [-1, 134], [7, 126], [15, 121], [24, 124], [31, 131], [36, 139], [43, 144], [50, 155], [56, 161], [54, 172], [52, -175], [54, -164], [59, -153], [61, -146], [56, -132], [49, -122], [41, -122], [30, -112], [20, -104], [15, -93], [11, -85], [3, -77], [-8, -78], [-17, -71], [-27, -69], [-38, -72], [-47, -73], [-53, -72]];
+export function ildringen(k, pro, S) { const u = S.fRingen; if (u <= .01) return; k.lineCap = 'round'; k.lineJoin = 'round'; for (const [b, f] of [[liten() ? 30 : 44, 'rgba(255,122,42,.30)'], [liten() ? 22 : 32, 'rgba(255,150,60,.22)']]) { strek(k, pro, RINGEN.slice(0, Math.max(2, Math.ceil(RINGEN.length * u)))); k.lineWidth = b; k.strokeStyle = f; k.stroke(); } k.lineCap = 'butt'; }
+
+/* ---- Alt i ett bilde: hvor langt det vanligvis når ---- */
+export const NAAR = [
+  { navn: 'Steiner', km: 5, fart: 'noen hundre meter i sekundet', farge: '#ffd257' }, { navn: 'Lava', km: 10, fart: 'oftest under 1 km i timen', farge: '#ff8a3c' }, { navn: 'Pyroklastisk strøm', km: 15, fart: '100–300 km i timen', farge: '#ff6a6a' },
+  { navn: 'Lahar', km: 100, fart: '30–60 km i timen', farge: '#d9a566' }, { navn: 'Aske', km: 1000, fart: '50–100 km i timen', farge: '#e6e1dc' }, { navn: 'Svoveldråper', km: 20000, fart: 'rundt jorda på tre uker', farge: '#a9dcff' },
+];
+export const avstand = v => 10 ** v, avstandTekst = v => { const d = avstand(v); return d >= 15000 ? 'hele jorda' : d < 10 ? fmt(d, 1) + ' km' : d < 100 ? fmt(Math.round(d)) + ' km' : fmt(Math.round(d / (d < 1000 ? 10 : 100)) * (d < 1000 ? 10 : 100)) + ' km'; };
+/** Kartet følger avstanden: ringen på denne avstanden er alltid omtrent like stor på skjermen */
+export const utsnitt = (K, v) => { const d = avstand(v); return { lat: VESUV[0], lon: VESUV[1], zoom: klem(K.kmZoom(2.75 * d), .9, K.maks) }; };
+export function rekkevidde(k, pro, S, t, K) {
+  const d = avstand(S.fAvst), px = km => { const a = pro(...VESUV), P = sirkel(...VESUV, km, 4), b = pro(...P[0]); return km > 9000 ? 1e4 : Math.hypot(a[0] - b[0], a[1] - b[1]); }, R = K.R0 * K.zoom, st = liten() ? 13 : 15; let forrige = 1e9;
+  if (d > 9000) { const a = myk(9000, 16000, d), [x, y] = [K.cx, K.cy], g = k.createRadialGradient(x, y, R * .9, x, y, R * 1.09); g.addColorStop(0, 'rgba(169,220,255,0)'); g.addColorStop(.6, `rgba(169,220,255,${.5 * a})`); g.addColorStop(1, 'rgba(169,220,255,0)'); k.fillStyle = g; k.beginPath(); k.arc(x, y, R * 1.1, 0, 7); k.fill(); k.fillStyle = `rgba(169,220,255,${.16 * a})`; k.beginPath(); k.arc(x, y, R, 0, 7); k.fill(); tekst(k, 'Svoveldråper', x, y - R * .72, { st: st + 1, farge: '#c9e9ff', under: 'rundt jorda på tre uker' }); }
+  for (let i = NAAR.length - 2; i >= 0; i--) { const n = NAAR[i], r = px(n.km), inne = 1 - myk(1.25, 1.5, n.km / d), syn = inne * myk(10, 26, r); if (n.km / d > 1.5 && n.km < 9000 || syn < .02) continue; ring(k, pro, ...VESUV, n.km, n.farge, syn, 3); const a = syn * myk(24, 44, r); if (a < .03) continue; const P = sirkel(...VESUV, n.km)[i % 2 ? 60 : 0], [x, y, z] = pro(...P); if (!z) continue; k.globalAlpha = a; tekst(k, n.navn, x, i % 2 ? y + 14 : y - (liten() ? 30 : 34), { st, farge: n.farge, under: n.fart }); k.globalAlpha = 1; }
+  if (d < 60) { const a = 1 - myk(35, 60, d), [x, y] = pro(BYER[0][1], BYER[0][2]); k.globalAlpha = a; k.beginPath(); k.arc(x, y, 5, 0, 7); k.fillStyle = '#fff'; k.fill(); k.lineWidth = 2; k.strokeStyle = '#0e2437'; k.stroke(); tekst(k, 'Pompeii', x + 11, y, { st, just: 'left' }); k.globalAlpha = 1; } krater(k, pro);
+}

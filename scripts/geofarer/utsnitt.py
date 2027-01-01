@@ -47,7 +47,11 @@ STEDER = {
   # Fuji sett fra sør. Snittet går 1,2 km foran toppen, så både snøen og lagene synes. Innsjøen Kawaguchi ligger bak
   'fuji': dict(lat=35.4596, lon=138.7308, l=30, b=24, retning=90, n=(401, 321), px=2048, zs=13, zd=12, q=70),
   # Tambora sett fra sør. Snittet går gjennom kalderaen
-  'tambora': dict(lat=-8.1111, lon=117.993, l=60, b=30, retning=90, n=(401, 201), px=2048, zs=12, zd=11, q=78),
+  'tambora': dict(lat=-8.1381, lon=117.993, l=36, b=24, retning=90, n=(401, 267), px=2048, zs=13, zd=12, q=78),
+  # Mount St. Helens sett fra nord, inn i krateret. Snittet går gjennom lavadomen
+  'helens': dict(lat=46.1820, lon=-122.1880, l=6, b=4, retning=270, n=(401, 267), px=1600, zs=14, zd=13, lys=1.15, sat=.9),
+  # Bærumsmarka, Sørkedalen og Oslo vest, sett fra sør. Bærumskalderaen ligger midt i utsnittet
+  'baerum': dict(lat=59.985, lon=10.62, l=26, b=20, retning=90, n=(401, 309), px=2048, zs=13, zd=12, q=74),
 }
 
 def flis(mal, slag, z, x, y):

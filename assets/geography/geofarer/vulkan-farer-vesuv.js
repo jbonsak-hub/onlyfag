@@ -1,25 +1,12 @@
 /* Vesuv i ekte terreng: ringene, steinene, lavaen, askesøyla og den pyroklastiske strømmen. Høydene er tegnet dobbelt så store som de er. */
-import * as THREE from '../romlab-vendor/three-0.165.0.module.min.js';
-import { Blokk, bl, klem, myk, ru, rutenett } from '../blokk3d/blokk.js?v=1';
-import { hentOmland, hentSted } from '../blokk3d/steder.js?v=1';
-import { Puff, SKYGGE, fro, himmel } from './vulkan-farer-sky.js?v=1';
-export const mobil = innerWidth < 700; const L = 560, OV = 2, RAD = Math.PI / 180, { sin, cos, sqrt, exp, hypot, max, min, PI } = Math;
-const F = h => new THREE.Color(h), blF = (a, b, u) => a.clone().lerp(b, u);
-/* Lyset: 0 vanlig dag, 1 mørk morgen under aska, 2 kveld */
-const LYS = [
-  { az: -62, el: 33, styrke: 2.9, farge: F('#fff0da'), himmel: 1.05, hf: F('#cfe2f7'), jf: F('#6f6350'), topp: F('#1f5fa8'), midt: F('#c3d8e6'), sky: F('#ffffff'), glod: F('#ffe9c4'), d: [.5, .22, .25, .3], him: [.42, .53, .68], jord: [.2, .18, .13], tett: .00062, taake: .8 },
-  { az: -58, el: 19, styrke: 4.3, farge: F('#ffe4cb'), himmel: .72, hf: F('#93a7c2'), jf: F('#54483e'), topp: F('#141a24'), midt: F('#7d8288'), sky: F('#2b2d33'), glod: F('#ffb56b'), d: [.8, .22, .7, .62], him: [.25, .29, .37], jord: [.14, .115, .09], tett: .0008, taake: .85 },
-  { az: -95, el: 5, styrke: .9, farge: F('#ff9a66'), himmel: .5, hf: F('#5f7aa6'), jf: F('#2a2a33'), topp: F('#060d1f'), midt: F('#4b5a86'), sky: F('#1a2136'), glod: F('#ff8a50'), d: [.5, .4, .9, .3], him: [.1, .13, .2], jord: [.04, .04, .05], tett: .0007, taake: .8 },
-];
+import { bl, klem, myk, ru } from '../blokk3d/blokk.js?v=1';
+import { Puff, fro } from './vulkan-farer-sky.js?v=1';
+import { THREE, himmel, lagLys, lapp, lappOmland, mobil, terreng, verdier } from './vulkan-farer-land.js?v=1';
+const { sin, cos, sqrt, exp, hypot, max, min, PI } = Math;
 export async function vesuv(M) {
-  const T = await hentSted('vesuv'), K = L / T.l, B = T.b * K, om = await hentOmland(T, 'vesuv', K), G = new THREE.Group(), hy = K * OV / 1000, H = (x, z) => T.h((x + L / 2) / L, 1 + z / B) * hy;
-  const a = T.retning * RAD, xz = (lat, lon) => { const o = (lon - T.lon) * 111.32 * cos(T.lat * RAD), n = (lat - T.lat) * 111.2; return [(o * sin(a) + n * cos(a)) * K, (o * sin(a + PI / 2) + n * cos(a + PI / 2)) * K - B / 2]; }, C = xz(40.8213, 14.426), cy = H(...C);
-  const sted = { pompeii: xz(40.7505, 14.489), herculaneum: xz(40.806, 14.348), napoli: xz(40.846, 14.262), stabiae: xz(40.703, 14.498) };
-  const b = new Blokk({ l: L, b: B, dyp: 60, nx: mobil ? 200 : 369, nz: mobil ? 150 : 289, teppe: T.bilde, topp: H, lagene: [{ a: '#b59c84', b: '#8f7863', monster: 'lag', tett: 1.1 }, { a: '#b08a72', b: '#8a6a58', monster: 'gneis' }], lag: (x, s, t, ut) => { const h = ut[0][0]; ut[1][0] = h * .5 - 12 + 3 * sin(x * .03); ut[2][0] = -1e4; ut[1][1] = ut[2][1] = x; } });
-  b.U.uSno.value = 900; b.U.uSkog.value = 0; G.add(b.G, om.mesh);
-  // Høydene som tekstur, så skyene legger seg mykt mot bakken
-  const [n, m] = T.n, hT = new THREE.DataTexture(Uint16Array.from(T.H, v => THREE.DataUtils.toHalfFloat(v * hy)), n, m, THREE.RedFormat, THREE.HalfFloatType); hT.minFilter = hT.magFilter = THREE.LinearFilter; hT.unpackAlignment = 1; hT.needsUpdate = true;
-  const P = await Puff.lag({ maks: mobil ? 1600 : 3000, felt: { x: 0, y: 30, z: -B * .5, r: 300 }, grunn: { T: hT, x: -L / 2, z: -B, l: L, b: B } }); G.add(P.m); const Hi = himmel(); G.add(Hi.m);
+  const A = await terreng('vesuv', { omland: true }), { T, K, B, L, H, xz, b, om } = A, G = new THREE.Group(), C = xz(40.8213, 14.426), cy = H(...C);
+  const sted = { pompeii: xz(40.7505, 14.489), herculaneum: xz(40.806, 14.348), napoli: xz(40.846, 14.262), stabiae: xz(40.703, 14.498), sebastiano: xz(40.8306, 14.370) };
+  const P = await Puff.lag({ maks: mobil ? 1600 : 3000, felt: { x: 0, y: 30, z: -B * .5, r: 300 }, grunn: A.grunn }), Hi = himmel(); G.add(b.G, om.mesh, P.m, Hi.m);
 
   /* ---- Den pyroklastiske strømmen: først banene nedover det ekte terrenget. Kilometer og minutter. ---- */
   const hel = (x, z, e = .22) => [(T.h((x + e * K + L / 2) / L, 1 + z / B) - T.h((x - e * K + L / 2) / L, 1 + z / B)) / (2000 * e), (T.h((x + L / 2) / L, 1 + (z + e * K) / B) - T.h((x + L / 2) / L, 1 + (z - e * K) / B)) / (2000 * e)], DT = .05, TM = 9, NB = mobil ? 130 : 240, NT = TM / DT + 1 | 0;
@@ -41,30 +28,14 @@ export async function vesuv(M) {
       if (opp) { R = (4 + 17 * u) * sqrt(c); y = cy + 150 * (1 - (1 - u) ** 1.5); r = 6.5 + 17 * u; tone = .1 + .25 * u; } else { const top = 58 + 46 * d, g = u < .3 ? 1 - (1 - u / .3) ** 2 : 1 - ((u - .3) / .7) ** 2; R = 6 + 7 * myk(0, .3, u) + (10 + 14 * c) * max(0, u - .2) ** 1.3 * 1.6; y = cy * (u < .3 ? 1 : 0) + top * g * (u < .3 ? .9 : 1); r = 5 + 5 * u + 3 * c; }
       const x = C[0] + sin(v) * R, z = C[1] + cos(v) * R; P.legg(x, max(y, H(x, z) + r * .55), z, r, myk(0, .06, u) * (1 - myk(.88, 1, u)), tone, 0, v + u * 2, i % 6, .08); } };
 
-  /* ---- Det som legges oppå landskapet: ringer, aske, skygge, hav og dis ---- */
-  const U = { uRm: { value: new THREE.Vector4(C[0], C[1], K, 0) }, uRa: { value: new THREE.Vector4(0, 0, 0, 0) }, uRod: { value: 0 }, uTaake: { value: new THREE.Vector4(.7, .8, .88, .8) }, uTaakeD: { value: .0006 }, uSkyT: { value: P.S }, uSkyA: { value: P.sA }, uSkyB: { value: P.sB }, uSkyS: { value: 1 }, uHimF: { value: F('#9db9d0') }, uGraa: { value: 1 }, uBy: { value: 0 }, uTidH: { value: 0 } };
-  const FELLES = `uniform vec4 uRm,uRa,uTaake;uniform float uRod,uTaakeD,uGraa,uBy,uTidH;uniform vec3 uHimF;${SKYGGE.u}${SKYGGE.f}
+  /* ---- Det som legges oppå landskapet: ringer, rødt inni den innerste og dagens byer gjort om til jorder ---- */
+  const U = { ...verdier(P), uRm: { value: new THREE.Vector4(C[0], C[1], K, 0) }, uRa: { value: new THREE.Vector4() }, uRod: { value: 0 }, uGraa: { value: 1 } };
+  const felles = `uniform vec4 uRm,uRa;uniform float uRod,uGraa;
     vec3 landfarge(vec3 c,float st){float by=clamp((c.r-c.g*.93)*9.,0.,1.)*uGraa;vec3 aaker=mix(vec3(.105,.135,.045),vec3(.21,.19,.085),st);return mix(c,aaker*(.65+.7*st),by*.8)*vec3(1.08,1.04,.92);}
-    vec3 iDis(vec3 c,vec3 p){float d=distance(cameraPosition,p);return mix(c,uTaake.rgb,(1.-exp(-pow(d*uTaakeD,2.)))*uTaake.a);}
     float ring(float r,float R,float w){return 1.-smoothstep(w*.5,w*.5+fwidth(r)*1.2,abs(r-R));}
-    vec3 ringer(vec3 c,vec2 p){float r=length(p-uRm.xy)/uRm.z,w=.07+fwidth(r)*1.1;c=mix(c,vec3(.72,.05,.02),uRod*.34*(1.-smoothstep(4.9,5.,r)));float a=max(ring(r,5.,w)*uRa.x,ring(r,15.,w)*uRa.y),m=max(ring(r,5.,w*2.2)*uRa.x,ring(r,15.,w*2.2)*uRa.y);c=mix(c,c*.35,m*.6);return mix(c,vec3(1.),a);}`;
-  const f0 = b.landM.onBeforeCompile; b.landM.onBeforeCompile = s => { f0(s); Object.assign(s.uniforms, U); s.fragmentShader = s.fragmentShader.replace('float gGlo;', 'float gGlo,gHav;' + FELLES)
-    .replace('diffuseColor.rgb=f;', `gHav=1.-smoothstep(.006,.035,y);f=mix(landfarge(f,n2),vec3(.012,.055,.085),gHav);f=ringer(f,vW.xz);diffuseColor.rgb=f;`)
-    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.34,gHav);')
-    .replace('#include <clearcoat_normal_fragment_begin>', `if(gHav>0.){vec2 p=vW.xz;float pi=length(fwidth(p)),e=.5;vec2 t=vec2(uTidH*.6,uTidH*.35);float h0=sus(p*.55+t)+.5*sus(p*1.3-t*1.4),h1=sus((p+vec2(e,0.))*.55+t)+.5*sus((p+vec2(e,0.))*1.3-t*1.4),h2=sus((p+vec2(0.,e))*.55+t)+.5*sus((p+vec2(0.,e))*1.3-t*1.4);vec3 g=normalize(vec3((h0-h1)*.22,1.,(h0-h2)*.22)/vec3(1.+pi*2.,1.,1.+pi*2.));normal=normalize(mix(normal,(viewMatrix*vec4(g,0.)).xyz,gHav));}
-      #include <clearcoat_normal_fragment_begin>`)
-    .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-      {float sk=skySk(vW);reflectedLight.directDiffuse*=sk;reflectedLight.directSpecular*=sk;reflectedLight.indirectDiffuse*=mix(.55,1.,sk);}`)
-    .replace('#include <opaque_fragment>', `if(gHav>0.){vec3 V=normalize(cameraPosition-vW);float fr=pow(1.-clamp(V.y,0.,1.),4.);outgoingLight=mix(outgoingLight,uHimF,gHav*(.05+.62*fr));}outgoingLight=iDis(outgoingLight,vW);
-      #include <opaque_fragment>`); };
-  { const o = om.mesh.material; Object.assign(o.uniforms, U, { uSolH: { value: F('#fff') } }); o.vertexShader = 'varying vec2 v;varying vec3 vW;void main(){v=uv;vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}'; o.fragmentShader = o.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;uniform vec3 uSolH;${FELLES}`).replace('vec3 c=texture2D(uT,v).rgb;', 'vec3 c=texture2D(uT,v).rgb;float hv=smoothstep(.0,.16,c.b-c.r);c=mix(landfarge(c,.5),vec3(.012,.055,.085),hv);c=ringer(c,vW.xz);c*=uSolH*skySk(vW);{vec3 V=normalize(cameraPosition-vW);float fr=pow(1.-clamp(V.y,0.,1.),4.);c=mix(c,uHimF,hv*(.05+.62*fr));}c=iDis(c,vW);').replace('#include <colorspace_fragment>', '#include <tonemapping_fragment>\n#include <colorspace_fragment>'); }
-
-  /* ---- Lyset og himmelen ---- */
-  const lys = v => { const i = min(LYS.length - 2, v | 0), u = v - i, p = LYS[i], r = LYS[i + 1], tall = k => bl(p[k], r[k], u), tre = k => p[k].map((c, j) => bl(c, r[k][j], u)), fa = k => blF(p[k], r[k], u), midt = fa('midt'); M.lys({ az: tall('az'), el: tall('el'), styrke: tall('styrke'), farge: fa('farge'), himmel: tall('himmel'), hf: fa('hf'), jf: fa('jf') });
-    const topp = fa('topp'); Hi.sett(M, topp, midt, fa('sky'), fa('glod'), tre('d'));
-    P.U.uHim.value.setRGB(...tre('him')); P.U.uJord.value.setRGB(...tre('jord')); for (const t of [U.uTaake, P.U.uTaake]) t.value.set(midt.r, midt.g, midt.b, tall('taake')); U.uTaakeD.value = P.U.uTaakeD.value = tall('tett'); U.uHimF.value.copy(midt).lerp(topp, .5); const S = fa('farge'); om.mesh.material.uniforms.uSolH.value.copy(S).multiplyScalar(tall('styrke') * .32 * sin(tall('el') * RAD) + tall('himmel') * .3); };
-  let sist = null;
-  return { G, b, K, B, T, C, cy, H, xz, sted, baner, paaBane, P, om, pos: (x, z, o = 2) => [x, H(x, z) + o, z], blokk: { lat: T.lat, lon: T.lon, b: T.b, K, retning: T.retning },
+    vec3 ringer(vec3 c,vec2 p){float r=length(p-uRm.xy)/uRm.z,w=.07+fwidth(r)*1.1;c=mix(c,vec3(.72,.05,.02),uRod*.34*(1.-smoothstep(4.9,5.,r)));float a=max(ring(r,5.,w)*uRa.x,ring(r,15.,w)*uRa.y),m=max(ring(r,5.,w*2.2)*uRa.x,ring(r,15.,w*2.2)*uRa.y);c=mix(c,c*.35,m*.6);return mix(c,vec3(1.),a);}`, HAV = 'vec3(.012,.055,.085)';
+  lapp(b, U, { felles, farge: `f=mix(landfarge(f,n2),${HAV},gHav);f=ringer(f,vW.xz);` }); const omM = lappOmland(om, U, { felles, farge: `c=ringer(mix(landfarge(c,.5),${HAV},hv),vW.xz);` }), lys = lagLys(M, Hi, U, { P: [P], om: omM });
+  return { ...A, G, C, cy, sted, P, pos: (x, z, o = 2) => [x, H(x, z) + o, z],
     oppdater(S, t) { M.skyggefelt(250, 0, 0, -B * .5); lys(S.fLys); om.vis(S.fOm, 0, -.02); b.oppdater({ a: 1 }, 0); U.uTidH.value = t; U.uRa.value.set(S.fR5, S.fR15, 0, 0); U.uRod.value = S.fRod; U.uGraa.value = S.fGammel;
       fontene(S.fMin, S.fFall); strom(S.fMin); P.ferdig(M); } };
 }

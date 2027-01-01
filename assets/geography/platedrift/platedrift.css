@@ -1,0 +1,8 @@
+/* Platedrift og landformer: laget med tegninger. Resten av oppsettet står i trinn.css. */
+:root{--h1:#3f78ad;--h2:#7fb0d3;--h3:#c6dfe6;--h4:#eef0e2}
+:root[data-theme=dark]{--h1:#08192c;--h2:#12324f;--h3:#2f5068;--h4:#6b7f82}
+.pl{background:#332f3b}.pl-bilde,.pl-liv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pl::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 105% at 62% 42%,#0000 58%,#06121f4d)}
+.pl .b3-strek,.pl .b3-merker{z-index:1}
+.pl-natt{fill:#071a33;opacity:0;transition:opacity .4s}[data-theme=dark] .pl-natt{opacity:.38}
+[data-theme=dark] .pl-sky{filter:brightness(.55)}

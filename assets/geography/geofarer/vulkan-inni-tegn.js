@@ -84,7 +84,7 @@ export class Draaper {
     this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ ...blanding, vertexShader: `attribute vec4 sted,data;varying vec2 vU;varying vec3 vD;void main(){float s=data.y,c=cos(data.z),d=sin(data.z);vU=position.xy*1.9;vD=vec3(data.x,data.w,sted.w);vec2 q=vU*vec2(1./sqrt(s),s)*sted.w;vec4 p=modelViewMatrix*vec4(sted.xyz,1.);p.xy+=mat2(c,d,-d,c)*q;gl_Position=projectionMatrix*p;}`,
       fragmentShader: `precision highp float;varying vec2 vU;varying vec3 vD;void main(){float r=length(vU),w=fwidth(r),i=1.-smoothstep(1.-w,1.+w,r);vec3 c,g=vec3(0);float a;vec2 l=vU-vec2(-.34,.38);float blink=1.-smoothstep(.10,.30,length(l));
         if(vD.x<.5){c=mix(vec3(.62,.87,1.),vec3(.13,.47,.82),smoothstep(-.5,1.,r-.35*vU.y));c=mix(c,vec3(.05,.24,.47),smoothstep(.80,1.,r)*.75);c=mix(c,vec3(1.),blink*.85);a=i;g=vec3(.10,.30,.45)*exp(-max(r-1.,0.)*4.)*.5;}
-        else if(vD.x<1.5){c=mix(vec3(1.,.93,.70),vec3(1.,.56,.20),smoothstep(.0,.95,r));a=1.-smoothstep(.72,1.,r);g=vec3(1.,.42,.11)*exp(-max(r-.8,0.)*3.)*.62*(1.-smoothstep(1.3,1.9,r));}
+        else if(vD.x<1.5){c=mix(vec3(1.,.95,.74),vec3(1.,.60,.24),smoothstep(.0,.95,r));a=1.-smoothstep(.62,1.,r);g=vec3(1.,.40,.10)*exp(-max(r-.6,0.)*2.6)*.36*(1.-smoothstep(1.2,1.9,r));}
         else{float k=smoothstep(.55,1.,r);c=mix(vec3(1.,.93,.84),vec3(1.,.78,.56),k);c=mix(c,vec3(.55,.20,.10),smoothstep(.86,1.,r)*.6);c=mix(c,vec3(1.),blink);a=i*.95;}
         gl_FragColor=vec4(c*a+g*(1.-a),a)*vD.y;if(vD.y<.01||(a<.004&&g.r+g.b<.01))discard;}` })); this.m.frustumCulled = false; this.m.renderOrder = orden;
   }

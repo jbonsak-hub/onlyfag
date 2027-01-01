@@ -62,8 +62,9 @@ export async function atlanter() {
   for (const g of [b.landG, b.havG]) { for (const n of ['aux', 'mat', 'dyb', 'normal']) g.deleteAttribute(n); g.setAttribute('position', b.landG.attributes.position); for (const n in at) g.setAttribute(n, at[n]); g.boundingSphere.radius = 1e5; }
 
   /* Skjermkortet: plassering, farger på gammel og ny havbunn, og lava */
-  const U = { uFlytt: { value: 0 }, uMa: { value: 56 }, uW1: { value: 0 }, uW2: { value: 0 }, uKup: { value: new THREE.Vector4(0, 0, 0, 7) }, uHv: { value: new THREE.Vector4(0, 1, 1, 0) }, uSt: { value: ['#eab27c', '#cb9180', '#9f7f8e', '#727196', '#4b5f8d', '#33497a'].map(C) }, uLava: { value: new THREE.Vector4(0, 0, 0, 0) }, uRygg: { value: 0 }, uSokk: { value: 0 } }, lm = b.landM, f0 = lm.onBeforeCompile;
-  const STRIPE = `uniform vec3 uSt[6];vec3 stripe(float b){float i=clamp(b/10.,0.,5.99),w=fwidth(b)*.9,f=fract(i)*10.,k=min(f,10.-f);vec3 c=uSt[int(i)];return c*(1.-.32*(1.-smoothstep(w*.5,w*1.5+.12,k)));}`;
+  const U = { uFlytt: { value: 0 }, uMa: { value: 56 }, uW1: { value: 0 }, uW2: { value: 0 }, uKup: { value: new THREE.Vector4(0, 0, 0, 7) }, uHv: { value: new THREE.Vector4(0, 1, 1, 0) }, uSt: { value: ['#f0b57a', '#d79a78', '#b08880', '#87808a', '#656f84', '#4a5872'].map(C) }, uLava: { value: new THREE.Vector4(0, 0, 0, 0) }, uRygg: { value: 0 }, uNaa: { value: 56 }, uSokk: { value: 0 } }, lm = b.landM, f0 = lm.onBeforeCompile;
+  // Fargen følger alderen: varm og lys ved ryggen, kald og mørk ytterst. Strekene sitter fast i havbunnen og skiller hver tiende million år
+  const STRIPE = `uniform vec3 uSt[6];uniform float uNaa;vec3 stripe(float b){float a=clamp((b-uNaa)/10.,0.,4.999);int i=int(a);vec3 c=mix(uSt[i],uSt[i+1],fract(a));float p=b/10.,w=fwidth(p),k=abs(fract(p+.5)-.5);return c*(mod(floor(p),2.)<.5?1.06:.92)*(1.-.35*(1.-smoothstep(w*.6,w*1.6+.008,k))*step(b,55.));}`;
   lm.onBeforeCompile = (s, r) => { f0(s, r); Object.assign(s.uniforms, U);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + ATL + 'varying vec4 vO;').replace('#include <beginnormal_vertex>', 'vec3 aP,aN;vec4 aQ;float aX;atl(aP,aN,aQ,aX);vec3 objectNormal=aN;').replace('#include <begin_vertex>', 'vec3 transformed=aP;').replace('vW=vec3(mat.x,position.y,mat.y);vAux=aux;vNo=normal;', 'vW=vec3(aX,aP.y,aP.z);vAux=vec4(0.);vNo=aN;vO=aQ;');
     s.fragmentShader = s.fragmentShader.replace('float gGlo;', `float gGlo;varying vec4 vO;uniform vec4 uLava;uniform float uRygg,uSokk,uMa;${STRIPE}`)
@@ -80,7 +81,7 @@ export async function atlanter() {
   b.teppe(bilde); b.U.uTeppeA.value = 0; b.U.uRute.value.set(VEST * K, -B, (OST - VEST) * K, B); b.U.uTeppeMin.value.set(-.1, .15); b.U.uSjo.value = 0; b.U.uSno.value = 15; b.bak.visible = b.havB.visible = false;
 
   /* Snittet: striper i den nye havbunnen, og magma som stiger der kontinentene skilles */
-  const Us = { uSt: U.uSt, uMag: { value: new THREE.Vector4(0, 0, 0, 0) }, uMagF: { value: C('#ff7a2a') } };
+  const Us = { uSt: U.uSt, uNaa: U.uNaa, uMag: { value: new THREE.Vector4(0, 0, 0, 0) }, uMagF: { value: C('#ff7a2a') } };
   for (const m of [b.foran, b.hoyre, b.venstre]) { Object.assign(m.material.uniforms, Us); m.material.fragmentShader = m.material.fragmentShader.replace('void main(){', `${STRIPE}float gI=0.;uniform vec4 uMag;uniform vec3 uMagF;
     float fod(float x){float f=clamp((x-uX0)/(uX1-uX0),0.,1.)*(uN-1.);int a=int(floor(f));return mix(texelFetch(uLag,ivec2(a,0),0).z,texelFetch(uLag,ivec2(min(a+1,int(uN)-1),0),0).z,f-float(a));}
     vec3 atlan(vec3 c,vec2 p){if(gI>6.5&&gI<7.5){vec3 s=stripe(fod(p.x));c=mix(c,s*(.5+1.5*dot(c,vec3(.33))),.62);}return c;}
@@ -110,7 +111,7 @@ export async function atlanter() {
     pa(x, z, lof = 0, gr = false) { const w = gr ? x - s.F / K : x; return [w * K, Math.max(0, hoyde(w, z).h) + lof, (z - Z0) * K]; },
     oppdater(ny, t) {
       b.tid.value = t; Object.assign(s, ny); let i = 0, endret = forste; for (const k in s) { if (sett[i] !== s[k]) { sett[i] = s[k]; endret = true; } i++; } if (!endret) return false; forste = false;
-      U.uFlytt.value = s.F; U.uMa.value = s.ma; U.uW1.value = s.w1; U.uW2.value = s.w2; U.uKup.value.set(s.kup, s.grav, s.gz, s.gb); U.uHv.value.set(s.zr, s.ax, s.kb, 0); b.U.uTeppeA.value = s.w2;
+      U.uFlytt.value = s.F; U.uMa.value = U.uNaa.value = s.ma; U.uW1.value = s.w1; U.uW2.value = s.w2; U.uKup.value.set(s.kup, s.grav, s.gz, s.gb); U.uHv.value.set(s.zr, s.ax, s.kb, 0); b.U.uTeppeA.value = s.w2;
       const x0 = (VEST - s.F / K), x1 = OST, { N, n, data } = b; b.Us.uX0.value = x0 * K; b.Us.uX1.value = x1 * K;
       for (let i = 0; i < N; i++) { const a = lag(x0 + (x1 - x0) * i / (N - 1), b.ut); for (let k = 0; k < n; k++) { const q = 4 * (k * N + i); data[q] = b.ut[k][0]; data[q + 1] = b.ut[k][1]; } data[4 * i + 2] = a; } b.T.needsUpdate = true;
       for (let i = 0; i < nx; i++) { const x = kolX(i), h = hoyde(x, Z0).h; fyllF(b.foran, i, x * K, 0, h, -DYP); vannF(b.havF, i, x * K, .05, h); }

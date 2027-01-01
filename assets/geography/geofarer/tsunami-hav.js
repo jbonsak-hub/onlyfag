@@ -4,11 +4,12 @@ import { THREE } from '../trinn/rigg.js?v=1';
 import { Blokk, ru, rutenett } from '../blokk3d/blokk.js?v=1';
 import { Vann, felt, fyllFelt } from './tsunami-vann.js?v=1';
 const L = 620, B = 150, H = 210, TAU = Math.PI * 2;
-export const BOLGE = { vind: { l: 8.4, a: .62, T: 2.6 }, tsu: { l: 430, a: 15, T: 9 } };
+export const BOLGE = { vind: { l: 8.4, a: .62, T: 2.6 }, tsu: { l: 430, a: 15, s: 24, T: 9 } };
 // Vannet under en bølge: hvor langt en vannpakke er flyttet bortover og opp, for dyp y (negativt nedover)
 const MONSTER = { hode: `uniform vec4 uV,uW;uniform vec2 uPrikk;uniform vec3 uGul;
   vec2 flyttet(vec4 w,float x,float y){if(w.x<=0.)return vec2(0.);float k=w.y,t=k*x-w.z,d=exp(k*y),e=exp(-2.*k*(y+${H}.)),q=1.-exp(-2.*k*${H}.);return vec2(-w.x*w.w*d*(1.+e)/q*sin(t),w.x*d*(1.-e)/q*cos(t));}
-  vec2 alt2(vec2 p){return flyttet(uV,p.x,p.y)+flyttet(uW,p.x,p.y);}`,
+  vec2 lang(vec4 w,float x,float y){float t=w.y*x-w.z;return vec2(-w.w*sin(t),w.x*(1.+y/${H}.)*cos(t));}
+  vec2 alt2(vec2 p){return flyttet(uV,p.x,p.y)+lang(uW,p.x,p.y);}`,
 kropp: `vec2 p0=vec2(vW.x,vW.y-uNiva),m=p0;for(int i=0;i<5;i++)m=p0-alt2(m);
   float bb=42.,sx=m.x/bb,sj=step(.5,fract(sx*.5)),fw=fwidth(sx);c*=1.+.13*uPrikk.y*(sj-.5);float li=abs(fract(sx-.5)-.5);c=mix(c,vec3(.80,.94,1.),(1.-smoothstep(fw*.6,fw*1.7,li))*.38*uPrikk.y);
   for(int j=0;j<2;j++){float r=j==0?21.:1.05,st=j==0?uPrikk.y:uPrikk.x;if(st<.01)continue;vec2 g=m/r,i=floor(g)+.5;vec2 o=i*r;if(o.y>-.2*r)continue;vec2 pk=o+alt2(o);float d=length(p0-pk),w2=fwidth(p0.x),ra=j==0?2.5:.155;float s=1.-smoothstep(ra-w2*.5,ra+w2*.9,d);float k2=1.-smoothstep(ra,ra*1.9+w2,d);c=mix(c,vec3(.02,.12,.22),k2*.35*st);c=mix(c,uGul,s*st);}` };
@@ -25,6 +26,6 @@ export function lagHav() {
   const tsu = (x, t, a) => a * Math.cos(TAU * x / BOLGE.tsu.l - t), vind = (x, t, a) => a * Math.cos(TAU * x / BOLGE.vind.l - t);
   return { G, b, vann, skip, fly, L, B, H, tsu,
     /** v: andel vindbølge 0–1, w: andel tsunami 0–1, fv og fw: hvor langt bølgene er kommet (radianer) */
-    tegn(t, { v = 0, w = 0, fv = 0, fw = 0, pv = v, pw = w }) { const av = BOLGE.vind.a * v, aw = BOLGE.tsu.a * w; U.uV.value.set(av, TAU / BOLGE.vind.l, fv, 1); U.uW.value.set(aw, TAU / BOLGE.tsu.l, fw, 2.6); U.uPrikk.value.set(pv, pw); vann.tid(t); fyllFelt(h, u => { const x = (u - .5) * L; return tsu(x, fw, aw) + vind(x, fv, av); }); },
+    tegn(t, { v = 0, w = 0, fv = 0, fw = 0, pv = v, pw = w }) { const av = BOLGE.vind.a * v, aw = BOLGE.tsu.a * w; U.uV.value.set(av, TAU / BOLGE.vind.l, fv, 1); U.uW.value.set(aw, TAU / BOLGE.tsu.l, fw, BOLGE.tsu.s * w); U.uPrikk.value.set(pv, pw); vann.tid(t); fyllFelt(h, u => { const x = (u - .5) * L; return tsu(x, fw, aw) + vind(x, fv, av); }); },
     hoyde: (x, { v = 0, w = 0, fv = 0, fw = 0 }) => tsu(x, fw, BOLGE.tsu.a * w) + vind(x, fv, BOLGE.vind.a * v) };
 }

@@ -1,9 +1,10 @@
-# python3 klode_kart.py plater.npz <utmappe> [plate|felt]… – bildene kloden trenger i tillegg til høyde og skygge fra fortid/
+# python3 klode_kart.py plater.npz <utmappe> [plate|felt|norge]… – bildene kloden trenger i tillegg til høyde og skygge fra fortid/
 # klode-plate.webp: R plata, G naboplata.   klode-felt.webp: sju gråtonekart under hverandre (se LAG), i millioner år der ikke annet står (2,2 per trinn)
-import sys, numpy as np
+# klode-norge.webp: avstanden til Norges grense (Natural Earth 1:10 mill.), 0,02 jordradier hver vei, sett rett ned på 69° N 17° Ø
+import sys, gzip, json, numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
-P = np.load(sys.argv[1]); full, E = P['full'], P['E']; H, W = full.shape; ut = sys.argv[2] + '/'; HVA = sys.argv[3:] or ['plate', 'felt']
+P = np.load(sys.argv[1]); full, E = P['full'], P['E']; H, W = full.shape; ut = sys.argv[2] + '/'; HVA = sys.argv[3:] or ['plate', 'felt', 'norge']
 NAVN = 'bal sko ava gro lau flo alk kar ibe fra ita tyr ira sib kaz mon tar nki jap ski ido sbm tib lha ind ara afr mad sam ant aus nze'.split(); nr = {k: i + 1 for i, k in enumerate(NAVN)}
 def naermest(m, maks=900):
     """Avstand i km til nærmeste sanne piksel. Belter med riktig bredde i øst–vest."""
@@ -65,3 +66,9 @@ def felter():
 LAG = ['avst', 'ung', 'kal', 'var', 'fodt', 'lukktil', 'lukkfra', 'is']
 if 'plate' in HVA: f, n, _ = plater(); Image.fromarray(np.stack([f, n, n * 0], -1).astype(np.uint8)).save(ut + 'klode-plate.webp', lossless=True, quality=100, method=6)
 if 'felt' in HVA: G = felter(); Image.fromarray(np.concatenate([np.clip(np.round(G[k]), 0, 255) for k in LAG]).astype(np.uint8)).save(ut + 'klode-felt.webp', quality=82, method=6)
+if 'norge' in HVA:
+    land = json.load(gzip.open(__file__.rsplit('/scripts/', 1)[0] + '/assets/geography/sources/worldle/countries-10m.json.gz'))['Norge']['polygons']; n, S = 1024, .2216; im = Image.new('L', (n, n), 0); la0, lo0 = np.radians([69, 17])
+    for pol in land:
+        r = np.radians(np.array(pol[0])); lo, la = r[:, 0] - lo0, r[:, 1]; x, y, z = np.cos(la) * np.sin(lo), np.cos(la0) * np.sin(la) - np.sin(la0) * np.cos(la) * np.cos(lo), np.sin(la0) * np.sin(la) + np.cos(la0) * np.cos(la) * np.cos(lo)
+        if z.min() > .9 and max(abs(x).max(), abs(y).max()) < S: ImageDraw.Draw(im).polygon([((a / S + 1) * n / 2 - .5, (1 - b / S) * n / 2 - .5) for a, b in zip(x, y)], fill=1)
+    m = np.asarray(im) > 0; d = (nd.distance_transform_edt(m) - nd.distance_transform_edt(~m)) * 2 * S / n; Image.fromarray(np.clip(np.round(127.5 + d / .02 * 127.5), 0, 255).astype(np.uint8)).resize((256, 256), Image.BOX).save(ut + 'klode-norge.webp', quality=90, method=6)

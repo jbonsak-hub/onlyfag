@@ -1,0 +1,24 @@
+/* Marianegropa: to havbunnsplater møtes. Det som er likt med Andesfjellene, får bare én setning. */
+import { lagFane, linje, myk, zoomTil } from './tegn.js?v=1';
+import { subduksjon } from './subduksjon.js?v=1';
+import { fjell, legg } from './land.js?v=1';
+const FOT = 109.3, HOYDE = 88.5; // gropa er 10 935 meter dyp og Mount Everest 8849 meter høyt: samme målestokk, 10 enheter per kilometer
+export default rigg => {
+  const D = subduksjon({ hav: true, oyer: true, mer(b, S) {
+    b.g('everest', { o: myk(0, .12, S.ev), transform: `translate(2 ${(FOT - 250 * (1 - S.ev) ** 1.4).toFixed(1)})`, f: 'everest' }, () => b.fast('ev', () => { legg(b, 'ev', fjell({ x: 0, y: 0, b: 74, h: HOYDE, f: 24, sno: .5, lys: '#9fb0b4', skygge: '#5f7480' })); b.p('evk', linje([[-74, 0], [74, 0]]), { stroke: '#dfeef2', 'stroke-width': 1.2, opacity: .5 }); }));
+    b.g('mal', { o: myk(.9, 1, S.ev) * S.mal, f: 'mal' }, () => b.p('mal1', `M2 1.5V${(FOT - HOYDE - 1.5).toFixed(1)}M-4 6l6-4.5L8 6M-4 ${(FOT - HOYDE - 6).toFixed(1)}l6 4.5 6-4.5`, { fill: 'none', stroke: '#fff', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  } });
+  return lagFane(rigg, D, {
+    s0: { syn: .03, gli: 0, kile: 0, skj: 0, vann: 0, smelt: 0, mag: 0, v: 0, fj: 0, pil: 0, piln: 0, utb: 0, ev: 0, mal: 0, bue: 0 }, k0: { x: 110, y: 60, d: 860 },
+    steg: [
+      { t: 'Det dypeste stedet i havet', p: 'Øst for Filippinene ligger <b>Marianegropa</b>. Den er 2400 kilometer lang, og ikke noe sted i havet er det dypere.\nHer møtes to plater som begge er havbunn. Den store Stillehavsplata beveger seg vestover, mot den filippinske plata.', kart: { p: [13, 147], km: 10500, boks: { lat: 17.5, lon: 146, km: 2700 } }, inn: zoomTil(rigg, { p: [17, 146.5], km: 3100, lag: { plater: true }, m: [{ t: 'Stillehavsplata', p: [11.5, 155], klasse: 'plate' }, { t: 'Den filippinske plata', p: [22.5, 137.5], klasse: 'plate' }], figurer: [{ punkter: [158.5, 16, 150.5, 17.2], strek: '#fff', bredde: 6, pil: true, vent: 300, ms: 800 }] }) },
+      { t: 'Gammel og kald havbunn', p: 'Plata til venstre er blant den eldste havbunnen på jorda. Den har hatt lang tid til å bli kald.\nKaldt berg er tyngre enn like mye varmt berg. Vi sier at det har større <b>tetthet</b>.', s: { gli: 1, pil: 1 }, ms: 3400, k: { x: 110, y: 66, d: 860 }, m: [{ t: 'Eldre havbunn', p: [-190, 30], klasse: 'plate' }, { t: 'Yngre havbunn', p: [450, 18], klasse: 'plate' }],
+        styr: [{ type: 'sporsmal', t: 'Hvilken plate kommer til å synke?', alt: [{ t: 'Den eldste', rett: true, svar: 'Den er kaldest og har størst tetthet.' }, { t: 'Den yngste', svar: 'Den er varmere og lettere. Den gamle, kalde plata må ned.' }] }] },
+      { t: 'To kilometer over Everest', p: 'Stillehavsplata bøyes bratt ned, og vi får en dyphavsgrop. Bunnen ligger 10&nbsp;935 meter under havflata.\nSetter vi Mount Everest i gropa, er det fortsatt to kilometer vann over toppen.', s: { syn: 1, gli: 4, kile: .5, pil: 0, ev: 1, mal: 1 }, spor: { syn: [200, 3600], gli: [200, 3600], kile: [600, 3000], ev: [3600, 2600, 'ut'], mal: [6100, 500] }, ms: 6800, k: { x: 28, y: 50, d: 400 }, mms: 6300, m: [{ t: 'Mount Everest', p: [22, 62], d: [150, 40] }, { t: '2 km', p: [2, 10], d: [-54, 0], klasse: 'fri tall' }, { t: '10 935 m', p: [-3, 109], d: [-120, 40] }] },
+      { t: 'Skjelv og smelting', p: 'Under gropa skjer det samme som under Andesfjellene. Skjelvene følger plata nedover, og vann fra plata får litt av berget over til å smelte.\nDe dypeste skjelvene her starter mer enn 600 kilometer nede.', s: { ev: 0, mal: 0, skj: 1, vann: 1, smelt: 1, gli: 4.8 }, spor: { ev: [0, 500], skj: [600, 4200, 'lin'], vann: [3600, 1200], smelt: [4400, 2200] }, ms: 6800, k: { x: 190, y: 190, d: 620 }, m: [{ t: 'Magma', p: [222, 164], d: [110, -54] }, { t: 'Skjelv', p: () => { const p = D.fokus(7); return [p[0] + 9, p[1] - 5]; }, d: [90, -30] }] },
+      { t: 'Vulkaner fra havbunnen', p: 'Magmaen bygger vulkaner på havbunnen, flere tusen meter under vann.\nDe fleste når aldri opp til overflata. Noen få vokser til de blir øyer.', s: { mag: 1, v: 1, utb: 1, vann: .5, skj: 0, gli: 5.8 }, spor: { skj: [0, 500], mag: [300, 2800], v: [2000, 4800], utb: [6000, 1400] }, ms: 7400, k: { x: 226, y: 32, d: 430 }, m: [{ t: 'Øy', p: [206, -62], d: [-84, -40] }] },
+      { t: 'En øybue', p: 'Flere vulkaner vokser opp langs gropa. De blir til en rekke øyer, omtrent 200 kilometer fra gropa.\nEn slik rekke kalles en <b>øybue</b>.', s: { bue: 1, gli: 7 }, spor: { bue: [300, 4200] }, ms: 4700, k: { x: 290, y: 0, d: 620 }, m: [{ t: 'Øybue', p: [386, -62], d: [40, -70] }, { t: 'Gropa', p: [0, 108], d: [-70, 40] }] },
+      { t: 'Gropa og øybuen på kartet', p: 'Den mørke, buede stripa er Marianegropa. Øyene ligger i en bue på innsiden.\nFinner du en bue av vulkanøyer med en dyp grop utenfor, synker det havbunn der. Tonga og Aleutene ligger også slik.', kart: { p: [17.5, 146], km: 2000, m: [] } },
+    ],
+  });
+};

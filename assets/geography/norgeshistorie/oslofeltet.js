@@ -10,10 +10,10 @@ export default async function (rigg, ctx) {
   const h = (n, x, z, y = 0) => () => SC[n] ? [x, SC[n].hoyde(x, z) + y, z] : null;
   const steg = [
     { t: 'Oslo sprekker', p: 'Norge lå nå midt inne i <b>Pangea</b>. Der Oslo ligger, ble skorpa strukket til den sprakk. Et langt belte sank ned, og lava fløt ut av sprekkene og la seg som et teppe.\nBeltet heter <b>Oslofeltet</b>.',
-      s: { scene: 30, ma: 285, oT: 18 }, ms: 18000, spor: { oT: [0, 18000, 'lin', 0], ma: [0, 18000, 'lin'] }, k: { x: 26, y: -28, z: -140, d: mobil ? 840 : 840, az: -16, el: 24, fov: 30, bredt: 1.3 }, kms: 2600, m: [{ id: 'felt', t: 'Oslofeltet', p: h(30, 10, -150), d: [-20, -86] }, { id: 'lava', t: 'Lava', p: [96, -28, 1], d: [60, 60] }] },
+      s: { scene: 30, ma: 285, oT: 18 }, ms: 18000, spor: { oT: [0, 18000, 'lin', 0], ma: [0, 18000, 'lin'] }, k: { x: 22, y: -14, z: -140, d: mobil ? 860 : 880, az: -12, el: 23, fov: 30, bredt: 1.3 }, kms: 2600, m: [{ id: 'felt', t: 'Oslofeltet', p: () => ctx.s.oT > 3.6 ? h(30, 10, -150)() : null, d: [-20, -86] }, { id: 'lava', t: 'Lava', p: () => ctx.s.oT > 6.4 ? [66, -25, 1] : null, d: [70, 74] }] },
   ];
   return { s0: { oT: 0 }, k0: steg[0].k, steg, klar,
-    vis(n) { for (const k in SC) SC[k].G.visible = +k === n; },
+    vis(n) { for (const k in SC) { const v = +k === n; if (!v && SC[k].G.visible) M.piler([]); SC[k].G.visible = v; } },
     lever: () => false,
     scene(S, n, t) {
       const o = SC[n]; if (!o) return;

@@ -14,6 +14,15 @@ const HEV = kurve([[-20, 0], [6, .3], [34, 3.6], [62, 5], [100, 3.5], [132, 1.3]
 // Der sørvestkanten av gropa går i blokka: z i km → x i km fra venstre kant
 const GROP = kurve([[-400, 240], [-300, 222], [-200, 216], [-100, 236], [0, 264]]);
 
+/** Et bånd langs en linje i snittet. f(i / n) gir [x, y]. vekt er bredden. farge er GLSL som setter c og a ut fra u (langs) og v (−1 til 1 på tvers). */
+export function band(n, bredde, farge, uniforms = {}, z = .4) {
+  const g = new THREE.BufferGeometry(), P = new Float32Array((n + 1) * 6), Q = new Float32Array((n + 1) * 4), I = []; for (let i = 0; i <= n; i++) { Q.set([i / n, -1, i / n, 1], 4 * i); if (i < n) I.push(2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 2, 2 * i + 1, 2 * i + 3); } const pos = new THREE.BufferAttribute(P, 3).setUsage(THREE.DynamicDrawUsage); g.setAttribute('position', pos); g.setAttribute('q', new THREE.BufferAttribute(Q, 2)); g.setIndex(I); const U = { uA: { value: 1 }, uTid: { value: 0 }, uL: { value: 1 }, ...uniforms };
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'attribute vec2 q;varying vec2 vQ;void main(){vQ=q;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `precision highp float;varying vec2 vQ;uniform float uA,uTid,uL;${Object.entries(uniforms).map(([k, v]) => `uniform ${v.value.isColor ? 'vec3' : 'float'} ${k};`).join('')}
+    void main(){float u=vQ.x,v=vQ.y,a=1.;vec3 c=vec3(1.);${farge} gl_FragColor=vec4(c,a*uA);
+    #include <colorspace_fragment>
+    }` })); m.frustumCulled = false; m.renderOrder = 8;
+  return { m, U, sett(f) { let s = 0, px = 0, py = 0; for (let i = 0; i <= n; i++) { const [x, y] = f(i / n), [a, b] = f(Math.max(0, i / n - .002)), [c, d] = f(Math.min(1, i / n + .002)), l = Math.hypot(c - a, d - b) || 1, nx = -(d - b) / l * bredde / 2, ny = (c - a) / l * bredde / 2; if (i) s += Math.hypot(x - px, y - py); px = x; py = y; P.set([x - nx, y - ny, z, x + nx, y + ny, z], 6 * i); } U.uL.value = s; pos.needsUpdate = true; } };
+}
 export async function lagBlokk() {
   const T = await hentSted('sumatra'), K = L / T.l, B = T.b * K, om = await hentOmland(T, 'sumatra', K), h = (x, z) => T.h((x + L / 2) / L, 1 + z / B) / 1000 * K * OV, xG = z => GROP(z / K) * K - L / 2, d = (x, z) => (x - xG(z)) / K, hev = (x, z) => HEV(d(x, z)), x0 = xG(0), yG = h(x0, 0);
   const plate = x => x <= x0 ? h(x, 0) : yG - FLATE((x - x0) / K) * K * VS, SK = 8.5, ST = 60, buet = new Float32Array(513); // lengden langs havbunnsplata
@@ -27,16 +36,20 @@ export async function lagBlokk() {
   // Snittet og kantene følger med
   const kant = (m, k0, dk, n) => { const a = m.geometry.attributes.position; for (let i = 0; i < n; i++) { const k = k0 + i * dk; a.array[6 * i + 1] = b.h[k] + uDef.value * D[k]; } a.needsUpdate = true; };
   function snitt() { const { N, n, data, ut } = b; for (let i = 0; i < N; i++) { const x = -L / 2 + L * i / (N - 1); ut[0][0] = h(x, 0) + uDef.value * hev(x, 0); ut[0][1] = x; b.o.lag(x, null, 0, ut); for (let k = 0; k < n; k++) { const q = 4 * (k * N + i); data[q] = ut[k][0]; data[q + 1] = ut[k][1]; } } b.T.needsUpdate = true; }
+  // Der platene sitter fast: et bånd langs flata som lyser sterkere jo mer plata er bøyd. uB er bruddet som løper oppover (0–1)
+  const las = band(90, 15, `float e=smoothstep(0.,.07,u)*smoothstep(1.,.86,u),g=exp(-v*v*9.),k=exp(-v*v*70.);c=mix(vec3(1.,.62,.16),vec3(1.,.16,.05),uS*.9);a=e*uS*(g*.62+k*.5);float b=uB*1.25-(1.-u),bl=exp(-b*b*60.)*step(.001,uB)*step(uB,.999);c=mix(c,vec3(1.,.96,.8),clamp(bl*1.6,0.,1.));a=max(a*smoothstep(0.,-.06,b*step(.001,uB)-.0001+(1.-step(.001,uB))*-1.),bl*g*1.3);`, { uS: { value: 0 }, uB: { value: 0 } }, .5); { const a = x0 + 9 * K, c = x0 + 176 * K; las.sett(u => { const x = a + (c - a) * u; return [x, plate(x)]; }); }
+  // Stiplet: der havbunnen lå før plata ble bøyd
+  const foer = band(160, 1.5, `float w=fract(u*uL/9.);a=smoothstep(.0,.08,w)*smoothstep(.62,.54,w)*(1.-smoothstep(.55,1.,abs(v)));`, {}, .7); { const a = x0 + 4, c = L / 2 - 2; foer.sett(u => { const x = a + (c - a) * u; return [x, h(x, 0) + .6]; }); }
   const sett = (dd, ff) => { if (dd === def && ff === flytt) return; flytt = ff; if (dd !== def) { def = uDef.value = dd; kant(b.foran, 0, 1, NX); kant(b.bak, (NZ - 1) * NX, 1, NX); kant(b.hoyre, NX - 1, NX, NZ); kant(b.venstre, 0, NX, NZ); } snitt(); };
   // Vannet
   const bunn = felt(381, 161, (u, v) => { const x = (u - .5) * L, z = (v - 1) * B; return [h(x, z), hev(x, z)]; }), rolig = felt(2, 2, () => 0);
-  const vann = new Vann({ x0: -L / 2, x1: L / 2, z0: -B, z1: 0, nx: 321, nz: 120, bunn, h: rolig, dyp: 40, klar: 17, sikt: 12, tett: .74, grunn: '#3c9fb0', dypt: '#124c78', smaa: .8, glans: .7, skala: 1, skum: .6, sideTett: .8 }); const G = new THREE.Group(); G.add(b.G, om.mesh, vann.G);
-  return { G, b, vann, om, T, K, L, B, h, hev, xG, x0, yG, plate, rolig, hel, sett, snitt, sted: { lat: T.lat, lon: T.lon, b: T.b, K, retning: T.retning }, y: (x, z = 0) => h(x, z) + uDef.value * hev(x, z), sim: null };
+  const vann = new Vann({ x0: -L / 2, x1: L / 2, z0: -B, z1: 0, nx: 321, nz: 120, bunn, h: rolig, dyp: 40, klar: 17, sikt: 12, tett: .74, grunn: '#3c9fb0', dypt: '#124c78', smaa: .8, glans: .7, skala: 1, skum: .6, sideTett: .8 }); const G = new THREE.Group(); G.add(b.G, om.mesh, vann.G, las.m, foer.m);
+  return { G, b, vann, om, las, foer, T, K, L, B, h, hev, xG, x0, yG, plate, rolig, hel, sett, snitt, sted: { lat: T.lat, lon: T.lon, b: T.b, K, retning: T.retning }, y: (x, z = 0) => h(x, z) + uDef.value * hev(x, z), sim: null };
 }
 /** Bølgen over blokka: lineære gruntvannslikninger på den ekte havbunnen, ruter på 4 km. Gir ett felt (meter) for hvert 50. sekund. */
 export function regnBolge(A, T = 50 * 60, hver = 50) {
   const n = 190, m = 100, dx = 4000, G = 9.81, N = n * m, D = new Float32Array(N), e = new Float32Array(N), q = new Float32Array(N), r = new Float32Array(N); let maks = 0; for (let j = 0, k = 0; j < m; j++) for (let i = 0; i < n; i++, k++) { const x = ((i + .5) / n - .5) * A.L, z = ((j + .5) / m - 1) * A.B, y = A.h(x, z) / A.K / OV * 1000; D[k] = y < -4 ? Math.max(25, -y) : 0; maks = Math.max(maks, D[k]); e[k] = D[k] ? A.hev(x, z) : 0; }
-  const dt = hver / Math.ceil(hver / (.62 * dx / Math.sqrt(2 * G * maks))), steg = Math.round(T / dt), pr = Math.round(hver / dt), a = dt * G / dx, c = dt / dx, ut = []; const lagre = () => ut.push(felt(n, m, (u, v, i, j) => { const k = j * n + i; if (D[k]) return e[k]; let s = 0, w = 0; for (const o of [k - 1, k + 1, k - n, k + n]) if (o >= 0 && o < N && D[o]) { s += e[o]; w++; } return w ? s / w : 0; })); lagre();
+  const dt = hver / Math.ceil(hver / (.62 * dx / Math.sqrt(2 * G * maks))), steg = Math.round(T / dt), pr = Math.round(hver / dt), a = dt * G / dx, c = dt / dx, ut = []; const lagre = () => ut.push(felt(n, m, (u, v, i, j) => { const k = j * n + i; const f = v => 5.5 * Math.tanh(v / 5.5); if (D[k]) return f(e[k]); let s = 0, w = 0; for (const o of [k - 1, k + 1, k - n, k + n]) if (o >= 0 && o < N && D[o]) { s += e[o]; w++; } return w ? f(s / w) : 0; })); lagre();
   const Hx = new Float32Array(N), Hz = new Float32Array(N); for (let j = 0, k = 0; j < m; j++) for (let i = 0; i < n; i++, k++) { Hx[k] = i < n - 1 && D[k] && D[k + 1] ? (D[k] + D[k + 1]) / 2 * a : 0; Hz[k] = j < m - 1 && D[k] && D[k + n] ? (D[k] + D[k + n]) / 2 * a : 0; }
   for (let s = 1; s <= steg; s++) {
     for (let k = 0; k < N; k++) { if (Hx[k]) q[k] -= Hx[k] * (e[k + 1] - e[k]); if (Hz[k]) r[k] -= Hz[k] * (e[k + n] - e[k]); }

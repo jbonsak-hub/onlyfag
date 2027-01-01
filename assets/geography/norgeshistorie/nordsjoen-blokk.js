@@ -12,7 +12,7 @@ const BRATT = 4.4, SAND = 16, TRIAS = 52, N = 700, X0 = -340, DX = 680 / (N - 1)
 const F = [{ a: -166, b: -192, r: 1 }, { a: -80, b: -94, r: 1 }, { a: -14, b: -16, r: 1 }, { a: 54, b: 64, r: -1 }, { a: 148, b: 172, r: -1 }];
 /* Blokkene: y er høyden ved forkastningen de henger på (nummer f), h er hellingen, u hvor langt de glir */
 const BL = [{ f: 0, y: 2, h: .27, u: -24 }, { f: 1, y: 4, h: .3, u: -18 }, { f: 1, y: -39, h: -.03, u: -8 }, { f: 2, y: -46, h: .03, u: 4 }, { f: 3, y: -2, h: -.27, u: 14 }, { f: 4, y: 4, h: -.2, u: 23 }];
-const synk = rutenett(x => x < -94 ? bl(44, 47, myk(-340, -94, x)) : x < -14 ? bl(47, 52, myk(-94, -14, x)) : x < 64 ? bl(52, 46, myk(-14, 64, x)) : bl(46, 30, myk(64, 200, x)), X0, -X0, 0, 1, N, 2);
+const synk = rutenett(x => x < -94 ? bl(44, 47, myk(-340, -94, x)) : x < -14 ? bl(47, 52, myk(-94, -14, x)) : x < 64 ? bl(52, 45, myk(-14, 64, x)) : bl(45, 30, myk(112, 215, x)), X0, -X0, 0, 1, N, 2);
 
 /* Elvene i deltaet: en hovedelv fra sør og en fra Norge i øst, som deler seg igjen og igjen */
 function elver() {
@@ -31,7 +31,6 @@ export function nordsjoblokk() {
   const E = kart(), R = Array.from({ length: 12 }, () => new Float32Array(N)), ned = new Float32Array(N), bunn = new Float32Array(N), U0 = new Float32Array(N);
   const stoy = rutenett((x, z) => ru(x * .03 + 5, z * .035 + 2), -L / 2, L / 2, -B, 0, 220, 100), rygg = rutenett((x, z) => ru(x * .02 + 9, z * .045 + 4, 3), X0, -X0, -B, 0, 160, 100);
   let eA = 0, eD = 0; const hent = (x, z) => { const { D, n, m } = E, a = klem((x + L / 2) / L) * (n - 1.001), c = klem(1 + z / B) * (m - 1.001), p = a | 0, q = c | 0, u = a - p, v = c - q, k = 4 * (q * n + p), r = 4 * n; eD = (D[k] * (1 - u) + D[k + 4] * u) * (1 - v) + (D[k + r] * (1 - u) + D[k + r + 4] * u) * v; eA = (D[k + 1] * (1 - u) + D[k + 5] * u) * (1 - v) + (D[k + r + 1] * (1 - u) + D[k + r + 5] * u) * v; };
-  const delta = (x, z, d) => { hent(x, z); const a = d - eA; return bl(-7.5, 1.4, myk(-.06, .03, a)) - (a > -.01 ? 3.4 * (1 - myk(-1.8, .4, eD)) : 0); };
   const les = (A, x) => { const k = klem((x - X0) / DX, 0, N - 1.001), i = k | 0, u = k - i; return A[i] * (1 - u) + A[i + 1] * u; };
 
   /* Hvor de gamle overflatene ligger etter strekkingen, og hvor langt de er begravd */
@@ -51,14 +50,21 @@ export function nordsjoblokk() {
       for (let j = 1; j < 6; j++) R[5 + j][i] = H[j] + d;
     }
   }
-  // Overflata: deltaet, øyene der blokkene stikker opp, og en jevn havbunn til slutt
-  const skraa = z => .14 * z + 5 * (Math.sin(z * .021 + .6) - Math.sin(.6)); let zN = 1, xZ = 0, vD = 0, vR = 0, vE = 0, dD = 0;
-  const topp = (x, z) => { if (z !== zN) { zN = z; xZ = skraa(z); } const X = x + xZ; let y = les(R[0], X); if (vD > .001) y += vD * delta(x, z, dD); if (vR > .001) y += vR * (9 * (rygg(X, z) - .5) + 3 * (stoy(x, z) - .5)); if (vE > .5) y += .8 * (stoy(x, z) - .5); return y; };
-  const b = new Blokk({ l: L, b: B, dyp: DYP, nx: mobil ? 220 : 320, nz: mobil ? 90 : 130, topp, foer(s) { tabeller(s); const e = myk(0, .34, s.t / SLUTT); vD = (1 - .72 * s.strekk) * (1 - e); vR = s.strekk * (1 - e); vE = e; dD = s.delta; },
+  // Overflata: deltaet, øyene der blokkene stikker opp, og en jevn havbunn til slutt. Støyen regnes ut én gang for hvert punkt i rutenettet.
+  const skraa = z => .14 * z + 5 * (Math.sin(z * .021 + .6) - Math.sin(.6)), rad = new Map(); let zN = 1, xZ = 0, jN = -1, g = null, vD = 0, vR = 0, vE = 0, dD = 0, x0 = 0, kx = 1;
+  const topp = (x, z) => {
+    if (z !== zN) { zN = z; xZ = skraa(z); jN = rad.get(z) ?? -1; }
+    const X = x + xZ, i = jN < 0 ? -1 : Math.round((x - x0) * kx), k = i >= 0 && g.X[i] === x ? jN * g.X.length + i : -1; let y = les(R[0], X), A, D, Y, T;
+    if (k >= 0) { A = g.A[k]; D = g.D[k]; Y = g.Y[k]; T = g.T[k]; } else { hent(x, z); A = eA; D = 1 - myk(-1.8, .4, eD); T = stoy(x, z) - .5; Y = 9 * (rygg(X, z) - .5) + 3 * T; }
+    if (vD > .001) { const a = dD - A; y += vD * (bl(-7.5, 1.4, myk(-.06, .03, a)) - (a > -.01 ? 3.4 * D : 0)); } return y + vR * Y + vE * .8 * T; };
+  const b = new Blokk({ l: L, b: B, dyp: DYP, nx: mobil ? 210 : 300, nz: mobil ? 70 : 96, topp, foer(s) { tabeller(s); const e = myk(0, .34, s.t / SLUTT); vD = (1 - .72 * s.strekk) * (1 - e); vR = s.strekk * (1 - e); vE = e; dD = s.delta; },
     lag(x, s, t, ut) { const d = ut[0][0] - les(R[0], x), u = les(U0, x); for (let i = 1; i < 11; i++) { ut[i][0] = Math.min(ut[i - 1][0], les(R[i], x) + (i < 7 ? d : i < 9 ? d * .4 : 0)); ut[i][1] = u; } ut[11][0] = -1e4; ut[11][1] = u; },
     lagene: [{ a: '#a9b0ab', b: '#8f9996', monster: 'lag', tett: 1.5 }, { a: '#98a2a2', b: '#7d888b', monster: 'lag', tett: 1.5 }, { a: '#a5aba2', b: '#8a938e', monster: 'lag', tett: 1.5 }, { a: '#929c9f', b: '#778287', monster: 'lag', tett: 1.5 }, { a: '#a0a79f', b: '#858f8b', monster: 'lag', tett: 1.5 }, { a: '#3a3b42', b: '#24252b', monster: 'skifer', tett: 1.2 }, { a: '#ead5a0', b: '#d2b573', kant: .6, skygge: .15 }, { a: '#e0c58a', b: '#c6a560', kant: .6, skygge: .15 }, { a: '#e8d19a', b: '#cfae6a', skygge: .15 }, { a: '#b5674a', b: '#8f4a36' }, { a: '#b98f83', b: '#8c6a66' }],
     hav: { topp: () => 0, dyp: 40, farge: '#1a7391', snitt: .84, tett: .55 }, flate: { klar: 15, gress: '#8aa05a', skog: '#47713f', sand: '#dcc591', bunn: '#9a8d6c' } });
+  { const { X, Z } = b, n = X.length * Z.length; x0 = b.x0; kx = (X.length - 1) / L; g = { X, A: new Float32Array(n), D: new Float32Array(n), Y: new Float32Array(n), T: new Float32Array(n) }; for (let j = 0, k = 0; j < Z.length; j++) { rad.set(Z[j], j); const s = skraa(Z[j]); for (let i = 0; i < X.length; i++, k++) { hent(X[i], Z[j]); g.A[k] = eA; g.D[k] = 1 - myk(-1.8, .4, eD); g.T[k] = stoy(X[i], Z[j]) - .5; g.Y[k] = 9 * (rygg(X[i] + s, Z[j]) - .5) + 3 * g.T[k]; } } zN = 1; }
   b.U.uSjo.value = 0; b.U.uSno.value = 900;
+  // Havflata er flat, så bare bakken trenger nye normaler
+  { const { X, Z } = b; b.normaler = (g, nx, nz) => { const p = g.attributes.position.array, n = g.attributes.normal.array; if (g !== b.havG) for (let j = 0, k = 0; j < nz; j++) { const a = (j && j - 1) * nx, c = Math.min(nz - 1, j + 1) * nx, dz = 1 / (Z[c / nx] - Z[a / nx]); for (let i = 0; i < nx; i++, k++) { const v = i && i - 1, h = i < nx - 1 ? i + 1 : i, q = j * nx, gx = (p[3 * (q + h) + 1] - p[3 * (q + v) + 1]) / (X[h] - X[v]), gz = (p[3 * (c + i) + 1] - p[3 * (a + i) + 1]) * dz, l = 1 / Math.sqrt(gx * gx + 1 + gz * gz); n[3 * k] = -gx * l; n[3 * k + 1] = l; n[3 * k + 2] = -gz * l; } } g.attributes.position.needsUpdate = true; if (g !== b.havG) g.attributes.normal.needsUpdate = true; }; }
 
   // Deltaet males i skjermkortet: ny, våt sand ytterst, grønt land innenfor, skog langs elvene og slam ut i havet
   const Um = { uFelt: { value: E.T }, uDe: { value: new THREE.Vector2(0, 0) }, uNyS: { value: C('#dcc793') }, uGr1: { value: C('#71864a') }, uGr2: { value: C('#9ba05f') }, uSkg: { value: C('#3d6236') }, uSump: { value: C('#5a6a42') }, uElv: { value: C('#4e8f95') }, uPlum: { value: C('#a9b98c') } }, f0 = b.landM.onBeforeCompile;

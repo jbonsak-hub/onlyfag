@@ -1,7 +1,7 @@
 /* Kloden i «Norges geologiske historie»: hvor landene lå fra 550 millioner år siden til i dag.
    Hver plate er et stykke av dagens jord som dreies tilbake dit det lå (Zahirovic mfl. 2022, før 430 egne baner etter publiserte breddegrader).
    Kystlinjene er dagens, så landene kan kjennes igjen. Fjell, planter, ørken og is følger tida.
-   K.tegn({ ma, lat, lon, cx, cy, R, bak, norge, lys, is, skyer, ekvator, navn }) tegner ett bilde. Ingenting tegnes ellers. */
+   K.tegn({ ma, lat, lon, cx, cy, R, bak, norge, lys, is, ekvator }) tegner ett bilde. Ingenting tegnes ellers. Navn settes av den som bruker kloden, med K.pro og lista NAVN. */
 const RAD = Math.PI / 180, klem = (v, a, b) => Math.max(a, Math.min(b, v)), mykt = (a, b, v) => { v = klem((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, her = f => new URL('data/' + f, import.meta.url), fortid = f => new URL('../fortid/data/' + f, import.meta.url);
 /** bal Baltika (Norge, Sverige, Finland, Russland), sko Skottland, ava Avalonia (England, Nord-Tyskland), gro Grønland, lau Nord-Amerika, sib Sibir, afr Afrika, sam Sør-Amerika, ant Antarktis, aus Australia … */
 export const PLATER = 'bal sko ava gro lau flo alk kar ibe fra ita tyr ira sib kaz mon tar nki jap ski ido sbm tib lha ind ara afr mad sam ant aus nze'.split(' ');
@@ -39,14 +39,14 @@ vec3 film(vec3 c){ c *= 1.18; c = (c * (2.51 * c + .03)) / (c * (2.43 * c + .59)
 // Sollys med myk skyggeside. a: fargen på bakken, m: lys og skygge i terrenget
 vec3 sol(vec3 a, vec3 N, float m){ float d = dot(N, SOL), s = smoothstep(-.16, .5, d) * (.42 + .58 * max(d, 0.)), w = smoothstep(.34, -.02, d); vec3 lys = mix(vec3(1.36, 1.30, 1.18), vec3(1.5, .92, .55), w * .75) * s * 1.28; vec3 natt = vec3(.045, .075, .135) * (1. + uLiten * .7); return a * (mix(vec3(.95), lys, uLys) * m + natt * mix(1., .6 + .4 * m, .5)); }
 vec3 hav(float d, vec3 n, vec3 N){ float k = .5 * sus(n * 1.3).r + .5 * sus(n * 3.1 + .4).r - .5; vec3 c = mix(lin(vec3(.47, .80, .80)), lin(vec3(.25, .62, .74)), smoothstep(0., 160., d)); c = mix(c, lin(vec3(.11, .42, .63)), smoothstep(120., 1100., d)); c = mix(c, lin(vec3(.055, .265, .49)), smoothstep(900., 3000., d)); c = mix(c, lin(vec3(.035, .175, .375)), smoothstep(2600., 5600., d)); return c * (1. + k * .34); }
-vec3 glans(vec3 N){ vec3 h = normalize(SOL + vec3(0, 0, 1)); float d = max(dot(N, h), 0.); return vec3(1., .93, .80) * (.34 * pow(d, 90.) + .17 * pow(d, 18.)) * uLys * (1. - .6 * uLiten); }
+vec3 glans(vec3 N){ vec3 h = normalize(SOL + vec3(0, 0, 1)); float d = max(dot(N, h), 0.); return vec3(.72, .88, 1.) * (.016 * pow(d, 50.) + .020 * pow(d, 9.)) * uLys * (1. - uLiten); }
 `;
 const VS = `#version 300 es
 in vec3 p; uniform mat3 uS; uniform vec4 uP; void main(){ vec3 q = uS * p; gl_Position = vec4(q.xy * uP.xy + uP.zw, 0., 1.); }`;
 const VS_FLATE = `#version 300 es
 uniform float uZ; void main(){ gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., uZ, 1.); }`;
 const FS_HAV = FELLES + `void main(){ float kant, r; vec3 N = kule(kant, r); if (kant <= 0.) discard; vec3 n = uM * N; ut = vec4(film(sol(hav(6000., n, N), N, 1.) + glans(N)), 1.) * kant * uDekk; }`;
-const FS_LAND = FELLES + `uniform mat3 uV; uniform vec4 uQ[33]; uniform int uId; uniform float uLod, uIs, uNorge, uVeg, uTorr, uSor; uniform sampler2D uHoyde, uSkygge, uPlate, uF0, uF1;
+const FS_LAND = FELLES + `uniform mat3 uV; uniform vec4 uQ[33]; uniform int uId; uniform float uLod, uIs, uVeg, uTorr, uSor; uniform sampler2D uHoyde, uSkygge, uPlate, uF0, uF1;
 vec3 dreid(vec4 q, vec3 v){ return v + 2. * cross(q.yzw, cross(q.yzw, v) + q.x * v); }
 float meter(float k){ k = (k * 255. - 128.) / 127.; return k * abs(k) * 6000.; }
 void main(){
@@ -74,14 +74,19 @@ void main(){
   bakke = mix(bakke, vec3(.80, .87, .93), sno); m = mix(m, mix(1., m, .45), sno);
   vec3 c = mix(hav(max(0., -h), n, N), bakke, land); c = sol(c, N, m) + glans(N) * (1. - land); ut = vec4(film(c), 1.) * kant * uDekk; gl_FragDepth = clamp(.5 - h / 16000., .02, .97);
 }`;
-const FS_LUFT = FELLES + `uniform float uEkv, uRing, uDpr; uniform vec3 uNo;
+const FS_LUFT = FELLES + `uniform float uEkv, uRing, uDpr, uNorge; uniform vec3 uNo; uniform mat3 uVb; uniform sampler2D uKart;
 void main(){
   vec2 q = (gl_FragCoord.xy - uC) / uR; float r = length(q), kant = clamp((1. - r) * uR + .5, 0., 1.); vec3 N = vec3(q * min(1., .9995 / max(r, 1e-5)), 0.); N.z = sqrt(max(0., 1. - dot(N.xy, N.xy))); float d = dot(N, SOL), dag = mix(1., smoothstep(-.28, .42, d), uLys); vec4 c = vec4(0);
   if (kant > 0.) {
     vec3 n = uM * N; float f = 1. - N.z, t = (.06 + .22 * pow(f, 1.7) + .62 * pow(f, 5.)) * dag; c = vec4(mix(vec3(.26, .52, .92), vec3(.62, .83, 1.), pow(f, 4.)) * t, t * .8);
-    float e = abs(n.z) * uR / max(length(vec2(length((uM * vec3(1, 0, 0)).z), (uM * vec3(0, 1, 0)).z)), .05), b = (.55 + .35 * uLiten) * uDpr, lo = atan(n.y, n.x) * 57.29578, st = fract(lo / mix(5., 15., uLiten)), a = smoothstep(b + .8, b - .2, e) * smoothstep(0., .06, st) * smoothstep(.62, .56, st) * uEkv * (.45 + .4 * dag) * smoothstep(0., .25, N.z); c = mix(c, vec4(1., .98, .92, 1.), a * .8); c *= kant;
+    float e = abs(n.z) * uR / max(length(vec2(length((uM * vec3(1, 0, 0)).z), (uM * vec3(0, 1, 0)).z)), .05), b = (.55 + .35 * uLiten) * uDpr, lo = atan(n.y, n.x) * 57.29578, st = fract(lo / mix(5., 15., uLiten)), a = smoothstep(b + .8, b - .2, e) * smoothstep(0., .06, st) * smoothstep(.62, .56, st) * uEkv * (.45 + .4 * dag) * smoothstep(0., .25, N.z); c = mix(c, vec4(1., .98, .92, 1.), a * .8);
+    // Norge i rødt med lys kant, alltid øverst
+    vec3 v = uVb * N; vec2 k = vec2(dot(v, vec3(-.292372, .956305, 0.)), dot(v, vec3(-.892787, -.272953, .358368))) / .2216; if (dot(v, vec3(.342709, .104777, .933580)) > .9 && max(abs(k.x), abs(k.y)) < 1.) { float s = (texture(uKart, k * vec2(.5, -.5) + .5).r - .5) * .04 * uR, w = min(1.7 * uDpr, .014 * uR); c = mix(c, vec4(mix(vec3(1., .96, .88), vec3(1., .294, .227) * mix(.86, 1., dag), smoothstep(-.5, .5, s)), 1.), smoothstep(-w - .5, -w + .5, s) * uNorge * (1. - uLiten)); }
+    c *= kant;
   }
   float ut1 = max(0., r - 1.) * uR, br = mix(.055 * uR, .07 * uR + 1.5 * uDpr, uLiten), g = (1. - kant) * exp(-ut1 / br * 1.9) * mix(.16, .85, smoothstep(-.5, .75, d)); c += vec4(vec3(.30, .58, 1.) * g, g * .55);
+  // Liten klode: prikk med ring
+  float p = length(q - uNo.xy) * uR / uDpr, v1 = uRing * smoothstep(0., .15, uNo.z); c = mix(c, vec4(.03, .07, .12, 1.), smoothstep(8.2, 6.2, p) * .6 * v1); c = mix(c, vec4(1., .97, .92, 1.), smoothstep(6.5, 5.6, p) * v1); c = mix(c, vec4(1., .294, .227, 1.), smoothstep(4.6, 3.7, p) * v1);
   ut = c * uDekk;
 }`;
 const FS_ROM = `#version 300 es
@@ -93,7 +98,7 @@ precision highp float; uniform sampler2D uB; uniform vec2 uS; out vec4 ut; void 
 
 // ---- data til skjermkortet ----
 const bilde = async u => { const r = await fetch(u); if (!r.ok) throw Error('Kartene kunne ikke hentes'); return createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); };
-let filer; const hent = () => filer ??= Promise.all([hentPoler(), bilde(fortid('hoyde.webp?v=1')), bilde(fortid('skygge.webp?v=1')), bilde(her('klode-plate.webp?v=1')), bilde(her('klode-felt.webp?v=1'))]).catch(e => { filer = null; throw e; });
+let filer; const hent = () => filer ??= Promise.all([hentPoler(), bilde(fortid('hoyde.webp?v=1')), bilde(fortid('skygge.webp?v=1')), bilde(her('klode-plate.webp?v=1')), bilde(her('klode-felt.webp?v=1')), bilde(her('klode-norge.webp?v=1'))]).catch(e => { filer = null; throw e; });
 /** Romlig støy som går rundt uten skjøt: verdien og hvor bratt den er i hver retning. */
 function stoy(n = 32) {
   let a = new Float32Array(n ** 3), s = 7; for (let i = 0; i < a.length; i++) { s = s * 16807 % 2147483647; a[i] = s / 2147483647; } const I = (x, y, z) => (x & n - 1) + n * ((y & n - 1) + n * (z & n - 1));
@@ -116,10 +121,10 @@ const serie = P => t => { let i = 0; while (i < P.length - 2 && P[i + 1][0] < t)
 const VEG = serie([[0, 1], [355, 1], [375, .7], [400, .3], [430, .08], [455, 0], [550, 0]]), TORR = serie([[0, .22], [100, .18], [180, .4], [215, .68], [255, .8], [285, .5], [305, .18], [340, .12], [400, .3], [550, .3]]), SORIS = serie([[0, 95], [258, 95], [272, 74], [288, 60], [300, 54], [312, 57], [325, 68], [340, 95], [438, 95], [443, 72], [446, 72], [452, 95], [550, 95]]);
 
 /** Hvor kameraet bør se for at Norge og naboene skal ligge fint i bildet. */
-export function utsikt(ma) { const n = norge(ma), f = serie([[0, 50], [30, 46], [60, 42], [100, 40], [150, 34], [200, 34], [250, 20], [300, 8], [350, -2], [400, -8], [430, -10], [450, -14], [480, -22], [500, -22], [550, -26]]), d = serie([[0, 2], [60, -4], [150, -8], [250, -6], [350, -4], [420, -8], [450, -8], [480, -6], [550, -6]]); return { lat: f(ma), lon: n.lon + d(ma) }; }
+export function utsikt(ma) { const n = norge(ma), f = serie([[0, 50], [30, 46], [60, 42], [100, 40], [150, 34], [200, 34], [250, 20], [300, 8], [350, -2], [400, -8], [430, -10], [450, -14], [480, -23], [500, -26], [550, -28]]), d = serie([[0, 2], [60, -4], [150, -8], [250, -6], [350, -4], [420, -8], [450, -10], [480, -16], [500, -18], [550, -14]]); return { lat: f(ma), lon: n.lon + d(ma) }; }
 /** Navn som passer til ulike tider: { t, plate, p: [lon, lat], fra, til } */
 export const NAVN = [
-  { t: 'Baltika', plate: 'bal', p: [37, 57], fra: 550, til: 425 }, { t: 'Laurentia', plate: 'lau', p: [-92, 52], fra: 550, til: 425 }, { t: 'Gondwana', plate: 'afr', p: [10, 22], fra: 550, til: 330 }, { t: 'Sibir', plate: 'sib', p: [100, 62], fra: 550, til: 260 }, { t: 'Avalonia', plate: 'ava', p: [-1, 52], fra: 478, til: 430 }, { t: 'Iapetushavet', plate: null, p: [0, -14], fra: 520, til: 452 },
+  { t: 'Baltika', plate: 'bal', p: [37, 57], fra: 550, til: 425 }, { t: 'Laurentia', plate: 'lau', p: [-75, 52], fra: 550, til: 425 }, { t: 'Gondwana', plate: 'afr', p: [-8, 24], fra: 550, til: 330 }, { t: 'Sibir', plate: 'sib', p: [100, 62], fra: 550, til: 260 }, { t: 'Avalonia', plate: 'ava', p: [-1, 52], fra: 478, til: 430 }, { t: 'Iapetushavet', plate: null, p: [0, -14], fra: 520, til: 452 },
   { t: 'Nord-Amerika', plate: 'lau', p: [-95, 48], fra: 420, til: 0 }, { t: 'Grønland', plate: 'gro', p: [-40, 73], fra: 440, til: 0 }, { t: 'Afrika', plate: 'afr', p: [15, 12], fra: 325, til: 0 }, { t: 'Sør-Amerika', plate: 'sam', p: [-58, -10], fra: 325, til: 0 }, { t: 'Pangea', plate: 'afr', p: [-8, 24], fra: 320, til: 180 }];
 
 const TOM = { borte: true, klar: Promise.resolve(false), tegn() {}, maal() {}, pro: () => [0, 0, false, -1], fjern() {} };
@@ -131,14 +136,14 @@ export async function lagKlode(el) {
   const program = (v, f) => { const p = gl.createProgram(), u = {}; for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); } gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw Error(gl.getProgramInfoLog(p)); for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; i < n; i++) { const a = gl.getActiveUniform(p, i).name; u[a.replace('[0]', '')] = gl.getUniformLocation(p, a); } return { p, u }; };
   const tekstur = (enhet, b, { rgba = 0, naer = 0, mip = 0 } = {}) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + enhet); gl.bindTexture(gl.TEXTURE_2D, t); if (b) gl.texImage2D(gl.TEXTURE_2D, 0, rgba ? gl.RGBA8 : gl.R8, rgba ? gl.RGBA : gl.RED, gl.UNSIGNED_BYTE, b); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, naer ? gl.NEAREST : gl.LINEAR); if (mip) gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : naer ? gl.NEAREST : gl.LINEAR); return t; };
   async function bygg() {
-    const [, hoyde, skygge, plate, felt] = data; gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.disable(gl.DITHER);
+    const [, hoyde, skygge, plate, felt, kart] = data; gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.disable(gl.DITHER);
     P = { hav: program(VS_FLATE, FS_HAV), land: program(VS, FS_LAND), luft: program(VS_FLATE, FS_LUFT), rom: program(VS_FLATE, FS_ROM), pakk: program(VS_FLATE, FS_PAKK) };
     N ??= nett(plate); X = gl.createVertexArray(); gl.bindVertexArray(X); const a = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, a); gl.bufferData(gl.ARRAY_BUFFER, N.punkt, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); const i = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, N.idx, gl.STATIC_DRAW);
     // Feltene ligger under hverandre i ett bilde og pakkes fire og fire
     const w = felt.width, h = felt.height / 8, fb = gl.createFramebuffer(), lag = await Promise.all([...Array(8).keys()].map(k => createImageBitmap(felt, 0, k * h, w, h, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }))), ut = [0, 1].map(k => { const t = tekstur(4 + k, null, { rgba: 1 }); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); return t; });
     gl.useProgram(P.pakk.p); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.CULL_FACE); gl.viewport(0, 0, w, h); gl.uniform2f(P.pakk.u.uS, w, h); gl.uniform1i(P.pakk.u.uB, 7); gl.uniform1f(P.pakk.u.uZ, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); lag.forEach((b, k) => { const t = tekstur(7, b); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, ut[k >> 2], 0); gl.colorMask((k & 3) === 0, (k & 3) === 1, (k & 3) === 2, (k & 3) === 3); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.deleteTexture(t); }); gl.colorMask(true, true, true, true); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(fb);
-    tekstur(0, hoyde, { mip: 1 }); tekstur(1, skygge, { mip: 1 }); tekstur(2, plate, { rgba: 1, naer: 1 }); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_3D, gl.createTexture()); gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, 32, 32, 32, 0, gl.RGBA, gl.UNSIGNED_BYTE, stoy()); gl.generateMipmap(gl.TEXTURE_3D); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    for (const p of [P.hav, P.land, P.luft]) { gl.useProgram(p.p); for (const [n, e] of [['uHoyde', 0], ['uSkygge', 1], ['uPlate', 2], ['uSus', 3], ['uF0', 4], ['uF1', 5]]) if (p.u[n]) gl.uniform1i(p.u[n], e); }
+    tekstur(0, hoyde, { mip: 1 }); tekstur(1, skygge, { mip: 1 }); tekstur(2, plate, { rgba: 1, naer: 1 }); tekstur(6, kart); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_3D, gl.createTexture()); gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, 32, 32, 32, 0, gl.RGBA, gl.UNSIGNED_BYTE, stoy()); gl.generateMipmap(gl.TEXTURE_3D); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    for (const p of [P.hav, P.land, P.luft]) { gl.useProgram(p.p); for (const [n, e] of [['uHoyde', 0], ['uSkygge', 1], ['uPlate', 2], ['uSus', 3], ['uF0', 4], ['uF1', 5], ['uKart', 6]]) if (p.u[n]) gl.uniform1i(p.u[n], e); }
   }
   await bygg(); L.addEventListener('webglcontextlost', e => { e.preventDefault(); tapt = true; }); L.addEventListener('webglcontextrestored', async () => { await bygg(); tapt = false; if (siste) K.tegn(siste); });
   const q = new Float32Array(33 * 4), K = {
@@ -154,11 +159,11 @@ export async function lagKlode(el) {
       gl.enable(gl.SCISSOR_TEST); gl.scissor(x0, y0, x1 - x0, y1 - y0);
       const a = lat * RAD, b = lon * RAD, sa = Math.sin(a), ca = Math.cos(a), sb = Math.sin(b), cb = Math.cos(b), M = [-sb, cb, 0, -sa * cb, -sa * sb, ca, ca * cb, ca * sb, sa], liten = mykt(150, 75, R), felles = u => { gl.uniform2f(u.uC, x, y); gl.uniform1f(u.uR, r); gl.uniform1f(u.uT, ma); gl.uniform1f(u.uLys, lys); gl.uniform1f(u.uLiten, liten); gl.uniform1f(u.uDekk, dekk); gl.uniformMatrix3fv(u.uM, false, M); };
       // Platene: den høyeste ligger øverst
-      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); let u = P.land.u; gl.useProgram(P.land.p); felles(u); q.set([1, 0, 0, 0]); const rot = PLATER.map((_, i) => { const k = rotasjon(i, ma); q.set(k, 4 * i + 4); return matrise(k); }); gl.uniform4fv(u.uQ, q); gl.uniform1f(u.uLod, Math.max(0, Math.log2(4096 / (2 * Math.PI * r)) - .35)); gl.uniform1f(u.uIs, is); gl.uniform1f(u.uNorge, no); gl.uniform1f(u.uVeg, VEG(ma)); gl.uniform1f(u.uTorr, TORR(ma)); gl.uniform1f(u.uSor, SORIS(ma)); gl.uniform4f(u.uP, 2 * r / L.width, 2 * r / L.height, 2 * x / L.width - 1, 2 * y / L.height - 1);
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); let u = P.land.u; gl.useProgram(P.land.p); felles(u); q.set([1, 0, 0, 0]); const rot = PLATER.map((_, i) => { const k = rotasjon(i, ma); q.set(k, 4 * i + 4); return matrise(k); }); gl.uniform4fv(u.uQ, q); gl.uniform1f(u.uLod, Math.max(0, Math.log2(4096 / (2 * Math.PI * r)) - .35)); gl.uniform1f(u.uIs, is); gl.uniform1f(u.uVeg, VEG(ma)); gl.uniform1f(u.uTorr, TORR(ma)); gl.uniform1f(u.uSor, SORIS(ma)); gl.uniform4f(u.uP, 2 * r / L.width, 2 * r / L.height, 2 * x / L.width - 1, 2 * y / L.height - 1);
       gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.frontFace(gl.CCW);
       for (let i = 0; i < PLATER.length; i++) { const [fra, ant] = N.del[i]; if (!ant) continue; gl.uniform1i(u.uId, i + 1); gl.uniformMatrix3fv(u.uV, false, gang(rot[i], M, 1)); gl.uniformMatrix3fv(u.uS, false, gang(M, rot[i], 1)); gl.drawElements(gl.TRIANGLES, ant, gl.UNSIGNED_SHORT, 2 * fra); }
       gl.disable(gl.CULL_FACE); if (bak > 0) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } u = P.hav.u; gl.useProgram(P.hav.p); felles(u); gl.uniform1f(u.uZ, .99); gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); u = P.luft.u; gl.useProgram(P.luft.p); felles(u); gl.uniform1f(u.uEkv, ekvator); gl.uniform1f(u.uDpr, D); gl.uniform1f(u.uZ, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); u = P.luft.u; gl.useProgram(P.luft.p); felles(u); { const [vx, vy, vz] = flytt('bal', 11, 64, ma), f = cb * vx + sb * vy; gl.uniform3f(u.uNo, cb * vy - sb * vx, ca * vz - sa * f, ca * f + sa * vz); } gl.uniform1f(u.uRing, liten * no); gl.uniform1f(u.uNorge, no); gl.uniformMatrix3fv(u.uVb, false, gang(rot[0], M, 1)); gl.uniform1f(u.uEkv, ekvator); gl.uniform1f(u.uDpr, D); gl.uniform1f(u.uZ, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     fjern() { L.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); tapt = true; },
   };
