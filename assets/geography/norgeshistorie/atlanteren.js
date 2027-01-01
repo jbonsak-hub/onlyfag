@@ -15,7 +15,7 @@ const F1 = new THREE.Color(), F2 = new THREE.Color(), blandet = (L, u) => { cons
 /* Lyset gjennom scenen: dag, lav sol og kveld */
 const LYS = { farge: ['#fff3e0', '#ffe0ba', '#ffcb9a'], hf: ['#cfe4ff', '#c3d0ee', '#94a8d8'], jf: ['#6b5a48', '#625045', '#4e4044'], topp: ['#4d86ba', '#456f9c', '#22365a'], midt: ['#cfe2ee', '#f2dcc0', '#eab083'], bunn: ['#12283a', '#15283a', '#0e1828'] }, lysFor = u => Object.fromEntries(Object.entries(LYS).map(([k, L]) => [k, blandet(L, u)]));
 export default async function (rigg, ctx) {
-  const M = rigg.motor(); let A = null, I = null;
+  const M = rigg.motor(); let A = null, I = null, bredt = true; // bredt: er havet bredt nok til at navnet får plass?
   const STED = Array.from({ length: 30 }, (_, i) => ({ z: -1.5 - i * (B - 6) / 29 - 2 * fro(i), dx: 1.6 * (fro(i + 50) - .5), s: .55 + .45 * fro(i * 3 + 2) }));
   const lag = engang([atlanter], a => { M.S.add(a.G); a.G.visible = false; I = ild(STED); M.S.add(I.G); I.G.visible = false; A = a; ctx.be(); });
   const pa = (...p) => () => A && A.pa(...p);
@@ -29,7 +29,7 @@ export default async function (rigg, ctx) {
       m: [{ id: 'gro', t: 'Grønland', p: pa(-545, -110), klasse: 'plate' }, { id: 'nor', t: 'Norge', p: pa(210, -270), klasse: 'plate' }] },
     { t: 'Havet vokser', p: 'Sjøen fylte sprekken, og Grønland gled vestover. Midt i havet steg magma opp og størknet til ny havbunn. Derfor er havbunnen yngst i midten og eldst langs kantene.\nHavet vokser fortsatt 1,5–2 centimeter i året. Kanten av kontinentet som ligger under vann, heter <b>kontinentalsokkelen</b>.', k: K2, kms: 2600,
       s: { scene: 50, ma: 0, akam: 1, astr: 1, akup: 0, agrav: 0, amag: 1, alava: 1, aild: 0, aapen: 1, aT: APNING, akveld: 0 }, spor: { akup: [0, 3000], agrav: [0, 3000], aild: [0, 1800], akveld: [0, 2600], aT: [2400, 12000, 'myk', 0] }, ms: 14600,
-      m: [{ id: 'gro', t: 'Grønland', p: pa(-560, -190, 0, true), klasse: 'plate' }, { id: 'nor', t: 'Norge', p: pa(210, -270), klasse: 'plate' }, { id: 'km', t: '384 km', p: () => A && A.pa((KYST - A.s.F / K) * .3, 0, 9), klasse: 'tall' }, { id: 'ny', t: 'Ny havbunn', p: () => A && [A.midt(-340), 2, -88], klasse: 'navn' }, { id: 'sok', t: 'Kontinentalsokkelen', p: pa(-120, -400), d: mobil ? [-46, -56] : [-6, -70] }],
+      m: [{ id: 'gro', t: 'Grønland', p: pa(-560, -190, 0, true), klasse: 'plate' }, { id: 'nor', t: 'Norge', p: pa(210, -270), klasse: 'plate' }, { id: 'km', t: '384 km', p: () => A && A.pa((KYST - A.s.F / K) * .3, 0, 9), klasse: 'tall' }, { id: 'ny', t: 'Ny havbunn', p: () => A && bredt && [A.midt(-340), 2, -88], klasse: 'navn' }, { id: 'sok', t: 'Kontinentalsokkelen', p: pa(-120, -400), d: mobil ? [-46, -56] : [-6, -70] }],
       styr: [{ type: 'spill', navn: 'Tida', var: 'aT', fra: 0, til: APNING, sek: 12, vis: v => v > APNING - .05 ? 'I dag' : `${fmt(APNING - v)} mill. år siden` }] },
   ];
   return {
@@ -37,7 +37,7 @@ export default async function (rigg, ctx) {
     vis(n) { if (A) { A.G.visible = n === 50; I.G.visible = n === 50; } if (n !== 50) maal.style.opacity = 0; },
     lever: (S, n, i) => i === 0 || S.aild > .01,
     scene(S, n, t, dt, Kam, i) {
-      if (!A) return; if (i === 1) S.ma = APNING - S.aT; if (i === 0 && S.akam < 1) for (const k in K0) M.k[k] = bl(K0[k], M.k[k], S.akam); if (i === 1) { const u = (avstand(S.ma) - 429) / 1060; for (const k in K3) M.k[k] += (K3[k] - K2[k]) * u; }
+      if (!A) return; if (i === 1) { S.ma = APNING - S.aT; bredt = avstand(S.ma) > (mobil ? 1100 : 640); } if (i === 0 && S.akam < 1) for (const k in K0) M.k[k] = bl(K0[k], M.k[k], S.akam); if (i === 1) { const u = (avstand(S.ma) - 429) / 1060; for (const k in K3) M.k[k] += (K3[k] - K2[k]) * u; }
       const ma = S.ma, gaatt = APNING - ma, F = i === 1 ? (avstand(ma) - 384) * K : S.aapen * 45 * K, mod = i === 1 ? myk(0, 5, gaatt) : 0, kv = S.akveld;
       const Ly = lysFor(kv); M.skyggefelt(330, -60, 0, -90); M.lys({ az: bl(-58, -72, kv), el: bl(36, 19, kv), styrke: bl(2.9, 3.2, kv), farge: Ly.farge, himmel: bl(1.15, 1.15, kv), hf: Ly.hf, jf: Ly.jf }); M.bakgrunn({ topp: Ly.topp, midt: Ly.midt, bunn: Ly.bunn, h: .5, sol: [.14, .5, .6 * kv] });
       A.U.uLava.value.set(S.alava * 30, klem(S.alava * 1.5), S.aild * (.35 + .65 * kv), 1 - myk(0, 12, gaatt)); A.U.uRygg.value = i === 1 ? myk(0, 3, gaatt) * 1.3 : 0; A.U.uStr.value = mod;

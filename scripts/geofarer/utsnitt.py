@@ -21,7 +21,7 @@ S = requests.Session(); S.headers['User-Agent'] = 'terrain-blocks/1.0'; S.mount(
 # navn: lat, lon, lengde, bredde (km), retning for x-aksen, rutenett, bildebredde, bildezoom, høydezoom
 STEDER = {
   # Den østanatolske forkastningen ved Gölbaşı. Forkastningen går langs midten av blokka.
-  'tyrkia': dict(lat=37.7275, lon=37.5496, l=64, b=40, retning=135, n=(321, 201), px=2048, zs=12, zd=11, om=260, omq=58, ompx=1024),
+  'tyrkia': dict(lat=37.7275, lon=37.5496, l=64, b=40, retning=135, n=(321, 201), px=2048, zs=12, zd=11, om=430, omq=50, ompx=1280, omlys=.82),
   # Vesuv sett fra Napolibukta: Napoli og Ercolano til venstre, Pompeii til høyre, krateret nær midten
   'vesuv': dict(lat=40.80, lon=14.43, l=46, b=36, retning=135, n=(369, 289), px=2048, zs=13, zd=12, om=190, omq=58, ompx=1024, hav=True),
   # Nord-Sumatra, Sundagropen og dyphavet utenfor. Snittet går gjennom øya Simeulue, like ved der skjelvet i 2004 startet
@@ -115,7 +115,7 @@ def lag(navn):
         o = dict(u, l=u['om'], b=u['om']); w = u.get('ompx', 1280); la, lo = punkter(o, w, w); m = u['om'] / w; z = lambda f: max(3, math.ceil(math.log2(2 * math.pi * 6371 * math.cos(math.radians(u['lat'])) / 256 / m * f)))
         B = lys(prov(SAT, 'sat', z(1), la, lo, .5), u); h = prov(DEM, 'dem', z(1), la, lo, .8); gz, gx = np.gradient(h, m * 1000); k = u.get('omover', 3); n = np.stack([-gx * k, -gz * k, np.ones_like(h)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True)
         a = math.radians(-50 - u['retning'] + 90); s = np.array([math.sin(a), -math.cos(a), 1.1]); s /= np.linalg.norm(s); g = np.clip((n * s).sum(-1), 0, 1)[..., None]; land = h[..., None] > 0
-        D = np.clip(-h[..., None] / 5200, 0, 1); hav = (np.array([.36, .66, .74]) * (1 - D) ** 2 + np.array([.035, .16, .30]) * (1 - (1 - D) ** 2)) if u.get('hav') else B; B = np.where(land, B, hav) * (.42 + .8 * g)
+        D = np.clip(-h[..., None] / 5200, 0, 1); hav = (np.array([.36, .66, .74]) * (1 - D) ** 2 + np.array([.035, .16, .30]) * (1 - (1 - D) ** 2)) if u.get('hav') else B; B = np.where(land, B, hav) * (.42 + .8 * g) * u.get('omlys', 1) # omlys: like lyst som kartet blokka tones inn fra
         Image.fromarray((np.clip(B, 0, 1) * 255 + .5).astype('u1')).save(f'{UT}/{navn}-om.webp', quality=u.get('omq', 74), method=6); print('  omland', w, os.path.getsize(f'{UT}/{navn}-om.webp') // 1024, 'kB', flush=True)
     return {k: u[k] for k in ('lat', 'lon', 'l', 'b', 'retning', 'n', 'om') if k in u}
 

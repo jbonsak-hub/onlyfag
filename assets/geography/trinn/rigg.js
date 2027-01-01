@@ -34,7 +34,7 @@ export class Rigg {
   naerNok(o) { const K = this.K; return !!K && Math.abs(K.lat - o.lat) < .6 && Math.abs(K.lon - o.lon) < .8 && o.b * K.R0 * K.zoom / 6371 > .08 * Math.max(80, this.M.H - this.f[1] - this.f[3]); }
   /** Går fra kartet til blokka. o: { lat, lon, b (km), K (enheter per km), retning }
       Kameraet ser først rett ned i samme målestokk som kartet. Så tones blokka inn, vippes ned og dreies korteste vei. */
-  overgang(o, mal, ms = 3000) { const { ctx } = this; if (this.paa !== 'kart' || !this.K || ctx.rolig.matches) { this.vis('3d'); return 0; } if (!this.naerNok(o)) { ctx.flytt({ ...mal, d: mal.d * 1.13 }, 0); this.vis('3d'); ctx.flytt(mal, Math.max(ms, 2400)); return 0; } const ned = this.ovenfra(o, { ...ctx.k, ...mal }); ned.az = mal.az + (((ned.az - mal.az) % 360) + 540) % 360 - 180; ctx.flytt({ ...mal, ...ned }, 0); requestAnimationFrame(() => this.vis('3d')); this.etter(650, () => ctx.flytt(mal, ms)); return 650 + ms; }
+  overgang(o, mal, ms = 3000) { const { ctx } = this; if (this.paa !== 'kart' || !this.K || ctx.rolig.matches) { this.vis('3d'); return 0; } if (!this.naerNok(o)) { ctx.flytt({ ...mal, d: mal.d * 1.13 }, 0); this.vis('3d'); ctx.flytt(mal, Math.max(ms, 2400)); return 0; } const ned = this.ovenfra(o, { ...ctx.k, ...mal }); ned.az = mal.az + (((ned.az - mal.az) % 360) + 540) % 360 - 180; ctx.flytt({ ...mal, ...ned }, 0); requestAnimationFrame(() => { this.vis('3d'); ctx.be(); }); this.etter(650, () => ctx.flytt(mal, ms)); return 650 + ms; }
   /** Kjører noe senere i steget. Avbrytes når man går videre. */
   etter(ms, f) { if (this.ctx.rolig.matches) ms = Math.min(ms, 60); this.vent.push(setTimeout(f, ms)); }
   nyttSteg() { this.vent.forEach(clearTimeout); this.vent = []; this.kartNr = (this.kartNr || 0) + 1; }
