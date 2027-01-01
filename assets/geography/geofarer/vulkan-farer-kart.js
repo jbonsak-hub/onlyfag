@@ -74,7 +74,7 @@ export function ildringen(k, pro, S, t, K) { const u = S.fRingen; if (u <= .01) 
 
 /* ---- Alt i ett bilde: hvor langt det vanligvis når ---- */
 export const NAAR = [
-  { navn: 'Steiner', km: 5, fart: 'noen hundre meter i sekundet', farge: '#ffd257' }, { navn: 'Lava', km: 8, fart: 'oftest under 1 km i timen', farge: '#ff8a3c' }, { navn: 'Pyroklastisk strøm', km: 15, fart: 'ofte rundt 100 km i timen', farge: '#ff7d7d' },
+  { navn: 'Tunge steiner', km: 5, fart: 'noen hundre meter i sekundet', farge: '#ffd257' }, { navn: 'Lava', km: 8, fart: 'oftest under 1 km i timen', farge: '#ff8a3c' }, { navn: 'Pyroklastisk strøm', km: 15, fart: 'ofte rundt 100 km i timen', farge: '#ff7d7d' },
   { navn: 'Lahar', km: 100, fart: '30–60 km i timen', farge: '#d9a566' }, { navn: 'Aske', km: 1000, fart: '50–100 km i timen', farge: '#e6e1dc' }, { navn: 'Svoveldråper', km: 20000, fart: 'rundt jorda på tre uker', farge: '#a9dcff' },
 ];
 export const avstand = v => 10 ** v, avstandTekst = v => { const d = avstand(v); return d >= 15000 ? 'hele jorda' : d < 10 ? fmt(d, 1) + ' km' : d < 100 ? fmt(Math.round(d)) + ' km' : fmt(Math.round(d / (d < 1000 ? 10 : 100)) * (d < 1000 ? 10 : 100)) + ' km'; };
