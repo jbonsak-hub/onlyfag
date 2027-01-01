@@ -107,8 +107,16 @@ export function lagFane(rigg, D, { steg, s0, k0, mer = {} }) {
     scene(S, t, dt, K) { T.bilde(D, S, t, K); }, lever: (S, i) => D.lever?.(S, steg[i]) ?? true,
     vedSteg(x, n, o) { const m = x.m || [], naar = v => o.tilbake ? 500 : v.vent ?? x.mms ?? 950, alt = m.filter(v => T.merker.has(v.id ?? v.t)); if (o.hopp || rigg.ctx.rolig.matches) { T.navn(m); return; } T.navn(alt); for (const t of new Set(m.map(naar))) rigg.etter(t, () => { T.navn(m.filter(v => alt.includes(v) || naar(v) <= t)); rigg.ctx.be(); }); },
     ut() { T.navn([]); flybilde(rigg, null); }, ...mer }), inn = del.inn;
-  // Riggen må kjenne tilstanden før kartet tegnes første gang. Ellers havner ikke navnene på plass når bevegelse er slått av
-  del.inn = function (x, n, o) { flybilde(rigg, x.skarpt); inn.call(this, x, n, o); if (x.kart) rigg.sS = rigg.ctx.s; }; return del;
+  const full = []; steg.reduce((s, x) => { full.push(s = { ...s, ...x.s }); return s; }, { ...s0 });
+  del.inn = function (x, n, o) {
+    flybilde(rigg, x.skarpt); inn.call(this, x, n, o);
+    // Riggen må kjenne tilstanden før kartet tegnes første gang. Ellers havner ikke navnene på plass når bevegelse er slått av
+    if (x.kart) rigg.sS = rigg.ctx.s;
+    // Blar noen videre før bevegelsen er ferdig, hentes resten inn fort. Ellers blir tegningen stående halvferdig i alle stegene etter
+    if (o.hopp || o.om || o.tilbake) return; const S = rigg.ctx.s, rest = {};
+    for (const [k, v] of Object.entries(full[n])) if (typeof v === 'number' && !(k in (x.s || {})) && Math.abs((S[k] ??= 0) - v) > 1e-3) rest[k] = v;
+    rigg.ctx.sett(rest, 650);
+  }; return del;
 }
 /** Brukes som inn på et kartsteg: kartet vises først bredt (steget sitt eget kart), og så kommer ett rolig zoom inn til naer. */
 export const zoomTil = (rigg, naer, vent = 2600) => (ctx, o) => { if (o.tilbake || ctx.rolig.matches) rigg.visKart(kartvis(rigg, naer), ctx.rolig.matches); else rigg.etter(vent, () => rigg.visKart({ ms: 2800, ...kartvis(rigg, naer) })); };

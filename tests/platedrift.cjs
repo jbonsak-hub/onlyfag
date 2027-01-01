@@ -109,6 +109,9 @@ async function bruk(p, del) {
   assert.ok(del === 'himalaya' || del === 'sanandreas' || sp.length >= 2, `${del}: spørsmålet mangler`); for (const [i, galt, nei, l] of sp) assert.ok(galt === nei && l > 25, `${del} ${i}: svaret forklares ikke`); if (sp.length) assert.ok(sp.some(v => !v[1]) && sp.some(v => v[1]), `${del}: både riktig og galt svar`);
   await p.emulateMedia({ reducedMotion: 'no-preference' });
   const ulikt = await p.evaluate(async n => { const ut = []; for (let i = 2; i <= n; i++) { await P.gaa(i - 1); trinn.gaa(i - 1); trinn.ferdig(); await P.rute(); trinn.ferdig(); const a = { ...trinn.ctx.s }; await P.gaa(i); const b = trinn.ctx.s; for (const k in b) if (typeof b[k] === 'number' && Math.abs(b[k] - a[k]) > .001) ut.push(`${i}: ${k} ${a[k]} ≠ ${b[k]}`); } return ut; }, FANER[del]);
+  const fort = await p.evaluate(async () => { const n = trinn.del.steg.findLastIndex(x => !x.kart), rull = document.querySelector('.kort .rull'), ut = []; await P.gaa(2); for (let i = 2; i <= n; i++) { trinn.gaa(i); if (rull.scrollHeight > rull.clientHeight + 1) ut.push(`${i + 1}: glimt av rullefelt mens teksten glir inn`); await new Promise(r => setTimeout(r, 70)); }
+    await P.rute(); trinn.ferdig(); await P.rute(); const a = { ...trinn.ctx.s }; await P.gaa(n + 1); const b = trinn.ctx.s; for (const k in b) if (typeof b[k] === 'number' && Math.abs(b[k] - (a[k] ?? 0)) > .001) ut.push(`${k} ${a[k]} ≠ ${b[k]}`); return ut; });
+  assert.deepEqual(fort, [], `${del}: tegningen blir riktig når noen blar fort`);
   await p.emulateMedia({ reducedMotion: 'reduce' }); assert.deepEqual(ulikt, [], `${del}: steget ender likt når det spilles av`);
 }
 async function felles(p, base) {
