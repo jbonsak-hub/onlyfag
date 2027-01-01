@@ -3,7 +3,7 @@
 (() => {
   const adresse = h => history.replaceState(null, '', location.pathname + location.search + h);
   for (const frame of document.querySelectorAll('iframe.trinn-ramme')) {
-    const section = frame.closest('.page-section'), deler = (frame.dataset.deler || '').split(' ').filter(Boolean), apen = () => section.classList.contains('active'); let del = deler[0], onske = null;
+    const section = frame.closest('.page-section'), deler = (frame.dataset.deler || '').split(' ').filter(Boolean), apen = () => section.classList.contains('active'); let del = deler[0], onske = null, var_apen = false;
     const navn = () => '#' + section.id + (del && del !== deler[0] ? '-' + del : ''), var_her = () => location.hash === '#' + section.id || location.hash.startsWith('#' + section.id + '-');
     const send = () => { if (!frame.hasAttribute('src')) return; frame.contentWindow?.postMessage({ type: 'trinn-host', visible: apen(), dark: document.body.classList.contains('dark-mode'), ...(onske && { del: onske }) }, location.origin); onske = null; };
     const hoyde = () => { if (apen()) frame.style.height = Math.max(320, Math.floor(innerHeight - Math.max(0, section.getBoundingClientRect().top + scrollY))) + 'px'; };
@@ -12,6 +12,8 @@
       document.body.classList.toggle('trinn-apen', !!document.querySelector('.page-section.active > .trinn-ramme'));
       if (open && !frame.hasAttribute('src')) { frame.src = frame.dataset.src + (onske ? '&del=' + onske : ''); onske = null; }
       if (open || var_her()) adresse(open ? navn() : aktiv ? '#' + aktiv.id : '');
+      // Piltastene virker med en gang siden er åpnet
+      if (open && !var_apen && document.readyState === 'complete') frame.focus({ preventScroll: true }); var_apen = open;
       hoyde(); send();
     };
     // En adresse som peker på en fane, åpner seksjonen med den fanen

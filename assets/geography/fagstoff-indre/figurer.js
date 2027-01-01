@@ -132,7 +132,6 @@ function grenser(f, tema) {
 // ---- 5. Vulkaner. Omrissene er ekte profiler fra vest mot øst gjennom toppen, i kilometer. ----
 const LOA = '-36,-.26 -34.5,0 -31.5,.23 -27.8,.9 -13.5,2.13 -7.5,2.96 -.8,4.04 0,4.1 1.5,3.99 4.5,3.94 14.2,2.73 24,1.83 28.5,1.57 48,.7 63.8,.34 75.8,.19 81.8,0 82.5,-.15', FUJI = '-14.7,.68 -10.9,.72 -9.2,.86 -7.5,1.03 -4.2,1.57 -3.1,1.94 -1.9,2.5 0,3.74 .6,3.69 2,2.88 3.4,2.28 5.2,1.76 7,1.37 10.4,.94 12.7,.78 14.5,.76 15.3,.65';
 const omriss = (s, x, y0 = 0) => { const p = s.split(' ').map(v => v.split(',').map(Number)).filter(v => v[1] >= 0); return `M${rund(p[0][0] + x)} 0L${p.map(v => `${rund(v[0] + x)} ${rund(-(v[1] - y0))}`).join('L')}L${rund(p.at(-1)[0] + x)} 0Z`; };
-const REKKE = [['Lava', 'noen få km, tynn lava noen titalls', 8, 40, 'lava'], ['Pyroklastisk strøm', '5–15 km, i store utbrudd 30', 15, 30, 'pyro'], ['Lahar', '10–100 km', 100, 100, 'lahar'], ['Aske', '100–1 000 km, litt rundt hele jorda', 1000, 1700, 'aske']];   // navn, tekst, vanlig, lengst
 function vulkaner(f) {
   return visninger(f, {
     typer(e) {
@@ -143,9 +142,9 @@ function vulkaner(f) {
       e.innerHTML = utsnitt({ x: 58, y: 400, b: 980, h: 690, alt: 'Snitt som viser tre steder der berg smelter: under et hotspot, under en midthavsrygg og over en plate som synker', navn: [['Hotspot', 150, 466], ['Midthavsrygg', 396, 500, 396, 556], ['Dyphavsgrop', 620, 470, 637, 588, { m: [672, 454] }], ['<b>Trykket synker</b>når varmt berg stiger', 273, 850, , , { k: 'varm' }], ['<b>Vann</b>følger med plata ned', 610, 800, 756, 690, { k: 'stor kald', m: [706, 885] }], ['Litt av mantelen<br>smelter', 938, 672, 826, 712]],
         t: pil([150, 1010], [150, 880], [150, 672], { br: 13, k: 'varm' }) + pil([396, 1010], [396, 860], [396, 652], { br: 13, k: 'varm' }) + [[752, 628], [787, 671], [821, 713]].map(v => drape(...v, 1.1)).join('') });
     },
+    // Tallene er det vanlige. Store utbrudd når lenger.
     utbrudd(e) {
-      const X = km => Math.log10(km) / 3.25 * 100;
-      e.innerHTML = `<div class="rekkevidde">${scene({ fil: 'utbrudd', b: 1020, h: 508, k: 'snittbilde', alt: 'En stratovulkan i utbrudd: aske driver med vinden, en pyroklastisk strøm velter ned siden, lava renner et lite stykke og en lahar følger dalen', navn: [['Aske', 67, 11, , , { ord: 'aske', k: 'stor' }], ['Pyroklastisk strøm', 70, 46, , , { ord: 'pyroklastisk', k: 'stor' }], ['Lava', 17, 54, 29, 61, { ord: 'lava', k: 'stor' }], ['Lahar', 42, 86, 54.5, 81, { ord: 'lahar', k: 'stor' }]] })}<h3>Så langt fra vulkanen kan det nå <small>Hver strek er ti ganger så langt unna som den forrige</small></h3><div class="rader">${REKKE.map(([n, t, b, c, k]) => `<div class="rad ${k}"><div class="om"><b>${n}</b><span>${t}</span></div><div class="bane"><i class="kan" style="width:${rund(Math.min(100, X(c)))}%"></i><i style="width:${rund(X(b))}%"></i></div></div>`).join('')}<div class="akse" aria-hidden="true">${[1, 10, 100, 1000].map(k => `<span class="${k === 1000 ? 'siste' : ''}" style="left:${rund(X(k))}%">${{ 1: '1 km', 1000: '1&nbsp;000 km' }[k] || k}</span>`).join('')}</div></div></div>`;
+      e.innerHTML = scene({ fil: 'utbrudd', b: 1020, h: 689, k: 'snittbilde', alt: 'En stratovulkan i utbrudd: aske driver med vinden, en pyroklastisk strøm velter ned siden, lava renner et lite stykke og en lahar følger dalen', navn: [['<b>Aske</b>100–1 000 km', 74, 9, , , { ord: 'aske', k: 'stor' }], ['<b>Pyroklastisk strøm</b>5–15 km', 76, 52, 66, 69, { ord: 'pyroklastisk', k: 'stor', m: [74, 50] }], ['<b>Lava</b>noen få km', 12.5, 61, 29.3, 68, { ord: 'lava', k: 'stor' }], ['<b>Lahar</b>10–100 km', 40, 90, 57, 82.5, { ord: 'lahar', k: 'stor' }]] });
     },
   });
 }
@@ -169,11 +168,16 @@ function jordskjelv(f) {
 
 // ---- 7. Bergarter ----
 /* Gruppe, så [bilde, navn, hvordan den ble til, sted i Norge]. Stedene er kontrollert i docs/indre-krefter-fakta/norge-1.md og norge-2.md. */
-const STEIN = [['Størknet', [['granitt', 'Granitt', 'Størknet sakte i dypet', 'Monolitten i Oslo'], ['basalt', 'Basalt', 'Størknet raskt på overflata', 'Kolsås']]], ['Avsatt', [['sandstein', 'Sandstein', 'Sand som er presset sammen', 'Ringerike'], ['kalkstein', 'Kalkstein', 'Skall av dyr fra havet', 'Hovedøya']]], ['Omdannet', [['gneis', 'Gneis', 'Presset og varmet opp', 'Geiranger']]]];
+const STEIN = [['Størkningsbergart', [['granitt', 'Granitt', 'Størknet sakte i dypet', 'Monolitten i Oslo'], ['basalt', 'Basalt', 'Størknet raskt på overflata', 'Kolsås']]], ['Avsetningsbergart', [['sandstein', 'Sandstein', 'Sand som er presset sammen', 'Ringerike'], ['kalkstein', 'Kalkstein', 'Skall av dyr fra havet', 'Hovedøya']]], ['Omdannet bergart', [['gneis', 'Gneis', 'Presset og varmet opp i dypet', 'Geiranger'], ['marmor', 'Marmor', 'Kalkstein som er gjort om', 'Fauske']]]];
 const KR = [['1 Magma stivner', 11.5, 48], ['2 Fjellet slites ned', 64, 9], ['3 Sand og leire presses sammen', 79, 36], ['4 Trykk og varme gjør om steinen', 78, 84], ['5 Noe smelter', 51, 95.3]];
 function bergarter(f) {
-  f.innerHTML = `<div class="kretslop">${scene({ fil: 'kretslop', b: 1118, h: 700, k: 'snittbilde', alt: 'Landskap skåret over: vulkan, fjell, elv, hav og lag av stein som presses ned, omdannes og smelter', navn: KR,
-    t: pil([232, 470], [250, 400], [222, 290], { br: 11, k: 'varm' }) + pil([520, 130], [640, 150], [690, 228], { br: 11 }) + pil([742, 300], [850, 306], [912, 366], { br: 11 }) + pil([880, 452], [760, 470], [668, 548], { br: 11 }) + pil([600, 612], [500, 655], [396, 640], { br: 11 }) + pil([262, 650], [212, 600], [196, 500], { br: 11, k: 'varm' }) })}${nummer(KR)}<div class="steiner">${STEIN.map(([t, l]) => `<section style="--n:${l.length}"><h3>${t}</h3><ul>${l.map(s => `<li>${bilde(s[0], 300, 300)}<b>${s[1]}</b><span>${s[2]}</span><span class="sted">${s[3]}</span></li>`).join('')}</ul></section>`).join('')}</div></div>`; passPaa(f);
+  return visninger(f, {
+    typer(e) { e.innerHTML = `<div class="steiner">${STEIN.map(([t, l]) => `<section><h3>${t}</h3><ul>${l.map(s => `<li>${bilde(s[0], 360, 360)}<b>${s[1]}</b><span>${s[2]}</span><span class="sted">${s[3]}</span></li>`).join('')}</ul></section>`).join('')}</div>`; },
+    kretslopet(e) {
+      e.innerHTML = scene({ fil: 'kretslop', b: 1118, h: 700, k: 'snittbilde', alt: 'Landskap skåret over: vulkan, fjell, elv, hav og lag av stein som presses ned, omdannes og smelter', navn: KR,
+        t: pil([232, 470], [250, 400], [222, 290], { br: 11, k: 'varm' }) + pil([520, 130], [640, 150], [690, 228], { br: 11 }) + pil([742, 300], [850, 306], [912, 366], { br: 11 }) + pil([880, 452], [760, 470], [668, 548], { br: 11 }) + pil([600, 612], [500, 655], [396, 640], { br: 11 }) + pil([262, 650], [212, 600], [196, 500], { br: 11, k: 'varm' }) }) + nummer(KR);
+    },
+  });
 }
 
 // ---- 8. Norge ----

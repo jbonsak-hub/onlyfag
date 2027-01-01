@@ -12,6 +12,7 @@ export const LYS = {
   grenser: [[150, 530, 110, 120], [396, 570, 90, 90], [650, 590, 90, 90], [1040, 520, 150, 150], [1268, 540, 100, 120]], vulkaner: [[816, 510, 120, 190], [150, 540, 120, 120]],
   jordskjelv: [[745, 660, 130, 110]], bergarter: [[816, 575, 90, 90], [1060, 520, 170, 110], [1640, 590, 110, 80]], norge: [[1480, 500, 170, 170]],
   'platene-hvorfor': [[430, 580, 170, 90], [690, 640, 140, 130]], 'platene-havbunnen': [[396, 575, 230, 80]], 'platene-pangea': [[1130, 510, 340, 170]],
-  'grenser-havkont': [[650, 590, 110, 100], [816, 500, 110, 190]], 'grenser-kontkont': [[1040, 510, 180, 170]], 'grenser-rygg': [[396, 575, 130, 90]], 'grenser-rift': [[1268, 520, 120, 140]], 'grenser-hotspot': [[150, 540, 130, 150]],
+  'grenser-havkont': [[650, 590, 110, 100], [816, 500, 110, 190]], 'grenser-havhav': [[650, 590, 110, 100]], 'grenser-kontkont': [[1040, 510, 180, 170]], 'grenser-rygg': [[396, 575, 130, 90]], 'grenser-rift': [[1268, 520, 120, 140]], 'grenser-hotspot': [[150, 540, 130, 150]],
+  'grenser-glide': [[850, 620, 3000, 3000]], // finnes ikke i det store bildet, så her er hele bildet lyst
   'vulkaner-magma': [[150, 570, 100, 160], [396, 590, 90, 90], [816, 560, 100, 180]], 'vulkaner-utbrudd': [[816, 470, 130, 180]], 'jordskjelv-tsunami': [[610, 545, 200, 110]],
 };
