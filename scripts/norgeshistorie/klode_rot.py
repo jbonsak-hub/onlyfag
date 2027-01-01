@@ -1,6 +1,6 @@
 # PYTHONPATH=<pygplates> python3 klode_rot.py <mappe med CombinedRotations.rot> <ut.bin> – hvor hver plate lå fra 550 mill. år siden til i dag
 # 0–430: platene i forhold til Baltika fra Zahirovic mfl. 2022 (magnetisk ramme, anker 701701). Banen til Norge følger breddegradene fra faktaarkene.
-# 430–550: Laurentia og Gondwana fra samme modell, Baltika, Avalonia og Sibir etter publiserte breddegrader og retninger. Lengdegradene er valgt.
+# 430–550: Gondwana fra samme modell. Modellen gjelder egentlig bare for 400–0 og legger Grønland opptil 33° for langt nord før 440, så Laurentia er flyttet sørover til Øst-Grønland ligger på 10° sør (Torsvik og Trench 1991, Peel 2021, GEUS). Baltika (Ahanin og Gilder 2025), Avalonia og Sibir følger publiserte breddegrader og retninger. Lengdegradene er valgt.
 import sys, numpy as np, pygplates as pg
 from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import gaussian_filter1d
@@ -33,7 +33,7 @@ def kurve(P, glatt=4):
     x, y = zip(*sorted(P)); f = PchipInterpolator(x, y); t = np.arange(-60, 611); v = f(np.clip(t, x[0], x[-1])); v[t < 0] = 2 * v[60] - v[120:60:-1]; v = gaussian_filter1d(v, glatt); return lambda s: float(np.interp(s, t, v))
 
 # ---- banen til Norge (61° N 9° Ø): breddegrad, lengdegrad og retning ----
-LAT = kurve([(0, 61), (10, 59), (20, 57), (30, 55), (42, 52.6), (55, 51), (66, 50), (80, 51), (100, 53), (120, 50), (135, 45.6), (150, 43), (160, 45), (170, 47.6), (185, 48.6), (200, 47), (215, 41), (230, 35), (250, 30), (265, 25.4), (280, 20), (300, 15), (320, 8), (345, 0), (355, -3), (365, -5), (380, -5.6), (400, -5), (415, -5), (430, -12), (440, -18), (450, -25), (460, -34), (470, -43.5), (480, -49), (490, -47), (500, -43.8), (520, -40.5), (535, -39.5), (550, -39.5)], 3.2)
+LAT = kurve([(0, 61), (10, 59), (20, 57), (30, 55), (42, 52.6), (55, 51), (66, 50), (80, 51), (100, 53), (120, 50), (135, 45.6), (150, 43), (160, 45), (170, 47.6), (185, 48.6), (200, 47), (215, 41), (230, 35), (250, 30), (265, 25.4), (280, 20), (300, 15), (320, 8), (330, 4), (340, 0), (350, -5), (358, -8.5), (366, -10), (380, -10), (390, -7.6), (400, -5), (415, -5), (430, -12), (440, -18), (448, -23), (454, -31), (460, -42), (465, -52), (469, -56.5), (474, -55.5), (480, -51), (490, -47.5), (500, -45), (520, -43), (535, -41), (550, -40)], 2.2)
 VRI = kurve([(0, 0), (10, -2), (30, -5.5), (50, -4), (66, -2), (80, -2), (100, -4), (120, -6), (140, -10), (150, -13), (160, -21), (170, -29), (180, -37), (190, -45), (200, -48.5), (210, -49.5), (220, -47), (230, -41), (240, -35), (250, -31), (270, -30), (300, -32), (330, -33), (360, -37), (380, -39), (400, -43), (415, -47), (430, -45), (440, -31), (454, 0), (466, 35), (478, 66), (490, 89), (500, 106), (515, 124), (535, 135), (550, 137)], 3.2)
 LON = kurve([(0, 9), (10, 7.5), (30, 6), (55, 11), (66, 14), (80, 16.5), (100, 23), (120, 30), (135, 32.5), (150, 32), (160, 28.5), (170, 24), (180, 19.5), (200, 14), (215, 13.5), (230, 17), (250, 22.5), (280, 22), (300, 20), (320, 17), (350, 12), (400, 9), (450, 8), (550, 8)], 4)
 def baltika(t): return legg(61, 9, LAT(t), LON(t), VRI(t)) if t else np.array([1., 0, 0, 0])
@@ -50,12 +50,16 @@ def bane(navn):
     return ut
 L430 = m(baltika(430), inv(modell(302, 430)))
 lonG = kurve([(t, x) for t, x in zip(range(425, 551, 5), np.unwrap([sted(modell(102, t), 72, -25)[1] for t in range(425, 551, 5)], period=360))], 7)
-def L(t):
-    """Fra modellens ramme til vår for 430–550: lengden velges, og skjevheten ved 430 tones bort."""
+def L0(t):
+    """Fra modellens ramme til vår for 430–550: lengden velges, og skjevheten ved 430 tones bort. Gondwana følger denne."""
     rz = akse(90, 0, LON(t) + DLON(t) - lonG(t)); rz0 = akse(90, 0, LON(430) + DLON(430) - lonG(430)); rest = m(inv(rz0), L430); u = np.clip((t - 430) / 35, 0, 1); u = u * u * (3 - 2 * u); return m(rz, slerp(rest, np.array([1., 0, 0, 0]), u))
+BREDDE = kurve([(425, sted(m(L0(430), modell(102, 430)), 72, -25)[0]), (432, sted(m(L0(430), modell(102, 430)), 72, -25)[0]), (440, -10), (550, -10)], 2)
+def L(t):
+    """Laurentia og Grønland: skjøvet langs meridianen til Øst-Grønland ligger på riktig bredde."""
+    la, lo, _ = sted(m(L0(t), modell(102, t)), 72, -25); return m(akse(0, lo + 90, la - BREDDE(t)), L0(t))
 # Gondwana flyttes noen grader (innenfor usikkerheten) bort fra Baltika, så kontinentene ikke ligger oppå hverandre
 SKYV = kurve([(430, 0), (440, 0), (455, 2.5), (470, 7), (480, 9), (520, 9), (535, 7), (550, 7)], 4); SVING = kurve([(430, 0), (515, 0), (530, -6), (540, -14), (550, -18)], 4)
-def Lg(t): return m(akse(0, 98, SKYV(t)), m(akse(90, 0, SVING(t)), L(t)))
+def Lg(t): return m(akse(0, 98, SKYV(t)), m(akse(90, 0, SVING(t)), L0(t)))
 Q = {k: bane(k) for k in PLATER}
 # Baltika alene før 430
 for i, t in enumerate(T): Q['bal'][i] = baltika(t)

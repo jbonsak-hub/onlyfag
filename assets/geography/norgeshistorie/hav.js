@@ -31,7 +31,7 @@ export default async function (rigg, ctx) {
   return {
     s0: { hh: 0, hsl: 0 }, klar,
     steg: [
-      { t: 'Opp ned, langt mot sør', p: 'Nå kan vi følge Norge på reisen over kloden. For 500 millioner år siden lå landet omtrent like langt mot <b>sør</b> som New Zealand gjør i dag, og nesten opp ned.\nNorge var en del av kontinentet <b>Baltika</b>, sammen med Sverige, Finland og det vestlige Russland. Kontinenter flytter seg omtrent like fort som neglene dine vokser.',
+      { t: 'Opp ned, langt mot sør', p: 'Nå kan vi følge Norge på reisen over kloden. For 500 millioner år siden lå landet omtrent like langt mot <b>sør</b> som New Zealand gjør i dag, og nesten opp ned.\nNorge var en del av kontinentet <b>Baltika</b>, sammen med Sverige, Finland og det vestlige Russland. I dag flytter kontinentene seg omtrent like fort som neglene dine vokser.',
         s: { scene: 11, ma: 500, klode: 1, hh: 0, hsl: 0 }, spor: { klode: [200, 2600], ma: [1200, 3600] }, ms: 5000, k: { az: -17 } },
       { t: 'Havet flommer over landet', p: 'Landet var flatt og lavt. Da havet steg litt, rant det inn over nesten hele Norge.\nPå bunnen var det lite oksygen. Der samlet det seg svart slam, som i dag er <b>alunskifer</b>. I Oslo ligger den rett oppå grunnfjellet, og omtrent en milliard år mangler imellom.',
         s: { scene: 12, ma: 490, klode: 0, hh: 1, hsl: 1 }, spor: { klode: [0, 1900], ma: [0, 7400, 'lin'], hh: [1700, 4200, 'myk', 0], hsl: [4200, 3600, 'myk', 0] }, ms: 8200, k: tk, mms: 5600,
