@@ -22,11 +22,11 @@ export default async function (rigg, ctx) {
   const gjett = new Set(), VALG = [['s', 'Steiner', false], ['l', 'Lava', false], ['a', 'Aske', true], ['p', 'Glovarm sky', true]];
   const gjettekort = { type: 'html', klasse: 'grp', html: `<div class="alt">${VALG.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="false">${t}</button>`).join('')}</div><p class="svar" aria-live="polite"></p>`, koble(e) { const ut = e.lastChild, vis = () => { ut.hidden = !gjett.size; ut.textContent = gjett.size ? 'Nå sjekker vi dem én etter én.' : ''; }; for (const b of e.firstChild.children) { b.setAttribute('aria-pressed', gjett.has(b.dataset.v)); b.onclick = () => { gjett.has(b.dataset.v) ? gjett.delete(b.dataset.v) : gjett.add(b.dataset.v); b.setAttribute('aria-pressed', gjett.has(b.dataset.v)); vis(); }; } vis(); } };
   /** nr er hvilken av de fire som får svar nå. Ruta står med spørsmålstegn til bildet har vist det, og er fylt ut siden. De før er allerede fylt ut. */
-  const VIST = [s => s.fRod > .95, s => s.fLava > 56, s => s.fDryss > .9, s => N[20]?.naar && s.fMin > N[20].naar(...N[20].sted.pompeii)], funnet = new Set();
+  const VIST = [s => s.fRod > .95, s => s.fLava > 56, s => s.fDryss > .9, s => s.fMin > N[20].naar(...N[20].sted.pompeii)], funnet = new Set();
   const fasit = nr => {
     const ok = VALG.filter(([v, , ja]) => gjett.has(v) === ja).length, g = gjett.size > 0, rute = (i, t, ja) => `<td${i === nr ? ' data-naa' : ''} class="${i < nr ? ja : i === nr ? 'naa' : ''}" data-k="${ja}">${t}</td>`;
     return { type: 'html', html: `<table class="vf-fasit"><tr><th><span class="skjult">Spørsmål</span></th>${VALG.map(([, t]) => `<th scope="col">${t}</th>`).join('')}</tr><tr><th scope="row">Når fram?</th>${VALG.map(([, , ja], i) => rute(i, i < nr ? ja ? 'ja' : 'nei' : '?', ja ? 'ja' : 'nei')).join('')}</tr>${g ? `<tr class="gj"><th scope="row">Du trodde</th>${VALG.map(([v, , ja], i) => rute(i, gjett.has(v) ? 'ja' : 'nei', gjett.has(v) === ja ? 'treff' : 'bom')).join('')}</tr>` : ''}</table>${g && nr === 3 ? `<p class="svar usett" aria-live="polite">Du hadde rett om ${ok} av 4.</p>` : ''}`,
-      hver(e, s) { if (e.q || !(funnet.has(nr) || VIST[nr](s))) return; e.q = 1; funnet.add(nr); const [a, c] = e.querySelectorAll('[data-naa]'); a.textContent = a.dataset.k; for (const r of [a, c]) r?.classList.add(r.dataset.k); e.querySelector('.usett')?.classList.remove('usett'); } };
+      hver(e, s) { if (e.q || !(funnet.has(nr) || N[20]?.klar && VIST[nr](s))) return; e.q = 1; funnet.add(nr); const [a, c] = e.querySelectorAll('[data-naa]'); a.textContent = a.dataset.k; for (const r of [a, c]) r?.classList.add(r.dataset.k); e.querySelector('.usett')?.classList.remove('usett'); } };
   };
 
   const steg = [
