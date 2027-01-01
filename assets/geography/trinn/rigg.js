@@ -30,8 +30,9 @@ export class Rigg {
   tegnKartmerker() { for (const m of this.kml || []) { const [x, y, z] = this.K.pro(...m.v); m.e.style.visibility = z < .05 ? 'hidden' : ''; m.e.style.transform = `translate(${(x + m.d[0]).toFixed(1)}px,${(y + m.d[1]).toFixed(1)}px)`; } }
   /** Kameraet rett ovenfra, slik at blokka dekker akkurat det samme på skjermen som på kartet. */
   ovenfra(o, k) { const K = this.K, [v, t, h, b] = this.f, M = this.M, fw = Math.max(80, M.W - v - h), fh = Math.max(80, M.H - t - b), smal = Math.max(1, (k.bredt || 1.5) / (fw / fh)), px = K.R0 * K.zoom / 6371; return { x: 0, y: 0, z: -o.b * o.K / 2, d: o.K * fh / (2 * smal * Math.tan(k.fov / 2 * RAD) * px), az: o.retning - 90, el: 89.4 }; }
-  /** Går fra kartet til blokka. o: { lat, lon, b (km), K (enheter per km), retning } */
-  overgang(o, mal, ms = 3000) { const { ctx } = this, K = this.K; if (this.paa !== 'kart' || !K || ctx.rolig.matches || Math.abs(K.lat - o.lat) > .6 || Math.abs(K.lon - o.lon) > .8) { this.vis('3d'); return 0; } Object.assign(ctx.k, mal, this.ovenfra(o, { ...ctx.k, ...mal })); ctx.be(); requestAnimationFrame(() => this.vis('3d')); this.etter(650, () => ctx.flytt(mal, ms)); return 650 + ms; }
+  /** Går fra kartet til blokka. o: { lat, lon, b (km), K (enheter per km), retning }
+      Kameraet ser først rett ned i samme målestokk som kartet. Så tones blokka inn, vippes ned og dreies korteste vei. */
+  overgang(o, mal, ms = 3000) { const { ctx } = this, K = this.K; if (this.paa !== 'kart' || !K || ctx.rolig.matches || Math.abs(K.lat - o.lat) > .6 || Math.abs(K.lon - o.lon) > .8) { this.vis('3d'); return 0; } const ned = this.ovenfra(o, { ...ctx.k, ...mal }); ned.az = mal.az + (((ned.az - mal.az) % 360) + 540) % 360 - 180; ctx.flytt({ ...mal, ...ned }, 0); requestAnimationFrame(() => this.vis('3d')); this.etter(650, () => ctx.flytt(mal, ms)); return 650 + ms; }
   /** Kjører noe senere i steget. Avbrytes når man går videre. */
   etter(ms, f) { if (this.ctx.rolig.matches) ms = Math.min(ms, 60); this.vent.push(setTimeout(f, ms)); }
   nyttSteg() { this.vent.forEach(clearTimeout); this.vent = []; this.kartNr = (this.kartNr || 0) + 1; }

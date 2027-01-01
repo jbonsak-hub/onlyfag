@@ -14,7 +14,7 @@ const brudd = (s, w) => { const h = Math.floor(s + 1e-6), u = s - h; return h + 
 
 /* ---------- Den store blokka: et virkelig stykke av Tyrkia, 64 km langt ---------- */
 async function stor() {
-  const T = await hentSted('tyrkia'), K = L / T.l, B = T.b * K, om = await hentOmland(T, 'tyrkia', K), OV = 2.2, h0 = T.h(.5, 1), dyp = 15;
+  const T = await hentSted('tyrkia'), K = L / T.l, B = T.b * K, om = await hentOmland(T, 'tyrkia', K, { vidde: 3.4 }), OV = 2.2, h0 = T.h(.5, 1), dyp = 15;
   const g = rutenett((x, z) => (T.h((x + L / 2) / L, 1 + z / B) - h0) / 1000 * K * OV, -L / 2, L / 2, -B, 0, 321, 201), G = new THREE.Group();
   const skyv = (x, s, t, z) => -hopp(x, s, z / B) * RYKK;
   const bolge = (x, z, s) => { if (s.q <= 0) return 0; const d = Math.hypot(x - s.hx, z), f = (vO * s.q - d / K) * K; return f < -60 ? 0 : 3.6 * s.visS * Math.sin(f * .2) * Math.exp(-(((f - 18) / 30) ** 2)) * Math.exp(-d / 560); };

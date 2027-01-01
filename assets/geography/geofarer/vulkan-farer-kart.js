@@ -9,14 +9,22 @@ const strek = (k, pro, P) => { k.beginPath(); let paa = false; for (const [a, o]
 /** Tekst på mørk bunn midt oppå en strek, så streken aldri går gjennom teksten. linjer: [[tekst, størrelse, farge]] */
 const lapp = (k, linjer, x, y, { bunn = '#071521e0', just = 0 } = {}) => { const b = Math.max(...linjer.map(([t, st], i) => { k.font = `${i ? 600 : 700} ${st}px ${SKRIFT}`; return k.measureText(t).width; })) + 20, h = linjer.reduce((a, l) => a + l[1] * 1.28, 9), x0 = x - b / 2 + just * b / 2; k.beginPath(); k.roundRect(x0, y - h / 2, b, h, 9); k.fillStyle = bunn; k.fill(); k.textAlign = 'center'; k.textBaseline = 'middle'; let v = y - h / 2 + 4.5; linjer.forEach(([t, st, farge = '#fff'], i) => { k.font = `${i ? 600 : 700} ${st}px ${SKRIFT}`; k.fillStyle = farge; k.fillText(t, x0 + b / 2, v + st * .67); v += st * 1.28; }); };
 const ring = (k, pro, la, lo, km, farge, a = 1, b = 2.6) => { if (a <= .01) return; strek(k, pro, sirkel(la, lo, km)); k.globalAlpha = a; k.lineWidth = b + 2.6; k.strokeStyle = '#06131f99'; k.stroke(); k.lineWidth = b; k.strokeStyle = farge; k.stroke(); k.globalAlpha = 1; };
-const krater = (k, pro) => { const [x, y, z] = pro(...VESUV); if (!z) return; const s = 8; k.beginPath(); k.moveTo(x, y - s); k.lineTo(x + s, y + s * .75); k.lineTo(x - s, y + s * .75); k.closePath(); k.lineWidth = 3; k.strokeStyle = '#fff'; k.stroke(); k.fillStyle = '#d8261c'; k.fill(); };
+const trekant = (k, x, y, s = 8) => { k.beginPath(); k.moveTo(x, y - s); k.lineTo(x + s, y + s * .75); k.lineTo(x - s, y + s * .75); k.closePath(); k.lineWidth = 3; k.strokeStyle = '#fff'; k.stroke(); k.fillStyle = '#d8261c'; k.fill(); };
+const prikken = (k, x, y) => { k.beginPath(); k.arc(x, y, 5, 0, 7); k.fillStyle = '#fff'; k.fill(); k.lineWidth = 2; k.strokeStyle = '#0e2437'; k.stroke(); };
+const krater = (k, pro) => { const [x, y, z] = pro(...VESUV); if (z) trekant(k, x, y); };
 
 /** Steg 1: ringene på 5 og 15 km vokser fram */
 export function ringkart(k, pro, S, t, K) {
   const u = klem(S.fRing); ring(k, pro, ...VESUV, 5 * myk(0, .45, u), '#fff', u > .01 ? 1 : 0); ring(k, pro, ...VESUV, 5 + 10 * myk(.45, 1, u), '#fff', u > .46 ? 1 : 0);
-  krater(k, pro); for (const [, a, o] of BYER) { const [x, y] = pro(a, o); k.beginPath(); k.arc(x, y, 5, 0, 7); k.fillStyle = '#fff'; k.fill(); k.lineWidth = 2; k.strokeStyle = '#0e2437'; k.stroke(); }
+  krater(k, pro); for (const [, a, o] of BYER) { const [x, y] = pro(a, o); prikken(k, x, y); }
   for (const [km, v] of [[5, .4], [15, .95]]) if (u > v) { const [x, y] = pro(...sirkel(...VESUV, km)[km > 9 ? 12 : 16]); lapp(k, [[km + ' km', liten() ? 12.5 : 14]], x, y); }
 }
+
+/** Steder som får trekant eller prikk og navn når kartet har kommet nær nok. steder: [[navn, lat, lon, dx, dy, er det en vulkan]] */
+export const naernavn = (steder, fra, til) => (k, pro, S, t, K) => {
+  const a = myk(fra, til, K.R0 * K.zoom / 6371); if (a < .02) return; k.globalAlpha = a;
+  for (const [navn, la, lo, dx, dy, vulkan] of steder) { const [x, y, z] = pro(la, lo); if (!z) continue; vulkan ? trekant(k, x, y) : prikken(k, x, y); lapp(k, [[navn, liten() ? 13 : 14.5]], x + dx, y + dy, { just: Math.sign(dx) }); } k.globalAlpha = 1;
+};
 
 /* ---- Asken over Europa, 14.–18. april 2010. Banene er regnet ut på forhånd fra vinden de dagene (ERA5). ---- */
 let aske; const hentAske = () => aske ??= (async () => {
@@ -36,7 +44,7 @@ export function askekart(k, pro, S, t, K) {
   for (let n = 0; n < N; n++) { const s = start[n]; if (s > j) continue; const q = n * T + j, a = la[q] + (la[q + 1] - la[q]) * u, o = lo[q] + (lo[q + 1] - lo[q]) * u; if (o < -45 || o > 50 || a < 33 || a > 77) continue; const [x, y, z] = pro(a, o); if (!z || x < -90 || y < -90 || x > W + 90 || y > H + 90) continue; const alder = v - s; P.push(x, y, alder, n); }
   for (let i = 0; i < P.length; i += 4) { const alder = P[i + 2], n = P[i + 3], r = R * (.55 + .95 * Math.min(1, alder / 7) + .35 * fro(n)); k.globalAlpha = Math.min(1, alder * 1.5) * (1 - .55 * myk(10, 32, alder)); k.drawImage(B, P[i] - r, P[i + 1] - r, 2 * r, 2 * r); } k.globalAlpha = 1;
   const s = liten() ? .62 : .85, D2 = (150 * K.R0 * K.zoom / 6371) ** 2; RUTER.forEach(([a, b], i) => { for (const r of [0, .5]) { const w = (S.fAskeT * .052 + fro(i * 3 + 1) + r) % 1, f = (i + r * 2) % 2 < 1 ? w : 1 - w, la1 = a[0] + (b[0] - a[0]) * f, lo1 = a[1] + (b[1] - a[1]) * f, [x, y, z] = pro(la1, lo1); if (!z) continue; let m = 0; for (let q = 0; q < P.length; q += 4) if ((P[q] - x) ** 2 + (P[q + 1] - y) ** 2 < D2) m++; const vis = 1 - myk(1, 5, m), kant = myk(0, .05, w) * (1 - myk(.95, 1, w)); if (vis * kant < .03) continue; const [x2, y2] = pro(a[0] + (b[0] - a[0]) * (f + .02), a[1] + (b[1] - a[1]) * (f + .02)), ret = (i + r * 2) % 2 < 1 ? 1 : -1; k.globalAlpha = vis * kant; fly(k, x, y, Math.atan2((y2 - y) * ret, (x2 - x) * ret), s, '#fff'); k.globalAlpha = 1; } });
-  const [x, y] = pro(63.63, -19.63); k.beginPath(); k.moveTo(x, y - 8); k.lineTo(x + 8, y + 6); k.lineTo(x - 8, y + 6); k.closePath(); k.lineWidth = 3; k.strokeStyle = '#fff'; k.stroke(); k.fillStyle = '#d8261c'; k.fill();
+  trekant(k, ...pro(63.63, -19.63).slice(0, 2));
 }
 
 /** Måned og år når det har gått m måneder etter utbruddet på Tambora 10. april 1815 */
@@ -58,9 +66,9 @@ export const naarHit = { type: 'html', klasse: 'vf-naar', html: NAAR.map(n => `<
 /** Kartet følger avstanden: ringen på denne avstanden er alltid omtrent like stor på skjermen */
 export const utsnitt = (K, v) => { const d = avstand(v); return { lat: VESUV[0], lon: VESUV[1], zoom: klem(K.kmZoom(2.75 * d), .9, K.maks) }; };
 export function rekkevidde(k, pro, S, t, K) {
-  const d = avstand(S.fAvst), px = km => { const a = pro(...VESUV), P = sirkel(...VESUV, km, 4), b = pro(...P[0]); return km > 9000 ? 1e4 : Math.hypot(a[0] - b[0], a[1] - b[1]); }, R = K.R0 * K.zoom, st = liten() ? 13 : 15, navn = [];
+  const d = avstand(S.fAvst), px = km => { const a = pro(...VESUV), P = sirkel(...VESUV, km, 4), b = pro(...P[0]); return km > 9000 ? 1e4 : Math.hypot(a[0] - b[0], a[1] - b[1]); }, R = K.R0 * K.zoom, st = liten() ? 13 : 15, navn = [], inn = i => i > 4 ? myk(9000, 12500, d) : 1 - myk(1.25, 1.5, NAAR[i].km / d), [mx, my] = pro(...VESUV);
   if (d > 9000) { const a = myk(9000, 16000, d), [x, y] = [K.cx, K.cy], g = k.createRadialGradient(x, y, R * .9, x, y, R * 1.09); g.addColorStop(0, 'rgba(169,220,255,0)'); g.addColorStop(.6, `rgba(169,220,255,${.5 * a})`); g.addColorStop(1, 'rgba(169,220,255,0)'); k.fillStyle = g; k.beginPath(); k.arc(x, y, R * 1.1, 0, 7); k.fill(); k.fillStyle = `rgba(169,220,255,${.16 * a})`; k.beginPath(); k.arc(x, y, R, 0, 7); k.fill(); k.globalAlpha = myk(.5, 1, a); lapp(k, [['Svoveldråper', st, '#c9e9ff'], ['rundt jorda på tre uker', st - 2]], x, y - R * .74); k.globalAlpha = 1; }
-  for (let i = NAAR.length - 2; i >= 0; i--) { const n = NAAR[i], r = px(n.km), inne = 1 - myk(1.25, 1.5, n.km / d), syn = inne * myk(10, 26, r); if (n.km / d > 1.5 && n.km < 9000 || syn < .02) continue; const naa = myk(.5, .8, n.km / d); ring(k, pro, ...VESUV, n.km, n.farge, syn * (.55 + .45 * naa), 2 + 2 * naa); const a = syn * myk(44, 62, r) * (1 - myk(3500, 8000, d)); if (a < .03) continue; const P = sirkel(...VESUV, n.km)[i === 1 ? 75 : i % 2 ? 60 : 0], [x, y, z] = pro(...P); if (!z) continue; navn.push([a, n, x, y]); }
+  for (let i = NAAR.length - 2; i >= 0; i--) { const n = NAAR[i], r = px(n.km), inne = inn(i), syn = inne * myk(10, 26, r); if (n.km / d > 1.5 && n.km < 9000 || syn < .02) continue; const naa = myk(.5, .8, n.km / d); ring(k, pro, ...VESUV, n.km, n.farge, syn * (.55 + .45 * naa), 2 + 2 * naa); const a = inne * Math.max(myk(44, 62, r), (1 - inn(i + 1)) * myk(13, 19, r)) * (1 - myk(9000, 12500, d)); if (a < .03) continue; const P = sirkel(...VESUV, n.km)[i === 1 ? 75 : i % 2 ? 60 : 0], [x, y, z] = pro(...P); if (!z) continue; const f = Math.max(1, 46 / (Math.hypot(x - mx, y - my) || 1)); navn.push([a, n, mx + (x - mx) * f, my + (y - my) * f]); }
   for (const [a, n, x, y] of navn) { k.globalAlpha = a; lapp(k, [[n.navn, st, n.farge], [n.fart, st - 2]], x, y); k.globalAlpha = 1; }
-  if (d < 32) { const a = 1 - myk(20, 32, d), [x, y] = pro(BYER[0][1], BYER[0][2]); k.globalAlpha = a; k.beginPath(); k.arc(x, y, 5, 0, 7); k.fillStyle = '#fff'; k.fill(); k.lineWidth = 2; k.strokeStyle = '#0e2437'; k.stroke(); lapp(k, [['Pompeii', st - 1]], x + 12, y, { just: 1, bunn: '#d8261c' }); k.globalAlpha = 1; } krater(k, pro);
+  if (d < 32) { const a = 1 - myk(20, 32, d), [x, y] = pro(BYER[0][1], BYER[0][2]); k.globalAlpha = a; prikken(k, x, y); lapp(k, [['Pompeii', st - 1]], x + 12, y, { just: 1, bunn: '#d8261c' }); k.globalAlpha = 1; } krater(k, pro);
 }

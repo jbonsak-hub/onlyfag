@@ -8,7 +8,7 @@ const KURVE = { lin: u => u, myk: u => u * u * (3 - 2 * u), ut: u => 1 - (1 - u)
 const IKON = { v: '<path d="M15 5l-7 7 7 7"/>', igjen: '<path d="M4 11a8 8 0 1 1 2.3 6M4 5v6h6"/>', full: '<path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5"/>', lys: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>', spill: '<path d="M8 5l11 7-11 7z" fill="currentColor"/>', pause: '<path d="M8 5v14M16 5v14"/>', lukk: '<path d="m6 6 12 12m0-12L6 18"/>' };
 export const ikon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
 /** Holder tall og enhet samlet på samme linje. */
-export const sats = h => h.replace(/(\d)–(?=\d)/g, '$1\u2060–\u2060').replace(/(^|[\s>(«])([A-ZÆØÅ])-(?=[a-zæøå])/g, '$1$2\u2060-\u2060').replace(/(\d) (?=(?:meter|km|år|mm|cm|mill\.|milliarder|millioner|sekunder|grader|prosent|%|°|000)(?![a-zæøå]))/g, '$1\u00a0');
+export const sats = h => h.replace(/(\d)–(?=\d)/g, '$1\u2060–\u2060').replace(/(^|[\s>(«])([A-ZÆØÅ])-(?=[a-zæøå])/g, '$1$2\u2060-\u2060').replace(/([a-zæøå])-(?=plat[ae])/g, '$1\u2060-\u2060').replace(/(\d) (?=(?:meter|km|år|mm|cm|mill\.|milliarder|millioner|sekunder|grader|prosent|%|°|000)(?![a-zæøå]))/g, '$1\u00a0');
 const lag = (tag, klasse, html) => { const e = document.createElement(tag); if (klasse) e.className = klasse; if (html != null) e.innerHTML = html; return e; };
 const rolig = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -39,7 +39,8 @@ export function start(o) {
   function be() { if (!raf && synlig) raf = requestAnimationFrame(tikk); }
   document.addEventListener('visibilitychange', () => !document.hidden && be());
   let hverRute = [];
-  function vis(id, straks) { for (const e of scene.children) { const p = e.dataset.lag === id; e.classList.toggle('brått', !!straks); e.classList.toggle('paa', p); } }
+  /** Bytter lag. Bare det øverste av de to toner, så den mørke bakgrunnen aldri skinner gjennom midt i overgangen. */
+  function vis(id, straks) { const L = [...scene.children], ut = L.find(e => e.classList.contains('paa')), inn = L.find(e => e.dataset.lag === id), bytte = ut && inn && ut !== inn, over = bytte && ut.compareDocumentPosition(inn) & 4; for (const e of L) { e.classList.toggle('brått', !!straks || e === inn && bytte && !over); e.classList.toggle('bak', e === ut && !!over && !straks); e.classList.toggle('paa', e === inn); } }
 
   // ---- steg ----
   function gaa(n, { hopp = false, om = false } = {}) {
