@@ -14,4 +14,6 @@ start({ deler: [
   { id: 'sanandreas', navn: 'San Andreas', last: del(() => import('./sanandreas.js?v=1')) },
   { id: 'hawaii', navn: 'Hawaii', last: del(() => import('./hawaii.js?v=1')) },
 ] });
+// i-knappen åpner forklaringen til den fanen eleven står i
+document.addEventListener('click', e => { if (e.target.closest?.('#kilder')) for (const d of document.querySelectorAll('#om details')) d.open = d.dataset.del === document.getElementById('app').dataset.del; }, true);
 addEventListener('hashchange', () => { const d = fra(); if (d) window.trinn.bytt(d); });

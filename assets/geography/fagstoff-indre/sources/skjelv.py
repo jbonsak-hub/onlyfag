@@ -7,7 +7,7 @@ L, B, YB, YT = 360, 104, -142, 60; G, HB, KYST, EL = 74, -40, 272, 21
 LOFT = lambda x: 8.5 * np.exp(-np.abs((x - 136) / 36.) ** 2.4)                         # så mye havbunnen løftes (overdrevet)
 def bolger(x, z, pa):
     """Havflaten: kulen over den hevede bunnen, den lave bølgen på dypt vann og den høye inne ved land."""
-    if not pa: return .22 * fbm(x / 7, z / 11, 3, s=5)
+    if not pa: return .22 * fbm(x / 7, z / 11, 3, s=5) * myk(0, 10, -z)
     k = 9 * fbm(z / 130, 0 * z + 3, 2, s=9); u = x - 249 + .5 * k - .0016 * (z + 50) ** 2; hoy = np.where(u > 0, np.exp(-(u / 5.2) ** 2), np.exp(-(u / 15.) ** 2)) * 13
     return LOFT(x - .6 * k) * 1.18 + 2.6 * np.exp(-((x - 30 - k) / 15.) ** 2) + hoy + 2.2 * np.exp(-((x - 207 + k) / 12.) ** 2) - 2.4 * np.exp(-((x - 268 + .4 * k) / 7.) ** 2) + .25 * fbm(x / 7, z / 11, 3, s=5)
 def tegn(navn):
@@ -17,13 +17,15 @@ def tegn(navn):
     H = np.where(x < xg, pl + ruhet * myk(6, 40, np.abs(x - xg) + 6), np.maximum(pl, bunn)); land = 5.5 + 2.2 * fbm(x / 50, z / 50, 4, s=41) + .7 * fbm(x / 9, z / 14, 4, s=12) + 26 * myk(18, 78, x - kyst) * (.35 + .9 * rygger(x / 52, z / 48, 6, gain=.47, s=51)); H = np.where(x > xg + 30, bl(H, np.maximum(land, 1.1), myk(-5, 11, x - kyst)), H)
     if pa: H = H + LOFT(x) * (x > xg) * myk(0, 16, x - xg)
     H = H.astype(F); H = bl(H, np.maximum(regn(H, int(26000 * q * q), s=3, ms=b.dx, liv=50, ero=.22), H - 3), myk(8, 22, H)).astype(F)
-    m0 = myk(4, 12, x - kyst) * (H < 12); by = np.zeros_like(H); tak = np.zeros_like(H); rng = np.random.default_rng(4)
-    for _ in range(150):       # en liten by ved kysten: hus med saltak
-        cz = -rng.uniform(5, 92); cx = float(np.interp(cz, z[::-1, 0], kyst[::-1, int(KYST / b.dx)])) + rng.uniform(9, 27); w, l, h = rng.uniform(1.3, 1.9), rng.uniform(1.6, 2.8), rng.uniform(1.5, 2.6); i = (np.abs(x - cx) < w) & (np.abs(z - cz) < l)
-        if i.sum() < 4 or m0[i].min() < .8 or by[i].max() > 0: continue
+    m0 = myk(3, 8, x - kyst) * (H < 15); by = np.zeros_like(H); tak = np.zeros_like(H); rng = np.random.default_rng(4)
+    hus = []
+    for _ in range(900):       # en liten by ved kysten: hus med saltak, tettest ned mot sjøen
+        cz = -rng.uniform(6, 104); fra = 7 + 40 * rng.uniform(0, 1) ** 1.5; cx = float(np.interp(cz, z[::-1, 0], kyst[::-1, int(KYST / b.dx)])) + fra; w, l, h = rng.uniform(1.2, 1.8), rng.uniform(1.6, 2.6), rng.uniform(1.4, 2.3); i = (np.abs(x - cx) < w) & (np.abs(z - cz) < l)
+        if i.sum() < 4 or m0[i].min() < .8 or any(abs(cx - u) < 4.6 and abs(cz - v) < 8.5 for u, v in hus) or len(hus) > 74: continue
+        hus.append((cx, cz))
         t = 1 - np.abs(x[i] - cx) / w; by[i] = h + 1.2 * t; tak[i] = rng.uniform(.2, 1)
-    grunn = H.copy(); H = H + by; W = bolger(x, z, pa).astype(F); vaat = (H < W) & (x < kyst + 7); b.H = H; m = Mark(b); m.gras(.9); m.stein(20, 36); m.strand(2.6); m.bunn(); m.paa('#f0ece4', (by > 0) * 1.); m.paa(farge(tak, (0, '#8c3f30'), (.5, '#b2563d'), (1, '#5d6670')), (by > 1.6) * 1.); b.lys(m.al)
-    c = b.sjo(vis=.5); dyp = np.maximum(W - H, 0); b.H = np.where(vaat, W, H).astype(F); N = normal(b.H, b.dx, b.dz); so = np.array((-.62, .52, .46)); so /= np.linalg.norm(so); g = (N @ so.astype(F)) / so[1]; c = c * klem(1 + 1.25 * (g - 1), .35, 1.9)[..., None]; c = c + lin('#e8f6fb') * (klem(g - 1.18, 0, .5) * .5)[..., None]
+    grunn = H.copy(); H = H + by; W = bolger(x, z, pa).astype(F); vaat = (H < W) & (x < kyst + 7); b.H = H; m = Mark(b); m.gras(.9); m.stein(20, 36); m.strand(2.6); m.bunn(); m.paa('#f0ece4', (by > 0) * 1.); m.paa(farge(tak, (0, '#8a4637'), (.35, '#a9604a'), (.6, '#6f6a66'), (.8, '#8d8377'), (1, '#555f69')), (by > 1.6) * 1.); b.lys(m.al)
+    c = b.sjo(vis=.5); c = bl(c, gaussian_filter(c, (0, 15 / b.dx, 0)), myk(16, 30, -H)[..., None]); dyp = np.maximum(W - H, 0); b.H = np.where(vaat, W, H).astype(F); N = normal(b.H, b.dx, b.dz); so = np.array((-.62, .52, .46)); so /= np.linalg.norm(so); g = (N @ so.astype(F)) / so[1]; c = c * klem(1 + 1.25 * (g - 1), .35, 1.9)[..., None]; c = c + lin('#e8f6fb') * (klem(g - 1.18, 0, .5) * .5)[..., None]
     if pa: top = myk(7.5, 11.5, W) * (x > 225) * myk(-.35, .25, fbm(x * .35, z * .30, 4, s=8) + .25 * myk(247, 254, x)); c = bl(c, lin('#f4fbfd') * 1.15, klem(top * .95 + .6 * myk(4, 11, W) * (x > 248) * myk(-.1, .3, fbm(x * .5, z * .22, 3, s=18)))[..., None])
     skum = np.exp(-dyp / .8) * myk(-.25, .25, fbm(x * .2, z * .24, 3, s=7) + .2); c = bl(c, lin('#f2fafc') * 1.1, (skum * .7)[..., None]); b.L = np.where(vaat[..., None], c, b.lys(m.al, sol=(-.62, .52, .46), styrke=2.55, hs=.9, rekk=36)).astype(F); b.hav = -1e5; b.S = b.L
     # snittet: berget under, vannet over

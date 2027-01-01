@@ -6,3 +6,4 @@
 .pl .b3-strek,.pl .b3-merker{z-index:1}
 .pl-natt{fill:#071a33;opacity:0;transition:opacity .4s}[data-theme=dark] .pl-natt{opacity:.38}
 [data-theme=dark] .pl-sky{filter:brightness(.55)}
+.dialog details{border-top:1px solid var(--linje)}.dialog summary{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15.5px;font-weight:700;cursor:pointer;list-style:none}.dialog summary::-webkit-details-marker{display:none}.dialog summary::before{content:"";width:7px;height:7px;margin:0 3px;border:solid var(--dempet);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s}.dialog details[open] summary::before{transform:rotate(45deg)}.dialog summary:focus-visible{outline:3px solid var(--bla);outline-offset:-3px;border-radius:8px}.dialog details + h3{padding-top:12px;border-top:1px solid var(--linje)}

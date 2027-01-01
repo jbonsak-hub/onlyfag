@@ -22,7 +22,7 @@ export function subduksjon(o) {
   const FF = ['#ffd257', '#ff8a5c', '#b58cf0'];
 
   return {
-    fokus: i => inn(sA + FOKUS[i][0], FOKUS[i][1]),
+    fokus: i => inn(sA + FOKUS[i][0], FOKUS[i][1]), fjern: (S, i) => fjernvulkaner(S)[i],
     bygg(b, S) {
       const O = over(S), e = slutt(S);
       // himmel, hav og land bak snittflaten
