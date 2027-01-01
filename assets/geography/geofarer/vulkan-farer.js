@@ -56,11 +56,11 @@ export default async function (rigg, ctx) {
   /** Fra kartet til 3D: kameraet skal først se rett ned i samme målestokk som kartet. Steget har allerede begynt å flytte kameraet, så det må stoppes. Kortet vrir seg korteste vei. */
   function ovenfra(x) { const k = { ...ctx.k, ...x.k }, o = rigg.ovenfra(x.blokk, k); o.az = k.az + (((o.az - k.az) % 360) + 540) % 360 - 180; ctx.flytt(o, 0); }
   /** 3D-laget kommer fram i neste bilde, og da må det tegnes med en gang. Er ikke scenen ferdig laget, blir kartet stående til den er det, og så begynner steget forfra. */
-  function ventPaa(n) {
+  function ventPaa(n, hopp) {
     const nr = zoomNr, t0 = performance.now(), hold = () => { if (nr === zoomNr && !N[n]?.klar) rigg.vis('kart', true); }; hold(); requestAnimationFrame(() => { hold(); if (nr === zoomNr) ctx.be(); });
-    if (!N[n]?.klar) klar(n).then(() => { if (nr !== zoomNr) return; if (performance.now() - t0 > 500) ctx.gaa(ctx.nr, { om: true }); else { rigg.vis('3d'); ctx.be(); } }, () => {});
+    if (!N[n]?.klar) klar(n).then(() => { if (nr !== zoomNr) return; if (!hopp && performance.now() - t0 > 500) ctx.gaa(ctx.nr, { om: true }); else { rigg.vis('3d'); ctx.be(); } }, () => {});
   }
-  let zoomNr = 0, sc = 0, paaKart = false; for (const x of steg) { const inn = x.inn, n = sc = x.s?.scene ?? sc; x.inn = (c, o) => { zoomNr++; const fra = paaKart, midt = rigg.paa === 'kart'; paaKart = !!x.kart; if (x.blokk && (fra || midt)) { if (midt) ovenfra(x); ventPaa(n); } if (x.kart && (x.skarpt || rigg.K?.naer)) rigg.kart().then(K => K.skarpt(x.skarpt || null)); inn?.(c, o); }; }
+  let zoomNr = 0, sc = 0, paaKart = false; for (const x of steg) { const inn = x.inn, n = sc = x.s?.scene ?? sc; x.inn = (c, o) => { zoomNr++; const fra = paaKart, midt = rigg.paa === 'kart'; paaKart = !!x.kart; if (x.blokk && (fra || midt)) { if (midt) ovenfra(x); ventPaa(n, o.hopp); } if (x.kart && (x.skarpt || rigg.K?.naer)) rigg.kart().then(K => K.skarpt(x.skarpt || null)); inn?.(c, o); }; }
   // Kartet følger avstanden når man drar i spaken
   let forrige = null; function folg(k, pro, S, t, K) { if (forrige !== S.fAvst) { forrige = S.fAvst; const d = avstand(S.fAvst); K.fly({ lat: bl(VESUV[0], 24, myk(3.2, 4.2, S.fAvst)), lon: VESUV[1], zoom: klem(K.kmZoom(2.75 * d), .92, K.maks) }, { ms: 0 }); } rekkevidde(k, pro, S, t, K); }
 
