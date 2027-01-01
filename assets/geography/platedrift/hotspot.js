@@ -26,7 +26,7 @@ export function form(S) {
 
 export function hotspot() {
   // ---- søylen av varmt berg: ett omriss for hver tone, fra ytterst (u = 0) til innerst (1) ----
-  const TUNG = 148, hode = S => { const spre = myk(.74, 1, S.sk); return { y: blend(820, TUNG - 24, klem(S.sk / .84) ** .9), b: blend(56, 214, spre), h: blend(128, 92, spre), spre }; };
+  const TUNG = 148, hode = S => { const spre = myk(.74, 1, S.sk); return { y: blend(486, TUNG - 24, klem(S.sk / .84) ** .9), b: blend(56, 214, spre), h: blend(128, 92, spre), spre }; };
   const omriss = (S, u) => { const { y, b, h } = hode(S), B = b * (1 - .5 * u), T = 34 * (1 - .62 * u), n = y + h * (1 - .22 * u), t = y + 10 * u; const R = [[0, t], [B * .5, t + h * .02], [B * .86, t + h * .12], [B, t + h * .33], [B * .8, t + h * .55], [blend(T, B, .34), t + h * .76], [T * 1.35, n + h * .12], [T, n + h * .5], [T * .96, n + h * 1.2], [T * 1.1, n + 420], [T * 1.25, n + 900]], L = R.slice(1).map(([x, v]) => [-x * 1.06, v]).reverse(); return kurve([...L, ...R]) + 'Z'; };
   // magmaens vei opp gjennom plata og vulkanen. Gangen sitter i plata og flytter seg med den.
   const vei = (F, v, kald) => { const y0 = F.under(v.X) + 6, y1 = kald ? Math.max(3.5, v.topp + 2.5) : v.topp + 2.5, s = x => v.X + x; return rekke(0, 1, 26, u => [s(5 * Math.sin(u * 5.2 + v.i) * (1 - u) ** .6), blend(y0, y1, u)]); };
