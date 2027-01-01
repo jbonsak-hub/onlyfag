@@ -1,6 +1,6 @@
 """Jordkloden med et stykke skåret ut, og verdenskartet med platene.
 Bruk: python kloden.py repo mappe [klode] [verden] [alder] [land]. Kartet er nettstedets eget relieffkart, platene er linjene fra
-fagsamtale/data, og havbunnens alder er bildet i google-earth/age-of-lithosphere.kmz. «land» er kartet som flyttes i Pangea-figuren."""
+fagsamtale/data, og havbunnens alder er bildet i google-earth/age-of-lithosphere.kmz. «land» lager pangea.webp, kartet som flyttes i Pangea-figuren."""
 import sys, json
 from tegner import *
 from PIL import Image
