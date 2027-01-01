@@ -21,7 +21,7 @@ export default async function (rigg, ctx) {
       s: { scene: 31, ma: 270, ofast: 1, oslitt: 4, osno: 1, onaer: 1 }, ms: 18800, spor: { ma: [0, 10], ofast: [800, 4200, 'myk', 0], oslitt: [5200, 8000, 'myk', 0], osno: [11600, 2400, 'myk', 0], onaer: [15200, 3600, 'lin', 0] }, k: { x: 20, y: 24, z: -130, d: mobil ? 860 : 880, az: -13, el: 10, fov: 30, bredt: 1.3 }, kms: 2200,
       styr: [{ type: 'spill', navn: 'Slitt bort', var: 'oslitt', fra: 0, til: 4, sek: 8, vis: v => fmt(v, 1) + ' km' }],
       m: [{ id: 'nord', t: 'Nordmarka', p: () => ctx.s.oslitt > 3.6 && !naer ? h(31, 10, -150)() : null, d: [10, -80] }, { id: 'kammer', t: 'Magmakammer', p: () => ctx.s.ofast < .8 ? [-4, -18, 1] : null }, { id: 'fast', t: 'Størknet magma', p: () => naer ? [20, -84, 0] : ctx.s.ofast >= .8 ? [-4, -22, 1] : null }, { id: 'for', t: 'Bakken den gangen', p: () => ctx.s.oslitt > 1.2 && SC[31] && !naer ? [-150, SC[31].gammel(-150, 0), 1] : null, d: [-10, -34], klasse: 'navn' }] },
-    { t: 'Ørken ved Mjøsa', p: 'Norge drev sakte nordover og lå nå der Sahara ligger i dag. Vinden la opp røde sanddyner.\nSanden er blitt til stein, og den ligger fortsatt ved Brumunddal.',
+    { t: 'Ørken ved Mjøsa', p: 'For rundt 260 millioner år siden lå Norge like langt nord som Sahara ligger i dag. Her var det ørken, og vinden la opp røde sanddyner.\nSanden er blitt til stein, og den ligger fortsatt ved Brumunddal.',
       s: { scene: 33, ma: 260, odyne: 300 }, ms: 24000, spor: { ma: [0, 10], odyne: [0, 24000, 'lin', 0] }, k: { x: 14, y: -22, z: -130, d: mobil ? 820 : 850, az: -16, el: 17, fov: 30, bredt: 1.3 }, kms: 2200,
       m: [{ id: 'dyne', t: 'Sanddyner', p: h(33, 60, -120), d: [0, -84] }, { id: 'stein', t: 'Sandstein', p: [60, -48, 1] }] },
   ];

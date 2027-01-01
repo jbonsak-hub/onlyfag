@@ -8,8 +8,8 @@ const mobil = innerWidth < 700, AAR = 11300;
 /* Steder i siste steg: hva berget er, og når det ble til (millioner år siden) */
 const STEDER = [
   { t: 'Galdhøpiggen', p: [61.636, 8.313], ma: 425, f: 'Berget på toppen ble skjøvet mer enn 300 kilometer hit da Norge og Grønland kolliderte.' },
-  { t: 'Hornelen', p: [61.856, 5.247], ma: 395, f: 'Grus og stein som raste ned fra den gamle fjellkjeden og ble presset til hardt fjell.' },
-  { t: 'Gaustatoppen', p: [59.85, 8.65], ma: 1500, f: 'Sand fra ei strand uten liv. Noen steder i Telemark ser du fortsatt bølgene som formet sanden.' },
+  { t: 'Hornelen', p: [61.856, 5.247], ma: 395, f: 'Sand og grus som elver førte ned fra den gamle fjellkjeden. Lagene ble presset sammen til hardt fjell.' },
+  { t: 'Gaustatoppen', p: [59.85, 8.65], ma: 1500, f: 'Sand fra ei strand uten planter og dyr. Noen steder i Telemark ser du fortsatt merkene etter bølgene.' },
   { t: 'Nordmarka', p: [60.12, 10.66], ma: 270, f: 'Størknet magma. Går du på ski her, går du inne i et gammelt magmakammer.' },
   { t: 'Brumunddal', p: [60.92, 10.98], ma: 260, f: 'Rød sandstein. Den er laget av sanddyner fra da Norge var ørken.' },
   { t: 'Slemmestad', p: [59.78, 10.49], ma: 500, f: 'Svart skifer med trilobitter. Den var havbunn da Norge lå langt sør på kloden.' },

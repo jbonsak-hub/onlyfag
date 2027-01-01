@@ -19,7 +19,7 @@ export default async function (rigg, ctx) {
   return {
     s0: { jern: .2, kl: 0, sl: 0, hav: 0, slam: 0, is2: 0 }, klar,
     steg: [
-      { t: 'De eldste steinene', p: 'Jorda er over halvannen milliard år gammel når de eldste steinene i Norge blir til. De ligger i <b>Finnmark</b>. Sør-Norge finnes ikke ennå.\nHavet er fullt av jern fra varme kilder på bunnen. Jernet legger seg i striper og blir til <b>jernmalm</b>, som den ved Kirkenes.',
+      { t: 'De eldste steinene', p: 'Jorda er over halvannen milliard år gammel når de eldste steinene i Norge blir til. De aller eldste ligger i <b>Finnmark</b>. Sør-Norge finnes ikke ennå.\nHavet er fullt av jern fra varme kilder på bunnen. Jernet legger seg i striper og blir til <b>jernmalm</b>, som den ved Kirkenes.',
         s: { scene: 10, ma: 2900, klode: 0, jern: 1 }, spor: { ma: [0, 2600, 'myk', 0], jern: [1200, 7000, 'lin', .15] }, ms: 8200, k: hav, mms: 1900,
         m: [{ id: 'vann', t: 'Varmt, jernrikt vann', p: [-120, -14, 0], d: [-10, -66] }, { id: 'malm', t: 'Jernmalm', p: () => U ? [-214, U.hoyde(-214, 0) - 4, 1] : null, d: [26, 50] }, { id: 'land', t: 'Bart fjell, ingen planter', p: () => U ? [146, U.hoyde(146, -120), -120] : null, d: [10, -52] }] },
       { t: 'En glemt fjellkjede', p: 'For en milliard år siden ble Sør-Norge klemt sammen. Jordskorpa ble tykkere, og en bred fjellkjede reiste seg.\nDypt nede i fjellene størknet smeltet stein, <b>magma</b>, til <b>granitt</b>. Monolitten i Vigelandsparken er hogd ut av slik granitt.',

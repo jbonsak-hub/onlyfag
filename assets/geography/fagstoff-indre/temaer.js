@@ -29,7 +29,7 @@ export const ORD = {
   glidegrense: ['Glidegrense', 'Plategrense der to plater glir sidelengs forbi hverandre. Heter også transform plategrense. Fastlåsing og plutselige brudd kan gi sterke jordskjelv.'],
   magma: ['Magma', 'Delvis eller helt smeltet bergart under jordoverflaten, ofte med krystaller og oppløste gasser.'],
   lava: ['Lava', 'Magma som har nådd jordoverflaten. Lava kan fortsatt inneholde gasser.'],
-  magmakammer: ['Magmakammer', 'Hulrom og sprekker i berget der magma samler seg. Når kammeret tømmes, kan toppen av vulkanen falle inn. Den store gropa kalles en kaldera.'],
+  magmakammer: ['Magmakammer', 'Et område nede i berget der magma samler seg. Det meste er en glovarm grøt av krystaller med smeltet stein imellom. Når mye tømmes ut, kan toppen av vulkanen falle inn. Den store gropa kalles en kaldera.'],
   skjoldvulkan: ['Skjoldvulkan', 'Bred vulkan med slake sider, vanligvis bygd opp av mange utbrudd med tyntflytende basaltlava.'],
   stratovulkan: ['Stratovulkan', 'Bratt, lagdelt vulkan bygd opp av lava og løsmasser. Kalles også kjeglevulkan. Seig og gassrik magma kan gi eksplosive utbrudd.'],
   aske: ['Aske', 'Knust stein og glass fra et eksplosivt utbrudd. Fellesordet for aske, sand og steiner fra en vulkan er tefra.'],
@@ -58,7 +58,7 @@ export const GRENSER = [
   { id: 'havhav', type: 'kol', t: 'Havbunn mot havbunn', form: 'Dyphavsgrop og øybue', sted: 'Marianene', skjelv: 'Grunne og dype', vulkan: 'En bue av øyer', lenke: drift('marianene'),
     p: ['Den eldste plata er kaldest og tyngst, så det er den som synker. Slik ble Marianegropa til, 10 935 meter under havflata.', 'Vulkaner vokser opp fra havbunnen. Når de når over vannet, blir de en [[øybue]].'] },
   { id: 'kontkont', type: 'kol', t: 'Kontinent mot kontinent', form: 'Høy fjellkjede og tykk skorpe', sted: 'Himalaya', skjelv: 'Mange og kraftige', vulkan: 'Nesten ingen', lenke: drift('himalaya'),
-    p: ['Begge er for lette til å synke. Skorpa presses sammen, foldes og skyves i flak over hverandre. Det kalles [[fjellkjede|fjellkjedefolding]].', 'India møtte Asia for 60–50 millioner år siden og presser fortsatt.'] },
+    p: ['Et helt kontinent er for lett til å synke. Skorpa presses sammen, foldes og skyves i flak over hverandre. Det kalles [[fjellkjede|fjellkjedefolding]].', 'India møtte Asia for 60–50 millioner år siden og presser fortsatt.'] },
   { id: 'rygg', type: 'spr', t: 'Havbunnen deler seg', form: 'Midthavsrygg og ny havbunn', sted: 'Den midtatlantiske ryggen', skjelv: 'Grunne', vulkan: 'Mange, mest under vann', lenke: drift('atlanterhavet'),
     p: ['Platene glir fra hverandre, og varmt berg stiger opp imellom. Da synker trykket, og litt av det smelter.', 'Magmaen størkner til ny havbunn langs [[midthavsrygg|midthavsryggen]]. På Island stikker ryggen opp av havet.'] },
   { id: 'rift', type: 'spr', t: 'Et kontinent deler seg', form: 'Riftdal', sted: 'Øst-Afrika', skjelv: 'Grunne', vulkan: 'Noen', lenke: drift('atlanterhavet'),
@@ -76,8 +76,8 @@ export const NORGE = [
   ['fjellkjede', '430–400', 1, 'To kontinenter kolliderer', 'Skandinavia og Grønland støter sammen, og [[kaledonske|en fjellkjede]] reiser seg. [[skyvedekke|Flak av berg]] skyves inn over landet.'],
   ['oslofeltet', '310–260', 1, 'Oslofeltet sprekker', 'Skorpa strekkes og synker, og det kommer vulkaner fra Langesund til Mjøsa.'],
   ['nordsjoen', '160–140', 1, 'Opphavet til oljen', 'Svart slam med døde alger samler seg i Nordsjøen. Mye senere blir det til olje.'],
-  ['atlanteren', '55', 1, 'Atlanterhavet åpner seg', 'Norge og Grønland glir fra hverandre, og havet imellom blir stadig bredere.'],
-  ['istid', '2,6', 1, 'Istidene begynner', 'Isen vokser og smelter 40–50 ganger. Den graver ut daler og fjorder.'],
+  ['atlanteren', '55', 1, 'Atlanterhavet når Norge', 'Norge og Grønland glir fra hverandre, og havet imellom blir stadig bredere. Lenger sør er Atlanterhavet mye eldre.'],
+  ['istid', '2,6', 1, 'Istidene begynner', 'Isen vokser og smelter, kanskje 40–50 ganger. Den graver ut daler og fjorder.'],
   ['strandlinjer', 'I dag', 0, 'Landet stiger', 'Isen som tynget landet, er borte. Det hever seg fortsatt, opptil 7 mm i året.'],
 ];
 export const TEMAER = [
