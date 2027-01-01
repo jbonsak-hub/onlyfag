@@ -1,12 +1,10 @@
 /* Tegnebrettet: SVG-laget alle tegningene ligger i, med kamera, navn og et lerret for røyk, dråper og bølger.
    En tegning er { bygg(b, S), liv(k, S, t, T), lever(S) }. bygg går gjennom delene i samme rekkefølge hver gang, og brettet endrer bare det som er nytt. Da koster en tegning i ro ingenting.
    Lerretet over tegner det som rører seg hele tida. Alt der regnes ut fra tida, så et stillbilde blir likt hver gang. */
-import { klem } from '../trinn/trinn.js?v=1';
+import { klem, skala } from '../trinn/trinn.js?v=1';
 import { lagDel } from '../trinn/rigg.js?v=1';
 const NS = 'http://www.w3.org/2000/svg', el = n => document.createElementNS(NS, n), r1 = v => Math.round(v * 10) / 10;
 export const mobil = innerWidth < 700;
-/** Hvor mye større kortet og navnene er på storskjerm. Samme regel står i platedrift.css */
-export const skala = () => innerWidth < 1440 || innerHeight < 810 ? 1 : Math.min(2.4, innerWidth / 1440, innerHeight / 810);
 
 /* ---------- tall og linjer ---------- */
 export const fro = i => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
@@ -76,7 +74,7 @@ export class Tavle {
   }
   maal() { this.W = this.el.clientWidth || 1; this.H = this.el.clientHeight || 1; const d = this.d = Math.min(devicePixelRatio || 1, 1.75); this.c.width = Math.round(this.W * d); this.c.height = Math.round(this.H * d); this.s = 0; this.sk = skala(); for (const g of this.merker.values()) g.w = g.h = null; }
   /** K: midten av utsnittet (x, y), bredden (d) og høyden i forhold til bredden (a). Utsnittet legges i den ledige delen ved siden av kortet. */
-  kamera(K) { const [v, t0, h, b] = this.R.f || [0, 0, 0, 0], { W, H } = this, t = t0 * this.sk, fw = Math.max(60, W - v - h), fh = Math.max(60, H - t - b), s = Math.min(fw / K.d, fh / (K.d * K.a)), vx = K.x - (v + fw / 2) / s, vy = K.y - (t + fh / 2) / s; if (s === this.s && vx === this.vx && vy === this.vy) return; Object.assign(this, { s, vx, vy }); this.svg.setAttribute('viewBox', `${vx.toFixed(2)} ${vy.toFixed(2)} ${(W / s).toFixed(2)} ${(H / s).toFixed(2)}`); }
+  kamera(K) { const [v, t, h, b] = this.R.f || [0, 0, 0, 0], { W, H } = this, fw = Math.max(60, W - v - h), fh = Math.max(60, H - t - b), s = Math.min(fw / K.d, fh / (K.d * K.a)), vx = K.x - (v + fw / 2) / s, vy = K.y - (t + fh / 2) / s; if (s === this.s && vx === this.vx && vy === this.vy) return; Object.assign(this, { s, vx, vy }); this.svg.setAttribute('viewBox', `${vx.toFixed(2)} ${vy.toFixed(2)} ${(W / s).toFixed(2)} ${(H / s).toFixed(2)}`); }
   /** Viser tegningen D med tilstanden S. Bygges bare på nytt når tallene i S endrer seg. Er D.speil satt, vises alt speilvendt, også navnene: høyre blir venstre. */
   bilde(D, S, t, K) {
     const m = this.m = D.speil ? -1 : 1; this.kamera(m < 0 ? { ...K, x: -K.x } : K); if (this.D !== D) { this.D?.b && (this.D.b.rot.style.display = 'none'); this.D = D; for (const g of this.merker.values()) if (g.ut) g.m = { ...g.m, p: g.p }; // navn på vei ut hører til den forrige tegningen
@@ -98,11 +96,11 @@ const flybilde = (rigg, v) => { if (v || rigg.K) rigg.kart().then(K => { if (!v 
 /** Kartene viser terrenget, over og under vann. Navn som har avstand til stedet (d) får strek og prikk, som i tegningene, og alle navn holder seg i den ledige delen av kartet.
     v er kartet i et steg. fri på et navn gir ingen strek. m kan være en funksjon når navnene avhenger av hva eleven har svart. */
 // Navnene leses på nytt når kartet er framme. På Hawaii kan eleven ha svart i mellomtiden, og da skal alderen være med.
-const kartvis = (rigg, v) => { const navn = () => typeof v.m === 'function' ? v.m() : v.m || [], m = navn(); return { visning: 't', ...v, get m() { return navn(); }, over(k, pro, S, t, K) {
-  if (!K.m) return; v.over?.(k, pro, S, t, K); const G = rigg.kml || [], sk = skala(), [fv, ft0, fh, fb] = rigg.f || [0, 0, 0, 0], ft = ft0 * sk, W = K.el.clientWidth, H = K.el.clientHeight; let nytt = false; k.globalAlpha = 1; k.lineCap = 'round'; k.setLineDash([]);
-  m.forEach((n, i) => { const g = G[i], e = g?.e.firstChild; if (!e) return; if (g.W !== W || g.H !== H) { g.W = W; g.H = H; g.w = e.offsetWidth; g.h = e.offsetHeight; } g.t0 ??= performance.now(); const [x, y, syn] = pro(...n.p), f = mobil ? .8 : sk, d = n.d || [0, 0], a = fv + g.w / 2 + 8, c = ft + g.h / 2 + 6, X = klem(x + d[0] * f, a, Math.max(a, W - fh - g.w / 2 - 8)), Y = klem(y + d[1] * f, c, Math.max(c, H - fb - g.h / 2 - 8)), dx = X - x, dy = Y - y; if (Math.abs(dx - g.d[0]) + Math.abs(dy - g.d[1]) > .4) { g.d = [dx, dy]; nytt = true; }
+const kartvis = (rigg, v) => { const navn = () => typeof v.m === 'function' ? v.m() : v.m || [], m = navn(); const ut = { visning: 't', ...v, get m() { return navn(); }, over(k, pro, S, t, K) {
+  if (!K.m) return; v.over?.(k, pro, S, t, K); const G = rigg.kml || [], sk = skala(), [fv, ft, fh, fb] = rigg.f || [0, 0, 0, 0], W = K.el.clientWidth, H = K.el.clientHeight; let nytt = false; k.globalAlpha = 1; k.lineCap = 'round'; k.setLineDash([]);
+  m.forEach((n, i) => { const g = G[i], e = g?.e.firstChild; if (!e) return; if (g.W !== W || g.H !== H) { g.W = W; g.H = H; g.w = e.offsetWidth; g.h = e.offsetHeight; } g.t0 ??= performance.now(); const [x, y, syn] = pro(...n.p), f = mobil ? .8 : sk, d = n.d || [0, 0], a = fv + g.w / 2 + 8, c = ft + g.h / 2 + 6, X = klem(x + d[0] * f, a, Math.max(a, W - fh - g.w / 2 - 8)), Y = klem(y + d[1] * f, c, Math.max(c, H - fb - g.h / 2 - 8)), dx = X - x, dy = Y - y; if (Math.abs(dx - g.d[0]) + Math.abs(dy - g.d[1]) > .4) { g.d = [dx, dy]; g.egen = nytt = true; }
     if (!syn || !n.d || n.klasse || n.fri || Math.abs(dx) < g.w / 2 + 6 && Math.abs(dy) < g.h / 2 + 12) return; k.globalAlpha = rigg.ctx.rolig.matches ? 1 : klem((performance.now() - g.t0) / 400); for (const [s, b] of [['#06131fb0', 4], ['#fff', 1.7]]) { k.strokeStyle = s; k.lineWidth = b * sk; k.beginPath(); k.moveTo(x, y); k.lineTo(X, Y); k.stroke(); } k.fillStyle = '#fff'; k.strokeStyle = '#06131f'; k.lineWidth = 1.4 * sk; k.beginPath(); k.arc(x, y, 3.6 * sk, 0, 7); k.fill(); k.stroke(); });
-  if (nytt) rigg.tegnKartmerker(); } }; };
+  if (nytt) rigg.tegnKartmerker(); } }; ut.over.egen = true; return ut; };
 /** En fane: tegningen D og stegene. Navnene i et steg (m) kommer når kameraet nesten er framme, eller etter mms (alle) eller vent (ett navn), så de ikke peker på noe som ikke er der ennå. */
 export function lagFane(rigg, D, { steg, s0, k0, mer = {} }) {
   const T = rigg.tavle ??= new Tavle(rigg); for (const x of steg) if (x.kart) x.kart = kartvis(rigg, x.kart);
@@ -114,4 +112,4 @@ export function lagFane(rigg, D, { steg, s0, k0, mer = {} }) {
   del.inn = function (x, n, o) { flybilde(rigg, x.skarpt); inn.call(this, x, n, o); if (x.kart) rigg.sS = rigg.ctx.s; }; return del;
 }
 /** Brukes som inn på et kartsteg: kartet vises først bredt (steget sitt eget kart), og så kommer ett rolig zoom inn til naer. */
-export const zoomTil = (rigg, naer, vent = 2600) => (ctx, o) => { if (o.tilbake || ctx.rolig.matches) rigg.visKart(kartvis(rigg, naer), ctx.rolig.matches); else rigg.etter(vent, () => rigg.visKart(kartvis(rigg, { ms: 2800, ...naer }))); };
+export const zoomTil = (rigg, naer, vent = 2600) => (ctx, o) => { if (o.tilbake || ctx.rolig.matches) rigg.visKart(kartvis(rigg, naer), ctx.rolig.matches); else { const nr = rigg.kartNr; rigg.kart().then(() => { if (nr === rigg.kartNr) rigg.etter(vent, () => rigg.visKart(kartvis(rigg, { ms: 2800, ...naer }))); }, () => {}); } };

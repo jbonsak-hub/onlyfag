@@ -4,6 +4,8 @@
    Motoren flytter tallene jevnt fra der de er til dit de skal, så bildet aldri hopper. */
 export const klem = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 export const fmt = (v, d = 0) => v.toLocaleString('nb-NO', { minimumFractionDigits: d, maximumFractionDigits: d });
+/** Hvor mye større tekst, knapper og avstander er på storskjerm. Regelen står også i trinn.css. */
+export const skala = () => innerWidth < 1440 || innerHeight < 810 ? 1 : Math.min(2.4, innerWidth / 1440, innerHeight / 810);
 const KURVE = { lin: u => u, myk: u => u * u * (3 - 2 * u), ut: u => 1 - (1 - u) ** 3, inn: u => u * u, smell: u => 1 - (1 - u) ** 5 };
 const IKON = { v: '<path d="M15 5l-7 7 7 7"/>', igjen: '<path d="M4 11a8 8 0 1 1 2.3 6M4 5v6h6"/>', full: '<path d="M8 3H3v5m13-5h5v5M8 21H3v-5m13 5h5v-5"/>', lys: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>', spill: '<path d="M8 5l11 7-11 7z" fill="currentColor"/>', pause: '<path d="M8 5v14M16 5v14"/>', lukk: '<path d="m6 6 12 12m0-12L6 18"/>' };
 export const ikon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
@@ -25,7 +27,7 @@ export function start(o) {
   const kapittel = n => { const l = del.kapitler || del.avsnitt, r = del.kapitler ? faner : avs; if (!l) return [0, del.steg.length]; let j = l.length - 1; while (l[j].fra > n) j--; if (r && r.children[j]?.getAttribute('aria-selected') !== 'true') merkFane(r.children[j]); return [l[j].fra, l[j + 1]?.fra ?? del.steg.length]; };
 
   // Kortet dekker litt av scenen. Kameraet sikter på midten av den ledige delen.
-  const fri = () => { const W = app.clientWidth, H = app.clientHeight, r = kort.getBoundingClientRect(); return innerWidth <= 700 ? [0, avs && !avs.hidden ? 82 : 46, 0, Math.round(H - r.top)] : [Math.round(r.right), 50, 0, 0]; };
+  const fri = () => { const W = app.clientWidth, H = app.clientHeight, r = kort.getBoundingClientRect(); return innerWidth <= 700 ? [0, avs && !avs.hidden ? 82 : 46, 0, Math.round(H - r.top)] : [Math.round(r.right), Math.round(50 * skala()), 0, 0]; };
   let friNaa = null; const maalFri = straks => { const f = fri(); if (!del || friNaa && f.every((v, i) => Math.abs(v - friNaa[i]) < 2)) return; const fra = friNaa; friNaa = f; if (straks || !fra || rolig.matches) { del.fri(f); be(); } else { const t0 = performance.now(), g = n => { const u = KURVE.myk(klem((n - t0) / 420)); if (friNaa !== f) return; del.fri(f.map((v, i) => fra[i] + (v - fra[i]) * u)); be(); if (u < 1) requestAnimationFrame(g); }; requestAnimationFrame(g); } };
   new ResizeObserver(() => maalFri()).observe(kort); new ResizeObserver(() => { if (innerWidth < 700 !== smal && del) return omlast(); friNaa = null; del?.maal?.(); maalFri(true); midt(faner); midt(avs); be(); }).observe(app);
   // Delene velger utsnitt og plass til navn etter bredden når de lages. Snur man telefonen, åpnes siden derfor på nytt i samme steg.
