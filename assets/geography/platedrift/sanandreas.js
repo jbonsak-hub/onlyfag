@@ -9,7 +9,7 @@ const rund = p => { const u = p.slice(0, 2); for (let i = 0; i + 3 < p.length; i
 export default rigg => {
   const D = glide(), pil = (...punkter) => ({ punkter, strek: '#fff', bredde: 6, pil: true, vent: 300, ms: 800 });
   return lagFane(rigg, D, {
-    s0: { g: 0, br: 0, las: 0, bol: 0, pil: 0, pg: 0 }, k0: { x: 62, y: -92, d: 500 },
+    s0: { g: 0, br: 0, las: 0, bol: 0, pil: 0, pg: 0 }, k0: { x: 62, y: -92, d: 500, a: .84 },
     steg: [
       { t: 'Los Angeles er på vandring', p: 'Los Angeles ligger på Stillehavsplata, mens San Francisco ligger på den nordamerikanske plata.\nHvert år kommer byene omtrent fem centimeter nærmere hverandre. Om rundt 15 millioner år kan de ligge side om side.', kart: { p: [34, -117], km: 9500, boks: { lat: 36, lon: -120, km: 1300 } }, inn: zoomTil(rigg, { p: [36, -120], km: 1250, lag: { plater: true }, m: [{ t: 'Stillehavsplata', p: [34.4, -123.3], klasse: 'plate' }, { t: 'Den nordamerikanske plata', p: [38.3, -116.6], klasse: 'plate' }, { t: 'Los Angeles', p: [34.05, -118.25], d: [-26, 58] }, { t: 'San Francisco', p: [37.77, -122.42], d: [-92, -26] }], figurer: [pil(-120.6, 34.2, -122.2, 35.7), pil(-118.4, 37.6, -117.1, 36.3)] }) },
       { t: 'Forbi hverandre', p: 'Her står vi i California og ser langs grensen mellom platene. De glir forbi hverandre, hver sin vei.\nEt slikt sted heter en <b>glidegrense</b>. En vei, en bekk og et gjerde krysser den.', s: { pil: 1, pg: 1 }, spor: { pil: [300, 700], pg: [300, 2600] }, ms: 3000, m: [{ t: 'Stillehavsplata', p: [-175, 16], klasse: 'plate' }, { t: 'Den nordamerikanske plata', p: [210, 16], klasse: 'plate' }] },

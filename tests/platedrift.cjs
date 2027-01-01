@@ -85,16 +85,18 @@ const REGLER = {
 
 // ---------- gjennomgang av stegene ----------
 const ULOV = [/PowerPoint|pensum|lærer|nettsted|Viten|som du ser|hva som skjer/i, /\bplaten\b|varmepunkt|Marianegropen/i, /\d\.\d/]; let titler = new Map();
-async function steg(p, del, [b, h], feil) {
+async function steg(p, del, [b, h], feil, bareTegnet) {
   await p.setViewportSize({ width: b, height: h }); await p.evaluate(async d => { trinn.bytt(d); await new Promise(r => { const f = () => document.getElementById('app').dataset.del === d && trinn.del?.id === d && document.getElementById('app').dataset.klar ? r() : setTimeout(f, 30); f(); }); await P.rute(); }, del);
   assert.equal(await p.evaluate(() => trinn.del.steg.length), FANER[del], `${del}: antall steg`);
   for (let n = 1; n <= FANER[del]; n++) {
+    if (bareTegnet && await p.evaluate(n => !!trinn.del.steg[n - 1].kart, n)) continue;
     const t0 = Date.now(), m = await p.evaluate(async n => { await P.gaa(n); await P.stille(trinn.del.steg[n - 1].kart ? 300 : 60); const r = e => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; }, rull = document.querySelector('.rull'), lag = document.querySelector('.scene > .paa');
-      return { t: document.querySelector('.kort h2').textContent, tekst: document.querySelector('.tekst').innerText, kort: r(document.querySelector('.kort')), verktoy: r(document.querySelector('.verktoy')), rull: rull.scrollHeight - rull.clientHeight, bredde: document.documentElement.scrollWidth, tegnet: !!lag && (lag.querySelectorAll('[data-feature]').length > 5 || !!lag.querySelector('canvas')), merker: P.merker() }; }, n);
+      return { t: document.querySelector('.kort h2').textContent, tekst: document.querySelector('.tekst').innerText, kort: r(document.querySelector('.kort')), verktoy: r(document.querySelector('.verktoy')), rull: rull.scrollHeight - rull.clientHeight, bredde: document.documentElement.scrollWidth, tegnet: !!lag && (lag.querySelectorAll('[data-feature]').length > 5 || !!lag.querySelector('canvas')), merker: P.merker(), pekt: trinn.del.steg[n - 1].kart ? [] : [...P.f('piler').flatMap(e => [...e.children]), ...P.f('fokus')].filter(P.syns).map(r) }; }, n);
     const hvor = `${del} ${n} «${m.t}» ${b}x${h}`, ord = m.tekst.trim().split(/\s+/).length, treff = (a, c) => Math.min(a[2], c[2]) - Math.max(a[0], c[0]) > 2 && Math.min(a[3], c[3]) - Math.max(a[1], c[1]) > 2;
     assert.ok(m.t && m.t.split(/\s+/).length <= 7 && ord >= 12 && ord <= 60, `${hvor}: tittel og ${ord} ord`); for (const u of ULOV) assert.ok(!u.test(m.t + ' ' + m.tekst), `${hvor}: ${u}`); if (titler.has(m.t)) assert.equal(titler.get(m.t), del + n, `${hvor}: overskriften er brukt før`); titler.set(m.t, del + n);
     if (process.env.VIS) console.log(`  ${hvor}: ${ord} ord, ${m.merker.length} navn, ${Date.now() - t0} ms`);
     assert.ok(m.tegnet, `${hvor}: figuren mangler`); assert.ok(m.rull <= 2, `${hvor}: teksten må rulles`); assert.ok(m.bredde <= b + 1, `${hvor}: siden er for bred`); assert.ok(m.kort[0] > -1 && m.kort[2] < b + 1 && m.kort[3] < h + 1, `${hvor}: kortet går utenfor`);
+    for (const q of m.pekt) assert.ok(q[0] >= 0 && q[1] >= 0 && q[2] <= b && q[3] <= h && !treff(q, m.kort), `${hvor}: en pil eller et skjelv er kuttet: ${q.map(Math.round)}`);
     m.merker.forEach(([a, q], i) => { assert.ok(q[0] >= -1 && q[1] >= -1 && q[2] <= b + 1 && q[3] <= h + 1, `${hvor}: «${a}» går utenfor bildet`); assert.ok(!treff(q, m.kort), `${hvor}: «${a}» ligger bak kortet`); assert.ok(!treff(q, m.verktoy), `${hvor}: «${a}» ligger bak knappene`); for (const [c, v] of m.merker.slice(i + 1)) assert.ok(!treff(q, v), `${hvor}: «${a}» og «${c}» overlapper`); });
   }
   assert.deepEqual(feil, [], `${del}: feil på siden`);
@@ -125,6 +127,6 @@ async function felles(p, base) {
     const ctx = await browser.newContext({ viewport: { width: 1066, height: 651 }, reducedMotion: 'reduce' }), feil = []; await ctx.route('**/*', r => r.request().url().startsWith(base) ? r.continue() : r.abort()); await ctx.addInitScript(hjelpere);
     const p = await ctx.newPage(); p.on('pageerror', e => feil.push(process.env.VIS ? e.stack : e.message)); p.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|ERR_BLOCKED|favicon|usage/.test(m.text() + m.location().url)) feil.push(m.text()); }); p.on('response', r => { if (r.status() >= 400) feil.push(`${r.status()} ${r.url()}`); });
     await p.goto(base + SIDE, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => document.getElementById('app').dataset.klar, null, { timeout: 30000 });
-    for (const d of kjor) { const t0 = Date.now(); if (d === 'felles') await felles(p, base); else { await steg(p, d, [402, 780], feil); await steg(p, d, [1066, 651], feil); await REGLER[d](p); await bruk(p, d); } assert.deepEqual(feil, [], `${d}: feil på siden`); console.log(`${d}: ok (${((Date.now() - t0) / 1000).toFixed(1)} s)`); }
+    for (const d of kjor) { const t0 = Date.now(); if (d === 'felles') await felles(p, base); else { await steg(p, d, [402, 780], feil); await steg(p, d, [1357, 651], feil, true); await steg(p, d, [1066, 651], feil); await REGLER[d](p); await bruk(p, d); } assert.deepEqual(feil, [], `${d}: feil på siden`); console.log(`${d}: ok (${((Date.now() - t0) / 1000).toFixed(1)} s)`); }
   } finally { await browser.close(); server?.close(); }
 })().catch(e => { console.error(e.message || e); if (process.env.VIS) console.error(e.stack); process.exit(1); });

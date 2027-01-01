@@ -25,7 +25,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke
 .oversikt{position:absolute;z-index:3;right:16px;bottom:16px;width:372px;transition:opacity .3s}.intro{padding:16px 19px 18px;border-radius:16px;background:var(--flate);box-shadow:var(--skygge)}.intro h2{font-size:20px;line-height:1.22;font-weight:750;letter-spacing:-.012em;margin-bottom:6px}.intro p{line-height:1.47;text-wrap:pretty}.innhold{display:none}.tema-paa .oversikt{opacity:0;visibility:hidden}
 
 /* temaet: tekst til venstre, én figur til høyre */
-.temaer{position:absolute;z-index:2;inset:54px 0 0;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}.tema-paa .temaer{opacity:1;visibility:visible;transition:opacity .5s .3s}
+.temaer{position:absolute;z-index:2;inset:54px 0 0;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}.tema-paa .temaer{opacity:1;visibility:visible;transition:opacity .4s .44s}
 .tema{position:absolute;inset:0;display:grid;grid-template-columns:var(--smal) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0 26px;padding:6px 20px 18px 20px}
 .tekstfelt{display:flex;flex-direction:column;min-width:0;min-height:0}.plass{display:block;flex:none;height:86px;margin-bottom:15px;border-radius:10px}
 .tema h2{font-size:22px;line-height:1.2;font-weight:750;letter-spacing:-.012em;text-wrap:balance}
