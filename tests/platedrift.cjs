@@ -24,7 +24,7 @@ const hjelpere = () => {
     har: n => P.f(n).some(P.syns), vis: n => P.f(n).filter(P.syns),
     tall: (n, k) => P.vis(n).map(e => +e.getAttribute('data-' + k)),
     punkt: (e, x = 0, y = 0) => new DOMPoint(x, y).matrixTransform(e.getScreenCTM()),
-    boks(e) { const b = e.getBBox(), a = P.punkt(e, b.x, b.y), c = P.punkt(e, b.x + b.width, b.y + b.height); return { v: a.x, t: a.y, h: c.x, b: c.y, bredde: c.x - a.x, hoyde: c.y - a.y, x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 }; },
+    boks(e) { const b = e.getBBox(), a = P.punkt(e, b.x, b.y), c = P.punkt(e, b.x + b.width, b.y + b.height); if (a.x > c.x) [a.x, c.x] = [c.x, a.x]; /* Marianegropa er speilvendt */ return { v: a.x, t: a.y, h: c.x, b: c.y, bredde: c.x - a.x, hoyde: c.y - a.y, x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 }; },
     /** Øverst og nederst av en flate der x er i tegningen */
     snitt(e, x) { const b = P.boks(e), q = P.punkt(e, x, 0).x; let a = null, c = null; for (let y = b.t - 2; y < b.b + 2; y++) if (P.inni(e, { x: q, y })) { a ??= y; c = y; } return [a, c]; },
     inni: (e, p) => [e, ...e.querySelectorAll('path,ellipse,circle')].some(q => q.isPointInFill?.(new DOMPoint(p.x, p.y).matrixTransform(q.getScreenCTM().inverse()))),
@@ -34,9 +34,10 @@ const naer = (a, b, d, t) => assert.ok(Math.abs(a - b) <= d, `${t}: ${a} og ${b}
 
 // ---------- det som må stemme i fagstoffet ----------
 /** Felles for de to fanene der en havbunnsplate synker */
-async function synker(p, { skjelv, smelter, vulkan }) {
+async function synker(p, { skjelv, smelter, vulkan, fra = 1 }) {
+  const flat = await p.evaluate(async () => { await P.gaa(2); const a = P.har('flate-plater'); document.querySelector('.styr .alt button').click(); await P.rute(); trinn.ferdig(); await P.rute(); return [a, P.har('flate-plater')]; }); assert.deepEqual(flat, [true, false], 'platene ligger flate til eleven har svart, og så synker den ene');
   const s = await p.evaluate(async n => { await P.gaa(n); const plate = P.vis('plate')[0]; return P.vis('fokus').map(e => { const q = P.punkt(e); return { x: q.x, y: q.y, dyp: +e.dataset.dyp, inni: P.inni(plate, q) }; }); }, skjelv);
-  assert.ok(s.length >= 7, 'skjelvene vises'); stiger(s.map(v => v.x), 'skjelvene går innover'); stiger(s.map(v => v.y), 'skjelvene blir dypere innover');
+  assert.ok(s.length >= 7, 'skjelvene vises'); stiger(s.map(v => v.x * fra), 'skjelvene går innover'); stiger(s.map(v => v.y), 'skjelvene blir dypere innover');
   for (const v of s.filter(v => v.dyp > 0)) assert.ok(v.inni, `det dype skjelvet ligger inne i plata: ${JSON.stringify(v)}`);
   const m = await p.evaluate(async n => { await P.gaa(n); const q = P.boks(P.vis('smelte')[0]), plate = P.vis('plate')[0]; let y = q.y; while (y < q.y + 400 && !P.inni(plate, { x: q.x, y })) y += 2; return { inni: P.inni(plate, q), over: y - q.y, vulkan: P.har('vulkan') }; }, smelter);
   assert.ok(!m.inni && m.over > 15 && m.over < 390, `det smelter over plata, ikke i den: ${JSON.stringify(m)}`); assert.ok(!m.vulkan, 'ingen vulkan før magmaen har steget');
@@ -52,7 +53,7 @@ const REGLER = {
     const f = await p.evaluate(async () => { await P.gaa(7); const ut = []; for (const fj of [0, .5, 1]) { await P.sett({ fj }); ut.push(P.snitt(P.f('skorpa-over')[0], 330)); } return ut; }); stiger(f.map(v => -v[0]), 'fjellene løftes'); stiger(f.map(v => v[1]), 'skorpa blir tykkere nedover også');
   },
   async marianene(p) {
-    await synker(p, { skjelv: 4, smelter: 4, vulkan: 5 });
+    await synker(p, { skjelv: 4, smelter: 4, vulkan: 5, fra: -1 });
     const e = await p.evaluate(async () => { await P.gaa(3); const m = P.boks(P.vis('mal')[0]), f = P.boks(P.vis('everest')[0]); return { vann: m.hoyde, fjell: f.hoyde }; }); naer(e.vann / (e.vann + e.fjell), 2086 / 10935, .04, 'vannet over Mount Everest er i samme målestokk som gropa');
     const o = await p.evaluate(async () => { await P.gaa(6); const ut = []; for (const bue of [0, .4, 1]) { await P.sett({ bue }); ut.push([...P.f('oybue')[0].children].filter(P.syns).length); } return ut; }); assert.equal(o[0], 0, 'ingen øybue først'); assert.ok(o[2] >= 3 && o[1] <= o[2], `flere øyer på rekke: ${o}`);
   },
