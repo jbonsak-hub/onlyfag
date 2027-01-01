@@ -1,10 +1,7 @@
 /* Kloden etter utbruddet på Tambora i 1815: svoveldråpene brer seg høyt over skyene og stanser litt av sollyset. */
-import { klem, myk } from '../blokk3d/blokk.js?v=1';
-import { F, RAD, THREE } from './vulkan-farer-land.js?v=1';
+import { myk } from '../blokk3d/blokk.js?v=1';
+import { RAD, THREE } from './vulkan-farer-land.js?v=1';
 const R = 150, RS = R * 1.045, { sin, cos, sqrt, max } = Math, L = new THREE.Vector3(-.80, .30, .52).normalize();
-const MND = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
-/** m: måneder etter utbruddet 10. april 1815 */
-export const DATO = m => { const n = 3 + Math.floor(m + .33); return `${MND[n % 12]} ${1815 + Math.floor(n / 12)}`; };
 export const TAMBORA = [-8.25, 118];
 export async function klode() {
   const G = new THREE.Group(), J = new THREE.Group(), T = await new THREE.TextureLoader().loadAsync(new URL('../global-circulation/data/' + (innerWidth < 700 ? 'earth-small' : 'earth') + '.webp', import.meta.url).href); T.colorSpace = THREE.SRGBColorSpace; T.anisotropy = 8;

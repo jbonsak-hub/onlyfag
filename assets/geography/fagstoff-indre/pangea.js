@@ -4,7 +4,7 @@ import { hentPoler, rotasjon, PLATER, vek } from '../fortid/fortid.js?v=1';
 const A = [1.340264, -.081106, .000893, .003796], M = Math.sqrt(3) / 2, MIDT = 11, RAD = Math.PI / 180, her = f => new URL(f, import.meta.url).href;
 const ee = (lon, lat) => { const l = (((lon - MIDT + 540) % 360 + 360) % 360 - 180) * RAD, o = Math.asin(M * Math.sin(lat * RAD)), o2 = o * o, o6 = o2 ** 3; return [l * Math.cos(o) / (M * (A[0] + 3 * A[1] * o2 + o6 * (7 * A[2] + 9 * A[3] * o2))), o * (A[0] + A[1] * o2 + o6 * (A[2] + A[3] * o2))]; };
 const XM = ee(MIDT + 179.9999, 0)[0], YM = ee(0, 90)[1], START = 200;
-const NAVN = [['Nord-Amerika', -101, 46, 'nam'], ['Sør-Amerika', -63, -7, 'sam'], ['Afrika', 21, 23, 'afr'], ['Europa og Asia', 72, 56, 'eur'], ['India', 78.5, 21, 'ind'], ['Australia', 139, -23, 'aus'], ['Antarktis', 60, -77, 'ant']];
+const NAVN = [['Nord-Amerika', -101, 46, 'nam'], ['Sør-Amerika', -66, -6, 'sam'], ['Afrika', 24, 25, 'afr'], ['Europa og Asia', 72, 56, 'eur'], ['India', 78.5, 21, 'ind'], ['Australia', 145, -20, 'aus'], ['Antarktis', 60, -84, 'ant']];
 const FUNN = [[-51, -25, 'sam'], [-55, -31, 'sam'], [-50, -18, 'sam'], [18, -27, 'afr'], [23.5, -29.5, 'afr']];   // her er det funnet fossiler av mesosaurer
 const FRAG = `precision highp float;varying vec2 v;uniform sampler2D uL,uP;uniform vec4 q[10];uniform vec2 uM;uniform float uT;
 vec3 rot(vec4 a,vec3 p){return p+2.*cross(a.xyz,cross(a.xyz,p)+a.w*p);}

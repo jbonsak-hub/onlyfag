@@ -39,6 +39,10 @@ export function askekart(k, pro, S, t, K) {
   const [x, y] = pro(63.63, -19.63); k.beginPath(); k.moveTo(x, y - 8); k.lineTo(x + 8, y + 6); k.lineTo(x - 8, y + 6); k.closePath(); k.lineWidth = 3; k.strokeStyle = '#fff'; k.stroke(); k.fillStyle = '#d8261c'; k.fill();
 }
 
+/** Måned og år når det har gått m måneder etter utbruddet på Tambora 10. april 1815 */
+const MND = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
+export const MAANED = m => { const n = 3 + Math.floor(m + .33); return `${MND[n % 12]} ${1815 + Math.floor(n / 12)}`; };
+
 /* ---- Ildringen: et bredt bånd rundt Stillehavet ---- */
 const RINGEN = [[-41, 176], [-30, -178], [-20, -174], [-15, -174], [-13, 168], [-7, 156], [-5, 146], [-1, 134], [7, 126], [15, 121], [24, 124], [31, 131], [36, 139], [43, 144], [50, 155], [56, 161], [54, 172], [52, -175], [54, -164], [59, -153], [61, -146], [56, -132], [49, -122], [41, -122], [30, -112], [20, -104], [15, -93], [11, -85], [3, -77], [-8, -78], [-17, -71], [-27, -69], [-38, -72], [-47, -73], [-53, -72]];
 export function ildringen(k, pro, S, t, K) { const u = S.fRingen; if (u <= .01) return; k.beginPath(); k.arc(K.cx, K.cy, K.R0 * K.zoom, 0, 7); k.clip(); k.lineCap = 'round'; k.lineJoin = 'round'; for (const [b, f] of [[liten() ? 30 : 44, 'rgba(255,122,42,.30)'], [liten() ? 22 : 32, 'rgba(255,150,60,.22)']]) { strek(k, pro, RINGEN.slice(0, Math.max(2, Math.ceil(RINGEN.length * u)))); k.lineWidth = b; k.strokeStyle = f; k.stroke(); } k.lineCap = 'butt'; }
