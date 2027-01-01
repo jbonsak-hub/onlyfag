@@ -1,22 +1,29 @@
 /* Norge for rundt 300–260 millioner år siden: Oslo sprekker, magmaen under vulkanene stivner, og rød sand blåser over Mjøsa. */
 import { THREE } from '../blokk3d/motor.js?v=1';
+import { fmt } from '../trinn/trinn.js?v=1';
 import { bl, klem, myk } from '../blokk3d/blokk.js?v=1';
 const mobil = innerWidth < 700, fa = new THREE.Color(), farge = (a, b, u) => '#' + new THREE.Color(a).lerp(fa.set(b), u).getHexString();
 export default async function (rigg, ctx) {
   const M = rigg.motor(), lager = {
     30: async () => (await import('./oslofeltet-rift.js?v=1')).rift(),
+    31: async () => (await import('./oslofeltet-nordmarka.js?v=1')).nordmarka(),
   }, SC = {}, venter = {};
   const klar = n => lager[n] ? venter[n] ??= lager[n]().then(o => { SC[n] = o; M.S.add(o.G); ctx.be(); return o; }) : null;
   const h = (n, x, z, y = 0) => () => SC[n] ? [x, SC[n].hoyde(x, z) + y, z] : null;
   const steg = [
     { t: 'Oslo sprekker', p: 'Norge lå nå midt inne i <b>Pangea</b>. Der Oslo ligger, ble skorpa strukket til den sprakk. Et langt belte sank ned, og lava fløt ut av sprekkene og la seg som et teppe.\nBeltet heter <b>Oslofeltet</b>.',
       s: { scene: 30, ma: 285, oT: 18 }, ms: 18000, spor: { oT: [0, 18000, 'lin', 0], ma: [0, 18000, 'lin'] }, k: { x: 22, y: -14, z: -140, d: mobil ? 860 : 880, az: -12, el: 23, fov: 30, bredt: 1.3 }, kms: 2600, m: [{ id: 'felt', t: 'Oslofeltet', p: () => ctx.s.oT > 3.6 ? h(30, 10, -150)() : null, d: [-20, -86] }, { id: 'lava', t: 'Lava', p: () => ctx.s.oT > 6.4 ? [66, -25, 1] : null, d: [70, 74] }] },
+    { t: 'På ski i et magmakammer', p: 'Noen kilometer under vulkanene lå det store rom med magma. Der størknet den sakte til stein.\nSiden har regn, elver og is slitt bort rundt 4 kilometer berg. Går du på ski i Nordmarka nord for Oslo, går du inne i et gammelt <b>magmakammer</b>.',
+      s: { scene: 31, ma: 270, ofast: 1, oslitt: 4, osno: 1 }, ms: 15000, spor: { ma: [0, 10], ofast: [800, 4200, 'myk', 0], oslitt: [5200, 8000, 'myk', 0], osno: [11600, 2400, 'myk', 0] }, k: { x: 20, y: 24, z: -130, d: mobil ? 860 : 880, az: -13, el: 10, fov: 30, bredt: 1.3 }, kms: 2200,
+      styr: [{ type: 'spill', navn: 'Slitt bort', var: 'oslitt', fra: 0, til: 4, sek: 8, vis: v => fmt(v, 1) + ' km' }],
+      m: [{ id: 'nord', t: 'Nordmarka', p: () => ctx.s.oslitt > 3.6 ? h(31, 10, -150)() : null, d: [10, -80] }, { id: 'kammer', t: 'Magmakammer', p: () => ctx.s.ofast < .8 ? [-4, -18, 1] : null }, { id: 'fast', t: 'Størknet magma', p: () => ctx.s.ofast >= .8 ? [-4, -22, 1] : null }, { id: 'for', t: 'Bakken den gangen', p: () => ctx.s.oslitt > 1.2 && SC[31] ? [-150, SC[31].gammel(-150, 0), 1] : null, d: [-10, -34], klasse: 'navn' }] },
   ];
-  return { s0: { oT: 0 }, k0: steg[0].k, steg, klar,
+  return { s0: { oT: 0, ofast: 0, oslitt: 0, osno: 0 }, k0: steg[0].k, steg, klar,
     vis(n) { for (const k in SC) { const v = +k === n; if (!v && SC[k].G.visible) M.piler([]); SC[k].G.visible = v; } },
     lever: () => false,
     scene(S, n, t) {
       const o = SC[n]; if (!o) return;
       if (n === 30) { const q = myk(3, 7, S.oT); M.skyggefelt(330, 0, -10, -150); M.lys({ az: bl(-52, -66, q), el: bl(40, 27, q), styrke: bl(3.5, 2.7, q), farge: farge('#fff0dc', '#ffd3a6', q), himmel: bl(1.2, .8, q), hf: '#cfe0f4', jf: '#6b5445' }); M.bakgrunn({ topp: farge('#3f6f96', '#2b3f58', q), midt: farge('#d8cfbd', '#d69f74', q), bunn: farge('#14222e', '#17141b', q), h: .56 }); o.oppdater({ T: S.oT }, t, M); }
+      if (n === 31) { const e = S.oslitt / 4; S.ma = e > 0 ? 270 * (1 - e) : 270; M.k.y += 66 * (1 - e); M.k.el += 6 * (1 - e); M.k.d *= 1 + .07 * (1 - e); M.skyggefelt(330, 0, 10, -160); M.lys({ az: -58, el: 30, styrke: 3.2, farge: '#ffe9cf', himmel: 1.1, hf: '#cfe0f4', jf: '#6b5a50' }); M.bakgrunn({ topp: farge('#3b4f6c', '#3f77a8', e), midt: farge('#d3a784', '#d3e3ee', e), bunn: farge('#17161d', '#0f202e', e), h: .56 }); o.oppdater({ fast: S.ofast, km: S.oslitt, vinter: S.osno }, t, M); }
     } };
 }

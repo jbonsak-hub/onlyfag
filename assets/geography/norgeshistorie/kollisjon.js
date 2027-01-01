@@ -58,7 +58,7 @@ export default async function (rigg, ctx) {
         s: { scene: 21, ma: 390, dras: 1, dsk: 1, dhev: 1 }, spor: { ma: [0, 7000, 'lin'], dras: [900, 7000, 'myk', 0] }, ms: 8200, k: { ...k2, x: 4, az: -19, el: 23, d: k2.d * 1.03 }, mms: 5200,
         m: [{ id: 'ho', t: 'Grus som blir til Hornelen', p: () => F ? [-122, F.b.hoyde(-122, 0) - 12, 1] : null, d: [-8, 84] }, { id: 'ga', t: 'Galdhøpiggen', p: gald, d: [10, -60], klasse: 'sted' }] },
       { t: 'Over ekvator og inn i Pangea', p: 'Mens fjellene ble slitt ned, drev landet nordover. For rundt 345 millioner år siden lå Norge ved <b>ekvator</b>. På Bjørnøya vokste det tett sumpskog. Plantene ble til kull.\nSå støtte kontinentene sammen til ett, <b>Pangea</b>. Norge lå midt inne i det.',
-        s: { scene: 22, ma: 300, tur: 90, klode: 1, klat: .7, klon: 0 }, spor: { scene: [0, 1], klode: [200, 2400], tur: [2300, 9000, 'lin', 0] }, ms: 11600, k: k2,
+        s: { scene: 22, ma: 300, tur: 90, klode: 1 }, spor: { scene: [0, 1], klode: [200, 2400], tur: [2300, 9000, 'lin', 0] }, ms: 11600, k: k2,
         styr: [{ type: 'spill', navn: 'Tid', var: 'tur', fra: 0, til: 90, sek: 9, vis: v => `${fmt(Math.round(390 - v))} mill. år siden` }] },
     ],
     vis(n) { if (H) H.b.G.visible = n === 20; if (F) F.b.G.visible = n === 21; },

@@ -29,10 +29,10 @@ export default async function (rigg, ctx) {
   const tk = { x: 4, y: -30, z: -128, d: mobil ? 720 : 760, az: -17, el: 26, fov: 30, bredt: 1.58 }, bk = { x: 0, y: 22, z: -78, d: mobil ? 640 : 640, az: -14, el: 13, fov: 30, bredt: 1.4 }, taake = new THREE.Fog('#0f4a5c', 560, 1350);
   const TR = [[-60, -34, 30, .9, 21], [96, -58, 26, -.7, 17], [-150, -92, 34, .6, 24], [30, -128, 30, -.8, 20], [176, -120, 26, .8, 23], [-236, -40, 20, .7, 15], [226, -36, 22, -.9, 16], [-96, -186, 30, .6, 25], [120, -214, 34, -.6, 22], [-20, -262, 30, .5, 26], [232, -232, 26, .7, 20]], spr = { p: null, q: null };
   return {
-    s0: { klat: .62, klon: 0, hh: 0, hsl: 0 }, klar,
+    s0: { hh: 0, hsl: 0 }, klar,
     steg: [
       { t: 'Opp ned, langt mot sør', p: 'Nå kan vi følge Norge på reisen over kloden. For 500 millioner år siden lå landet omtrent like langt mot <b>sør</b> som New Zealand gjør i dag, og nesten opp ned.\nNorge var en del av kontinentet <b>Baltika</b>, sammen med Sverige, Finland og det vestlige Russland. Kontinenter flytter seg omtrent like fort som neglene dine vokser.',
-        s: { scene: 11, ma: 500, klode: 1, klat: .7, klon: 0, hh: 0, hsl: 0 }, spor: { klode: [200, 2600], ma: [1200, 3600] }, ms: 5000, k: { az: -17 } },
+        s: { scene: 11, ma: 500, klode: 1, hh: 0, hsl: 0 }, spor: { klode: [200, 2600], ma: [1200, 3600] }, ms: 5000, k: { az: -17 } },
       { t: 'Havet flommer over landet', p: 'Landet var flatt og lavt. Da havet steg litt, rant det inn over nesten hele Norge.\nPå bunnen var det lite oksygen. Der samlet det seg svart slam, som i dag er <b>alunskifer</b>. I Oslo ligger den rett oppå grunnfjellet, og omtrent en milliard år mangler imellom.',
         s: { scene: 12, ma: 490, klode: 0, hh: 1, hsl: 1 }, spor: { klode: [0, 1900], ma: [0, 7400, 'lin'], hh: [1700, 4200, 'myk', 0], hsl: [4200, 3600, 'myk', 0] }, ms: 8200, k: tk, mms: 5600,
         m: [{ id: 'sl', t: 'Svart slam', p: () => R ? [-150, R.b.hoyde(-150, 0) - 2.6, 1] : null, d: [-6, 76] }, { id: 'gf', t: 'Grunnfjell', p: [96, -58, 1], klasse: 'navn' }] },
