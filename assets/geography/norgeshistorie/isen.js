@@ -27,7 +27,7 @@ export default async function (rigg, ctx) {
   const pkt = (la, lo, o = 0) => () => { if (!N) return null; const p = N.hoyde(la, lo); p[1] += o; return p; }, oversikt = { x: 14, y: -22, z: -156, d: mobil ? 720 : 790, az: -16, el: 40, fov: 30, bredt: 1.62 };
   const fjK = { x: 10, y: -12, z: -140, d: mobil ? 730 : 760, az: -7, el: 31, fov: 30, bredt: 1.65 }, osK = { x: 12, y: -8, z: -180, d: mobil ? 760 : 800, az: -9, el: 41, fov: 30, bredt: 1.6 };
   const velg = i => { if (!N) return; valgt = i; const s = STEDER[i]; ctx.sett({ ma: s.ma }, 1600); ctx.styr(); M.sett(merker()); const [x, , z] = N.hoyde(...s.p); ctx.flytt({ ...oversikt, x: bl(0, x, .75), z: bl(-150, z, .8) - 10, d: oversikt.d * .7, y: -10 }, 1500); };
-  const merker = () => STEDER.map((s, i) => mobil && i !== valgt ? { id: 'p' + i, t: '', p: pkt(...s.p), klasse: 'prikk' } : ({ id: 's' + i, t: s.t, p: pkt(...s.p), d: [[-64, -34], [-54, -30], [-30, 34], [-4, -46], [52, -26], [-16, 42], [10, -44], [-58, 26], [60, 6]][i], klasse: i === valgt ? 'pa' : '' }));
+  const merker = () => STEDER.map((s, i) => (mobil || innerHeight < 480) && i !== valgt ? { id: 'p' + i, t: '', p: pkt(...s.p), klasse: 'prikk' } : ({ id: 's' + i, t: s.t, p: pkt(...s.p), d: [[-64, -34], [-54, -30], [-30, 34], [-4, -46], [52, -26], [-16, 42], [10, -44], [-58, 26], [60, 6]][i], klasse: i === valgt ? 'pa' : '' }));
   return {
     s0: { ...grunn, fg: 0, fis: 0, ffront: 0, fsjo: 0, fsat: 0, tid: 0 }, klar,
     steg: [

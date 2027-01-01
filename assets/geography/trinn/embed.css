@@ -4,4 +4,6 @@ body.trinn-apen .content{max-width:none!important;min-width:0;width:auto;padding
 .page-section:has(>.trinn-ramme){padding:0!important;margin:0!important;border:0!important;border-radius:0;box-shadow:none!important;background:transparent!important;overflow:hidden}
 .page-section.active:has(>.trinn-ramme){animation:none}
 .trinn-ramme{display:block;width:100%;height:100svh;border:0;background:#0c1d2b}
+/* Knappen som skjuler menyen, står over tekstkortet i stedet for oppå kanten av det. */
+@media screen{body.trinn-apen>button[data-nav-collapse]:not([hidden]){inset-block-start:86px}}
 @media print{.page-section:has(>.trinn-ramme){display:none!important}}

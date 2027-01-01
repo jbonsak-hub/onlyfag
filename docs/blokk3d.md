@@ -139,6 +139,10 @@ Overgangen fra kart til blokk ser best ut når landet rundt har samme lysstyrke 
 
 Fra 1440 × 810 og oppover vokser kortet, knappene, navnene og det som er tegnet på kartet, i takt med vinduet, så de bakerste i klasserommet kan lese. Regelen står to steder og må være lik: `--s` nederst i `trinn.css` og `skala()` i `trinn.js`. En tegning med `over` får mål som på en vanlig skjerm, og lerretet forstørrer den. Regner den selv med skalaen, settes `over.egen = true`. Ny CSS med faste mål skrives `calc(14*var(--s,1px))`.
 
+### Hvor figuren får plass
+
+Kameraet og kartet sikter på midten av den flaten kortet ikke dekker (`fri()` i `trinn.js`). Den er til høyre for kortet på PC, og over kortet på telefon og stående nettbrett.
+
 ### Trege maskiner og telefon på tvers
 
 Går en animasjon tregere enn 30 bilder i sekundet, senker `Motor.fart` oppløsningen på 3D-bildet trinnvis, ned til omtrent halvparten. Automatiske tester tegner alltid skarpt. Telefon på tvers (under 460 punkter høy) har tettere kort, så tekst, spak og knapp får plass ved siden av bildet.
