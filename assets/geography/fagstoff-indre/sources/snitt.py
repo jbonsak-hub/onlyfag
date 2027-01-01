@@ -4,7 +4,7 @@ Kameraet ser rett inn mot snittet fra høyde YE og avstand D, så snittet blir u
 import sys, json
 from tegner import *
 q = float(sys.argv[2]) if len(sys.argv) > 2 else 1.
-X1, HP, SJO, HOR, D = 1700, 1300, 440, 138, 900.          # bildets størrelse, havflaten og horisonten i bildet, avstanden til øyet
+X1, HP, SJO, HOR, D = 1700, 1390, 530, 228, 900.          # bildets størrelse, havflaten og horisonten i bildet, avstanden til øyet
 YE, YB, YT, MIDT, NAER = SJO - HOR, SJO - HP, 190, 850., 760.
 R, G, V, K, RD, N, O = 396, 634, 816, 1040, 1268, 1478, 150   # rygg, grop, vulkaner, fjellkjede, riftdal, fjord, vulkanøy
 hum2 = lambda x, m, s: np.exp(-np.abs((x - m) / s) ** 3)
@@ -63,28 +63,28 @@ def farger(b, H, m, x, d, elv=None, fin=True):
     M = Mark(b) if fin else b; xf, a, n2 = m['xf'], m['a'], M.n2; M.gras(); M.paa('#bda668', hum(xf, RD - 4, 88) * .8 * myk(-.4, .25, M.n1 + .4 * n2)); M.stein()
     M.paa('#75895c', hum(xf, N, 84) * myk(.34, .12, M.bratt) * myk(64, 24, H + 10 * M.n1) * .85)
     vl = np.maximum.reduce([myk(1.0, .6, np.hypot(x - MIDT - (V + vestover(dd_) + dx_ - MIDT) * (1 + dd_ / 1650.), d - dd_) / r) for dd_, r, h, s, dx_ in VR]); M.basalt(vl * .8 * myk(20, 40, H + 9 * n2)); M.basalt((xf < 290) * myk(10, 26, H + 14 * n2) * .85)
-    M.sno(bl(60, 52, vl), (xf > 300) * (1 - .55 * hum(xf, N, 110))); M.strand()
+    M.sno(bl(70, 54, vl), (xf > 300) * (1 - .55 * hum(xf, N, 110))); M.strand()
     if elv is not None: M.paa('#3a7f9e', myk(2.5, 1.1, elv) * (xf > m['land'] + 3) * (H < 60))
-    M.paa('#2f7c9f', myk(.02, -.02, (a / 21) ** 2 + .9 * fbm(x / 22, d / 30, 4, s=65) - .75 + 1.5 * myk(-.3, .25, np.sin(d / 46 + .3))) * (np.abs(a) < 27) * (d > 18)); M.bunn(); M.paa('#5b5358', (H < 0) * np.exp(-(m['ar'] / 20) ** 2) * .6); return M
+    M.paa('#2f7c9f', myk(.02, -.02, (a / 21) ** 2 + .9 * fbm(x / 22, d / 30, 4, s=65) - .75 + 1.5 * myk(-.3, .25, np.sin(d / 46 + .3 + 2.6 * fbm(d / 240, 0 * d + 4, 2, s=66)))) * (np.abs(a) < 27) * (d > 18)); M.bunn(); M.paa('#5b5358', (H < 0) * np.exp(-(m['ar'] / 20) ** 2) * .6); return M
 M = farger(b, H, m, x, dy, elv); SOL = (-.62, .52, .46)
 b.L = b.lys(M.al, sol=SOL, styrke=2.55, hs=.85, rekk=60); ar = m['ar']; b.L += lin('#ff6a1e') * (np.exp(-(ar / 2.6) ** 2) * (H < -10) * (.3 + .9 * myk(-.2, .3, M.n2)))[..., None] * 2.6; b.S = b.sjo()
 LN = np.where((H > -1e-3)[..., None], b.L, b.S).astype(F); HN = np.maximum(H, 0).astype(F)
 
 # ---------- landskapet lenger bak: hver rad ligger på en fast avstand, og avstandene vokser ----------
-aa = 2; BW = int(X1 * q) * aa; BH = int(HP * q) * aa; sx = ((np.arange(BW) + .5) / BW * X1).astype(F); rad_ = np.r_[np.linspace(0, NAER - 90, int(900 * q)), np.geomspace(NAER - 90, 90000, int(1500 * q))[1:]].astype(F); nf = int(900 * q)
+aa = 2; BW = int(X1 * q) * aa; BH = int(HP * q) * aa; sx = ((np.arange(BW) + .5) / BW * X1).astype(F); OV = NAER - 430; rad_ = np.r_[np.linspace(0, OV, int(620 * q)), np.geomspace(OV, 90000, int(1900 * q))[1:]].astype(F); nf = int(620 * q)
 d2 = rad_[nf:, None]; sk = 1 + d2 / D; x2 = MIDT + (sx[None] - MIDT) * sk; d2_ = np.broadcast_to(d2, x2.shape); H2, m2 = terreng(x2, d2_, 5)
-H2 = np.where(m2['xf'] > 1500, bl(H2, -30, 1 - myk(-2, -26, m2['xf'] - m2['kyst2'] - 10)), H2).astype(F)
+H2 = np.where(m2['xf'] > 1500, bl(H2, np.maximum(-15 - .17 * np.maximum(m2['xf'] - m2['kyst2'] - 20, 0), -62), 1 - myk(-2, -26, m2['xf'] - m2['kyst2'] - 10)), H2).astype(F)
 class Fjern(Mark):
     """Farger på det fjerne, der rutene ikke er like store."""
     def __init__(s): l = 1.; s.b = s; s.H = H2; s.n1, s.n2, s.n3 = fbm(x2 / 60, d2_ / 60, 3, s=101), fbm(x2 / 15, d2_ / 15, 2, s=102) * myk(6000, 1200, d2_), 0 * x2; gx = np.gradient(H2, axis=1) / (X1 / BW * sk); gz = np.gradient(H2, axis=0) / np.gradient(d2, axis=0); k = myk(9000, 900, d2_); gx, gz = gx * bl(.35, 1, k), gz * bl(.35, 1, k); n = 1 / np.sqrt(1 + gx * gx + gz * gz); s.Nn = np.stack([-gx * n, n, gz * n], -1); s.bratt = 1 - n; s.al = None
 f_ = Fjern(); farger(f_, H2, m2, x2, d2_, fin=False); so = np.array(SOL); so = so / np.linalg.norm(so); nl = klem(f_.Nn @ so.astype(F)); L2 = f_.al * (nl[..., None] * lin('#fff8ec') * 2.45 + (.55 + .45 * f_.Nn[..., 1:2]) * lin('#c9def5') * .8 + .05)
-hv = farge(klem(-H2 / 95), (0, '#9fd6d3'), (.08, '#6dbbc7'), (.25, '#3f95b8'), (.42, '#22699a'), (.6, '#154f7d'), (1, '#0d3a66')) * 1.2; hv = bl(hv, lin('#2b6f9f') * 1.15, myk(900, 5200, d2_)[..., None]); L2 = np.where((H2 > 0)[..., None], L2, hv)
+hv = farge(klem(-H2 / 95), (0, '#9fd6d3'), (.08, '#6dbbc7'), (.25, '#3f95b8'), (.42, '#22699a'), (.6, '#154f7d'), (1, '#0d3a66')) * 1.2; hv = hv * (1 + .8 * klem(np.gradient(gaussian_filter(H2, (1, 1)), axis=1) / (X1 / BW * sk) * -1.1, -.5, .5) * myk(2600, 500, d2_))[..., None]; hv = bl(hv, lin('#2b6f9f') * 1.15, myk(900, 5200, d2_)[..., None]); L2 = np.where((H2 > 0)[..., None], L2, hv)
 # legg det nære over det fjerne i rutenettet som følger strålene
 def slaa(A, x, d):
     i = np.clip((x - b.x0) / b.dx, 0, b.nx - 1.001); j = np.clip(d / b.dz, 0, b.nz - 1.001); p, r_ = i.astype(int), j.astype(int); u, v = (i - p), (j - r_); u, v = (u[..., None], v[..., None]) if A.ndim > 2 else (u, v); return (A[r_, p] * (1 - u) + A[r_, p + 1] * u) * (1 - v) + (A[r_ + 1, p] * (1 - u) + A[r_ + 1, p + 1] * u) * v
-d1 = np.broadcast_to(rad_[:nf, None], (nf, BW)); x1_ = MIDT + (sx[None] - MIDT) * (1 + d1 / D); H_a, L_a = slaa(HN, x1_, d1), slaa(LN, x1_, d1); u_ = myk(NAER - 90, NAER - 6, d2_); nb_ = d2[:, 0] < NAER - 5
+d1 = np.broadcast_to(rad_[:nf, None], (nf, BW)); x1_ = MIDT + (sx[None] - MIDT) * (1 + d1 / D); H_a, L_a = slaa(HN, x1_, d1), slaa(LN, x1_, d1); u_ = myk(OV + 10, NAER - 30, d2_); nb_ = d2[:, 0] < NAER - 5
 H2 = np.maximum(H2, 0); H2[nb_] = bl(slaa(HN, x2[nb_], d2_[nb_]), H2[nb_], u_[nb_]); L2[nb_] = bl(slaa(LN, x2[nb_], d2_[nb_]), L2[nb_], u_[nb_][..., None])
-HA, LA = np.vstack([H_a, H2]).astype(F), np.concatenate([L_a, L2]).astype(F); DIS = lin('#cfdfea') * .95; f = np.exp(-np.maximum(rad_ - 260, 0) / 2900.)[:, None, None]; LA = LA * f + DIS * (1 - f)
+HA, LA = np.vstack([H_a, H2]).astype(F), np.concatenate([L_a, L2]).astype(F); DIS = malt(lin('#b4d0e4')); f = np.exp(-np.maximum(rad_ - 260, 0) / 3300.)[:, None, None]; LA = LA * f + DIS * (1 - f)
 @nb.njit(parallel=True, fastmath=True)
 def _fyll(ut, HA, LA, rad_, D, YE, HOR, topp, sk):
     """Hver bildekolonne fylles nedenfra og opp med det som ikke er skjult av noe foran."""
@@ -100,8 +100,10 @@ def _fyll(ut, HA, LA, rad_, D, YE, HOR, topp, sk):
                     for k in range(3): ut[r, c, k] = kol[k] * (1 - u) + nk[k] * u
                 y = ny
             fr = ny; kol = nk
-yy = ((np.arange(BH) + .5) / BH * HP).astype(F)[:, None]; sky = fbm((sx[None] - 850) / (40 + .55 * np.abs(HOR + 26 - yy) * 6), 900 / (yy * -1 + HOR + 30.), 5, s=7) if 0 else 0
-himmel = farge(klem((HOR - yy[:, 0]) / 150.), (0, '#dfeaf1'), (.25, '#c2d9ea'), (.6, '#93bde0'), (1, '#6fa6d6')); ut = np.broadcast_to(malt(himmel)[:, None], (BH, BW, 3)).astype(F).copy()
+yy = ((np.arange(BH) + .5) / BH * HP).astype(F)[:, None]; oppe = np.maximum(HOR - yy, 0)
+himmel = np.broadcast_to(farge(klem(oppe[:, 0] / 240.), (0, '#e4eef4'), (.16, '#d3e4ef'), (.5, '#9fc6e4'), (1, '#6ea7d8'))[:, None], (BH, BW, 3)).copy()
+fjernt = 240. / (oppe + 9); u_, v_ = (sx[None] - 850) * fjernt / 26, fjernt * 7; sky = myk(.05, .55, fbm(u_ / 9, v_ / 5, 6, s=7) + .10) * myk(4, 40, oppe) * .62; himmel = bl(himmel, farge(klem(.5 + fbm(u_ / 5, v_ / 3 + .25, 4, s=8)), (0, '#cfdde8'), (1, '#ffffff')), sky[..., None])
+ut = malt(himmel).astype(F)
 fh = slaa(H[:1].repeat(2, 0), sx[None], sx[None] * 0)[0]; _fyll(ut, HA, LA, rad_, D, float(YE), float(HOR), ((SJO - np.maximum(fh, 0)) * BH / HP).astype(F), BH / HP)
 
 # ---------- snittet ----------

@@ -1,5 +1,6 @@
 /* Felles motor for sidene der man klikker seg fram.
    En del har `steg`. Hvert steg har tittel (t), tekst (p), tilstanden scenen skal ende i (s), kamera (k), merkelapper (m) og eventuelt styring.
+   Et steg med `avsnitt: 'Navn'` begynner et nytt avsnitt i en lang del.
    Motoren flytter tallene jevnt fra der de er til dit de skal, så bildet aldri hopper. */
 export const klem = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 export const fmt = (v, d = 0) => v.toLocaleString('nb-NO', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -17,12 +18,14 @@ export function start(o) {
   kort.innerHTML = `<div class="rull"><h2 tabindex="-1" aria-live="polite"></h2><div class="tekst" aria-live="polite"></div><div class="styr"></div></div><div class="bunn"><div class="prikker" role="group" aria-label="Steg"></div><button type="button" class="knapp ikon" data-forrige aria-label="Forrige" title="Forrige">${ikon('v')}</button><button type="button" class="knapp ikon" data-igjen aria-label="Spill av igjen" title="Spill av igjen">${ikon('igjen')}</button><button type="button" class="knapp hoved" data-neste>Neste</button></div>`;
   const $ = s => kort.querySelector(s), rull = $('.rull'), h2 = $('h2'), tekst = $('.tekst'), styr = $('.styr'), prikker = $('.prikker'), neste = $('[data-neste]'), forrige = $('[data-forrige]'), igjen = $('[data-igjen]');
   const faner = app.querySelector('.seg'); if (faner) { faner.innerHTML = o.deler.map(d => `<button type="button" role="tab" data-del="${d.id}" aria-selected="false">${d.navn}</button>`).join(''); faner.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.dataset.fra ? gaa(+b.dataset.fra, { hopp: true }) : bytt(b.dataset.del); }); }
-  // Har delen kapitler, peker fanene på steg i samme del, og prikkene viser bare kapittelet man er i
-  const merkFane = b => { for (const c of faner.children) c.setAttribute('aria-selected', c === b); faner.scrollTo({ left: b.offsetLeft - (faner.clientWidth - b.offsetWidth) / 2, behavior: rolig.matches ? 'auto' : 'smooth' }); };
-  const kapittel = n => { const l = del.kapitler; if (!l) return [0, del.steg.length]; let j = l.length - 1; while (l[j].fra > n) j--; if (faner && faner.children[j]?.getAttribute('aria-selected') !== 'true') merkFane(faner.children[j]); return [l[j].fra, l[j + 1]?.fra ?? del.steg.length]; };
+  // Har delen kapitler, peker fanene på steg i samme del. En lang del kan i stedet ha avsnitt, i en egen rad ved siden av fanene. Prikkene viser bare kapittelet eller avsnittet man er i
+  const avs = faner && lag('div', 'seg avsnitt'); if (avs) { avs.setAttribute('role', 'tablist'); avs.setAttribute('aria-label', 'Avsnitt'); avs.hidden = true; faner.after(avs); avs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) gaa(+b.dataset.fra, { hopp: true }); }); }
+  const fanerad = l => l.map(k => `<button type="button" role="tab" data-fra="${k.fra}" aria-selected="false">${k.navn}</button>`).join('');
+  const merkFane = b => { const r = b.parentElement; for (const c of r.children) c.setAttribute('aria-selected', c === b); r.scrollTo({ left: b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2, behavior: rolig.matches ? 'auto' : 'smooth' }); };
+  const kapittel = n => { const l = del.kapitler || del.avsnitt, r = del.kapitler ? faner : avs; if (!l) return [0, del.steg.length]; let j = l.length - 1; while (l[j].fra > n) j--; if (r && r.children[j]?.getAttribute('aria-selected') !== 'true') merkFane(r.children[j]); return [l[j].fra, l[j + 1]?.fra ?? del.steg.length]; };
 
   // Kortet dekker litt av scenen. Kameraet sikter på midten av den ledige delen.
-  const fri = () => { const W = app.clientWidth, H = app.clientHeight, r = kort.getBoundingClientRect(); return innerWidth <= 700 ? [0, 46, 0, Math.round(H - r.top)] : [Math.round(r.right), 50, 0, 0]; };
+  const fri = () => { const W = app.clientWidth, H = app.clientHeight, r = kort.getBoundingClientRect(); return innerWidth <= 700 ? [0, avs && !avs.hidden ? 82 : 46, 0, Math.round(H - r.top)] : [Math.round(r.right), 50, 0, 0]; };
   let friNaa = null; const maalFri = straks => { const f = fri(); if (!del || friNaa && f.every((v, i) => Math.abs(v - friNaa[i]) < 2)) return; const fra = friNaa; friNaa = f; if (straks || !fra || rolig.matches) { del.fri(f); be(); } else { const t0 = performance.now(), g = n => { const u = KURVE.myk(klem((n - t0) / 420)); if (friNaa !== f) return; del.fri(f.map((v, i) => fra[i] + (v - fra[i]) * u)); be(); if (u < 1) requestAnimationFrame(g); }; requestAnimationFrame(g); } };
   new ResizeObserver(() => maalFri()).observe(kort); new ResizeObserver(() => { friNaa = null; del?.maal?.(); maalFri(true); be(); }).observe(app);
 
@@ -69,7 +72,7 @@ export function start(o) {
   // ---- deler ----
   async function bytt(id, n = 0) {
     const d = o.deler.find(v => v.id === id) || o.deler[0]; { const b = faner && [...faner.children].find(b => b.dataset.del === d.id); if (b) merkFane(b); } app.dataset.del = d.id; const vente = setTimeout(() => { if (!app.querySelector('.venter')) app.append(lag('p', 'venter', 'Laster …')); }, 250);
-    try { const ny = lastet[d.id] ??= await d.last(ctx); if (app.dataset.del !== d.id) return; del?.ut?.(); ny.id = d.id; del = ny; S = { ...ny.s0 }; K = { ...ny.k0 }; full = []; kam = []; let s = { ...ny.s0 }, k = { ...ny.k0 }; for (const x of ny.steg) { s = { ...s, ...x.s }; k = { ...k, ...x.k }; full.push(s); kam.push(k); } ny.apne?.(); if (faner && ny.kapitler) faner.innerHTML = ny.kapitler.map(k => `<button type="button" role="tab" data-fra="${k.fra}" aria-selected="false">${k.navn}</button>`).join(''); friNaa = null; i = 0; gaa(klem(n, 0, ny.steg.length - 1), { hopp: true }); maalFri(true); app.dataset.klar = d.id; }
+    try { const ny = lastet[d.id] ??= await d.last(ctx); if (app.dataset.del !== d.id) return; del?.ut?.(); ny.id = d.id; del = ny; S = { ...ny.s0 }; K = { ...ny.k0 }; full = []; kam = []; let s = { ...ny.s0 }, k = { ...ny.k0 }; for (const x of ny.steg) { s = { ...s, ...x.s }; k = { ...k, ...x.k }; full.push(s); kam.push(k); } ny.apne?.(); ny.avsnitt ??= (a => a.length > 1 ? a : null)(ny.steg.flatMap((x, n) => x.avsnitt ? [{ navn: x.avsnitt, fra: n }] : [])); if (faner && ny.kapitler) faner.innerHTML = fanerad(ny.kapitler); if (avs) { avs.hidden = !ny.avsnitt || !!ny.kapitler; avs.innerHTML = avs.hidden ? '' : fanerad(ny.avsnitt); app.classList.toggle('har-avsnitt', !avs.hidden); } friNaa = null; i = 0; gaa(klem(n, 0, ny.steg.length - 1), { hopp: true }); maalFri(true); app.dataset.klar = d.id; }
     catch (e) { console.error(e); kort.querySelector('.tekst').innerHTML = kan3d() ? '<p>Animasjonen kunne ikke lastes. Prøv å laste siden på nytt.</p>' : '<p>Nettleseren viser ikke 3D-grafikk. Prøv en annen nettleser eller en annen maskin.</p>'; } finally { clearTimeout(vente); app.querySelector('.venter')?.remove(); }
   }
   // ---- knapper øverst, tema og vertssiden ----

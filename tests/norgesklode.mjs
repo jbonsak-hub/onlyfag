@@ -25,8 +25,9 @@ test('Gondwana lå over Sørpolen, og Pangea hang sammen', () => {
   for (const ma of [500, 480, 450]) assert.ok(bredde(flytt('afr', 5, 25, ma)) < -65, 'Sahara ved Sørpolen for ' + ma); for (const ma of [300, 250, 200]) assert.ok(km(flytt('lau', -72, 41, ma), flytt('afr', -12, 27, ma)) < 1500, 'Nord-Amerika inntil Afrika for ' + ma); assert.ok(km(flytt('lau', -72, 41, 0), flytt('afr', -12, 27, 0)) > 5000);
 });
 test('platene flytter seg jevnt', () => {
+  // Raskest er Baltika for 460 millioner år siden. Målingene fra Siljan gir opptil 35 cm i året (Ahanin og Gilder 2025).
   const midt = { bal: [30, 60], sko: [-4, 57], ava: [-1, 52], gro: [-40, 73], lau: [-95, 50], sib: [105, 63], afr: [20, 5], sam: [-58, -12], ind: [78, 22], ant: [60, -78], aus: [134, -25] };
-  for (const [p, s] of Object.entries(midt)) for (let ma = 5; ma <= ELDST; ma += 5) { const f = km(flytt(p, ...s, ma), flytt(p, ...s, ma - 5)) / 50; assert.ok(f < 20, `${p} for ${ma} mill. år siden: ${f.toFixed(1)} cm i året`); }
+  for (const [p, s] of Object.entries(midt)) for (let ma = 5; ma <= ELDST; ma += 5) { const f = km(flytt(p, ...s, ma), flytt(p, ...s, ma - 5)) / 50; assert.ok(f < 24, `${p} for ${ma} mill. år siden: ${f.toFixed(1)} cm i året`); }
   // Et hopp er at et steg på én million år plutselig blir et helt annet enn steget før. (Baltika dreide selv 2,9° per million år for 463 millioner år siden.)
   const steg = (p, ma) => { const [w, x, y, z] = rotasjon(p, ma), [W, X, Y, Z] = rotasjon(p, ma - 1), q = [x * W - w * X + z * Y - y * Z, y * W - w * Y + x * Z - z * X, z * W - w * Z + y * X - x * Y], f = Math.sign(w * W + x * X + y * Y + z * Z) * 114.6; return q.map(v => v * f); };
   for (const p of PLATER) { let f = steg(p, 1); for (let ma = 2; ma <= ELDST; ma++) { const s = steg(p, ma), d = Math.hypot(...s.map((v, i) => v - f[i])); assert.ok(d < 1, `${p} hopper ${d.toFixed(2)}° ved ${ma}`); f = s; } }

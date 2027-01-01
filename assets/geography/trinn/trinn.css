@@ -18,6 +18,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke
 .topp{position:absolute;z-index:6;left:0;right:0;top:0;height:54px;display:flex;align-items:center;gap:8px;padding:0 12px;pointer-events:none}.topp>*{pointer-events:auto}
 .rund{flex:none;width:34px;height:34px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--flate);box-shadow:var(--skygge);color:var(--blekk);text-decoration:none}.rund:hover{background:var(--tint)}.kilder{font:italic 700 16px/1 Georgia,serif}.verktoy{display:flex;gap:8px;margin-left:auto}
 .seg{display:flex;min-width:0;padding:3px;overflow:auto hidden;scrollbar-width:none;border-radius:19px;background:var(--flate);box-shadow:var(--skygge)}.seg button{flex:none;height:30px;padding:0 14px;border:0;border-radius:16px;background:none;color:var(--dempet);font-size:14.5px;font-weight:680;white-space:nowrap}.seg button:hover{color:var(--blekk)}.seg [aria-selected=true],.seg [aria-pressed=true]{background:var(--blekk);color:var(--flate)!important}
+.avsnitt{flex:0 1 auto;border-radius:17px;background:#0a1a28a6;box-shadow:none;backdrop-filter:blur(9px)}.avsnitt button{height:26px;padding:0 11px;border-radius:14px;color:#dbe7f0;font-size:13.5px}.avsnitt button:hover{color:#fff}.avsnitt [aria-selected=true]{background:#fff;color:#0e2437!important}
 .innfelt :is(.hjem,#lys){display:none}
 /* kortet. Knappene står alltid på samme sted nederst, og kortet vokser oppover. */
 .kort{position:absolute;z-index:5;left:12px;bottom:12px;width:var(--kort);max-height:calc(100% - 72px);display:flex;flex-direction:column;border-radius:16px;background:var(--flate);box-shadow:var(--skygge);overflow:hidden}
@@ -38,7 +39,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke
 @media(max-width:900px) and (min-width:701px){:root{--kort:316px}.seg button{padding:0 11px;font-size:14px}}
 @media(max-height:560px) and (min-width:701px){.kort h2{font-size:18.5px}.kort .tekst{font-size:15.5px;line-height:1.42}.rull{padding-top:13px;gap:8px}}
 @media(max-width:700px){
-.topp{height:46px;gap:6px;padding:0 8px}.rund{width:32px;height:32px}.seg button{height:28px;padding:0 10px;font-size:13.5px}.verktoy{gap:6px}#full{display:none}
+.topp{height:46px;gap:6px;padding:0 8px}.rund{width:32px;height:32px}.seg button{height:28px;padding:0 10px;font-size:13.5px}.verktoy{gap:6px}#full{display:none}.avsnitt{position:absolute;left:8px;top:45px;max-width:calc(100% - 16px)}.avsnitt button{padding:0 10px;font-size:13px}.har-avsnitt .kort{max-height:56%}
 .kort{left:0;right:0;bottom:0;width:auto;max-height:58%;border-radius:16px 16px 0 0}.rull{padding:14px 16px 2px;gap:8px}.kort h2{font-size:18.5px}.kort .tekst{font-size:16px;line-height:1.43}.bunn{padding:0 12px calc(10px + env(safe-area-inset-bottom)) 6px}.b3-merke span{font-size:12.5px;padding:3px 8px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media(forced-colors:active){.seg [aria-selected=true],.alt [aria-pressed=true]{outline:2px solid Highlight}}
