@@ -6,6 +6,7 @@ import { fmt, klem } from '../trinn/trinn.js?v=1';
 import { bl, klokke, myk } from '../blokk3d/blokk.js?v=1';
 import { lagBlokk, regnBolge } from './tsunami-blokk.js?v=1';
 import { Felt } from './tsunami-felt.js?v=1';
+import { kant, kantkart, lagGli } from './tsunami-gli.js?v=1';
 import { plater, skred, start, stedmerker, steder } from './tsunami-kart.js?v=1';
 const HEVS = 3.2; // enheter i bildet for hver meter havbunnen og havflata flytter seg
 
@@ -14,8 +15,8 @@ export default async function lag(rigg) {
   const F = new Felt(), hentet = {}, hent = (n, f) => hentet[n] ??= F.hent(n, f).then(() => { rigg.K?.be(); ctx.be(); }); hent('brudd', 'tsunami-brudd.webp');
   const havdata = () => { hent('kyst', 'tsunami-kyst.webp'); hent('hav', 'tsunami-hav.webp'); }, storeggadata = () => { hent('kyst2', 'tsunami-kyst2.webp'); hent('storegga', 'tsunami-storegga.webp'); };
   const teller = Object.assign(document.createElement('div'), { className: 'teller' }); M.el.append(teller); const tell = t => { const h = t || ''; if (teller.textContent !== h) teller.textContent = h; };
-  // Ramma på kartet: hjørnene regnes ut slik blokka faktisk ligger på kloden
-  const ring = (() => { const { T } = A, a = T.retning * Math.PI / 180, r = (x, z) => { const o = x * Math.sin(a) + z * Math.cos(a), n = x * Math.cos(a) - z * Math.sin(a), c = Math.hypot(o, n) / 6371 || 1e-9, f = T.lat * Math.PI / 180, q = c * 6371, la = Math.asin(Math.cos(c) * Math.sin(f) + n * Math.sin(c) * Math.cos(f) / q), lo = Math.atan2(o * Math.sin(c), q * Math.cos(f) * Math.cos(c) - n * Math.sin(f) * Math.sin(c)); return [T.lon + lo * 180 / Math.PI, la * 180 / Math.PI]; }, l = T.l / 2, b = T.b / 2, P = []; for (const [p, q] of [[[-l, b], [l, b]], [[l, b], [l, -b]], [[l, -b], [-l, -b]], [[-l, -b], [-l, b]]]) for (let i = 0; i < 12; i++) P.push(...r(bl(p[0], q[0], i / 12), bl(p[1], q[1], i / 12))); P.push(...r(-l, b)); return { rest: P.slice(24), snitt: P.slice(0, 26) }; })();
+  // Stedene kameraet går ned i. Sumatra og Tafjord ligger akkurat der de er på kloden. Havet, kysten og stranda er tenkte, og har fått et sted på kartet som passer
+  const SUMATRA = { ...A.sted, km: 1150, kant: kant(A.L, A.B, A.h) }, HAVET = { lat: 6.4, lon: 88.2, retning: 90, km: 300, K: .39, b: 0, x0: 12, z0: -62 }, KYSTEN = { lat: 8.7, lon: 97.9, retning: 90, km: 260, K: .8, b: 0, x0: 66, z0: -112 }, STRANDA = { lat: 8.68, lon: 98.24, retning: 90, km: 24, K: 13, b: 0, x0: 0, z0: -182 }, FJORDEN = { lat: 62.2665, lon: 7.382, retning: 66, b: 10, K: 80, km: 15, tak: 3400 };
   const START = [3.316, 95.854], bruddkart = (k, pro, S, t, K) => { F.tegn(k, K, { slag: 'brudd', tid: S.brudd, styrke: .24 }); start(k, pro, START, .8); }, havkart = (k, pro, S, t, K) => { F.tegn(k, K, { slag: 'hav', tid: S.tim * 12, styrke: 1.1 + S.tim * .35 }); steder(k, pro, S.tim * 60, rigg.kml); }, storeggakart = (k, pro, S, t, K) => { F.tegn(k, K, { slag: 'storegga', tid: S.sto * 12, styrke: .35 + .1 * S.sto }); skred(k, pro, S.skred); };
   let sim = null; const bolge = () => sim ??= regnBolge(A);
 

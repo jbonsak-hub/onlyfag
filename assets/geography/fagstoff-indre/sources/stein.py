@@ -11,7 +11,13 @@ def stoff(navn, X, Y, s=0):
     if navn == 'gneis':        # lyse og mørke bånd som er bøyd
         u = Y * .95 + .62 * np.sin(X * .55 + 1.1 * n1) + .55 * n1 + .07 * n2; b = .5 + .5 * np.sin(u * 5.6 + 1.9 * np.sin(u * 1.7)); d1, d2, k = celler(X * 3.4, Y * 5.2, s + 8); C = farge(klem(b + .22 * (k - .5) + .25 * n2), (0, '#454448'), (.3, '#6e6967'), (.52, '#a1968f'), (.78, '#cdc0b4'), (1, '#cfa999')); return (C * (1 + .20 * n3 + .2 * (k - .5))[..., None]).astype(F)
     if navn == 'basalt': d1, d2, k = celler(X * 7, Y * 7, s + 9); C = farge(klem(.5 + .6 * n2 + .5 * (k - .5)), (0, '#2f3439'), (1, '#525a60')) * (1 + .18 * n3)[..., None]; e1, e2, q = celler(X * 1.25, Y * 1.25, s + 4); leggover(C, lin('#15181b'), (q < .5) * myk(.13 + .12 * q, .06 + .1 * q, e1) * .85); return C.astype(F)
-    if navn == 'kalk': C = farge(klem(.5 + n1 + .3 * np.sin(Y * 2.2 + n1 * 2)), (0, '#8d918f'), (1, '#bfc0b8')) * (1 + .14 * n3 + .15 * n2)[..., None]; return C.astype(F)
+    if navn == 'kalkstein':    # grå, med skjell og biter av sjøliljer
+        C = farge(klem(.5 + n1 + .3 * np.sin(Y * 2.2 + n1 * 2)), (0, '#858a88'), (1, '#bdbeb5')) * (1 + .14 * n3 + .15 * n2)[..., None]; r_ = np.random.default_rng(31 + s)
+        for _ in range(26):
+            cx, cy, r, v = r_.uniform(-3.8, 3.8), r_.uniform(-3.6, 3.6), r_.uniform(.20, .50), r_.uniform(0, 6.28); u, w = (X - cx) * math.cos(v) + (Y - cy) * math.sin(v), -(X - cx) * math.sin(v) + (Y - cy) * math.cos(v)
+            if r < .30: d = np.hypot(u, w) / r; leggover(C, lin('#dcdacf') * (.8 + .35 * np.cos(d * 9))[..., None], myk(1, .86, d) * .9)                                     # rund skive av en sjølilje
+            else: d = np.hypot(u / 1.25, w + .34 * r) / r; vif = np.arctan2(u, w + r); leggover(C, farge(klem(.5 + .5 * np.cos(vif * 22)), (0, '#7c7c74'), (1, '#e6e4d8')), myk(1, .92, d) * (w > -.9 * r) * .85)      # skjell med ribber
+        return C.astype(F)
 def stykke(navn, fil, n=420, s=1, aa=2):
     """Et håndstykke med ujevn kant og brutte flater, lyst opp fra venstre."""
     N = n * aa; x, y = np.meshgrid(np.linspace(-1.16, 1.16, N, dtype=F), np.linspace(1.16, -1.16, N, dtype=F)); v = np.arctan2(y, x); R = .93 + .11 * fbm(np.cos(v) * 1.3 + s, np.sin(v) * 1.3, 3, s=60 + s) + .035 * fbm(np.cos(v) * 5, np.sin(v) * 5 + s, 3, s=70 + s); r = np.hypot(x, y * 1.16) / R; d1, d2, k = celler(x * 1.35 + s, y * 1.35, 80 + s); fl = farge_flat(x, y, s)
@@ -30,5 +36,5 @@ def terning(navn, fil, n=260, s=3, aa=3):
     f = lambda a: a.reshape(n, aa, n, aa, -1).mean((1, 3)); Al = f(A[..., None]); lagre(np.dstack([f(C * A[..., None]) / np.maximum(Al, 1e-5), Al]), fil, q=86)
 if __name__ == '__main__':
     m = sys.argv[1]
-    for k, n in enumerate(('granitt', 'sandstein', 'gneis')): stykke(n, f'{m}/{n}.webp', s=k + 1)
+    for n, k in (('granitt', 1), ('sandstein', 2), ('gneis', 3), ('basalt', 6), ('kalkstein', 9)): stykke(n, f'{m}/{n}.webp', n=300, s=k)
     for n in ('basalt', 'granitt'): terning(n, f'{m}/liter-{n}.webp')

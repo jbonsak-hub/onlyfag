@@ -62,9 +62,12 @@ def alder(W=1100, aa=2):
     t = g(ar); dekk = myk(.35, .65, g(naer.astype(F))); K0 = slaa(lon, lat); gr = K0.mean(-1, keepdims=True); land = np.maximum(myk(-.005, .03, K0[..., :2].max(-1, keepdims=True) - K0[..., 2:3]), myk(.36, .5, gr)); hav = farge(klem(t / 180), *ALDER); rel = klem(1 + 1.5 * (gr - gaussian_filter(gr, (5 * aa, 5 * aa, 0))) / np.maximum(gr, .04), .75, 1.3); hav = hav * rel
     C = bl(lin('#8fa6b5') * (.8 + 1.0 * gr), hav, dekk[..., None]); tl = gaussian_filter(gr, (3 * aa, 3 * aa, 0)); C = bl(C, lin('#d6d9d8') * klem(.74 + .62 * (gr - tl) / np.maximum(tl, .08) + .3 * tl, .4, 1.1), land); skriv(malt(C), inne, mappe + '/alder.webp', W, H, aa, q=80); print('alder', W, H)
 ALDER = ((0, '#ffe98a'), (.06, '#ffc94d'), (.2, '#f58a3c'), (.38, '#d9484f'), (.56, '#9b3276'), (.75, '#5a2f86'), (1, '#22235f'))      # lys og varm er ung, mørk og kald er gammel
-def land(W=1440):
-    """Landet i dag uten havet, i et rett gradnett. Fargen er roligere enn i de andre kartene."""
-    H = W // 2; lon, lat = np.meshgrid(np.linspace(-180, 180, W * 2, endpoint=False) + 90 / W, 90 - (np.arange(H * 2) + .5) * 90 / H); K0 = slaa(lon, lat); gr = K0.mean(-1, keepdims=True); tl = gaussian_filter(gr, (5, 5, 0)); C = bl(K0, gr, .2) * klem(1 + .5 * (gr - tl) / np.maximum(tl, .05), .7, 1.4); C = C.reshape(H, 2, W, 2, 3).mean((1, 3)); lagre(np.dstack([malt(C), np.ones((H, W), F)]), mappe + '/land.webp', q=72, gjennomsiktig=False); print('land', W, H)
+def land(W=1280):
+    """Landet i dag i et rett gradnett, uten hav. Det blir flyttet i Pangea-figuren. Havet er gjennomsiktig."""
+    from scipy.ndimage import distance_transform_edt
+    H = W // 2; lon, lat = np.meshgrid(np.linspace(-180, 180, W * 2, endpoint=False) + 90 / W, 90 - (np.arange(H * 2) + .5) * 90 / H); K0 = slaa(lon, lat); gr = K0.mean(-1, keepdims=True); tl = gaussian_filter(gr, (5, 5, 0)); m = np.maximum(myk(.0, .03, K0[..., :2].max(-1) - K0[..., 2]), myk(.40, .55, gr[..., 0])); C = bl(K0, gr, .2) * klem(1 + .5 * (gr - tl) / np.maximum(tl, .05), .7, 1.4)
+    i = distance_transform_edt(m < .9, return_distances=False, return_indices=True); C = C[tuple(i)]; f = lambda a: a.reshape(H, 2, W, 2, -1).mean((1, 3)); m = f(m[..., None]); v = myk(0, .04, m[..., 0]); C = f(C); C = bl(gaussian_filter(C, (9, 9, 0)), C, gaussian_filter(v, 1)[..., None]); lagre(np.dstack([malt(C), m]), mappe + '/land.webp', q=70); print('land', W, H)
+
 def verden(W=1400, aa=2):
     H, lat, l, inne = rutenett(W, aa)
     C = slaa(l + MIDT, lat); g = C.mean(-1, keepdims=True); land = myk(-.01, .06, C[..., 0:1] - C[..., 2:3]); C = bl(C, g, .24); C = bl(C * .92, C * 1.02 + .012, land); C = malt(C); skriv(C, inne, mappe + '/verden.webp', W, H, aa, q=74); print('verden', W, H)

@@ -15,7 +15,7 @@ function urhav() {
 export default async function (rigg, ctx) {
   const M = rigg.motor(); let U, D, R, lover = {}; const LAST = { 10: async () => { U = urhav(); D = new Dotter(700); U.G.add(D.m); M.S.add(U.G); }, 11: async () => { R = await slette(); M.S.add(R.G); } }, klar = n => lover[n] ??= LAST[n]?.().then(() => ctx.be());
   const hav = { x: 4, y: -36, z: -96, d: mobil ? 690 : 720, az: -19, el: 19, fov: 30, bredt: 1.55 }, fj = { x: 6, y: -34, z: -120, d: mobil ? 720 : 760, az: -17, el: 25, fov: 30, bredt: 1.58 };
-  let dyp = '', merk = false; const prove = { id: 'granitt', t: '', p: () => R ? [-52, R.prove(ctx.s), 1] : null, d: [70, 40], klasse: 'pa' }, visProve = S => { if (!R || !merk) return; const h = R ? R.b.hoyde(-52, 0) : 0, km = Math.max(0, Math.round((h - R.prove(S)) * .25)), t = km ? `Granitt, ${km} km nede` : 'Granitten er kommet til overflata'; if (t !== dyp) { dyp = t; prove.t = t; M.sett([prove]); } };
+  let dyp = '', merk = false; const prove = { id: 'granitt', t: '', p: () => R ? [-52, R.prove(ctx.s), 1] : null, d: [70, 40], klasse: 'pa' }, visProve = S => { if (!R || !merk) return; const h = R ? R.b.hoyde(-52, 0) : 0, km = Math.max(0, Math.round((h - R.prove(S)) * .25)), t = km ? `Granitt, ca. ${km} km nede` : 'Granitten er kommet til overflata'; if (t !== dyp) { dyp = t; prove.t = t; M.sett([prove]); } };
   return {
     s0: { jern: .2, kl: 0, sl: 0, hav: 0, slam: 0, is2: 0 }, klar,
     steg: [

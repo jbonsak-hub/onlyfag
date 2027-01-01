@@ -1,0 +1,62 @@
+/* Overgangene i tsunamidelen. Kartet og scenene skal kjennes som ett bilde med ett kamera.
+   ned: fra kartet til en scene. Kartet flyr til stedet, scenen tones inn sett rett ovenfra i samme målestokk, og så vippes kameraet ned.
+   opp: fra en scene til kartet. Kameraet løfter seg til det ser rett ned, og kartet tar over fra samme sted og flyr videre.
+   inn: fra én scene til en annen. Kameraet går mot noe i den gamle scenen som ligner det første man ser i den nye.
+   Et sted er { lat, lon, retning, K: enheter per km, b: bredde i km, km: hvor mye kartet viser der }. x0 og z0 er midten når den ikke er midt i blokka. */
+import { klem } from '../trinn/trinn.js?v=1';
+const RAD = Math.PI / 180, JORD = 6371, NS = 'http://www.w3.org/2000/svg', myk = u => u * u * (3 - 2 * u), naa = () => performance.now(), GUL = '#ffcb3d', ROD = '#ff3b30';
+const midt = o => [o.x0 ?? 0, o.z0 ?? -o.b * o.K / 2];
+/** Fra et punkt i scenen til [lengde, bredde] på kartet, og motsatt. */
+export function tilKart(o, x, z) { const [mx, mz] = midt(o), a = o.retning * RAD, X = (x - mx) / o.K, Z = (z - mz) / o.K, e = X * Math.sin(a) + Z * Math.cos(a), n = X * Math.cos(a) - Z * Math.sin(a), q = Math.hypot(e, n) || 1e-9, c = q / JORD, f = o.lat * RAD; return [o.lon + Math.atan2(e * Math.sin(c), q * Math.cos(f) * Math.cos(c) - n * Math.sin(f) * Math.sin(c)) / RAD, Math.asin(Math.cos(c) * Math.sin(f) + n * Math.sin(c) * Math.cos(f) / q) / RAD]; }
+export function fraKart(o, lat, lon) { const [mx, mz] = midt(o), a = o.retning * RAD, f = o.lat * RAD, g = lat * RAD, d = (lon - o.lon) * RAD, c = Math.acos(klem(Math.sin(f) * Math.sin(g) + Math.cos(f) * Math.cos(g) * Math.cos(d), -1, 1)), q = JORD * (c < 1e-7 ? 1 : c / Math.sin(c)) * o.K, e = q * Math.cos(g) * Math.sin(d), n = q * (Math.cos(f) * Math.sin(g) - Math.sin(f) * Math.cos(g) * Math.cos(d)); return [mx + e * Math.sin(a) + n * Math.cos(a), mz + e * Math.cos(a) - n * Math.sin(a)]; }
+/** Kanten rundt blokka: snittet foran (gult) og de tre andre sidene (rødt). y(x, z) er høyden på overflata. */
+export function kant(l, b, y) { const P = (a, c, n) => Array.from({ length: n + 1 }, (_, i) => { const x = a[0] + (c[0] - a[0]) * i / n, z = a[1] + (c[1] - a[1]) * i / n; return [x, Math.max(0, y(x, z)) + .3, z]; }), h = l / 2; return { snitt: P([-h, 0], [h, 0], 60), rest: [...P([h, 0], [h, -b], 24), ...P([h, -b], [-h, -b], 40), ...P([-h, -b], [-h, 0], 24)] }; }
+/** Den samme kanten som streker på kartet. vent er når den begynner å tegnes. */
+export const kantkart = (o, vent = 0, ms = 900) => { const p = l => l.flatMap(([x, , z]) => tilKart(o, x, z)); return [{ punkter: p(o.kant.snitt), strek: GUL, bredde: 4, vent, ms }, { punkter: p(o.kant.rest), strek: ROD, bredde: 3.4, vent: vent + ms, ms }]; };
+
+/** kam: kameraet i hvert steg. klar(n): venter på scene n. vist(): scenen som vises nå. */
+export function lagGli(rigg, { kam, klar, vist, grenser }) {
+  const { ctx } = rigg, M = rigg.motor(); let nr = 0, laas = null, tur = null, hold = null, lysT = 0, rydd = 0;
+  // Kameraet som viser akkurat det samme som kartet gjør nå
+  const over = (o, k) => { const [x, z] = fraKart(o, rigg.K.lat, rigg.K.lon); return { ...rigg.ovenfra(o, k), x, z }; }, vent = ms => new Promise(ok => rigg.etter(ms, ok)), zoom = o => rigg.K.kmZoom(o.km);
+  const rydKart = () => { const K = rigg.K; K.boks = null; rigg.over = null; rigg.tegnOver(); K.nål([]); rigg.kartmerker([]); K.tegnFigurer([]); };
+  const reis = (a, b, ms, f = myk) => { tur = { a, b, ms, f, t0: naa() }; ctx.be(); };
+  const lag = id => [...ctx.scene.children].find(e => e.dataset.lag === id);
+  /** Det øverste laget toner alene, så den mørke bakgrunnen aldri skinner gjennom midt i overgangen. */
+  function stil(id, ms = 560) { const A = lag(rigg.paa), B = lag(id); if (!A || !B || A === B) return; clearTimeout(rydd); const o = A.compareDocumentPosition(B) & 4; A.style.transition = `opacity ${o ? `0s ${ms}ms` : `${ms}ms`},visibility 0s ${ms}ms`; B.style.transition = o ? `opacity ${ms}ms` : 'none'; rydd = setTimeout(() => { A.style.transition = B.style.transition = ''; }, ms + 90); }
+  const ton = (id, ms) => { stil(id, ms); rigg.vis(id); ctx.be(); };
+  // Ramma tegnes oppå 3D-bildet med de samme strekene som på kartet
+  const G = M.svg.insertBefore(document.createElementNS(NS, 'g'), M.svg.firstChild), strek = [['rgba(8,20,30,.6)', 5.8], [ROD, 3.4], ['rgba(8,20,30,.6)', 6.4], [GUL, 4]].map(([f, b]) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('style', `fill:none;stroke:${f};stroke-width:${b};stroke-linejoin:round;stroke-linecap:round`); G.append(p); return p; }); G.setAttribute('style', 'opacity:0;transition:none');
+  function ramme(a, k) { G.style.opacity = a > .01 && k ? a : 0; if (a <= .01 || !k) return; const d = P => 'M' + P.map(p => { const [x, y] = M.punkt(p); return x.toFixed(1) + ' ' + y.toFixed(1); }).join('L'), r = d(k.rest), s = d(k.snitt); strek[0].setAttribute('d', r); strek[1].setAttribute('d', r); strek[2].setAttribute('d', s); strek[3].setAttribute('d', s); }
+
+  async function ned(o, x, n) {
+    const min = nr, K = rigg.K, mal = kam[n], z = zoom(o), borte = Math.hypot(K.lat - o.lat, K.lon - o.lon) * K.zoom > .5 || Math.abs(Math.log(K.zoom / z)) > .02; let ms = 0; ctx.flytt(mal, 0);
+    if (borte) { rydKart(); if (o.kant) K.tegnFigurer(kantkart(o, 0, 1)); K.fly({ lat: o.lat, lon: o.lon, zoom: z }, { tak: o.tak || 2400 }); ms = K.reise?.ms || 0; }
+    await Promise.all([klar(x.s.scene), vent(ms * .74)]); if (min !== nr) return;
+    hold = null; laas = o; lysT = 0; ton('3d', 480); await vent(Math.max(500, ms * .26)); if (min !== nr) return;
+    rydKart(); laas = null; const lang = x.kms ?? 2600; reis(() => ({ ...mal, ...over(o, mal) }), mal, lang); rigg.merker(x.m || [], lang * .86);
+  }
+  async function opp(o, videre) {
+    const min = nr, K = rigg.K, k = { ...ctx.k }, ms = o.opp || 1300; hold = vist(); rydKart(); K.fly({ lat: o.lat, lon: o.lon, zoom: zoom(o) }, { ms: 0 }); ctx.flytt(k, 0); ctx.sett({ om: 1 }, ms * .5); reis(k, () => over(o, k), ms);
+    await vent(ms * .84); if (min !== nr) return; laas = o; lysT = naa() + 760; ton('kart', 480); videre(); await vent(800); if (min === nr && laas === o) laas = hold = null;
+  }
+  async function gjennom([ut, inn, ms = 850], x, n) {
+    const min = nr, k = { ...ctx.k }, mal = kam[n]; hold = vist(); ctx.flytt(k, 0); reis(k, { ...k, ...ut }, ms, u => u * u * (1.7 - .7 * u));
+    await Promise.all([klar(x.s.scene), vent(ms - 50)]); if (min !== nr) return;
+    M.kryss(560); const [v, t, h, b] = M.fri, c = [...M.el.querySelectorAll('.b3-kryss')].pop(); if (c) { c.style.transformOrigin = `${v + (M.W - v - h) / 2}px ${t + (M.H - t - b) / 2}px`; c.animate([{ transform: 'none' }, { transform: 'scale(1.16)' }], { duration: 600, easing: 'ease-out', fill: 'forwards' }); }
+    hold = null; const fra = { ...mal, ...inn }; ctx.flytt(fra, 0); reis(fra, mal, 2000, u => 1 - (1 - u) ** 2.6); rigg.merker(x.m || [], 1400);
+  }
+  return {
+    get hold() { return hold; }, get i() { return !!(tur || laas || naa() < lysT); }, get etterlys() { return naa() < lysT; }, ramme, stil,
+    /** Kameraet i dette bildet. K er kameraet stegmotoren flytter på. */
+    kamera(K) { if (tur) { const { a, b, ms, f, t0 } = tur, u = klem((naa() - t0) / ms), k = f(u), A = typeof a === 'function' ? a() : a, B = typeof b === 'function' ? b() : b; for (const n in B) K[n] = n === 'd' ? A[n] * (B[n] / A[n]) ** k : A[n] + (B[n] - A[n]) * k; if (u >= 1) tur = null; } else if (laas) Object.assign(K, over(laas, K)); Object.assign(M.k, K); },
+    /** Går inn i et steg som har `gli`. Gir false når den vanlige overgangen skal brukes. */
+    inn(x, n, o) {
+      nr++; laas = tur = hold = null; lysT = 0; const g = x.gli, fra = rigg.paa; if (!g || o.tilbake || o.hopp || o.om || ctx.rolig.matches || !rigg.K) return false;
+      const start = () => { rigg.nyttSteg(); M.grenser = x.grenser || grenser; M.dra.az = M.dra.el = 0; rigg.merker([]); rigg.sceneNr = ctx.s.scene; };
+      if (x.kart) { if (fra !== '3d' || !g.opp) return false; start(); opp(g.opp, () => rigg.visKart(x.kart).catch(e => console.warn(e))); return true; }
+      if (fra === 'kart') { if (!g.ned) return false; start(); ned(g.ned, x, n); return true; }
+      if (vist() === x.s?.scene) return false; if (g.opp && g.ned) { start(); opp(g.opp, () => ned(g.ned, x, n)); return true; } if (g.inn) { start(); gjennom(g.inn, x, n); return true; } return false;
+    },
+  };
+}

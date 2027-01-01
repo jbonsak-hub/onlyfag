@@ -468,7 +468,7 @@ Kilder: [Ekofisk](https://www.norskpetroleum.no/en/facts/field/ekofisk/), [Statf
 
 **Trygg tekst til elevene:** «Berget i fjellene er gammelt. Viddene er eldre landformer enn fjordene. (rettet i faktasjekk) Dalene og fjordene ble gravd ut mye senere. Mange forskere mener landet ble løftet på nytt etter at Atlanterhavet åpnet seg. Andre mener fjellene aldri ble slitt helt ned.»
 
-**Samkjøring med `pensum.md`:** Den fila fulgte syn 1 og førte opp «fjellene er høye fordi den kaledonske kjeden var høy» som en misforståelse. Det var for bastant, for det er omtrent det syn 2 sier. Fila er nå rettet (faktasjekk). Den trygge teksten over dekker begge. SNL og NDLA følger syn 1 ([SNL paleisk overflate](https://snl.no/paleisk_overflate), [NDLA 41248](https://ndla.no/article/41248)).
+**Pass på:** Ikke kall «fjellene er høye fordi den kaledonske kjeden var høy» en misforståelse. Det er omtrent det syn 2 sier. Den trygge teksten over dekker begge. SNL og NDLA følger syn 1 ([SNL paleisk overflate](https://snl.no/paleisk_overflate), [NDLA 41248](https://ndla.no/article/41248)).
 
 **Strandflaten** (strandflat): flatt, lavt land ytterst på kysten, opptil 50 km bredt, fra 30–40 m under til 60–70 m over havet. Navnet er fra Hans Reusch i 1894. Alderen er **omstridt**: formet av frost, bølger og is i kvartær, eller et mye eldre grunnlag fra trias. [S] for form, [U] for alder. Kilder: [SNL strandflate](https://snl.no/strandflate), [Fredin m.fl. 2017](https://www.nature.com/articles/doi:10.1038/ncomms14879), [Nature 2023](https://www.nature.com/articles/s43247-023-00724-6.pdf)
 

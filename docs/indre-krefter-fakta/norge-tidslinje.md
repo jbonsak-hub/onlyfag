@@ -1,6 +1,6 @@
 # Norges geologiske historie: samlet og kvalitetssikret tidslinje
 
-Skrevet 1. januar 2027 etter faktasjekk av `norge-1.md`, `norge-2.md` og `pensum.md`. Hvis noe spriker, gjelder tallene her.
+Skrevet 1. januar 2027 etter faktasjekk av `norge-1.md` og `norge-2.md`. Hvis noe spriker, gjelder tallene her.
 
 **Slik leses fila**
 
@@ -9,7 +9,7 @@ Skrevet 1. januar 2027 etter faktasjekk av `norge-1.md`, `norge-2.md` og `pensum
 - **[omstridt]** forskerne er uenige.
 - **[R]** regnet ut her av publiserte tall. Skal ikke siteres som en kilde.
 - I tverrsnittene: **K** = tall fra kilde, **R** = egen utregning, **T** = tegneverdi som ikke er målt. T skal aldri stå som fakta på siden.
-- «Steg» er stegene 1–25 i planen `design/6-norge.md`. «Kjerne» betyr at historien mangler noe vesentlig uten scenen.
+- «Steg» var nummereringen i den første planen. Filmen har 26 steg, se `docs/norges-geologiske-historie.md`. «Kjerne» betyr at historien mangler noe vesentlig uten scenen.
 - «59,7°» er snittet utkastet bruker, langs 59,7° nord fra Nordsjøen til Sverige. Del 4 viser hva som faktisk ligger der.
 - Artikler utenfor SNL og NDLA er lest gjennom søketjenesten (sammendrag og utdrag), ikke i full tekst.
 
@@ -484,21 +484,11 @@ Lest av NGUs berggrunnskart (oversiktskartet som alt ligger på nettstedet), med
 
 ---
 
-## 8. Det som bør justeres
+## 8. Rettet etter faktasjekken, og det som gjenstår
 
-**Utkastet** (`assets/geography/norgeshistorie/` og `scripts/norgeshistorie/`, lest 1. januar 2027)
+**Filmen:** Kloden viser nå Grønland ved 10° sør for 550–440 mill. år siden og Norge ved 55° sør for 470. Tekstene om ekvator, Bjørnøya, flakene, Atlanterhavet, istidene og leira er rettet etter denne fila.
 
-- `klode_rot.py`: Grønland, Skottland og Nord-Amerika ligger for langt nord for 520–450 mill. år siden. Årsaken er at Laurentia er hentet fra platemodellen også for 430–550 (linje 3 og `L(t)`), der den ikke gjelder. Flyttingen som retter det, står i del 2.
-- `klode_rot.py`: Norge ligger for langt nord for 470 (43° sør, målt 55°) og for 380–360 (4–5° sør, anbefalt 10°). Det siste er innenfor usikkerheten.
-- `norges-geologiske-historie.html`, kildeteksten: «Lenger tilbake er breddegradene fra målinger av magnetisme». Det stemmer først når Laurentia er flyttet.
-- `kollisjon.js`: «For rundt 345 millioner år siden lå Norge ved ekvator. På Bjørnøya vokste det tett sumpskog.» Bruk «rundt 340», og si at skogen på Bjørnøya kom litt før, for ca. 360.
-- `kollisjon.js`: «Flakene gled litt tilbake». De gled mer enn 50 km. Skriv «et godt stykke tilbake».
-- `atlanteren.js`: «hengt sammen siden kollisjonen nesten 400 millioner år tidligere». Det er rundet opp. Fra 430 til 55 er det ca. 375. Skriv gjerne «rundt 370».
-- `atlanteren.js`: «Havet mellom dem var grunt.» Skriv «grunt mange steder». Utenfor Møre var det dypt.
-- `isen.js`: «Leira fra havbunnen er i dag den beste matjorda på Østlandet.» Skriv «noe av den beste».
-- `isen.js`: «40–50 ganger» bør ha «kanskje» foran.
-
-**Dagens side**
+**Den eldre Fagstoff-siden og oppgavene**
 
 - `geografi.html:508`: «den gamle jordskorpeplata Baltika». Baltika var et kontinent. I dag hører Norge til den eurasiske plata.
 - `geografi.html:509`, `:564` og `:852`: «for rundt 400 millioner år siden». Bedre: «for rundt 430–400».
@@ -507,6 +497,3 @@ Lest av NGUs berggrunnskart (oversiktskartet som alt ligger på nettstedet), med
 - `geografi.html:512`: oljen står etter Atlanterhavet, uten alder. Kildebergarten er 160–140 mill. år, altså ca. 100 mill. år eldre enn havet, og kommer av plankton.
 - `core.js:2327`: sier at landet var slitt ned til en slette nær havnivå. Det er sikkert for Østlandet, men omstridt for Vestlandet.
 - `core.js:2328`, `:2329` og `:2421`: sier at landblokken «ble hevet og stilt på skrå» som et faktum. Forskerne er uenige.
-- `fagsamtale/indre.js:36`: Beerenberg er 2 272 moh. etter målingen i 2022, ikke 2 277.
-- `fagsamtale/indre.js:182`: Skrim er magma som størknet i dypet, ikke en rest av vulkaner og lava.
-- `fagsamtale/ytre.js:303`: «størrelse med Island» passer for rasgrop og rasmasser til sammen (95 000 km²). Det som raste ut, var 27 000 km², nesten som Belgia. Alderen er ca. 8 150 år.
