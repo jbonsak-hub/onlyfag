@@ -9,6 +9,8 @@
 .pl-natt{fill:#071a33;opacity:0;transition:opacity .4s}[data-theme=dark] .pl-natt{opacity:.38}
 [data-theme=dark] .pl-sky{filter:brightness(.55)}
 .dialog details{border-top:1px solid var(--linje)}.dialog summary{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15.5px;font-weight:700;cursor:pointer;list-style:none}.dialog summary::-webkit-details-marker{display:none}.dialog summary::before{content:"";width:7px;height:7px;margin:0 3px;border:solid var(--dempet);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s}.dialog details[open] summary::before{transform:rotate(45deg)}.dialog summary:focus-visible{outline:3px solid var(--bla);outline-offset:-3px;border-radius:8px}.dialog details + h3{padding-top:12px;border-top:1px solid var(--linje)}
+/* Tre korte øynavn får plass på én rad på telefon. Da slipper kortet å rulle, og kartet blir større. */
+@media(max-width:700px){#app[data-del=hawaii] .alt{grid-template-columns:repeat(3,1fr)}#app[data-del=hawaii] .alt button{padding:6px 4px;text-align:center}}
 /* Storskjerm: kortet, knappene og navnene vokser i takt med tegningen, så de bakerste i klasserommet kan lese. Tallene er de samme som i trinn.css. tegn.js regner med den samme skalaen. */
 @media(min-width:1440px) and (min-height:810px){
 :root{--s:min(100vw / 1440,100vh / 810,2.4px);--kort:calc(392*var(--s))}
