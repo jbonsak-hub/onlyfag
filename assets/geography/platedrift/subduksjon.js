@@ -53,12 +53,13 @@ export function subduksjon(o) {
       b.g('kile', { f: 'sandkile' }, () => { const w = 24 + 54 * S.kile, n = 5, yo = x => ved(O, x) + .3, sp = i => { const a = .6 * w * i / n, c = w * i / n, A = [a - 4 * (1 - i / n), topp(a) - .3], C = [c - 5 * (1 - i / n), yo(c)]; return rekke(0, 1, 6, u => [blend(A[0], C[0], u ** 1.15), blend(A[1], C[1], u ** .8)]); };
         for (let i = 0; i < n; i++) { const a = sp(i), c = sp(i + 1), x0 = a[6][0], x1 = c[6][0]; b.p('kile' + i, linje([...a, ...rekke(x0, x1, 3, x => [x, yo(x)]), ...c.reverse()]) + 'Z', { fill: ['#dcc793', '#cdb47c', '#d8c28b', '#c6ab73', '#d2ba82'][i], stroke: '#7f6a41', 'stroke-width': 1.1, 'stroke-linejoin': 'round' }); } });
       // magmaen: fra stedet der det smelter, gjennom skorpa og opp i vulkanen
-      if (!HAV) kjeglen(b, S);
-      b.g('magma', { o: myk(0, .06, S.mag), f: 'magma' }, () => { const d = gang(S), a = { fill: 'none', 'stroke-linecap': 'round', pathLength: 1, 'stroke-dasharray': '1 1.2', 'stroke-dashoffset': (1 - myk(0, 1, S.mag)).toFixed(3) }; b.p('mag1', d, { ...a, stroke: '#f08440', 'stroke-width': 17, opacity: .2 }); b.p('mag2', d, { ...a, stroke: '#a8432a', 'stroke-width': 7 }); b.p('mag3', d, { ...a, stroke: '#ffae54', 'stroke-width': 4.4 }); b.p('mag4', d, { ...a, stroke: '#ffe29a', 'stroke-width': 1.5 }); const k = myk(.45, .8, S.mag); b.e('ellipse', 'kammer', { cx: N.vx + 1, cy: HAV ? 52 : 18, rx: (23 * k).toFixed(1), ry: ((HAV ? 5 : 8) * k).toFixed(1), fill: 'url(#pl-magma)', stroke: '#a8432a', 'stroke-width': 1.6, o: k }); });
-      if (HAV) kjeglen(b, S);
+      kjeglen(b, S);
+      const magma = () => b.g('magma', { o: myk(0, .06, S.mag), f: 'magma' }, () => { const d = gang(S), a = { fill: 'none', 'stroke-linecap': 'round', pathLength: 1, 'stroke-dasharray': '1 1.2', 'stroke-dashoffset': (1 - myk(0, 1, S.mag)).toFixed(3) }; b.p('mag1', d, { ...a, stroke: '#f08440', 'stroke-width': 17, opacity: .2 }); b.p('mag2', d, { ...a, stroke: '#a8432a', 'stroke-width': 7 }); b.p('mag3', d, { ...a, stroke: '#ffae54', 'stroke-width': 4.4 }); b.p('mag4', d, { ...a, stroke: '#ffe29a', 'stroke-width': 1.5 }); const k = myk(.45, .8, S.mag); b.e('ellipse', 'kammer', { cx: N.vx + 1, cy: HAV ? 52 : 18, rx: (23 * k).toFixed(1), ry: ((HAV ? 5 : 8) * k).toFixed(1), fill: 'url(#pl-magma)', stroke: '#a8432a', 'stroke-width': 1.6, o: k }); });
+      if (!HAV) magma();
       // havet foran: snittflaten gjennom vannet
       const vann = HAV ? [[-2200, 0], [2400, 0], [2400, 42], ...oo.slice().reverse()] : [[-2200, 0], [79, 0], ...oo.filter(p => p[0] < 79).reverse()], bunnv = []; for (let x = -4; x > -420; x -= 14) bunnv.push([x, topp(x) - 2]); bunnv.push([-2200, N.bunn - 2]);
       b.p('vann', linje([...vann, ...bunnv]) + 'Z', { fill: 'url(#pl-vann)', opacity: HAV ? .8 : .9, f: 'hav' });
+      if (HAV) magma();
       b.fast('straaler', () => { let d = ''; for (let i = 0; i < 16; i++) { const x = -1000 + i * 78 + 30 * fro(i), w = 9 + 22 * fro(i + 4), h = 34 + 16 * fro(i + 7); if (x > (HAV ? 900 : 30)) continue; d += `M${x} 0h${w}l${-h * .5 - 6} ${h}h${-w - 8}Z`; } b.p('straale', d, { fill: '#d8f6f6', opacity: .07 }); });
       b.p('flate', linje(oo.filter(p => p[0] >= (HAV ? 0 : 78))), { fill: 'none', stroke: HAV ? '#dcead2' : '#7f8553', 'stroke-width': HAV ? 1.2 : 3.4, 'stroke-linejoin': 'round', opacity: HAV ? .7 : 1 }); if (!HAV) b.p('flate2', linje(oo.filter(p => p[0] >= 78).map(([x, y]) => [x, y - 1.6])), { fill: 'none', stroke: '#c9c58c', 'stroke-width': 1.1, opacity: .85 });
       // piler på platene
@@ -84,7 +85,7 @@ export function subduksjon(o) {
   };
 
   /** Magmaens vei opp, i to kurver. Den går aldri høyere enn bakken eller vulkanen som er bygd til nå. */
-  function gangkurver(S) { const e = VY(S) - VH(S) + 3; return [[[smX, smY - 4], [smX + 20, smY - 34], [N.vx - 15, smY - 58], [N.vx - 1, 40]], [[N.vx - 1, 40], [N.vx + 13, Math.max(138 - smY, e)], [N.vx + 4, Math.max(VY(S) - 6, e)], [N.vx, e]]]; }
+  function gangkurver(S) { const e = VY(S) - VH(S) + 3, h = 40 - e, k = .4 * h / (smY - 98); return [[[smX, smY - 4], [smX + 20, smY - 34], [N.vx - 15, smY - 58], [N.vx - 1, 40]], [[N.vx - 1, 40], [N.vx - 1 + 14 * k, 40 - .4 * h], [N.vx + 3, 40 - .74 * h], [N.vx, e]]]; }
   /** Punktene på veien, for gnistene */
   function gangpunkter(S) { const [a, c] = gangkurver(S), q = (p, u) => [0, 1].map(j => (1 - u) ** 3 * p[0][j] + 3 * (1 - u) ** 2 * u * p[1][j] + 3 * (1 - u) * u * u * p[2][j] + u ** 3 * p[3][j]); return u => u < .5 ? q(a, u * 2) : q(c, u * 2 - 1); }
   /** Snittet gjennom vulkanen: lag på lag av lava og aske */

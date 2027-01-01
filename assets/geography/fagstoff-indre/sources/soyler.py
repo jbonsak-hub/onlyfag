@@ -5,7 +5,7 @@ from tegner import *
 mappe = sys.argv[1]; q = float(sys.argv[2]) if len(sys.argv) > 2 else 4.
 def lag(b, mal, kam, fil, sol=(-.55, .62, .5)):
     """Maler forsiden og siden med de samme lagene og tegner blokken."""
-    S = Snitt(b, q * 1.15); mal(S, 0); b.foran = S.ferdig(.15); k = Blokk(b.x1, b.x1 + b.b, 1., b.yb, b.yt, b.nz, 2); k.H = np.vstack([b.H[:, -1]] * 2).astype(F); T = Snitt(k, q * 1.15, 230); mal(T, 1); b.side = T.ferdig(.15) * .66; lagre(b.tegn(kam, aa=3), f'{mappe}/{fil}.webp', q=84); print(fil, kam.W, kam.H)
+    S = Snitt(b, q * 1.15); mal(S, 0); b.foran = S.ferdig(.15); k = Blokk(b.x1, b.x1 + b.b, 1., b.yb, b.yt, b.nz, 2); k.H = np.vstack([b.H[:, -1]] * 2).astype(F); T = Snitt(k, q * 1.15, 230); mal(T, 1); b.side = T.ferdig(.15) * .66; lagre(b.tegn(kam, aa=3), f'{mappe}/soyle-{fil}.webp', q=84); print(fil, kam.W, kam.H)
 def soyle(fil, hav):
     L, B, YB, YT = 100, 76, -128, 8; b = Blokk(0, L, B, YB, YT, int(L * q) + 1, int(B * q) + 1); x, z = b.X, b.Z; m_ = fbm(x / 26, z / 26, 5, s=11)
     if hav: b.hav = 0.; b.H = (-4 + .35 * m_ + .3 * rygger(x / 9, z / 60, 3, s=21)).astype(F)

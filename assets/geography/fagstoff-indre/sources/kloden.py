@@ -66,7 +66,7 @@ def land(W=1280):
     """Landet i dag i et rett gradnett, uten hav. Det blir flyttet i Pangea-figuren. Havet er gjennomsiktig."""
     from scipy.ndimage import distance_transform_edt
     H = W // 2; lon, lat = np.meshgrid(np.linspace(-180, 180, W * 2, endpoint=False) + 90 / W, 90 - (np.arange(H * 2) + .5) * 90 / H); K0 = slaa(lon, lat); gr = K0.mean(-1, keepdims=True); tl = gaussian_filter(gr, (5, 5, 0)); m = np.maximum(myk(.0, .03, K0[..., :2].max(-1) - K0[..., 2]), myk(.40, .55, gr[..., 0])); C = bl(K0, gr, .2) * klem(1 + .5 * (gr - tl) / np.maximum(tl, .05), .7, 1.4)
-    i = distance_transform_edt(m < .9, return_distances=False, return_indices=True); C = C[tuple(i)]; f = lambda a: a.reshape(H, 2, W, 2, -1).mean((1, 3)); m = f(m[..., None]); v = myk(0, .04, m[..., 0]); C = f(C); C = bl(gaussian_filter(C, (9, 9, 0)), C, gaussian_filter(v, 1)[..., None]); lagre(np.dstack([malt(C), m]), mappe + '/land.webp', q=70); print('land', W, H)
+    i = distance_transform_edt(m < .9, return_distances=False, return_indices=True); C = C[tuple(i)]; f = lambda a: a.reshape(H, 2, W, 2, -1).mean((1, 3)); m = f(m[..., None]); v = myk(0, .04, m[..., 0]); C = f(C); C = bl(gaussian_filter(C, (9, 9, 0)), C, gaussian_filter(v, 1)[..., None]); lagre(np.dstack([malt(C), m]), mappe + '/pangea.webp', q=70); print('land', W, H)
 
 def verden(W=1400, aa=2):
     H, lat, l, inne = rutenett(W, aa)

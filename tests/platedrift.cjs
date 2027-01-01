@@ -42,6 +42,8 @@ async function synker(p, { skjelv, smelter, vulkan }) {
   assert.ok(!m.inni && m.over > 15 && m.over < 390, `det smelter over plata, ikke i den: ${JSON.stringify(m)}`); assert.ok(!m.vulkan, 'ingen vulkan før magmaen har steget');
   const t = await p.evaluate(async n => { const ut = []; for (let i = 1; i <= n; i++) { await P.gaa(i); ut.push([P.har('smelte'), P.har('magma'), P.har('vulkan')]); } return ut; }, vulkan);
   assert.deepEqual(t.findIndex(v => v[2]) + 1, vulkan, 'vulkanen kommer på riktig steg'); assert.ok(t.findIndex(v => v[0]) < t.findIndex(v => v[2]), 'smeltingen kommer før vulkanen');
+  const g = await p.evaluate(async n => { await P.gaa(n); const ut = []; for (const v of [0, .3, .7, 1]) { await P.sett({ mag: 1, v }); const e = P.f('magma')[0].querySelector('path'), L = e.getTotalLength(), y = [...Array(41)].map((_, i) => e.getPointAtLength(L * i / 40).y); ut.push([Math.min(...y), y[40]]); } return ut; }, vulkan);
+  for (const [topp, ende] of g) assert.ok(ende - topp < 3, `magmaen kommer ikke over bakken før vulkanen er bygd: ${topp} og ${ende}`); stiger(g.map(v => -v[1]), 'magmaen følger vulkanen oppover');
   const k = await p.evaluate(async () => { await P.gaa(3); const ut = []; for (const v of [0, .35, .7, 1]) { await P.sett({ kile: v }); ut.push(P.boks(P.f('sandkile')[0]).bredde); } return ut; }); stiger(k, 'sanden ved gropa hoper seg opp litt etter litt');
 }
 const REGLER = {

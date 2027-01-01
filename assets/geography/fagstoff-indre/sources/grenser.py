@@ -22,7 +22,7 @@ def ferdig(navn, b, m, S, el=21, sjo=True, Hp=None, sol=(-.62, .52, .46)):
     b.L = b.lys(m.al, sol=sol, styrke=2.55, hs=.9, rekk=40); glod = getattr(b, 'glod', None)
     if glod is not None: b.L += lin('#ff6a1e') * glod[..., None] * 2.6
     if sjo: b.S = b.sjo()
-    S.glod(7, .3); b.foran = S.ferdig(.22); e = math.radians(el); hoy = 46; ned = -b.yb * math.cos(e); opp = b.b * math.sin(e) + hoy; H = Hp or ned + opp; kam = Kamera(int(L * q), int(H * q), (L / 2, (opp - ned) / 2 / math.cos(e), 0), 0, el, bredde=L); ut = b.tegn(kam, aa=3); lagre(ut, f'{mappe}/{navn}.webp', q=82); print(navn, kam.W, kam.H, [round(float(v) * 100, 1) for v in kam.punkt(0, 0, 0)])
+    S.glod(7, .3); b.foran = S.ferdig(.22); e = math.radians(el); hoy = 46; ned = -b.yb * math.cos(e); opp = b.b * math.sin(e) + hoy; H = Hp or ned + opp; kam = Kamera(int(L * q), int(H * q), (L / 2, (opp - ned) / 2 / math.cos(e), 0), 0, el, bredde=L); ut = b.tegn(kam, aa=3); lagre(ut, f'{mappe}/grense-{navn}.webp', q=82); print(navn, kam.W, kam.H, [round(float(v) * 100, 1) for v in kam.punkt(0, 0, 0)])
 
 def havkont():
     b = blokk(); x, z = b.X, b.Z; G, V, hb = 104, 212, -31; P, xg, pl = grop(x, z, G, hb, 5); r1 = fbm(x / 26, z / 60, 5, s=11); ruhet = (rygger(x / 15 + .25 * r1, z / 190, 3, s=21) - .45) * 4 + fbm(x / 9, z / 16, 4, s=12); kyst = xg + 46 + 7 * fbm(x / 30, z / 30, 4, s=31)
