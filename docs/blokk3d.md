@@ -1,0 +1,129 @@
+# Steg-for-steg-sidene: motor, kort og 3D-blokker
+
+Geofarer, Norges geologiske historie og Platedrift og landformer er bygd med de samme tre delene:
+
+| Mappe | Hva den gjør |
+|---|---|
+| `assets/geography/trinn/` | Kortet med tekst, stegene, styringen, kartlaget og overgangen fra kart til 3D |
+| `assets/geography/blokk3d/` | 3D-blokka (et stykke av jorda skåret ut), lys, kamera, merkelapper, aske, steiner, hus og ekte terreng |
+| `scripts/geofarer/utsnitt.py` | Lager ekte terreng og satellittbilde til en blokk |
+
+Målet er alltid det samme: **ett bilde, ett kort, én ny ting om gangen.** Bildet fyller hele flaten. All tekst ligger i kortet nede til venstre (nederst på mobil). I bildet står bare korte navn, og helst 1–4 om gangen. Bildet hopper aldri: kameraet og tallene glir fra der de er, til dit de skal.
+
+## Siden
+
+```html
+<link rel="stylesheet" href="../assets/geography/trinn/trinn.css?v=1">
+<script type="module" src="../assets/geography/<modul>/app.js?v=1"></script>
+<main id="app" class="t3"><h1 class="skjult">…</h1><div class="scene"></div>
+  <header class="topp"><a class="rund hjem" …></a><div class="seg" role="tablist"></div><div class="verktoy"></div></header>
+  <section class="kort" aria-label="Forklaring"></section></main>
+<dialog id="om" class="dialog">…kilder og forenklinger…</dialog>
+```
+
+`geografi/geofarer.html` er malen. Har siden bare én del, utelates `.seg`.
+
+```js
+import { start } from '../trinn/trinn.js?v=1'; import { Rigg } from '../trinn/rigg.js?v=1';
+let rigg; const del = f => async ctx => { rigg ??= window.trinn.rigg = new Rigg(ctx); return (await f()).default(rigg, ctx); };
+start({ deler: [{ id: 'jordskjelv', navn: 'Jordskjelv', last: del(() => import('./skjelv.js?v=1')) }] });
+```
+
+Alle importer har `?v=`, og samme modul må ha samme tall overalt, ellers lastes den to ganger.
+
+## En del
+
+```js
+export default async function (rigg, ctx) {
+  const M = rigg.motor();                       // 3D-motoren (utelates når delen bare har kart eller egen SVG)
+  return lagDel({ rigg, s0, k0, steg, scene(S, t, dt, K, i) { … }, lever: (S, i) => …, grenser: { az: [-50, 50], el: [-12, 40] } });
+}
+```
+
+- `s0`: starttilstanden, et flatt objekt med tall. `k0`: startkameraet.
+- `scene` kalles i hvert bilde og setter alt ut fra tallene i `S` (og klokka `t` i sekunder). Regn alltid fra `S`, aldri fra forrige bilde. Da virker Forrige, prikkene, spoling og redusert bevegelse.
+- `lever(S, i)`: `true` når noe beveger seg av seg selv (bølger, røyk). Ellers tegnes det bare når noe endrer seg.
+- `lag`: navnet på et eget lag (`rigg.lagEl('tegn')`) når stegene uten kart skal vises i SVG i stedet for 3D. Da lages ikke 3D-motoren.
+
+### Steg
+
+| Felt | Betydning |
+|---|---|
+| `t`, `p` | Tittel og tekst. `\n` gir nytt avsnitt. `<b>` på det nye fagordet |
+| `s` | Tallene scenen skal ende i. De følger med til neste steg |
+| `spor` | `{ navn: [start ms, varighet ms, kurve, fra] }`. Kurver: `lin`, `myk` (standard), `ut`, `inn`, `smell`. `[0, 1]` setter verdien med en gang |
+| `ms` | Hvor lenge tallene uten spor bruker (1600) |
+| `k`, `kms` | Kamera `{ x, y, z, d, az, el, fov, bredt }` og hvor lenge det flytter seg. Følger også med videre |
+| `m`, `mms` | Merkelapper, og når de kommer |
+| `kart` | Steget viser kartet i stedet for 3D |
+| `blokk` | Stedet blokka ligger på. Kommer man fra kartet, ser kameraet først rett ned i samme målestokk, og så vippes blokka opp |
+| `styr` | Styring i kortet (liste eller funksjon) |
+| `trykk(ctx, x, y, M)` | Trykk på selve bildet |
+| `neste`, `igjen`, `ro` | Tekst på knappen, om «Spill av igjen» vises, og verdier ved redusert bevegelse |
+| `inn(ctx, { tilbake, hopp, om })` | Kjøres når steget åpnes |
+
+`S.scene` er et nummer på hvilken 3D-scene som vises. Den byttes med en gang, og bildet toner over.
+
+Styring: `{ type: 'valg', navn, alt: [{ t, v }], verdi, sett(v) }`, `{ type: 'knapp', t, gjor(ctx) }`, `{ type: 'spak', navn, var, min, maks, steg, vis(v), ender: ['', ''], sett }`, `{ type: 'spill', navn, var, fra, til, sek, vis }` (tidsspak med avspilling), `{ type: 'sporsmal', t, alt: [{ t, rett, svar }], svar }` og `{ type: 'html', klasse, html, koble(el, ctx), hver(el, S) }`.
+
+`ctx`: `s`, `k`, `rolig.matches`, `sett({ … }, ms, kurve)`, `flytt({ kamera }, ms)`, `be()` (tegn på nytt), `gaa(n)`, `styr()` (bygg styringen på nytt), `app`. `rigg.etter(ms, f)` kjører noe senere i steget og avbrytes når man går videre.
+
+### Kart
+
+```js
+kart: { p: [lat, lon], km: 1350, lag: { plater: true, piler: true, vulkaner: true, skjelv: true }, boks: { lat, lon, km },
+  figurer: [{ punkter: [lon, lat, …], strek: '#fff', bredde: 5, pil: true, vent: 500, ms: 700 }, { ringer: [[lon, lat, …]], fyll, dekk, strek }],
+  m: [{ t: 'Den anatolske plata', p: [lat, lon], d: [dx, dy], klasse: 'plate' }], naaler: [{ lat, lon }], grenser: false, visning: 'k' | 't' | 's',
+  over(k, pro, S, t, K) { … }, lever: true }
+```
+
+`km` er høyden på det som vises. `over` tegner fritt på et 2D-lerret over kartet, og `pro(lat, lon)` gir `[x, y, synlig]`. Slik er bruddet i Tyrkia tegnet (`bruddkart` i `geofarer/skjelv.js`). Piksler per km: `K.R0 * K.zoom / 6371`.
+
+Når et sted er viktig, begynner delen på kartet: først der i verden det er, med rød ramme, så ett jevnt zoom.
+
+## Blokka
+
+```js
+const b = new Blokk({ l: 560, b: 350, dyp: 160, nx: 320, nz: 150,
+  topp: (x, z, s, t) => høyde, lag: (x, s, t, ut) => { ut[1][0] = bunn; ut[1][1] = u; … },
+  lagene: [{ a: '#cdb185', b: '#ab8b5c', monster: 'lag', tett: 1 }, …] });
+M.S.add(b.G); b.oppdater({ spenn: S.spenn }, t);   // i scene()
+```
+
+- x går mot høyre, y opp, z mot den som ser. Snittet ligger i z = 0, og blokka går bakover til z = −b. Bunnen er −dyp.
+- `topp`, `lag`, `skyv` og `aux` får akkurat det objektet som sendes til `oppdater`. Ingenting regnes ut på nytt hvis ingen av verdiene er endret. Send derfor bare det som faktisk former blokka.
+- `lag` fyller `ut[i] = [undersiden av lag i, stedet langs laget]`. `ut[0]` er overflaten. Lar man `u` følge bevegelsen, følger mønsteret med når laget flytter seg.
+- Mønstre: `jevn, lag, gneis, basalt, sand, kalk, skifer, korn, mantel, is, salt, glo, vann, skraa` (`skraa`: lag som heller mot høyre).
+- `aux(x, z, y, s, t, v)` setter `v = [fjell, sand, snø, glød]` (0–1). Glød er lava på bakken.
+- `hav: { topp: (x, z, s, t) => høyde, dyp, farge, snitt }` legger vann over, også i snittet. `is: { tykk: (x, z, s, t, h) => m, snitt: true }` legger is over. `snitt` tegner isen også i snittet.
+- `brudd: [x]` gir en skarp kant (forkastning). `skyv(x, s, t, z)` flytter bakken langs z.
+- `teppe`: et tegnet lerret eller satellittbilde oppå landskapet. `b.U.uTeppeMin` (høyde, overgang) skjuler det under en viss høyde, for eksempel på havbunnen.
+- `b.U` (bakken): `uSjo` og `uSno` (høyder for strand og snø, sett −1e4 og 1e4 for å slå av), `uSkog`, `uGress`, `uTeppeA`, `uMork`, `uLinje` (hvite striper), `uPunkt` (lysende punkt: x, z, radius, styrke). `b.Us` (snittet): `uQ`/`uQa` (jordskjelvbølger), `uSpenn` (rød spenning), `uDemp` med `b.fram(i, …)` (dempe alt unntatt noen lag).
+- `b.hoyde(x, z)` gir høyden på bakken akkurat nå.
+
+Regn ut støy én gang med `rutenett(f, x0, x1, z0, z1, n, m)` og bruk resultatet i `topp`. `ru` er myk støy, `rygger` er skarpe fjellrygger. `myk(a, b, v)`, `bl(a, b, u)`, `klem(v, a, b)` og `klokke(x, midt, bredde)` er hjelpefunksjoner.
+
+### Kamera, lys og merkelapper
+
+- Kamera: punktet det ser på (`x, y, z`), avstand `d`, retning `az` (0 er rett forfra, negativ er fra venstre), høyde `el` i grader, `fov`. `bredt` er hvor bredt motivet er i forhold til høyden (1,5); en smalere flate gir automatisk større avstand.
+- `M.lys({ az, el, styrke, farge, himmel })`, `M.bakgrunn({ topp, midt, bunn, h, stjerner, sol })`, `M.skyggefelt(radius, x, y, z)`. Kall skyggefeltet før lyset.
+- Merkelapper: `{ id, t, p: [x, y, z] eller () => …, d: [dx, dy], klasse }`. Med `d` får de en strek til punktet. De skyves automatisk inn i den ledige flaten. Klasser: `navn` (uten bakgrunn), `plate` (stor), `tall`, `sted` (rød), `pa` (gul). `p` kan gi `null` når lappen skal være borte.
+- `M.piler([{ p, r: retning, l, b, farge, a }])`: flate piler på bakken.
+
+### Aske, steiner og hus
+
+- `new Dotter(maks)`: røyk, aske, støv og skum. Legg til med `D.legg(x, y, z, radius, dekk, [r, g, b], lys, glød, frø)` i hvert bilde, og avslutt med `M.kamera(); D.ferdig(M.kam, t)`. `soyle(D, { x, y, z, h, r, styrke, vind, paraply }, t)` er en hel askesøyle.
+- `new Gnister(maks)` og `steiner(G, { x, y, z, n, fart }, t, grunn)`: glødende steiner i bue.
+- `new Ting([{ type, x, z, b, d, h, rot, vegg, tak }])`: `hus, blokk, etasje, tre, lauv, bil, boks, baat`. `ting.oppdater(b, (v, o) => { o.x = …; o.rz = …; o.sx = svai; o.hy = høyde })`.
+
+### Ekte terreng
+
+Legg stedet inn i `STEDER` i `scripts/geofarer/utsnitt.py` og kjør skriptet. Det gir `steder/<navn>.bin` (høyder), `<navn>.webp` (satellittbilde) og `<navn>-om.webp` (landet rundt, til overgangen fra kartet). `retning` er kompassretningen til x-aksen; z-aksen peker 90 grader med klokka fra den. Hold det samlede bildet under ca. 700 kB.
+
+```js
+const T = await hentSted('tyrkia'), K = L / T.l, om = await hentOmland(T, 'tyrkia', K);   // K = enheter per km
+```
+
+## Kontroll
+
+`window.trinn` har `gaa(n, { hopp: true })`, `ferdig()` og `frys(ms)` (stopper steget akkurat `ms` etter start), så alle øyeblikk kan fotograferes. Se på hvert steg i 1066×651 (slik siden står i menyen), 1357×651 og 402×780, lyst og mørkt, før noe publiseres.

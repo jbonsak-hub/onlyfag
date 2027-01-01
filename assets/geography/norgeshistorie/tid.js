@@ -1,0 +1,21 @@
+/* Tida oppe til høyre og den lille kloden som viser hvor på jorda Norge lå. Begge følger S.ma (millioner år siden). */
+import { fmt } from '../trinn/trinn.js?v=1';
+import { bl, klem, myk } from '../blokk3d/blokk.js?v=1';
+/** «430 millioner år siden». Runder av så tallet ikke ser mer nøyaktig ut enn det er. */
+export function tidstekst(ma) {
+  if (ma < 1e-4) return ['I dag', ''];
+  if (ma < .1) { const a = ma * 1e6; return [fmt(Math.round(a / 100) * 100), 'år siden']; }
+  if (ma >= 995) { const v = Math.round(ma / 100) / 10; return [fmt(v, v % 1 ? 1 : 0), v === 1 ? 'milliard år siden' : 'milliarder år siden']; }
+  const v = ma < 10 ? Math.round(ma * 10) / 10 : Math.round(ma / (ma > 150 ? 5 : 1)) * (ma > 150 ? 5 : 1); return [fmt(v, v % 1 ? 1 : 0), v === 1 ? 'million år siden' : 'millioner år siden'];
+}
+export async function tid(rigg, ctx) {
+  const el = Object.assign(document.createElement('div'), { className: 'ngtid' }); el.innerHTML = '<b></b><span></span><i></i>'; ctx.scene.parentElement.append(el); let sist = '', K = null, N = null;
+  const lag = document.createElement('div'); lag.className = 'ngklode'; ctx.scene.parentElement.insertBefore(lag, el); import('./klode.js?v=1').then(async m => { N = m.norge; K = await m.lagKlode(lag); ctx.be(); }).catch(e => console.warn('Kloden kunne ikke lastes', e));
+  addEventListener('resize', () => { K?.maal(); ctx.be(); });
+  const tegn = S => {
+    const [a, b] = tidstekst(S.ma ?? 0), st = S.ma < 551 && S.ma > .05 && N ? (v => `Norge lå ${v < -1.5 ? `${Math.round(-v)}°\u00a0sør` : v > 1.5 ? `${Math.round(v)}°\u00a0nord` : 'ved\u00a0ekvator'}`)(N(S.ma).lat) : '', s = a + b + st; if (s !== sist) { sist = s; el.children[0].textContent = a; el.children[1].textContent = b; el.children[2].textContent = st; }
+    if (!K || K.borte) return; const W = ctx.app.clientWidth, H = ctx.app.clientHeight, mob = W < 700, u = S.klode ?? 0, ma = klem(S.ma ?? 0, 0, 550), n = N(ma), [v, t, h, bu] = rigg.f || [0, 0, 0, 0], r0 = S.ma > 551 ? 0 : mob ? 34 : 54, R1 = Math.min(W - v - h, H - t - bu) * .46, e = myk(0, 1, u);
+    K.tegn({ ma, lat: klem(n.lat * bl(.75, S.klat ?? .62, e), -60, 60), lon: n.lon + (S.klon ?? 0) * e, cx: bl(W - (mob ? 50 : 84), v + (W - v - h) / 2, e), cy: bl(mob ? 150 : 196, t + (H - t - bu) / 2, e), R: bl(r0, R1, e), bak: myk(.25, 1, u), norge: 1, is: S.ma < .1 ? klem(S.nis ?? 0, 0, 1) : 0 });
+  };
+  return { tegn, lever: S => (S.klode ?? 0) > 0 && S.klode < 1 };
+}

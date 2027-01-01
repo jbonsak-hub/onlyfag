@@ -1,0 +1,47 @@
+/* Blokka ved Sumatra: ekte havbunn og land, et skjematisk snitt med de to platene, og en bølge som regnes ut over den ekte havbunnen.
+   Havbunnen flyttes på skjermkortet, så bare noen hundre punkter i snittet regnes ut på nytt når den øvre plata bøyes. */
+import { THREE } from '../trinn/rigg.js?v=1';
+import { Blokk, bl, klem, myk } from '../blokk3d/blokk.js?v=1';
+import { hentOmland, hentSted } from '../blokk3d/steder.js?v=1';
+import { Vann, felt } from './tsunami-vann.js?v=1';
+const L = 560, OV = 9.5, VS = 1.5, DYP = 186, NX = 321, NZ = 140;
+/** Jevn kurve gjennom punktene [[x, y], …]. */
+export const kurve = P => x => { if (x <= P[0][0]) return P[0][1]; const n = P.length - 1; if (x >= P[n][0]) return P[n][1]; let i = 0; while (x > P[i + 1][0]) i++; const s = j => j <= 0 || j >= n ? (P[Math.min(j + 1, n)][1] - P[Math.max(j - 1, 0)][1]) / (P[Math.min(j + 1, n)][0] - P[Math.max(j - 1, 0)][0]) : (P[j + 1][1] - P[j - 1][1]) / (P[j + 1][0] - P[j - 1][0]), h = P[i + 1][0] - P[i][0], u = (x - P[i][0]) / h, a = u * u, b = a * u; return P[i][1] * (2 * b - 3 * a + 1) + s(i) * h * (b - 2 * a + u) + P[i + 1][1] * (3 * a - 2 * b) + s(i + 1) * h * (b - a); };
+// Dypet til flata der platene møtes, målt fra bunnen av gropa: km fra gropa → km
+const FLATE = kurve([[0, 0], [45, 3], [90, 7.5], [140, 15], [190, 26], [240, 42], [290, 66], [340, 98], [400, 142], [480, 205]]);
+// Hevingen i 2004, i meter: km fra gropa → meter. Formen er fra beregningen, og størrelsen er fra målingene (5 m opp, 1–2 m ned)
+const HEV = kurve([[-20, 0], [6, .3], [34, 3.6], [62, 5], [100, 3.5], [132, 1.3], [152, -.6], [182, -2], [222, -1.35], [262, -.75], [330, -.2], [400, 0]]);
+// Der sørvestkanten av gropa går i blokka: z i km → x i km fra venstre kant
+const GROP = kurve([[-400, 240], [-300, 222], [-200, 216], [-100, 236], [0, 264]]);
+
+export async function lagBlokk() {
+  const T = await hentSted('sumatra'), K = L / T.l, B = T.b * K, om = await hentOmland(T, 'sumatra', K), h = (x, z) => T.h((x + L / 2) / L, 1 + z / B) / 1000 * K * OV, xG = z => GROP(z / K) * K - L / 2, d = (x, z) => (x - xG(z)) / K, hev = (x, z) => HEV(d(x, z)), x0 = xG(0), yG = h(x0, 0);
+  const plate = x => x <= x0 ? h(x, 0) : yG - FLATE((x - x0) / K) * K * VS, SK = 8.5, ST = 60, buet = new Float32Array(513); // lengden langs havbunnsplata
+  const jevn = x => x <= x0 ? yG : yG - FLATE((x - x0) / K) * K * VS, hel = x => Math.hypot(1, (jevn(x + 1) - jevn(x - 1)) / 2); for (let i = 1; i < 513; i++) { const x = -L / 2 + L * i / 512; buet[i] = buet[i - 1] + L / 512 * hel(x); } const langs = x => { const f = klem((x + L / 2) / L) * 511.99, i = f | 0; return bl(buet[i], buet[i + 1], f - i); };
+  let flytt = 0, def = 0; const topp = (x, z) => h(x, z), b = new Blokk({ l: L, b: B, dyp: DYP, nx: NX, nz: NZ, teppe: T.bilde, topp, ns: 640,
+    lagene: [{ a: '#c79a6a', b: '#a97c52', monster: 'gneis', tett: .8 }, { a: '#8b8a63', b: '#77764f', monster: 'korn', tett: .5 }, { a: '#7d6f4c', b: '#6a5c3e', monster: 'mantel', kant: 0 }, { a: '#3c5068', b: '#2b3c52', monster: 'basalt', tett: .9 }, { a: '#64796f', b: '#52675f', monster: 'korn', tett: .5 }, { a: '#7d6f4c', b: '#6a5c3e', monster: 'mantel', kant: 1, skygge: .2 }],
+    lag(x, s, t, u) { const o = u[0][0], p = Math.min(o, plate(x)), q = hel(x), s0 = langs(x) - flytt; u[1][0] = Math.max(p, Math.min(o, -34)); u[1][1] = x; u[2][0] = Math.max(p, Math.min(o, -92)); u[2][1] = x; u[3][0] = p; u[3][1] = x; u[4][0] = p - SK * q; u[4][1] = s0; u[5][0] = p - (SK + ST) * q; u[5][1] = s0; u[6][0] = -1e4; u[6][1] = x; } });
+  b.landMesh.castShadow = false; b.oppdater({ a: 0 }, 0, false);
+  // Havbunnen flyttes i skyggeleggeren. Attributtet def er hevingen i meter
+  const D = new Float32Array(NX * NZ); for (let j = 0, k = 0; j < NZ; j++) for (let i = 0; i < NX; i++, k++) D[k] = hev(b.X[i], b.Z[j]); b.landG.setAttribute('def', new THREE.BufferAttribute(D, 1)); const uDef = { value: 0 }, f0 = b.landM.onBeforeCompile; b.landM.onBeforeCompile = s => { f0(s); s.uniforms.uDef = uDef; s.vertexShader = s.vertexShader.replace('attribute vec4 aux;', 'attribute vec4 aux;attribute float def;uniform float uDef;').replace('vW=vec3(mat.x,position.y,mat.y);', 'transformed.y+=uDef*def;vW=vec3(mat.x,position.y,mat.y);'); };
+  // Snittet og kantene følger med
+  const kant = (m, k0, dk, n) => { const a = m.geometry.attributes.position; for (let i = 0; i < n; i++) { const k = k0 + i * dk; a.array[6 * i + 1] = b.h[k] + uDef.value * D[k]; } a.needsUpdate = true; };
+  function snitt() { const { N, n, data, ut } = b; for (let i = 0; i < N; i++) { const x = -L / 2 + L * i / (N - 1); ut[0][0] = h(x, 0) + uDef.value * hev(x, 0); ut[0][1] = x; b.o.lag(x, null, 0, ut); for (let k = 0; k < n; k++) { const q = 4 * (k * N + i); data[q] = ut[k][0]; data[q + 1] = ut[k][1]; } } b.T.needsUpdate = true; }
+  const sett = (dd, ff) => { if (dd === def && ff === flytt) return; flytt = ff; if (dd !== def) { def = uDef.value = dd; kant(b.foran, 0, 1, NX); kant(b.bak, (NZ - 1) * NX, 1, NX); kant(b.hoyre, NX - 1, NX, NZ); kant(b.venstre, 0, NX, NZ); } snitt(); };
+  // Vannet
+  const bunn = felt(381, 161, (u, v) => { const x = (u - .5) * L, z = (v - 1) * B; return [h(x, z), hev(x, z)]; }), rolig = felt(2, 2, () => 0);
+  const vann = new Vann({ x0: -L / 2, x1: L / 2, z0: -B, z1: 0, nx: 321, nz: 120, bunn, h: rolig, dyp: 40, klar: 17, sikt: 12, tett: .74, grunn: '#3c9fb0', dypt: '#124c78', smaa: .8, glans: .7, skala: 1, skum: .6, sideTett: .8 }); const G = new THREE.Group(); G.add(b.G, om.mesh, vann.G);
+  return { G, b, vann, om, T, K, L, B, h, hev, xG, x0, yG, plate, rolig, hel, sett, snitt, sted: { lat: T.lat, lon: T.lon, b: T.b, K, retning: T.retning }, y: (x, z = 0) => h(x, z) + uDef.value * hev(x, z), sim: null };
+}
+/** Bølgen over blokka: lineære gruntvannslikninger på den ekte havbunnen, ruter på 4 km. Gir ett felt (meter) for hvert 50. sekund. */
+export function regnBolge(A, T = 50 * 60, hver = 50) {
+  const n = 190, m = 100, dx = 4000, G = 9.81, N = n * m, D = new Float32Array(N), e = new Float32Array(N), q = new Float32Array(N), r = new Float32Array(N); let maks = 0; for (let j = 0, k = 0; j < m; j++) for (let i = 0; i < n; i++, k++) { const x = ((i + .5) / n - .5) * A.L, z = ((j + .5) / m - 1) * A.B, y = A.h(x, z) / A.K / OV * 1000; D[k] = y < -4 ? Math.max(25, -y) : 0; maks = Math.max(maks, D[k]); e[k] = D[k] ? A.hev(x, z) : 0; }
+  const dt = hver / Math.ceil(hver / (.62 * dx / Math.sqrt(2 * G * maks))), steg = Math.round(T / dt), pr = Math.round(hver / dt), a = dt * G / dx, c = dt / dx, ut = []; const lagre = () => ut.push(felt(n, m, (u, v, i, j) => { const k = j * n + i; if (D[k]) return e[k]; let s = 0, w = 0; for (const o of [k - 1, k + 1, k - n, k + n]) if (o >= 0 && o < N && D[o]) { s += e[o]; w++; } return w ? s / w : 0; })); lagre();
+  const Hx = new Float32Array(N), Hz = new Float32Array(N); for (let j = 0, k = 0; j < m; j++) for (let i = 0; i < n; i++, k++) { Hx[k] = i < n - 1 && D[k] && D[k + 1] ? (D[k] + D[k + 1]) / 2 * a : 0; Hz[k] = j < m - 1 && D[k] && D[k + n] ? (D[k] + D[k + n]) / 2 * a : 0; }
+  for (let s = 1; s <= steg; s++) {
+    for (let k = 0; k < N; k++) { if (Hx[k]) q[k] -= Hx[k] * (e[k + 1] - e[k]); if (Hz[k]) r[k] -= Hz[k] * (e[k + n] - e[k]); }
+    for (let j = 0, k = 0; j < m; j++) for (let i = 0; i < n; i++, k++) if (D[k]) { let f = q[k] - (i ? q[k - 1] : -e[k] * Math.sqrt(G * D[k])) + r[k] - (j ? r[k - n] : 0); if (i === n - 1) f += e[k] * Math.sqrt(G * D[k]); e[k] -= c * f; }
+    if (s % pr === 0) lagre();
+  }
+  return { ut, hver, T };
+}

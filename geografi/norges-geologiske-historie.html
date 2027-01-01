@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Bli med fra de eldste steinene i Norge til i dag: fjellkjeder, hav, vulkaner, ørken, olje og is, vist i 3D.">
+  <title>Norges geologiske historie | OnlyFag</title>
+  <script>
+    document.documentElement.classList.toggle('innfelt', parent !== window);
+    try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || (localStorage.getItem('geoDarkMode') === '1' ? 'dark' : 'light'); } catch {}
+  </script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/geography/trinn/trinn.css?v=1">
+  <link rel="stylesheet" href="../assets/geography/norgeshistorie/stil.css?v=1">
+  <link rel="modulepreload" href="../assets/geography/romlab-vendor/three-0.165.0.module.min.js">
+  <script defer src="/assets/usage.js?v=1" referrerpolicy="no-referrer"></script>
+  <script type="module" src="../assets/geography/norgeshistorie/app.js?v=1"></script>
+</head>
+<body data-subject="geografi" data-page-name="Norges geologiske historie">
+<main id="app" class="t3">
+  <h1 class="skjult">Norges geologiske historie</h1>
+  <div class="scene"></div>
+  <header class="topp">
+    <a class="rund hjem" href="../geografi.html#indre-fagstoff" aria-label="Tilbake til Geografi" title="Tilbake til Geografi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="seg" role="tablist" aria-label="Velg kapittel"></div>
+    <div class="verktoy"></div>
+  </header>
+  <section class="kort" aria-label="Forklaring"></section>
+  <noscript>Slå på JavaScript for å se animasjonene.</noscript>
+</main>
+<dialog id="om" class="dialog" aria-labelledby="om-t">
+  <header><h2 id="om-t">Kilder og modell</h2><button type="button" class="rund" data-lukk aria-label="Lukk"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></button></header>
+</dialog>
+</body>
+</html>
