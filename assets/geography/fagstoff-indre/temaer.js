@@ -44,7 +44,7 @@ export const ORD = {
   mineral: ['Mineral', 'Naturlig, fast stoff med bestemt kjemisk sammensetning og krystallstruktur, for eksempel kvarts eller feltspat.'],
   størkning: ['Størkningsbergart (magmatisk)', 'Bergart dannet når magma eller lava størkner, for eksempel granitt eller basalt.'],
   avsetning: ['Avsetningsbergart (sedimentær)', 'Bergart dannet når sand, leire eller skall avsettes, presses sammen og kittes sammen, for eksempel sandstein og kalkstein.'],
-  omdannet: ['Omdannet bergart (metamorf)', 'Bergart omdannet av høyt trykk og varme uten å smelte, for eksempel gneis.'],
+  omdannet: ['Omdannet bergart (metamorf)', 'Bergart omdannet av høyt trykk og varme uten å smelte, for eksempel gneis og marmor.'],
   grunnfjell: ['Grunnfjell', 'De eldste, harde bergartene som alt annet ligger oppå. Gneis og granitt er vanlig.'],
   kaledonske: ['Den kaledonske fjellkjeden', 'Fjellkjede dannet da kontinentene Laurentia og Baltika kolliderte for omtrent 430–400 millioner år siden. Norge var en del av Baltika. Restene preger norsk berggrunn.'],
   skyvedekke: ['Skyvedekke', 'Et stort flak av berg som er skjøvet inn over annet berg da to kontinenter kolliderte.'],
@@ -96,7 +96,7 @@ export const TEMAER = [
   { id: 'grenser', fane: 'Grenser', t: 'Plategrenser og landformer', kort: 'Det som møtes, bestemmer hva som dannes.', p: [], lenke: PLATEDRIFT, sider: GRENSER, rute: 1 },
   { id: 'vulkaner', fane: 'Vulkaner', t: 'Vulkaner', lenke: farer('vulkanutbrudd', '-vulkan'), sider: [
     { id: 'typer', fane: 'To typer', kort: 'Seig lava gir bratte fjell og farlige utbrudd.', p: ['Tynn [[lava]] slipper ut gassen og renner langt. Den bygger en slak [[skjoldvulkan]].', 'Seig lava holder på gassen til det smeller. Lava og [[aske]] bygger en bratt [[stratovulkan]].'] },
-    { id: 'magma', fane: 'Magma', kort: 'Fast berg smelter når trykket synker, eller når det får vann i seg.', p: ['Mantelen er fast, men litt av den kan smelte. Smeltet stein under bakken heter [[magma]]. Når den kommer ut, heter den [[lava]].', 'Dypt nede presser vekten av berget over så hardt at steinen holder seg fast. Stiger den, blir trykket lavere, og litt av den smelter.', 'Ved en dyphavsgrop følger det vann med plata ned. Vannet får berget over til å smelte, omtrent som salt får is til å smelte.'] },
+    { id: 'magma', fane: 'Magma', kort: 'Fast berg smelter når trykket synker, eller når det får vann i seg.', p: ['Mantelen er fast, men litt av den kan smelte. Smeltet stein under bakken heter [[magma]]. Når den kommer ut, heter den [[lava]].', 'Dypt nede presser berget over så hardt at steinen ikke smelter. Stiger den, synker trykket, og litt av den smelter.', 'Ved en dyphavsgrop følger det vann med plata ned. Vannet får berget over til å smelte, omtrent som salt får is til å smelte.'] },
     { id: 'utbrudd', fane: 'Utbrudd', kort: 'Strømmene er farligst, og asken når lengst.', p: ['En [[pyroklastisk|pyroklastisk strøm]] går ofte i rundt 100 km/t og er flere hundre grader varm. Ingen kan løpe fra den.', 'En [[lahar]] følger elvedalene og kan komme lenge etter utbruddet.', 'Svovelgass høyt oppe kan gjøre hele jorda litt kaldere i et par år.'] },
   ] },
   { id: 'jordskjelv', fane: 'Skjelv', t: 'Jordskjelv og tsunami', lenke: farer('jordskjelv', '-jordskjelv'), sider: [
