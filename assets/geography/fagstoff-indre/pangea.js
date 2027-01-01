@@ -1,0 +1,38 @@
+/* Kontinentene fra Pangea til i dag. Hver plate flyttes tilbake med målte rotasjoner (Torsvik mfl. 2008, samme data som i fortid/).
+   Kartet er det samme som i de andre figurene: Equal Earth med midten i 11° øst. Alt tegnes i én skyggelegger, piksel for piksel. */
+import { hentPoler, rotasjon, PLATER, vek } from '../fortid/fortid.js?v=1';
+const A = [1.340264, -.081106, .000893, .003796], M = Math.sqrt(3) / 2, MIDT = 11, RAD = Math.PI / 180, her = f => new URL(f, import.meta.url).href;
+const ee = (lon, lat) => { const l = (((lon - MIDT + 540) % 360 + 360) % 360 - 180) * RAD, o = Math.asin(M * Math.sin(lat * RAD)), o2 = o * o, o6 = o2 ** 3; return [l * Math.cos(o) / (M * (A[0] + 3 * A[1] * o2 + o6 * (7 * A[2] + 9 * A[3] * o2))), o * (A[0] + A[1] * o2 + o6 * (A[2] + A[3] * o2))]; };
+const XM = ee(MIDT + 179.9999, 0)[0], YM = ee(0, 90)[1], START = 200;
+const NAVN = [['Nord-Amerika', -101, 46, 'nam'], ['Sør-Amerika', -59, -9, 'sam'], ['Afrika', 18, 9, 'afr'], ['Europa og Asia', 72, 56, 'eur'], ['India', 78.5, 21, 'ind'], ['Australia', 134, -25, 'aus'], ['Antarktis', 60, -77, 'ant']];
+const FUNN = [[-51, -25, 'sam'], [-55, -31, 'sam'], [-50, -18, 'sam'], [18, -27, 'afr'], [23.5, -29.5, 'afr']];   // her er det funnet fossiler av mesosaurer
+const FRAG = `precision highp float;varying vec2 v;uniform sampler2D uL,uP;uniform vec4 q[10];uniform vec2 uM;uniform float uT;
+vec3 rot(vec4 a,vec3 p){return p+2.*cross(a.xyz,cross(a.xyz,p)+a.w*p);}
+void main(){vec2 p=v*uM;float o=p.y/${A[0]},d=1.;for(int i=0;i<8;i++){float a=o*o,b=a*a*a;d=${A[0]}+${(3 * A[1]).toFixed(6)}*a+b*(${(7 * A[2]).toFixed(6)}+${(9 * A[3]).toFixed(6)}*a);o-=(o*(${A[0]}+${A[1].toFixed(6)}*a+b*(${A[2]}+${A[3]}*a))-p.y)/d;}
+  float la=asin(clamp(sin(o)/${M.toFixed(7)},-1.,1.)),l=${M.toFixed(7)}*p.x*d/cos(o),kant=smoothstep(3.14159,3.128,abs(l));if(kant<=0.)discard;
+  float lo=l+${(MIDT * RAD).toFixed(7)};vec3 P=vec3(cos(la)*cos(lo),cos(la)*sin(lo),sin(la)),c=mix(vec3(.17,.43,.66),vec3(.10,.28,.49),smoothstep(.1,1.35,abs(la)));float land=0.;
+  for(int i=0;i<10;i++){vec3 a=rot(q[i],P);vec2 u=vec2(atan(a.y,a.x)/6.2831853+.5,.5-asin(clamp(a.z,-1.,1.))/3.1415927);if(abs(texture2D(uP,u).r*255.-float(i+1))<.5){vec4 t=texture2D(uL,u);float is=smoothstep(.70,.9,min(t.r,min(t.g,t.b)))*smoothstep(3.,45.,uT);t.rgb=mix(t.rgb,vec3(.68,.65,.56)*(.55+.45*t.g),is);c=mix(c,t.rgb*1.04,t.a);land=max(land,t.a);}}
+  gl_FragColor=vec4(c*kant,kant);}`;
+export function pangea(e) {
+  e.innerHTML = `<div class="kartfigur pangea"><div class="scene kart" style="--a:${(XM / YM).toFixed(4)}"><canvas role="img" aria-label="Kart som viser hvordan kontinentene har flyttet seg fra Pangea til i dag"></canvas>${NAVN.map(n => `<span class="kartnavn">${n[0]}</span>`).join('')}${FUNN.map(() => '<i class="funn"></i>').join('')}</div><div class="tid"><button type="button" class="spill" aria-label="Spill av"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M8 5.500 19 12 8 18.500z"/><path class="b" d="M8 5v14M16 5v14"/></svg></button><div class="spor"><output></output><input type="range" min="0" max="${START}" step="1" value="0" aria-label="Tid"><div class="ender" aria-hidden="true"><span>Pangea</span><span>I dag</span></div></div></div><p class="funnet"><i class="funn"></i>Fossiler av mesosaurer, et krypdyr som levde i elver og innsjøer</p></div>`;
+  const k = e.querySelector('canvas'), S = k.parentElement, inn = e.querySelector('input'), ut = e.querySelector('output'), knapp = e.querySelector('.spill'), N = [...S.querySelectorAll('.kartnavn')], F = [...S.querySelectorAll('.funn')], g = k.getContext('webgl', { antialias: false, premultipliedAlpha: true });
+  let t = START, gaar = 0, sist = 0, klar = false, raf = 0, synlig = true, U;
+  if (!g) { S.innerHTML = '<p class="mangler">Kartet kan ikke vises i denne nettleseren.</p>'; return {}; }
+  const skygge = (type, kode) => { const s = g.createShader(type); g.shaderSource(s, kode); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS) && !g.isContextLost()) throw Error(g.getShaderInfoLog(s)); return s; };
+  const bilde = async (fil, enhet, naermest) => { const b = await createImageBitmap(await (await fetch(her(fil))).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), T = g.createTexture(); g.activeTexture(g.TEXTURE0 + enhet); g.bindTexture(g.TEXTURE_2D, T); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, b); const f = naermest ? g.NEAREST : g.LINEAR; for (const [n, v] of [[g.TEXTURE_MIN_FILTER, f], [g.TEXTURE_MAG_FILTER, f], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, n, v); };
+  const p = g.createProgram(); g.attachShader(p, skygge(g.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}')); g.attachShader(p, skygge(g.FRAGMENT_SHADER, FRAG)); g.linkProgram(p); g.useProgram(p);
+  g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.bindAttribLocation(p, 0, 'a'); g.vertexAttribPointer(g.getAttribLocation(p, 'a'), 2, g.FLOAT, false, 0, 0); U = n => g.getUniformLocation(p, n); g.uniform1i(U('uL'), 0); g.uniform1i(U('uP'), 1); g.uniform2f(U('uM'), XM, YM);
+  const sted = (el, [lon, lat], plate) => { const [w, x, y, z] = rotasjon(plate, t), a = vek(lon, lat), c = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], b = c([x, y, z], a).map((n, i) => n + w * a[i]), d = c([x, y, z], b), r = a.map((n, i) => n + 2 * d[i]), [X, Y] = ee(Math.atan2(r[1], r[0]) / RAD, Math.asin(Math.max(-1, Math.min(1, r[2]))) / RAD); el.style.left = 50 + X / XM * 50 + '%'; el.style.top = 50 - Y / YM * 50 + '%'; };
+  function tegn() {
+    if (!klar) return; const d = Math.min(2, devicePixelRatio || 1), b = Math.max(2, Math.round(S.clientWidth * d)), h = Math.max(2, Math.round(S.clientHeight * d)); if (k.width !== b || k.height !== h) { k.width = b; k.height = h; } g.viewport(0, 0, b, h);
+    g.uniform4fv(U('q'), new Float32Array(PLATER.flatMap(n => { const [w, x, y, z] = rotasjon(n, t); return [-x, -y, -z, w]; }))); g.uniform1f(U('uT'), t); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); g.drawArrays(g.TRIANGLES, 0, 3);
+    NAVN.forEach((n, i) => sted(N[i], [n[1], n[2]], n[3])); FUNN.forEach((n, i) => sted(F[i], n, n[2]));
+    const s = Math.round(t), tekst = s < 1 ? 'I dag' : `For ${s === 1 ? '1 million' : s + ' millioner'} år siden`; ut.textContent = tekst; inn.value = START - t; inn.setAttribute('aria-valuetext', tekst); inn.style.setProperty('--f', (START - t) / START * 100 + '%');
+  }
+  const be = () => { raf ||= requestAnimationFrame(steg); };
+  function steg(n) { raf = 0; if (gaar) { const dt = Math.min(60, n - (sist || n)); sist = n; t = Math.max(0, t - dt / 1000 * 26); if (t <= 0) spill(false); } tegn(); if (gaar && synlig) be(); }
+  function spill(p) { gaar = p; sist = 0; if (p && t <= 0) t = START; knapp.classList.toggle('gaar', p); knapp.setAttribute('aria-label', p ? 'Stopp' : 'Spill av'); be(); }
+  knapp.onclick = () => spill(!gaar); inn.oninput = () => { spill(false); t = START - inn.value; be(); }; new ResizeObserver(be).observe(S);
+  Promise.all([hentPoler(), bilde('bilder/pangea.webp?v=1', 0), bilde('../fortid/data/plater.webp?v=1', 1, true)]).then(() => { klar = true; be(); }).catch(() => { S.insertAdjacentHTML('beforeend', '<p class="mangler">Kartet kunne ikke hentes. Last siden på nytt.</p>'); });
+  return { start() { synlig = true; be(); }, stopp() { synlig = false; spill(false); } };
+}

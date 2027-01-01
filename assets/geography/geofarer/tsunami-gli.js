@@ -32,8 +32,8 @@ export function lagGli(rigg, { kam, klar, vist, grenser }) {
   async function ned(o, x, n) {
     const min = nr, K = rigg.K, mal = kam[n], z = zoom(o), borte = Math.hypot(K.lat - o.lat, K.lon - o.lon) * K.zoom > .5 || Math.abs(Math.log(K.zoom / z)) > .02; let ms = 0; ctx.flytt(mal, 0);
     if (borte) { rydKart(); if (o.kant) K.tegnFigurer(kantkart(o, 0, 1)); K.fly({ lat: o.lat, lon: o.lon, zoom: z }, { tak: o.tak || 2400 }); ms = K.reise?.ms || 0; }
-    await Promise.all([klar(x.s.scene), vent(ms * .74)]); if (min !== nr) return;
-    hold = null; laas = o; lysT = 0; ton('3d', 480); await vent(Math.max(500, ms * .26)); if (min !== nr) return;
+    await Promise.all([klar(x.s.scene), vent(ms * .86)]); if (min !== nr) return;
+    hold = null; laas = o; lysT = 0; ton('3d', 480); await vent(Math.max(500, ms * .14)); if (min !== nr) return;
     rydKart(); laas = null; const lang = x.kms ?? 2600; reis(() => ({ ...mal, ...over(o, mal) }), mal, lang); rigg.merker(x.m || [], lang * .86);
   }
   async function opp(o, videre) {

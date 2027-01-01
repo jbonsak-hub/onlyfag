@@ -1,7 +1,8 @@
 /* Vesuv i ekte terreng: ringene, steinene, lavaen, askesøyla og den pyroklastiske strømmen. Høydene er tegnet dobbelt så store som de er. */
 import { bl, klem, myk, ru } from '../blokk3d/blokk.js?v=1';
 import { Puff, fro } from './vulkan-farer-sky.js?v=1';
-import { THREE, himmel, lagLys, lapp, lappOmland, mobil, terreng, verdier } from './vulkan-farer-land.js?v=1';
+import { BYLYS, byer } from './vulkan-farer-by.js?v=1';
+import { LYS, THREE, himmel, lagLys, lapp, lappOmland, mobil, terreng, verdier } from './vulkan-farer-land.js?v=1';
 const { sin, cos, sqrt, exp, hypot, floor, max, min, PI } = Math;
 const F0 = { x: 0, y: 30, z: -219, r: 300 }, F1 = { x: 110, y: 170, z: -236, r: 440 }; // der skyggene fra skyene regnes ut: langs bakken, og for den høye søyla
 export async function vesuv(M) {
@@ -58,23 +59,24 @@ export async function vesuv(M) {
     if (tid > 0) for (let i = 0; i < 46; i++) { const f = t / 5 + fro(i + 300), u = f - floor(f), p = lavafront(tid * (.35 + .65 * fro(i + 40) ** .3)), a = fro(i + 77) * 6.28; P.legg(p[0] + cos(a) * 1.6 + 7 * u, H(...p) + 1 + 7 * u, p[1] + sin(a) * 1.6, 1.4 + 3.6 * u, st * .3 * myk(0, .15, u) * (1 - u), .75, .25 * (1 - u), a, 6 + i % 2, .3); } };
 
   /* ---- Det som legges oppå landskapet: ringer, rødt inni den innerste og dagens byer gjort om til jorder ---- */
-  const U = { ...verdier(P), uRm: { value: new THREE.Vector4(C[0], C[1], K, 0) }, uRa: { value: new THREE.Vector4() }, uRod: { value: 0 }, uGraa: { value: 1 }, uBy: { value: 0 }, uPim: { value: 0 }, uLava: { value: 0 }, uLaT: { value: lava.t }, uLaR: { value: lava.r }, uAsT: { value: askekart.t }, uAsR: { value: new THREE.Vector4(-L / 2, -B, L, B) }, uMinu: { value: -1 }, uSone: { value: 0 }, uSoR: { value: [9.5, 11.5, 12.2, 11.4, 12.6, 12.8, 9.4, 8.3, 8.2, 9.6, 11.2, 8.6] } };
-  const felles = `uniform vec4 uRm,uRa,uLaR,uAsR;uniform float uRod,uGraa,uBy,uPim,uLava,uMinu,uSone,uSoR[12];uniform sampler2D uLaT,uAsT;
+  const U = { ...verdier(P), uRm: { value: new THREE.Vector4(C[0], C[1], K, 0) }, uRa: { value: new THREE.Vector4() }, uRod: { value: 0 }, uGraa: { value: 1 }, uBy: { value: 0 }, uPim: { value: 0 }, uLava: { value: 0 }, uLaT: { value: lava.t }, uLaR: { value: lava.r }, uAsT: { value: askekart.t }, uAsR: { value: new THREE.Vector4(-L / 2, -B, L, B) }, uMinu: { value: -1 }, uSone: { value: 0 }, uByT: { value: null }, uBaandF: { value: new THREE.Color() }, uBaandR: { value: new THREE.Vector3() } };
+  const felles = `uniform vec4 uRm,uRa,uLaR,uAsR;uniform float uRod,uGraa,uPim,uLava,uMinu;uniform sampler2D uLaT,uAsT;
     float kaf(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float suf(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(kaf(i),kaf(i+vec2(1,0)),f.x),mix(kaf(i+vec2(0,1)),kaf(i+vec2(1,1)),f.x),f.y);}
     float bymask(vec3 c){return clamp((c.r-c.g*.93)*9.,0.,1.);}
     vec3 landfarge(vec3 c,float st){float by=bymask(c)*uGraa;vec3 aaker=mix(vec3(.105,.135,.045),vec3(.21,.19,.085),st);return mix(c,aaker*(.65+.7*st),by*.8)*vec3(1.08,1.04,.92);}
-    vec3 bylys(float by,vec2 p){float pi=length(fwidth(p))*1.5,a=0.;for(int k=0;k<2;k++){float e=k<1?1.5:.62;vec2 q=p*e,i=floor(q);float h=kaf(i+float(k)*31.);a+=mix(step(.42,h)*smoothstep(.34,.02,length(fract(q)-.5-(vec2(kaf(i+3.),kaf(i+9.))-.5)*.4))*3.6,.6,clamp(pi*e-.25,0.,1.));}return mix(vec3(1.,.58,.24),vec3(1.,.86,.62),kaf(floor(p*.8)))*a*smoothstep(.12,.7,by);}
+    ${BYLYS}
     float ring(float r,float R,float w){return 1.-smoothstep(w*.5,w*.5+fwidth(r)*1.2,abs(r-R));}
     vec3 dekke(vec3 c,vec2 p,float st){vec2 d=p-uRm.xy;if(uPim>0.){float l=dot(d,normalize(vec2(1.,.16))),t=dot(d,normalize(vec2(-.16,1.))),b=26.+.3*max(l,0.),m=(1.-smoothstep(.45,1.1,abs(t)/b+.5*(st-.5)))*smoothstep(-26.,18.,l)*(1.-.55*smoothstep(150.,520.,l));c=mix(c,vec3(.46,.44,.41)*(.82+.3*st),m*uPim*.86);}
       if(uMinu>0.){vec2 q=(p-uAsR.xy)/uAsR.zw;if(q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.){float a=uMinu-texture2D(uAsT,q).r;c=mix(c,vec3(.25,.24,.23)*(.75+.5*st),.93*smoothstep(0.,.5,a));}}return c;}
-    float sone(vec2 d){float a=(atan(d.y,d.x)/6.28318+1.)*12.,i=floor(a),f=a-i;f=f*f*(3.-2.*f);int k=int(mod(i,12.)),m=int(mod(i+1.,12.));return mix(uSoR[k],uSoR[m],f);}
-    vec3 ringer(vec3 c,vec2 p){vec2 d=(p-uRm.xy)/uRm.z;float r=length(d),w=.07+fwidth(r)*1.1;c=mix(c,vec3(.72,.05,.02),uRod*.34*(1.-smoothstep(4.9,5.,r)));if(uSone>0.){float R=sone(d)+.5*(suf(p*.09)-.5)+.25*(suf(p*.3)-.5);c=mix(c,vec3(.62,.03,.02),uSone*.42*(1.-smoothstep(R-.05,R+.05,r)));c=mix(c,vec3(1.,.28,.2),uSone*.9*ring(r,R,w*.7));}
+    vec3 ringer(vec3 c,vec2 p){vec2 d=(p-uRm.xy)/uRm.z;float r=length(d),w=.07+fwidth(r)*1.1;c=mix(c,vec3(.72,.05,.02),uRod*.34*(1.-smoothstep(4.9,5.,r)));
       float a=max(ring(r,5.,w)*uRa.x,ring(r,15.,w)*uRa.y),m=max(ring(r,5.,w*2.2)*uRa.x,ring(r,15.,w*2.2)*uRa.y);c=mix(c,c*.35,m*.6);return mix(c,vec3(1.),a);}`, HAV = 'vec3(.012,.055,.085)';
-  lapp(b, U, { felles: felles + 'float gLa,gByl;', farge: `gLa=0.;gByl=bymask(f)*(1.-gHav);f=dekke(mix(landfarge(f,n2),${HAV},gHav),vW.xz,n2);
+  lapp(b, U, { felles: felles + 'float gLa;', farge: `gLa=0.;f=dekke(mix(landfarge(f,n2),${HAV},gHav),vW.xz,n2);
     if(uLava>0.){vec2 q=(vW.xz-uLaR.xy)/uLaR.zw;if(q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.){vec2 l=texture2D(uLaT,q).rg;float a=uLava-l.r,k=1.-smoothstep(.0,.07+.02*n3,abs(ru(vW.xz*1.7)-.47)),h=1.-smoothstep(.2,.9,l.g+.5*(n3-.5));if(a>0.){f=mix(f,mix(vec3(.03,.026,.026),vec3(.095,.083,.077),n3*.6+.4*n2),smoothstep(0.,.25,a));gLa=max(exp(-a*.5),max(k*.8*exp(-a*.045),h*.75*exp(-a*.06)*(.45+.55*ru(vW.xz*.9-vec2(uTidH*.25,0.))))*smoothstep(0.,1.,a));}}}
-    f=ringer(f,vW.xz);`, lys: 'if(gLa>0.)totalEmissiveRadiance+=mix(vec3(.55,.03,0.),mix(vec3(1.,.22,.03),vec3(1.,.62,.2),smoothstep(.55,1.,gLa)),smoothstep(.08,.5,gLa))*gLa*2.6;if(uBy>0.&&gByl>.02)totalEmissiveRadiance+=bylys(gByl,vW.xz)*uBy;' });
-  const omM = lappOmland(om, U, { felles, farge: `float bm=bymask(c)*(1.-hv);c=ringer(dekke(mix(landfarge(c,.5),${HAV},hv),vW.xz,.5),vW.xz);`, lys: 'if(uBy>0.&&bm>.02)c+=bylys(bm,vW.xz)*uBy*.8;' }), lys = lagLys(M, Hi, U, { P: [P], om: omM });
+    f=ringer(f,vW.xz);`, lys: 'if(gLa>0.)totalEmissiveRadiance+=mix(vec3(.55,.03,0.),mix(vec3(1.,.22,.03),vec3(1.,.62,.2),smoothstep(.55,1.,gLa)),smoothstep(.08,.5,gLa))*gLa*2.6;if(uBy>0.)totalEmissiveRadiance+=gHav<.5?bybakke(vW.xz,diffuseColor.rgb)*uBy:speil(vW)*gHav;' });
+  const omM = lappOmland(om, U, { felles, farge: `c=ringer(dekke(mix(landfarge(c,.5),${HAV},hv),vW.xz,.5),vW.xz);`, lys: 'if(uBy>0.&&hv>.3)c+=speil(vW)*hv*.5;' }), lys = lagLys(M, Hi, U, { P: [P], om: omM });
+  // Faresonen: omtrent så langt den når fra krateret i tolv retninger, i kilometer
+  const SO = [9.5, 11.5, 12.2, 11.4, 12.6, 12.8, 9.4, 8.3, 8.2, 9.6, 11.2, 8.6], sone = (x, z) => { const dx = x - C[0], dz = z - C[1], a = (Math.atan2(dz, dx) / 6.28318 + 1) * 12, i = floor(a), f = a - i; return hypot(dx, dz) / K < bl(SO[i % 12], SO[(i + 1) % 12], f * f * (3 - 2 * f)); }, N = await byer(M, { H, L, B, K, sone }); G.add(N.G); U.uByT.value = N.T;
   return { ...A, G, C, cy, sted, P, lavafront, HT, naar: askekart.naar, pos: (x, z, o = 2) => [x, H(x, z) + o, z],
-    oppdater(S, t) { const hoy = S.fSoyle > .01; P.felt = hoy ? F1 : F0; M.skyggefelt(250, 0, 0, -B * .5); lys(S.fLys); om.vis(S.fOm, 0, -.02); b.oppdater({ a: 1 }, 0); U.uTidH.value = t; U.uRa.value.set(S.fR5, S.fR15, 0, 0); U.uRod.value = S.fRod; U.uGraa.value = S.fGammel; U.uBy.value = S.fBy; U.uPim.value = S.fPim; U.uLava.value = S.fLava; U.uMinu.value = S.fMin; U.uSone.value = S.fSone;
+    oppdater(S, t) { const hoy = S.fSoyle > .01; P.felt = hoy ? F1 : F0; M.skyggefelt(250, 0, 0, -B * .5); lys(S.fLys); om.vis(S.fOm, 0, -.02); b.oppdater({ a: 1 }, 0); U.uTidH.value = t; U.uRa.value.set(S.fR5, S.fR15, 0, 0); U.uRod.value = S.fRod; U.uGraa.value = S.fGammel; U.uBy.value = S.fBy; U.uPim.value = S.fPim; U.uLava.value = S.fLava; U.uMinu.value = S.fMin; U.uSone.value = S.fSone; N.oppdater(S, t, LYS[4]);
       bomber(t, S.fBomb); roeyk(t, S.fRoyk, S.fLava); soyle(t, S.fSoyle); dryss(t, S.fDryss); fontene(S.fMin, S.fFall); strom(S.fMin); P.ferdig(M); } };
 }

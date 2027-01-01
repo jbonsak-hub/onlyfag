@@ -90,7 +90,7 @@ export class Tavle {
 }
 
 /** Flybilder helt nær for et kartsteg med skarpt: { p, km }. Navnet på kilden står på kartet så lenge bildene vises. */
-const flybilde = (rigg, v) => { if (!v && !rigg.K) return; rigg.kart().then(K => { K.vedFlybilde ??= paa => { rigg.foto ??= (() => { const e = document.createElement('p'); e.className = 'pl-foto'; e.textContent = 'Flybilde: Esri, Maxar, Earthstar Geographics og GIS User Community'; K.el.append(e); return e; })(); rigg.foto.hidden = !paa; }; if (v || K.naer) K.skarpt(v ? { foto: 15, ...v } : null); }); };
+const flybilde = (rigg, v) => { if (!v && !rigg.K) return; rigg.kart().then(K => { K.vedFlybilde ??= paa => { rigg.foto ??= (() => { const e = document.createElement('p'); e.className = 'pl-foto'; e.textContent = 'Flybilde: Esri, Maxar, Earthstar Geographics og GIS User Community'; K.el.append(e); return e; })(); rigg.foto.hidden = !paa; }; if (v || K.naer) K.skarpt(v ? { foto: 15, ...v } : null); if (v?.maks) K.maks = v.maks; }); };
 /* ---------- kartstegene ---------- */
 /** Kartene viser terrenget, over og under vann. Navn som har avstand til stedet (d) får strek og prikk, som i tegningene, og alle navn holder seg i den ledige delen av kartet.
     v er kartet i et steg. fri på et navn gir ingen strek. m kan være en funksjon når navnene avhenger av hva eleven har svart. */

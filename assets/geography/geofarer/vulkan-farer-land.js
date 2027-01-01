@@ -4,12 +4,13 @@ import { Blokk, STOY, bl, klem } from '../blokk3d/blokk.js?v=1';
 import { hentOmland, hentSted } from '../blokk3d/steder.js?v=1';
 import { SKYGGE, himmel } from './vulkan-farer-sky.js?v=1';
 export const mobil = innerWidth < 700, RAD = Math.PI / 180, F = h => new THREE.Color(h);
-/* Lyset: 0 vanlig dag, 1 mørk morgen under aska, 2 kveld, 3 måneskinn */
+/* Lyset: 0 vanlig dag, 1 mørk morgen under aska, 2 kveld, 3 måneskinn, 4 blå time rett før sola står opp */
 export const LYS = [
   { az: -62, el: 33, styrke: 2.9, farge: F('#fff0da'), himmel: 1.05, hf: F('#cfe2f7'), jf: F('#6f6350'), topp: F('#1f5fa8'), midt: F('#c3d8e6'), sky: F('#ffffff'), glod: F('#ffe9c4'), d: [.5, .22, .25, .3], him: [.42, .53, .68], jord: [.2, .18, .13], tett: .00062, taake: .8 },
   { az: -58, el: 19, styrke: 4.3, farge: F('#ffe4cb'), himmel: .72, hf: F('#93a7c2'), jf: F('#54483e'), topp: F('#141a24'), midt: F('#7d8288'), sky: F('#2b2d33'), glod: F('#ffb56b'), d: [.8, .22, .7, .62], him: [.25, .29, .37], jord: [.14, .115, .09], tett: .0008, taake: .85 },
   { az: -95, el: 5, styrke: .9, farge: F('#ff9a66'), himmel: .5, hf: F('#5f7aa6'), jf: F('#2a2a33'), topp: F('#060d1f'), midt: F('#4b5a86'), sky: F('#1a2136'), glod: F('#ff8a50'), d: [.5, .4, .9, .3], him: [.1, .13, .2], jord: [.04, .04, .05], tett: .0007, taake: .8 },
   { az: -48, el: 42, styrke: 1.15, farge: F('#b9cdf2'), himmel: .62, hf: F('#6f86b4'), jf: F('#23262f'), topp: F('#050a18'), midt: F('#2a3a5c'), sky: F('#141c30'), glod: F('#8fa6d8'), d: [.5, .3, .12, .35], him: [.12, .15, .23], jord: [.04, .04, .05], tett: .0006, taake: .8 },
+  { az: 126, el: -4, styrke: .12, farge: F('#ffb48a'), himmel: .62, hf: F('#5f86d0'), jf: F('#1b2030'), topp: F('#06184a'), midt: F('#3f66ad'), sky: F('#a88a9c'), glod: F('#ff9a5a'), d: [.3, .2, .2, .4], him: [.1, .13, .2], jord: [.04, .04, .05], tett: .00055, taake: .9, baand: F('#ff8240'), stj: .7 },
 ];
 export const FELLES = `uniform vec4 uTaake;uniform float uTaakeD,uTidH;uniform vec3 uHimF;${SKYGGE.u}${SKYGGE.f}
 vec3 iDis(vec3 c,vec3 p){float d=distance(cameraPosition,p);return mix(c,uTaake.rgb,(1.-exp(-pow(d*uTaakeD,2.)))*uTaake.a);}`;
@@ -47,7 +48,7 @@ export function havflate(U, r = 5200) {
 }
 /** Setter sola, himmelen og disen. v er et tall i LYS, og mellomverdier gir en jevn overgang. */
 export function lagLys(M, Hi, U, { P, om } = {}) {
-  return v => { const i = klem(v | 0, 0, LYS.length - 2), u = v - i, p = LYS[i], r = LYS[i + 1], tall = k => bl(p[k], r[k], u), tre = k => p[k].map((c, j) => bl(c, r[k][j], u)), fa = k => p[k].clone().lerp(r[k], u), midt = fa('midt'), topp = fa('topp'), S = fa('farge'); M.lys({ az: tall('az'), el: tall('el'), styrke: tall('styrke'), farge: S, himmel: tall('himmel'), hf: fa('hf'), jf: fa('jf') }); Hi.sett(M, topp, midt, fa('sky'), fa('glod'), tre('d'));
+  return v => { const i = klem(v | 0, 0, LYS.length - 2), u = v - i, p = LYS[i], r = LYS[i + 1], tall = k => bl(p[k], r[k], u), tre = k => p[k].map((c, j) => bl(c, r[k][j], u)), fa = k => p[k].clone().lerp(r[k], u), midt = fa('midt'), topp = fa('topp'), S = fa('farge'), baand = (p.baand || F('#000')).clone().lerp(r.baand || F('#000'), u); M.lys({ az: tall('az'), el: tall('el'), styrke: tall('styrke'), farge: S, himmel: tall('himmel'), hf: fa('hf'), jf: fa('jf') }); Hi.sett(M, topp, midt, fa('sky'), fa('glod'), tre('d'), baand, bl(p.stj || 0, r.stj || 0, u)); if (U.uBaandF) { U.uBaandF.value.copy(baand); U.uBaandR.value.copy(M.sol.position).sub(M.sol.target.position).setY(0).normalize(); }
     for (const q of P || []) { q.U.uHim.value.setRGB(...tre('him')); q.U.uJord.value.setRGB(...tre('jord')); q.U.uTaake.value.set(midt.r, midt.g, midt.b, tall('taake')); q.U.uTaakeD.value = tall('tett'); } U.uTaake.value.set(midt.r, midt.g, midt.b, tall('taake')); U.uTaakeD.value = tall('tett'); U.uHimF.value.copy(midt).lerp(topp, .5); if (om) om.uniforms.uSolH.value.copy(S).multiplyScalar(tall('styrke') * .32 * Math.sin(tall('el') * RAD) + tall('himmel') * .3); };
 }
 /** Ekte terreng med alt dette på plass. ov er hvor mye høydene er forstørret. */
