@@ -5,8 +5,8 @@ import { Ting } from '../blokk3d/ting.js?v=1';
 import { hentSted } from '../blokk3d/steder.js?v=1';
 import { fro } from '../blokk3d/roeyk.js?v=1';
 import { Skyer, Slor } from './vulkan-typer-sky.js?v=1';
-import { Elv, glatt, Halo, Kammer, Sprut } from './vulkan-typer-lava.js?v=1';
-import { haug, kyst, mobil, V3 } from './vulkan-typer-utbrudd.js?v=1';
+import { Halo, Kammer, Sprut } from './vulkan-typer-lava.js?v=1';
+import { haug, mobil, V3 } from './vulkan-typer-utbrudd.js?v=1';
 import { meter } from './vulkan-typer.js?v=1';
 const L = 560, DAG = { az: -60, el: 26, styrke: 3.1, farge: '#ffe8cc', himmel: 1.05 }, HIMMEL = { topp: '#5b90c2', midt: '#d3e3ec', bunn: '#12283a', h: .45 };
 

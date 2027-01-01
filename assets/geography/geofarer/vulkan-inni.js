@@ -2,7 +2,7 @@
    Scene 1 er det ekte terrenget rundt Vesuv, 2 en havbunnsplate som synker, 3 en midthavsrygg og 4 to vulkaner side om side. Hver scene lages første gang den trengs. */
 import { THREE } from '../trinn/rigg.js?v=1';
 import { fmt, klem } from '../trinn/trinn.js?v=1';
-import { Blokk, bl, klokke, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=1';
+import { Blokk, bl, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=1';
 import { hentOmland, hentSted } from '../blokk3d/steder.js?v=1';
 import { Dotter, fro } from '../blokk3d/roeyk.js?v=1';
 import { Askesoyle } from './vulkan-typer-sky.js?v=1';

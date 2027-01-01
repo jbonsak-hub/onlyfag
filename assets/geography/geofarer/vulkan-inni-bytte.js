@@ -7,7 +7,8 @@ function frys(M, n, klar) {
   if (fast) { fast.n = n; fast.klar = klar; return; } if (!M?.W) return; M.tegn(); const L = M.lerret, c = Object.assign(document.createElement('canvas'), { width: L.width, height: L.height, className: 'b3-kryss' }); c.getContext('2d').drawImage(L, 0, 0); L.after(c); fast = { c, n, klar };
 }
 /** Kalles i hvert bilde med nummeret på scenen som skal vises. Toner bort det frosne bildet når det ikke trengs lenger. */
-export function tin(n) { vist = n; if (!fast || fast.n === n && !fast.klar()) return; const { c } = fast; fast = null; requestAnimationFrame(() => requestAnimationFrame(() => { c.style.opacity = 0; })); setTimeout(() => c.remove(), 850); }
+export function tin(n) { vist = n; if (fast && (fast.n !== n || fast.klar())) bort(); }
+function bort() { const { c } = fast; fast = null; requestAnimationFrame(() => requestAnimationFrame(() => { c.style.opacity = 0; })); setTimeout(() => c.remove(), 850); }
 
 /** Et steg trenger scene n, men den er ikke klar ennå. p er løftet som lager den, og klar() sier om den er ferdig. */
 export function vent(rigg, ctx, n, p, klar) {
@@ -16,8 +17,11 @@ export function vent(rigg, ctx, n, p, klar) {
   if (kart) { const hold = () => { if (!klar() && ctx.nr === nr) rigg.vis('kart', true); }; hold(); requestAnimationFrame(hold); } else frys(rigg.M, n, klar);
   p.then(() => { if (ctx.nr !== nr || ctx.s.scene !== n) return; if (sisteHopp) { if (kart) rigg.vis('3d'); } else if (kart || naa() - t0 > 300) { const x = ctx.steg; ctx.gaa(nr, { om: true }); if (!kart && !x.fly) Object.assign(ctx.k, x.k); } ctx.be(); });
 }
-/** Neste steg er et kart. Bildet fra 3D-scenen blir stående mens kartet hentes og tones inn. */
-export function tilKart(rigg, ctx) { frys(rigg.M, ctx.s.scene, () => false); const f = fast, se = () => { if (!f || fast !== f) return; if (!ctx.steg.kart || rigg.paa === 'kart' && naa() > rigg.borteT) { fast = null; f.c.remove(); } else setTimeout(se, 150); }; se(); }
+/** Neste steg er et kart. Bildet fra 3D-scenen blir liggende over kartet til kartet er skarpt, men høyst tre sekunder, og tones så bort. */
+export function tilKart(rigg, ctx) {
+  frys(rigg.M, ctx.s.scene, () => false); const f = fast; if (!f) return; let t0 = 0; f.c.style.visibility = 'visible'; f.c.style.opacity = 1; ctx.scene.append(f.c); // Utenfor 3D-laget, for det toner bort når kartet kommer
+  const se = () => { if (fast !== f) return; if (rigg.paa === 'kart') t0 ||= naa(); if (!ctx.steg.kart || t0 && naa() - t0 > 250 && (rigg.K.skarp || naa() - t0 > 3000)) bort(); else setTimeout(se, 80); }; se();
+}
 /** Gjør stegene klare for bytte av scene. Når bildet toner over i en ny scene, står kameraet allerede riktig og glir bare litt nærmere. Steg som flytter kameraet selv, har fly: true.
     Husker også om steget ble åpnet med et hopp. Da vises sluttbildet med en gang, og ingenting skal spilles om igjen. */
 export function merk(steg, k0) {

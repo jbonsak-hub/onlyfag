@@ -1,10 +1,10 @@
 /* Vulkanene som ikke ligner på en kjegle: spaltevulkanen Laki, lavadomen i Mount St. Helens og kalderaen i Tambora. */
 import { THREE } from '../blokk3d/motor.js?v=1';
 import { Blokk, bl, klem, klokke, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=1';
-import { Ting } from '../blokk3d/ting.js?v=1';
+import {  } from '../blokk3d/ting.js?v=1';
 import { hentSted } from '../blokk3d/steder.js?v=1';
-import { fro } from '../blokk3d/roeyk.js?v=1';
-import { Askesoyle, Skyer, Slor } from './vulkan-typer-sky.js?v=1';
+import {  } from '../blokk3d/roeyk.js?v=1';
+import { Askesoyle, Slor } from './vulkan-typer-sky.js?v=1';
 import { Elv, glatt, Halo, Kammer, naerElv, Sprut } from './vulkan-typer-lava.js?v=1';
 import { haug, kyst, mobil, V3 } from './vulkan-typer-utbrudd.js?v=1';
 import { strommer } from './vulkan-typer-fjell.js?v=1';
@@ -29,8 +29,9 @@ float form(vec2 p){float d=p.y+34.+9.*sin(p.x*.021+1.)+5.*sin(p.x*.067);for(int 
   const AK = KR.filter(k => k[3] > .02), NK = AK.length, s = new Sprut({ n: mobil ? 2600 : 5200, tyng: TY, hale: .14, U: { uAp: 1, uMaks: 46 }, kast: `uniform vec4 uKr[${NK}];
 void kast(vec4 f,float i,out vec3 o,out vec3 v,out float a,out float liv,out float str,out float va){vec4 k=uKr[int(mod(i,${NK}.))];float h=uMaks*k.w*uAp*(.82+.18*sin(uT*1.3+k.x)),q=pow(f.y,.55),v0=sqrt(2.*uTyng*max(h,.01));liv=2.*sqrt(2.*uTyng*uMaks*k.w)/uTyng;a=fract(uT/liv+f.w*7.13+f.z*3.)*liv;float an=f.x*6.28318,sp=(.03+.2*(1.-q))*v0;v=vec3(cos(an)*sp,v0*(.5+.5*q),-abs(sin(an)*sp));o=vec3(k.x+(f.w-.5)*k.z,k.y-1.,${ZK}.-f.z*2.);if(v.y*a-.5*uTyng*a*a<-4.)a=-1.;va=mix(1.08,.24,pow(a/liv,.65))-.12*f.w;str=(.3+.75*f.w*f.w)*smoothstep(0.,.1,uAp);}` }); s.U.uKr = { value: AK.map(([x, h, r, a]) => new THREE.Vector4(x, topp(x, 0), r * .7, a)) };
   const elver = E.map((P, i) => new Elv(P, (x, z) => topp(x, z), { over: .8, fart: 6, kald: .8, skala: 1.5, glod: .8 })), hal = AK.map(() => new Halo('#ff5a1a'));
-  const gass = new Slor({ n: mobil ? 90 : 170, U: { uAp: 1 }, bane: `uniform vec4 uKr[${NK}];
-void bane(vec4 f,float i,out vec3 p,out float R,out vec4 fa,out float ly,out float vr,out float sk){vec4 k=uKr[int(mod(i,${NK}.))];float u=fract(uT/26.+i*.61803399);p=vec3(k.x+(f.y-.5)*8.,k.y+10.+20.*k.w+120.*u*(.5+k.w*.6),-6.)+vec3(110.*u*u+14.*u,0.,-40.*u);R=(11.+36.*u)*(.6+.7*f.w)*(.6+.5*k.w);fa=vec4(mix(vec3(.80,.78,.78),vec3(.92,.90,.89),u),.36*smoothstep(0.,.2,u)*(1.-smoothstep(.35,1.,u))*uAp);ly=.9;vr=uT*.06*(f.z-.5);sk=1.;}` }); gass.U.uKr = s.U.uKr;
+  // Gassen stiger fra de sju kraftigste kratrene og driver bort med vinden
+  const gass = new Slor({ n: mobil ? 120 : 224, U: { uAp: 1 }, bane: `uniform vec4 uKr[7];
+void bane(vec4 f,float i,out vec3 p,out float R,out vec4 fa,out float ly,out float vr,out float sk){vec4 k=uKr[int(mod(i,7.))];float u=fract(uT/26.+floor(i/7.)*.61803399+k.x*.37),w=pow(u,1.25);p=vec3(k.x+(f.y-.5)*(6.+10.*u),k.y+9.+16.*k.w+104.*w*(.62+.5*f.z),-6.)+vec3(96.*u*u+22.*u,0.,-40.*u);R=(9.+40.*u)*(.75+.5*f.w);fa=vec4(mix(vec3(.80,.77,.76),vec3(.92,.90,.89),u),.30*smoothstep(0.,.14,u)*pow(1.-u,1.3)*uAp);ly=.9;vr=uT*.05*(f.z-.5);sk=1.;}` }); gass.U.uKr = { value: [...s.U.uKr.value].sort((a, b) => b.w - a.w).slice(0, 7) };
   G.add(b.G, km.m, s.m, gass.m, ...elver.map(e => e.G), ...hal);
   return { G, b, KR, topp, k: { x: 16, y: 2, z: -70, d: 560, az: -20, el: 21 }, S: { yap: 1, yelv2: 1 }, lys: { az: -74, el: 14, styrke: 2.3, farge: '#ffcf9e', himmel: .8, hf: '#a9bedd', jf: '#4a3f3a' }, bak: { topp: '#3f6390', midt: '#e4c6ac', bunn: '#0f1f2e', h: .42, sol: [.1, .5, .3] }, skygge: [330, 0, 0, -150], oppdater(S, t) {
     const o = S.yap; b.oppdater({}, t); km.sett(t); s.sett(M, t, { uAp: o }); gass.sol(M, 1.1); gass.sett(t, { uAp: o }); elver.forEach((e, i) => e.sett(t, { uFront: klem(S.yelv2 * 1.3 - .1 * i) })); hal.forEach((h, i) => { const [x, hh, r, a] = AK[i]; h.sett(x, topp(x, 0) + 8 + 16 * a, 0, 14 + 24 * a, .34 * a * o * (.9 + .1 * Math.sin(t * 7 + i * 2))); });
