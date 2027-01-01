@@ -127,3 +127,27 @@ const T = await hentSted('tyrkia'), K = L / T.l, om = await hentOmland(T, 'tyrki
 ## Kontroll
 
 `window.trinn` har `gaa(n, { hopp: true })`, `ferdig()` og `frys(ms)` (stopper steget akkurat `ms` etter start), så alle øyeblikk kan fotograferes. Se på hvert steg i 1066×651 (slik siden står i menyen), 1357×651 og 402×780, lyst og mørkt, før noe publiseres.
+
+## Flere filer i én del (`samle.js`)
+En lang fortelling deles i flere filer. Hver fil eier sine egne scenenumre og lages med `export default async (rigg, ctx) => ({ … })`:
+
+| Felt | Hva det gjør |
+|---|---|
+| `s0`, `steg`, `k0` | som i en vanlig del |
+| `scene(S, n, t, dt, K, i)` | tegner scene `n` (`S.scene`); `i` er steget innenfor fila |
+| `vis(n)` | skjuler alt unntatt scene `n`; kalles i hvert bilde og får 0 når en annen fil eier scenen |
+| `klar(n)` | lager 3D-scene `n` første gang den trengs og gir et løfte. Neste scene gjøres klar mens eleven leser |
+| `lever(S, n, i)` | sant når scenen skal tegnes hele tiden |
+
+`samle(rigg, ctx, filer, { felles, lever, kapitler })` setter dem sammen. `felles` kjøres til slutt i hvert bilde (for eksempel tida og kloden i historien). `kapitler: [{ navn, fil }]` gir én fane for hvert kapittel, og stegstreken viser bare stegene i kapittelet.
+
+Siden kan åpnes på ett sted med `?del=vulkan&steg=4`, og en del av en samlet side med `?bit=…`.
+
+## Inn i geografisiden
+`assets/geography/trinn/embed.js` og `embed.css` laster hver `iframe.trinn-ramme[data-src]` når seksjonen åpnes, gir den hele flaten og sender tema og synlighet (`trinn-host`). En ny side trenger bare seksjonen og menypunktene i `geografi.html` og i `assets/geography/quiz-assets/kart-meny.js`.
+
+## Måling av alle stegene
+```bash
+BASE_URL=http://127.0.0.1:8000 VIS=1 node tests/trinn-sider.cjs geografi/geofarer.html 402x780 jordskjelv 1-6
+```
+Testen går gjennom stegene og melder fra om tekst som må rulles, kort og merkelapper utenfor vinduet, merkelapper som overlapper, knapper uten navn og feil i konsollen. Se likevel på bildene: den sier ikke om figuren er god.
