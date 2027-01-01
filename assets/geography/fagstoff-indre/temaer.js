@@ -72,7 +72,7 @@ export const TYPER = { kol: 'Mot hverandre', spr: 'Fra hverandre', gli: 'Forbi h
 /* Norges historie: [bilde, når, i millioner år siden?, hva, setning] */
 export const NORGE = [
   ['grunnfjell', '2 900–900', 1, 'Grunnfjellet', 'Magma stivner, og fjellkjeder reiser seg og slites ned. Igjen ligger [[grunnfjell|grunnfjellet]] av gneis og granitt.'],
-  ['hav', '538–419', 1, 'Et grunt, varmt hav', 'Landet ligger sør for ekvator. Dyr fra havet er fossiler ved Oslofjorden i dag.'],
+  ['hav', '538–419', 1, 'Et grunt hav', 'Landet ligger sør for ekvator og er dekket av hav. Dyrene som levde der, er fossiler ved Oslofjorden i dag.'],
   ['fjellkjede', '430–400', 1, 'To kontinenter kolliderer', 'Skandinavia og Grønland støter sammen, og [[kaledonske|en fjellkjede]] reiser seg. [[skyvedekke|Flak av berg]] skyves inn over landet.'],
   ['oslofeltet', '310–260', 1, 'Oslofeltet sprekker', 'Skorpa strekkes og synker, og det kommer vulkaner fra Langesund til Mjøsa.'],
   ['nordsjoen', '160–140', 1, 'Opphavet til oljen', 'Svart slam med døde alger samler seg i Nordsjøen. Mye senere blir det til olje.'],
