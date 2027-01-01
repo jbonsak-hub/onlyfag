@@ -22,6 +22,6 @@
     addEventListener('message', e => { if (e.origin !== location.origin || e.source !== frame.contentWindow) return; if (e.data?.type === 'trinn-klar') send(); else if (e.data?.type === 'trinn-del' && deler.includes(e.data.del)) { del = e.data.del; if (apen()) adresse(navn()); } });
     new MutationObserver(sync).observe(section, { attributes: true, attributeFilter: ['class'] });
     new MutationObserver(() => { hoyde(); send(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    sync(); lenke();
+    lenke(); sync();
   }
 })();

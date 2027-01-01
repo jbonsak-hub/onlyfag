@@ -10,6 +10,8 @@ Hver fane er én fortelling fra et virkelig sted, med én ny ting i hvert steg:
 | Tsunami | `tsunami*.js` | Japan 2011 fra havbunnen til kysten i ett og samme bilde, og så fjellskred og Storegga i Norge |
 | Vulkanutbrudd | `vulkan.js` samler `vulkan-inni*`, `vulkan-typer*` og `vulkan-farer*` | Vesuv år 79: hvorfor steinen smelter, utbruddstypene, vulkantypene, hva som kommer ut og hvor langt det når, og hvordan det varsles |
 
+Hver fane har sin egen adresse, så man kan lenke rett til den fra en presentasjon: `geografi.html#indre-geofarer` (jordskjelv), `#indre-geofarer-tsunami` og `#indre-geofarer-vulkan`. Navnene står i `data-deler` på ramma i `geografi.html`.
+
 Vulkanutbrudd har mange steg og er derfor delt i avsnitt. Stegnummeret hvert avsnitt begynner på, står i `vulkan.js`. Flyttes et steg, må tallene der følge med.
 
 ## Terreng og data

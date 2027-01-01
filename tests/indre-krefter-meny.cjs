@@ -31,5 +31,14 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:8000';
     const t = await f.locator('.kort h2').innerText(); await f.locator('.kort button.videre, .kort .neste, .bunn button').last().tap(); await f.waitForFunction(t => document.querySelector('.kort h2').textContent !== t, t, { timeout: 20000 });
     assert.deepEqual(feil, []); await page.context().close(); console.log('Telefon med redusert bevegelse: ok');
   };
-  try { await Promise.all([stor(), liten()]); } finally { await browser.close(); }
+  // Hver geofare har sin egen adresse, og adressen følger fanen
+  const lenker = async () => {
+    const feil = [], page = await ny({ viewport: { width: 1290, height: 640 }, reducedMotion: 'reduce' }, feil), hash = () => new URL(page.url()).hash, valgt = (f, del) => f.waitForFunction(d => document.getElementById('app').dataset.klar === d && document.querySelector('.seg [aria-selected=true]').dataset.del === d, del, { timeout: 45000 });
+    await page.goto(base + '/geografi.html#indre-geofarer-tsunami', { waitUntil: 'domcontentloaded' }); const f = await ramme(page, 'indre-geofarer'); await valgt(f, 'tsunami'); assert.equal(hash(), '#indre-geofarer-tsunami'); assert.equal(await page.locator('.submenu-item.active').innerText(), 'Geofarer');
+    await f.locator('.seg [data-del=jordskjelv]').click(); await valgt(f, 'jordskjelv'); assert.equal(hash(), '#indre-geofarer');
+    await page.evaluate(() => { location.hash = '#indre-geofarer-vulkan'; }); await valgt(f, 'vulkan'); assert.equal(hash(), '#indre-geofarer-vulkan');
+    await page.evaluate(() => { location.hash = '#indre-historie'; }); await page.waitForFunction(() => document.querySelector('.page-section.active')?.id === 'indre-historie'); await page.evaluate(() => { location.hash = '#indre-geofarer-tsunami'; }); await valgt(f, 'tsunami'); assert.equal(await page.evaluate(() => document.querySelector('.page-section.active').id), 'indre-geofarer'); assert.equal(hash(), '#indre-geofarer-tsunami');
+    assert.deepEqual(feil, []); await page.context().close(); console.log('Adresser til hver geofare: ok');
+  };
+  try { await Promise.all([stor(), liten(), lenker()]); } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });

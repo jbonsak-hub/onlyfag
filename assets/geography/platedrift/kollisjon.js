@@ -8,6 +8,8 @@ import { lagPlate } from './plate.js?v=1';
 import { pil } from './subduksjon.js?v=1';
 const H = -62, VP = [-520, H], AVST = 430, TAN = .532, TOPP = -5, BUNN = 58, P = (x, y, f) => [VP[0] + (x - VP[0]) * f, H + (y - H) * f];
 const FX = [0, -440, -330, -220, -110, 0], LOFT = [0, 14, 20, 23, 23, 0], SKYV = LOFT.map((h, i) => i === 5 ? 34 : h / TAN); // hvor forkastningene starter, hvor mye hvert flak løftes og skyves
+/** Toppen av sandhaugen foran Asia */
+const sandY = (x, S) => blend(blend(44, 9, S.lukk), 62, klem((4 - x) / (.62 * (30 + 56 * S.lukk))) ** .8);
 const MAL = [-262, 236]; // der tykkelsen på skorpa måles
 const FOSSIL = -50; // der fossilet ligger i kalksteinen
 const LAG = [[38, '#96705d'], [20, '#b58a6b'], [14, '#d0a97f'], [8, '#a67d64'], [2.5, '#dcbb90'], [-1, '#f6efd9']]; // undersiden av hvert lag, og fargen. Øverst kalkstein fra havbunnen
@@ -17,11 +19,11 @@ export function kollisjon() {
   // Alt som følger av S: hvor langt hvert flak er løftet (R) og flyttet (D), og hvor forkastningene når overflata (v)
   const stilling = S => { const k = S.kol, dx = -AVST * (1 - S.lukk), u = [0, 1, 2, 3, 4, 5].map(j => j ? myk(0, 1, (k - [0, .46, .32, .18, .03, 0][j]) / .54) : 0), R = [], D = []; for (let i = 0, r = 0; i <= 5; i++) { r += LOFT[i] * u[i]; R.push(r); let d = 0; for (let j = i + 1; j <= 5; j++) d += SKYV[j] * u[j]; D.push(d); } const v = FX.map((x, i) => i ? x + D[i - 1] : -1e4), m = 1 - myk(.05, .6, k);
     const fold = x => { let i = 0; while (i < 5 && v[i + 1] <= x) i++; if (!i || i > 4) return 0; const t = (x - v[i]) / (v[i + 1] - v[i]); return [0, 7, 9, 10, 10][i] * u[i] * Math.sin(Math.PI * t ** .62); };
-    return { k, dx, u, R, D, v, fold, m, pt: (X, Y, i) => { const x = X + D[i]; return [x + dx, Y - R[i] + kant(X) * m - fold(x) * (1 - klem((Y - TOPP) / 62) * .7)]; } }; };
+    return { k, dx, u, R, D, v, fold, m, bunn: x => rotB(x, S), pt: (X, Y, i) => { const x = X + D[i]; return [x + dx, Y - R[i] + kant(X) * m - fold(x) * (1 - klem((Y - TOPP) / 62) * .7)]; } }; };
   const rotB = (x, S) => BUNN + S.rot * 50 * (x < 60 ? Math.exp(-(((x - 60) / 150) ** 2)) : Math.exp(-(((x - 60) / 460) ** 2))), plB = (x, S) => 138 + S.rot * 40 * (x < 60 ? Math.exp(-(((x - 60) / 170) ** 2)) : Math.exp(-(((x - 60) / 480) ** 2)));
   const overA = (x, S) => -6 - S.kol * (43 * (1 - .5 * myk(460, 1000, x)) + 7 * ru3(x * .035, 5) * (1 - myk(260, 620, x)) + 15 * Math.exp(-(((x - 62) / 40) ** 2)));
   // Landoverflata over flakene: bratt front, topp og slak bakside på hvert flak
-  const terreng = q => { const { u, R, v, dx, k } = q, T = [[-2400, TOPP], [v[1] - 260 + dx, TOPP]], y = (x, i) => q.pt(x - q.D[i], TOPP, i)[1]; for (let i = 1; i <= 4; i++) { const w = v[i + 1] - v[i], e = u[i], n = u[i + 1] ?? 0, ned = (i < 4 ? 15 * n : 24 * u[5]); T.push([v[i] - w * .05 + dx, y(v[i] - w * .05, i - 1) + (i > 1 ? 15 * e : 0)], [v[i] + w * .07 + dx, blend(y(v[i], i - 1), y(v[i] + w * .16, i), .55)], [v[i] + w * .17 + dx, y(v[i] + w * .17, i) + .4], [v[i] + w * .27 + dx, y(v[i] + w * .27, i) + 2 * e], [v[i] + w * .4 + dx, y(v[i] + w * .4, i) + 7 * e], [v[i] + w * .52 + dx, y(v[i] + w * .52, i) + 5 * e], [v[i] + w * .72 + dx, y(v[i] + w * .72, i) + 11 * e + ned * .4]); } if (k < .999) T.push(q.pt(0, TOPP, 4), ...rekke(0, 1, 6, a => q.pt(a * 82, blend(TOPP, 38, a), 4))); else T.push([v[5] + dx, y(v[5], 4) + 26]); return T; };
+  const terreng = q => { const { u, R, v, dx, k } = q, T = [[-2400, TOPP], [v[1] - 260 + dx, TOPP]], y = (x, i) => q.pt(x - q.D[i], TOPP, i)[1]; for (let i = 1; i <= 4; i++) { const w = v[i + 1] - v[i], e = u[i], n = u[i + 1] ?? 0, ned = (i < 4 ? 15 * n : 24 * u[5]); T.push([v[i] - w * .05 + dx, y(v[i] - w * .05, i - 1) + (i > 1 ? 15 * e : 0)], [v[i] + w * .07 + dx, blend(y(v[i], i - 1), y(v[i] + w * .16, i), .55)], [v[i] + w * .17 + dx, y(v[i] + w * .17, i) + .4], [v[i] + w * .27 + dx, y(v[i] + w * .27, i) + 2 * e], [v[i] + w * .4 + dx, y(v[i] + w * .4, i) + 7 * e], [v[i] + w * .52 + dx, y(v[i] + w * .52, i) + 5 * e], [v[i] + w * .72 + dx, y(v[i] + w * .72, i) + 11 * e + ned * .4]); } if (k < .999) T.push(q.pt(0, TOPP, 4), ...rekke(0, 1, 6, a => { const p = q.pt(a * 82, blend(TOPP, 38, a), 4); return [p[0], Math.min(p[1], p[0] < 0 ? PL.topp(p[0]) + 1 : 999, q.bunn(p[0]) - 2)]; })); else T.push([v[5] + dx, y(v[5], 4) + 26]); return T; };
   const FOK = [[-134, 2], [-66, 6], [-8, 2], [52, 30], [-176, 12]];
   return {
     stilling, rotB, terreng, overA, mal: MAL, fossil: S => stilling(S).pt(FOSSIL, -2.2, 4),
@@ -29,7 +31,7 @@ export function kollisjon() {
       const q = stilling(S), { k, dx, R, D, v } = q, T = terreng(q), fast = myk(0, .2, k);
       b.fast('bak', () => { b.p('himmel', 'M-4000 -2600H4200V40H-4000Z', { fill: 'url(#pl-himmel)' }); b.p('sol', 'M220 -560H1180V200H220Z', { fill: 'url(#pl-sol)' }); skyer(b, -96, 13, 3); b.p('asia1', `M-4000 ${H}H4200V30H-4000Z`, { fill: '#a9a281' }); });
       // landet bak snittet: India til venstre, havet imellom, Asia til høyre
-      b.p('sjob', linje([...rekke(1, .02, 20, f => { const [x, y] = P(8, -4, f); return [x + 8 * f * ru(f * 21, 3), y]; }), VP, [VP[0], 30], [8, 30]]) + 'Z', { fill: 'url(#pl-sjo)', o: 1 - fast });
+      b.p('sjob', linje([...rekke(1, .02, 20, f => { const [x, y] = P(8, -4, f); return [x + 8 * f * ru(f * 21, 3), y]; }), VP, [-4000, H], [-4000, 30], [8, 30]]) + 'Z', { fill: 'url(#pl-sjo)', o: 1 - fast });
       b.p('indiab', linje([...rekke(1, .02, 20, f => { const [x, y] = P(-246 + dx, -4, f); return [x + 9 * f * ru(f * 19, 1), y]; }), VP, [-4000, H], [-4000, 30], [-246 + dx, 30]]) + 'Z', { fill: '#9fab74', o: 1 - fast });
       b.p('slette', linje([...rekke(1, .02, 20, f => { const [x, y] = P(-150, -5, f); return [x + 7 * f * ru(f * 23, 2), y]; }), VP, [-4000, H], [-4000, 30], [-150, 30]]) + 'Z', { fill: '#a3ad74', o: fast });
       b.fast('dis', () => b.p('dis1', `M-4000 ${H}H4200V${H + 30}H-4000Z`, { fill: 'url(#pl-dis)', opacity: .8 }));
@@ -45,6 +47,8 @@ export function kollisjon() {
       b.p('stivI', linje([...Xi.map(x => [x, rotB(x, S) - 1]), [gx(56), 56], [gx(132 + 34 * S.rot), 132 + 34 * S.rot], ...Xi.filter(x => x < gx(140) - 10).reverse().map(x => [x, plB(x, S)])]) + 'Z', { fill: 'url(#pl-stiv)', f: 'plata-india' });
       b.p('stivg', linje([[gx(56), 56], [gx(132 + 34 * S.rot), 132 + 34 * S.rot]]), { fill: 'none', stroke: '#2a1b1a', 'stroke-width': 2.4, o: .55 * myk(.2, .8, S.lukk) });
       b.p('stivk', linje([...X.map(x => [x, rotB(x, S) - 1]), ...[...X].reverse().map(x => [x, plB(x, S)])]) + 'Z', { fill: 'url(#pl-seig)', o: .34 * (k > 0 ? 1 : .6) });
+      // sand og leire som er skrapt av havbunnen. Haugen vokser mens havet lukkes, og klemmes opp til slutt
+      b.g('sand', { o: 1 - myk(.02, .2, k), f: 'sandkile' }, () => { const w = 30 + 56 * S.lukk, n = 5, sp = i => { const a = 4 - w * i / n, c = 4 - w * .62 * i / n, p = [a, PL.topp(Math.min(a, -2))], o = [c, sandY(c, S)]; return rekke(0, 1, 6, u => [blend(p[0], o[0], u ** 1.15), blend(p[1], o[1], u ** .85)]); }; for (let i = 0; i < n; i++) { const a = sp(i), c = sp(i + 1); b.p('sand' + i, linje([...a, ...c.reverse()]) + 'Z', { fill: ['#dcc793', '#cdb47c', '#d8c28b', '#c6ab73', '#d2ba82'][i], stroke: '#7f6a41', 'stroke-width': 1.1, 'stroke-linejoin': 'round' }); } });
       // India: hele skorpa som én flate, og lagene i flakene oppå
       const xe = blend(70, 250, k), bunn = rekke(xe, -520, 34, x => [x + dx, rotB(x, S)]), kropp = linje([...T, ...(k > .5 ? [[190, -30]] : []), [xe + dx, BUNN - 4], ...bunn, [-2400, BUNN]]) + 'Z';
       b.klipp('kol-india', kropp); b.p('kropp', kropp, { fill: 'url(#pl-skorpe)', f: 'skorpa-india' });
@@ -65,7 +69,8 @@ export function kollisjon() {
       b.p('sno', () => { const TS = [...T.filter(p => p[0] < v[5] + dx), [v[5] + 3, overA(v[5] + 3, S)]], a = [], c = []; for (let x = v[2]; x < v[5] + 2; x += 3.2) { const y = ved(TS, x), d = klem((-34 - y) * .25, 0, 9) * (.45 + 1.1 * fro(Math.round(x / 3.2) + 7)); a.push([x, y - 1.2 * klem(d)]); c.push([x, y + d]); } return linje([...a, ...c.reverse()]) + 'Z'; }, { fill: '#fafcfc', o: myk(.4, .75, k) });
       b.p('omriss', linje(T), { fill: 'none', stroke: '#4c372d', 'stroke-width': 1, opacity: .5 });
       // vannet mellom dem
-      b.p('vann', () => linje([[-246 + dx, 0], [9, 0], [6, 16], [2, 40], [-3, 61], ...rekke(-4, 52 + dx, 8, x => [x, PL.topp(x) - 1]).filter(p => p[0] > 46 + dx), ...rekke(1, 0, 6, a => q.pt(a * 62, blend(TOPP, 28, a), 4)), ...rekke(0, -246, 18, x => q.pt(x, TOPP, 4))]) + 'Z', { fill: 'url(#pl-vann)', o: .9 * (1 - myk(0, .14, k)), f: 'hav' });
+      const bunnen = x => Math.min(PL.topp(Math.min(x, -2)), x - dx <= 82 ? ved(T, x) : 999, sandY(x, S)), fot = Math.min(4, 82 + dx);
+      b.p('vann', () => { const y = bunnen(3); return linje([[-246 + dx, 0], [9, 0], ...[[6, 16], [2, 40], [-3, 61]].filter(p => p[1] < y), ...(fot < 4 ? rekke(4, fot, 24, x => [x, bunnen(x)]) : []), ...rekke(fot, -246 + dx, 40, x => [x, bunnen(x)])]) + 'Z'; }, { fill: 'url(#pl-vann)', o: .9 * (1 - myk(0, .14, k)), f: 'hav' });
       // et fossil i kalksteinen
       b.g('fossil', { o: S.fos, f: 'fossil', transform: (() => { const [x, y] = q.pt(FOSSIL, -2.2, 4); return `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(1.25)`; })() }, () => { b.p('fo1', 'M0 5.4a5.4 5.4 0 1 1 5.4-5.4c0 2.9-2.1 4.6-4.4 4.6S-3 2.9-3 .7-1.400-2.700.3-2.700 3 -1.400 3 0 2 2.100.9 2.100-.9 1.300-.9.400', { fill: '#fff8e4', stroke: '#5a3a24', 'stroke-width': 1.5, 'stroke-linecap': 'round' }); });
       // varmt berg nede i skorpa. Ingen vei opp til overflata
@@ -75,6 +80,6 @@ export function kollisjon() {
       b.g('skjelv', { o: S.skj > .001 ? 1 : 0 }, () => FOK.forEach(([x, y], i) => { const u = S.skj * FOK.length - i, n = klem(u), h = u > 0 && u < 2.2 ? Math.sin(klem(u / 2.2) * Math.PI) : 0; b.g('kf' + i, { o: n, transform: `translate(${x} ${y})`, f: 'fokus' }, () => { b.e('circle', 'kfr' + i, { r: (7 + 30 * klem(u / 2.2)).toFixed(1), fill: 'none', stroke: '#ffd257', 'stroke-width': 1.8, o: h * .8 }); b.e('circle', 'kfg' + i, { r: 11, fill: '#ffd257', opacity: .3 }); b.p('kfk' + i, 'M0-7.4 1.9-2.3 7.2-1.9 3 1.5 4.5 6.7 0 3.8-4.5 6.7-3 1.5-7.2-1.9-1.9-2.3Z', { fill: '#ffd257', stroke: '#2a1b12', 'stroke-width': 1.1, 'stroke-linejoin': 'round' }); }); }));
     },
     liv(k, S, t, T) { if (S.kol < .1) bolger(k, Math.max(-246 - AVST * (1 - S.lukk), T.ser[0] - 9), 9, t, { a: 1 - S.kol * 9, bredde: Math.max(1.1, 1.3 / T.s) }); },
-    lever: S => S.kol < .1,
+    lever: S => S.kol < .1, fokus: i => FOK[i],
   };
 }

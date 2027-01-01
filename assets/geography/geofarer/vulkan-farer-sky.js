@@ -11,13 +11,13 @@ let ark; export const hentArk = () => ark ??= (async () => {
 const V = `attribute vec4 sted,data,lys;attribute vec2 sky;varying vec2 vU,vQ;varying vec4 vA;varying vec3 vL,vP;varying vec3 vB;uniform vec3 uSol;
 void main(){float c=cos(data.x),s=sin(data.x);vec2 p=position.xy,q=mat2(c,s,-s,c)*p*sted.w*2.3;vec3 h=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),o=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
 vP=sted.xyz+h*q.x+o*q.y;vec3 l=(viewMatrix*vec4(uSol,0.)).xyz;vL=vec3(mat2(c,-s,s,c)*l.xy,l.z);vU=p+.5;vQ=p;float v=data.y;vU.x=(vU.x+v)/${ANT}.;vA=vec4(clamp(lys.x+dot(sky,q/sted.w),0.,1.),lys.yzw);vB=vec3(data.zw,sted.w);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
-const F = `precision highp float;varying vec2 vU,vQ;varying vec4 vA;varying vec3 vL,vP,vB;uniform sampler2D uA,uB,uH;uniform vec4 uHR,uTaake;uniform vec3 uSolF,uHim,uJord,uF0,uF1,uGlo;uniform float uMyk,uTaakeD,uFlat;
+const F = `precision highp float;varying vec2 vU,vQ;varying vec4 vA;varying vec3 vL,vP,vB;uniform sampler2D uA,uB,uH;uniform vec4 uHR,uTaake;uniform vec3 uSolF,uHim,uJord,uF0,uF1,uGlo;uniform float uMyk,uTaakeD,uFlat;uniform vec2 uBunn;
 #include <common>
 void main(){vec2 e=texture2D(uB,vU).rg;float a=smoothstep(vB.y,vB.y+.5*(1.-vB.y)+.12,e.g)*(1.-min(1.,vB.y*2.4)*smoothstep(.16,.44,length(vQ)));if(a<.006)discard;vec4 k=texture2D(uA,vU);vec3 w=vL*vL;
-float l=w.x*(vL.x>0.?k.r:k.g)+w.y*(vL.y>0.?k.b:k.a)+w.z*(vL.z>0.?e.r*.9:.55*(1.-e.g)+.12);l=mix(l,e.r*e.r*.78,uFlat);
-if(uMyk>0.){float h=texture2D(uH,(vP.xz-uHR.xy)/uHR.zw).r;a*=smoothstep(-.02,uMyk*vB.z,vP.y-h);}
+float bu=1.,l=w.x*(vL.x>0.?k.r:k.g)+w.y*(vL.y>0.?k.b:k.a)+w.z*(vL.z>0.?e.r*.9:.55*(1.-e.g)+.12);l=mix(l,e.r*e.r*.78,uFlat);
+if(uMyk>0.){float h=texture2D(uH,(vP.xz-uHR.xy)/uHR.zw).r;a*=smoothstep(-.02,uMyk*vB.z,vP.y-h);bu=1.-uBunn.x*(1.-smoothstep(0.,uBunn.y,vP.y-h+2.*(e.r-.5)));}
 vec3 f=mix(uF0,uF1,vA.z),c=f*(uSolF*l*vA.x*.62+uHim*(.35*k.b+.65*e.r*e.r)*vA.y+uJord*k.a*(.4+.6*vA.y));
-c+=uGlo*vA.w*pow(1.-e.r,1.5)*3.;
+c=c*bu+uGlo*vA.w*pow(1.-e.r,1.5)*3.;
 float d=distance(cameraPosition,vP);c=mix(c,uTaake.rgb,(1.-exp(-pow(d*uTaakeD,2.)))*uTaake.a);
 gl_FragColor=vec4(c,a*vB.x);
 #include <tonemapping_fragment>
@@ -29,7 +29,7 @@ export class Puff {
   constructor({ maks = 2000, felt = { x: 0, y: 0, z: 0, r: 300 }, grunn = null, ruter = 96 }) {
     this.maks = maks; this.felt = felt; this.N = ruter; const g = this.g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
     this.d = new Float32Array(maks * 14); const B = this.B = new THREE.InstancedInterleavedBuffer(new Float32Array(maks * 14), 14).setUsage(THREE.DynamicDrawUsage); ['sted', 'data', 'lys'].forEach((n, i) => g.setAttribute(n, new THREE.InterleavedBufferAttribute(B, 4, i * 4))); g.setAttribute('sky', new THREE.InterleavedBufferAttribute(B, 2, 12));
-    const C = (...v) => ({ value: new THREE.Color(...v) }); this.U = { uA: { value: null }, uB: { value: null }, uH: { value: grunn?.T || null }, uHR: { value: new THREE.Vector4(grunn?.x || 0, grunn?.z || 0, grunn?.l || 1, grunn?.b || 1) }, uMyk: { value: grunn ? .5 : 0 }, uSol: { value: new THREE.Vector3(-.6, .5, .5) }, uSolF: C(2.6, 2.4, 2.1), uHim: C(.5, .6, .75), uJord: C(.2, .17, .14), uF0: C(.15, .147, .147), uF1: C(.46, .457, .46), uGlo: C(1.6, .35, .05), uTaake: { value: new THREE.Vector4(.6, .7, .8, 0) }, uTaakeD: { value: 1 / 1500 }, uFlat: { value: .58 } };
+    const C = (...v) => ({ value: new THREE.Color(...v) }); this.U = { uA: { value: null }, uB: { value: null }, uH: { value: grunn?.T || null }, uHR: { value: new THREE.Vector4(grunn?.x || 0, grunn?.z || 0, grunn?.l || 1, grunn?.b || 1) }, uMyk: { value: grunn ? .5 : 0 }, uSol: { value: new THREE.Vector3(-.6, .5, .5) }, uSolF: C(2.6, 2.4, 2.1), uHim: C(.5, .6, .75), uJord: C(.2, .17, .14), uF0: C(.15, .147, .147), uF1: C(.46, .457, .46), uGlo: C(1.6, .35, .05), uTaake: { value: new THREE.Vector4(.6, .7, .8, 0) }, uTaakeD: { value: 1 / 1500 }, uFlat: { value: .58 }, uBunn: { value: new THREE.Vector2(0, 8) } };
     this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.U, vertexShader: V, fragmentShader: F, transparent: true, depthWrite: false })); this.m.frustumCulled = false; this.m.renderOrder = 6; this.n = 0; this.nokler = new Uint32Array(maks);
     this.acc = new Float32Array(ruter * ruter); this.topp = new Float32Array(ruter * ruter); this.S = new THREE.DataTexture(new Uint8Array(ruter * ruter).fill(255), ruter, ruter, THREE.RedFormat); this.S.minFilter = this.S.magFilter = THREE.LinearFilter; this.S.unpackAlignment = 1; this.S.needsUpdate = true; this.sA = new THREE.Vector4(); this.sB = new THREE.Vector4(); this.tett = 1.25; this.gulv = .1; this.jevn = .8;
   }
