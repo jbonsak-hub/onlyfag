@@ -97,7 +97,8 @@ const flybilde = (rigg, v) => { if (v || rigg.K) rigg.kart().then(K => { if (!v 
 /* ---------- kartstegene ---------- */
 /** Kartene viser terrenget, over og under vann. Navn som har avstand til stedet (d) får strek og prikk, som i tegningene, og alle navn holder seg i den ledige delen av kartet.
     v er kartet i et steg. fri på et navn gir ingen strek. m kan være en funksjon når navnene avhenger av hva eleven har svart. */
-const kartvis = (rigg, v) => { const m = typeof v.m === 'function' ? v.m() : v.m || []; return { visning: 't', ...v, m, over(k, pro, S, t, K) {
+// Navnene leses på nytt når kartet er framme. På Hawaii kan eleven ha svart i mellomtiden, og da skal alderen være med.
+const kartvis = (rigg, v) => { const navn = () => typeof v.m === 'function' ? v.m() : v.m || [], m = navn(); return { visning: 't', ...v, get m() { return navn(); }, over(k, pro, S, t, K) {
   if (!K.m) return; v.over?.(k, pro, S, t, K); const G = rigg.kml || [], sk = skala(), [fv, ft0, fh, fb] = rigg.f || [0, 0, 0, 0], ft = ft0 * sk, W = K.el.clientWidth, H = K.el.clientHeight; let nytt = false; k.globalAlpha = 1; k.lineCap = 'round'; k.setLineDash([]);
   m.forEach((n, i) => { const g = G[i], e = g?.e.firstChild; if (!e) return; if (g.W !== W || g.H !== H) { g.W = W; g.H = H; g.w = e.offsetWidth; g.h = e.offsetHeight; } g.t0 ??= performance.now(); const [x, y, syn] = pro(...n.p), f = mobil ? .8 : sk, d = n.d || [0, 0], a = fv + g.w / 2 + 8, c = ft + g.h / 2 + 6, X = klem(x + d[0] * f, a, Math.max(a, W - fh - g.w / 2 - 8)), Y = klem(y + d[1] * f, c, Math.max(c, H - fb - g.h / 2 - 8)), dx = X - x, dy = Y - y; if (Math.abs(dx - g.d[0]) + Math.abs(dy - g.d[1]) > .4) { g.d = [dx, dy]; nytt = true; }
     if (!syn || !n.d || n.klasse || n.fri || Math.abs(dx) < g.w / 2 + 6 && Math.abs(dy) < g.h / 2 + 12) return; k.globalAlpha = rigg.ctx.rolig.matches ? 1 : klem((performance.now() - g.t0) / 400); for (const [s, b] of [['#06131fb0', 4], ['#fff', 1.7]]) { k.strokeStyle = s; k.lineWidth = b * sk; k.beginPath(); k.moveTo(x, y); k.lineTo(X, Y); k.stroke(); } k.fillStyle = '#fff'; k.strokeStyle = '#06131f'; k.lineWidth = 1.4 * sk; k.beginPath(); k.arc(x, y, 3.6 * sk, 0, 7); k.fill(); k.stroke(); });
@@ -113,4 +114,4 @@ export function lagFane(rigg, D, { steg, s0, k0, mer = {} }) {
   del.inn = function (x, n, o) { flybilde(rigg, x.skarpt); inn.call(this, x, n, o); if (x.kart) rigg.sS = rigg.ctx.s; }; return del;
 }
 /** Brukes som inn på et kartsteg: kartet vises først bredt (steget sitt eget kart), og så kommer ett rolig zoom inn til naer. */
-export const zoomTil = (rigg, naer, vent = 2600) => (ctx, o) => { if (o.tilbake || ctx.rolig.matches) rigg.visKart(kartvis(rigg, naer), ctx.rolig.matches); else rigg.etter(vent, () => rigg.visKart({ ms: 2800, ...kartvis(rigg, naer) })); };
+export const zoomTil = (rigg, naer, vent = 2600) => (ctx, o) => { if (o.tilbake || ctx.rolig.matches) rigg.visKart(kartvis(rigg, naer), ctx.rolig.matches); else rigg.etter(vent, () => rigg.visKart(kartvis(rigg, { ms: 2800, ...naer }))); };
