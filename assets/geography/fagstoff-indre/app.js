@@ -30,7 +30,7 @@ function lag(t) {
 function fyll({ e, t }, s) {
   const d = s || t, kort = t.rute && s;
   $('h2', e).innerHTML = kort ? s.t : t.t;
-  $('.innmat', e).innerHTML = `${kort ? `<p class="type ${s.type}"><button type="button" class="ord" data-ord="${{ kol: 'kollisjonssone', spr: 'spredningssone', gli: 'glidegrense', hot: 'hotspot' }[s.type]}" aria-expanded="false">${TYPER[s.type]}</button></p>` : d.kort ? `<p class="kort">${d.kort}</p>` : ''}${d.p?.length ? `<div class="tekst">${d.p.map(p => `<p>${sats(p)}</p>`).join('')}</div>` : ''}${kort ? `<dl class="sammen"><div><dt>Landform</dt><dd>${s.form}</dd></div><div><dt>Eksempel</dt><dd>${s.sted}</dd></div></dl>${fakta(s)}` : ''}<div class="lenker">${kort ? `<a class="tilbake" href="#${t.id}">${ikon('tilbake')}Alle sju</a>` : ''}${lenke(d.lenke || t.lenke)}</div>`;
+  $('.innmat', e).innerHTML = `${kort ? `<p class="type ${s.type}"><button type="button" class="ord" data-ord="${{ kol: 'kollisjonssone', spr: 'spredningssone', gli: 'glidegrense', hot: 'hotspot' }[s.type]}" aria-expanded="false">${TYPER[s.type]}</button></p>` : d.kort ? `<p class="kort">${d.kort}</p>` : ''}${d.p?.length ? `<div class="tekst">${d.p.map(p => `<p>${sats(p)}</p>`).join('')}</div>` : ''}${kort ? `<dl class="sammen"><div><dt>Landform</dt><dd>${s.form}</dd></div><div><dt>Eksempel</dt><dd>${s.sted}</dd></div></dl>${fakta(s, 1)}` : ''}<div class="lenker">${kort ? `<a class="tilbake" href="#${t.id}">${ikon('tilbake')}Alle sju</a>` : ''}${lenke(d.lenke || t.lenke)}</div>`;
   for (const a of $$('.valg a', e)) a.hash === `#${t.id}-${s?.id}` ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
 }
 function vis(adresse, fokus) {

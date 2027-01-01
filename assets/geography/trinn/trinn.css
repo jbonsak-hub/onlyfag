@@ -38,6 +38,8 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke
 @media(min-width:1240px){:root{--kort:392px}.kort .tekst{font-size:17px}.kort h2{font-size:21px}}
 @media(max-width:900px) and (min-width:701px){:root{--kort:316px}.seg button{padding:0 11px;font-size:14px}}
 @media(max-height:560px) and (min-width:701px){.kort h2{font-size:18.5px}.kort .tekst{font-size:15.5px;line-height:1.42}.rull{padding-top:13px;gap:8px}}
+/* Telefon på høykant er under 700 px. Dette er telefonen på tvers. */
+@media(max-height:460px) and (min-width:701px){:root{--kort:344px}.topp{height:46px;padding:0 8px}.kort{left:8px;bottom:8px;max-height:calc(100% - 54px)}.rull{padding:9px 14px 2px;gap:5px}.kort h2{font-size:16.5px}.kort .tekst{gap:5px;font-size:14.5px;line-height:1.35}.tekst small{font-size:13.5px}.bunn{padding:0 10px 6px 5px}.prikker{margin:0}.prikker button{height:16px}.knapp{min-height:36px;padding:6px 14px;font-size:14.5px}.ikon{width:38px;padding:0}.styr{gap:6px}.alt button{min-height:36px;padding:4px 11px;font-size:14px}.spak input{height:26px}.svar{font-size:14.5px;line-height:1.35}}
 @media(max-width:700px){
 .topp{height:46px;gap:6px;padding:0 8px}.rund{width:32px;height:32px}.seg button{height:28px;padding:0 10px;font-size:13.5px}.verktoy{gap:6px}#full{display:none}.avsnitt{position:absolute;left:8px;top:45px;max-width:calc(100% - 16px)}.avsnitt button{padding:0 10px;font-size:13px}.har-avsnitt .kort{max-height:56%}
 .kort{left:0;right:0;bottom:0;width:auto;max-height:58%;border-radius:16px 16px 0 0}.rull{padding:14px 16px 2px;gap:8px}.kort h2{font-size:18.5px}.kort .tekst{font-size:16px;line-height:1.43}.bunn{padding:0 12px calc(10px + env(safe-area-inset-bottom)) 6px}.b3-merke span{font-size:12.5px;padding:3px 8px}}

@@ -42,7 +42,7 @@ def havhav():
     S.strato((np.abs(X - V) < 54) * myk(1, -1, du), S.d / 7.5 + .2 * S.m2); S.kammer(V, -37, 15, 5, .8); S.ror([(V, -36), (V + 1, -6), (V, 27)], (2., 1.6), 1, 4, 3); smelte(S, P, V, -37, V - 34, V + 8); ferdig('havhav', b, m, S)
 
 def kontkont():
-    b = blokk(); x, z = b.X, b.Z; K = 170; H = land(x, z); fj = rygger(x / 84 + .3 * fbm(x / 40, z / 40, 3, s=52), z / 74, 7, gain=.47, s=57); H += 50 * np.exp(-np.abs((x - K - 12 * fbm(-z / 80, 0 * z, 3, s=8)) / 76) ** 2.6) * (.16 + 1.06 * fj) + 8 * hum(x, K, 110); b.H = H = dal(H, 40000, 4.5, s=5, ms=b.dx, liv=55); m = Mark(b); m.gras(); m.stein(26, 44); m.sno(43)
+    b = blokk(); x, z = b.X, b.Z; K = 170; H = land(x, z); fj = rygger(x / 84 + .3 * fbm(x / 40, z / 40, 3, s=52), z / 74, 7, gain=.47, s=57); H += 41 * np.exp(-np.abs((x - K - 12 * fbm(-z / 80, 0 * z, 3, s=8)) / 76) ** 2.6) * (.16 + 1.06 * fj) + 8 * hum(x, K, 110); b.H = H = dal(H, 40000, 4.5, s=5, ms=b.dx, liv=55); m = Mark(b); m.gras(); m.stein(26, 44); m.sno(43)
     S = Snitt(b, q * 1.3); X, Y, xs = S.X, S.Y, S.x; S.mantel(-70, 260); base = -62 - 30 * hum(xs, K, 90); moho = -34 - 30 * hum(xs, K + 4, 66) + 2 * S.fbm1(40, 206); S.stiv(myk(base - 1, base + 1, Y), 1); S.gneis(myk(moho - 1, moho + 1, Y), 8 * hum(X, K, 62) * np.sin(X / 8.5 + 1.5 * S.m1)); S.granitt(myk(moho + 2, moho + 8, Y)); S.sed(myk(1.2, -1.2, S.d - 20 * hum(X, K, 92) * (1 + .25 * S.m2) - 4), S.dg / 12.5 + 1.25 * np.sin((X - K) / 7.6 + .6 * np.sin(Y / 13.)) * hum(X, K, 84) + .3 * S.m2)
     for k in (-44, -12, 24, 58): w = np.abs(X - K - k + .75 * (Y - 8) - 6 * np.sin(Y / 20.)); S.paa(lin('#4c372f'), np.exp(-(w / 1.1) ** 2) * myk(-52, -30, Y) * .6)
     ferdig('kontkont', b, m, S)

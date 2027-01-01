@@ -83,12 +83,12 @@ function platene(f) {
 // ---- 3. Havbunn og kontinent ----
 function skorpa(f) {
   const s = (fil, alt, navn, km, fra, til, kube, vekt, t) => `<div class="soyle"><h3>${navn}</h3><div class="scene" style="--a:${rund(520 / 680)}">${bilde(fil, 520, 680, alt)}<div class="maal smal" style="top:${fra}%;height:${rund(til - fra)}%"><span>${km}</span></div><div class="maal hele"></div>${streker(t)}${t.map(merke).join('')}</div><div class="liter">${bilde('liter-' + kube, 260, 260)}<p>1 liter ${kube}<b>${vekt}</b></p></div></div>`;
-  f.innerHTML = `<div class="soyler">${s('soyle-hav', 'Søyle gjennom havbunnen: 7 kilometer skorpe over stiv mantel', 'Havbunn', '7 km', 24.1, 28.1, 'basalt', '3,0 kg', [['<b>Skorpe</b>basalt', 44, 46, 44, 32.2], ['Stiv mantel', 37, 64]])}<div class="plata"><span>Plata er rundt 100&nbsp;km tykk</span></div>${s('soyle-land', 'Søyle gjennom et kontinent: 35 kilometer skorpe over stiv mantel', 'Kontinent', '35 km', 21.6, 40.9, 'granitt', '2,7 kg', [['<b>Skorpe</b>granitt og gneis', 48, 38.5], ['Stiv mantel', 37, 64]])}</div>`;
+  f.innerHTML = `<div class="soyler">${s('soyle-hav', 'Søyle gjennom havbunnen: 7 kilometer skorpe over stiv mantel', 'Havbunn', '7 km', 24.1, 28.1, 'basalt', '3,0 kg', [['<b>Skorpe</b>basalt', 44, 46, 44, 32.2], ['Stiv mantel', 37, 64]])}<div class="plata"><span>Plata er rundt 100&nbsp;km tykk</span></div>${s('soyle-land', 'Søyle gjennom et kontinent: 35 kilometer skorpe over stiv mantel', 'Kontinent', '35 km', 21.6, 40.9, 'granitt', '2,7 kg', [['<b>Skorpe</b>granitt og gneis', 49, 41.8], ['Stiv mantel', 37, 64]])}</div>`;
 }
 
 // ---- 4. Plategrensene: sju kort, og ett stort bilde når man velger et av dem ----
 const SK = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l2-5 3 11 3-14 3 11 2-3h3"/></svg>', VU = '<svg class="t" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 9.5 8h5L21 20zM12 8V3M8.5 5 7 3.5M15.5 5 17 3.5"/></svg>';
-export const fakta = g => `<dl class="fakta"><div><dt>${SK}Jordskjelv</dt><dd>${g.skjelv}</dd></div><div><dt>${VU}Vulkaner</dt><dd>${g.vulkan}</dd></div></dl>`;
+export const fakta = (g, alt) => `<dl class="fakta"><div><dt>${SK}Jordskjelv</dt><dd>${alt && g.mer || g.skjelv}</dd></div><div><dt>${VU}Vulkaner</dt><dd>${g.vulkan}</dd></div></dl>`;
 /* Navn og piler i de store bildene. Tallene er prosent av bildet (918 × 612). */
 const P = (x, y) => [x * 9.18, y * 6.12], rett = (a, b, br = 10, k) => pil(P(...a), P((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), P(...b), { br, k }), bue = (a, c, b, br = 11, k) => pil(P(...a), P(...c), P(...b), { br, k }), vann = (...p) => p.map(v => drape(...P(...v))).join('');
 const STORE = {
@@ -113,11 +113,11 @@ const REKKE = [['Lava', 'noen få km, tynn lava noen titalls', 8, 40, 'lava'], [
 function vulkaner(f) {
   return visninger(f, {
     typer(e) {
-      const v = (o, n, t, s) => `<figure>${scene(o)}<figcaption><h3>${n}</h3><p>${t}</p><p class="sted">${s}</p></figcaption></figure>`;
+      const v = (o, n, t, s) => `<figure>${scene(o)}<figcaption><h3>${n}</h3><p>${t}</p><p class="sted">Eksempel: ${s}</p></figcaption></figure>`;
       e.innerHTML = `<div class="tovulkaner">${v({ fil: 'skjold', b: 884, h: 398, k: 'snittbilde', alt: 'Skjoldvulkan skåret over: slak og bred, bygd av mange lag lava', navn: [['Lavaen renner langt', 20, 27, 32, 39], ['Lag på lag av lava', 77, 73], ['Magmakammer', 24, 83, 42, 76, { ord: 'magmakammer' }]] }, 'Skjoldvulkan', 'Tynn lava. Slake sider og rolige utbrudd.', 'Mauna Loa, Hawaii')}${v({ fil: 'strato', b: 884, h: 398, k: 'snittbilde', alt: 'Stratovulkan skåret over: bratt, med lag av lava og aske', navn: [['Krater', 64, 16, 52, 26], ['Lag av lava og aske', 21, 42, 40, 53], ['Magmakammer', 77, 86, 58.5, 85, { ord: 'magmakammer' }]] }, 'Stratovulkan', 'Seig lava. Bratte sider og eksplosive utbrudd.', 'Fuji, Japan')}<div class="ekte"><div class="omriss"><svg viewBox="-36 -5.2 156 5.6" aria-label="Omrisset av Mauna Loa og Fuji i samme målestokk" role="img"><path d="${omriss(LOA, 0)}"/><path d="${omriss(FUJI, 103.5, .68)}"/><path class="bakke" d="M-36 0H120"/></svg><span style="left:23%">Mauna Loa</span><span style="left:89.4%">Fuji</span></div><p>Slik er de i virkeligheten, i samme målestokk. Mauna Loa er over ti mil bred.</p></div></div>`;
     },
     magma(e) {
-      e.innerHTML = utsnitt({ x: 20, y: 400, b: 980, h: 690, alt: 'Snitt som viser tre steder der berg smelter: under et hotspot, under en midthavsrygg og over en plate som synker', navn: [['Hotspot', 150, 466], ['Midthavsrygg', 396, 500, 396, 556], ['Dyphavsgrop', 620, 470, 637, 588], ['<b>Trykket synker</b>når varmt berg stiger', 273, 868, , , { k: 'stor varm' }], ['<b>Vann</b>følger med plata ned', 610, 800, 756, 690, { k: 'stor kald' }], ['Litt av mantelen<br>smelter', 915, 690, 826, 712]],
+      e.innerHTML = utsnitt({ x: 58, y: 400, b: 980, h: 690, alt: 'Snitt som viser tre steder der berg smelter: under et hotspot, under en midthavsrygg og over en plate som synker', navn: [['Hotspot', 150, 466], ['Midthavsrygg', 396, 500, 396, 556], ['Dyphavsgrop', 620, 470, 637, 588], ['<b>Trykket synker</b>når varmt berg stiger', 273, 850, , , { k: 'varm' }], ['<b>Vann</b>følger med plata ned', 610, 800, 756, 690, { k: 'stor kald' }], ['Litt av mantelen<br>smelter', 938, 672, 826, 712]],
         t: pil([150, 1010], [150, 880], [150, 672], { br: 13, k: 'varm' }) + pil([396, 1010], [396, 860], [396, 652], { br: 13, k: 'varm' }) + [[752, 628], [787, 671], [821, 713]].map(v => drape(...v, 1.1)).join('') });
     },
     utbrudd(e) {
@@ -144,10 +144,10 @@ function jordskjelv(f) {
 }
 
 // ---- 7. Bergarter ----
-const STEIN = [['granitt', 'Granitt', 'Magma som størknet langsomt i dypet'], ['basalt', 'Basalt', 'Lava som størknet raskt'], ['sandstein', 'Sandstein', 'Sand som er presset sammen'], ['kalkstein', 'Kalkstein', 'Skall og skjeletter fra havet'], ['gneis', 'Gneis', 'Omdannet av trykk og varme']];
+const STEIN = [['Størknet', [['granitt', 'Granitt', 'Størknet sakte i dypet'], ['basalt', 'Basalt', 'Størknet raskt på overflata']]], ['Avsatt', [['sandstein', 'Sandstein', 'Sand som er presset sammen'], ['kalkstein', 'Kalkstein', 'Skall av dyr fra havet']]], ['Omdannet', [['gneis', 'Gneis', 'Presset og varmet opp']]]];
 function bergarter(f) {
   f.innerHTML = `<div class="kretslop">${scene({ fil: 'kretslop', b: 1118, h: 700, k: 'snittbilde', alt: 'Landskap skåret over: vulkan, fjell, elv, hav og lag av stein som presses ned, omdannes og smelter', navn: [['<i>1</i>Magma stivner', 11.5, 48], ['<i>2</i>Fjellet slites ned', 64, 9], ['<i>3</i>Sand og leire presses sammen', 79, 36], ['<i>4</i>Trykk og varme gjør om steinen', 78, 84], ['<i>5</i>Noe smelter', 51, 95.3]],
-    t: pil([232, 470], [250, 400], [222, 290], { br: 11, k: 'varm' }) + pil([520, 130], [640, 150], [690, 228], { br: 11 }) + pil([742, 300], [850, 306], [912, 366], { br: 11 }) + pil([880, 452], [760, 470], [668, 548], { br: 11 }) + pil([600, 612], [500, 655], [396, 640], { br: 11 }) + pil([262, 650], [212, 600], [196, 500], { br: 11, k: 'varm' }) })}<ul class="steiner">${STEIN.map(s => `<li>${bilde(s[0], 300, 300)}<b>${s[1]}</b><span>${s[2]}</span></li>`).join('')}</ul></div>`;
+    t: pil([232, 470], [250, 400], [222, 290], { br: 11, k: 'varm' }) + pil([520, 130], [640, 150], [690, 228], { br: 11 }) + pil([742, 300], [850, 306], [912, 366], { br: 11 }) + pil([880, 452], [760, 470], [668, 548], { br: 11 }) + pil([600, 612], [500, 655], [396, 640], { br: 11 }) + pil([262, 650], [212, 600], [196, 500], { br: 11, k: 'varm' }) })}<div class="steiner">${STEIN.map(([t, l]) => `<section style="--n:${l.length}"><h3>${t}</h3><ul>${l.map(s => `<li>${bilde(s[0], 300, 300)}<b>${s[1]}</b><span>${s[2]}</span></li>`).join('')}</ul></section>`).join('')}</div></div>`;
 }
 
 // ---- 8. Norge ----

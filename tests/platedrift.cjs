@@ -1,0 +1,122 @@
+// Platedrift og landformer: går gjennom alle steg i hver fane på PC og telefon, og kontrollerer at tegningene følger de faglige reglene.
+// Bruk: node tests/platedrift.cjs [fane …]   Uten fane kjøres alle seks og det som er felles. «felles» kan også kjøres alene.
+// BASE_URL bruker en server som alt kjører. Ellers starter testen sin egen.
+const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), http = require('node:http');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const root = path.resolve(__dirname, '..'), SIDE = '/prototyper/platedrift-og-landformer.html', FANER = { andes: 8, marianene: 7, himalaya: 6, atlanterhavet: 7, sanandreas: 6, hawaii: 8 };
+const HASH = { 'ocean-continent': 'andes', 'ocean-ocean': 'marianene', 'continent-continent': 'himalaya', divergent: 'atlanterhavet', transform: 'sanandreas', hotspot: 'hawaii' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2' };
+const valg = process.argv.slice(2), kjor = valg.length ? valg : ['felles', ...Object.keys(FANER)]; for (const v of kjor) assert.ok(v === 'felles' || FANER[v], `Ukjent fane: ${v}`);
+
+/** Hjelpere som kjører i siden. Punkter regnes om til skjermen, så det som måles, er det eleven ser. */
+const hjelpere = () => {
+  const P = window.P = {
+    rute: () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))),
+    async gaa(n) { trinn.gaa(n - 1, { hopp: true }); await P.rute(); },
+    async sett(s) { Object.assign(trinn.ctx.s, s); trinn.ctx.be(); await P.rute(); },
+    f: n => [...document.querySelectorAll(`[data-feature="${n}"]`)],
+    syns(e) { for (let x = e; x && x.dataset?.lag === undefined; x = x.parentElement) if (x.style?.display === 'none' || x.getAttribute?.('opacity') === '0') return false; return !!e; },
+    har: n => P.f(n).some(P.syns), vis: n => P.f(n).filter(P.syns),
+    tall: (n, k) => P.vis(n).map(e => +e.getAttribute('data-' + k)),
+    punkt: (e, x = 0, y = 0) => new DOMPoint(x, y).matrixTransform(e.getScreenCTM()),
+    boks(e) { const b = e.getBBox(), a = P.punkt(e, b.x, b.y), c = P.punkt(e, b.x + b.width, b.y + b.height); return { v: a.x, t: a.y, h: c.x, b: c.y, bredde: c.x - a.x, hoyde: c.y - a.y, x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 }; },
+    inni: (e, p) => [e, ...e.querySelectorAll('path,ellipse,circle')].some(q => q.isPointInFill?.(new DOMPoint(p.x, p.y).matrixTransform(q.getScreenCTM().inverse()))),
+  };
+};
+const naer = (a, b, d, t) => assert.ok(Math.abs(a - b) <= d, `${t}: ${a} og ${b}`), stiger = (l, t) => l.slice(1).forEach((v, i) => assert.ok(v > l[i], `${t}: ${l.map(x => +x.toFixed(1))}`));
+
+// ---------- det som må stemme i fagstoffet ----------
+/** Felles for de to fanene der en havbunnsplate synker */
+async function synker(p, { skjelv, smelter, vulkan }) {
+  const s = await p.evaluate(async n => { await P.gaa(n); const plate = P.vis('plate')[0]; return P.vis('fokus').map(e => { const q = P.punkt(e); return { x: q.x, y: q.y, dyp: +e.dataset.dyp, inni: P.inni(plate, q) }; }); }, skjelv);
+  assert.ok(s.length >= 7, 'skjelvene vises'); stiger(s.map(v => v.x), 'skjelvene går innover'); stiger(s.map(v => v.y), 'skjelvene blir dypere innover');
+  for (const v of s.filter(v => v.dyp > 0)) assert.ok(v.inni, `det dype skjelvet ligger inne i plata: ${JSON.stringify(v)}`);
+  const m = await p.evaluate(async n => { await P.gaa(n); const q = P.boks(P.vis('smelte')[0]), plate = P.vis('plate')[0]; let y = q.y; while (y < q.y + 400 && !P.inni(plate, { x: q.x, y })) y += 2; return { inni: P.inni(plate, q), over: y - q.y, vulkan: P.har('vulkan') }; }, smelter);
+  assert.ok(!m.inni && m.over > 15 && m.over < 390, `det smelter over plata, ikke i den: ${JSON.stringify(m)}`); assert.ok(!m.vulkan, 'ingen vulkan før magmaen har steget');
+  const t = await p.evaluate(async n => { const ut = []; for (let i = 1; i <= n; i++) { await P.gaa(i); ut.push([P.har('smelte'), P.har('magma'), P.har('vulkan')]); } return ut; }, vulkan);
+  assert.deepEqual(t.findIndex(v => v[2]) + 1, vulkan, 'vulkanen kommer på riktig steg'); assert.ok(t.findIndex(v => v[0]) < t.findIndex(v => v[2]), 'smeltingen kommer før vulkanen');
+  const k = await p.evaluate(async () => { await P.gaa(3); const ut = []; for (const v of [0, .35, .7, 1]) { await P.sett({ kile: v }); ut.push(P.boks(P.f('sandkile')[0]).bredde); } return ut; }); stiger(k, 'sanden ved gropa hoper seg opp litt etter litt');
+}
+const REGLER = {
+  async andes(p) {
+    await synker(p, { skjelv: 4, smelter: 5, vulkan: 6 });
+    const f = await p.evaluate(async () => { await P.gaa(7); const ut = []; for (const fj of [0, .5, 1]) { await P.sett({ fj }); const b = P.boks(P.f('skorpa-over')[0]); ut.push([b.t, b.b]); } return ut; }); stiger(f.map(v => -v[0]), 'fjellene løftes'); stiger(f.map(v => v[1]), 'skorpa blir tykkere nedover også');
+  },
+  async marianene(p) {
+    await synker(p, { skjelv: 4, smelter: 4, vulkan: 5 });
+    const e = await p.evaluate(async () => { await P.gaa(3); const m = P.boks(P.vis('mal')[0]), f = P.boks(P.vis('everest')[0]); return { vann: m.hoyde, fjell: f.hoyde }; }); naer(e.vann / (e.vann + e.fjell), 2086 / 10935, .04, 'vannet over Mount Everest er i samme målestokk som gropa');
+    const o = await p.evaluate(async () => { await P.gaa(6); const ut = []; for (const bue of [0, .4, 1]) { await P.sett({ bue }); ut.push([...P.f('oybue')[0].children].filter(P.syns).length); } return ut; }); assert.equal(o[0], 0, 'ingen øybue først'); assert.ok(o[2] >= 3 && o[1] <= o[2], `flere øyer på rekke: ${o}`);
+  },
+  async himalaya(p) {
+    const r = await p.evaluate(async () => { await P.gaa(3); const ut = []; for (const kol of [0, .5, 1]) { await P.sett({ kol, rot: kol }); const a = P.boks(P.f('skorpa-asia')[0]), f = P.punkt(P.f('fossil')[0]), hav = P.punkt(P.f('fossil')[0].parentElement, 0, 0).y; ut.push({ flak: P.f('skyveflak').map(e => +e.dataset.x), topp: a.t, bunn: a.b, fossil: f.y - hav, hav: P.har('hav') }); } return ut; });
+    for (const i of [0, 1, 2]) assert.ok(r[2].flak[i + 1] - r[2].flak[i] < r[0].flak[i + 1] - r[0].flak[i] - 5, 'flakene kommer nærmere hverandre: skorpa blir kortere');
+    stiger(r.map(v => -v.topp), 'skorpa vokser oppover'); stiger(r.map(v => v.bunn), 'skorpa vokser nedover'); assert.ok(r[0].fossil > 0 && r[2].fossil < -60, `kalksteinen går fra havbunnen til toppen: ${r.map(v => v.fossil)}`); assert.ok(!r[2].hav, 'havet er borte til slutt');
+    const t = await p.evaluate(async () => { const ut = []; for (let i = 2; i <= 5; i++) { await P.gaa(i); ut.push([P.har('smelte-i-skorpa'), P.har('vulkan'), P.har('magma'), P.har('fokus')]); } const s = P.vis('smelte-i-skorpa')[0], k = [...P.f('skorpa-asia'), ...P.f('skorpa-india')]; return { ut, inni: [...s.querySelectorAll('ellipse')].map(e => P.boks(e)).every(q => k.some(x => P.inni(x, q))), mal: (await P.gaa(4), P.vis('tykkelse')[0].querySelectorAll('path')).length }; });
+    assert.deepEqual(t.ut.map(v => v[0]), [false, false, false, true], 'det smelter sent'); assert.ok(t.ut.every(v => !v[1] && !v[2]), 'ingen vulkan og ingen vei opp for magmaen'); assert.ok(t.ut[3][3], 'skjelvene vises'); assert.ok(t.inni, 'smeltingen blir nede i skorpa');
+    const m = await p.evaluate(async () => { await P.gaa(4); return [...P.vis('tykkelse')[0].querySelectorAll('path')].map(e => P.boks(e).hoyde); }); naer(m[1] / m[0], 2, .35, 'skorpa er dobbelt så tykk under fjellene');
+  },
+  async atlanterhavet(p) {
+    const t = await p.evaluate(async () => { const ut = []; for (let i = 2; i <= 5; i++) { await P.gaa(i); ut.push([Math.max(0, ...P.tall('blokk', 'ned').map(Math.abs)) > 5, P.har('hav') || P.har('havflate'), P.har('havbunnsskorpe') && P.vis('aldersband').length > 2]); } return ut; });
+    assert.ok(t[1][0] && !t[1][1], 'midten synker før havet kommer'); assert.ok(t[2][1], 'havet trenger inn'); assert.ok(t[3][2], 'ny havbunn til slutt'); assert.ok(!t[0][1] && !t[1][2], 'ingen havbunn før kontinentet er revnet');
+    const b = await p.evaluate(async () => { await P.gaa(5); const ut = []; for (const u of [.3, .6, 1]) { await P.sett({ ut: u }); ut.push(P.vis('aldersband').map(e => [+e.dataset.x, e.getAttribute('fill')])); } return ut; });
+    for (const l of b) { const v = l.filter(a => a[0] < 0).sort((a, c) => c[0] - a[0]), h = l.filter(a => a[0] > 0).sort((a, c) => a[0] - c[0]); assert.equal(v.length, h.length, 'like mange bånd på hver side'); v.forEach((a, i) => { naer(-a[0], h[i][0], .2, 'havbunnen flytter seg like langt ut på begge sider'); assert.equal(a[1], h[i][1], 'samme alder på begge sider'); }); assert.notEqual(h[0][1], h.at(-1)[1], 'havbunnen blir eldre utover'); }
+    assert.ok(await p.evaluate(async () => { for (let i = 2; i <= 6; i++) { await P.gaa(i); if (P.tall('fokus', 'dyp').some(d => d > 0)) return false; } return true; }), 'ingen dype skjelv der platene går fra hverandre');
+  },
+  async sanandreas(p) {
+    const g = await p.evaluate(async () => { const { glide, flytting } = await import('/assets/geography/platedrift/glide.js?v=1'), D = glide(), ut = {}; const gap = S => Math.max(...[10, 80, 200, 400].flatMap(v => [-1, 1].map(t => { const [u, w] = D.G(S)(D.uF(v), v, t); return Math.abs(u - D.uF(w)); }))); ut.gap = [[0, 0], [.3, 0], [1, 0], [1, .5], [1, 1]].map(([g, br]) => gap({ g, br })); const d = (s, S) => flytting(s, S); ut.kontakt = [d(-.01, { g: 1, br: 0 }), d(.01, { g: 1, br: 0 })]; ut.langt = [d(-400, { g: 1, br: 0 }), d(400, { g: 1, br: 0 })]; ut.etter = [d(-.01, { g: 1, br: 1 }), d(.01, { g: 1, br: 1 })]; return ut; });
+    for (const v of g.gap) naer(v, 0, .5, 'ingen åpning langs grensen, verken før eller etter bruddet'); naer(g.kontakt[1] - g.kontakt[0], 0, .5, 'grensen sitter fast før bruddet'); assert.ok(Math.abs(g.langt[1] - g.langt[0]) > 80, 'lenger unna flytter platene seg'); assert.ok(Math.abs(g.etter[1] - g.etter[0]) > 80 && Math.sign(g.etter[1] - g.etter[0]) === Math.sign(g.langt[1] - g.langt[0]), 'ved bruddet hopper sidene forbi hverandre, samme vei som platene');
+    const t = await p.evaluate(async () => { const ut = []; for (let i = 2; i <= 5; i++) { await P.gaa(i); ut.push({ fast: P.har('laast'), magma: P.har('magma') || P.har('vulkan') || P.har('smelte'), fokus: P.har('fokus') }); } const k = P.f('gjerde')[0].getBBox(); return { ut, gjerde: k.y + k.height }; });
+    assert.deepEqual(t.ut.map(v => v.fast), [false, true, true, false], 'grensen er låst fram til skjelvet'); assert.ok(t.ut.every(v => !v.magma), 'ingen magma ved en glidegrense'); assert.ok(t.ut[3].fokus && !t.ut[2].fokus, 'skjelvet starter når grensen slipper'); assert.ok(t.gjerde < 0, 'begge delene av gjerdet synes etter skjelvet');
+  },
+  async hawaii(p) {
+    const r = await p.evaluate(async () => { await P.gaa(6); const ut = []; for (const gli of [0, 1, 1.5, 2, 3.02]) { await P.sett({ gli }); const s = P.boks(P.f('soyle')[0]); ut.push({ gli, soyle: [s.v, s.h, s.t], plate: +P.f('flytter-seg')[0].dataset.gli, v: P.f('vulkan').map(e => ({ x: +e.dataset.x, topp: +e.dataset.topp, vekst: +e.dataset.vekst, varme: +e.dataset.varme })), magma: P.vis('magma').map(e => +e.dataset.x) }); } return ut; });
+    for (const v of r) v.soyle.forEach((x, i) => naer(x, r[0].soyle[i], .5, 'hotspotet står stille')); for (let i = 1; i < r.length; i++) { const d = r[i].v[0].x - r[i - 1].v[0].x, q = r[i].plate - r[i - 1].plate; assert.ok(d < -20, 'øya flytter seg med plata, mot nordvest'); naer(Math.abs(d), Math.abs(q), .2, 'øya og havbunnen flytter seg like langt'); }
+    const s = r.at(-1).v.filter(v => v.vekst > .9); assert.ok(s.length >= 4, 'flere øyer på rekke'); stiger(s.map(v => v.x), 'de eldste er lengst fra hotspotet'); stiger(s.map(v => -v.topp), 'eldre øyer er lavere'); assert.ok(s[0].topp > 0 && s.at(-1).topp < 0, 'den eldste er under vann, den yngste er en øy'); stiger(s.map(v => v.varme), 'vulkanene slokner etter hvert'); assert.ok(r.at(-1).magma.every(x => Math.abs(x) < 60), `magma bare over hotspotet: ${r.at(-1).magma}`);
+    const a = await p.evaluate(async () => { await P.gaa(7); const q = () => [...document.querySelectorAll('.b3-merke')].map(e => e.textContent).join(' '), for_ = q(); [...document.querySelectorAll('.styr .alt button')].find(b => b.textContent === 'Kauai').click(); await new Promise(r => setTimeout(r, 900)); return [for_, q()]; }); assert.ok(!/mill/.test(a[0]), 'alderen avslører ikke svaret'); assert.match(a[1], /mill/, 'alderen vises etterpå');
+  },
+};
+
+// ---------- gjennomgang av stegene ----------
+const ULOV = [/PowerPoint|pensum|lærer|nettsted|Viten|som du ser|hva som skjer/i, /\bplaten\b|varmepunkt|Marianegropen/i, /\d\.\d/]; let titler = new Map();
+async function steg(p, del, [b, h], feil) {
+  await p.setViewportSize({ width: b, height: h }); await p.evaluate(async d => { trinn.bytt(d); await new Promise(r => { const f = () => document.getElementById('app').dataset.del === d && trinn.del?.id === d && document.getElementById('app').dataset.klar ? r() : setTimeout(f, 30); f(); }); await P.rute(); }, del);
+  assert.equal(await p.evaluate(() => trinn.del.steg.length), FANER[del], `${del}: antall steg`);
+  for (let n = 1; n <= FANER[del]; n++) {
+    const m = await p.evaluate(async n => { await P.gaa(n); if (trinn.del.steg[n - 1].kart) await new Promise(r => setTimeout(r, 260)); await P.rute(); const r = e => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; }, rull = document.querySelector('.rull'), lag = document.querySelector('.scene > .paa');
+      return { t: document.querySelector('.kort h2').textContent, tekst: document.querySelector('.tekst').innerText, kort: r(document.querySelector('.kort')), verktoy: r(document.querySelector('.verktoy')), rull: rull.scrollHeight - rull.clientHeight, bredde: document.documentElement.scrollWidth, tegnet: !!lag && (lag.querySelectorAll('[data-feature]').length > 5 || !!lag.querySelector('canvas')), merker: [...document.querySelectorAll('.scene > .paa .b3-merke > span')].filter(e => getComputedStyle(e.parentElement).visibility !== 'hidden' && e.offsetWidth).map(e => [e.textContent, r(e)]) }; }, n);
+    const hvor = `${del} ${n} «${m.t}» ${b}x${h}`, ord = m.tekst.trim().split(/\s+/).length, treff = (a, c) => Math.min(a[2], c[2]) - Math.max(a[0], c[0]) > 2 && Math.min(a[3], c[3]) - Math.max(a[1], c[1]) > 2;
+    assert.ok(m.t && m.t.split(/\s+/).length <= 7 && ord >= 12 && ord <= 60, `${hvor}: tittel og ${ord} ord`); for (const u of ULOV) assert.ok(!u.test(m.t + ' ' + m.tekst), `${hvor}: ${u}`); if (titler.has(m.t)) assert.equal(titler.get(m.t), del + n, `${hvor}: overskriften er brukt før`); titler.set(m.t, del + n);
+    assert.ok(m.tegnet, `${hvor}: figuren mangler`); assert.ok(m.rull <= 2, `${hvor}: teksten må rulles`); assert.ok(m.bredde <= b + 1, `${hvor}: siden er for bred`); assert.ok(m.kort[0] > -1 && m.kort[2] < b + 1 && m.kort[3] < h + 1, `${hvor}: kortet går utenfor`);
+    m.merker.forEach(([a, q], i) => { assert.ok(q[0] >= -1 && q[1] >= -1 && q[2] <= b + 1 && q[3] <= h + 1, `${hvor}: «${a}» går utenfor bildet`); assert.ok(!treff(q, m.kort), `${hvor}: «${a}» ligger bak kortet`); assert.ok(!treff(q, m.verktoy), `${hvor}: «${a}» ligger bak knappene`); for (const [c, v] of m.merker.slice(i + 1)) assert.ok(!treff(q, v), `${hvor}: «${a}» og «${c}» overlapper`); });
+  }
+  assert.deepEqual(feil, [], `${del}: feil på siden`);
+}
+/** Spørsmålene: galt svar forklares, riktig svar bekreftes. Og stegene ender likt enten de spilles av eller hoppes til. */
+async function bruk(p, del) {
+  const sp = await p.evaluate(async n => { const ut = []; for (let i = 1; i <= n; i++) { await P.gaa(i); const k = document.querySelectorAll('.styr .alt button').length; for (let j = 0; j < k; j++) { await P.gaa(i); const b = document.querySelectorAll('.styr .alt button')[j]; b.click(); const s = document.querySelector('.styr .svar'); ut.push([i, b.classList.contains('feil'), s.classList.contains('nei'), s.innerText.length]); } } return ut; }, FANER[del]);
+  assert.ok(del === 'himalaya' || del === 'sanandreas' || sp.length >= 2, `${del}: spørsmålet mangler`); for (const [i, galt, nei, l] of sp) assert.ok(galt === nei && l > 25, `${del} ${i}: svaret forklares ikke`); if (sp.length) assert.ok(sp.some(v => !v[1]) && sp.some(v => v[1]), `${del}: både riktig og galt svar`);
+  await p.emulateMedia({ reducedMotion: 'no-preference' });
+  const ulikt = await p.evaluate(async n => { const ut = []; for (let i = 2; i <= n; i++) { await P.gaa(i - 1); trinn.gaa(i - 1); trinn.ferdig(); await P.rute(); trinn.ferdig(); const a = { ...trinn.ctx.s }; await P.gaa(i); const b = trinn.ctx.s; for (const k in b) if (typeof b[k] === 'number' && Math.abs(b[k] - a[k]) > .001) ut.push(`${i}: ${k} ${a[k]} ≠ ${b[k]}`); } return ut; }, FANER[del]);
+  await p.emulateMedia({ reducedMotion: 'reduce' }); assert.deepEqual(ulikt, [], `${del}: steget ender likt når det spilles av`);
+}
+async function felles(p, base) {
+  for (const [h, d] of [...Object.entries(HASH), ['hawaii', 'hawaii'], ['andes', 'andes']]) { await p.evaluate(h => { location.hash = h; }, h); await p.waitForFunction(d => document.getElementById('app').dataset.del === d, d, { timeout: 8000 }).catch(() => assert.fail(`#${h} åpner ikke ${d}`)); }
+  await p.goto(`${base}${SIDE}#divergent`); await p.waitForFunction(() => document.getElementById('app').dataset.klar); assert.equal(await p.evaluate(() => document.getElementById('app').dataset.del), 'atlanterhavet', 'gammel adresse åpner riktig fane');
+  await p.goto(`${base}${SIDE}?del=himalaya&steg=3`); await p.waitForFunction(() => document.getElementById('app').dataset.klar); assert.deepEqual(await p.evaluate(() => [trinn.del.id, trinn.i]), ['himalaya', 2], 'lenke rett til et steg');
+  await p.keyboard.press('ArrowRight'); assert.equal(await p.evaluate(() => trinn.i), 3, 'pil til høyre'); await p.keyboard.press('ArrowLeft'); assert.equal(await p.evaluate(() => trinn.i), 2, 'pil til venstre');
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.seg:not(.avsnitt) button')].map(b => b.textContent)), ['Andesfjellene', 'Marianegropa', 'Himalaya', 'Atlanterhavet', 'San Andreas', 'Hawaii']);
+  await p.click('#kilder'); const o = await p.evaluate(() => ({ apen: document.getElementById('om').open, del: [...document.querySelectorAll('#om details[open]')].map(d => d.dataset.del), alle: [...document.querySelectorAll('#om details')].map(d => [d.dataset.del, d.querySelectorAll('p').length, d.querySelectorAll('a').length]), lenker: [...document.querySelectorAll('#om a')].every(a => a.protocol === 'https:' && a.target === '_blank' && /noopener/.test(a.rel)) })); assert.ok(o.apen && o.lenker); assert.deepEqual(o.del, ['himalaya'], 'forklaringen til fanen er åpen'); assert.deepEqual(o.alle.map(v => v[0]), Object.keys(FANER)); assert.ok(o.alle.every(v => v[1] > 0 && v[2] > 0), 'forenklinger og kilder i hver fane'); await p.keyboard.press('Escape'); assert.ok(!await p.evaluate(() => document.getElementById('om').open));
+  const t = () => p.evaluate(() => document.documentElement.dataset.theme), t0 = await t(); await p.click('#lys'); assert.notEqual(await t(), t0, 'mørk modus'); await p.click('#lys');
+  await p.evaluate(() => trinn.gaa(trinn.del.steg.length - 1, { hopp: true })); await p.click('.neste'); await p.waitForFunction(() => document.getElementById('app').dataset.del === 'atlanterhavet', null, { timeout: 8000 }); assert.ok(fs.readFileSync(path.join(root, 'prototyper/index.html'), 'utf8').includes('platedrift-og-landformer.html'), 'lenke på prototypesiden');
+}
+
+(async () => {
+  let base = process.env.BASE_URL, server; if (!base) { server = http.createServer((q, r) => { const f = path.resolve(root, '.' + decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!f.startsWith(root + path.sep)) return r.writeHead(403).end(); fs.readFile(f, (e, d) => e ? r.writeHead(404).end() : r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }).end(d)); }); await new Promise(r => server.listen(0, '127.0.0.1', r)); base = `http://127.0.0.1:${server.address().port}`; }
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'], executablePath: process.env.BROWSER_EXECUTABLE || undefined });
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1066, height: 651 }, reducedMotion: 'reduce' }), feil = []; await ctx.route('**/*', r => r.request().url().startsWith(base) ? r.continue() : r.abort()); await ctx.addInitScript(hjelpere);
+    const p = await ctx.newPage(); p.on('pageerror', e => feil.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|ERR_BLOCKED|favicon|usage/.test(m.text() + m.location().url)) feil.push(m.text()); }); p.on('response', r => { if (r.status() >= 400) feil.push(`${r.status()} ${r.url()}`); });
+    await p.goto(base + SIDE, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => document.getElementById('app').dataset.klar, null, { timeout: 30000 });
+    for (const d of kjor) { const t0 = Date.now(); if (d === 'felles') await felles(p, base); else { await steg(p, d, [402, 780], feil); await steg(p, d, [1066, 651], feil); await REGLER[d](p); await bruk(p, d); } assert.deepEqual(feil, [], `${d}: feil på siden`); console.log(`${d}: ok (${((Date.now() - t0) / 1000).toFixed(1)} s)`); }
+  } finally { await browser.close(); server?.close(); }
+})().catch(e => { console.error(e.message || e); if (process.env.VIS) console.error(e.stack); process.exit(1); });

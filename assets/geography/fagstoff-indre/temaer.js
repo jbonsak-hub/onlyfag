@@ -51,10 +51,10 @@ export const ORD = {
   oslofeltet: ['Oslofeltet', 'Et belte fra Langesund til Mjøsa der jordskorpa ble strukket, sank inn og fikk vulkaner for rundt 310–260 millioner år siden.'],
   sokkel: ['Kontinentalsokkel', 'Den relativt grunne, undersjøiske fortsettelsen av et kontinent fram til sokkelkanten.'],
 };
-const PLATEDRIFT = { t: 'Platedrift og landformer', href: '/prototyper/platedrift-og-landformer.html' }, drift = h => ({ t: 'Se det skje, steg for steg', href: PLATEDRIFT.href + '#' + h }), FARER = '/geografi.html#indre-geofarer';
+const PLATEDRIFT = { t: 'Platedrift og landformer', href: '/prototyper/platedrift-og-landformer.html' }, drift = h => ({ t: 'Se det skje', href: PLATEDRIFT.href + '#' + h }), FARER = '/geografi.html#indre-geofarer';
 /* De sju tilfellene i temaet om plategrenser. type: kol (mot hverandre), spr (fra hverandre), gli (forbi hverandre), hot (midt på plata). */
 export const GRENSER = [
-  { id: 'havkont', type: 'kol', t: 'Havbunn mot kontinent', form: 'Dyphavsgrop, vulkaner og fjellkjede', sted: 'Andesfjellene', skjelv: 'Grunne ved gropa, dype innover', vulkan: 'På rekke langs kysten', lenke: drift('andes'),
+  { id: 'havkont', type: 'kol', t: 'Havbunn mot kontinent', form: 'Grop, vulkaner og fjellkjede', sted: 'Andesfjellene', skjelv: 'Grunne og dype', mer: 'Grunne ved gropa, dype innover', vulkan: 'På rekke langs kysten', lenke: drift('andes'),
     p: ['Den tunge havbunnsplata synker skrått ned under kontinentet. Det kalles [[subduksjon]].', 'Rundt 100 km nede får vann fra plata litt av mantelen over til å smelte. Magmaen bygger vulkaner, og landet presses opp til fjell.'] },
   { id: 'havhav', type: 'kol', t: 'Havbunn mot havbunn', form: 'Dyphavsgrop og øybue', sted: 'Marianene', skjelv: 'Grunne og dype', vulkan: 'En bue av øyer', lenke: drift('marianene'),
     p: ['Den eldste plata er kaldest og tyngst, så det er den som synker. Her ligger Marianegropa, 10 935 meter under havflata.', 'Vulkaner vokser opp fra havbunnen. Når de når over vannet, blir de en [[øybue]].'] },
