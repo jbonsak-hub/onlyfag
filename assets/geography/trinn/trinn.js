@@ -51,7 +51,7 @@ export function start(o) {
 
   // ---- steg ----
   function gaa(n, { hopp = false, om = false } = {}) {
-    const L = del?.steg; if (!L || n < 0 || n >= L.length) return; const fokus = document.activeElement, iPrikk = prikker.contains(fokus), iKort = kort.contains(fokus); app.querySelector('.venter.feilet')?.remove(); const tilbake = n < i, naer = om || n === i + 1; i = n; const x = L[n], nu = stegT = performance.now(); frys = null; hverRute = []; spor = [];
+    const L = del?.steg; if (!L || n < 0 || n >= L.length) return; const fokus = document.activeElement, iPrikk = prikker.contains(fokus), iKort = kort.contains(fokus); app.querySelector('.venter')?.remove(); const tilbake = n < i, naer = om || n === i + 1; i = n; const x = L[n], nu = stegT = performance.now(); frys = null; hverRute = []; spor = [];
     if (hopp || !naer) { Object.assign(S, full[n]); if (hopp) Object.assign(K, kam[n]); } else if (om && n) Object.assign(S, full[n - 1]);
     // Tall steget ikke nevner, skal stå der forrige steg ender, også når man klikker videre midt i en bevegelse eller har dratt i en spak.
     if (naer && !om) for (const [k, v] of Object.entries(full[n])) { if (x.s && k in x.s || S[k] === v) continue; if (typeof v !== 'number' || k === 'scene' || rolig.matches) S[k] = v; else spor.push({ o: S, n: k, fra: S[k] ?? v, til: v, t0: nu, ms: 450, f: KURVE.myk }); }
