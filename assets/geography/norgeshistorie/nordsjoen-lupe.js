@@ -15,7 +15,15 @@ export class Lupe {
         vec3 kant=mix(vec3(.72,.78,.83),vec3(1.),smoothstep(-.6,.9,dot(vU,vec2(-.55,.83))));c=mix(kant,c,inne);float a=max(ring,sk);c=mix(vec3(0.),c,ring/max(a,.001));gl_FragColor=vec4(c,a*uA);
       ${SLUTT}
       }` })); this.m.frustumCulled = false; this.m.renderOrder = 40; this.m.visible = false; M.S.add(this.m);
+    // Strekene fra lupa til stedet i bildet, og en liten ring der
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', this.P = new THREE.BufferAttribute(new Float32Array(12), 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('v', new THREE.Float32BufferAttribute([1, 1, 1, 0, -1, 1, -1, 0], 2)); g.setIndex([0, 1, 2, 2, 1, 3]);
+    this.s = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uA: this.U.uA }, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'attribute vec2 v;varying vec2 vV;void main(){vV=v;gl_Position=vec4(position,1.);}', fragmentShader: 'varying vec2 vV;uniform float uA;void main(){float e=fwidth(vV.x)*1.5,k=1.-smoothstep(0.,e,1.-abs(vV.x));gl_FragColor=vec4(vec3(1.),uA*(.13+.72*k));}' }));
+    this.o = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { uA: this.U.uA, uMidt: { value: new THREE.Vector2() }, uR: { value: new THREE.Vector2() } }, transparent: true, depthTest: false, depthWrite: false, vertexShader: 'uniform vec2 uMidt,uR;varying vec2 vU;void main(){vU=position.xy*1.3;gl_Position=vec4(uMidt+vU*uR,0.,1.);}', fragmentShader: 'varying vec2 vU;uniform float uA;void main(){float r=length(vU),e=fwidth(r)*1.2;gl_FragColor=vec4(vec3(1.),uA*(.16*(1.-smoothstep(1.-e,1.,r))+.8*(1.-smoothstep(e,e*2.,abs(r-1.)))));}' }));
+    for (const m of [this.s, this.o]) { m.frustumCulled = false; m.renderOrder = 39; m.visible = false; M.S.add(m); }
   }
+  /** Peker på stedet (x, y) i skjermpunkter med en ring med radius r. */
+  pek(x, y, r) { const v = this.m.visible; this.s.visible = this.o.visible = v; if (!v) return; const { W, H } = this.M, D = Math.hypot(x - this.x, y - this.y), t = Math.atan2(y - this.y, x - this.x), f = Math.acos(Math.max(-1, Math.min(1, (this.r - r) / Math.max(D, 1)))), a = this.P.array; [1, -1].forEach((k, i) => { const c = Math.cos(t + k * f), s = Math.sin(t + k * f), R = this.r * .985; a[6 * i] = 2 * (this.x + R * c) / W - 1; a[6 * i + 1] = 1 - 2 * (this.y + R * s) / H; a[6 * i + 3] = 2 * (x + r * c) / W - 1; a[6 * i + 4] = 1 - 2 * (y + r * s) / H; }); this.P.needsUpdate = true; const u = this.o.material.uniforms; u.uMidt.value.set(2 * x / W - 1, 1 - 2 * y / H); u.uR.value.set(2 * r / W, 2 * r / H); }
+  skjul() { this.m.visible = this.s.visible = this.o.visible = false; }
   /** Midten og radien i skjermpunkter, og hvor åpen lupa er (0–1). */
   sett(x, y, r, u) { const { W, H } = this.M, s = r * (.55 + .45 * myk(0, 1, u)); this.x = x; this.y = y; this.r = s; this.m.visible = u > .004; this.U.uA.value = myk(0, .55, u); this.U.uMidt.value.set(2 * x / W - 1, 1 - 2 * y / H); this.U.uR.value.set(2 * s / W, 2 * s / H); }
 }

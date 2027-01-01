@@ -46,9 +46,10 @@ export function nordsjoblokk() {
       const x = X0 + i * DX, h0 = linje(0, x); let uk = BL[0].u; H[0] = h0 + slamtykk(0, x) * s.slam; H[1] = h0; H[2] = h0 - tyk + tb; H[3] = h0 - tyk + ta; H[4] = h0 - tyk; H[5] = h0 - tyk - TRIAS;
       for (let k = 0; k < F.length; k++) { const h = linje(k + 1, x); H[0] = kast(x, H[0], h + slamtykk(k + 1, x) * s.slam, k); H[1] = kast(x, H[1], h, k); H[2] = kast(x, H[2], h - tyk + tb, k); H[3] = kast(x, H[3], h - tyk + ta, k); H[4] = kast(x, H[4], h - tyk, k); H[5] = kast(x, H[5], h - tyk - TRIAS, k); if (x > f[k].x) uk = BL[k + 1].u; }
       const mF = H[0] - synk(x, 0), hav = havbunn(x); let c = mF, sum = 0; for (let j = 0; j < 5; j++) { const t = j === 4 ? hav : Math.max(c + 1.1, bl(mF, G[j](x), TETT[j])), g = myk(TID[j][0], TID[j][1], u) * .35 + .65 * klem((u - TID[j][0]) / (TID[j][1] - TID[j][0])); th[j] = (t - c) * g; c = t; sum += th[j]; }
-      const topp = bl(H[0], hav, fyll), d = topp - sum - H[0]; ned[i] = d; U0[i] = x - uk * e; bunn[i] = bl(-7, hav, fyll); let y = topp; R[0][i] = topp; for (let j = 4; j >= 0; j--) { y -= th[j]; R[5 - j][i] = y; } // undersiden av leirlagene, yngst først
+      const topp = bl(H[0], hav, fyll), d = topp - sum - H[0]; ned[i] = d; U0[i] = x - uk * e; let y = topp; R[0][i] = topp; for (let j = 4; j >= 0; j--) { y -= th[j]; R[5 - j][i] = y; } // undersiden av leirlagene, yngst først
       for (let j = 1; j < 6; j++) R[5 + j][i] = H[j] + d;
     }
+    { const w = 34; let sum = 0, n = 0; for (let i = -w; i < N; i++) { if (i + w < N) { sum += R[0][i + w]; n++; } if (i - w - 1 >= 0) { sum -= R[0][i - w - 1]; n--; } if (i >= 0) bunn[i] = sum / n; } } // jevnet havbunn, for varmen
   }
   // Overflata: deltaet, øyene der blokkene stikker opp, og en jevn havbunn til slutt. Støyen regnes ut én gang for hvert punkt i rutenettet.
   const skraa = z => .14 * z + 5 * (Math.sin(z * .021 + .6) - Math.sin(.6)), rad = new Map(); let zN = 1, xZ = 0, jN = -1, g = null, vD = 0, vR = 0, vE = 0, dD = 0, x0 = 0, kx = 1;
@@ -78,8 +79,8 @@ export function nordsjoblokk() {
     void main(){`); s = bytt(s, 'uFarge*(.5', 'sjo(p)*(.5'); m.fragmentShader = bytt(s, 'uTett*(1.-exp(-vD*.16))', 'mix(uTett*(1.-exp(-vD*.16)),.9,gPl*smoothstep(0.,1.6,vD)*.8)'); m.needsUpdate = true; }
 
   // Snittet: steinen følger blokkene den sitter i. Dessuten vann, olje og gass i sanden, varmen nedenfra og det svarte laget som gir fra seg olje.
-  const Us = { uFo: { value: F.map(() => new THREE.Vector3()) }, uBl: { value: BL.map(() => new THREE.Vector4()) }, uTyk: { value: SAND }, uVann: { value: 0 }, uVarme: { value: 0 }, uModen: { value: 0 }, uStrek: { value: 0 }, uFelle: { value: new THREE.Vector4(-190, -76, -200, -200) }, uGassF: { value: C('#f6c9a8') }, uOljeF: { value: C('#2b1508') }, uOljeL: { value: C('#8c4a12') }, uVannF: { value: C('#8fc3da') } };
-  for (const m of [b.foran, b.bak, b.hoyre, b.venstre]) { const M = m.material; Object.assign(M.uniforms, Us); let s = bytt(M.fragmentShader, 'void main(){', `float gI=0.,gD=0.;uniform float uVann,uVarme,uModen,uTyk,uStrek;uniform vec4 uFelle;uniform vec3 uGassF,uOljeF,uOljeL,uVannF;uniform vec3 uFo[${F.length}];uniform vec4 uBl[${BL.length}];
+  const Us = { uFo: { value: F.map(() => new THREE.Vector3()) }, uBl: { value: BL.map(() => new THREE.Vector4()) }, uTyk: { value: SAND }, uVann: { value: 0 }, uVarme: { value: 0 }, uModen: { value: 0 }, uFelle: { value: new THREE.Vector4(-190, -76, -200, -200) }, uGassF: { value: C('#f6c9a8') }, uOljeF: { value: C('#2b1508') }, uOljeL: { value: C('#8c4a12') }, uVannF: { value: C('#8fc3da') } };
+  for (const m of [b.foran, b.bak, b.hoyre, b.venstre]) { const M = m.material; Object.assign(M.uniforms, Us); let s = bytt(M.fragmentShader, 'void main(){', `float gI=0.,gD=0.;uniform float uVann,uVarme,uModen,uTyk;uniform vec4 uFelle;uniform vec3 uGassF,uOljeF,uOljeL,uVannF;uniform vec3 uFo[${F.length}];uniform vec4 uBl[${BL.length}];
     float lesZ(int r,float x){float f=clamp((x-uX0)/(uX1-uX0),0.,1.)*(uN-1.);int a=int(floor(f));return mix(texelFetch(uLag,ivec2(a,r),0).z,texelFetch(uLag,ivec2(min(a+1,int(uN)-1),r),0).z,f-float(a));}
     vec2 maal(vec2 p){float y=p.y-lesZ(1,p.x);int k=0;for(int j=0;j<${F.length};j++)if(p.x>uFo[j].x+uFo[j].z*(uFo[j].y-y)/${BRATT.toFixed(2)})k=j+1;vec4 q=uBl[k];return vec2(p.x-q.w+(uFast>.5?vZ:0.),q.y+q.z*(p.x-q.x)-y);}
     vec3 stein(vec3 c,vec2 p){int i=int(gI+.5);if(i<7)return c;vec2 q=maal(p);
@@ -87,15 +88,23 @@ export function nordsjoblokk() {
       if(i==10){q.y-=uTyk;float n=ru(q*vec2(.022,.07)+5.),h=q.y*.17+.9*n,k=floor(h),v=fract(h);c=mix(uA[10]*1.08,uB[10],clamp(.12+.6*kast(vec2(k,7.))+.35*(n-.5),0.,1.));c=mix(c,uB[10]*.62,(1.-smoothstep(.1,.2,v))*step(.45,kast(vec2(k,2.)))*.55);float w=q.x*.16-v*1.1+k*.37;c*=1.-.07*smoothstep(.6,.95,abs(fract(w)-.5)*2.)*(1.-smoothstep(.2,.8,fwidth(w)));return c*(.93+.14*sus(q*vec2(.6,2.2)));}
       q.y-=uTyk+${TRIAS.toFixed(1)};float n=ru(q*.09),w=sin(q.y*.22+5.*ru(q*vec2(.018,.05))+q.x*.012);return mix(uA[i],uB[i],smoothstep(-.5,.7,w)*.8+.2*n)*(.93+.14*sus(q*vec2(.5,1.4)));}
     vec3 nord(vec3 c,vec2 p){float i=gI,T=5.+35.*(lesZ(0,p.x)-p.y)/${KM.toFixed(1)};
-      if(i>6.5&&i<9.5&&uVann>0.){float k=dot(c,vec3(.3,.5,.2));c=mix(c,uVannF*(.25+1.05*k),uVann*.6);if(p.x>uFelle.x&&p.x<uFelle.y){float w=fwidth(p.y),o=smoothstep(uFelle.w-w,uFelle.w+w,p.y),g=smoothstep(uFelle.z-w,uFelle.z+w,p.y);vec3 ol=mix(uOljeF,uOljeL,clamp(k*1.25-.22,0.,1.));c=mix(c,mix(ol,uGassF*(.35+.9*k),g),o);}}
-      if(i>5.5&&i<6.5&&uModen>0.){float h=smoothstep(56.,84.,T),s=ru(p*vec2(.5,.9)+vec2(0.,-uTid*.08)),f2=sus(p*2.2+3.);c+=vec3(1.,.42,.06)*h*uModen*(smoothstep(.52,.72,s)*.5+smoothstep(.72,.9,f2)*.5);}
-      if(uVarme>0.){float h=smoothstep(40.,210.,T);c=mix(c,c*vec3(1.28,.84,.62)+vec3(.20,.045,0.)*h,uVarme*h*.8);if(uStrek>0.){float a=fwidth(T);vec2 l=abs(vec2(T-60.,T-130.))/a;float s=step(.42,fract(p.x/9.));c=mix(c,vec3(1.,.97,.86),s*uStrek*max(1.-smoothstep(.5,1.5,l.x),1.-smoothstep(.5,1.5,l.y)));}}
+      if(i>6.5&&i<9.5&&uVann>0.){float k=dot(c,vec3(.3,.5,.2));c=mix(c,c*vec3(.56,.83,1.06)+vec3(0.,.035,.09),uVann);if(p.x>uFelle.x&&p.x<uFelle.y){float w=fwidth(p.y),o=smoothstep(uFelle.w-w,uFelle.w+w,p.y),g=smoothstep(uFelle.z-w,uFelle.z+w,p.y);vec3 ol=mix(uOljeF,uOljeL,clamp(k*1.25-.22,0.,1.));c=mix(c,mix(ol,uGassF*(.35+.9*k),g),o);}}
+      if(i>5.5&&i<6.5&&uModen>0.){float h=smoothstep(56.,92.,T)*uModen;c=mix(c,c*vec3(1.22,1.,.88)+vec3(.018,.005,0.),h);for(float j=0.;j<2.;j++){vec2 q=p/(1.7-.7*j)+j*17.,k=floor(q),o=(vec2(kast(k+3.1),kast(k+7.7))-.5)*.5;float r=.13+.19*kast(k+5.);c+=vec3(1.,.43,.07)*step(kast(k),.55*h)*(1.-smoothstep(r*.45,r,length(fract(q)-.5-o)))*(.62+.38*sin(uTid*1.2+kast(k+2.)*6.28));}}
+      if(uVarme>0.&&i>5.5){float h=smoothstep(70.,330.,T);c=mix(c,c*vec3(1.30,.80,.55)+vec3(.16,.03,0.),uVarme*h*.8);}
       return c;}
     void main(){`); s = bytt(s, 'fr=uFram[i];', 'fr=uFram[i];gI=float(i);gD=d;'); M.fragmentShader = bytt(s, 'c=mix(c,c*.42,kant);', 'c=stein(c,vec2(x,y));if(gI>9.5)c*=1.-.28*(1.-smoothstep(0.,4.5,gD));c=mix(c,c*.42,kant);c=nord(c,vec2(x,y));'); }
 
   // Forkastningene tegnes som mørke streker i snittet
   const fg = new THREE.BufferGeometry(), fn = 26, fp = new Float32Array(F.length * fn * 6), fi = []; F.forEach((_, k) => { for (let i = 0; i < fn - 1; i++) { const a = 2 * (k * fn + i); fi.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } }); fg.setAttribute('position', new THREE.BufferAttribute(fp, 3).setUsage(THREE.DynamicDrawUsage)); fg.setIndex(fi); const fM = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: '#1d120d', transparent: true, opacity: .82, side: THREE.DoubleSide })); fM.frustumCulled = false; b.G.add(fM);
-  const o = { b, G: b.G, Us, Um, F: f, /** Undersiden av lag i (0 er overflata, 5 er toppen av det svarte laget, 6 toppen av sanden, 9 bunnen av den). */ flate: (i, x) => les(R[i], x), ned: x => les(ned, x), /** Temperaturen og dypet midt i det svarte laget ved x. */ slam(x) { const y = (les(R[5], x) + les(R[6], x)) / 2, d = (les(bunn, x) - y) / KM; return { y, d, T: 5 + 35 * d }; }, varmeY: (x, T) => les(bunn, x) - (T - 5) / 35 * KM,
+  const o = { b, G: b.G, Us, Um, F: f,
+    /** Undersiden av lag i: 0 er overflata, 5 toppen av det svarte laget, 6 toppen av sanden og 9 bunnen av den. */
+    flate: (i, x) => les(R[i], x),
+    /** Hvor mange grader det er på toppen av det svarte laget ved x. */
+    grader: x => 5 + 35 * (les(bunn, x) - les(R[5], x)) / KM,
+    /** Stedet på forkastning k i høyden y. */
+    sprekk(k, y) { const q = F[k].r, n = les(ned, f[k].x); return f[k].x + q * (f[k].y + n - y) / BRATT; },
+    /** Hvor mange kilometer leire det ligger over det svarte laget ved x, som funksjon av tida t. */
+    dypkurve(x) { const K = Array.from({ length: 30 }, (_, i) => { tabeller({ strekk: 1, sand: 1, slam: 1, t: SLUTT * i / 29 }); return (les(R[0], x) - les(R[5], x)) / KM; }); b.tving = true; return t => { const k = klem(t / SLUTT) * 28.999, i = k | 0; return K[i] + (K[i + 1] - K[i]) * (k - i); }; },
     oppdater(s, t) { Um.uDe.value.set(s.delta, 1 - myk(.15, .8, s.strekk)); const ny = b.oppdater(s, t); if (ny) { const { data, N: n } = b, e = myk(0, 1, s.strekk); for (let i = 0; i < n; i++) { const x = b.x0 + L * i / (n - 1); data[4 * i + 2] = les(bunn, x); data[4 * (n + i) + 2] = les(ned, x); } b.T.needsUpdate = true; Us.uTyk.value = SAND * s.sand; F.forEach((q, k) => Us.uFo.value[k].set(f[k].x, f[k].y, q.r)); BL.forEach((q, k) => Us.uBl.value[k].set(f[q.f].x, q.y * sE, q.h * sE, q.u * e));
       F.forEach((q, k) => { for (let i = 0; i < fn; i++) { const y0 = bl(f[k].y, -262, i / (fn - 1)), x = f[k].x + q.r * (f[k].y - y0) / BRATT, y = Math.max(-DYP, y0 + les(ned, x)), w = (i ? .42 : .05) * myk(.02, .2, s.strekk), a = 6 * (k * fn + i); fp[a] = x - w; fp[a + 3] = x + w; fp[a + 1] = fp[a + 4] = y; fp[a + 2] = fp[a + 5] = .35; } }); fg.attributes.position.needsUpdate = true; fM.visible = s.strekk > .02; } return ny; } };
   return o;

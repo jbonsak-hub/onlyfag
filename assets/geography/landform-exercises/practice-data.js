@@ -131,7 +131,7 @@ const questions = {
       parts: [
         {
           label: 'Fra havbunnen til kysten',
-          prompt: 'Finn kollisjonsgrensa i havet like vest for Sumatra. Her presses ei havbunnsplate ned under ei annen plate. Det var et jordskjelv langs denne grensa som utløste tsunamien i 2004. Hvordan kan et jordskjelv på havbunnen lage en tsunami, og hvorfor kan bølgene bli høyere inn mot kysten?',
+          prompt: 'Finn plategrensa i havet like vest for Sumatra. Her presses ei havbunnsplate ned under ei annen plate. Det var et jordskjelv langs denne grensa som utløste tsunamien i 2004. Hvordan kan et jordskjelv på havbunnen lage en tsunami, og hvorfor kan bølgene bli høyere inn mot kysten?',
           answer: 'Under skjelvet ble et stort område av havbunnen brått hevet eller senket. Vannet over flyttet seg, og lange bølger spredte seg over Indiahavet. Når bølgene kommer inn på grunnere vann, går de saktere og bølgelengden blir kortere. Da kan bølgehøyden øke. Formen på kysten og havbunnen påvirker hvor høyt vannet når.',
         },
         {

@@ -2,7 +2,7 @@
    Figurer med flere trinn går av seg selv én gang, og eleven kan velge trinn med knappene under.
    snitt:<sone> tegnes av virkelige jordskjelv, høyder og vulkaner (data/snitt.json, se scripts/fagsamtale/lag-snitt.py). */
 import { blokk } from './blokk.js?v=6';
-import { BLOKKER } from './tegninger.js?v=6';
+import { BLOKKER } from './tegninger.js?v=7';
 const BILDER = '/assets/geography/landform-exercises/practice-figures/', FARGE = d => d < 70 ? '#e0a400' : d < 300 ? '#e8641b' : '#a62bbd';
 let snitt; const hentSnitt = () => snitt ??= fetch(new URL('data/snitt.json?v=1', import.meta.url)).then(r => r.json());
 const svg = (h, alt, inni) => `<svg viewBox="0 0 360 ${h}" role="img" aria-label="${alt}">${inni}</svg>`;
@@ -46,7 +46,7 @@ const TRINN = {
   kroksjo: [['En stor sving'], ['Halsen mellom to løp blir smal'], ['Elva bryter gjennom, og svingen blir en innsjø']],
   landheving: [['Før istida'], ['Tung is presser landet ned', hvit(236, 60, 236, 92, 4.4)], ['Isen er borte, og landet stiger. Gammel havbunn blir tørt land', hvit(236, 132, 236, 100, 4.4)]],
   fjordsjo: [['Breen graver et dypt basseng. Foran legger den fra seg sand og grus'], ['Breen er borte, og havet fyller fjorden'], ['Landet har hevet seg. Ryggen demmer opp en innsjø', pil(222, 164, 222, 138, '#fff', 4)]],
-  tsunami: [['Platene sitter fast. Kanten blir sakte dratt ned', 'Flere hundre år'], ['Kanten slipper og spretter opp. Vannet over løftes', 'Under ett minutt'], ['Bølgene brer seg og vokser der det blir grunt', 'Minutter til timer']],
+  tsunami: [['Platene sitter fast. Kanten blir sakte dratt ned', 'Flere hundre år'], ['Kanten slipper og spretter opp. Vannet over løftes', 'Noen minutter'], ['Bølgene brer seg og vokser der det blir grunt', 'Minutter til timer']],
   kvikkleire: [['Leira ble til i saltvann. Positive kanter fester seg til negative sider, som i et korthus'], ['Regnvann har vasket ut saltet. Korthuset står, men holder dårlig sammen'], ['Et støt, og korthuset faller. Flakene flyter i vannet, og leira renner'], ['Etterpå legger flakene seg tettere, og leira blir fast']],
 };
 

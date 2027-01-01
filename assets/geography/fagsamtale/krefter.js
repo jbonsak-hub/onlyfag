@@ -1,9 +1,9 @@
 /* Oppsettet for Fagsamtale om indre og ytre krefter (geografi/fagsamtale.html). */
 import { start } from './app.js?v=6';
 import { DYBDE, GRENSER, Kart } from './kart.js?v=6';
-import { figur } from './figurer.js?v=6';
-import { indre } from './indre.js?v=6';
-import { ytre } from './ytre.js?v=6';
+import { figur } from './figurer.js?v=7';
+import { indre } from './indre.js?v=7';
+import { ytre } from './ytre.js?v=7';
 import { finn } from './finn.js?v=6';
 start({
   steder: [...indre, ...ytre, ...finn], tema: ['indre', 'ytre', 'begge'], hjem: t => `/geografi.html#${t}-sporsmal`, lagring: 'fagsamtale:', Kart, figur, LAG: ['plater', 'piler', 'vulkaner', 'skjelv'],

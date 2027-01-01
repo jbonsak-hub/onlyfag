@@ -1,68 +1,80 @@
-/* To kontinenter møtes: Himalaya. India kommer fra venstre (sør), Asia ligger til høyre (nord). Nullpunktet er havflata der kontinentene møtes.
-   S: lukk havet lukkes (0–1) · gli plata flytter seg · kol sammenpressing (0–1) · rot skorpa stikker dypere ned · los havbunnen løsner og synker videre · skj skjelv · smelt · pil */
+/* To kontinenter møtes: Himalaya. India kommer fra venstre (sør), Asia ligger til høyre (nord). Nullpunktet er havflata ved kysten av Asia.
+   Skorpa til India deles i fire flak av skrå forkastninger. Et flak som glir oppover en forkastning, løftes like mye som det flyttes, så flakene ligger alltid tett inntil hverandre.
+   S: lukk havet lukkes (0–1) · gli plata flytter seg · kol sammenpressing (0–1) · rot skorpa stikker dypere ned · los havbunnen som har sunket, løsner · skj skjelv · smelt · fos fossilet · pil */
 import { klem } from '../trinn/trinn.js?v=1';
-import { bland, blend, bolger, fro, linje, myk, rekke, ru, ru3, skyer, ved } from './tegn.js?v=1';
+import { blend, bolger, fro, linje, myk, rekke, ru, ru3, skyer, ved } from './tegn.js?v=1';
 import { fjell, legg } from './land.js?v=1';
 import { lagPlate } from './plate.js?v=1';
 import { pil } from './subduksjon.js?v=1';
-const H = -62, VP = [-470, H], N = 5, W = 86, X0 = -452, AVST = 430; // flakene: antall, lengde, hvor det første starter, og hvor bredt havet er til å begynne med
-const P = (x, y, f) => [VP[0] + (x - VP[0]) * f, H + (y - H) * f];
-const LAG = ['#8f6f60', '#b58a6b', '#c9a27a', '#a77f66', '#d3b088', '#f2ead2']; // nederst til øverst. Det lyse laget øverst er kalkstein fra havbunnen
+const H = -62, VP = [-520, H], AVST = 430, TAN = .532, TOPP = -5, BUNN = 58, P = (x, y, f) => [VP[0] + (x - VP[0]) * f, H + (y - H) * f];
+const FX = [0, -440, -330, -220, -110, 0], LOFT = [0, 14, 20, 23, 23, 0], SKYV = LOFT.map((h, i) => i === 5 ? 34 : h / TAN); // hvor forkastningene starter, hvor mye hvert flak løftes og skyves
+const MAL = [-262, 236]; // der tykkelsen på skorpa måles
+const FOSSIL = -50; // der fossilet ligger i kalksteinen
+const LAG = [[38, '#96705d'], [20, '#b58a6b'], [14, '#d0a97f'], [8, '#a67d64'], [2.5, '#dcbb90'], [-1, '#f6efd9']]; // undersiden av hvert lag, og fargen. Øverst kalkstein fra havbunnen
 export function kollisjon() {
-  const PL = lagPlate({ bunn: 44, grop: 62, ned: 34, tykk: 86 }), { inn, pkt, sA } = PL;
-  const yFlat = x => blend(-5, 24, myk(-250, -10, x)) + 20 * myk(-10, 60, x); // kontinentkanten før sammenstøtet: land, grunt hav, dypt hav
-  const topper = [16, 38, 62, 92, 74];
-  // Et punkt i flak i: a langs laget (0 foran, 1 bak), b fra undersiden (0) til oversiden (1)
-  const flak = (S, i) => { const k = S.kol, xf = X0 + i * W + W, R = a => .25 + .75 * Math.min(1, a * 2.6); return (a, b) => { const fx = X0 + i * W + a * W, fy = yFlat(fx) + (1 - b) * 27, dx = -196 + i * 52 + a * 118 + b * 5, dy = -topper[i] + 27 * R(a) * (1 - b) + (74 + topper[i] * .62) * (1 - (1 - a) ** 1.55) - 2.5 * Math.sin(a * 9 + i) * b; return [blend(fx, dx, k), blend(fy, dy, k)]; }; };
-  const overAsia = (x, S) => -6 - S.kol * (44 * (1 - .55 * myk(420, 900, x)) + 30 * Math.exp(-(((x - 34) / 30) ** 2)) + 9 * ru3(x * .03, 5) * (1 - myk(300, 700, x)));
-  const kystA = S => blend(0, 0, S.kol), rotB = (x, S) => 52 + S.rot * 74 * (x < 70 ? Math.exp(-(((x - 70) / 130) ** 2)) : Math.exp(-(((x - 70) / 420) ** 2)));
-  const FOK = [[-96, 20], [-28, 42], [44, 62], [96, 24], [-150, 8]];
+  const PL = lagPlate({ bunn: 44, grop: 62, ned: 34, tykk: 86 }), { inn, sA } = PL;
+  const kant = x => blend(0, 26, myk(-250, -10, x)) + 24 * myk(-10, 62, x); // kontinentkanten: land, grunt hav, dypt hav
+  // Alt som følger av S: hvor langt hvert flak er løftet (R) og flyttet (D), og hvor forkastningene når overflata (v)
+  const stilling = S => { const k = S.kol, dx = -AVST * (1 - S.lukk), u = [0, 1, 2, 3, 4, 5].map(j => j ? myk(0, 1, (k - [0, .46, .32, .18, .03, 0][j]) / .54) : 0), R = [], D = []; for (let i = 0, r = 0; i <= 5; i++) { r += LOFT[i] * u[i]; R.push(r); let d = 0; for (let j = i + 1; j <= 5; j++) d += SKYV[j] * u[j]; D.push(d); } const v = FX.map((x, i) => i ? x + D[i - 1] : -1e4), m = 1 - myk(.05, .6, k);
+    const fold = x => { let i = 0; while (i < 5 && v[i + 1] <= x) i++; if (!i || i > 4) return 0; const t = (x - v[i]) / (v[i + 1] - v[i]); return [0, 7, 9, 10, 10][i] * u[i] * Math.sin(Math.PI * t ** .62); };
+    return { k, dx, u, R, D, v, fold, m, pt: (X, Y, i) => { const x = X + D[i]; return [x + dx, Y - R[i] + kant(X) * m - fold(x) * (1 - klem((Y - TOPP) / 62) * .7)]; } }; };
+  const rotB = (x, S) => BUNN + S.rot * 50 * (x < 60 ? Math.exp(-(((x - 60) / 150) ** 2)) : Math.exp(-(((x - 60) / 460) ** 2))), plB = (x, S) => 138 + S.rot * 40 * (x < 60 ? Math.exp(-(((x - 60) / 170) ** 2)) : Math.exp(-(((x - 60) / 480) ** 2)));
+  const overA = (x, S) => -6 - S.kol * (43 * (1 - .5 * myk(460, 1000, x)) + 7 * ru3(x * .035, 5) * (1 - myk(260, 620, x)) + 15 * Math.exp(-(((x - 62) / 40) ** 2)));
+  // Landoverflata over flakene: bratt front, topp og slak bakside på hvert flak
+  const terreng = q => { const { u, R, v, dx, k } = q, T = [[-2400, TOPP], [v[1] - 260 + dx, TOPP]], y = (x, i) => q.pt(x - q.D[i], TOPP, i)[1]; for (let i = 1; i <= 4; i++) { const w = v[i + 1] - v[i], e = u[i], n = u[i + 1] ?? 0, ned = (i < 4 ? 15 * n : 24 * u[5]); T.push([v[i] - w * .05 + dx, y(v[i] - w * .05, i - 1) + (i > 1 ? 15 * e : 0)], [v[i] + w * .07 + dx, blend(y(v[i], i - 1), y(v[i] + w * .16, i), .55)], [v[i] + w * .17 + dx, y(v[i] + w * .17, i) + .4], [v[i] + w * .27 + dx, y(v[i] + w * .27, i) + 2 * e], [v[i] + w * .4 + dx, y(v[i] + w * .4, i) + 7 * e], [v[i] + w * .52 + dx, y(v[i] + w * .52, i) + 5 * e], [v[i] + w * .72 + dx, y(v[i] + w * .72, i) + 11 * e + ned * .4]); } if (k < .999) T.push(q.pt(0, TOPP, 4), ...rekke(0, 1, 6, a => q.pt(a * 82, blend(TOPP, 38, a), 4))); else T.push([v[5] + dx, y(v[5], 4) + 26]); return T; };
+  const FOK = [[-134, 2], [-66, 6], [-8, 2], [52, 30], [-176, 12]];
   return {
-    flak, rotB, overAsia,
+    stilling, rotB, terreng, overA, mal: MAL, fossil: S => stilling(S).pt(FOSSIL, -2.2, 4),
     bygg(b, S) {
-      const dx = -AVST * (1 - S.lukk), k = S.kol, xk = 40 + dx; // xk: der det dype havet begynner
-      b.fast('bak', () => { b.p('himmel', 'M-4000 -2600H4200V40H-4000Z', { fill: 'url(#pl-himmel)' }); b.p('sol', 'M220 -560H1180V200H220Z', { fill: 'url(#pl-sol)' }); skyer(b, -90, 13, 3); });
-      // landet bak snittet: India til venstre, hav imellom, Asia til høyre
-      b.fast('asia', () => b.p('asia1', `M-4000 ${H}H4200V30H-4000Z`, { fill: '#a9a281' }));
-      b.p('asiakyst', linje([P(8, -6, 1), ...rekke(.96, .02, 20, f => { const [x, y] = P(8, -4, f); return [x + 8 * f * ru(f * 21, 3), y]; }), VP, [VP[0], 30], [8, 30]]) + 'Z', { fill: 'url(#pl-sjo)', o: 1 - myk(.9, 1, S.lukk) * myk(0, .12, k) });
-      b.p('indiab', linje([...rekke(1, .02, 20, f => { const [x, y] = P(-252 + dx, -4, f); return [x + 9 * f * ru(f * 19, 1), y]; }), VP, [-4000, H], [-4000, 30], [-252 + dx, 30]]) + 'Z', { fill: '#9fab74', o: 1 - myk(0, .2, k) });
-      b.p('slette', linje([P(-180, -5, 1), ...rekke(.95, .02, 20, f => { const [x, y] = P(-180, -5, f); return [x + 7 * f * ru(f * 23, 2), y]; }), VP, [-4000, H], [-4000, 30], [-180, 30]]) + 'Z', { fill: '#a3ad74', o: myk(0, .2, k) });
+      const q = stilling(S), { k, dx, R, D, v } = q, T = terreng(q), fast = myk(0, .2, k);
+      b.fast('bak', () => { b.p('himmel', 'M-4000 -2600H4200V40H-4000Z', { fill: 'url(#pl-himmel)' }); b.p('sol', 'M220 -560H1180V200H220Z', { fill: 'url(#pl-sol)' }); skyer(b, -96, 13, 3); b.p('asia1', `M-4000 ${H}H4200V30H-4000Z`, { fill: '#a9a281' }); });
+      // landet bak snittet: India til venstre, havet imellom, Asia til høyre
+      b.p('sjob', linje([...rekke(1, .02, 20, f => { const [x, y] = P(8, -4, f); return [x + 8 * f * ru(f * 21, 3), y]; }), VP, [VP[0], 30], [8, 30]]) + 'Z', { fill: 'url(#pl-sjo)', o: 1 - fast });
+      b.p('indiab', linje([...rekke(1, .02, 20, f => { const [x, y] = P(-246 + dx, -4, f); return [x + 9 * f * ru(f * 19, 1), y]; }), VP, [-4000, H], [-4000, 30], [-246 + dx, 30]]) + 'Z', { fill: '#9fab74', o: 1 - fast });
+      b.p('slette', linje([...rekke(1, .02, 20, f => { const [x, y] = P(-150, -5, f); return [x + 7 * f * ru(f * 23, 2), y]; }), VP, [-4000, H], [-4000, 30], [-150, 30]]) + 'Z', { fill: '#a3ad74', o: fast });
       b.fast('dis', () => b.p('dis1', `M-4000 ${H}H4200V${H + 30}H-4000Z`, { fill: 'url(#pl-dis)', opacity: .8 }));
       // fjellmuren bakover i landskapet
-      const g = Math.max(.02, k); [.1, .15, .21, .29, .4, .54, .72, .9].forEach((f, j) => { const yb = P(0, -6, f)[1]; b.g('mur' + j, { o: myk(.03, .2, k), transform: `translate(0 ${yb.toFixed(1)}) scale(1 ${g.toFixed(3)}) translate(0 ${-yb.toFixed(1)})`, f: 'fjellkjede' }, () => b.fast('murf' + j, () => { const L = []; for (let i = 0; i < 6; i++) L.push([-120 + i * 44 + 20 * (fro(j * 7 + i) - .5), [44, 76, 110, 138, 128, 104][i] * (.8 + .4 * fro(j * 3 + i))]); L.sort((a, c) => c[1] - a[1]).forEach(([x0, h], i) => legg(b, `mu${j}-${i}-`, fjell({ x: P(x0, 0, f)[0], y: yb + 2, b: 62 * f * (.9 + .4 * fro(i + j)), h: h * f, f: j * 11 + i + 40, sno: h > 100 ? .58 : h > 70 ? .4 : .12, lys: '#a8957f', skygge: '#6f6660', dis: klem((1 - f) * .92) ** 1.25 * .8 }))); })); });
+      const g = Math.max(.02, k).toFixed(3); [.1, .15, .21, .29, .4, .54, .72, .9].forEach((f, j) => { const yb = P(0, -6, f)[1].toFixed(1); b.g('mur' + j, { o: myk(.03, .2, k), transform: `translate(0 ${yb}) scale(1 ${g}) translate(0 ${-yb})`, f: 'fjellkjede' }, () => b.fast('murf' + j, () => { const L = []; for (let i = 0; i < 6; i++) L.push([-150 + i * 46 + 20 * (fro(j * 7 + i) - .5), [30, 54, 80, 104, 96, 80][i] * (.8 + .4 * fro(j * 3 + i))]); L.sort((a, c) => c[1] - a[1]).forEach(([x0, h], i) => legg(b, `mu${j}-${i}-`, fjell({ x: P(x0, 0, f)[0], y: +yb + 2, b: 60 * f * (.9 + .4 * fro(i + j)), h: h * f, f: j * 11 + i + 40, sno: h > 78 ? .56 : h > 50 ? .38 : .1, lys: '#a8957f', skygge: '#6f6660', dis: klem((1 - f) * .92) ** 1.25 * .8 }))); })); });
       b.fast('natt', () => b.p('natt1', 'M-4000 -2600H4200V60H-4000Z', { class: 'pl-natt' }));
       b.fast('mantel', () => { b.p('mantel1', 'M-4000 20H4200V2600H-4000Z', { fill: 'url(#pl-mantel)' }); b.p('mantel2', 'M-1800 20H2400V1400H-1800Z', { fill: 'url(#pl-drag)', opacity: .8 }); });
-      // havbunnen mellom kontinentene, og plata som allerede har sunket
-      const e = sA + 250 + 210 * S.lukk; b.g('havplate', { o: 1 - myk(.35, 1, S.los), transform: `translate(${(95 * S.los).toFixed(1)} ${(120 * S.los).toFixed(1)})` }, () => PL.tegn(b, 'hp', e, S.gli, { sand: false }));
-      // platene: stivt berg nederst, skorpe over
-      const X = [...rekke(-420, 620, 80, x => x), 800, 1100, 2400], XV = [-2400, -900, ...X.filter(x => x < 90)], XH = X.filter(x => x > -60), stiv = x => rotB(x, S) + 62 + 10 * myk(100, 600, x);
-      const kv = x => x + dx * (1 - 0); // India-sida flytter seg med plata
-      b.p('stivA', linje([...XH.map(x => [x, Math.max(-4, rotB(x, S) - 1)]), ...[...XH].reverse().map(x => [x, Math.min(stiv(x), x < 40 + 110 * S.rot ? Math.max(PL.topp(Math.max(0, x)) - 1, 40) : 999)])]) + 'Z', { fill: '#77655d', f: 'plata-asia' });
-      const ned = x => 52 + 66 + S.rot * 62 * Math.exp(-(((x - 70) / 130) ** 2)), xs = blend(-30, 64, k);
-      b.p('stivI', linje([[-2400, 50], ...XV.filter(x => x > -2000 && x < xs).map(x => [kv(x), rotB(x, S) - 1]), [kv(xs), rotB(xs, S) + 4], [kv(xs - 34), ned(xs) - 8], ...XV.filter(x => x > -2000 && x < xs - 40).reverse().map(x => [kv(x), ned(x)]), [-2400, 118]]) + 'Z', { fill: 'url(#pl-stiv)', f: 'plata-india' });
-      b.p('stivk', linje([[-2400, 50], ...X.map(x => [x, rotB(x, S) - 1]), ...[...X].reverse().map(x => [x, stiv(x)]), [-2400, 118]]) + 'Z', { fill: 'url(#pl-seig)', opacity: .32 });
-      // India: dyp skorpe under flakene
-      const xe = blend(24, 120, k); b.p('indias', linje([[-2400, -5], ...rekke(X0, 24, 20, x => [kv(x), blend(yFlat(x) + 26, 22 + 30 * myk(-200, 60, x) * S.rot, k)]), [kv(xe), blend(50, 74 + 30 * S.rot, k)], ...rekke(xe, -420, 26, x => [kv(x), rotB(x, S)]), [-2400, 52]]) + 'Z', { fill: 'url(#pl-skorpe)', f: 'skorpa-india' });
-      b.p('indiaf', linje([[-2400, -5], ...rekke(-900, X0 + 2, 6, x => [kv(x), -5]), ...rekke(X0 + 2, -200, 6, x => [kv(x), 23])]) + `L${kv(-200)} 60H-2400Z`, { fill: 'url(#pl-skorpe)' });
-      // Asia
-      const xa = blend(6, 40, k), A = [...rekke(xa, 620, 74, x => [x, overAsia(x, S)]), [800, overAsia(800, S)], [1100, overAsia(1100, S)], [2400, overAsia(1100, S)]], ab = [...rekke(xa + blend(44, 92, k), 620, 44, x => [x, rotB(x, S)]), [1100, rotB(1100, S)], [2400, 52]];
-      b.klipp('kol-asia', linje([...A, ...[...ab].reverse()]) + 'Z'); b.p('asias', linje([...A, ...[...ab].reverse()]) + 'Z', { fill: 'url(#pl-skorpe)', f: 'skorpa-asia' });
-      b.g('asial', { 'clip-path': 'url(#kol-asia)' }, () => { for (let i = 0; i < 9; i++) { const q = (i + .6) / 9.2; b.p('al' + i, linje([...rekke(xa, 620, 80, x => { const a = overAsia(x, S), c = rotB(x, S), env = Math.exp(-(((x - 60) / 170) ** 2)) * k; return [x + 24 * q * (1 - 1), blend(a, c, q) + env * (13 - 8 * q) * Math.sin((x + 26 * q) / 15 + i * .2)]; }), [1100, blend(overAsia(1100, S), rotB(1100, S), q)], [2400, blend(-20, 52, q)]]), { fill: 'none', stroke: i % 2 ? '#7d5646' : '#f1d8ab', 'stroke-width': i % 2 ? 1.6 : 5, opacity: i % 2 ? .45 : .32 }); } });
-      // flakene, fra sør til nord. Hvert av dem har de samme lagene, med kalksteinen øverst
-      b.g('flakene', { transform: `translate(${dx.toFixed(1)} 0)`, f: 'flak' }, () => { for (let i = 0; i < N; i++) { const F = flak(S, i), n = LAG.length, kant = b1 => rekke(0, 1, 12, a => F(a, b1)); b.g('flak' + i, { 'data-x': F(0, 1)[0].toFixed(1), f: 'skyveflak' }, () => { for (let j = 0; j < n; j++) b.p(`fl${i}-${j}`, linje([...kant((j + 1) / n), ...kant(j / n).reverse()]) + 'Z', { fill: LAG[j], stroke: '#6b4c3e', 'stroke-width': .5, 'stroke-opacity': .5, ...(j === n - 1 && { f: 'kalkstein' }) }); b.p('fk' + i, linje(kant(0)), { fill: 'none', stroke: '#4a2f27', 'stroke-width': 2, 'stroke-linecap': 'round', o: .9 * myk(.05, .3, k), f: 'forkastning' }); }); } });
-      // terreng og snø oppå flakene
-      b.g('sno', { o: myk(.45, .8, k), transform: `translate(${dx.toFixed(1)} 0)` }, () => { for (let i = 1; i < N; i++) { const F = flak(S, i), R = rekke(0, .42, 9, a => { const p = F(a, 1); return [p[0], p[1] - (2.5 + 7 * fro(i * 9 + Math.round(a * 21))) * (a > .01 ? 1 : .6)]; }), U = rekke(.42, .02, 9, a => { const p = F(a, 1); return [p[0], p[1] + (1 + 9 * fro(i * 5 + Math.round(a * 21))) * (1 - a * 1.6)]; }); b.p('sn' + i, linje([...R, ...U]) + 'Z', { fill: '#f7fafb', opacity: [0, .0, .85, 1, 1][i] }); } });
-      b.p('gress', linje([[-2400, -5], ...rekke(-900, -250, 20, x => [kv(x), yFlat(x)])]), { fill: 'none', stroke: '#7f8f4e', 'stroke-width': 3.4, 'stroke-linejoin': 'round', o: 1 - myk(0, .3, k) });
-      b.p('gress2', linje([[-2400, -5], ...rekke(-900, -200, 20, x => [x, -5])]), { fill: 'none', stroke: '#7f8f4e', 'stroke-width': 3.4, o: myk(0, .3, k) });
+      // havbunnen mellom kontinentene og plata som har sunket
+      b.g('havplate', { o: 1 - myk(.45, 1, S.los), transform: `translate(${(80 * S.los).toFixed(1)} ${(130 * S.los).toFixed(1)})` }, () => PL.tegn(b, 'hp', sA + 200 + 260 * S.lukk, S.gli, { sand: false, ...(S.los > 0 && { fra: sA + 14 }) }));
+      // stivt berg under skorpa. De to platene møtes langs en skrå grense
+      const X = [-2400, -900, ...rekke(-520, 620, 76, x => x), 900, 1300, 2400], gr = blend(0, 1, k), gx = y => blend(58 - (y - 50) * .5, 196 + (y - 90) * .9, gr) + dx, Xi = X.filter(x => x < gx(100)), Xa = X.filter(x => x > 40);
+      b.p('stivA', linje([[gx(54) - dx, 54], ...Xa.map(x => [x, rotB(x, S) - 1]), ...[...Xa].reverse().map(x => [x, Math.min(plB(x, S), blend(PL.topp(x) - 1, 999, myk(.3, .7, S.los)))]), ...(k > .3 ? [[gx(plB(120, S)) - dx, plB(120, S)]] : [])]) + 'Z', { fill: 'url(#pl-stiv)', f: 'plata-asia' });
+      b.p('stivI', linje([...Xi.map(x => [x, rotB(x, S) - 1]), [gx(56), 56], [gx(132 + 34 * S.rot), 132 + 34 * S.rot], ...Xi.filter(x => x < gx(140) - 10).reverse().map(x => [x, plB(x, S)])]) + 'Z', { fill: 'url(#pl-stiv)', f: 'plata-india' });
+      b.p('stivg', linje([[gx(56), 56], [gx(132 + 34 * S.rot), 132 + 34 * S.rot]]), { fill: 'none', stroke: '#2a1b1a', 'stroke-width': 2.4, o: .55 * myk(.2, .8, S.lukk) });
+      b.p('stivk', linje([...X.map(x => [x, rotB(x, S) - 1]), ...[...X].reverse().map(x => [x, plB(x, S)])]) + 'Z', { fill: 'url(#pl-seig)', o: .34 * (k > 0 ? 1 : .6) });
+      // India: hele skorpa som én flate, og lagene i flakene oppå
+      const xe = blend(70, 250, k), bunn = rekke(xe, -520, 34, x => [x + dx, rotB(x, S)]), kropp = linje([...T, ...(k > .5 ? [[190, -30]] : []), [xe + dx, BUNN - 4], ...bunn, [-2400, BUNN]]) + 'Z';
+      b.klipp('kol-india', kropp); b.p('kropp', kropp, { fill: 'url(#pl-skorpe)', f: 'skorpa-india' });
+      b.g('indial', { 'clip-path': 'url(#kol-india)' }, () => {
+        for (let j = 1; j < 7; j++) b.p('dyp' + j, linje(rekke(-900, 220, 90, x => { const r = R[4] * (x < 20 ? Math.exp(-(((x - 20) / 150) ** 2)) : 1), a = 38 - r, c = rotB(x, S); return [x + dx, blend(a, c, j / 7) + 1.6 * ru(x * .03, j) + k * 3 * Math.sin(x / 21 + j)]; })), { fill: 'none', stroke: j % 2 ? '#7a5546' : '#efd3a6', 'stroke-width': j % 2 ? 1.3 : 4, opacity: j % 2 ? .4 : .22 });
+        for (let i = 0; i <= 4; i++) { const nr = (x0, x1, Y) => rekke(x0, x1, i ? 12 : 16, x => q.pt(x, Y, i)), L = Y => i ? FX[i] + (Y - TOPP) / TAN : -900, Rr = Y => FX[i + 1] + (Y - TOPP) / TAN; b.g('flak' + i, { f: i ? 'skyveflak' : 'forland', 'data-x': (v[i] + dx).toFixed(1) }, () => { LAG.forEach(([y1, farge], j) => { const y0 = LAG[j + 1]?.[0] ?? TOPP; b.p(`fl${i}-${j}`, linje([...nr(L(y0), Rr(y0), y0), ...nr(L(y1), Rr(y1), y1).reverse()]) + 'Z', { fill: farge, stroke: '#5f4234', 'stroke-width': .6, 'stroke-opacity': .55, ...(j === 5 && { f: 'kalkstein' }) }); }); }); }
+        b.fast('steini', () => b.p('steini1', 'M-2400 -140H300V150H-2400Z', { fill: 'url(#pl-stein)', opacity: .34 }));
+        for (let i = 1; i <= 4; i++) b.p('fork' + i, linje(rekke(-46, 46, 14, Y => q.pt(FX[i] + (Y - TOPP) / TAN, Y, i - 1))), { fill: 'none', stroke: '#3c241d', 'stroke-width': 2.2, 'stroke-linecap': 'round', o: .9 * myk(.05, .3, q.u[i]), f: 'forkastning' });
+      });
+      // Asia ligger over den skrå grensen
+      const s0 = blend(12, v[5] - 2, k), yb = blend(61, rotB(200, S), k), som = rekke(1, 0, 12, u => { const y = blend(blend(16, -58, k), yb, u); return [blend(blend(6, -3, u ** 1.4), blend(v[5] - 2, gx(yb) - dx, .32 * u + .68 * u ** 1.25), k), y]; }), A = [...rekke(s0, 620, 80, x => [x, overA(x, S)]), [900, overA(900, S)], [1300, overA(1300, S)], [2400, overA(1300, S)]], AK = som;
+      const Ab = [[2400, BUNN], [1300, rotB(1300, S)], ...rekke(900, 220, 30, x => [x, rotB(x, S)])], As = linje([...A, ...Ab, ...AK]) + 'Z'; b.klipp('kol-asia', As); b.p('asias', As, { fill: 'url(#pl-skorpe)', f: 'skorpa-asia' });
+      b.g('asial', { 'clip-path': 'url(#kol-asia)' }, () => { for (let i = 0; i < 9; i++) { const n = (i + .5) / 9; b.p('al' + i, linje([...rekke(0, 620, 84, x => [x, blend(overA(x, S), rotB(x, S), n) + k * (11 - 6 * n) * Math.exp(-(((x - 60) / 190) ** 2)) * Math.sin((x + 30 * n) / 16)]), [1300, blend(overA(1300, S), rotB(1300, S), n)], [2400, blend(overA(1300, S), BUNN, n)]]), { fill: 'none', stroke: i % 2 ? '#7d5646' : '#f4dfb6', 'stroke-width': i % 2 ? 1.5 : 5, opacity: i % 2 ? .45 : .34 }); } b.fast('steina', () => b.p('steina1', 'M-10 -140H2400V150H-10Z', { fill: 'url(#pl-stein)', opacity: .4 })); });
+      b.p('sutur', linje([[s0, overA(s0, S)], ...[...AK].reverse()]), { fill: 'none', stroke: '#3c241d', 'stroke-width': 2, o: .8 * k });
+      // gress på slettene, og snø på toppene
+      const TT = T.filter(p => p[0] < (k > .5 ? v[1] + dx : -240 + dx)); b.p('gress', linje([...TT, [(k > .5 ? v[1] - 4 : -246) + dx, TOPP]]), { fill: 'none', stroke: '#7f8f4e', 'stroke-width': 3.2, 'stroke-linejoin': 'round' });
       b.p('gress3', linje(A), { fill: 'none', stroke: '#9a9462', 'stroke-width': 3, 'stroke-linejoin': 'round' });
+      b.p('sno', () => { const TS = [...T.filter(p => p[0] < v[5] + dx), [v[5] + 3, overA(v[5] + 3, S)]], a = [], c = []; for (let x = v[2]; x < v[5] + 2; x += 3.2) { const y = ved(TS, x), d = klem((-34 - y) * .25, 0, 9) * (.45 + 1.1 * fro(Math.round(x / 3.2) + 7)); a.push([x, y - 1.2 * klem(d)]); c.push([x, y + d]); } return linje([...a, ...c.reverse()]) + 'Z'; }, { fill: '#fafcfc', o: myk(.4, .75, k) });
+      b.p('omriss', linje(T), { fill: 'none', stroke: '#4c372d', 'stroke-width': 1, opacity: .5 });
       // vannet mellom dem
-      b.g('vann', { o: 1 - myk(0, .16, k) }, () => { const kl = rekke(-252, 44, 22, x => [kv(x), yFlat(x)]); b.p('vann1', linje([[kv(-252), 0], [8, 0], [6, -2], [20, 20], [0, 62], ...rekke(0, kv(44), 6, x => [x, PL.topp(x) - 1]), ...kl.reverse()]) + 'Z', { fill: 'url(#pl-vann)', opacity: .9, f: 'hav' }); });
-      // varmt berg nede i skorpa. Det finnes ingen vei opp til overflata
-      b.g('granitt', { o: S.smelt, f: 'smelte-i-skorpa' }, () => { b.p('gr0', 'M30 40h150v96h-150z', { fill: 'url(#pl-smelte)', opacity: .8 }); for (const [x, y, rx, ry] of [[88, 92, 15, 5.5], [118, 82, 11, 4.5], [100, 72, 9, 6]]) b.e('ellipse', `gr${x}`, { cx: x, cy: y, rx, ry, fill: '#f6b27a', stroke: '#b5573a', 'stroke-width': 1.3 }); });
-      b.g('piler', { o: S.pil }, () => { pil(b, 'kp1', -250, 82, 0, 96); pil(b, 'kp2', 330, 86, 180, 70); });
-      b.g('skjelv', { o: S.skj > .001 ? 1 : 0 }, () => FOK.forEach(([x, y], i) => { const u = S.skj * FOK.length - i, v = klem(u), q = u > 0 && u < 2.2 ? Math.sin(klem(u / 2.2) * Math.PI) : 0; b.g('kf' + i, { o: v, transform: `translate(${x} ${y})`, f: 'fokus' }, () => { b.e('circle', 'kfr' + i, { r: (7 + 30 * klem(u / 2.2)).toFixed(1), fill: 'none', stroke: '#ffd257', 'stroke-width': 1.8, o: q * .8 }); b.e('circle', 'kfg' + i, { r: 11, fill: '#ffd257', opacity: .3 }); b.p('kfk' + i, 'M0-7.4 1.9-2.3 7.2-1.9 3 1.5 4.5 6.7 0 3.8-4.5 6.7-3 1.5-7.2-1.9-1.9-2.3Z', { fill: '#ffd257', stroke: '#2a1b12', 'stroke-width': 1.1, 'stroke-linejoin': 'round' }); }); }));
+      b.p('vann', () => linje([[-246 + dx, 0], [9, 0], [6, 16], [2, 40], [-3, 61], ...rekke(-4, 52 + dx, 8, x => [x, PL.topp(x) - 1]).filter(p => p[0] > 46 + dx), ...rekke(1, 0, 6, a => q.pt(a * 62, blend(TOPP, 28, a), 4)), ...rekke(0, -246, 18, x => q.pt(x, TOPP, 4))]) + 'Z', { fill: 'url(#pl-vann)', o: .9 * (1 - myk(0, .14, k)), f: 'hav' });
+      // et fossil i kalksteinen
+      b.g('fossil', { o: S.fos, f: 'fossil', transform: (() => { const [x, y] = q.pt(FOSSIL, -2.2, 4); return `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(1.25)`; })() }, () => { b.p('fo1', 'M0 5.4a5.4 5.4 0 1 1 5.4-5.4c0 2.9-2.1 4.6-4.4 4.6S-3 2.9-3 .7-1.400-2.700.3-2.700 3 -1.400 3 0 2 2.100.9 2.100-.9 1.300-.9.400', { fill: '#fff8e4', stroke: '#5a3a24', 'stroke-width': 1.5, 'stroke-linecap': 'round' }); });
+      // varmt berg nede i skorpa. Ingen vei opp til overflata
+      b.g('granitt', { o: S.smelt, f: 'smelte-i-skorpa' }, () => { b.p('gr0', 'M20 24h150v100h-150z', { fill: 'url(#pl-smelte)', opacity: .8 }); for (const [x, y, rx, ry] of [[88, 82, 15, 5.5], [118, 70, 11, 4.5], [72, 62, 9, 5]]) b.e('ellipse', `gr${x}`, { cx: x, cy: y, rx, ry, fill: '#f6b27a', stroke: '#b5573a', 'stroke-width': 1.3 }); });
+      b.g('mal', { o: S.mal, f: 'tykkelse' }, () => { const m = (id, x, y0, y1) => b.p(id, `M${x - 9} ${y0.toFixed(1)}h18M${x - 9} ${y1.toFixed(1)}h18M${x} ${y0.toFixed(1)}V${y1.toFixed(1)}`, { fill: 'none', stroke: '#fff', 'stroke-width': 2.4, 'stroke-linecap': 'round' }); m('mal1', MAL[0], TOPP + 2, rotB(MAL[0], S)); m('mal2', MAL[1], overA(MAL[1], S) + 2, rotB(MAL[1], S)); });
+      b.g('piler', { o: S.pil }, () => { pil(b, 'kp1', blend(-420, -190, S.lukk) , 98, 0, 96); pil(b, 'kp2', 300, 98, 180, 70); });
+      b.g('skjelv', { o: S.skj > .001 ? 1 : 0 }, () => FOK.forEach(([x, y], i) => { const u = S.skj * FOK.length - i, n = klem(u), h = u > 0 && u < 2.2 ? Math.sin(klem(u / 2.2) * Math.PI) : 0; b.g('kf' + i, { o: n, transform: `translate(${x} ${y})`, f: 'fokus' }, () => { b.e('circle', 'kfr' + i, { r: (7 + 30 * klem(u / 2.2)).toFixed(1), fill: 'none', stroke: '#ffd257', 'stroke-width': 1.8, o: h * .8 }); b.e('circle', 'kfg' + i, { r: 11, fill: '#ffd257', opacity: .3 }); b.p('kfk' + i, 'M0-7.4 1.9-2.3 7.2-1.9 3 1.5 4.5 6.7 0 3.8-4.5 6.7-3 1.5-7.2-1.9-1.9-2.3Z', { fill: '#ffd257', stroke: '#2a1b12', 'stroke-width': 1.1, 'stroke-linejoin': 'round' }); }); }));
     },
-    liv(k, S, t, T) { if (S.kol < .1) { const a = -252 - AVST * (1 - S.lukk); bolger(k, Math.max(a, T.ser[0] - 9), 7, t, { a: 1 - S.kol * 9, bredde: Math.max(1.1, 1.3 / T.s) }); } },
+    liv(k, S, t, T) { if (S.kol < .1) bolger(k, Math.max(-246 - AVST * (1 - S.lukk), T.ser[0] - 9), 9, t, { a: 1 - S.kol * 9, bredde: Math.max(1.1, 1.3 / T.s) }); },
     lever: S => S.kol < .1,
   };
 }

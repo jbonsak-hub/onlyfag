@@ -1,7 +1,7 @@
 /* Oppsettet for Fagsamtale om vær og klima. */
 import { start } from '../app.js?v=6';
 import { VaerKart } from './kart.js?v=4';
-import { figur } from './figurer.js?v=4';
+import { figur } from './figurer.js?v=5';
 import { hekt } from './lag.js?v=4';
 import { vaer } from './vaer.js?v=4';
 import { klima } from './klima.js?v=4';

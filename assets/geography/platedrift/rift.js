@@ -1,0 +1,95 @@
+/* Et kontinent deler seg: først en riftdal, så et smalt hav og til slutt et verdenshav med en midthavsrygg. Én tegning hele veien, så man ser at det er samme bevegelse.
+   Nullpunktet er havflata midt over sprekken. Nedover er pluss.
+   S: str strekking (1 riftdal, 2 dalen ligger under havnivå) · ut hvor langt sidene har glidd fra hverandre (0–1) · hav vannet strømmer inn (0–1) · torr vannet er tatt bort · varm varmt berg som stiger · gang magma · v vulkaner og innsjøer i dalen · opp kameraet løftes · pil */
+import { klem } from '../trinn/trinn.js?v=1';
+import { bland, blend, bolger, fro, gnist, linje, myk, rekke, royk, ru, skyer, ved } from './tegn.js?v=1';
+import { kjegle, legg } from './land.js?v=1';
+import { pil } from './subduksjon.js?v=1';
+const H0 = -120, VX = 46; let H = H0; const P = (x, y, f) => [VX + (x - VX) * f, H + (y - H) * f]; // H: horisonten. Den flytter seg når kameraet løftes
+export const BRED = 340; // så langt fra ryggen ligger kontinentene til slutt
+const A1 = 36, A2 = 84, T0 = -18, TAN = 1.2, BAND = 28; // hvor de skrå sprekkene når overflata, høyden på landet, hellingen på sprekkene
+const VULK = [[.3, -9, 30, 50], [.56, 10, 32, 54]]; // avstand, side, halv bredde og høyde
+const LAG = [[10, '#96705d'], [3, '#b58a6b'], [-3, '#d0a97f'], [-9, '#a67d64'], [-14, '#dcbb90'], [T0, '#c49a72']]; // oversiden av hvert lag
+const ALDER = ['#edbd83', '#c9d4aa', '#a2c5b1', '#82b3aa', '#6a9fa3', '#578c98', '#477b8b', '#3e7183', '#396879', '#345e70'];
+/** Fargen viser hvor gammel havbunnen er: varm og ung ved ryggen, kald og gammel lengst ute */
+export const alder = r => { const u = klem(r / BRED) * 9, i = Math.min(8, Math.floor(u)); return bland(ALDER[i], ALDER[i + 1], u - i); };
+/** Havbunnen r fra midten: grunnest ved ryggen, dypere utover, med en dal i selve ryggen */
+export const bunnY = r => 24 + 21 * Math.sqrt(klem(r / BRED, 0, 1.3)) + 10 * (1 - myk(0, 13, r));
+const FS = [1, .9, .8, .71, .62, .54, .46, .39, .32, .26, .2, .15, .11, .075, .045, .02, .004];
+const slyng = f => 46 * (1 - f) * Math.sin(5.2 * (1 - f) + .3); // dalen svinger litt innover i bildet
+/** Alt som følger av S */
+export function form(S) {
+  const s = S.str, a = BRED * S.ut, m = myk(.05, .55, S.ut), e1 = 12 * s, e2 = 10 * s, l = 12 * Math.min(1, s), y2 = T0 - l, y1 = y2 + e2 * TAN, y0 = y1 + e1 * TAN, aa = Math.max(a, .01);
+  const B = [[a, blend(y0, 45, m) - T0], [a + e1, blend(y1, 15, m) - T0], [a + e1 + e2, blend(y2, -13, m) - T0]], Y = [blend(y0, 40, m), blend(y1, 10, m), blend(y2, -8, m)]; // hvor langt hver blokk er flyttet, og høyden på overflata
+  const q1 = a + A1, q2 = q1 + e1 + 34 * m, q3 = q2 + A2 - A1, q4 = q3 + e2 + 24 * m, fj = blend(T0, -12, m);
+  const land = [[a, Y[0], 0], [q1 - 5, Y[0], 1], [blend(q1, q2, .22), blend(Y[0], Y[1], .13), 1], [blend(q1, q2, .8), blend(Y[0], Y[1], .9), 2], [q2 + 5, Y[1], 3], [q3 - 5, Y[1], 1], [blend(q3, q4, .22), blend(Y[1], Y[2], .13), 1], [blend(q3, q4, .8), blend(Y[1], Y[2], .9), 2], ...[4, 26, 64, 130, 260, 700, 2400].map(d => [q4 + d, blend(Y[2], fj, 1 - Math.exp(-d / 110)), 2])]; // det siste tallet: slags flate utover fra punktet (0 og 3 flatt, 1 skrent, 2 slette)
+  const hav = []; if (a > 1) { for (const r of [0, 4, 9, 14]) if (r < a) hav.push(r); for (let r = a % BAND; r < a; r += BAND) if (r > 15) hav.push(r); hav.sort((p, q) => p - q); }
+  const sk0 = blend(58 - 8 * Math.min(1, s) - 6 * klem(s - 1), bunnY(aa) + 11, myk(0, .06, S.ut)), pl0 = blend(132 - 72 * Math.min(1, s), havplate(aa), myk(0, .06, S.ut)), g = 90 + 60 * m;
+  return { s, a, m, B, Y, land, hav, skB: x => { const X = Math.abs(x); return X < a ? bunnY(X) + 11 : 58 - (58 - sk0) * Math.exp(-(((X - a) / g) ** 2)); }, plB: x => { const X = Math.abs(x); return X < a ? havplate(X) : 132 - (132 - pl0) * Math.exp(-(((X - a) / 165) ** 2)); } };
+}
+const havplate = r => bunnY(r) + 17 + 66 * Math.sqrt(klem(r / BRED, 0, 1.3)) - 9 * (1 - myk(0, 13, r));
+
+export function rift() {
+  const TRE = Array.from({ length: 74 }, (_, i) => ({ f: [.97, .82, .68, .55, .44, .35][i % 6] * (1 - .05 * fro(i)), side: i % 2 ? 1 : -1, d: 8 + 330 * fro(i * 2.3) ** 1.3, h: 7 + 5 * fro(i * 3.1) }));
+  return {
+    bygg(b, S) {
+      const F = form(S), { a, land, hav, m, Y } = F, { skB, plB } = F; H = H0 - 120 * (S.opp || 0); const loft = { transform: `translate(0 ${(H - H0).toFixed(1)})` };
+      b.fast('bak', () => { b.fast('defs', () => `<defs><linearGradient id="ri-sjo" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${H0}" y2="0"><stop offset="0" stop-color="#b4d3da"/><stop offset=".2" stop-color="#7fb7c8"/><stop offset="1" stop-color="#3f8ba8"/></linearGradient><linearGradient id="ri-dis" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${H0}" y2="${H0 + 50}"><stop offset="0" stop-color="#d5e2e4" stop-opacity=".92"/><stop offset="1" stop-color="#d5e2e4" stop-opacity="0"/></linearGradient><radialGradient id="ri-varm"><stop offset="0" stop-color="#f0a266" stop-opacity=".95"/><stop offset=".3" stop-color="#d97a48" stop-opacity=".72"/><stop offset=".65" stop-color="#a9553d" stop-opacity=".34"/><stop offset="1" stop-color="#8a4a3c" stop-opacity="0"/></radialGradient></defs>`);
+        b.p('himmel', 'M-4000 -2600H4200V40H-4000Z', { fill: 'url(#pl-himmel)' }); b.p('sol', 'M150 -560H1110V200H150Z', { fill: 'url(#pl-sol)' }); }); b.g('skyene', loft, () => b.fast('sky0', () => { skyer(b, H0 - 34, 13, 5); b.p('fjernt', `M-4000 ${H0}H4200V${H0 + 190}H-4000Z`, { fill: '#b3b183' }); }));
+      // landskapet bak snittet: profilen trukket innover mot horisonten. Det som ligger lengst ut til sidene tegnes først
+      const flater = []; for (const t of [-1, 1]) { const R = [...hav.map(r => [r, bunnY(r), 9]), ...land]; for (let i = 0; i < R.length - 1; i++) flater.push([t, i, R[i], R[i + 1]]); }
+      const veien = (t, i, [x, y, slag]) => FS.map(f => { const w = (slag === 9 ? 1.2 : x - a > A2 + 120 ? 0 : 4.5) * f * ru(f * 17 + 3, i + (t > 0 ? 40 : 0)) * myk(1, .9, f); return P(t * x + slyng(f) + w, y, f); }), kant = new Map(), vk = (t, i, p) => { const k = t * (i + 1); if (!kant.has(k)) kant.set(k, veien(t, i, p)); return kant.get(k); };
+      b.g('land', { f: 'landskap' }, () => { for (let i = 40; i >= 0; i--) for (const t of [-1, 1]) { const id = `la${t}${i}`, fl = flater.find(v => v[0] === t && v[1] === i); if (!fl) { b.p(id, '', { o: 0 }); continue; } const [, , p, q] = fl, slag = p[2], farge = slag === 9 ? alder((p[0] + q[0]) / 2) : i === hav.length - 1 && a > 1 ? alder(a) : slag === 1 ? bland(t > 0 ? '#c09a70' : '#83654c', '#8fa49f', m * .5) : slag === 2 ? '#aeab68' : bland('#b7a873', '#7f9c97', m * .8); b.p(id, linje([...vk(t, i, p), ...vk(t, i + 1, q).slice().reverse()]) + 'Z', { fill: farge, stroke: farge, 'stroke-width': .5, o: 1, f: slag === 9 ? 'havbunn-flate' : 'land-flate' }); } });
+      // kløfter og lag i skrentene
+      b.g('kloft', { o: myk(.15, .5, S.str) * (1 - myk(0, .3, m)) * .9 }, () => { const sk = [[land[1], land[4]], [land[5], land[8]]], pkt = (t, [p, q], u, f) => P(t * blend(p[0], q[0], u) + slyng(f), blend(p[1], q[1], u), f); let mork = '', lys = '', lag = ''; for (const t of [-1, 1]) sk.forEach((v, j) => { for (let i = 0; i < 40; i++) { const f = .99 * (1 - i / 40) ** 1.25 + .02, w = .012 * f * (fro(i + j * 50) - .2), d = linje([pkt(t, v, .97, f), pkt(t, v, .55, f - w), pkt(t, v, .04 + .2 * fro(i * 3 + j), f + w * .6)]); if (i % 3) mork += d; else lys += d; } for (const u of [.42, .72]) lag += linje(FS.slice(0, 14).map(f => pkt(t, v, u + .04 * ru(f * 20, j), f))); }); b.p('kl1', mork, { fill: 'none', stroke: '#4b3022', 'stroke-width': 1, 'stroke-linecap': 'round', opacity: .42 }); b.p('kl2', lys, { fill: 'none', stroke: '#e9cfa2', 'stroke-width': 1, 'stroke-linecap': 'round', opacity: .4 }); b.p('kl3', lag, { fill: 'none', stroke: '#f0d9ae', 'stroke-width': .9, opacity: .34 }); });
+      // små rygger i havbunnen, slik at man ser at den flytter seg utover
+      b.p('rygger', () => { let d = ''; for (const t of [-1, 1]) for (let j = 1; j < 26; j++) { const r = a - j * 13.4; if (r < 16) break; d += linje(FS.slice(0, 15).map(f => P(t * r + slyng(f) + 1.2 * f * ru(f * 15, j), bunnY(r), f))); } return d; }, { fill: 'none', stroke: '#14333d', 'stroke-width': .8, opacity: .2, o: S.torr });
+      b.p('akse', () => linje([...FS.slice(0, 15).map(f => P(-4 * f + slyng(f), bunnY(3), f)), ...FS.slice(0, 15).reverse().map(f => P(4 * f + slyng(f), bunnY(3), f))]) + 'Z', { fill: '#ff9a4a', o: .85 * S.torr * myk(.1, .2, S.ut), f: 'rygg-akse' });
+      // innsjøer i dalen
+      b.p('sjoer', () => [[.82, .12, 14, -5], [.42, .075, 15, 6], [.2, .05, 15, -4]].map(([fc, fw, w, x0]) => { const K = [], L = []; for (let i = 0; i <= 12; i++) { const u = i / 12 * 2 - 1, f = fc + fw * u, h = w * Math.sqrt(1 - u * u) * (.8 + .3 * ru(u * 3, fc * 10)); K.push(P(x0 - h + slyng(f), Y[0] - .2, f)); L.push(P(x0 + h * .9 + slyng(f), Y[0] - .2, f)); } return linje([...K, ...L.reverse()]) + 'Z'; }).join(''), { fill: '#5fa6bd', stroke: '#dfeee4', 'stroke-width': .8, 'stroke-opacity': .6, o: S.v * (1 - myk(0, .15, S.hav)), f: 'innsjo' });
+      // havet kommer inn fra horisonten og fram mot oss
+      const K0 = [...land].filter(p => p[1] > .5), strand = (() => { for (let i = 1; i < land.length; i++) if (land[i][1] <= 0 && land[i - 1][1] > 0) { const u = land[i - 1][1] / (land[i - 1][1] - land[i][1]); return blend(land[i - 1][0], land[i][0], u); } return 0; })();
+      b.p('sjoflate', () => { const ff = FS.filter(f => f < S.hav), g = [S.hav, ...ff], sp = S.hav < 1 ? .28 : 1; return linje([...g.map((f, i) => P(-strand * (i ? 1 : sp) + slyng(f), 0, f)), ...g.map((f, i) => P(strand * (i ? 1 : sp) + slyng(f), 0, f)).reverse()]) + 'Z'; }, { fill: 'url(#ri-sjo)', stroke: '#e6f3f1', 'stroke-width': 1, 'stroke-opacity': .5, o: strand > 0 && K0.length ? (1 - S.torr) * myk(0, .05, S.hav) : 0, f: 'havflate' });
+      // trær på slettene
+      b.g('traer', { o: 1 - myk(.1, .4, S.ut) }, () => { for (const t of [-1, 1]) for (let j = 5; j >= 0; j--) { const f = [.97, .82, .68, .55, .44, .35][j], dx = t * (land[8][0] - A2) * f, dy = (Y[2] - T0) * f; b.g(`tr${t}${j}`, { transform: `translate(${dx.toFixed(1)} ${dy.toFixed(1)})` }, () => b.fast(`trf${t}${j}`, () => { let st = '', kr = ''; TRE.forEach((v, i) => { if (v.side !== t || i % 6 !== j) return; const [x, y] = P(t * (A2 + v.d) + slyng(v.f), T0, v.f), h = v.h * v.f; st += `M${x.toFixed(1)} ${y.toFixed(1)}l${(.6 * v.f).toFixed(1)} ${(-h * .8).toFixed(1)}`; const w = h * .78; kr += `M${(x - w).toFixed(1)} ${(y - h * .8).toFixed(1)}q${(w * .2).toFixed(1)} ${(-h * .42).toFixed(1)} ${w.toFixed(1)} ${(-h * .42).toFixed(1)}t${w.toFixed(1)} ${(h * .42).toFixed(1)}q${(-w).toFixed(1)} ${(h * .16).toFixed(1)} ${(-2 * w).toFixed(1)} 0Z`; }); b.p(`trs${t}${j}`, st, { fill: 'none', stroke: '#4a3a29', 'stroke-width': 1.1 * f }); b.p(`trk${t}${j}`, kr, { fill: bland('#5f7040', '#b9cdd6', (1 - f) * .6) }); })); } });
+      // vulkaner i dalen
+      b.g('vulkaner', { o: myk(0, .08, S.v) * (1 - myk(.05, .14, S.ut)), f: 'riftvulkan' }, () => VULK.forEach(([f, x, w, h], i) => { const p = P(x + slyng(f), Y[0], f); b.g('rv' + i, { transform: `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) scale(1 ${Math.max(.02, S.v).toFixed(3)})` }, () => b.fast('rvf' + i, () => legg(b, 'rvk' + i + '-', kjegle({ x: 0, y: 1, b: w * f, h: h * f, f: i + 3, sno: 0, bue: 1.4, lys: '#94806a', skygge: '#5d4d45', dis: (1 - f) * .7 })))); }));
+      b.g('disen', loft, () => b.fast('dis0', () => b.p('dis1', `M-4000 ${H0}H4200V${H0 + 50}H-4000Z`, { fill: 'url(#ri-dis)' }))); b.fast('natt', () => b.p('natt1', 'M-4000 -2600H4200V60H-4000Z', { class: 'pl-natt' }));
+
+      // ---- snittet ----
+      const X = [-2400, -900, ...rekke(-620, -60, 28, x => x), ...rekke(-52, 52, 26, x => x), ...rekke(60, 620, 28, x => x), 900, 2400]; for (const x of [-a, a]) if (a > 1) X.push(x - .1, x + .1); X.sort((p, q) => p - q);
+      const sk = X.map(x => [x, skB(x)]), pl = X.map(x => [x, plB(x)]), profil = [...[...land].reverse().map(p => [-p[0], p[1]]), ...[...hav].reverse().map(r => [-r, bunnY(r)]), ...hav.map(r => [r, bunnY(r)]), ...land], ned = linje(pl) + 'L2400 2600H-2400Z';
+      b.p('mantel1', ned, { fill: 'url(#pl-mantel)' }); b.p('mantel2', ned, { fill: 'url(#pl-drag)', opacity: .8 });
+      const yg = plB(0); b.p('varmt', `M${-210} ${(yg - 46).toFixed(1)}h420v260h-420z`, { fill: 'url(#ri-varm)', o: S.varm * .85, f: 'varmt-berg' });
+      b.p('stiv', linje([...sk, ...[...pl].reverse()]) + 'Z', { fill: 'url(#pl-stiv)', f: 'plater' }); for (const [i, d] of [0, 16, 34, 54].entries()) b.p('stivh' + i, () => { const g = rekke(-a - d, a + d, 30, x => x); return linje([...g.map(x => [x, skB(x)]), ...g.reverse().map(x => [x * (1 + .1 * d / (a + 1)), plB(x)])]) + 'Z'; }, { fill: '#3f7182', o: [.5, .34, .26, .2][i] * myk(.03, .3, S.ut) }); b.p('stivs', linje([...sk, ...[...pl].reverse()]) + 'Z', { fill: 'url(#pl-seig)', opacity: .36 });
+      b.p('plk', linje(pl), { fill: 'none', stroke: '#1d1a26', 'stroke-width': 3, opacity: .24 });
+      // kontinentene: lag på lag, delt av skrå sprekker
+      const kropp = linje([...profil, ...[...sk].reverse()]) + 'Z'; b.klipp('ri-kropp', kropp); b.p('kropp', kropp, { fill: 'url(#pl-skorpe)', f: 'skorpe' });
+      b.g('lagene', { 'clip-path': 'url(#ri-kropp)' }, () => {
+        for (const t of [-1, 1]) { b.p('sand' + t, () => linje([...land.slice(0, 9).map(([x, y]) => [t * x, y - 1]), [t * (land[8][0]), 60], [t * a, 60]]) + 'Z', { fill: '#dcc793', o: m * .95 });
+          F.B.forEach(([dx, dy], i) => { const L = y => i ? [A1, A2][i - 1] - (y - T0) / TAN : 0, R = y => i < 2 ? [A1, A2][i] - (y - T0) / TAN : 2400; b.g(`bl${t}${i}`, { transform: `translate(${(t * dx).toFixed(1)} ${dy.toFixed(1)})`, f: 'blokk', 'data-ned': dy.toFixed(1) }, () => b.fast(`blf${t}${i}`, () => { LAG.forEach(([y0, farge], j) => { const y1 = LAG[j - 1]?.[0] ?? 17, bol = (x0, x1, y) => rekke(x0, x1, i === 2 ? 60 : 8, x => [t * x, y + (y === T0 ? 0 : 1.1 * ru(x * .05, j + (y === y0 ? 1 : 0) * 0 + Math.round(y)))]); b.p(`lg${t}${i}-${j}`, linje([...bol(L(y0), i === 2 ? 700 : R(y0), y0), ...(i === 2 ? [[t * 2400, y0], [t * 2400, y1]] : []), ...bol(L(y1), i === 2 ? 700 : R(y1), y1).reverse()]) + 'Z', { fill: farge, stroke: farge, 'stroke-width': .5 }); }); b.p(`ls${t}${i}`, LAG.map(([y0]) => linje(rekke(i ? [A1, A2][i - 1] - (y0 - T0) / TAN : 0, i === 2 ? 700 : [A1, A2][i] - (y0 - T0) / TAN, i === 2 ? 60 : 8, x => [t * x, y0 + (y0 === T0 ? 0 : 1.1 * ru(x * .05, Math.round(y0)))]))).join(''), { fill: 'none', stroke: '#5f4234', 'stroke-width': .7, opacity: .5 }); })); });
+          F.B.slice(1).forEach(([dx, dy], i) => b.p(`sp${t}${i}`, linje(rekke(0, 1, 8, u => { const y = T0 + 62 * u; return [t * (dx + [A1, A2][i] - (y - T0) / TAN * (1 - .25 * u * u)), y + dy]; })), { fill: 'none', stroke: '#3c241d', 'stroke-width': 2.2, 'stroke-linecap': 'round', o: .9 * myk(.02, .2, F.s) * (1 - .6 * m), f: 'forkastning' })); }
+        b.fast('steinen', () => b.p('stein1', 'M-2400 -140H2400V150H-2400Z', { fill: 'url(#pl-stein)', opacity: .38 }));
+      });
+      // havbunnsskorpe: like gammel like langt ut på begge sider
+      b.g('nybunn', { o: a > 1 ? 1 : 0, f: 'havbunnsskorpe' }, () => { const R = [...hav, a]; for (let i = 0; i < 18; i++) for (const t of [-1, 1]) { const id = `ny${t}${i}`; if (i >= R.length - 1) { b.p(id, '', { o: 0 }); continue; } const r0 = R[i], r1 = R[i + 1]; b.p(id, linje([...[r0, r1].map(r => [t * r, bunnY(r)]), ...[r1, r0].map(r => [t * r, bunnY(r) + 11])]) + 'Z', { fill: alder((r0 + r1) / 2), stroke: '#16343d', 'stroke-width': .7, 'stroke-opacity': .4, o: 1, f: 'aldersband', 'data-x': (t * r1).toFixed(1) }); } });
+      b.p('gresset', () => { let d = ''; for (const t of [-1, 1]) { const g = land.map(p => [t * p[0], p[1]]), nr = [[4, 5], [8, 14]]; if (Y[0] < 0 && a < 1) nr.unshift([0, 1]); for (const [i, j] of nr) { const q = g.slice(i, j + 1).filter(p => p[1] < 1); if (q.length > 1) d += linje(q); } } return d; }, { fill: 'none', stroke: '#8f9350', 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+      b.p('skrent', () => [-1, 1].map(t => [[1, 4], [5, 8]].map(([i, j]) => linje(land.slice(i, j + 1).map(p => [t * p[0], p[1]]))).join('')).join(''), { fill: 'none', stroke: '#6b4a37', 'stroke-width': 1.3, o: .8 * myk(.02, .2, S.str) * (1 - m) });
+      // magma
+      const y0 = a > 1 ? bunnY(0) : Y[0]; b.g('magma', { o: myk(0, .1, S.gang), f: 'magma' }, () => { const d = `M0 ${(yg + 8).toFixed(1)}L0 ${blend(yg, y0 + 1, S.gang).toFixed(1)}`; b.p('m1', d, { stroke: '#f08440', 'stroke-width': 16, opacity: .22, 'stroke-linecap': 'round' }); b.p('m2', d, { stroke: '#a8432a', 'stroke-width': 6.5, 'stroke-linecap': 'round' }); b.p('m3', d, { stroke: '#ffae54', 'stroke-width': 4, 'stroke-linecap': 'round' }); b.p('m4', d, { stroke: '#ffe29a', 'stroke-width': 1.4, 'stroke-linecap': 'round' }); });
+      // vannet foran
+      b.p('vann', () => { const d = profil.filter(p => Math.abs(p[0]) <= strand + .1); return linje([[-strand, 0], [strand, 0], ...d.reverse()]) + 'Z'; }, { fill: 'url(#pl-vann)', o: strand > 0 ? .86 * myk(.9, 1, S.hav) * (1 - S.torr) : 0, f: 'hav' });
+      b.g('piler', { o: S.pil, f: 'piler' }, () => { const x = 150 + a * .55, y = blend(86, 90, m); pil(b, 'rp1', -x, y, 180, 84); pil(b, 'rp2', x, y, 0, 84); });
+    },
+    liv(k, S, t, T) {
+      const F = form(S), a = F.a, yg = F.plB(0);
+      // varmt, fast berg stiger sakte og følger platene ut til sidene
+      if (S.varm > .01) { k.lineCap = 'round'; for (let i = 0; i < 46; i++) { const s = i % 2 ? 1 : -1, u = (t * .045 + fro(i * 3.3)) % 1, x0 = 8 + 74 * fro(i + 7), q = v => { const w = klem(v), o = myk(.38, 1, w); return [s * (x0 * (1 - .35 * w) + 250 * o ** 1.3), blend(yg + 210, yg + 20 + 26 * fro(i + 2), 1 - (1 - Math.min(1, w * 1.7)) ** 1.6) + 26 * o]; }, A = q(u), B = q(u + .035); k.globalAlpha = S.varm * .6 * Math.sin(u * Math.PI); k.strokeStyle = i % 3 ? '#ffb27a' : '#ffd9a8'; k.lineWidth = 2; k.beginPath(); k.moveTo(A[0], A[1]); k.lineTo(B[0], B[1]); k.stroke(); } k.globalAlpha = 1; }
+      if (S.gang > .1) for (let i = 0; i < 6; i++) { const u = (t * .16 + i / 6) % 1, y1 = a > 1 ? bunnY(0) : F.Y[0]; gnist(k, 0, blend(yg + 6, blend(yg, y1, S.gang), u), 6, .8 * S.gang * Math.sin(u * Math.PI)); }
+      if (S.varm > .01) for (let i = 0; i < 12; i++) { const u = (t * .06 + fro(i * 5)) % 1; gnist(k, (fro(i + 3) - .5) * 100 * (1 - u * .8), yg + 26 - 22 * u, 7, S.varm * .7 * Math.sin(u * Math.PI)); }
+      const v = S.v * (1 - myk(.05, .14, S.ut)); if (v > .05) VULK.forEach(([f, x, w, h], i) => { const p = P(x + slyng(f), F.Y[0], f); royk(k, p[0], p[1] - h * f * S.v, t, { n: 24, h: 74 * f, b: 17 * f, vind: 46 * f, a: v * .8, f: i * .4 }); });
+      const st = F.land.findIndex(p => p[1] <= 0); if (S.hav > .97 && S.torr < .9 && st > 0) { const p = F.land[st - 1], q = F.land[st], x = blend(p[0], q[0], p[1] / (p[1] - q[1])); bolger(k, Math.max(-x, T.ser[0] - 9), Math.min(x, T.ser[2] + 9), t, { a: 1 - S.torr, bredde: Math.max(1.1, 1.3 / T.s) }); }
+    },
+    lever: () => true,
+  };
+}

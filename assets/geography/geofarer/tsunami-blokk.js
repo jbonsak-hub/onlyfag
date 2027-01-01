@@ -37,14 +37,17 @@ export async function lagBlokk() {
   const kant = (m, k0, dk, n) => { const a = m.geometry.attributes.position; for (let i = 0; i < n; i++) { const k = k0 + i * dk; a.array[6 * i + 1] = b.h[k] + uDef.value * D[k]; } a.needsUpdate = true; };
   function snitt() { const { N, n, data, ut } = b; for (let i = 0; i < N; i++) { const x = -L / 2 + L * i / (N - 1); ut[0][0] = h(x, 0) + uDef.value * hev(x, 0); ut[0][1] = x; b.o.lag(x, null, 0, ut); for (let k = 0; k < n; k++) { const q = 4 * (k * N + i); data[q] = ut[k][0]; data[q + 1] = ut[k][1]; } } b.T.needsUpdate = true; }
   // Der platene sitter fast: et bånd langs flata som lyser sterkere jo mer plata er bøyd. uB er bruddet som løper oppover (0–1)
-  const las = band(90, 15, `float e=smoothstep(0.,.07,u)*smoothstep(1.,.86,u),g=exp(-v*v*9.),k=exp(-v*v*70.);c=mix(vec3(1.,.62,.16),vec3(1.,.16,.05),uS*.9);a=e*uS*(g*.62+k*.5);float b=uB*1.25-(1.-u),bl=exp(-b*b*60.)*step(.001,uB)*step(uB,.999);c=mix(c,vec3(1.,.96,.8),clamp(bl*1.6,0.,1.));a=max(a*smoothstep(0.,-.06,b*step(.001,uB)-.0001+(1.-step(.001,uB))*-1.),bl*g*1.3);`, { uS: { value: 0 }, uB: { value: 0 } }, .5); { const a = x0 + 9 * K, c = x0 + 176 * K; las.sett(u => { const x = a + (c - a) * u; return [x, plate(x)]; }); }
+  const las = band(90, 20, `float e=smoothstep(0.,.07,u)*smoothstep(1.,.86,u),g=exp(-v*v*9.),k=exp(-v*v*70.);c=mix(vec3(1.,.62,.16),vec3(1.,.16,.05),uS*.9);float b=1.-u-uB*1.2;a=e*uS*(g*.62+k*.5)*smoothstep(-.02,.05,b);
+    float gl=exp(-b*b*90.)*step(.001,uB)*step(uB,.999);c=mix(c,vec3(1.,.96,.8),clamp(gl*1.6,0.,1.));a=max(a,gl*g*1.2);`, { uS: { value: 0 }, uB: { value: 0 } }, .5); { const a = x0 + 9 * K, c = x0 + 176 * K; las.sett(u => { const x = a + (c - a) * u; return [x, plate(x)]; }); }
   // Stiplet: der havbunnen lå før plata ble bøyd
   const foer = band(160, 1.5, `float w=fract(u*uL/9.);a=smoothstep(.0,.08,w)*smoothstep(.62,.54,w)*(1.-smoothstep(.55,1.,abs(v)));`, {}, .7); { const a = x0 + 4, c = L / 2 - 2; foer.sett(u => { const x = a + (c - a) * u; return [x, h(x, 0) + .6]; }); }
+  // Pila viser hvilken vei havbunnsplata går
+  const pil = band(40, 17, `float w=fwidth(v)*1.2,s=u<.7?.36:(1.-u)/.3*.92,d=s-abs(v);a=smoothstep(-.16-w,-.16,d)*.8;c=mix(vec3(.03,.08,.13),vec3(1.),smoothstep(-w,w,d-.02));a*=smoothstep(0.,.12,u);`, {}, .6), pilSted = fl => pil.sett(u => { const x = -196 + fl + 92 * u; return [x, jevn(x) - 37]; }); pilSted(0);
   const sett = (dd, ff) => { if (dd === def && ff === flytt) return; flytt = ff; if (dd !== def) { def = uDef.value = dd; kant(b.foran, 0, 1, NX); kant(b.bak, (NZ - 1) * NX, 1, NX); kant(b.hoyre, NX - 1, NX, NZ); kant(b.venstre, 0, NX, NZ); } snitt(); };
   // Vannet
   const bunn = felt(381, 161, (u, v) => { const x = (u - .5) * L, z = (v - 1) * B; return [h(x, z), hev(x, z)]; }), rolig = felt(2, 2, () => 0);
-  const vann = new Vann({ x0: -L / 2, x1: L / 2, z0: -B, z1: 0, nx: 321, nz: 120, bunn, h: rolig, dyp: 40, klar: 17, sikt: 12, tett: .74, grunn: '#3c9fb0', dypt: '#124c78', smaa: .8, glans: .7, skala: 1, skum: .6, sideTett: .8 }); const G = new THREE.Group(); G.add(b.G, om.mesh, vann.G, las.m, foer.m);
-  return { G, b, vann, om, las, foer, T, K, L, B, h, hev, xG, x0, yG, plate, rolig, hel, sett, snitt, sted: { lat: T.lat, lon: T.lon, b: T.b, K, retning: T.retning }, y: (x, z = 0) => h(x, z) + uDef.value * hev(x, z), sim: null };
+  const vann = new Vann({ x0: -L / 2, x1: L / 2, z0: -B, z1: 0, nx: 321, nz: 120, bunn, h: rolig, dyp: 40, klar: 17, sikt: 12, tett: .74, grunn: '#3c9fb0', dypt: '#124c78', smaa: .34, glans: .7, skala: 1, skum: .6, sideTett: .8 }); const G = new THREE.Group(); G.add(b.G, om.mesh, vann.G, las.m, foer.m, pil.m);
+  return { G, b, vann, om, las, foer, pil, pilSted, T, K, L, B, h, hev, xG, x0, yG, plate, rolig, hel, sett, snitt, sted: { lat: T.lat, lon: T.lon, b: T.b, K, retning: T.retning }, y: (x, z = 0) => h(x, z) + uDef.value * hev(x, z), sim: null };
 }
 /** Bølgen over blokka: lineære gruntvannslikninger på den ekte havbunnen, ruter på 4 km. Gir ett felt (meter) for hvert 50. sekund. */
 export function regnBolge(A, T = 50 * 60, hver = 50) {

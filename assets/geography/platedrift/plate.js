@@ -12,10 +12,11 @@ export function lagPlate({ bunn, grop, ned, tykk, b1 = 300, b2 = 300, farger = [
   const inn = (s, n) => { const [x, y, f] = pkt(s); return [x - n * Math.sin(f), y + n * Math.cos(f)]; }, topp = x => x <= xb ? bunn : ved(B, x), sVed = x => { let a = 0, c = 1000; for (let i = 0; i < 24; i++) { const m = (a + c) / 2; pkt(m)[0] < x ? a = m : c = m; } return a; }, sA = sVed(0);
   const stripe = (n0, n1, s1 = 1040) => { const P = [[-2400, bunn + n0]], Q = [[-2400, bunn + n1]]; for (let s = 0; s <= s1; s += 12) { P.push(inn(s, n0)); Q.push(inn(s, n1)); } return linje([...P, ...Q.reverse()]) + 'Z'; };
   return { bunn, tykk, xb, pkt, inn, topp, sVed, sA, stripe,
-    /** Tegner plata fram til banelengden e. gli: hvor langt den har flyttet seg */
-    tegn(b, id, e, gli, { a = {}, sand = true } = {}) {
+    /** Tegner plata fram til banelengden e. gli: hvor langt den har flyttet seg. fra: er plata revet av, begynner den her */
+    tegn(b, id, e, gli, { a = {}, sand = true, fra } = {}) {
       const [x, y, f] = pkt(e), c = Math.cos(f), s = Math.sin(f), p = (n, d) => [x - s * n + c * d, y + c * n + s * d], n = tykk - SK, sh = gli * 150, k = 38;
-      b.klipp(id + '-ende', linje([p(-3000, 0), p(0, 0), p(20, 6), p(tykk - 22, 6), p(tykk, 0), p(3000, 0), p(3000, -5000), p(-3000, -5000)]) + 'Z');
+      const bak = fra == null ? [p(3000, -5000), p(-3000, -5000)] : (() => { const [X, Y, F] = pkt(fra); return [[X - 500 * Math.sin(F), Y + 500 * Math.cos(F)], [X + 200 * Math.sin(F), Y - 200 * Math.cos(F)]]; })(), v = fra == null ? 3000 : 500;
+      b.klipp(id + '-ende', linje([p(fra == null ? -v : -200, 0), p(0, 0), p(20, 6), p(tykk - 22, 6), p(tykk, 0), p(v, 0), ...bak]) + 'Z');
       b.g(id, { 'clip-path': `url(#${id}-ende)`, f: 'plate', ...a }, () => {
         b.fast(id + 'f', () => { b.p(id + 'skygge', stripe(tykk, tykk + 10), { fill: '#1d1a26', opacity: .28 }); farger.forEach((v, i) => b.p(id + 'stiv' + i, stripe(SK + n * i / 5 - .4, SK + n * (i + 1) / 5), { fill: v })); b.p(id + 'seig', stripe(SK, tykk), { fill: 'url(#pl-seig)', opacity: .5 }); b.p(id + 'skorpe', stripe(0, SK), { fill: skorpe, f: 'havbunnsskorpe' }); b.p(id + 'sk2', stripe(SK - 1.3, SK), { fill: '#1e4653', opacity: .4 }); if (sand) b.p(id + 'sand', stripe(-2.6, .6, sA + 30), { fill: '#d9c795' }); });
         // fuger og striper som følger plata, så man ser at den flytter seg

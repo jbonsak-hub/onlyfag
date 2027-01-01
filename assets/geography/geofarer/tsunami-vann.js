@@ -20,15 +20,15 @@ void main(){vQ=uv;vec2 e=1.5/max(uHn,vec2(2.)),f=flate(uv);vec3 p=vec3(uR.x+uv.x
 float gx=(flate(uv+vec2(e.x,0.)).x-flate(uv-vec2(e.x,0.)).x)/(2.*e.x*uR.z),gz=uHn.y<2.?0.:(flate(uv+vec2(0.,e.y)).x-flate(uv-vec2(0.,e.y)).x)/(2.*e.y*uR.w);
 vN=normalize(vec3(-gx,1.,-gz));vW=p;vS=f.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`;
 const TOPP_F = `precision highp float;varying vec3 vW,vN;varying vec2 vQ;varying float vS;${FELLES}${STOY}
-uniform float uTid,uTett,uKlar,uSikt,uSmaa,uGlans,uSkum,uSkala,uRygg,uGrums,uFart;uniform vec3 uGrunn,uDypt,uSol,uTopp,uHor,uGrumsF,uRyggF;uniform vec2 uGrumsX;
+uniform float uTid,uTett,uKlar,uSikt,uSmaa,uGlans,uSkum,uSkala,uRygg,uGrums,uFart,uTone,uToneH;uniform vec3 uGrunn,uDypt,uSol,uTopp,uHor,uGrumsF,uRyggF;uniform vec2 uGrumsX;
 float krus(vec2 q,float pi){vec2 t=uTid*uFart*vec2(.9,.6);return sus(q*.07+t*.23)*(1.-smoothstep(5.,14.,pi))+.55*sus(q*.17-t*.31)*(1.-smoothstep(2.,6.,pi))+.3*sus(q*.41+t.yx*.5)*(1.-smoothstep(.8,2.4,pi))+.16*sus(q*.97-t*.8)*(1.-smoothstep(.35,1.1,pi));}
 #include <common>
 void main(){float d=vW.y-bunn(vQ);if(d<=0.)discard;
   vec2 p=vW.xz*uSkala;float pi=length(fwidth(p)),e=.9+pi;float b=krus(p,pi);vec2 g=vec2(b-krus(p+vec2(e,0.),pi),b-krus(p+vec2(0.,e),pi))/e*uSmaa*2.6*smoothstep(0.,1.2,d);
   vec3 N=normalize(vN+vec3(g.x,0.,g.y)),V=normalize(cameraPosition-vW),L=normalize(uSol);float nv=max(dot(N,V),0.),F=.02+.72*pow(1.-nv,4.5);
   vec3 R=reflect(-V,N),himmel=mix(uHor,uTopp,smoothstep(0.,.75,R.y));float sp=pow(max(dot(normalize(L+V),N),0.),160.)*uGlans;
-  float k=1.-exp(-d/uKlar);vec3 c=mix(uGrunn,uDypt,k);float gr=uGrums*clamp(smoothstep(uGrumsX.x,uGrumsX.y,vW.x+70.*(sus(vW.xz*.018+uTid*.03)-.5))*(.82+.3*b),0.,1.);c=mix(c,uGrumsF*(.8+.45*b),gr*.94);c*=.58+.52*max(dot(N,L),0.);c+=uRyggF*uRygg*clamp((vW.y-uNiva)*.09,-.4,1.);
-  float a=mix(.12,uTett,1.-exp(-d/uSikt));a=mix(a,.97,gr);c=mix(c,himmel,F);a=mix(a,1.,F);
+  float k=1.-exp(-d/uKlar);vec3 c=mix(uGrunn,uDypt,k);float gr=uGrums*clamp(smoothstep(uGrumsX.x,uGrumsX.y,vW.x+70.*(sus(vW.xz*.018+uTid*.03)-.5))*(.82+.3*b),0.,1.);c=mix(c,uGrumsF*(.8+.45*b),gr*.94);c*=.58+.52*max(dot(N,L),0.);c+=uRyggF*uRygg*clamp((vW.y-uNiva)*.09,-.4,1.);float to=0.;if(uTone>0.){float q=(vW.y-uNiva)/uToneH,s=pow(clamp(abs(q),0.,1.),.75);to=s*uTone;c=mix(c,(q>0.?vec3(.93,.20,.10):vec3(.03,.10,.55))*(.62+.5*max(dot(N,L),0.)),to*.78);}
+  float a=mix(.12,uTett,1.-exp(-d/uSikt));a=mix(a,.97,gr);a=mix(a,.96,to*.8);c=mix(c,himmel,F*(1.-.55*to));a=mix(a,1.,F);
   float sk=uSkum*(1.-smoothstep(.0,1.1,d+1.5*(b-.62)+.25*sin(uTid*.9+vW.z*.11)))*smoothstep(.0,.12,d);float s2=sus(p*.55+uTid*.5)*.6+sus(p*1.3-uTid*.7)*.4;sk=max(sk,smoothstep(.34,.72,vS*(.45+1.15*s2)));
   c=mix(c,vec3(.94,.97,.99),sk*.85);gl_FragColor=vec4(c+vec3(1.,.95,.84)*sp,clamp(a+sp+sk*.85,0.,1.));
   #include <tonemapping_fragment>
@@ -37,10 +37,11 @@ void main(){float d=vW.y-bunn(vQ);if(d<=0.)discard;
 const SIDE_V = `attribute vec2 q;attribute float o;varying vec2 vQ;varying float vH,vD;varying vec3 vW;${FELLES}
 void main(){vQ=q;float h=flate(q).x,b=min(bunn(q),h);vH=h-b;vD=o*vH;vec3 p=vec3(uR.x+q.x*uR.z,mix(h,b,o),uR.y+q.y*uR.w);vW=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p+position,1.);}`;
 const SIDE_F = monster => `precision highp float;varying vec2 vQ;varying float vH,vD;varying vec3 vW;${FELLES}${STOY}
-uniform float uTid,uDyp,uSideTett,uFast,uGrums;uniform vec3 uA,uC,uGrumsF;uniform vec2 uGrumsX;${monster ? monster.hode || '' : ''}
+uniform float uTid,uDyp,uSideTett,uFast,uGrums,uTone,uToneH;uniform vec3 uA,uC,uGrumsF;uniform vec2 uGrumsX;${monster ? monster.hode || '' : ''}
 #include <common>
 void main(){if(vH<.02)discard;float w=fwidth(vD);vec3 c=mix(uA,uC,1.-exp(-vD/uDyp*2.2));c*=.97+.06*sus(vec2(vW.x+vW.z,vW.y)*.05+uTid*.04);float a=uSideTett;
   float gr=uGrums*smoothstep(uGrumsX.x,uGrumsX.y,vW.x+70.*(sus(vW.xz*.018+uTid*.03)-.5));c=mix(c,uGrumsF*(.72+.2*sus(vW.xy*.12+uTid*.2)),gr*.9);a=mix(a,.96,gr);
+  if(uTone>0.){float e=flate(vQ).x-uNiva,q=e/uToneH,k=pow(clamp(abs(q),0.,1.),.75)*uTone*exp(-vD/16.);c=mix(c,q>0.?vec3(.93,.20,.10):vec3(.05,.13,.62),k*.7);}
   ${monster ? monster.kropp : ''}
   c*=uFast>.5?.78:1.;c=mix(c,vec3(.86,.96,1.),(1.-smoothstep(w*.9,w*2.3,vD))*.92);gl_FragColor=vec4(c,a);
   #include <tonemapping_fragment>
@@ -51,7 +52,7 @@ export class Vann {
   constructor(v) {
     const { x0, x1, z0, z1, nx = 320, nz = 90 } = v; this.G = new THREE.Group(); const n = T => new THREE.Vector2(T.image.width, T.image.height);
     const U = this.U = { uTid: { value: 0 }, uH0: { value: v.h }, uH1: { value: v.h }, uHn: { value: n(v.h) }, uB: { value: v.bunn }, uBn: { value: n(v.bunn) }, uMix: { value: 0 }, uAmp: { value: v.amp ?? 1 }, uNiva: { value: v.niva ?? 0 }, uDef: { value: 0 }, uR: { value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0) },
-      uTett: { value: v.tett ?? .8 }, uKlar: { value: v.klar ?? 14 }, uSikt: { value: v.sikt ?? 10 }, uSmaa: { value: v.smaa ?? 1 }, uGlans: { value: v.glans ?? .9 }, uSkum: { value: v.skum ?? 1 }, uSkala: { value: v.skala ?? 1 }, uRygg: { value: v.rygg ?? 0 }, uGrums: { value: v.grums ?? 0 }, uFart: { value: v.fart ?? 1 },
+      uTett: { value: v.tett ?? .8 }, uKlar: { value: v.klar ?? 14 }, uSikt: { value: v.sikt ?? 10 }, uSmaa: { value: v.smaa ?? 1 }, uGlans: { value: v.glans ?? .9 }, uSkum: { value: v.skum ?? 1 }, uSkala: { value: v.skala ?? 1 }, uRygg: { value: v.rygg ?? 0 }, uGrums: { value: v.grums ?? 0 }, uFart: { value: v.fart ?? 1 }, uTone: { value: v.tone ?? 0 }, uToneH: { value: v.toneH ?? 12 },
       uGrunn: { value: C(v.grunn || '#3fa7b5') }, uDypt: { value: C(v.dypt || '#0d3d66') }, uSol: { value: new THREE.Vector3(...(v.sol || [-.55, .62, .38])) }, uTopp: { value: C(v.topp || '#6fa6d2') }, uHor: { value: C(v.hor || '#d6e7ef') }, uGrumsF: { value: C(v.grumsF || '#6f5b40') }, uRyggF: { value: C(v.ryggF || '#7fd0dc') }, uGrumsX: { value: new THREE.Vector2(...(v.grumsX || [-1e4, -9e3])) },
       uDyp: { value: v.dyp || 60 }, uSideTett: { value: v.sideTett ?? .82 }, uA: { value: C(v.sideA || '#57aec9') }, uC: { value: C(v.sideB || '#0e426f') }, ...v.monster?.uniforms };
     const g = new THREE.BufferGeometry(), P = new Float32Array(nx * nz * 3), Q = new Float32Array(nx * nz * 2), I = new Uint32Array((nx - 1) * (nz - 1) * 6); for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { Q[2 * k] = i / (nx - 1); Q[2 * k + 1] = j / (nz - 1); } for (let j = 0, k = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + nx; I[k++] = a; I[k++] = b; I[k++] = a + 1; I[k++] = a + 1; I[k++] = b; I[k++] = b + 1; } g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(Q, 2)); g.setIndex(new THREE.BufferAttribute(I, 1));

@@ -10,10 +10,10 @@ export class Rigg {
   constructor(ctx) { this.ctx = ctx; this.vent = []; }
   lagEl(id, klasse = '') { const e = document.createElement('div'); e.dataset.lag = id; e.className = klasse; this.ctx.scene.append(e); return e; }
   /** Kartet hentes første gang et steg trenger det. */
-  kart() { return this.kartP ??= (async () => { const el = this.lagEl('kart', 'kartlag'), verden = lesLand(await (await fetch('/assets/geography/geokampen/data/land.json?v=1')).json()), K = this.K = new Kart(el, { verden, klikk: (p, px) => this.kartklikk?.(p, px) }); K.grenser = K.visGrenser = 1; K.etterBilde = () => { this.tegnKartmerker(); this.tegnOver(); }; await K.klar; this.friK(); return K; })(); }
+  kart() { return this.kartP ??= (async () => { const el = this.lagEl('kart', 'kartlag'), verden = lesLand(await (await fetch('/assets/geography/geokampen/data/land.json?v=1')).json()), K = this.K = new Kart(el, { verden, klikk: (p, px) => this.kartklikk?.(p, px) }); K.grenser = K.visGrenser = 1; K.etterBilde = () => { this.tegnKartmerker(); this.tegnOver(); }; K.vedFlybilde = paa => { this.kred ??= Object.assign(document.createElement('p'), { className: 'flyfoto', textContent: 'Flybilde: Esri, Maxar, Earthstar Geographics' }); el.append(this.kred); this.kred.hidden = !paa; this.friK(); }; await K.klar; this.friK(); return K; })(); }
   motor() { if (!this.M) { const el = this.lagEl('3d', 'b3'); this.M = new Motor(el, { rolig: this.ctx.rolig.matches }); this.M.vedMaal = () => this.ctx.be(); this.M.grov = innerWidth < 700 ? .8 : 1; this.M.maal(); el.addEventListener('pointermove', () => this.M.skitten && this.ctx.be()); } return this.M; }
   fri(f) { this.f = f; if (this.M) this.M.fri = f; this.friK(); }
-  friK(ms = 0) { if (this.K && this.f) { const [v, t, h, b] = this.f; this.K.sett({ v, t, h, b }, ms); } }
+  friK(ms = 0) { if (this.K && this.f) { const [v, t, h, b] = this.f; this.K.sett({ v, t, h, b }, ms); if (this.kred) this.kred.style.bottom = (innerWidth < 700 ? b : 0) + 5 + 'px'; } }
   vis(id, straks) { if (id !== this.paa) this.borteT = performance.now() + 800; this.paa = id; this.ctx.vis(id, straks); }
   /** v: { p: [lat, lon], km, ms, straks, lag: { plater: true }, boks, figurer, naaler, grenser, visning } */
   async visKart(v, straks) {
