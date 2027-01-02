@@ -561,7 +561,7 @@ function mount(topic, interactiveTasks, setTestMode) {
 // Oppgaver med egne figurer og data lastes for seg, så resten av siden er klar med en gang. Kommer de ikke, vises de andre oppgavene.
 function flett(tema, nye) {
   const liste = practiceQuestions[tema];
-  for (const { etter, oppgave } of nye) liste.splice(etter ? liste.findIndex(question => question.id === etter) + 1 : 0, 0, oppgave);
+  for (const { etter, oppgave } of nye) liste.splice(etter ? liste.findIndex(question => question.id === etter) + 1 || liste.length : 0, 0, oppgave);
 }
 function start(tema, last, interaktive, vis) {
   last.then(({ nye, oppgaver }) => { if (oppgaver) practiceQuestions[tema] = oppgaver; else flett(tema, nye); }).catch(() => {}).then(() => {
