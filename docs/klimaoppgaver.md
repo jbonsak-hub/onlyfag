@@ -60,6 +60,7 @@ Testen sjekker at alle begrepene i begrepslista for klima er brukt i minst én o
 
 - `still: { min, maks, fasit, lavt, hoyt }`: eleven drar glideren til riktig tid, dato eller verdi. `omraader: [[fra, til], …]` brukes når flere områder er riktige.
 - `pek` i et diagram: `mal: [{ x: [fra, til] }]` i aksens enheter.
+- `pek` i et værkart bør bruke `mal: { ved: … }`, så svaret vurderes mot de samme tallene som eleven ser. Se «Klikk som er riktige, skal godtas» i `docs/kartoppgaver.md`.
 - `plasser` kan ha `{ r: nr }` for å legge brikken på et diagram eller bilde.
 
 ## Lage dataene på nytt

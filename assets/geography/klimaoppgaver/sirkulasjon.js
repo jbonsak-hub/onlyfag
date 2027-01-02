@@ -1,6 +1,6 @@
 // Oppgaver om vindbelter, regnbelter, klimasoner og havstrømmer: fagstoffets punkt 9–11.
-import { MANED, S, graf, heltall, kart, klimadiagram, maliregn, manedsakse, mnd, p, paaLand, skisse, sted, storstVed, vedVerdi, verdiVed } from './felles.js?v=v3';
-import { celle, dypvann, stillehav } from './skisser.js?v=v3';
+import { MANED, S, graf, heltall, kart, klimadiagram, maliregn, manedsakse, mnd, p, paaLand, skisse, sted, storstVed, vedVerdi, verdiVed } from './felles.js?v=v4';
+import { celle, dypvann, stillehav } from './skisser.js?v=v4';
 
 const V = (lo, la) => p('k-verden', lo, la), A = (lo, la) => p('k-nordatlanteren', lo, la), I = (lo, la) => p('k-india', lo, la), Q = (lo, la) => p('k-stillehav', lo, la);
 const ostover = (p, k) => verdiVed('u', p, k), vaatest = (p, k) => MANED.map((navn, m) => [verdiVed('regn', p, k, m) ** 2, navn]).sort((a, b) => b[0] - a[0])[0]; // regnet er lagret som kvadratroten av mm i måneden

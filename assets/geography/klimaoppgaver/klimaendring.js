@@ -1,6 +1,6 @@
 // Oppgaver om klimaendringer: fagstoffets punkt 12–16.
-import { S, aarsakse, foto, graf, kart, p, skisse, sted, storstVed, tall, verdiVed } from './felles.js?v=v3';
-import { iskjerne, karbon, sloyfe } from './skisser.js?v=v3';
+import { S, aarsakse, foto, graf, kart, p, skisse, sted, storstVed, tall, verdiVed } from './felles.js?v=v4';
+import { iskjerne, karbon, sloyfe } from './skisser.js?v=v4';
 
 const V = (lo, la) => p('k-verden', lo, la), B = (lo, la) => p('k-bengal', lo, la), verden = (alt, spec) => kart('k-verden', { alt, ...spec });
 const Klimafigur = foto('', 1).klasse, bilder = (alt, forhold, liste, spec) => ({ klasse: Klimafigur, fast: true, kol: liste.length, forhold, alt, ruter: liste.map(([navn, tekst]) => ({ src: foto(navn, forhold).src, navn: tekst, forhold })), ...spec });

@@ -1,7 +1,7 @@
 // Terrengkart til oppgavene: zoom, punkter, linjer, profil, linjal og fasit tegnet rett i kartet.
 // Posisjoner er prosent av kartet: [0, 0] er øverst til venstre, [100, 100] nederst til høyre.
-import { Omland } from './omland.js?v=k7';
-import { intro } from './intro.js?v=k7';
+import { Omland } from './omland.js?v=k8';
+import { intro } from './intro.js?v=k8';
 
 const V = 'k7';
 const mappe = new URL('./kart/', import.meta.url);
@@ -283,6 +283,8 @@ const kanRulle = node => {
   return false;
 };
 export const plasser = (node, [u, v]) => { node.style.left = u + '%'; node.style.top = v + '%'; };
+// Plassen kan også være en funksjon av figuren, når figuren selv vet hvor ting er.
+export const plassI = (kart, node, pos) => { if (typeof pos !== 'function') { plasser(node, pos); return pos; } const p = pos(kart); plasser(node, p); kart.bevegelige?.push([node, pos]); return p; };
 
 // Profil: høyde langs en linje, eventuelt med jordskjelv i dypet.
 export class Profil {

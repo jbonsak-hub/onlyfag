@@ -1,8 +1,8 @@
 import { earthFigure, earthLabels } from './earth.js?v=20261203-1';
 import { plateColumns, plateRows } from './plates.js?v=20261206-2';
 import { landscapeFigure, landscapeTimeline, landformSorts } from './outer.js?v=20261207-2';
-import { renderFigure, renderPracticeQuestion } from './practice.js?v=20261230-2';
-import { practiceQuestions } from './practice-data.js?v=20270101-1';
+import { renderFigure, renderPracticeQuestion } from './practice.js?v=20270102-1';
+import { practiceQuestions } from './practice-data.js?v=20270102-1';
 
 const make = (tag, attrs = {}, ...children) => {
   const node = document.createElement(tag);
@@ -558,12 +558,18 @@ function mount(topic, interactiveTasks, setTestMode) {
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 }
 
-mount('indre', [['Jordas oppbygning', earthExercise], ['De store landformene', platesExercise]], mode => window.showIndreTestMode(mode));
-mount('ytre', [['Norges landskap gjennom tidene', orderExercise], ...landformSorts.map(exercise => [exercise.title, () => buildSort(exercise)])],
+// Oppgaver med egne figurer og data lastes for seg, så resten av siden er klar med en gang. Kommer de ikke, vises de andre oppgavene.
+function flett(tema, nye) {
+  const liste = practiceQuestions[tema];
+  for (const { etter, oppgave } of nye) liste.splice(etter ? liste.findIndex(question => question.id === etter) + 1 : 0, 0, oppgave);
+}
+function start(tema, last, interaktive, vis) {
+  last.then(({ nye, oppgaver }) => { if (oppgaver) practiceQuestions[tema] = oppgaver; else flett(tema, nye); }).catch(() => {}).then(() => {
+    mount(tema, interaktive, vis);
+    if (document.getElementById(tema + '-test-interaktiv')?.classList.contains('active')) document.querySelector('[data-land-practice="' + tema + '"]').click();
+  });
+}
+start('indre', import('../indreoppgaver/oppgaver.js?v=1'), [['Jordas oppbygning', earthExercise], ['De store landformene', platesExercise]], mode => window.showIndreTestMode(mode));
+start('ytre', import('../ytreoppgaver/oppgaver.js?v=1'), [['Norges landskap gjennom tidene', orderExercise], ...landformSorts.map(exercise => [exercise.title, () => buildSort(exercise)])],
   mode => window.showYtreTestMode(mode));
-// Oppgavene til vær og klima lastes for seg, så de andre temaene er klare med en gang.
-import('../klimaoppgaver/oppgaver.js?v=v3').then(({ oppgaver }) => {
-  practiceQuestions.klima = oppgaver;
-  mount('klima', [], mode => window.showKlimaTestMode(mode));
-  if (document.getElementById('klima-test-interaktiv')?.classList.contains('active')) document.querySelector('[data-land-practice="klima"]').click();
-});
+start('klima', import('../klimaoppgaver/oppgaver.js?v=v4'), [], mode => window.showKlimaTestMode(mode));

@@ -1,6 +1,6 @@
-import { Terrengkart } from '../kartoppgaver/kart.js?v=k7';
-import { Tegning } from '../kartoppgaver/tegning.js?v=k7';
-import { renderResponse, tynn } from '../kartoppgaver/svar.js?v=k7';
+import { Terrengkart } from '../kartoppgaver/kart.js?v=k8';
+import { Tegning } from '../kartoppgaver/tegning.js?v=k8';
+import { renderResponse, tynn } from '../kartoppgaver/svar.js?v=k8';
 
 function element(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
@@ -96,7 +96,7 @@ export function renderPracticeQuestion(question, parts, states, sectionId, choos
       layout.classList.toggle('has-media', Boolean(source));
     }
     const kart = partMedia.kart ? map : null;
-    kart?.rydd();
+    kart?.rydd(); kart?.deloppgave?.(part, states[index]); // figurer med flere scener stiller seg inn etter deloppgaven
     work.replaceChildren(...renderResponse(part, states[index], sectionId, kart, renderFigure));
     layout.classList.remove('introduserer', 'introdusert'); prompt.style.minHeight = '';
     if (kart?.introtekst && !introdusert.has(kart.introtekst)) introduser(kart, prompt.textContent);

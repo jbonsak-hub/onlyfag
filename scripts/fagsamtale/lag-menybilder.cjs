@@ -20,7 +20,7 @@ const KLODE = {
   const p = await c.newPage(); p.on('pageerror', e => console.log('FEIL', e.message)); await p.route(/cloudflare|usage|analytics/, r => r.abort());
   await p.goto(BASE + '/prototyper/index.html');
   for (const [navn, v] of Object.entries(BLOKK)) if (!vil.length || vil.includes(navn)) skriv(navn, await p.evaluate(async ([n, topp, bunn, w, x, y, B, H]) => {
-    const { blokk } = await import('/assets/geography/fagsamtale/blokk.js?v=2'), { BLOKKER } = await import('/assets/geography/fagsamtale/tegninger.js?v=2'), a = document.createElement('canvas'), u = document.createElement('canvas'), g = u.getContext('2d');
+    const { blokk } = await import('/assets/geography/fagsamtale/blokk.js?v=7'), { BLOKKER } = await import('/assets/geography/fagsamtale/tegninger.js?v=8'), a = document.createElement('canvas'), u = document.createElement('canvas'), g = u.getContext('2d');
     blokk(a, BLOKKER[n], w / 320 * 1.5); u.width = B; u.height = H; const s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, topp); s.addColorStop(1, bunn); g.fillStyle = s; g.fillRect(0, 0, B, H);
     const h = w * a.height / a.width, D = a.getContext('2d').getImageData(0, 0, 1 + a.width / 2 | 0, a.height).data; let bunnRad = a.height; while (!D[((bunnRad - 1) * (1 + a.width / 2 | 0) + (a.width / 2 | 0)) * 4 + 3]) bunnRad--;
     g.filter = 'blur(16px)'; g.fillStyle = 'rgba(16,28,44,.34)'; g.beginPath(); g.ellipse(x + w * .47, y + h * bunnRad / a.height, w * .47, 16, 0, 0, 7); g.fill(); g.filter = 'none'; g.imageSmoothingQuality = 'high'; g.drawImage(a, x, y, w, h);

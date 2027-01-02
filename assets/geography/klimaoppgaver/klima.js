@@ -1,8 +1,8 @@
 // Figurene i oppgavene til vær og klima: værkart med tid, bilder, tegninger og diagrammer.
-import { Terrengkart, el, klem, plasser, sv, tall } from '../kartoppgaver/kart.js?v=k7';
-import { p } from '../kartoppgaver/utsnitt.js?v=k7';
-import { Feltlag, V, hentData } from './felt.js?v=v3';
-import { Graf } from './graf.js?v=v3';
+import { Terrengkart, el, klem, plasser, sv, tall } from '../kartoppgaver/kart.js?v=k8';
+import { p } from '../kartoppgaver/utsnitt.js?v=k8';
+import { Feltlag, V, hentData } from './felt.js?v=v4';
+import { Graf } from './graf.js?v=v4';
 
 export const bilde = navn => new URL('./bilder/' + navn + '.webp?v=' + V, import.meta.url).href;
 const kilder = new URL('./KILDER.html', import.meta.url).href;

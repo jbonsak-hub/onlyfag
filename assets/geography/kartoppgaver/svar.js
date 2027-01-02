@@ -1,5 +1,5 @@
 // Svartypene i oppgavene: valg, tekst, brøk, brikker som dras på plass, og klikk i kartet.
-import { el, hentHoyder, hoydeVed, klem, lengdetekst, plasser, tall } from './kart.js?v=k7';
+import { el, hentHoyder, hoydeVed, klem, lengdetekst, plasser, plassI, tall } from './kart.js?v=k8';
 
 const stokk = liste => {
   const kopi = [...liste];
@@ -165,7 +165,7 @@ function plasserSvar(inn) {
       noder.forEach((node, i) => {
         const m = mal[i];
         node.classList.add(m.pos ? 'paa-punkt' : m.profil !== undefined ? 'paa-profil' : 'paa-rute');
-        if (m.pos) { plasser(node, m.pos); if (m.venstre ?? m.pos[0] > 72) node.classList.add('mot-venstre'); }
+        if (m.pos) { const pos = plassI(kart, node, m.pos); if (m.venstre ?? pos[0] > 72) node.classList.add('mot-venstre'); }
         (m.profil !== undefined ? kart.snittnoder[m.profil] : m.pos ? kart.ruter[m.r ?? 0].lag : kart.ruter[m.r].rot).append(node);
         kart.svarnoder.push(node);
         if (kart.ruter[m.r ?? 0]?.erFoto) kart.ruter[m.r ?? 0].rot.dataset.mal = i; // hele bildet tar imot brikken
@@ -208,7 +208,7 @@ function valgSvar({ part, state, id, kart, endret }) {
     // Når et trykk på kartet viser profilen, velges svaret bare i rutene under. Kartet får likevel fargen fra fasiten.
     if (!m.pos && kart.linjeTil) { const ramme = el('span', { class: 'kart-valg paa-rute', 'aria-hidden': 'true' }); kart.ruter[m.r].rot.append(ramme); kart.svarnoder.push(ramme); knapper.set(i, ramme); return; }
     const b = el('button', { type: 'button', class: 'kart-valg' + (m.pos ? '' : ' paa-rute'), 'aria-label': part.choices[i] }, m.navn ?? part.choices[i]);
-    if (m.pos) plasser(b, m.pos);
+    if (m.pos) plassI(kart, b, m.pos);
     b.addEventListener('click', () => velg(i)); b.addEventListener('pointerdown', e => e.stopPropagation());
     (m.pos ? kart.ruter[m.r ?? 0].lag : kart.ruter[m.r].rot).append(b); kart.svarnoder.push(b); knapper.set(i, b);
   });
@@ -302,7 +302,7 @@ export function renderResponse(part, state, sectionId, kart, figur) {
   const id = sectionId + '-response', fasitId = sectionId + '-fasit';
   const melding = el('p', { class: 'land-practice-feedback', role: 'status' }), boks = fasitboks(part, state, fasitId);
   const hoved = el('button', { type: 'button', class: 'land-action land-primary', 'aria-controls': fasitId }), vis = el('button', { type: 'button', class: 'land-action' }, 'Vis fasit');
-  const type = part.still ? stillSvar : part.pek ? pekSvar : part.plasser ? plasserSvar : part.matching ? matcheSvar : part.brok ? brokSvar : part.choices ? valgSvar : skriveSvar;
+  const type = part.svar ?? (part.still ? stillSvar : part.pek ? pekSvar : part.plasser ? plasserSvar : part.matching ? matcheSvar : part.brok ? brokSvar : part.choices ? valgSvar : skriveSvar); // svar: egen svartype fra figuren, med de samme metodene som de andre her
   const svar = type({
     part, state, id, kart, figur, sjekk: () => hoved.disabled || hoved.click(),
     endret: () => { state.revealed = false; state.sjekket = false; oppdater(); },
