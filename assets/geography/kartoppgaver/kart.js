@@ -1,7 +1,7 @@
 // Terrengkart til oppgavene: zoom, punkter, linjer, profil, linjal og fasit tegnet rett i kartet.
 // Posisjoner er prosent av kartet: [0, 0] er øverst til venstre, [100, 100] nederst til høyre.
-import { Omland } from './omland.js?v=k8';
-import { intro } from './intro.js?v=k8';
+import { Omland } from './omland.js?v=k9';
+import { intro } from './intro.js?v=k9';
 
 const V = 'k7';
 const mappe = new URL('./kart/', import.meta.url);

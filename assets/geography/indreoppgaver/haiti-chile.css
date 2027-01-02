@@ -1,0 +1,59 @@
+/* To jordskjelv i 2010 */
+/* Åtte deloppgaver på én linje, også i den smale spalten med menyen åpen */
+.land-practice-layout:has(.haiti-hus, .haiti-kart, .haiti-modell, .haiti-sorter) .land-practice-parts { flex-wrap: nowrap; gap: .25rem; }
+.geo-landforms .land-practice-layout:has(.haiti-hus, .haiti-kart, .haiti-modell, .haiti-sorter) .land-practice-part { flex: 0 1 2.3rem; min-width: 0; padding-inline: 0; }
+:is(.haiti-hus, .haiti-kart) .kart-glider[hidden], :is(.haiti-igjen, .haiti-ring)[hidden] { display: none; }
+/* Lenka til kildene under figuren */
+.klimafigur:is(.haiti-hus, .haiti-kart, .haiti-modell):has(.kart-tegning) .kart-credit { display: inline; }
+.kart-flate.klimafigur:is(.haiti-hus, .haiti-kart, .haiti-modell) { --under: 2.7rem; }
+.kart-flate.klimafigur.med-glider:is(.haiti-hus, .haiti-kart, .haiti-modell) { --under: 5.6rem; }
+@container (max-width: 60rem) { .kart-flate.klimafigur.med-glider:is(.haiti-hus, .haiti-kart, .haiti-modell) { --under: 6.5rem; } }
+/* Svaret og fargene på valgene venter til bordet har sluttet å riste. */
+.haiti-rister :is(.land-practice-answer, .land-practice-feedback) { visibility: hidden; }
+.haiti-rister .land-practice-actions { opacity: 0; pointer-events: none; }
+.haiti-rister .land-practice-choices label:is(.correct-choice, .incorrect-choice) { border-color: var(--land-line); background: none; }
+.geo-landforms .haiti-igjen { position: absolute; right: .6rem; bottom: .6rem; z-index: 3; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1.5px solid rgba(255, 255, 255, .75); border-radius: 50%; background: rgba(12, 26, 36, .78); color: #fff; cursor: pointer; }
+.haiti-igjen svg { width: 1.45rem; height: 1.45rem; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.geo-landforms .haiti-igjen:hover { background: #0c1a24; }
+/* Ringen som teller hvor mange som bor innenfor 30 kilometer. Streken tegnes i figuren, under navnene. Knappen er grepet og tallet. */
+.geo-landforms .haiti-ring { position: absolute; z-index: 2; display: block; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; color: #fff; transform: translate(-50%, -50%); touch-action: none; cursor: grab; }
+.geo-landforms .haiti-ring.dras { cursor: grabbing; }
+.haiti-ring span { position: absolute; left: 50%; top: -2rem; transform: translateX(-50%); padding: .1rem .5rem; border-radius: 999px; background: rgba(8, 20, 30, .82); font: 700 clamp(13px, 2.2cqw, 17px)/1.5 Inter, system-ui, sans-serif; white-space: nowrap; pointer-events: none; }
+/* Kortene som sorteres */
+.land-practice-work:has(.haiti-sorter) { max-width: none; }
+/* Når alle kortene er lagt, lukkes midten, og de to feltene får hele bredden. */
+.haiti-sorter { --midt: 15.5rem; display: grid; grid-template-columns: 1fr var(--midt) 1fr; gap: 1rem; min-height: 20.5rem; margin-block: .3rem .8rem; transition: grid-template-columns .45s ease, column-gap .45s ease; }
+.haiti-sorter.ferdig { grid-template-columns: 1fr 0rem 1fr; column-gap: .4rem; }
+.haiti-felt { display: flex; flex-direction: column; gap: .55rem; min-width: 0; padding: .6rem; border: 1.5px dashed var(--land-line); border-radius: .95rem; transition: background .15s, border-color .15s; }
+.haiti-felt.over { border-color: var(--land-accent); background: color-mix(in srgb, var(--land-accent) 15%, transparent); }
+.geo-landforms .haiti-felt-knapp { min-height: 2.75rem; padding: .35rem .8rem; border: 1px solid var(--land-line); border-radius: .6rem; background: var(--land-bg); color: var(--land-ink); font: 700 1rem/1.3 Inter, system-ui, sans-serif; cursor: pointer; }
+.geo-landforms .haiti-felt-knapp:hover:enabled { border-color: var(--land-accent); }
+.geo-landforms .haiti-felt-knapp:disabled { border-color: transparent; background: none; opacity: 1; cursor: default; }
+.haiti-felt-liste { display: flex; flex: 1; flex-direction: column; gap: .4rem; }
+.haiti-midt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .9rem; min-width: 0; }
+.haiti-kort-plass { position: relative; width: 100%; min-height: 13.6rem; border-radius: 1rem; }
+/* Resten av bunken skimtes under det øverste kortet. */
+.haiti-kort-plass::before, .haiti-kort-plass::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--land-line); border-radius: 1rem; background: var(--land-bg); opacity: 0; }
+.haiti-kort-plass[data-igjen="2"]::after, .haiti-kort-plass[data-igjen="3"]::after { opacity: 1; transform: translateY(.4rem) scale(.965); }
+.haiti-kort-plass[data-igjen="3"]::before { opacity: 1; transform: translateY(.8rem) scale(.93); }
+.haiti-kort { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--land-line); border-radius: 1rem; background: var(--land-bg); box-shadow: 0 .5rem 1.4rem rgba(0, 0, 0, .28); cursor: grab; touch-action: none; user-select: none; }
+.haiti-kort.dras { z-index: 5; cursor: grabbing; box-shadow: 0 1.1rem 2.2rem rgba(0, 0, 0, .38); }
+.haiti-kort svg { flex: 1; min-height: 0; width: 100%; padding: .5rem; background: linear-gradient(#33495a, #22323d); }
+.haiti-kort span { text-wrap: balance; display: grid; place-items: center; min-height: 4rem; padding: .5rem .7rem; text-align: center; font-size: 1.05rem; font-weight: 700; line-height: 1.25; }
+.ferdig .haiti-midt { visibility: hidden; }
+.haiti-kort-teller { min-height: 1.4em; font-size: .92rem; font-weight: 600; opacity: .8; }
+.geo-landforms .haiti-lite { position: relative; display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 2.85rem; padding: .2rem .7rem .2rem .2rem; border: 1.5px solid var(--land-line); border-radius: .65rem; background: var(--land-bg); color: var(--land-ink); font: 600 .95rem/1.25 Inter, system-ui, sans-serif; text-align: start; cursor: pointer; }
+.geo-landforms .haiti-lite:disabled { opacity: 1; cursor: default; }
+.haiti-lite svg { flex: none; width: 4rem; height: 2.3rem; border-radius: .45rem; background: #2a3d4a; }
+.geo-landforms .haiti-lite.riktig { border-color: var(--land-accent); }
+.geo-landforms .haiti-lite.feil { border-color: #e2523d; }
+.haiti-lite .haiti-merke { position: absolute; top: -.42rem; left: -.42rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--land-accent); fill: none; stroke: var(--land-bg); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.haiti-lite.feil .haiti-merke { background: #e2523d; stroke: #fff; }
+@container (min-width: 75rem) { .haiti-sorter { --midt: 20rem; } .haiti-kort-plass { min-height: 16.4rem; } .haiti-kort span { font-size: 1.16rem; } .geo-landforms .haiti-lite { font-size: 1.05rem; } }
+@container (max-width: 43rem) {
+  .haiti-sorter, .haiti-sorter.ferdig { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; min-height: 0; transition: none; }
+  .haiti-midt { grid-column: 1 / -1; order: -1; gap: .5rem; } .haiti-kort-plass { width: min(100%, 15rem); min-height: 11.6rem; }
+  .haiti-felt { min-height: 6rem; padding: .4rem; } .geo-landforms .haiti-lite { gap: .45rem; padding: .25rem .4rem .25rem .25rem; font-size: .84rem; } .haiti-lite svg:not(.haiti-merke) { width: 2.5rem; height: 2.2rem; }
+  .haiti-sorter.ferdig .haiti-midt { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .haiti-sorter { transition: none; } }

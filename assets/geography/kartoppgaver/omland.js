@@ -1,5 +1,5 @@
 // Omlandet: når eleven zoomer ut forbi kanten av et kart, legges større kart rundt det.
-import { omland, utsnitt } from './utsnitt.js?v=k8';
+import { omland, utsnitt } from './utsnitt.js?v=k9';
 
 // Navn, lengde- og breddegrad. Lista står etter prioritet, så de første vinner når det blir trangt.
 const steder = [

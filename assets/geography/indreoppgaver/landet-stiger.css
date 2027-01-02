@@ -1,0 +1,13 @@
+/* Hvorfor flytter stranda seg? */
+.klimafigur.landstig:has(.kart-tegning) .kart-credit { display: inline; }
+/* Plass til kildelinja under figuren */
+.kart-flate.klimafigur.landstig { --under: 2.7rem; }
+.kart-flate.klimafigur.landstig.med-glider { --under: 6.2rem; }
+/* Håndtaket som drar havet opp og ned ved klippen */
+.landstig-grep { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; display: grid; place-items: center; border-radius: 50%; background: #ffe27a; box-shadow: 0 2px 10px rgba(0, 0, 0, .45), 0 0 0 3px rgba(255, 255, 255, .85); cursor: ns-resize; pointer-events: auto; touch-action: none; z-index: 3; transition: box-shadow .15s; }
+.landstig-grep[hidden] { display: none; }
+.landstig-grep svg { width: 26px; height: 26px; fill: none; stroke: #2b2205; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.landstig-grep:is(:hover, .dras) { box-shadow: 0 3px 14px rgba(0, 0, 0, .55), 0 0 0 5px rgba(255, 255, 255, .95); }
+.landstig-grep:focus-visible { outline: 3px solid var(--land-accent); outline-offset: 5px; }
+.introduserer .landstig-grep { display: none; }
+.landstig.kan-dras .kart-rute { cursor: ns-resize; }

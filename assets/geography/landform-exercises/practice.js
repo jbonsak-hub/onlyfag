@@ -1,6 +1,6 @@
-import { Terrengkart } from '../kartoppgaver/kart.js?v=k8';
-import { Tegning } from '../kartoppgaver/tegning.js?v=k8';
-import { renderResponse, tynn } from '../kartoppgaver/svar.js?v=k8';
+import { Terrengkart } from '../kartoppgaver/kart.js?v=k9';
+import { Tegning } from '../kartoppgaver/tegning.js?v=k9';
+import { renderResponse, tynn } from '../kartoppgaver/svar.js?v=k9';
 
 function element(tag, attributes = {}, ...children) {
   const node = document.createElement(tag);

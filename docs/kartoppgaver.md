@@ -1,5 +1,7 @@
 # Kartoppgaver under Indre og Ytre krefter
 
+Oppgaver med egne animasjoner (jordas indre, episenteret og flere) er beskrevet i `docs/oppgaver-egne-figurer.md`.
+
 Oppgavene med fysiske kart ligger i `assets/geography/kartoppgaver/`. De brukes to steder i `geografi.html`:
 
 - **Oppgaver til temaet**: `indre.js` og `ytre.js` legger nye deloppgaver til oppgavene som finnes fra før (`deler`), og nye oppgaver mellom dem (`oppgaver`). Sammenslåingen skjer i `withMaps` nederst i `landform-exercises/practice-data.js`.

@@ -34,6 +34,7 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
       await page.locator(`#${tema}-sporsmal [${kort}="${tema}"]`).click();
     };
     const ga = async (page, tema, tittel, del) => {
+      await page.locator(`#landform-${tema} .land-task-picker`).waitFor();
       const valg = await page.locator(`#landform-${tema} .land-task-picker option`).allTextContents();
       const i = valg.findIndex(t => t.endsWith('. ' + tittel)); assert.ok(i >= 0, 'finner ' + tittel);
       await page.locator(`#landform-${tema} .land-task-picker`).selectOption(String(i));
@@ -49,7 +50,7 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
     await page.goto(base + '/geografi.html');
     const oversikt = await page.evaluate(async v => {
       const { practiceQuestions } = await import('/assets/geography/landform-exercises/practice-data.js?v=' + v);
-      const { intro, kjent } = await import('/assets/geography/kartoppgaver/intro.js?v=k8');
+      const { intro, kjent } = await import('/assets/geography/kartoppgaver/intro.js?v=k9');
       const ut = [];
       for (const [tema, liste] of [['indre', practiceQuestions.indre], ['ytre', practiceQuestions.ytre]])
         for (const q of liste) for (const [i, del] of (q.parts ?? [q]).entries()) {
@@ -79,6 +80,7 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
     // Introduksjonen: kartet starter langt ute, spørsmålet venter, og kartet står stille på siden mens det zoomes inn. Bare første gang.
     for (const [viewport, valg] of [[{ width: 1120, height: 640 }, {}], [{ width: 390, height: 844 }, { hasTouch: true, isMobile: true }]]) {
       const p = await side(viewport, { reducedMotion: 'no-preference', ...valg }); await apne(p, 'ytre', 'data-land-practice');
+      await p.locator('#landform-ytre .land-task-picker').waitFor();
       const r = p.locator('#landform-ytre'), nr = (await r.locator('.land-task-picker option').allTextContents()).findIndex(t => t.endsWith('. Hvor står du?'));
       await r.locator('.land-task-picker').selectOption(String(nr));
       const knapp = r.locator('.land-practice-intro button'), kart = r.locator('.kart-rute'), skala = () => kart.locator('.kart-innhold').evaluate(n => n.getBoundingClientRect().width / n.parentElement.clientWidth);

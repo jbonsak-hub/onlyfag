@@ -2,7 +2,7 @@
    start() får et oppsett: steder, tema, kart, figurer og kartlag. krefter.js er oppsettet for indre og ytre krefter, klima/oppsett.js for vær og klima. Se docs/fagsamtale-globus.md. */
 import { h } from '../geokampen/felles.js?v=4';
 import { lesLand } from '../geokampen/klode.js?v=6';
-import { lagSteg } from './svar.js?v=7';
+import { lagSteg } from './svar.js?v=8';
 
 /* O: { steder, tema: [id …] (den siste er blandet), hjem(tema), lagring, Kart, figur, LAG, hekt(X), forklar(rad, r, kart) }.
    hekt gir egne kartlag: { visLag(bruker), forklar(), klikkLag(navn, bruker), sted(), etterStart() }. */
@@ -100,12 +100,12 @@ function visSteg(i, framme) {
 }
 function bygg(st) { const q = st.q; return h('div', { class: 'steg' }, q.fakta ? h('p', { class: 'fakta' }, q.fakta) : null, h('p', { class: 'sp', tabindex: '-1' }, q.sp), q.fig ? st.fig = figur(q.fig) : null, st.felt()); }
 // En figur som forklarer svaret, kommer først når eleven har svart. Da ligger den over kartet, ved siden av kortet (over det på mobil), og kan legges ned.
-// Figurer eleven skal lese av, står i kortet på smale skjermer og når svaret gis i kartet.
+// Figurer eleven skal lese av, står i kortet på smale skjermer og når svaret gis i kartet. stor: figuren trenger mer plass og ligger alltid ved siden av kortet.
 const bred = matchMedia('(min-width:1180px)'), ved = h('aside', { class: 'ved', hidden: true, 'aria-label': 'Figur' }), vedKnapp = h('button', { type: 'button', class: 'pille', on: { click: () => vedNed(!ved.classList.contains('nede')) } }); app.append(ved);
 function vedNed(paa) { ved.classList.toggle('nede', paa); vedKnapp.setAttribute('aria-expanded', String(!paa)); vedKnapp.setAttribute('aria-label', paa ? 'Vis figuren' : 'Skjul figuren'); vedKnapp.replaceChildren(paa ? 'Vis figuren' : ikon('lukk')); }
 function figurEtter(st) { if (st.ferdig && st.q.etter && !st.fig) st.fig = figur(st.q.etter); }
 function figurSted(st) {
-  const f = st?.fig, paa = !!f && (!!st.q.etter || bred.matches && (st.ferdig || !(st.velger || st.tegner))); ved.hidden = !paa; if (!paa) ved.replaceChildren();
+  const f = st?.fig, paa = !!f && (!!st.q.etter || (bred.matches || st.q.stor) && (st.ferdig || !(st.velger || st.tegner))); ved.hidden = !paa; if (!paa) ved.replaceChildren();
   if (paa && f.parentNode !== ved) { ved.replaceChildren(f, vedKnapp); vedNed(false); } else if (f && !paa && f.parentNode !== st.el) st.el.querySelector('.sp').after(f);
 }
 bred.addEventListener('change', () => { if (na?.fase === 'steg') figurSted(na.steg[na.i]); });

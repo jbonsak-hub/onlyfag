@@ -95,6 +95,22 @@ test('kartlag og tidslinje i vær og klima', { timeout: 60000 }, async () => {
   const sett = []; for (const [t, n] of [['endring', 8], ['klima', 20]]) { await p.locator(`#tema [data-tema=${t}]`).click(); await p.waitForFunction(x => fs.na.s.tema === x, t); const her = []; for (let i = 0; i < n; i++) { her.push(await p.evaluate(() => fs.na.s.id)); await p.locator('.bunn button', { hasText: 'Et annet sted' }).click(); await p.waitForFunction(id => fs.na.s.id !== id, her.at(-1)); } assert.equal(new Set(her).size, n, t + ': stedene gjentas ikke'); sett.push(...her); }
   assert.match(await p.locator('#hjem').getAttribute('href'), /#klima-sporsmal$/); assert.deepEqual(feil, []); await c.close();
 });
+// Feil som er funnet og rettet i figuren om folder: to raske klikk hoppet over et trinn, piltastene flyttet glideren umerkelig lite, og figuren dekket tegnforklaringen på små skjermer.
+test('folden: trinn, glider og plass til tegnforklaringen', { timeout: 60000 }, async () => {
+  if (KLIMA) return;
+  const { p, c, feil } = await side({ width: 1066, height: 651 }, '#appalachene'); await p.keyboard.press('Enter'); await p.waitForFunction(() => fs.na.fase === 'steg');
+  const svar = async i => { await p.evaluate(i => { fs.na.lengst = Math.max(fs.na.lengst, i); fs.visSteg(i); }, i); await p.keyboard.press('Enter'); await p.waitForFunction(() => document.querySelector('.ved:not([hidden]) .fold')?.fold); assert.equal(await p.locator('.fold').count(), 1); }, k = () => p.evaluate(() => document.querySelector('.ved .fold').fold.k);
+  await svar(1); await p.waitForFunction(() => document.querySelector('.ved').getBoundingClientRect().right < document.getElementById('tegnforklaring').getBoundingClientRect().left);
+  assert.equal(await k(), 1); await p.locator('.fold .fneste').dblclick(); assert.equal(await k(), 2); await p.locator('.fold .fstyr span button').nth(2).click(); assert.equal(await k(), 3); assert.ok(await p.locator('.fold .fneste').isHidden(), 'siste trinn har ingen neste');
+  await svar(4); assert.equal(await k(), 5); const g = p.locator('.fold .fglid input'); await g.press('Home'); for (let i = 0; i < 5; i++) await g.press('ArrowRight'); assert.ok(await g.inputValue() >= 150, 'fem trykk på piltasten flytter glideren til ' + await g.inputValue() + ' av 1000');
+  await p.evaluate(() => fs.visSted(fs.STEDER.find(s => s.id === 'oslooyene'), { straks: true })); assert.equal(await p.locator('.fold').count(), 0); assert.deepEqual(feil, []); await c.close();
+});
+test('dobbeltklikk på «Vis svar» krysser ikke av noe', { timeout: 60000 }, async () => {
+  if (KLIMA) return;
+  const { p, c, feil } = await side({ width: 1066, height: 651 }, '#appalachene'); await p.keyboard.press('Enter'); await p.waitForFunction(() => fs.na.fase === 'steg');
+  await p.locator('#kort .bunn .hoved').dblclick(); const kryss = p.locator('#kort .punkter input'); await kryss.first().waitFor(); assert.equal(await p.locator('#kort .punkter input:checked').count(), 0);
+  await p.waitForTimeout(600); await p.locator('#kort .punkter label').first().click(); assert.ok(await kryss.first().isChecked(), 'ett klikk krysser av'); assert.deepEqual(feil, []); await c.close();
+});
 test('tastatur, stedsliste, kartlag og tema', { timeout: 60000 }, async () => {
   if (KLIMA) return;
   const { p, c, feil } = await side({ width: 1200, height: 640 }, '#marianene'); await p.keyboard.press('Enter'); await p.waitForFunction(() => fs.na.fase === 'steg');

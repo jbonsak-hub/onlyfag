@@ -1,7 +1,7 @@
 // Felles for figurene med egne animasjoner i oppgavene til indre og ytre krefter.
 // Et lerret over hele flaten, verdier som glir mykt, og nytt bilde bare når noe endrer seg. Svarbrikker, klikk og fasit virker som i kartene.
-import { el, klem, sv } from '../kartoppgaver/kart.js?v=k8';
-import { Klimafigur } from '../klimaoppgaver/klima.js?v=v4';
+import { el, klem, sv } from '../kartoppgaver/kart.js?v=k9';
+import { Klimafigur } from '../klimaoppgaver/klima.js?v=v5';
 
 export { el, klem, sv };
 export const rolig = matchMedia('(prefers-reduced-motion:reduce)');

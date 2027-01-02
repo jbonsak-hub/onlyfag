@@ -1,8 +1,8 @@
 import { earthFigure, earthLabels } from './earth.js?v=20261203-1';
 import { plateColumns, plateRows } from './plates.js?v=20261206-2';
 import { landscapeFigure, landscapeTimeline, landformSorts } from './outer.js?v=20261207-2';
-import { renderFigure, renderPracticeQuestion } from './practice.js?v=20270102-1';
-import { practiceQuestions } from './practice-data.js?v=20270102-1';
+import { renderFigure, renderPracticeQuestion } from './practice.js?v=20270102-2';
+import { practiceQuestions } from './practice-data.js?v=20270102-2';
 
 const make = (tag, attrs = {}, ...children) => {
   const node = document.createElement(tag);
@@ -582,7 +582,7 @@ function start(tema, hent, interaktive, vis) {
     if (document.getElementById(tema + '-test-interaktiv')?.classList.contains('active')) document.querySelector('[data-land-practice="' + tema + '"]').click();
   });
 }
-start('indre', () => import('../indreoppgaver/oppgaver.js?v=1'), [['Jordas oppbygning', earthExercise], ['De store landformene', platesExercise]], mode => window.showIndreTestMode(mode));
+start('indre', () => import('../indreoppgaver/oppgaver.js?v=2'), [['Jordas oppbygning', earthExercise], ['De store landformene', platesExercise]], mode => window.showIndreTestMode(mode));
 start('ytre', () => import('../ytreoppgaver/oppgaver.js?v=1'), [['Norges landskap gjennom tidene', orderExercise], ...landformSorts.map(exercise => [exercise.title, () => buildSort(exercise)])],
   mode => window.showYtreTestMode(mode));
-start('klima', () => import('../klimaoppgaver/oppgaver.js?v=v4'), [], mode => window.showKlimaTestMode(mode));
+start('klima', () => import('../klimaoppgaver/oppgaver.js?v=v5'), [], mode => window.showKlimaTestMode(mode));

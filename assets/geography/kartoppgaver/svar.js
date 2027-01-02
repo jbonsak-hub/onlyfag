@@ -1,5 +1,5 @@
 // Svartypene i oppgavene: valg, tekst, brøk, brikker som dras på plass, og klikk i kartet.
-import { el, hentHoyder, hoydeVed, klem, lengdetekst, plasser, plassI, tall } from './kart.js?v=k8';
+import { el, hentHoyder, hoydeVed, klem, lengdetekst, plasser, plassI, tall } from './kart.js?v=k9';
 
 const stokk = liste => {
   const kopi = [...liste];

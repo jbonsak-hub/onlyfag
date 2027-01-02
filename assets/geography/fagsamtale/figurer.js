@@ -1,8 +1,10 @@
 /* Figurer som støtter kartet. «fasit» vises først når svaret er gitt. Blokkdiagrammene ligger i tegninger.js og tegnes av blokk.js.
    Figurer med flere trinn går av seg selv én gang, og eleven kan velge trinn med knappene under.
+   fold:<navn> er folden som slites ned (fold.js). larvikitt er fotoet av steinen, eller en tegning der eleven flytter lyset.
    snitt:<sone> tegnes av virkelige jordskjelv, høyder og vulkaner (data/snitt.json, se scripts/fagsamtale/lag-snitt.py). */
 import { blokk } from './blokk.js?v=7';
 import { BLOKKER } from './tegninger.js?v=8';
+import { fold } from './fold.js?v=1';
 const BILDER = '/assets/geography/landform-exercises/practice-figures/', FARGE = d => d < 70 ? '#e0a400' : d < 300 ? '#e8641b' : '#a62bbd';
 let snitt; const hentSnitt = () => snitt ??= fetch(new URL('data/snitt.json?v=1', import.meta.url)).then(r => r.json());
 const svg = (h, alt, inni) => `<svg viewBox="0 0 360 ${h}" role="img" aria-label="${alt}">${inni}</svg>`;
@@ -62,6 +64,52 @@ function leire() {
   return `<svg viewBox="0 0 360 186" role="img" aria-label="Flak av leire sett i mikroskop"><defs><linearGradient id="lv" x2="0" y2="1"><stop stop-color="#cfe7f2"/><stop offset="1" stop-color="#a9d0e4"/></linearGradient></defs><rect width="360" height="162" fill="url(#lv)"/><g class="ioner">${ion.filter(p => p[1] > 8 && p[1] < 156 && p[0] > 5 && p[0] < 355).map(([x, y], i) => `<g style="--t:${(i % 9) * .05}s"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#fff" stroke="#c79a2b" stroke-width="1.3"/></g>`).join('')}</g>${S.map(flak).join('')}<rect y="162" width="360" height="24" fill="#f4f8fb"/><g transform="translate(10 174)"><circle cx="5" r="4.8" fill="#e0554b"/><path d="M2.4 0h5.2M5 -2.6v5.2" stroke="#fff" stroke-width="1.5"/>${T(14, 4, 'positiv kant', 'li')}<rect x="98" y="-4.6" width="16" height="9" rx="1" fill="#6d7b88"/><path d="M103 0h6" stroke="#fff" stroke-width="1.8"/>${T(119, 4, 'negativ side', 'li')}<circle cx="211" r="4" fill="#fff" stroke="#c79a2b" stroke-width="1.3"/>${T(220, 4, 'salt', 'li')}<rect x="262" y="-5" width="14" height="10" fill="#b5d8e9"/>${T(281, 4, 'vann', 'li')}</g></svg>`;
 }
 
+// ---------- larvikitt ----------
+/** Sett til true når fotoet ligger i bilder/larvikitt.webp. Da vises fotoet i stedet for tegningen. Testen passer på at de to stemmer. */
+export const LARVIKITT_FOTO = false;
+// Polert larvikitt: store krystaller uten ordnet form, med mørke mineraler mellom. Hvert krystall har sin egen skråning og skinner bare når lyset kommer fra riktig kant.
+const STEIN = `#version 300 es
+precision highp float; in vec2 v; out vec4 ut; uniform vec2 uB, uLys;
+float h1(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+vec2 h2(vec2 p){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
+float sus(vec2 p){ vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + 1.), f.x), f.y); }
+float sky(vec2 p){ return .53 * sus(p) + .27 * sus(p * 2.1 + 7.3) + .13 * sus(p * 4.3 + 1.7) + .07 * sus(p * 8.7 + 4.1); }
+void main(){
+  // krystallet punktet ligger i, og hvor nær de to neste er
+  vec2 p = v * uB, q = p + .10 * (vec2(sky(p * 1.7), sky(p * 1.7 + 31.)) - .5) + .085 * (vec2(sus(p * 7.), sus(p * 7. + 17.)) - .5) + .035 * (vec2(sus(p * 19.), sus(p * 19. + 17.)) - .5), g = floor(q), id, sa; float a = 9., b = 9., c3 = 9.;
+  for (int j = -2; j < 3; j++) for (int i = -2; i < 3; i++) { vec2 c = g + vec2(i, j), s = c + .5 + .96 * (h2(c + 3.) - .5), d = q - s; float w = h1(c + 11.) * 3.1416, st = mix(1., 1.75, h1(c + 23.)); vec2 e = vec2(cos(w) * d.x + sin(w) * d.y, -sin(w) * d.x + cos(w) * d.y), f = abs(e) * vec2(1. / st, st * .9);
+    float l = mix(length(f), max(f.x * 1.05 + f.y * .42, f.y * 1.16 + f.x * .10), .94) + mix(-.13, .20, h1(c + 31.)) + (h1(c + 41.) < .13 ? .22 : 0.); if (l < a) { c3 = b; b = a; a = l; id = c; sa = e; } else if (l < b) { c3 = b; b = l; } else if (l < c3) c3 = l; }
+  float kant = b - a, mork = step(h1(id + 41.), .13), r1 = h1(id + 5.), r2 = h1(id + 7.), r4 = h1(id + 13.), tv = step(.35, r4) * step((r4 - .675) * .5, sa.y), rr = mix(r1, fract(r1 * 7.3 + .37), tv * .6), t = .03 + .34 * r2, o = h1(id + 9.) * 6.2832 + tv * 2.6;
+  vec3 V = normalize(vec3(uB * .5 - p, 11.)), n = normalize(vec3(cos(o) * t, sin(o) * t, 1.)); float ring = smoothstep(.10, .55, a + .25 * (sky(p * 3.) - .5)), sone = mix(smoothstep(.28, .60, sky(p * 2.6 + id * 7.7)), mix(ring, 1. - ring, step(.5, r2)), .55);
+  float lam = .5 + .5 * sin(sa.y * 170. + 2.2 * sus(sa * 3. + id)), sil = .6 * sus(vec2(sa.x * 2.2 + id.x, sa.y * 74. + id.y)) + .4 * sus(vec2(sa.x * 5. + id.x, sa.y * 21. + id.y)), fin = .5 * sus(p * 40.) + .5 * sus(p * 85.);
+  vec3 blaa = mix(vec3(.04, .15, .62), vec3(.16, .42, .92), rr), solv = mix(vec3(.50, .72, 1.), vec3(.80, .88, .96), fract(rr * 3.7)), c = mix(vec3(.020, .026, .038), vec3(.128, .145, .172), pow(rr * .62 + .38 * sone, 1.25)) * (.88 + .16 * sil + .10 * fin);
+  for (int i = 0; i < 3; i++) { vec2 l = i == 0 ? ((uLys - .5) * 1.5 + .5) * uB : i == 1 ? uB * vec2(.12, 1.35) : uB * vec2(1.05, -.45); float st = i == 0 ? 1. : .56; vec3 H = normalize(normalize(vec3(l - p, i == 0 ? 3.2 : 4.6)) + V); float d = max(dot(H, n), 0.);
+    c += st * (blaa * pow(d, 42.) * (.16 + .78 * sone) * (.84 + .12 * lam + .18 * sil) + solv * pow(d, 210.) * (.20 + 1.15 * sone) * (.84 + .12 * lam + .20 * sil) + vec3(.05, .048, .046) * pow(max(H.z, 0.), 700.)); }
+  c *= 1. - .22 * smoothstep(.90, 1., sus(vec2(sa.y * 30. + id.x, sa.x * 1.3 + id.y))); float k = smoothstep(0., .012, kant), m = max(mork * (.5 + .5 * k), smoothstep(.125, .085, c3 - a + .10 * (sky(p * 4.) - .42)) * smoothstep(.47, .53, sky(p * 1.1 + 50.)));
+  c = mix(c, vec3(.008, .010, .010) + vec3(.022, .026, .022) * fin + vec3(.011, .015, .015) * smoothstep(.55, .9, sus(sa * vec2(2., 18.) + 9.)), m * .96) * (1. - .20 * smoothstep(.012, 0., kant) * (1. - m));
+  c = (c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14); ut = vec4(pow(clamp(c * 1.08, 0., 1.), vec3(1. / 2.2)), 1.);
+}`;
+const STEINTEKST = 'Tegning av polert larvikitt med store krystaller som skinner blått og sølvgrått';
+let stein; // lerretet deles av alle figurene, så det bare trengs ett
+function polert() {
+  if (stein) return stein; const L = document.createElement('canvas'), g = new URLSearchParams(location.search).has('utengl') ? null : L.getContext('webgl2', { alpha: false, antialias: false }); L.setAttribute('role', 'img'); L.setAttribute('aria-label', STEINTEKST); L.tabIndex = 0;
+  let U, raf = 0, x = .62, y = .5, t0 = null; const bygg = () => { const P = g.createProgram(); for (const [s, k] of [[g.VERTEX_SHADER, '#version 300 es\nout vec2 v; void main(){ v = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; gl_Position = vec4(v * 2. - 1., 0., 1.); }'], [g.FRAGMENT_SHADER, STEIN]]) { const q = g.createShader(s); g.shaderSource(q, k); g.compileShader(q); g.attachShader(P, q); } g.linkProgram(P); if (!g.getProgramParameter(P, g.LINK_STATUS)) return false; g.useProgram(P); U = ['uB', 'uLys'].map(n => g.getUniformLocation(P, n)); return true; };
+  if (!g || !bygg()) return Object.assign(document.createElement('img'), { src: new URL('data/larvikitt.webp?v=1', import.meta.url).href, alt: STEINTEKST });
+  const tegn = t => {
+    raf = 0; const w = L.clientWidth, h = L.clientHeight, D = Math.max(1.5, Math.min(2, devicePixelRatio || 1)); if (!w || !h || g.isContextLost()) return; if (L.width !== Math.round(w * D) || L.height !== Math.round(h * D)) { L.width = Math.round(w * D); L.height = Math.round(h * D); } g.viewport(0, 0, L.width, L.height);
+    if (t0 != null) { const u = Math.min(1, (t - (t0 ||= t)) / 4200), e = u * u * (3 - 2 * u); x = .12 + .50 * e; y = .2 + .3 * e; if (u < 1) be(); else t0 = null; }
+    const n = w < 420 ? 5 : 6; g.uniform2f(U[0], n * w / h, n); g.uniform2f(U[1], x, 1 - y); g.drawArrays(g.TRIANGLES, 0, 3);
+  }, be = () => { raf ||= requestAnimationFrame(tegn); }, flytt = (a, b) => { t0 = null; x = Math.max(0, Math.min(1, a)); y = Math.max(0, Math.min(1, b)); be(); };
+  L.addEventListener('pointermove', p => { const r = L.getBoundingClientRect(); flytt((p.clientX - r.left) / r.width, (p.clientY - r.top) / r.height); }); L.addEventListener('pointerdown', p => L.setPointerCapture(p.pointerId));
+  L.addEventListener('keydown', p => { const d = { ArrowLeft: [-.06, 0], ArrowRight: [.06, 0], ArrowUp: [0, -.08], ArrowDown: [0, .08] }[p.key]; if (d) { p.preventDefault(); flytt(x + d[0], y + d[1]); } });
+  L.addEventListener('webglcontextlost', p => p.preventDefault()); L.addEventListener('webglcontextrestored', () => bygg() && be()); new ResizeObserver(be).observe(L);
+  L.film = () => { if (!rolig.matches) t0 = 0; be(); }; return stein = L; // film: lyset går én gang over steinen av seg selv
+}
+function larvikitt(e) {
+  const S = document.createElement('div'), p = document.createElement('p'), T = LARVIKITT_FOTO ? Object.assign(document.createElement('img'), { src: new URL('bilder/larvikitt.webp?v=1', import.meta.url).href, alt: 'Et stykke larvikitt med store krystaller som skinner blått' }) : polert(); S.className = 'stein'; p.className = 'steinfot'; S.append(T); e.append(S, p);
+  p.innerHTML = (LARVIKITT_FOTO ? 'Larvikitt. ' : 'Tegning av larvikitt. ') + 'Krystallene er ofte så store som en tommelnegl. ' + (LARVIKITT_FOTO ? 'Foto: <a href="https://snl.no/larvikitt" target="_blank" rel="noopener">Norges geologiske undersøkelse (NGU), NLOD</a>' : T.film ? 'Flytt lyset over steinen.' : ''); T.film?.();
+}
+
 // ---------- visning ----------
 const rolig = globalThis.matchMedia?.('(prefers-reduced-motion:reduce)') || { matches: false }, ALT = { subduksjon: 'Snitt der en havbunnsplate synker ned under en annen plate og gir vulkaner', kaldera: 'Snitt gjennom en vulkan før, under og etter at toppen raste ned', hotspot: 'Plate som glir over et hotspot', rygg: 'Snitt gjennom en midthavsrygg', rift: 'Snitt gjennom en riftdal', kollisjon: 'To kontinenter kolliderer', sokkel: 'Snitt fra land og ut i dyphavet', sving: 'Snitt på tvers av en elvesving. Vannet renner mot deg', sortering: 'Snitt der en elv møter havet', vifte: 'Snitt gjennom en vifte ved foten av et fjell', breelv: 'Snitt gjennom en bre, en morene og sletta foran', vannskille: 'Fjellrygg med elver på begge sider', kroksjo: 'Tre trinn i en elvesving', landheving: 'Landet før, under og etter istida', fjordsjo: 'Tre trinn fra bre til innsjø', tsunami: 'Plategrense før, under og etter et stort jordskjelv' };
 const lerret = (s, skala = 2) => { const c = document.createElement('canvas'); c.style.aspectRatio = `360/${s.h}`; const b = blokk(c, s, skala); return { c, b }; };
@@ -89,8 +137,10 @@ function trinnvis(e, navn) {
 export function figur(f) {
   const e = document.createElement('figure'); e.className = 'fig';
   if (f.startsWith('snitt:')) { const [, k, a = 'Havet', b = 'Land'] = f.split(':'); e.innerHTML = '<svg viewBox="0 0 360 186"></svg>'; hentSnitt().then(s => { e.innerHTML = tegnSnitt(s[k], [a, b]); }).catch(() => e.remove()); }
+  else if (f.startsWith('fold:')) { e.dataset.fig = f.replaceAll(':', '-'); fold(e, f); }
+  else if (f === 'larvikitt') { e.dataset.fig = f; larvikitt(e); }
   else if (f.includes('.')) { const [fil, alt = ''] = f.split('|'); e.innerHTML = `<img src="${BILDER + fil}" alt="${alt}">`; }
   else { e.dataset.fig = f; (TRINN[f] ? trinnvis : enkel)(e, f); }
   return e;
 }
-export const FIGURER = [...Object.keys(OVER), ...Object.keys(TRINN)];
+export const FIGURER = [...Object.keys(OVER), ...Object.keys(TRINN), 'fold', 'larvikitt'];

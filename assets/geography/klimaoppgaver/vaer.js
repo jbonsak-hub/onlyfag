@@ -1,6 +1,6 @@
 // Oppgaver om vær, klima og energien fra sola: fagstoffets punkt 1–8.
-import { MND, S, aarsakse, foto, graf, kart, klimadiagram, manedsakse, p, paaLand, skisse, sted, timeakse, vedVerdi, verdiVed } from './felles.js?v=v4';
-import { bris, byge, drivhus, fronter, fønluft, okklusjon, solstråle, system, trykk } from './skisser.js?v=v4';
+import { MND, S, aarsakse, foto, graf, kart, klimadiagram, manedsakse, p, paaLand, skisse, sted, timeakse, vedVerdi, verdiVed } from './felles.js?v=v5';
+import { bris, byge, drivhus, fronter, fønluft, okklusjon, solstråle, system, trykk } from './skisser.js?v=v5';
 
 const snitt = (d, a, b) => { const v = d.filter(q => q[0] >= a && q[0] <= b).map(q => q[1]); return v.reduce((x, y) => x + y, 0) / v.length; };
 const rad = Math.PI / 180;

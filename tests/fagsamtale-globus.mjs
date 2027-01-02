@@ -6,7 +6,7 @@ import { test } from 'node:test';
 const ROT = new URL('../', import.meta.url), MAPPE = new URL('assets/geography/fagsamtale/', ROT);
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
 globalThis.fetch = async u => new Response(readFileSync(new URL(String(u).split('?')[0])));
-const { indre } = await import(MAPPE + 'indre.js'), { ytre } = await import(MAPPE + 'ytre.js'), { finn } = await import(MAPPE + 'finn.js'), SO = await import(MAPPE + 'soner.js'), { SONER } = SO, { grenserVed, naermest, retning } = await import(MAPPE + 'maaling.js'), { last } = await import(MAPPE + 'kart.js'), { vek } = await import(MAPPE + '../geokampen/klode.js'), { treff, fasitlinje, avvik } = await import(MAPPE + 'svar.js'), { FIGURER } = await import(MAPPE + 'figurer.js');
+const { indre } = await import(MAPPE + 'indre.js'), { ytre } = await import(MAPPE + 'ytre.js'), { finn } = await import(MAPPE + 'finn.js'), SO = await import(MAPPE + 'soner.js'), { SONER } = SO, { grenserVed, naermest, retning } = await import(MAPPE + 'maaling.js'), { last } = await import(MAPPE + 'kart.js'), { vek } = await import(MAPPE + '../geokampen/klode.js'), { treff, fasitlinje, avvik, vurderStrek } = await import(MAPPE + 'svar.js'), { FIGURER, LARVIKITT_FOTO } = await import(MAPPE + 'figurer.js'), { FOLDER, tilstand } = await import(MAPPE + 'fold.js'), { FORM, form } = await import(MAPPE + 'fold-form.js'), { HARDT, RETNING } = await import(MAPPE + 'fold-linjer.js');
 const STEDER = [...indre, ...ytre, ...finn], les = f => JSON.parse(readFileSync(new URL('data/' + f, MAPPE))), flater = les('flater.json'), snitt = les('snitt.json'), P = (lat, lon) => ({ lat, lon });
 const alleSpm = s => { const v = s.bygg ? { ...s, ...s.bygg() } : s, ut = [...v.spm]; for (const q of v.spm) if (q.videre) for (const z of q.mal.soner || [null]) ut.push(...q.videre(z, true).spm); return ut; };
 
@@ -30,7 +30,7 @@ test('Spørsmålene har svar, og alt de viser til finnes', () => {
     assert.ok(!(q.fig && q.etter), her + ': figur både før og etter svaret');
     for (const f of [q.fig, q.etter].filter(Boolean)) { const [a, b] = f.split(/[:|]/); if (f.startsWith('snitt:')) assert.ok(snitt[b], her); else if (a.includes('.')) assert.ok(existsSync(new URL('assets/geography/landform-exercises/practice-figures/' + a, ROT)), her); else assert.ok(FIGURER.includes(a), her); }
     // Forklaringen kommer når eleven har prøvd selv. Bare figurer som skal leses av, står der fra start.
-    if (q.fig) assert.ok(q.fig.startsWith('snitt:') || /^(inner-visual-rombeporfyr|raet-utbredelse|gjerdrum-for-etter)/.test(q.fig), her + ': figuren forklarer svaret');
+    if (q.fig) assert.ok(q.fig.startsWith('snitt:') || /^(inner-visual-rombeporfyr|raet-utbredelse|gjerdrum-for-etter|larvikitt$|fold:gjett$)/.test(q.fig), her + ': figuren forklarer svaret');
     if (q.etter) assert.doesNotMatch(q.sp, /figur/i, her);
     // Elevene har ikke lært ordet kaldera. Det blir forklart, aldri spurt etter.
     assert.doesNotMatch([q.sp, ...(q.alt || [])].join(' '), /kaldera/i, her);
@@ -118,4 +118,52 @@ test('Klikk godtas bare der svaret faktisk er', async () => {
   const is = mal('finn-innlandsis'); for (const [a, b] of [[80, -45], [76, -40], [65, -45], [-80, 20], [-75, 100], [-72, 60]]) assert.equal(await ok(is, a, b), true, `${a}, ${b} ligger på innlandsisen`); for (const [a, b] of [[65, -19], [61, 8], [78, 16], [72, -10]]) assert.equal(await ok(is, a, b), false);
   const istid = mal('istidnorge'); assert.equal(await ok(istid, 61, 9), true); assert.equal(await ok(istid, 72, -40), false, 'Grønland er ikke i Europa');
   const skjelv = mal('fukushima'); assert.equal(await ok(skjelv, 38.3, 142.4), true); assert.equal(await ok(skjelv, 38.3, 140.9), false, 'skjelvet startet i havet');
+});
+
+// Foldene: Appalachene og øyene i Oslofjorden.
+test('Folden: trinnene går over i hverandre, og ryggene er kantene av det harde laget', () => {
+  const brukt = STEDER.flatMap(s => s.bygg ? [] : s.spm).flatMap(q => [q.fig, q.etter]).filter(f => f?.startsWith('fold:')); assert.ok(brukt.length >= 5);
+  for (const f of brukt) { assert.match(f, /^fold:\w+(:[1-5](-[1-5])?)?$/); assert.ok(FOLDER.includes(f.split(':').slice(0, 2).join(':')), f); }
+  for (const [slag, side] of [['app', 1], ['oslo', -1]]) {
+    // Det eleven ser på slutten av et trinn, er det samme som i starten av det neste. Havet kan stå hvor som helst så lenge det er under landet.
+    for (let k = 1; k < 5; k++) { const a = tilstand(slag, k, 1), b = tilstand(slag, k + 1, 0); for (const n of ['klode', 'fold', 'slit', 'hell', 'pil', 'plass', 'rygg', 'spok']) assert.ok(Math.abs(a[n] - b[n]) < 1e-6, `${slag} ${k}: ${n} hopper fra ${a[n]} til ${b[n]}`); }
+    const F = form({ fold: 1, slit: 1, hell: 0 }, side), y = FORM.B * .5, P = []; for (let x = F.a + .2; x < F.b - .2; x += .02) P.push([x, F.land(x, y)]);
+    assert.ok(Math.min(...P.map(([, l]) => l.h)) > tilstand(slag, 5, 0).hav, 'havet må stige opp fra under landet');
+    const topper = P.filter(([, l], i) => i && i < P.length - 1 && l.h > .25 && l.h >= P[i - 1][1].h && l.h > P[i + 1][1].h); assert.ok(topper.length >= 4, String(topper.length));
+    for (const [x, l] of topper) assert.ok(Math.abs(l.h - l.q.z) < FORM.hard / l.q.c + .12, `ryggen ved ${x.toFixed(2)} ligger ikke på det harde laget`);
+    for (const X of [-3, 3]) { const x = F.ved(X * side); assert.ok(F.land(x, y).h < .15 && F.lag(x, y).z > .6, 'der toppen av folden var, skal det være dal'); }
+  }
+});
+
+test('Big Valley og øyene i Oslofjorden: klikk og streker blir vurdert riktig', async () => {
+  const sp = (id, i) => STEDER.find(s => s.id === id).spm[i], klikk = async (q, a, b) => treff(q.mal, P(a, b)), dal = sp('appalachene', 3), dytt = sp('oslooyene', 1), lag = sp('oslooyene', 2), strek = sp('oslooyene', 0);
+  // Dalen fortsetter mot nordøst forbi de gule linjene, og et klikk der er like riktig.
+  for (const [a, b] of [[40.605, -77.726], [40.5, -77.84], [40.63, -77.68], [40.645, -77.66], [40.66, -77.63], [40.675, -77.66], [40.69, -77.6]]) assert.ok((await klikk(dal, a, b)).ok, `${a}, ${b} er i Big Valley`);
+  for (const [a, b] of [[40.5486, -77.7521], [40.5, -77.7], [40.812, -77.797], [40.64, -77.53], [40.7, -77.72]]) { const t = await klikk(dal, a, b); assert.ok(!t.ok, `${a}, ${b}`); ord(t.tekst); }
+  // Ryggene viser ikke fra hvilken av de to sidene dyttet kom. Begge er riktige.
+  for (const [a, b, navn] of [[59.9, 10.7, 'nordvest'], [59.87, 10.76, 'sørøst'], [59.893, 10.71, 'nordvest']]) { const t = await klikk(dytt, a, b); assert.ok(t.ok, navn); assert.equal(t.sone.navn, navn); }
+  for (const [a, b] of [[59.9, 10.76], [59.87, 10.7], [59.884, 10.728]]) { const t = await klikk(dytt, a, b); assert.ok(!t.ok); ord(t.tekst); }
+  // Ryggene som vises, går samme vei som Bleikøya. Det gjør ikke alle øyene, så teksten sier ikke «de andre øyene». Pila i fasiten kommer på tvers, fra nordvest.
+  const vei = ([a, b]) => Math.atan2((b[1] - a[1]) * 55.8, (b[0] - a[0]) * 111.2) * 180 / Math.PI, pil = dytt.fasit.tegn.find(t => t.pil).l; for (const l of RETNING) assert.ok(Math.abs(vei([l[0], l.at(-1)]) - 57) < 20, `${l[0]} går ${Math.round(vei([l[0], l.at(-1)]))} grader`);
+  assert.match(strek.svar, /mange av de andre øyene/); assert.equal(dytt.tegn.length, RETNING.length); assert.equal((await klikk(dytt, ...pil[0])).sone.navn, 'nordvest'); assert.ok(Math.abs(vei(pil) - 147) < 8, 'pila går på tvers av ryggene');
+  // Det harde laget godtas på alle øyene som har det. Linja går gjennom øya den er tegnet på.
+  for (const navn of ['Bleikøya', 'Gressholmen', 'Langøyene', 'Ormøya']) for (const [, l] of HARDT.filter(h => h[0] === navn)) { const t = await klikk(lag, ...midt(l)); assert.ok(t.ok, navn); assert.equal(t.sone.navn, navn); ord(t.sone.tekst); }
+  assert.ok((await klikk(lag, 59.8805, 10.722)).ok, 'Rambergøya henger sammen med Gressholmen');
+  for (const [a, b, r] of [[59.8951, 10.7316, /startet/], [59.8901, 10.7127, /Lindøya/], [59.8895, 10.6946, /Nakholmen/], [59.8672, 10.7563, /flik/], [59.8875, 10.7285, /Klikk på en øy/]]) { const t = await klikk(lag, a, b); assert.ok(!t.ok); assert.match(t.tekst, r); ord(t.tekst); }
+  const L = await fasitlinje(strek.linje), [u, v] = [L[0][0], L[0].at(-1)], punkt = (t, nord = 0, øst = 0) => P(u.lat + (v.lat - u.lat) * t + nord / 111.2, u.lon + (v.lon - u.lon) * t + øst / 55.8), dom = (...p) => vurderStrek(p, L, strek, strek.se.km);
+  assert.equal(dom(punkt(.02), punkt(.3, .03), punkt(.7, -.03), punkt(.98)).poeng, 1, 'en strek langs øya'); assert.equal(dom(punkt(.98), punkt(.02)).poeng, 1, 'samme strek fra den andre enden');
+  for (const [navn, ...p] of [['på tvers', punkt(.5, .25, -.2), punkt(.5, -.25, .2)], ['i vannet nord for øya', punkt(0, .3, -.15), punkt(1, .3, -.15)], ['bare et lite stykke', punkt(.45), punkt(.6)], ['rett øst', punkt(0, .2), punkt(0, .2, .7)]]) assert.ok(dom(...p).poeng < 1, navn + ': ' + dom(...p).dom);
+});
+
+test('Ryggen i sikksakk henger sammen og snur tre ganger', () => {
+  const spm = STEDER.find(s => s.id === 'appalachene').spm, l = spm.find(q => /sikksakk/.test(q.sp)).tegn[0].l, km = (a, b) => Math.hypot((a[0] - b[0]) * 111.2, (a[1] - b[1]) * 84.4); assert.ok(l.every((p, i) => !i || km(p, l[i - 1]) < 16), 'linja har et hull');
+  let snu = 0, vei = 0, ytterst = l[0]; for (const p of l) { const d = (p[1] - ytterst[1]) * 84.4; if (!vei) { if (Math.abs(d) > 10) [vei, ytterst] = [Math.sign(d), p]; } else if (d * vei > 0) ytterst = p; else if (d * vei < -10) { snu++; vei = -vei; ytterst = p; } } assert.equal(snu, 3);
+  // På kloden er fjellkjeden merket, så eleven ser hvor langt det er til plategrensene.
+  assert.ok(spm.find(q => q.lag?.includes('plater')).merk.some(m => m.navn === 'Appalachene'));
+});
+
+test('Larvikitten: fotoet ligger der når det skal vises', () => {
+  const q = indre.find(s => s.id === 'oslofeltet').spm.find(q => q.fig === 'larvikitt'); assert.ok(q);
+  assert.equal(existsSync(new URL('bilder/larvikitt.webp', MAPPE)), LARVIKITT_FOTO, 'LARVIKITT_FOTO i figurer.js skal være true når fotoet ligger i bilder/, ellers false');
+  assert.ok(existsSync(new URL('data/larvikitt.webp', MAPPE)));
 });

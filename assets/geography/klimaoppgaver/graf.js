@@ -1,5 +1,5 @@
 // Diagrammer av måleserier. Hvert felt i en graf virker som en kartrute for svartypene: klikk, brikker og fasit bruker prosent av tegneflata.
-import { el, klem, sv, tall } from '../kartoppgaver/kart.js?v=k8';
+import { el, klem, sv, tall } from '../kartoppgaver/kart.js?v=k9';
 
 const FARGE = { t: 'var(--g-varm)', p: 'var(--g-vann)', c: 'var(--g-tre)', n: 'var(--g-noytral)' };
 export const farge = f => FARGE[f] ?? f ?? FARGE.t;

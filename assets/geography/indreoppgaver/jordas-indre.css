@@ -1,0 +1,63 @@
+/* Hvordan vet vi hva som er inni jorda? Klode, tidslinje, stasjoner og det eleven drar i. */
+.kart-flate.klimafigur.jordas { --under: 2.7rem; }
+.jordas .kart-rute { border-radius: .5rem; background: #070c14; }
+.klimafigur.jordas:has(.kart-tegning) .kart-credit { display: inline; }
+.jordas [hidden] { display: none !important; }
+.jordas-tid { position: absolute; left: 50%; bottom: .45rem; z-index: 3; display: flex; align-items: center; gap: .6rem; width: min(92%, 34rem); transform: translateX(-50%); color: #eaf2f8; font: 650 .9rem/1 Inter, system-ui, sans-serif; }
+.jordas .jordas-tid .jordas-spill { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #1c6fb0; color: #fff; cursor: pointer; }
+.jordas .jordas-tid .jordas-spill:hover { background: #2583c9; }
+.jordas .jordas-tid .jordas-spill:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.jordas-spill i { width: 0; height: 0; margin-left: .2rem; border: solid transparent; border-width: .48rem 0 .48rem .78rem; border-left-color: #fff; }
+.jordas-spill[data-ikon="pause"] i { width: .78rem; height: .9rem; margin: 0; border: solid #fff; border-width: 0 .26rem; }
+.jordas-spill[data-ikon="igjen"] i { width: 1rem; height: 1rem; margin: 0; border: .18rem solid #fff; border-right-color: transparent; border-radius: 50%; transform: rotate(-20deg); }
+.jordas-spill.venter { animation: jordas-vent 1.6s ease-out infinite; }
+@keyframes jordas-vent { from { box-shadow: 0 0 0 0 rgb(121 207 255 / 75%); } to { box-shadow: 0 0 0 1rem rgb(121 207 255 / 0%); } }
+/* Kontrollene tones inn sammen med tegningen, så de ikke ligger oppå navn som er på vei ut. */
+.jordas :is(.jordas-tid, .jordas-knapper, .jordas-hopp) { animation: jordas-inn .45s ease-in; }
+@keyframes jordas-inn { from { opacity: 0; } }
+.jordas-tid input { flex: 1; min-width: 0; height: 2.25rem; margin: 0; background: none; cursor: pointer; appearance: none; }
+.jordas-tid input::-webkit-slider-runnable-track { height: .36rem; border-radius: 9px; background: linear-gradient(90deg, #79cfff var(--u, 0%), rgb(255 255 255 / 28%) var(--u, 0%)); }
+.jordas-tid input::-moz-range-track { height: .36rem; border-radius: 9px; background: rgb(255 255 255 / 28%); }
+.jordas-tid input::-moz-range-progress { height: .36rem; border-radius: 9px; background: #79cfff; }
+.jordas-tid input::-webkit-slider-thumb { width: 1.15rem; height: 1.15rem; margin-top: -.4rem; border: 0; border-radius: 50%; background: #fff; appearance: none; }
+.jordas-tid input::-moz-range-thumb { width: 1.15rem; height: 1.15rem; border: 0; border-radius: 50%; background: #fff; }
+.jordas-tid input:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 6px; }
+.jordas-tid output { flex: none; min-width: 3.4rem; text-align: right; font-variant-numeric: tabular-nums; text-shadow: 0 0 4px #08111d; }
+.jordas-tid.bare-zoom { width: min(70%, 22rem); }
+.jordas-tid.bare-zoom :is(.jordas-spill, output) { display: none; }
+.jordas-tid.bare-zoom::before, .jordas-tid.bare-zoom::after { flex: none; width: 1.1rem; text-align: center; font-size: 1.3rem; }
+.jordas-tid.bare-zoom::before { content: '−'; }
+.jordas-tid.bare-zoom::after { content: '+'; }
+.jordas .jordas-hopp { position: absolute; right: .7rem; top: .7rem; z-index: 4; min-height: 2.5rem; padding: .3rem 1rem; border: 1.5px solid rgb(255 255 255 / 55%); border-radius: 99px; background: rgb(8 17 29 / 62%); color: #fff; font: 650 .92rem/1.2 Inter, system-ui, sans-serif; cursor: pointer; }
+.jordas .jordas-hopp:hover { background: rgb(20 44 66 / 88%); border-color: #fff; }
+.jordas .jordas-hopp:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.jordas-grep { position: absolute; z-index: 3; width: 3.2rem; height: 3.2rem; margin: -1.6rem 0 0 -1.6rem; border-radius: 50%; cursor: grab; touch-action: none; }
+.jordas-grep:active { cursor: grabbing; }
+.jordas-grep:focus { outline: none; }
+.jordas-grep:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+.jordas-stasjoner { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.jordas .jordas-stasjoner button { position: absolute; width: 2.4rem; height: 2.4rem; min-height: 0; margin: -1.2rem 0 0 -1.2rem; padding: 0; border: 0; border-radius: 50%; background: none; }
+.jordas .jordas-stasjoner button:focus { outline: none; }
+.jordas-knapper { position: absolute; left: 50%; bottom: 1.1rem; z-index: 3; display: flex; gap: .7rem; transform: translateX(-50%); }
+.jordas .jordas-knapper .jordas-knapp { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .3rem 1.1rem; border: 2px solid var(--f); border-radius: 99px; background: #10222f; color: #fff; font: 700 1rem/1.2 Inter, system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+.jordas .jordas-knapper .jordas-knapp:hover { background: #1b3446; }
+.jordas .jordas-knapper .jordas-knapp:active { background: var(--f); color: #10222f; }
+.jordas .jordas-knapper .jordas-knapp:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.jordas-knapp.p { --f: #79cfff; }
+.jordas-knapp.s { --f: #ffcb47; }
+.jordas-knapp span { color: var(--f); font-size: 1.25rem; }
+.jordas-knapp:active span { color: inherit; }
+.introduserer .jordas :is(.jordas-tid, .jordas-grep, .jordas-stasjoner, .jordas-knapper) { display: none; }
+.land-practice-layout:has(.jordas) .land-practice-match-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.land-practice-layout:has(.jordas) .land-practice-match-table th:first-child { width: 47%; line-height: 1.3; }
+.land-practice-layout:has(.jordas) .land-practice-match-table :is(th, td) { padding: .28rem .5rem; }
+.land-practice-layout:has(.jordas) .svar-matche { gap: .6rem; }
+.land-practice-layout:has(.jordas) .svar-matche td .svar-mal { min-height: 2.3rem; }
+.geo-landforms .land-practice-layout:has(.jordas) .svar-brikke { min-height: 36px; padding-block: .25rem; }
+.jordas-valg.flere { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+@container (max-width: 43rem) {
+  .jordas.fyller .kart-rute { height: min(34rem, 118cqw); }
+  .jordas .jordas-knapper .jordas-knapp { min-height: 2.5rem; padding-inline: .75rem; font-size: .88rem; }
+  .jordas-knapper { bottom: .8rem; gap: .5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .jordas-spill.venter, .jordas :is(.jordas-tid, .jordas-knapper, .jordas-hopp) { animation: none; } }

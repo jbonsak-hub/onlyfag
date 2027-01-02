@@ -8,7 +8,7 @@ import { inni, langs, ll, rad, tilLinje } from './maaling.js?v=1';
 const stokk = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, tall = n => n.toLocaleString('nb-NO').replace(/\s/g, '\u00a0');
 const knapp = (t, f, k = 'hoved', av) => h('button', { type: 'button', class: k.includes('lenke') ? k : 'knapp ' + k, disabled: av, on: { click: f } }, t);
 const dom = (ok, t) => h('b', { class: 'dom ' + (ok === .5 ? 'halv' : ok ? 'god' : 'bom') }, t), avsnitt = t => t == null ? [] : (Array.isArray(t) ? t : [t]).map(x => h('p', {}, x));
-const kmTekst = d => d < 10 ? (Math.round(d * 10) / 10).toLocaleString('nb-NO') + ' km' : tall(d > 300 ? Math.round(d / 50) * 50 : Math.round(d)) + ' km';
+const kmTekst = d => d < .95 ? Math.max(10, Math.round(d * 100) * 10) + ' meter' : d < 10 ? (Math.round(d * 10) / 10).toLocaleString('nb-NO') + ' km' : tall(d > 300 ? Math.round(d / 50) * 50 : Math.round(d)) + ' km';
 
 const typer = {
   forklar(st, v) {
@@ -16,7 +16,7 @@ const typer = {
     return {
       felt: () => boks, poeng: () => kryss.filter(k => k.checked).length / kryss.length,
       ekstra: () => q.ord && !ord ? [knapp('Stikkord', () => { ord = true; boks.append(h('ul', { class: 'ord' }, ...stokk(q.ord).map(o => h('li', {}, o)))); v.oppdater(); }, 'lenke')] : [],
-      knapp: () => knapp('Vis svar', () => { const r = q.svar.map(t => { const k = h('input', { type: 'checkbox', on: { change: () => v.oppdater() } }); kryss.push(k); return h('li', {}, h('label', {}, k, h('span', {}, t))); }); boks.append(st.svarEl = h('div', { class: 'svar' }, h('small', {}, 'Kryss av for det du fikk med.'), h('ul', { class: 'punkter' }, ...r), ...avsnitt(q.mer))); v.ferdig(st); }),
+      knapp: () => knapp('Vis svar', () => { const r = q.svar.map(t => { const k = h('input', { type: 'checkbox', on: { change: () => v.oppdater() } }); kryss.push(k); return h('li', {}, h('label', {}, k, h('span', {}, t))); }); boks.append(st.svarEl = h('div', { class: 'svar' }, h('small', {}, 'Kryss av for det du fikk med.'), h('ul', { class: 'punkter', on: { click: e => { if (e.detail > 1) e.preventDefault(); } } }, ...r), ...avsnitt(q.mer))); v.ferdig(st); }),
     };
   },
   valg(st, v) {
@@ -121,6 +121,6 @@ export function avvik(strek, L, krav = 0) {
   let inne = naermest.map((n, i) => n.q.ende ? -1 : i).filter(i => i >= 0); if (inne.length < jevn.length * .5) inne = naermest.map((_, i) => i);
   const snitt = inne.reduce((s, i) => s + naermest[i].d, 0) / inne.length, pil = (a, b) => [((b.lon - a.lon + 540) % 360 - 180) * Math.cos((a.lat + b.lat) / 2 * rad), b.lat - a.lat], med = new Set(inne), K = 8; let folger = 0, n = 0;
   for (let i = 0; i + K < jevn.length; i++) if (med.has(i) && med.has(i + K)) { const [x, y] = pil(jevn[i], jevn[i + K]), [u, w] = pil(naermest[i].q, naermest[i + K].q); folger += Math.min(1, Math.abs(x * u + y * w) / (x * x + y * y || 1)); n++; }
-  const naer = Math.max(krav * 1.3, 1), [e0, e1] = [jevn[0], jevn.at(-1)], dekket = pkt.filter(p => { let d = Infinity; for (let i = 1; i < jevn.length; i++) d = Math.min(d, tilLinje(p, jevn[i - 1], jevn[i])); return d < (Math.min(km(p, e0), km(p, e1)) <= d * 1.001 + .001 ? naer * .35 : naer); }).length / pkt.length; // forbi enden av streken teller bare det aller nærmeste
+  const naer = Math.max(krav * 1.3, Math.min(1, alt * .1)), [e0, e1] = [jevn[0], jevn.at(-1)], dekket = pkt.filter(p => { let d = Infinity; for (let i = 1; i < jevn.length; i++) d = Math.min(d, tilLinje(p, jevn[i - 1], jevn[i])); return d < (Math.min(km(p, e0), km(p, e1)) <= d * 1.001 + .001 ? naer * .35 : naer); }).length / pkt.length; // forbi enden av streken teller bare det aller nærmeste
   return { snitt, dekket, langs: n ? folger / n : 0, motsatt: naermest.at(-1).q.plass < naermest[0].q.plass };
 }

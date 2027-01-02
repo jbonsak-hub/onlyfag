@@ -1,5 +1,5 @@
 // Værfelt i kartet: fargelag, isobarer og vind som beveger seg, regnet ut i nettleseren fra målte og beregnede verdier i data/.
-import { el, hentHoyder, hoydeVed, tall } from '../kartoppgaver/kart.js?v=k8';
+import { el, hentHoyder, hoydeVed, tall } from '../kartoppgaver/kart.js?v=k9';
 
 export const V = 'v2';
 const NS = 'http://www.w3.org/2000/svg';

@@ -1,8 +1,8 @@
 /* Oppsettet for Fagsamtale om indre og ytre krefter (geografi/fagsamtale.html). */
-import { start } from './app.js?v=7';
+import { start } from './app.js?v=8';
 import { DYBDE, GRENSER, Kart } from './kart.js?v=6';
-import { figur } from './figurer.js?v=8';
-import { indre } from './indre.js?v=8';
+import { figur } from './figurer.js?v=9';
+import { indre } from './indre.js?v=9';
 import { ytre } from './ytre.js?v=8';
 import { finn } from './finn.js?v=8';
 start({

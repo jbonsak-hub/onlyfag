@@ -17,10 +17,11 @@
   Motoren har kortet, valg av sted, tegning på kartet og stedslista. `kart.js`: bygger på `geokampen/klode.js` med terreng, plategrenser, piler, vulkaner og jordskjelv.
 - `svar.js`: svartypene. `forklar` (stikkord å krysse av), `valg`, `klikk`, `tegn`, `rekke`, `par` og `anslag`.
 - `indre.js`, `ytre.js`: faste steder. `finn.js`: finn-og-klikk, deltaer, vulkaner, jordskjelv, breer, fjordsjøer og elvesvinger, der spørsmålene trekkes på nytt hver gang.
-- En tegnet strek (`tegn`) vurderes av `vurderStrek` i `svar.js`: Den må ligge nær linja (`km`, omtrent 5 % av utsnittet), gå samme vei som linja og følge mer enn halvparten av den. `vei: 1` krever også at den er tegnet fra riktig ende, for eksempel for vind. `vei: 2` ser bare på retningen.
+- En tegnet strek (`tegn`) vurderes av `vurderStrek` i `svar.js`: Den må ligge nær linja (`km`, omtrent 5 % av utsnittet), gå samme vei som linja og følge mer enn halvparten av den. Er linja kort, blir kravet til hvor mye av den streken dekker, regnet ut fra lengden på linja. `vei: 1` krever også at den er tegnet fra riktig ende, for eksempel for vind. `vei: 2` ser bare på retningen.
 - Et klikk (`klikk`) skal godtas overalt der svaret er riktig, og bare der. Se «Klikk i kartet».
 - `mal.js`: korte skrivemåter. I flervalg står det riktige svaret først, eller `rett` peker på det.
-- `figurer.js`: figurer. `fasit`-delen vises først etter svaret. `snitt:<sone>` tegnes av virkelige jordskjelv.
+- `figurer.js`: figurer. `fasit`-delen vises først etter svaret. `snitt:<sone>` tegnes av virkelige jordskjelv. `fold:<navn>` er folden i `fold.js`, se «Folden».
+- `fold-linjer.js`: linjene og klikkreglene for ryggene ved Big Valley og øyene i Oslofjorden.
 - `data/`: lages med skriptene i `scripts/fagsamtale/`. Kildene står bak i-knappen på siden.
 
 ## Klikk i kartet
@@ -41,7 +42,7 @@ Testene klikker langs alle plategrensene i kartet, på alle stedene i listene og
 ## Kartet
 
 - **Kombinert** (`k`) er standard: satellittbildet med samme relieff og farger som globusen på forsiden for geografi, og litt ekstra lys fra terrenget helt nær. **Terreng** (`t`) passer bedre for elver, vannskiller, havbunn og flatt land. **Satellitt** (`s`) er bildet uten relieff. Velg med `kart: 't'` på stedet eller spørsmålet.
-- Satellittbildene er skarpe ned til 10 meter. På steder med et utsnitt på 80 km eller mindre hentes flybilder (Esri World Imagery) når eleven zoomer så nær at satellittbildet ikke holder, bare rundt stedet (`setClose` i `tiles.js`, `skarpt` i `kart.js`). Kreditering vises i kartet så lenge flybildene er framme. `grov: true` slår dem av der flybildet har snø eller skyer, eller mangler. Da stopper zoomen ved rundt 2,4 km.
+- Satellittbildene er skarpe ned til 10 meter. På steder med et utsnitt på 80 km eller mindre hentes flybilder (Esri World Imagery) når eleven zoomer så nær at satellittbildet ikke holder, bare rundt stedet (`setClose` i `tiles.js`, `skarpt` i `kart.js`). Kreditering vises i kartet så lenge flybildene er framme. `grov: true` slår dem av der flybildet har snø eller skyer, eller mangler. Da stopper zoomen ved rundt 2,4 km. `foto: 13` bruker flybildene alt fra flisnivå 13. Øyene i Oslofjorden trenger det, for de er for små for satellittbildet.
 - Felt og streker over små steder må tegnes etter et skarpt bilde. Skredet i Gjerdrum er avlest i Sentinel-2-bilder fra før og etter.
 
 ## Figurer
@@ -50,7 +51,25 @@ Forklarende figurer og animasjoner kommer etter at eleven har prøvd seg på en 
 
 Ord som ikke står i begrepslista, blir forklart og aldri spurt etter. Kaldera er et eksempel: Eleven får vite at et så stort hull kalles en kaldera, og forklarer hvordan det ble til. Vær også på vakt mot direkte oversettelser. «Roaring forties» viser til den førtiende breddegraden, og heter «de brave vestenvinder» på norsk.
 
-`tegninger.js` beskriver landskapsblokkene (høyde, farge og snitt som funksjoner), og `blokk.js` tegner dem i et lerret. `figurer.js` legger bokstaver og piler oppå. Figurer med trinn (tsunami, landheving, kroksjø, fjordsjø og kvikkleire) har knappene 1, 2, 3 og går gjennom trinnene av seg selv første gang. `fig` vises sammen med spørsmålet, `etter` først når svaret er vist. Bruk `etter` når figuren ville røpet svaret.
+`tegninger.js` beskriver landskapsblokkene (høyde, farge og snitt som funksjoner), og `blokk.js` tegner dem i et lerret. `figurer.js` legger bokstaver og piler oppå. Figurer med trinn (tsunami, landheving, kroksjø, fjordsjø og kvikkleire) har knappene 1, 2, 3 og går gjennom trinnene av seg selv første gang. `fig` vises sammen med spørsmålet, `etter` først når svaret er vist. Bruk `etter` når figuren ville røpet svaret. `stor: true` på et spørsmål legger en `fig` ved siden av kortet også på små skjermer (over det på mobil), så alternativene får plass.
+
+### Folden
+
+`fold:app` og `fold:oslo` forklarer hvordan lange, parallelle rygger blir til, i fem trinn: lag på lag, sammenstøt, folding, slitasje, og til slutt folder som heller (Appalachene) eller hav i dalene (Oslofjorden). Eleven kan dra slitasjen, hellingen og havnivået selv, og dreie blokka. `fold:app:1-3` viser bare trinn 1–3, og `fold:app:5` starter på trinn 5. `fold:gjett` er den brettede blokka eleven leser av før svaret. Slitasjen kommer når svaret er gitt.
+
+- `fold-form.js` regner ut formen. Det harde laget er en strimmel som ikke kan strekkes, så blokka blir kortere når laget bøyer seg, akkurat som et teppe. Landet er høyest der det harde laget kommer fram i dagen. `fold-gl.js` tegner formen i WebGL 2, og `fold-enkel.js` tegner den samme uten. `fold-klode.js` viser kontinentene der de lå da de støtte sammen, på kloden fra «Norges geologiske historie» (`norgeshistorie/klode.js`). Den hentes med samme `?v=` som på siden om Norges historie, så øk tallet i `fold-klode.js` også når det økes der. Den lastes først når figuren er åpnet. Pila på kloden går fra navnet på kontinentet som dytter, mot stedet eleven ser på. Står de for nær hverandre, blir den for kort til å synes. Navnet på landet den treffer, må ligge klar av pila hele veien, også på telefon.
+- Alt som vises, er bestemt av `tilstand(slag, trinn, u, fri)` i `fold.js`. Legg nye ting der, så blir ingenting hengende igjen når eleven bytter trinn. Testen passer på at hvert trinn begynner der det forrige slutter, og at ryggene ligger på det harde laget.
+- Pila til neste trinn blinker rolig tre ganger når et trinn er ferdig, så eleven ser at det kommer mer. Den gjør det ikke med redusert bevegelse.
+- Trege maskiner får grovere bilder mens noe beveger seg, og et fint bilde når det står stille.
+- Forenklet: Ekte folder er mindre jevne, ett hardt lag er valgt ut av mange, og høydene er overdrevet.
+
+Ryggene i kartet er tegnet etter høydedata (Big Valley og ryggen i sikksakk i `SIKKSAKK`) og NGUs berggrunnskart (det harde laget i Oslofjorden). Big Valley fortsetter mot nordøst forbi de gule linjene, og et klikk der er like riktig (`KANT`). Den gule streken i sikksakk følger én sammenhengende rygg. Det er flere harde lag i Pennsylvania, så ikke farg alle ryggene som om de var ett. Under vann er kartet en tolkning, og der er linja stiplet. Høydedataene har feil ved Asker, Nakholmen og Malmøykalven, så linjene i Oslofjorden bygger ikke på dem. Ryggene viser ikke hvilken av de to sidene dyttet kom fra. Derfor er begge riktige i den oppgaven, og svaret forteller resten. Øyene går heller ikke samme vei alle sammen: Malmøya og Ulvøya går mer nord–sør, og Nakholmen er nesten rund. Derfor vises linjene i `RETNING` når eleven skal finne ut hvor dyttet kom fra.
+
+### Larvikitten
+
+`fig: 'larvikitt'` er en tegning av polert larvikitt i `figurer.js`. Hvert krystall skinner bare når lyset kommer fra riktig kant, og eleven flytter lyset. Størrelsen på krystallene er ikke til å se av et bilde alene, så den står i teksten under. Uten WebGL 2 vises et bilde av tegningen (`data/larvikitt.webp`).
+
+Fotoet fra NGU skal ligge i `bilder/larvikitt.webp`. Sett `LARVIKITT_FOTO` i `figurer.js` til `true` når det er på plass. Da vises fotoet i stedet for tegningen, med kreditering og lenke. Testen sier fra hvis filen og bryteren ikke stemmer overens. Fotoet fyller en ramme på 3:2 og beskjæres litt på mobil.
 
 ## Nytt sted
 
