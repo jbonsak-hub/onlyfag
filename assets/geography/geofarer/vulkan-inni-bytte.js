@@ -1,16 +1,18 @@
 /* Bytte av 3D-scene uten tomme bilder. Er neste scene ikke ferdig laget, blir det forrige bildet stående til den er klar. Da spilles steget fra begynnelsen. */
 const naa = () => performance.now();
-let fast = null, sisteHopp = true, vist = null; // fast er bildet som står stille: { c: lerretet, n: scenen det venter på, klar() }. vist er scenen som ble tegnet sist
+let fast = null, sisteHopp = true, vist = null; // fast er bildet som står stille: { c: lerretet, n: scenen det venter på, klar(), M }. vist er scenen som ble tegnet sist
+/** Så lenge det gamle bildet står, skal ikke navnene fra det nye steget ligge oppå det. */
+const skjulNavn = (M, v) => { for (const e of [M.lag, M.svg]) e.classList.toggle('navnborte', v); };
 
 /** Tar vare på bildet som vises nå, og legger det øverst til scene n er klar. */
 function frys(M, n, klar) {
-  if (fast) { fast.n = n; fast.klar = klar; return; } if (!M?.W) return; M.tegn(); const L = M.lerret, c = Object.assign(document.createElement('canvas'), { width: L.width, height: L.height, className: 'b3-kryss' }); c.getContext('2d').drawImage(L, 0, 0); L.after(c); fast = { c, n, klar };
+  if (fast) { fast.n = n; fast.klar = klar; return; } if (!M?.W) return; M.tegn(); const L = M.lerret, c = Object.assign(document.createElement('canvas'), { width: L.width, height: L.height, className: 'b3-kryss' }); c.getContext('2d').drawImage(L, 0, 0); L.after(c); fast = { c, n, klar, M }; skjulNavn(M, true);
 }
 /** Kalles i hvert bilde med nummeret på scenen som skal vises. Toner bort det frosne bildet når det ikke trengs lenger. */
 export function tin(n) { vist = n; if (fast && (fast.n !== n || fast.klar())) bort(); }
 /** Når man går til en annen fane, skal ikke bildet bli liggende over den. */
-export function rydd() { fast?.c.remove(); fast = null; vist = null; }
-function bort() { const { c } = fast; fast = null; requestAnimationFrame(() => requestAnimationFrame(() => { c.style.opacity = 0; })); setTimeout(() => c.remove(), 850); }
+export function rydd() { if (fast) { fast.c.remove(); skjulNavn(fast.M, false); } fast = null; vist = null; }
+function bort() { const { c, M } = fast; fast = null; requestAnimationFrame(() => requestAnimationFrame(() => { c.style.opacity = 0; if (!fast) skjulNavn(M, false); })); setTimeout(() => c.remove(), 850); }
 
 /** Et steg trenger scene n, men den er ikke klar ennå. p er løftet som lager den, og klar() sier om den er ferdig. */
 export function vent(rigg, ctx, n, p, klar) {
