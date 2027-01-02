@@ -1,0 +1,53 @@
+// «Vannskillet i Norge»: fra Djupvatnet til havet, norske elver til hvert sitt hav og regnet som krysser grensa.
+const TEMA = { tema: 'ytre', tittel: 'Vannskillet i Norge' };
+// Steder i kartet: [lengde, bredde].
+const FREDRIKSTAD = [10.95, 59.19], GEIRANGER = [7.1, 62.12], BERGEN = [5.3, 60.4], HEMSEDAL = [8.5, 60.9], GUDBRANDSDALEN = [9.9, 61.55], OSLO = [10.75, 59.98], SVERIGE = [15, 61.5], MERAKER = [11.95, 63.42], FEMUNDEN = [11.67, 62.14], LIERNE = [13.67, 64.15], HAVET = [3, 61];
+// Kjente steder og havet elva gjennom dem når. I en fjord er det åpningen mot havet som teller. Bare Norge og Sverige har farge.
+const RENNER = { Nordsjøen: [[7.25, 60.43], [7.42, 60.41], [7.07, 60.47], [7.55, 60.37], [7.07, 58.15], [6.75, 61.9], [5.37, 62.04]], Norskehavet: [[7.21, 62.09], [6.87, 62.08], [6.07, 62.15], [5.52, 62.04], [9.69, 62.59], [23.25, 69.95], [24.8, 70.6]], Barentshavet: [[24.96, 70.05], [25.05, 70.48], [25.51, 69.47]], Skagerrak: [[7.3, 62.027], [7.72, 60.42], [8.2, 60.53], [7.35, 59.55], [7.3, 58.09], [11.38, 62.57]], Kattegat: [[12.26, 61.31], [14.04, 57.18], [13.53, 57.3], [13.41, 57.79]], Østersjøen: [[14.54, 61], [14.2, 57.75], [15.08, 57.43], [20.25, 67.86]], ingen: [[22.5, 58.3], [21.6, 57.2], [19.94, 60.2], [25, 62]] };
+
+module.exports = {
+  ...TEMA,
+  async svar({ apne, assert }) {
+    const o = await apne(TEMA), sted = s => o.fig(async (f, [lo, la]) => { const { plan } = await import('/assets/geography/ytreoppgaver/vannskiller-data.js?v=1'); return f.prosent(...f.px(...plan(lo, la))); }, s), pek = async s => o.klikk(await sted(s));
+    const status = () => o.rot.locator('.vann-status').innerText(), hav = n => o.rot.locator('.vann-hav.brikke', { hasText: n }), felt = i => o.rot.locator('.vann-felt').nth(i), skilt = () => o.rot.locator('.vann-skilt').allInnerTexts();
+
+    await o.del(0); await o.ro(500); assert.deepEqual(await o.fig(async (f, S) => { const { plan } = await import('/assets/geography/ytreoppgaver/vannskiller-data.js?v=1'); return Object.entries(S).flatMap(([h, L]) => L.filter(p => (f.d.navn[f.d.havVed(...plan(...p))] || 'ingen') !== h).map(p => p + ' skal til ' + h)); }, RENNER), []); assert.ok(await o.fig(f => f.v.skraa) < .01, 'kartet skal vises når spørsmålet er stilt'); assert.equal(await o.fig(f => f.draaper.at(-1).u), 0);
+    await pek(GEIRANGER); await o.sjekk(/Fjorden er nærmest.*fjell imellom/); await o.ro(200); assert.ok(await o.fig(f => f.draaper.at(-1).u) > .1, 'dråpen skal renne et stykke etter et feil svar');
+    await pek(HEMSEDAL); await o.sjekk(/inne i landet/); await pek(GUDBRANDSDALEN); await o.sjekk(/rett vei/); await pek(BERGEN); await o.sjekk(/andre elver/); await pek(FREDRIKSTAD); await o.sjekk(/Riktig\. Glomma/); assert.match(await o.fasit(), /540 kilometer/); await o.ro(300);
+    for (const n of ['Otta', 'Mjøsa', 'Fredrikstad', 'Vannskillet']) assert.ok((await skilt()).includes(n), n + ' mangler'); await o.knapp('Ved Djupvatnet'); await o.ro(300); assert.equal(await o.fig(f => f.v.skraa), 1); await o.knapp('Kartet'); await o.ro(300); assert.equal(await o.fig(f => f.v.skraa), 0);
+
+    await o.del(1); await o.ro(250); assert.equal(await o.rot.locator('.vann-skilt, .vann-knapper, .vann-km').count(), 0, 'noe ble hengende igjen fra forrige deloppgave');
+    await hav('Skagerrak').click(); await felt(5).click(); assert.match(await status(), /Ikke Skagerrak/);
+    for (const [i, h, navn] of [[0, 'Skagerrak', 'Glomma'], [1, 'Skagerrak', 'Numedalslågen'], [2, 'Nordsjøen', 'Suldalslågen'], [3, 'Norskehavet', 'Rauma'], [4, 'Norskehavet', 'Gaula'], [5, 'Kattegat', 'Trysilelva']]) { await felt(i).click(); await hav(h).click(); if (i < 5) assert.match(await status(), new RegExp(navn + ' renner til ' + h)); }
+    await o.ro(900); assert.match(await o.melding(), /Riktig/); assert.match(await o.fasit(), /Göteborg/); assert.equal(await o.fig(f => f.skiller.navn), 'alle');
+
+    await o.del(2); await o.ro(300); await pek(HAVET); assert.match(await status(), /på land i Norge/); await pek(SVERIGE); assert.match(await status(), /ikke i Norge/); await o.sjekk(/Klikk på kartet/); await pek(OSLO); assert.match(await status(), /til Skagerrak uten å krysse grensa/); await pek(MERAKER); assert.match(await status(), /kilometer fra Sverige.*Norskehavet på norsk side/); await o.sjekk(/Ingen dråpe har krysset/); await pek(OSLO); assert.doesNotMatch(await o.melding(), /Ingen dråpe/, 'det gamle resultatet står igjen etter en ny dråpe');
+    await pek(FEMUNDEN); await o.ro(700); assert.match(await o.melding(), /Riktig\. Dråpen rant gjennom Sverige og ut i Kattegat/); assert.match(await o.fasit(), /Femunden/); await pek(LIERNE); await o.ro(200); assert.match(await status(), /også gjennom Sverige, til Østersjøen/);
+    // Smale striper langs grensa gir også svar, to mot Sverige og en mot Finland.
+    for (const [s, m] of [[[12.293, 63.711], /gjennom Sverige, til Østersjøen/], [[16.257, 67.03], /gjennom Sverige, til Østersjøen/], [[22.407, 68.753], /gjennom Finland/]]) { await pek(OSLO); await o.ro(60); await o.fig(async (f, [lo, la]) => { const { plan } = await import('/assets/geography/ytreoppgaver/vannskiller-data.js?v=1'); f.klikk(null, f.prosent(...f.px(...plan(lo, la)))); }, s); await o.ro(60); assert.match(await status(), m, 'klikket på ' + s + ' fikk ikke svar'); }
+
+    // Svarene står når oppgaven åpnes igjen, også på et nytt kart.
+    await o.del(0); await o.ro(300); assert.match(await o.melding(), /Riktig\. Glomma/); const bytt = n => o.rot.locator('button', { hasText: n }).first().click(); await bytt('Forrige'); await o.ro(300); await bytt('Neste spørsmål'); await o.ro(900); assert.match(await o.melding(), /Riktig\. Glomma/); await o.del(2); await o.ro(500); assert.match(await o.melding(), /Riktig/);
+
+    // Tastatur på telefon: piltastene flytter siktet, og Enter slipper dråpen. Den første havner langt vest, den neste i Trysil midt i kartet.
+    const t = await apne(TEMA, { width: 402, height: 780, mobil: true }), trykk = async (k, n) => { for (let i = 0; i < n; i++) await t.page.keyboard.press(k); }; await t.del(2); await t.ro(600); await t.rot.locator('.kart-rute').first().focus();
+    await trykk('ArrowLeft', 6); await t.page.keyboard.press('Enter'); await t.ro(250); assert.match(await t.rot.locator('.vann-status').innerText(), /uten å krysse grensa/); await trykk('ArrowRight', 6); await t.page.keyboard.press('Enter'); await t.ro(700); assert.match(await t.melding(), /Riktig\. Dråpen rant gjennom Sverige/); assert.ok(await t.fig(f => f.farger.length) > 5);
+    const v = await apne(TEMA, { width: 402, height: 780, mobil: true }); await v.del(2); await v.ro(400); await v.sjekk(/Klikk på kartet/); await v.fasit(); await v.ro(300); assert.equal(await v.fig(f => f.draaper.length), 2); assert.match(await v.melding(), /Disse to rant gjennom Sverige/); await v.del(1); await v.ro(300); await v.sjekk(/0 av 6/); await v.fasit(); await v.ro(600); assert.equal(await v.fig(f => f.skiller.navn), 'alle'); assert.ok(await v.rot.locator('.vann-felt.ferdig').evaluateAll(L => L.length === 6 && L.every(n => getComputedStyle(n).opacity === '1')), 'elvenavnene skal stå i kartet til slutt'); await v.del(0); await v.ro(300); await v.klikk([10, 50]); await v.sjekk(/andre elver/); assert.match(await v.fasit(), /540 kilometer/);
+
+    // I en smal figur på PC har alle fem havene navnet sitt innenfor kartet, og ingen navn ligger oppå hverandre. Telefonen har de samme navnene.
+    for (const [s, deler] of [[{ width: 1066, height: 651, apen: true }, [1, 2]], [{ width: 402, height: 780, mobil: true }, [0, 1, 2]]]) { const p = await apne(TEMA, s); for (const i of deler) { await p.del(i); await p.ro(500); if (i) await p.sjekk(); else await p.klikk([45, 45]); if (!i) await p.sjekk(/Ikke|inne|andre|vei/i); await p.fasit(); await p.ro(900);
+      const [navn, feil] = await p.rot.locator('.vann-over').evaluate(n => { const r = n.getBoundingClientRect(), L = [...n.querySelectorAll('.vann-hav:not(.brikke), .vann-skilt, .vann-felt')].filter(k => !k.matches('.ute, .borte')).map(k => [k.textContent, k.getBoundingClientRect(), k.matches('.vann-hav')]); return [L.filter(x => x[2]).map(x => x[0]).sort(), [...L.filter(([, b]) => b.left < r.left || b.right > r.right || b.top < r.top || b.bottom > r.bottom).map(([t]) => t + ' stikker ut'), ...L.flatMap(([t, p], i) => L.slice(i + 1).filter(([, q]) => p.left < q.right && q.left < p.right && p.top < q.bottom - 3 && q.top < p.bottom - 3).map(([u]) => t + ' og ' + u))]]; });
+      assert.deepEqual(navn, i ? ['Kattegat', 'Nordsjøen', 'Norskehavet', 'Skagerrak', 'Østersjøen'] : ['Nordsjøen', 'Norskehavet', 'Skagerrak'], 'havnavn mangler i del ' + 'abc'[i] + ' på ' + s.width); assert.deepEqual(feil, [], 'navn i del ' + 'abc'[i] + ' på ' + s.width); } }
+
+    // Raske bytter og doble trykk midt i animasjonene.
+    const q = await apne(TEMA, { rolig: false }); await q.del(0, { inn: false }); await q.page.waitForFunction(() => document.querySelector('#landform-ytre .vann-kart.klart')); await q.rot.locator('.land-practice-intro button').click(); await q.ro(1200);
+    for (const i of [1, 2, 0, 2, 1]) { await q.del(i, { inn: false }); await q.ro(200); } await q.ro(1500);
+    assert.deepEqual(await q.fig(f => [f.draaper.length, f.farger.length, f.v.skraa, f.v.skille, f.framhevet.length, f.over.querySelectorAll('.vann-felt').length, f.over.querySelectorAll('.vann-hav').length, f.over.querySelectorAll('.vann-skilt, .vann-land, .vann-knapper, .vann-km').length]), [0, 0, 0, 0, 6, 6, 4, 0]);
+
+    // Skråbildet legger seg ikke oppå kartet når eleven skifter mening på veien dit.
+    await q.del(0); for (const n of ['Kartet', 'Ved Djupvatnet', 'Kartet']) { await q.knapp(n); await q.ro(250); } await q.ro(2900); assert.deepEqual(await q.fig(f => [f.v.skraa, f.v.kam]), [0, 1]);
+    // Den som sjekker selv mens dråpen renner, får beholde fasiten. Og fargene kommer tilbake når fasiten åpnes igjen etter et dobbelttrykk på «Skjul fasit».
+    await q.del(2); await q.ro(1300); await q.klikk(await q.fig(async (f, [lo, la]) => { const { plan } = await import('/assets/geography/ytreoppgaver/vannskiller-data.js?v=1'); return f.prosent(...f.px(...plan(lo, la))); }, FEMUNDEN)); await q.ro(200); await q.sjekk(/Riktig/); await q.ro(6200); assert.match(await q.melding(), /Skjul fasit Riktig/, 'fasiten lukket seg av seg selv');
+    await q.rot.getByRole('button', { name: 'Skjul fasit', exact: true }).dblclick(); await q.ro(900); assert.match(await q.melding(), /Sjekk svar/, 'et dobbelttrykk teller som ett'); await q.sjekk(/Skjul fasit Riktig/); await q.ro(900); assert.ok(await q.fig(f => f.farger.length) > 5, 'fargene kom ikke tilbake med fasiten');
+  },
+};

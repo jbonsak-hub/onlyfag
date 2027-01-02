@@ -98,7 +98,7 @@ test('kartlag og tidslinje i vær og klima', { timeout: 60000 }, async () => {
 // Feil som er funnet og rettet i figuren om folder: to raske klikk hoppet over et trinn, piltastene flyttet glideren umerkelig lite, og figuren dekket tegnforklaringen på små skjermer.
 test('folden: trinn, glider og plass til tegnforklaringen', { timeout: 60000 }, async () => {
   if (KLIMA) return;
-  const { p, c, feil } = await side({ width: 1066, height: 651 }, '#appalachene'); await p.keyboard.press('Enter'); await p.waitForFunction(() => fs.na.fase === 'steg');
+  const { p, c, feil } = await side({ width: 1066, height: 651 }, '#appalachene'); await p.keyboard.press('Enter'); await p.waitForFunction(() => fs.na.fase === 'steg' && [...document.styleSheets].some(s => s.href?.includes('/fold.css'))); // en elev rekker aldri fram til figuren før stilarket er lastet
   const svar = async i => { await p.evaluate(i => { fs.na.lengst = Math.max(fs.na.lengst, i); fs.visSteg(i); }, i); await p.keyboard.press('Enter'); await p.waitForFunction(() => document.querySelector('.ved:not([hidden]) .fold')?.fold); assert.equal(await p.locator('.fold').count(), 1); }, k = () => p.evaluate(() => document.querySelector('.ved .fold').fold.k);
   await svar(1); await p.waitForFunction(() => document.querySelector('.ved').getBoundingClientRect().right < document.getElementById('tegnforklaring').getBoundingClientRect().left);
   assert.equal(await k(), 1); await p.locator('.fold .fneste').dblclick(); assert.equal(await k(), 2); await p.locator('.fold .fstyr span button').nth(2).click(); assert.equal(await k(), 3); assert.ok(await p.locator('.fold .fneste').isHidden(), 'siste trinn har ingen neste');

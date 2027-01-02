@@ -583,6 +583,6 @@ function start(tema, hent, interaktive, vis) {
   });
 }
 start('indre', () => import('../indreoppgaver/oppgaver.js?v=2'), [['Jordas oppbygning', earthExercise], ['De store landformene', platesExercise]], mode => window.showIndreTestMode(mode));
-start('ytre', () => import('../ytreoppgaver/oppgaver.js?v=1'), [['Norges landskap gjennom tidene', orderExercise], ...landformSorts.map(exercise => [exercise.title, () => buildSort(exercise)])],
+start('ytre', () => import('../ytreoppgaver/oppgaver.js?v=2'), [['Norges landskap gjennom tidene', orderExercise], ...landformSorts.map(exercise => [exercise.title, () => buildSort(exercise)])],
   mode => window.showYtreTestMode(mode));
 start('klima', () => import('../klimaoppgaver/oppgaver.js?v=v5'), [], mode => window.showKlimaTestMode(mode));

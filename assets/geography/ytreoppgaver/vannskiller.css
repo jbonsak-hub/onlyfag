@@ -1,0 +1,72 @@
+/* Vannskille-oppgavene: kartet fyller figuren, og navn, merker og byer ligger som noder over det. */
+/* De sju deloppgavene får plass på én linje også når menyen er åpen. */
+.land-practice-layout:has(.vann-kart) .land-practice-parts { flex-wrap: nowrap; gap: .25rem; }
+.geo-landforms .land-practice-layout:has(.vann-kart) .land-practice-part { flex: 0 1 2.3rem; min-width: 0; padding-inline: 0; }
+.vann-kart .kart-rute { background: #0a1e34; }
+.vann-kart .kart-rute.vann-fri { touch-action: none; }
+.vann-kart canvas { opacity: 0; transition: opacity .5s; }
+.vann-kart.klart canvas { opacity: 1; }
+.vann-over { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }
+.vann-over > * { position: absolute; left: 0; top: 0; will-change: translate; }
+.vann-over button { pointer-events: auto; font: inherit; touch-action: none; cursor: pointer; }
+.vann-hav { display: inline-flex; align-items: center; gap: .45em; white-space: nowrap; font: 650 13.5px/1 Inter, system-ui, sans-serif; letter-spacing: .01em; color: #eaf6ff; text-shadow: 0 1px 3px #04101d, 0 0 8px #04101dcc; }
+.vann-hav { transition: opacity .3s; }
+.vann-hav.venstre { flex-direction: row-reverse; }
+.vann-over > .ute, .vann-over > .borte { opacity: 0 !important; pointer-events: none; }
+.vann-hav:not(.brikke, .vann-skygge)::before { content: ''; width: .62em; height: .62em; border-radius: 50%; background: var(--f); box-shadow: 0 0 0 1.5px #06121ecc; }
+.geo-landforms .vann-hav.brikke, .vann-skygge { min-height: 36px; padding: 0 .95em; border: 1.5px solid #ffffffb8; border-radius: 99px; background: var(--f); color: #0a1a28; text-shadow: none; box-shadow: 0 3px 12px #020a14a6, inset 0 1px 0 #ffffff59; transition: box-shadow .15s, filter .15s, opacity .3s; cursor: grab; }
+.geo-landforms .vann-hav.mork, .vann-skygge.mork, .geo-landforms .vann-felt.ferdig.mork { color: #fff; }
+.geo-landforms .vann-hav.brikke:hover { filter: brightness(1.08); }
+.geo-landforms .vann-hav.brikke[aria-pressed="true"], .geo-landforms .vann-hav.brikke.over { box-shadow: 0 0 0 3px #fff, 0 0 22px 5px var(--f); }
+.geo-landforms .vann-hav.brikke.dras { opacity: .45; }
+.vann-skygge { position: fixed; z-index: 99; transform: translate(-50%, -62%) scale(1.05); pointer-events: none; display: inline-flex; align-items: center; }
+.geo-landforms .vann-felt { display: grid; place-items: center; min-width: 38px; height: 38px; padding: 0; border: 2px solid #fff; border-radius: 99px; background: #0b2136d9; color: #fff; font: 750 17px/1 Inter, system-ui, sans-serif; box-shadow: 0 2px 10px #020a14b3; transition: background .15s, box-shadow .15s, margin 1.2s, opacity .3s; cursor: pointer; }
+.geo-landforms .vann-felt:hover, .vann-velger .vann-felt:not(.ferdig) { background: #1d4f78; }
+.geo-landforms .vann-felt[aria-pressed="true"] { background: #fff; color: #0b2136; box-shadow: 0 0 0 4px #ffffff66, 0 2px 10px #020a14b3; }
+.geo-landforms .vann-felt.ferdig { min-width: 0; height: 26px; padding: 0 .7em; border: 0; background: var(--f); color: #0a1a28; font-size: 13.5px; font-weight: 700; opacity: 1; cursor: default; animation: vann-inn .45s cubic-bezier(.2, 1.5, .5, 1); }
+.vann-over :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.vann-by { display: inline-flex; align-items: center; gap: .4em; height: 34px; padding: 0 .5em 0 0; border: 0; background: none; color: #fff; }
+.geo-landforms .vann-by { min-height: 34px; padding: 0 .4em; border: 0; background: none; color: #fff; box-shadow: none; }
+.vann-by.venstre { flex-direction: row-reverse; }
+.geo-landforms .vann-by.over { flex-direction: column-reverse; height: auto; gap: 3px; padding: 0; }
+.vann-by.hevet span { translate: 0 -10px; }
+.introduserer .vann-by { opacity: 0; pointer-events: none; }
+.vann-by i { width: 17px; height: 17px; flex: none; border-radius: 50%; border: 2.5px solid #fff; background: #0b2136; box-shadow: 0 1px 5px #020a14cc; transition: background .15s, box-shadow .15s; }
+.vann-by span { padding: .32em .6em; border-radius: 99px; background: #071828bf; font: 650 13.5px/1 Inter, system-ui, sans-serif; white-space: nowrap; transition: background .15s, color .15s; }
+.vann-by:hover span { background: #1d4f78; }
+.vann-by[aria-pressed="true"] i { background: #ffd24a; box-shadow: 0 0 0 4px #ffd24a59, 0 1px 5px #020a14cc; }
+.vann-by[aria-pressed="true"] span { background: #ffd24a; color: #0a1a28; }
+.vann-by.riktig i, .vann-by.riktig span { background: #6fdc8c; color: #06210f; }
+.vann-by.feil i, .vann-by.feil span { background: #ff8a70; color: #2b0a03; }
+.vann-by.rammet i { background: #e23b2e; box-shadow: 0 0 0 5px #e23b2e59; }
+.vann-over > .vann-knapper { left: 10px; top: auto; bottom: 10px; }
+.vann-knapper { display: flex; gap: 2px; padding: 3px; border-radius: 99px; background: #071828d1; box-shadow: 0 2px 12px #020a1499; }
+.geo-landforms .vann-knapper button { min-height: 36px; padding: 0 1em; border: 0; border-radius: 99px; background: none; color: #dcebf6; font: 650 13.5px/1 Inter, system-ui, sans-serif; white-space: nowrap; box-shadow: none; }
+.geo-landforms .vann-knapper button:hover { background: #ffffff1f; }
+.geo-landforms .vann-knapper button[aria-pressed="true"] { background: #eaf6ff; color: #0a1a28; }
+.vann-over > .vann-mini { left: auto; top: auto; right: 10px; bottom: 10px; width: min(190px, 34%); aspect-ratio: 1.25; }
+.geo-landforms .vann-mini { display: flex; justify-content: center; align-items: flex-start; min-height: 0; padding: 9px 0 0; border: 0; border-radius: 9px; background: none; color: #fff; font: 650 13px/1 Inter, system-ui, sans-serif; text-shadow: 0 1px 3px #04101d, 0 0 6px #04101d; box-shadow: none; }
+.geo-landforms .vann-mini[hidden] { display: none; }
+.geo-landforms .vann-mini:hover { box-shadow: inset 0 0 0 2px #ffffffb3; }
+.introduserer .vann-knapper { display: none; }
+.vann-over > .vann-km { left: auto; right: 12px; top: 12px; padding: .3em .7em; border-radius: 99px; background: #071828d1; color: #fff; font: 750 20px/1.15 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vann-land { color: #fff; font: 700 14px/1 Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 1px 3px #04101d, 0 0 8px #04101dcc; opacity: .85; white-space: nowrap; }
+.vann-skilt { padding: .42em .8em; border-radius: 99px; background: #071828d1; color: #fff; font: 650 13.5px/1 Inter, system-ui, sans-serif; white-space: nowrap; transition: opacity .3s; animation: vann-inn .35s ease-out; }
+.vann-skilt.liten { background: #071828a6; font-size: 13px; }
+.vann-svar { min-height: 4.1em; }
+.vann-svar p { margin: 0 0 .35rem; }
+.vann-teller { font-weight: 700; }
+.vann-status { line-height: 1.4; }
+.vann-status.riktig { color: var(--land-accent); font-weight: 650; }
+.vann-rekord { display: flex; align-items: baseline; gap: .6em; min-height: 1.9rem; }
+.vann-rekord strong { font-size: 1.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.vann-rekord.naadd strong { color: var(--land-accent); }
+.vann-hav.brikke.puls { animation: vann-puls 1.1s ease-out; }
+.vann-hav.puls { animation: vann-blink 1.1s ease-out; }
+.vann-felt.rist { animation: vann-rist .4s; }
+@keyframes vann-puls { 0% { box-shadow: 0 0 0 0 var(--f); } 60% { box-shadow: 0 0 0 16px #ffffff00, 0 0 30px 8px var(--f); } }
+@keyframes vann-blink { 30% { scale: 1.28; text-shadow: 0 0 14px var(--f), 0 0 4px #04101d; } }
+@keyframes vann-inn { from { scale: .4; } }
+@keyframes vann-rist { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .vann-kart *, .vann-kart canvas { animation: none !important; transition: none !important; } }
+@container (max-width: 42.99rem) { .vann-hav, .geo-landforms .vann-hav.brikke, .vann-by span { font-size: 12.5px; } .geo-landforms .vann-hav.brikke { padding: 0 .7em; min-height: 34px; } }
