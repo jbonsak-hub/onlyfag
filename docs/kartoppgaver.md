@@ -59,6 +59,17 @@ Alle oppgaver med kart over ett sted begynner slik: Kartet ligger langt ute med 
 
 Begreper elevene ikke har lært, som ravine og dødisgrop, skal bygges opp fra noe de kjenner. «Da havet nådde Gardermoen» gjør det i to trinn: Først et enkelt forsøk (vann på sand og leire, en isklump i en sandkasse), så leter eleven etter det samme i kartet. Navnet kommer i fasiten.
 
+## Klikk som er riktige, skal godtas
+
+Klikker eleven riktig et annet sted enn det oppgaven gjelder, sier oppgaven at det er riktig og hva eleven fant (ønsket 2. januar 2027). Et klikk på feil side av et fjell, en kyst eller et vannskille er fortsatt feil. I `pek`:
+
+- `mal: { ved: (p, rute, kart) => true }` avgjør svaret med de samme tallene som kartet viser, for eksempel nedbøren eller oppvarmingen i punktet. Da godtas alle riktige steder, ikke bare de vi tenkte på. Hjelperne `storstVed`, `verdiVed` og `paaLand` ligger i `klimaoppgaver/felles.js`.
+- `ogsa: [{ …form, tekst }]` er steder som er like riktige, men fortjener en egen kommentar. Meldingen blir «Riktig. …».
+- `tips: [{ …form, tekst }]` gir et hint for et bestemt feilklikk.
+- `tekst` kan være en funksjon `(p, rute, kart)`, og `hoyder: true` henter høydene i kartet først.
+
+Lag alltid et bilde av hvilke områder som godtas, når en slik regel er ny eller endret, og se etter flekker som ikke skal være der. I Fagsamtale gjør `fagsamtale/soner.js` det samme på globusen.
+
 ## Zoome ut
 
 Alle oppgaver med ett kart kan zoomes ut forbi kanten. `omland.js` finner selv de større kartene som inneholder stedet, og laster dem først når de trengs. Kandidatene er alle kart som heter `u-…`, og noen av de vanlige kartene (`OMLAND` i `bokser.py`). Et nytt sted bør ha et kart rundt seg som er 5–20 ganger så bredt. Byer og land som vises langt ute, står i `omland.js`. Ikke legg inn navn på landformer der, for det kan røpe svar.

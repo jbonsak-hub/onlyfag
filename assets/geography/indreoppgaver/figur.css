@@ -1,0 +1,14 @@
+/* Figurene med egne animasjoner i oppgavene til indre og ytre krefter. */
+.lerretsfigur canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Fyller hele plassen ved siden av teksten, og omtrent fire femdeler av bredden på telefon. */
+.kart-flate.lerretsfigur.fyller, .fyller .kart-ruter { max-width: none; }
+.fyller .kart-rute { aspect-ratio: auto !important; width: 100%; height: min(var(--hoyde), 82cqw); }
+.kart-flate.klimafigur.med-rad { --under: 5.2rem; }
+.kart-flate.klimafigur.med-rad.med-glider { --under: 8.1rem; }
+.figur-rad { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .5rem; }
+.figur-rad[hidden] { display: none; }
+.geo-landforms .figur-knapp[aria-pressed="true"] { border-color: var(--land-accent); background: var(--land-accent); color: var(--land-bg); }
+.introduserer .figur-rad { display: none; }
+@container (min-width: 43rem) {
+  .land-practice-layout.has-media:has(.lerretsfigur):not(:has(.land-practice-match-table)) { grid-template-columns: minmax(15rem, 28%) minmax(0, 1fr); }
+}

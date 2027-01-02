@@ -1,8 +1,8 @@
 import { earthFigure, earthLabels } from './earth.js?v=20261203-1';
 import { plateColumns, plateRows } from './plates.js?v=20261206-2';
 import { landscapeFigure, landscapeTimeline, landformSorts } from './outer.js?v=20261207-2';
-import { renderFigure, renderPracticeQuestion } from './practice.js?v=20261230-2';
-import { practiceQuestions } from './practice-data.js?v=20270101-1';
+import { renderFigure, renderPracticeQuestion } from './practice.js?v=20270102-1';
+import { practiceQuestions } from './practice-data.js?v=20270102-1';
 
 const make = (tag, attrs = {}, ...children) => {
   const node = document.createElement(tag);
@@ -558,12 +558,31 @@ function mount(topic, interactiveTasks, setTestMode) {
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 }
 
-mount('indre', [['Jordas oppbygning', earthExercise], ['De store landformene', platesExercise]], mode => window.showIndreTestMode(mode));
-mount('ytre', [['Norges landskap gjennom tidene', orderExercise], ...landformSorts.map(exercise => [exercise.title, () => buildSort(exercise)])],
-  mode => window.showYtreTestMode(mode));
-// Oppgavene til vær og klima lastes for seg, så de andre temaene er klare med en gang.
-import('../klimaoppgaver/oppgaver.js?v=v3').then(({ oppgaver }) => {
-  practiceQuestions.klima = oppgaver;
-  mount('klima', [], mode => window.showKlimaTestMode(mode));
-  if (document.getElementById('klima-test-interaktiv')?.classList.contains('active')) document.querySelector('[data-land-practice="klima"]').click();
+// Oppgavene hentes når resten av siden er lastet, eller med en gang noen åpner Test deg selv.
+const ledig = new Promise(klar => {
+  const test = () => /-(test|sporsmal)/.test(location.hash);
+  if (document.readyState === 'complete' || test()) klar();
+  addEventListener('load', klar, { once: true });
+  addEventListener('hashchange', () => { if (test()) klar(); });
+  for (const launcher of document.querySelectorAll('[data-land-practice]')) launcher.addEventListener('click', klar, { once: true });
 });
+// Oppgaver med egne figurer og data ligger i egne filer. Kommer de ikke, vises de andre oppgavene.
+function flett(tema, nye) {
+  const liste = practiceQuestions[tema];
+  for (const { etter, oppgave } of nye) liste.splice(etter ? liste.findIndex(question => question.id === etter) + 1 || liste.length : 0, 0, oppgave);
+}
+function start(tema, hent, interaktive, vis) {
+  const root = document.getElementById('landform-' + tema);
+  if (!root) return;
+  root.textContent = 'Laster …';
+  ledig.then(hent).then(({ nye, oppgaver }) => { if (oppgaver) practiceQuestions[tema] = oppgaver; else flett(tema, nye); }).catch(feil => console.error(feil)).then(() => {
+    if (!practiceQuestions[tema]) { root.textContent = 'Oppgavene kunne ikke hentes. Last siden på nytt.'; return; }
+    root.textContent = '';
+    mount(tema, interaktive, vis);
+    if (document.getElementById(tema + '-test-interaktiv')?.classList.contains('active')) document.querySelector('[data-land-practice="' + tema + '"]').click();
+  });
+}
+start('indre', () => import('../indreoppgaver/oppgaver.js?v=1'), [['Jordas oppbygning', earthExercise], ['De store landformene', platesExercise]], mode => window.showIndreTestMode(mode));
+start('ytre', () => import('../ytreoppgaver/oppgaver.js?v=1'), [['Norges landskap gjennom tidene', orderExercise], ...landformSorts.map(exercise => [exercise.title, () => buildSort(exercise)])],
+  mode => window.showYtreTestMode(mode));
+start('klima', () => import('../klimaoppgaver/oppgaver.js?v=v4'), [], mode => window.showKlimaTestMode(mode));

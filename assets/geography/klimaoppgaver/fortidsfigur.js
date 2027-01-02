@@ -1,6 +1,6 @@
 // Jordkloden før i tida som oppgavefigur. Reisene står i fortid/scener.js, og tegningen gjøres i fortid/fortid.js.
-import { el, sv } from '../kartoppgaver/kart.js?v=k7';
-import { Klimafigur } from './klima.js?v=v3';
+import { el, sv } from '../kartoppgaver/kart.js?v=k8';
+import { Klimafigur } from './klima.js?v=v4';
 import { Fortid, kamera, tegnBreddegrad, tegnNavn, tegnStrom } from '../fortid/fortid.js?v=1';
 import { alder, alderstekst, plass, SCENER } from '../fortid/scener.js?v=1';
 let delt = null; // én WebGL-flate deles av figurene, siden bare én vises om gangen

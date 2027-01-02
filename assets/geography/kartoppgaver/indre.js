@@ -1,5 +1,5 @@
 // Kartoppgaver til indre krefter: nye deloppgaver til oppgavene som finnes, og nye oppgaver.
-import { p } from './utsnitt.js?v=k7';
+import { p } from './utsnitt.js?v=k8';
 
 const linje = (kart, ...punkter) => punkter.map(([lo, la]) => p(kart, lo, la));
 
@@ -100,10 +100,12 @@ export const deler = {
       label: 'Hvor er de dypeste skjelvene?',
       prompt: 'Havbunnsplata synker ned under Sør-Amerika. Klikk der du venter å finne de aller dypeste jordskjelvene.',
       kart: andes,
-      pek: { mal: { flate: linje('andes', [-65.5, -17], [-59.5, -18], [-60, -29.5], [-65.5, -29.5]) }, innen: 60, tips: [
-        { flate: linje('andes', [-81, -11], [-78, -11], [-70.6, -19], [-70.8, -29.5], [-81, -29.5]), tekst: 'Her ute er plata fortsatt nær overflaten, og skjelvene er grunne.' },
-        { flate: linje('andes', [-78, -11], [-68, -11], [-65.5, -17], [-65.5, -29.5], [-70.8, -29.5], [-70.6, -19]), tekst: 'Her er skjelvene middels dype.' },
-      ], bom: 'Plata fortsetter på skrå nedover.' },
+      // Skjelv på over 500 kilometers dyp ligger i et belte fra Peru via Bolivia til Argentina (USGS, se skjelvene i fasiten).
+      pek: { mal: { flate: linje('andes', [-72.6, -10.5], [-69.6, -14.2], [-66.2, -15.8], [-65.2, -18], [-64.7, -22], [-64.5, -30], [-59.5, -30], [-59.5, -18], [-62.5, -13.2], [-67, -10.5]) }, innen: 40, tips: [
+        { flate: linje('andes', [-81.6, -10], [-79.5, -10], [-76.5, -14.5], [-71.5, -18.5], [-71, -30], [-81.6, -30]), tekst: 'Her ute er plata fortsatt nær overflaten, og skjelvene er grunne.' },
+        { flate: linje('andes', [-79.5, -10], [-72.6, -10], [-69.6, -14.2], [-66.2, -15.8], [-65.2, -18], [-64.7, -22], [-64.5, -30], [-71, -30], [-71.5, -18.5], [-76.5, -14.5]), tekst: 'Her er skjelvene grunne eller middels dype.' },
+        { flate: linje('andes', [-67, -10], [-57, -10], [-57, -30], [-59.5, -30], [-59.5, -18], [-62.5, -13.2]), tekst: 'Så langt øst er det ingen skjelv. Plata er for dypt nede til å sprekke.' },
+      ], bom: 'Plata fortsetter på skrå nedover mot øst.' },
       fasitlag: [{ skjelv: 'andes' }],
       answer: 'De dypeste skjelvene ligger lengst øst, langt inne på kontinentet. Hver prikk er et skjelv med magnitude 5 eller mer. Fargene går fra grunne skjelv ved kysten til skjelv på over 500 kilometers dyp i øst. Mønsteret følger plata som synker på skrå nedover.',
     }, {
@@ -304,6 +306,9 @@ export const oppgaver = [
       kart: newZealand,
       pek: { mal: { flate: linje('newzealand', [174.9, -39.6], [175.4, -38.4], [176.8, -37.2], [177.6, -37.5], [176.4, -39], [175.9, -39.7]) }, innen: 60, navn: 'vulkansonen', tips: [
         { flate: [[30, 77], [33, 65], [55, 42], [60, 48], [50, 78]], tekst: 'På Sørøya glir platene hovedsakelig sidelengs. Det gir store skjelv, men ingen vulkanrekke.' },
+      ], ogsa: [
+        { sirkel: [...p('newzealand', 174.06, -39.3), 1.9], tekst: 'Her ligger Taranaki, en enslig vulkan. De fleste ligger lenger øst, i Taupo-sonen.' },
+        { sirkel: [...p('newzealand', 174.76, -36.9), 1.5], tekst: 'Auckland er bygd oppå et felt med små vulkaner. De fleste og største ligger lenger sør, i Taupo-sonen.' },
       ], bom: 'Vulkanrekka ligger på plata over den som synker, et stykke fra gropa.' },
       fasitlag: [{ grense: ['convergent', 'transform'], plater: 'Pacific:Australian' }, { flate: linje('newzealand', [174.9, -39.6], [175.4, -38.4], [176.8, -37.2], [177.6, -37.5], [176.4, -39], [175.9, -39.7]) }, { tekst: 'Taupo-sonen', pos: [52, 33] }],
       answer: 'Vulkanene ligger midt på Nordøya, i Taupo-sonen. Her synker Stillehavsplata ned under øya, og vann fra plata får mantelen over til å smelte. Taupo hadde et av de største utbruddene de siste 100 000 årene.',

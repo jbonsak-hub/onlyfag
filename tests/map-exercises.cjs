@@ -49,7 +49,7 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
     await page.goto(base + '/geografi.html');
     const oversikt = await page.evaluate(async v => {
       const { practiceQuestions } = await import('/assets/geography/landform-exercises/practice-data.js?v=' + v);
-      const { intro, kjent } = await import('/assets/geography/kartoppgaver/intro.js?v=k7');
+      const { intro, kjent } = await import('/assets/geography/kartoppgaver/intro.js?v=k8');
       const ut = [];
       for (const [tema, liste] of [['indre', practiceQuestions.indre], ['ytre', practiceQuestions.ytre]])
         for (const q of liste) for (const [i, del] of (q.parts ?? [q]).entries()) {
@@ -116,11 +116,19 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
       ['ytre', 'Da havet nådde Gardermoen', 1, [40, 75], [50, 28]],
       ['ytre', 'Da havet nådde Gardermoen', 3, [40, 45], [75, 45]],
       ['ytre', 'Da havet nådde Gardermoen', 5, [62.6, 22], [15, 58]],
+      // Andre steder som er like riktige, og nesten riktige steder med egen forklaring.
+      ['indre', 'Spor i terrenget ved Andes', 1, [56, 17], [95, 8]],
+      ['indre', 'Spor i terrenget ved Andes', 1, [80, 75], [45, 30]],
+      ['ytre', 'Det gamle elveløpet ved Leira', 1, [39, 90], [81, 68]],
+      ['ytre', 'Det gamle elveløpet ved Leira', 1, [70, 97], [87, 94]],
+      ['ytre', 'Det gamle elveløpet ved Leira', 2, [41, 77], [41, 50]],
+      ['ytre', 'Da havet nådde Gardermoen', 5, [62.6, 25.8], [58, 20]],
     ]) {
       if (page.url().includes('#' + tema) === false) await apne(page, tema, 'data-land-practice');
       const nei = await pek(tema, tittel, del, galt); assert.ok(nei.length > 8 && nei !== 'Riktig.', `${tittel} ${del}: galt sted gir hint (${nei})`);
       const ja = await pek(tema, tittel, del, rett); assert.equal(ja, 'Riktig.', `${tittel} ${del}: riktig sted godtas (${ja})`);
     }
+    await apne(page, 'indre', 'data-land-practice'); assert.match(await pek('indre', 'Plategrensa som snur ved New Zealand', 1, [58.5, 37.9]), /^Riktig\. Her ligger Taranaki/); await apne(page, 'ytre', 'data-land-practice');
 
     // 3. Brikker: dra med mus, trykk og tastatur.
     let rot = await ga(page, 'ytre', 'Besseggen i Jotunheimen', 2);

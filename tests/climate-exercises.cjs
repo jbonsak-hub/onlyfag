@@ -1,5 +1,5 @@
 /* Oppgavene under Vær og klima: data, dekning av fagstoffet, og at riktig svar godtas i alle deloppgavene.
-   SKUDD=<mappe> lagrer et bilde av hver besvarte deloppgave. DEL=1/3 kjører en tredel. */
+   SKUDD=<mappe> lagrer et bilde av hver besvarte deloppgave. DEL=1/3 kjører en tredel. BARE=steder prøver bare klikkene andre steder i verden. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { chromium } = require('playwright');
@@ -18,6 +18,16 @@ const html = fs.readFileSync(path.join(root, 'geografi.html'), 'utf8');
 
 // Begreper som skrives på en annen måte i oppgavene enn i begrepslista.
 const former = { 'atmosfæren': ['atmosfær', 'lufta'], 'corioliseffekten': ['corioliseffekt'], 'golfstrømmen': ['golfstrøm'], 'høstjevndøgn': ['jevndøgn'], 'vårjevndøgn': ['jevndøgn'], 'nordatlantiske strøm': ['nordatlantiske strøm'], 'drivhuseffekten': ['drivhuseffekt'], 'passatene': ['passat'], 'vestavinder': ['vestavind'], 'polarfronten': ['polarfront'], 'milanković-sykluser': ['milanković'], 'karbonets kretsløp': ['karbonets kretsløp'], 'orkan, syklon, tyfon': ['tyfon'], 'vannets kretsløp': ['vannets kretsløp'], 'tropisk sone': ['tropisk'], 'temperert klima': ['temperert'], 'klimasoner': ['klimasone'], 'kortbølget stråling': ['kortbølget'], 'langbølget stråling': ['langbølget'], 'kondensasjon': ['kondensasjon', 'kondenserer'], 'fossile brensler': ['fossile'], 'orografisk nedbør': ['orografisk'], 'konvektiv nedbør': ['konvektiv'] };
+
+// Klikkoppgaver som leses av de samme tallene som kartet viser: alle riktige steder skal godtas, og resten skal få et svar som hjelper.
+const STEDER = {
+  'albedo/2': ['k-verden', [[12, 23], [46, 22], [8, 14], [28, 26]], [[135, -25, /ganske lyst/], [82, 39, /ganske lyst/], [-40, 72, /hele året/], [40, 60, /når det ligger snø/]]],
+  'vindbeltene/1': ['k-nordatlanteren', [[-40, 45], [-25, 52], [-62, 43], [-12, 49]], [[-40, 20, /passaten/], [-30, 35.5, /nesten ingen vind/], [5, 47, /ut på havet/]]],
+  'regnbeltet/2': ['k-verden', [[12, 24], [48, 22], [135, -28], [-70, -23], [15, -24], [84, 39], [104, 42], [59, 40], [-115, 32], [-40, 77.5]], [[-62, -5, /mm i/], [10, 50, /mm i/], [-30, 0, /hav/]]],
+  'monsunen/3': ['k-india', [[74.2, 15], [91.7, 25.3], [85.3, 27.5], [88.3, 27], [93.5, 20], [98.2, 14]], [[79, 21, /mm i juli/], [72, 27, /mm i juli/], [89, 15, /ute på havet/]]],
+  'klimasoner/1': ['k-verden', [[-60, -5], [20, 5], [110, 0], [-3, 20], [47, -19], [-79, 22], [50, 18], [133, -15], [-100, 18]], [[-30, 0, /hav/], [-5, 33, /kjøligere/], [15, 60, /hele året/]]],
+  'oppvarmingen/0': ['k-verden', [[55, 77.3], [40, 77], [22, 77.4], [70, 77]], [[10, 60, /grader varmere/], [-60, -10, /grader varmere/]]],
+};
 
 (async () => {
   let browser; const feil = [];
@@ -65,15 +75,20 @@ const former = { 'atmosfæren': ['atmosfær', 'lufta'], 'corioliseffekten': ['co
     assert.ok(liste.length > 70); const mangler = liste.filter(b => !(former[b] ?? [b]).some(f => tekst.includes(f))); assert.deepEqual(mangler, [], 'alle begrepene i lista er med');
 
     // 2. Riktig svar godtas i alle deloppgavene, og alt nødvendig er synlig på en vanlig bærbar skjerm.
-    const valgte = oppgaver.map((q, i) => [q, i]).filter(([, i]) => i % delAv === delNr - 1), arbeidere = 3; let antall = 0; const lave = [];
-    const svar = async (p, rot, d) => {
+    const valgte = oppgaver.map((q, i) => [q, i]).filter(([, i]) => process.env.BARE !== 'steder' && i % delAv === delNr - 1), arbeidere = 3; let antall = 0; const lave = [];
+    const pekSted = async (p, rot, id, [lo, la]) => {
+      const pos = await p.evaluate(async ([id, lo, la]) => (await import('/assets/geography/kartoppgaver/utsnitt.js')).p(id, lo, la), [id, lo, la]), b = await rot.locator('.kan-pekes').first().boundingBox();
+      await p.mouse.click(b.x + b.width * pos[0] / 100, b.y + b.height * pos[1] / 100);
+    };
+    const svar = async (p, rot, d, navn) => {
       if (d.choices) for (const c of [d.correct].flat()) await rot.locator(`.land-practice-choices input[value="${c}"]`).check();
       if (d.plasser || d.matching) {
         const brikker = d.plasser?.brikker ?? d.matching.options, fasit = d.matching?.correct ?? brikker.map((_, i) => i);
         for (const [i, b] of fasit.entries()) { await rot.locator('.svar-brikker .svar-brikke').filter({ hasText: new RegExp('^\\s*' + brikker[b].replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+') + '\\s*$') }).click(); await rot.locator(`button[data-mal="${i}"]`).first().click(); }
       }
       if (d.still) { const v = d.still.fasit; await rot.locator('.kart-glider input').evaluate((n, v) => { n.value = v; n.dispatchEvent(new Event('input', { bubbles: true })); }, v); }
-      if (d.pek) {
+      if (d.pek && navn in STEDER) await pekSted(p, rot, STEDER[navn][0], STEDER[navn][1][0]);
+      else if (d.pek) {
         const m = [d.pek.mal].flat()[0], midt = l => l.reduce((s, q) => [s[0] + q[0] / l.length, s[1] + q[1] / l.length], [0, 0]);
         const pos = m.x ? [((m.x[0] + m.x[1]) / 2 - d.graf[0]) / (d.graf[1] - d.graf[0]) * 100, 60] : m.punkt ?? m.sirkel ?? (m.flate ? midt(m.flate) : m.linje[Math.floor((m.linje.length - 1) / 2)].map((v, i) => (v + m.linje[Math.ceil((m.linje.length - 1) / 2)][i]) / 2));
         const flate = rot.locator(m.x ? '.graf-lag' : '.kan-pekes').nth(m.r ?? 0), b = await flate.boundingBox(); await p.mouse.click(b.x + b.width * pos[0] / 100, b.y + b.height * pos[1] / 100);
@@ -90,7 +105,7 @@ const former = { 'atmosfæren': ['atmosfær', 'lufta'], 'corioliseffekten': ['co
           await inn(rot); await p.waitForTimeout(skudd ? 500 : 120);
           const for_ = await p.evaluate(() => ({ bredde: document.documentElement.scrollWidth - innerWidth, bunn: Math.round(Math.max(...[...document.querySelectorAll('#landform-klima .land-practice-layout > *')].map(e => e.getBoundingClientRect().bottom))) }));
           assert.ok(for_.bredde <= 0, navn + ' ruller sideveis'); if (for_.bunn > 640) lave.push(navn + ' ' + for_.bunn);
-          try { await svar(p, rot, d); } catch (e) { throw new Error(navn + ': ' + e.message); }
+          try { await svar(p, rot, d, navn); } catch (e) { throw new Error(navn + ': ' + e.message); }
           if (!d.sjekk) assert.equal(await rot.locator('.land-practice-feedback').innerText(), 'Riktig.', navn + ' godtar riktig svar');
           assert.ok(await rot.locator('.land-practice-answer').isVisible(), navn + ' viser forklaringen'); antall++;
           assert.equal(await rot.locator('.kart-feil:visible').count(), 0, navn + ' laster figuren');
@@ -101,7 +116,17 @@ const former = { 'atmosfæren': ['atmosfær', 'lufta'], 'corioliseffekten': ['co
     }));
     assert.deepEqual(lave, [], 'spørsmål, figur og knapper får plass i 640 px høyde');
 
-    // 3. Galt svar gir hint, tidslinja spiller av, og menyen er lik den for indre og ytre krefter.
+    // 3. Klikk andre steder i verden: alt som er riktig godtas, og feil sted får et svar som hjelper.
+    if (delNr === delAv) {
+      await apne(page, 'data-land-practice'); const rot = page.locator('#landform-klima'), sjekk = rot.locator('.land-primary[aria-controls]'), melding = rot.locator('.land-practice-feedback');
+      for (const [navn, [id, rett, galt]] of Object.entries(STEDER)) {
+        const [q, n] = navn.split('/'); await rot.locator('.land-task-picker').selectOption(String(oppgaver.findIndex(o => o.id === q))); await rot.locator('.land-practice-part').nth(Number(n)).click(); await inn(rot); await page.waitForTimeout(700);
+        for (const s of rett) { await pekSted(page, rot, id, s); await sjekk.click().catch(e => { throw new Error(`${navn} ${s}: ${e.message.split('\n')[0]}`); }); assert.match(await melding.innerText(), /^Riktig\./, `${navn} godtar ${s}`); }
+        for (const [lo, la, hva] of galt) { await pekSted(page, rot, id, [lo, la]); await sjekk.click(); const t = await melding.innerText(); assert.ok(!t.startsWith('Riktig.') && hva.test(t), `${navn} ved ${lo}, ${la}: ${t}`); }
+      }
+    }
+
+    // 4. Galt svar gir hint, tidslinja spiller av, og menyen er lik den for indre og ytre krefter.
     if (delNr === 1) {
       await apne(page, 'data-land-practice'); const rot = page.locator('#landform-klima'), nr = oppgaver.findIndex(q => q.id === 'co2-kurven'); await rot.locator('.land-task-picker').selectOption(String(nr)); await rot.locator('.land-practice-part').nth(1).click();
       const g = await rot.locator('.graf-lag').boundingBox(); await page.mouse.click(g.x + g.width * .2, g.y + g.height * .5); await rot.locator('.land-primary[aria-controls]').click();

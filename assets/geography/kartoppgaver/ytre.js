@@ -1,5 +1,5 @@
 // Kartoppgaver til ytre krefter: nye deloppgaver til oppgavene som finnes, og nye oppgaver.
-import { p } from './utsnitt.js?v=k7';
+import { p } from './utsnitt.js?v=k8';
 
 const linje = (kart, ...punkter) => punkter.map(([lo, la]) => p(kart, lo, la));
 
@@ -58,24 +58,36 @@ export const deler = {
       prompt: 'Her svinger Mississippi seg over ei flat slette. Klikk på en kroksjø.',
       kart: mississippi,
       pek: {
+        // Alle gamle svinger med vann i. Bredden er målt i kartet.
         mal: [
           { linje: [[41, 19], [38, 11], [31, 10.5], [24, 18], [21.5, 28], [23, 36], [30, 41], [38, 41], [44, 39]] },
-          { linje: [[62, 45], [66, 38], [70, 37], [73.5, 43], [73, 50], [69, 55]] },
+          { linje: [[27.3, 14.8], [31, 14], [35, 15.7], [38.5, 17.4]] },
+          { linje: [[63.5, 41], [67, 37.5], [71, 38], [73.5, 43], [73, 50], [69.5, 55]] },
+          { linje: [[40, 0], [40.4, 3.5], [43, 7], [47, 9], [51, 8.8], [54.5, 7.5]] },
+          { linje: [[59.5, 80.6], [55, 82], [51.5, 82], [45.5, 80.6], [42, 82.7], [38.7, 88.5], [39, 93.5], [43, 97.3]] },
+          { linje: [[64.7, 97.5], [68.5, 96.3], [72, 96.7], [74.8, 99.5]] },
+          { linje: [[40, 64.5], [43.7, 66.7]] }, { linje: [[41, 68.7], [38.2, 72], [38, 77.7]] },
         ], innen: .9, tips: [
-          { flate: [[52, 0], [62, 0], [58, 11], [48, 22], [47, 31], [58, 43], [62, 53], [66, 62], [67, 80], [62, 94], [50, 100], [43, 100], [58, 90], [60, 70], [57, 55], [45, 38], [41, 28], [43, 18], [55, 8]], tekst: 'Dette er elveløpet slik det går nå.' },
+          { flate: [[51, 47.5], [54, 50], [56, 56], [53, 57], [50.5, 52]], tekst: 'Denne innsjøen er nesten rett. En kroksjø er bøyd, omtrent som en hestesko.' },
+          { flate: [[78, 58], [83, 66], [82, 73], [77, 79], [69, 84], [68, 80], [76, 72], [78, 66]], tekst: 'Her har elva gått før, men svingen er tørr nå. En kroksjø har vann.' },
+          { flate: [[83, 87], [90, 86], [95, 92], [94.5, 100], [81, 100], [80.5, 93]], tekst: 'Her har elva gått før, men svingen er tørr nå. En kroksjø har vann.' },
+          { flate: [[52, 0], [68, 0], [64, 10], [53, 22], [47.5, 29], [58, 43], [64, 47], [63, 58], [66, 68], [66, 80], [62, 94], [50, 100], [45, 100], [58, 88], [61, 72], [57, 55], [45, 38], [41.5, 28], [43, 20], [55, 8]], tekst: 'Dette er elveløpet slik det går nå.' },
         ], bom: 'Se etter en buet innsjø ved siden av elva.' },
-      fasitlag: [{ tekst: 'Kroksjø', pos: [26, 25] }, { tekst: 'Kroksjø', pos: [81, 43] }, { tekst: 'Gammelt løp', pos: [36, 83], svak: true }],
+      fasitlag: [{ tekst: 'Kroksjø', pos: [26, 25] }, { tekst: 'Kroksjø', pos: [81, 43] }, { tekst: 'Kroksjø', pos: [33, 88] }],
       answer: 'De buede innsjøene er gamle elvesvinger som er kuttet av. Du ser også mange tørre, buede spor på sletta. De viser hvor elva har gått før. Hele sletta er bygd opp av sand og leire fra elva.',
     }, {
       label: 'Hvor kommer snarveien?',
       prompt: 'Elva Juruá flytter seg raskt. Klikk der du tror den snart bryter gjennom og lager en ny kroksjø.',
       kart: jurua,
       pek: {
-        mal: [{ flate: [[48, 45], [52, 44], [58, 49], [63.5, 53], [64, 58], [60, 58], [54, 53.5], [47, 50.5]] }, { flate: [[65, 27], [68, 26.5], [70.5, 31], [70.5, 43], [63, 46.5], [65.5, 38]] }],
-        innen: .12, tips: [{ flate: [[39, 46], [45.5, 45], [45, 52], [39, 59]], tekst: 'Her er svingen allerede nesten kuttet av.' }],
+        mal: [{ flate: [[48, 45], [52, 44], [58, 49], [63.5, 53], [64, 58], [60, 58], [54, 53.5], [47, 50.5]] }, { flate: [[65, 27], [68, 26.5], [70.5, 31], [70.5, 43], [63, 46.5], [65.5, 38]] }, { flate: [[36, 72.5], [39, 71.8], [44.2, 72.5], [43.8, 79], [41.5, 82.3], [39.7, 81], [39, 79.5], [36, 79.5]] }],
+        innen: .12, tips: [
+          { flate: [[39, 46], [45.5, 45], [45, 52], [43, 59], [39, 59]], tekst: 'Her har elva alt brutt gjennom. Finn et sted der det ikke har skjedd ennå.' },
+          { flate: [[92.5, 6.5], [99.5, 11], [99.5, 17], [86, 16.5], [86, 14]], tekst: 'Godt tenkt, men her er landtunga bredere.' },
+        ],
         bom: 'Se etter en smal landtunge mellom to deler av elva.' },
-      fasitlag: [{ flate: [[48.5, 45.5], [52, 44.5], [58, 49], [62.5, 53], [63, 57], [60, 57], [54, 52.5], [48, 49.5]] }, { flate: [[66.8, 29], [68.6, 29], [69, 42], [64, 45], [66.6, 38]] }],
-      answer: 'Landtungene i de to markerte svingene er bare et par hundre meter brede. Elva graver i yttersvingene på begge sider. I en flom kan den bryte gjennom og ta den korteste veien. Den gamle svingen blir da en kroksjø. I nærheten ser du flere som er dannet på denne måten.',
+      fasitlag: [{ flate: [[48.5, 45.5], [52, 44.5], [58, 49], [62.5, 53], [63, 57], [60, 57], [54, 52.5], [48, 49.5]] }, { flate: [[66.8, 29], [68.6, 29], [69, 42], [64, 45], [66.6, 38]] }, { flate: [[37, 74], [39.5, 74.5], [42.5, 74.5], [42.3, 78.5], [41.3, 80.5], [40.4, 79.5], [39.8, 76.5], [37.2, 77]] }],
+      answer: 'Landtungene i de markerte svingene er bare et par hundre meter brede. Elva graver i yttersvingene på begge sider. I en flom kan den bryte gjennom og ta den korteste veien. Den gamle svingen blir da en kroksjø. I nærheten ser du flere som er dannet på denne måten.',
     }],
   },
   'to-nedborfelt': {
@@ -255,8 +267,17 @@ export const oppgaver = [
       prompt: 'Flere av gropene er små innsjøer i dag. Zoom inn på sandsletta, og klikk på en av dem.',
       kart: { ...gardermoen, punkter: [flyplass('gardermoen')] },
       pek: {
-        mal: [[63, 21, 3], [58, 26.5, 1.7], [55, 16, 1.6], [57.3, 33, 1.5], [59.2, 35, 1.2], [63.5, 37.5, 1], [64.5, 41, 1], [67.3, 47.5, 1.3], [66.5, 49.8, 1], [65, 57.6, 2.3], [63, 57.3, 1], [59, 62.2, 1], [59.3, 56.2, 1], [70.4, 23.4, 1], [50.5, 8, 1], [51.4, 11, 1]].map(sirkel => ({ sirkel })),
-        innen: 0, tips: [{ flate: [[0, 0], [20, 0], [22, 20], [10, 28], [20, 38], [26, 55], [30, 64], [24, 85], [18, 100], [0, 100]], tekst: 'Dette vannet ligger i fast fjell, ikke i sand.' }],
+        // Vannene er funnet i kartet. Små vann får litt margin, så de kan treffes med en finger.
+        mal: [{ flate: [[63.5, 15], [64.5, 15.5], [64, 22], [64.2, 25.8], [62.4, 26.8], [60.9, 25.2], [61.3, 21.5], [62, 18.6]] },
+          ...[[65, 57.7, 2.2], [55.1, 15.9, 1.6], [58.1, 26.6, 1.8], [67.3, 47.6, 1.5], [64.6, 40.7, 1.2], [59.1, 34.9, 1.2], [57.8, 32.3, 1.2], [57.2, 33.6, 1.2], [58.9, 62.2, 1.2], [63.1, 57.3, 1.2], [66.5, 49.7, 1.2], [63.6, 37.6, 1.2], [50.6, 8.2, 1.2], [51.5, 11, 1.2], [59.4, 56, 1.2], [60.7, 30.9, 1.2], [70.4, 23.4, 1.2], [57.7, 29, 1], [59.1, 31.2, 1], [58.8, 28.9, 1], [56.4, 18.1, 1], [55.3, 33.3, 1]].map(sirkel => ({ sirkel }))],
+        innen: .1, tips: [
+          { flate: [[0, 0], [20, 0], [22, 20], [10, 28], [20, 38], [26, 55], [30, 64], [24, 85], [18, 100], [0, 100]], tekst: 'Dette vannet ligger i fast fjell, ikke i sand.' },
+          { flate: [[78, 0], [100, 0], [100, 37], [80, 37]], tekst: 'Her er det fast fjell, ikke sand.' },
+          { flate: [[63, 11.5], [71, 6], [74, 7], [73, 10], [65.3, 15]], tekst: 'Dette vannet ligger i en elvedal.' },
+          { flate: [[51.8, 43], [54.2, 43], [53.6, 50], [51.5, 50]], tekst: 'Dammene her ligger på rekke langs rullebanen. De er nok gravd ut av mennesker.' },
+          ...[[79.3, 38.3, 1.6], [65.1, 4.8, 1.3], [57.8, 50.8, 1.2]].map(sirkel => ({ sirkel, tekst: 'Denne dammen ligger helt for seg selv og kan være gravd ut av mennesker.' })),
+          { flate: [[53, 14], [60, 17], [61, 26], [66, 30], [67.5, 40], [62, 41], [53.5, 37]], tekst: 'Her er det mange groper, men de fleste er tørre. Finn en med vann i.' },
+        ],
         bom: 'Se etter små, blå flekker øst for flyplassen.' },
       fasitlag: [{ tekst: 'Hersjøen', pos: [70, 19] }, { tekst: 'Nordbytjernet', pos: [73, 58] }, { tekst: 'Mange små groper', pos: [50, 33] }],
       answer: 'Hersjøen og Nordbytjernet er to av dem. Rundt vannene ser du også tørre groper. De viser hvor isblokkene lå da breen trakk seg tilbake.',

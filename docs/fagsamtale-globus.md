@@ -7,7 +7,7 @@
 - Kartet fyller hele flaten, og spørsmålet ligger i et kort til venstre (nederst på mobil). Kartet kan alltid flyttes og zoomes.
 - Hvert sted starter langt ute med stedet i en rød ramme og en kort innledning. «Zoom inn» gir én rolig flytur, og først da kommer spørsmålet. Fliser til målområdet hentes mens innledningen leses (`prime` i `tiles.js`).
 - Spørsmålene som før var a, b, c kommer etter hverandre som egne steg. Prikkene øverst går tilbake til tidligere steg.
-- Omtrent hver fjerde gang skal eleven selv finne et sted, for eksempel en subduksjonssone. Oppfølgingen velges etter hva eleven fant. Et feil klikk forklarer hva som finnes der.
+- Omtrent hver fjerde gang skal eleven selv finne et sted, for eksempel en subduksjonssone. Oppfølgingen velges etter hva eleven fant. Har stedet ikke egne spørsmål, sier svaret at det er riktig og hva stedet heter, og oppgaven går videre et annet sted der det samme skjer. Et feil klikk forklarer hva som finnes der.
 - Et sted kommer ikke igjen før 45 andre er vist, og steder eleven har fått til, kommer sjeldnere. Lagret i nettleseren under `fagsamtale:`.
 - «Åpne i Google Earth» kommer først etter svaret.
 
@@ -18,10 +18,25 @@
 - `svar.js`: svartypene. `forklar` (stikkord å krysse av), `valg`, `klikk`, `tegn`, `rekke`, `par` og `anslag`.
 - `indre.js`, `ytre.js`: faste steder. `finn.js`: finn-og-klikk, deltaer, vulkaner, jordskjelv, breer, fjordsjøer og elvesvinger, der spørsmålene trekkes på nytt hver gang.
 - En tegnet strek (`tegn`) vurderes av `vurderStrek` i `svar.js`: Den må ligge nær linja (`km`, omtrent 5 % av utsnittet), gå samme vei som linja og følge mer enn halvparten av den. `vei: 1` krever også at den er tegnet fra riktig ende, for eksempel for vind. `vei: 2` ser bare på retningen.
-- Et klikk (`klikk`) skal bare godtas der svaret faktisk er. Sett `km` eller `nar` så feil side av et fjell eller en kyst faller utenfor, og se på området i kartet før oppgaven legges ut. `er` på en sone og `bare` på et felt er egne tilleggskrav. Avstander regnes riktig over datolinja.
+- Et klikk (`klikk`) skal godtas overalt der svaret er riktig, og bare der. Se «Klikk i kartet».
 - `mal.js`: korte skrivemåter. I flervalg står det riktige svaret først, eller `rett` peker på det.
 - `figurer.js`: figurer. `fasit`-delen vises først etter svaret. `snitt:<sone>` tegnes av virkelige jordskjelv.
 - `data/`: lages med skriptene i `scripts/fagsamtale/`. Kildene står bak i-knappen på siden.
+
+## Klikk i kartet
+
+Et riktig klikk skal aldri bli avvist, og et feil klikk skal lære bort noe. Gjelder oppgaven et sted som finnes flere steder på jorda, hører reglene hjemme i `soner.js`.
+
+- `soner.js` har to slags lister. Stedene øverst har egne spørsmål i `finn.js` (`SONER`, `RYGGER`, `GLIDE`, `HOTS`, `FJELL`, `ORKNER`). De andre er små eller lite kjent, men like riktige (`SYNKER`, `RYGGBITER`, `GLIR`, `PUNKT`, `UNGE`, `GAMLE`, `SAND`, `ELVER`). Hvert sted har navn, land, en linje og en hel setning om hva som skjer der.
+- Hver regel er et mål (`mal`) med `test(p, { slakk })`. Den svarer `{ ok, sone }`, og `neste` når stedet ikke har egne spørsmål. Da står det «Riktig», navnet og setningen om stedet, og «Nå ser vi på et annet sted der det samme skjer: …». Kartet viser stedet eleven fant, helt til eleven går videre.
+- Er klikket feil, sier `her` hva som er der eleven klikket, og rådet hjelper til neste forsøk. `nesten: true` gir et halvt poeng, for eksempel når eleven finner gropa i stedet for vulkanene.
+- Plategrensene måles mot kartlaget (`grenserVed` i `maaling.js`), ikke bare mot listene. Et sted uten navn i listene får en setning som passer uansett.
+- `slakk` er 13 piksler regnet om til km. Langt ute er et klikk upresist, og da er regelen romsligere.
+- Har oppgaven ett bestemt sted, for eksempel Tonga, brukes `plateSynker({ fast: 'tonga' })` og `annet` på spørsmålet.
+- Sokkel leses av i høydedataene (`sokkel`), så alle breie sokler i verden er riktige.
+- Et mål for ett sted har `km` eller `nar`. Sett dem så feil side av et fjell eller en kyst faller utenfor, og se på området i kartet før oppgaven legges ut. `er` på en sone og `bare` på et felt er egne tilleggskrav. Avstander regnes riktig over datolinja.
+
+Testene klikker langs alle plategrensene i kartet, på alle stedene i listene og på vulkanene i hver rekke. Legger du til et sted, blir det med i testen av seg selv.
 
 ## Kartet
 

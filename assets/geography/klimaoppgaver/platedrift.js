@@ -1,6 +1,6 @@
 // Oppgaver om hvordan platene endrer klimaet. Jordkloden viser hvor kontinentene lå.
-import { graf, skisse } from './felles.js?v=v3';
-import { fortid, naar } from './fortidsfigur.js?v=v3';
+import { graf, skisse } from './felles.js?v=v4';
+import { fortid, naar } from './fortidsfigur.js?v=v4';
 import { forvitring } from '../fortid/forvitring.js?v=1';
 
 const rom = (reise, eldst, yngst) => [naar(reise, eldst), naar(reise, yngst)];

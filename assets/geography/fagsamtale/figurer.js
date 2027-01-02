@@ -1,8 +1,8 @@
 /* Figurer som støtter kartet. «fasit» vises først når svaret er gitt. Blokkdiagrammene ligger i tegninger.js og tegnes av blokk.js.
    Figurer med flere trinn går av seg selv én gang, og eleven kan velge trinn med knappene under.
    snitt:<sone> tegnes av virkelige jordskjelv, høyder og vulkaner (data/snitt.json, se scripts/fagsamtale/lag-snitt.py). */
-import { blokk } from './blokk.js?v=6';
-import { BLOKKER } from './tegninger.js?v=7';
+import { blokk } from './blokk.js?v=7';
+import { BLOKKER } from './tegninger.js?v=8';
 const BILDER = '/assets/geography/landform-exercises/practice-figures/', FARGE = d => d < 70 ? '#e0a400' : d < 300 ? '#e8641b' : '#a62bbd';
 let snitt; const hentSnitt = () => snitt ??= fetch(new URL('data/snitt.json?v=1', import.meta.url)).then(r => r.json());
 const svg = (h, alt, inni) => `<svg viewBox="0 0 360 ${h}" role="img" aria-label="${alt}">${inni}</svg>`;

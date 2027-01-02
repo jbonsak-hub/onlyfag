@@ -42,7 +42,7 @@ const gjennom = async ([ider, galt]) => {
       else if (q.t === 'anslag') { const f = kort.querySelector('input'); f.value = galt ? q.min : q.riktig; f.dispatchEvent(new Event('input')); hoved().click(); }
       else if (q.t === 'rekke') { for (const l of q.ledd) [...kort.querySelectorAll('.brikke')].find(b => b.textContent === (l.t || l))?.click(); hoved().click(); }
       else if (q.t === 'par') { for (const [j, x] of q.par.entries()) { [...kort.querySelectorAll('.brikker .brikke')].find(b => b.textContent === x.svar)?.click(); kort.querySelectorAll('.plass')[j]?.click(); } if (hoved().disabled) { const r = [...kort.querySelectorAll('.brikker .brikke')]; r[0]?.click(); } hoved().click(); }
-      else if (q.t === 'klikk') { const m = q.mal; let L = m.p?.[0] || m.l?.[Math.floor(m.l.length / 2)] || m.soner?.[0].l[Math.floor(m.soner[0].l.length / 2)] || (m.f && await inne(m.f, m.bare)); if (!L && m.grense) L = [-10, -13.3]; if (m.test) { await vent(() => !kart.vaer || !fs.na.steg[i].q.vaer?.iso || kart.finnMerker()?.ut.length, 2500); leting: for (let la = 0; la < 72; la += 3) for (const l of [la, -la]) for (let lo = -178; lo < 180; lo += 5) if (Math.abs(l) < 70 && (await m.test({ lat: l, lon: lo }, { slakk: 0, kart })).ok === !galt) { L = [l, lo]; break leting; } } const p = L && { lat: L[0], lon: L[1] }; if (!p) { feil('testen kan ikke klikke her'); break; } for (let k = 0; k < 3 && !st.ferdig; k++) { st.klikk(galt && !m.test ? { lat: -78, lon: 40 } : p); await vent(() => !hoved().disabled, 400); if (!hoved().disabled) hoved().click(); await vent(() => st.ferdig || kort.querySelector('.melding'), 2500); await new Promise(r => setTimeout(r, 25)); } }
+      else if (q.t === 'klikk') { const m = q.mal; let L = m.p?.[0] || m.l?.[Math.floor(m.l.length / 2)] || m.soner?.[0].l?.[Math.floor(m.soner[0].l.length / 2)] || (m.f && await inne(m.f, m.bare)); if (!L && m.grense) L = [-10, -13.3]; if (m.test) { await vent(() => !kart.vaer || !fs.na.steg[i].q.vaer?.iso || kart.finnMerker()?.ut.length, 2500); leting: for (let la = 0; la < 72; la += 3) for (const l of [la, -la]) for (let lo = -178; lo < 180; lo += 5) if (Math.abs(l) < 70 && (await m.test({ lat: l, lon: lo }, { slakk: 0, kart })).ok === !galt) { L = [l, lo]; break leting; } } const p = L && { lat: L[0], lon: L[1] }; if (!p) { feil('testen kan ikke klikke her'); break; } for (let k = 0; k < 3 && !st.ferdig; k++) { st.klikk(galt && !m.test ? { lat: -78, lon: 40 } : p); await vent(() => !hoved().disabled, 400); if (!hoved().disabled) hoved().click(); await vent(() => st.ferdig || kort.querySelector('.melding'), 2500); await new Promise(r => setTimeout(r, 25)); } }
       else if (q.t === 'tegn') { const alle = await svar.fasitlinje(q.linje), L = alle.length > 1 ? alle.flat().sort((a, b) => b.lat - a.lat) : alle[0]; st.strek = kart.strek = L; fs.visSteg(i); hoved().click(); }
       else feil('ukjent type ' + q.t);
       if (!await vent(() => st.ferdig)) { feil(`${q.t} blir ikke ferdig`); break; }
@@ -58,6 +58,23 @@ test('alle spørsmål kan besvares riktig og galt', { timeout: 280000 }, async (
   const start = await side({ width: 1200, height: 640 }), ider = await start.p.evaluate(() => fs.STEDER.map(s => s.id)); await start.c.close(); assert.ok(ider.length > (KLIMA ? 70 : 150));
   const r = await Promise.all(Array.from({ length: DELER }, async (_, d) => { const s = await side(d % 2 ? { width: 390, height: 760 } : { width: 1200, height: 640 }); const mine = ider.filter((_, i) => i % DELER === d), a = await s.p.evaluate(gjennom, [mine, false]), b = await s.p.evaluate(gjennom, [mine.filter((_, i) => i % 2 === 0), true]); await s.c.close(); return [...a, ...b.map(x => 'galt svar: ' + x), ...s.feil]; }));
   assert.deepEqual(r.flat(), []);
+});
+// Et riktig klikk på et sted uten egne spørsmål: Eleven får vite at det er riktig og hva stedet heter, og så går oppgaven videre et annet sted der det samme skjer.
+test('riktig klikk et sted uten egne spørsmål', { timeout: 120000 }, async () => {
+  if (KLIMA) return;
+  for (const storrelse of [{ width: 1200, height: 640 }, { width: 390, height: 760 }]) {
+    const { p, c, feil } = await side(storrelse), ut = await p.evaluate(async () => {
+      const ut = [], kort = document.getElementById('kort'), hoved = () => kort.querySelector('.bunn .hoved'), vent = async f => { const t = performance.now(); while (!f()) { if (performance.now() - t > 5000) return false; await new Promise(r => setTimeout(r, 15)); } return true; };
+      const naer = (a, b) => Math.abs(fs.kart.lat - a) < 12 && Math.abs((fs.kart.lon - b + 540) % 360 - 180) < 20;
+      for (const [id, la, lo, navn] of [['finn-subduksjon', 16, 119, 'Manilagropa'], ['finn-rygg', 25, -109.5, 'Californiagolfen'], ['finn-glide', 30, 66.3, 'Chamanforkastningen'], ['finn-hotspot', 71, -8.3, 'Jan Mayen'], ['finn-kollisjon', 61.5, 8.3, 'De skandinaviske fjellene'], ['finn-delta', 51.8, 4.5, 'Rhindeltaet'], ['finn-orkendyner', 43, 66, 'Kysylkum']]) {
+        const sjekk = (ok, t) => ok || ut.push(id + ': ' + t), tittel = () => kort.querySelector('.hode h2')?.textContent || '';
+        fs.visSted(fs.STEDER.find(s => s.id === id), { straks: true }); const st = fs.na.steg[0]; st.klikk({ lat: la, lon: lo }); await vent(() => !hoved().disabled); hoved().click(); sjekk(await vent(() => st.ferdig), 'blir ikke ferdig');
+        const t = kort.textContent.replace(/\u2011/g, '-'); sjekk(/Riktig/.test(t) && t.includes(navn + '.'), 'sier ikke hva eleven fant: ' + t); sjekk(/Nå ser vi på et annet sted der det samme skjer: /.test(t), 'sier ikke at vi går videre: ' + t); sjekk(st.poeng() === 1, 'gir ' + st.poeng() + ' poeng');
+        sjekk(tittel().replace(/\u2011/g, '-').includes(navn), 'overskriften er ' + tittel()); await vent(() => naer(la, lo)); sjekk(naer(la, lo), 'kartet viser ikke stedet eleven fant'); sjekk(!hoved().disabled && fs.na.steg.length > 1, 'har ingen spørsmål videre');
+        hoved().click(); const neste = fs.na.base; sjekk(await vent(() => fs.na.i === 1), 'går ikke videre'); sjekk(!tittel().includes(navn) && tittel(), 'overskriften følger ikke med: ' + tittel()); sjekk(await vent(() => naer(neste.p[0], neste.p[1])), 'kartet flytter seg ikke');
+      } return ut;
+    }); assert.deepEqual([...ut, ...feil], []); await c.close();
+  }
 });
 test('temaet følger inngangen eleven brukte', { timeout: 60000 }, async () => {
   if (KLIMA) return;
