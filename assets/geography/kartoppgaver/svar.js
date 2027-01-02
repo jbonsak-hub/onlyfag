@@ -330,7 +330,8 @@ export function renderResponse(part, state, sectionId, kart, figur) {
   }
   // Figurer som blir stående på skjermen, lar siden rulle fram til forklaringen.
   const visBoks = () => { if (state.revealed && kart?.staar) requestAnimationFrame(() => boks.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })); };
-  hoved.addEventListener('click', () => {
+  hoved.addEventListener('click', e => {
+    if (e.detail > 1) return; // et dobbeltklikk skal ikke lukke fasiten igjen
     if (state.revealed) { state.revealed = false; state.sjekket = false; }
     else if (svar.fri) state.revealed = true;
     else { state.sjekket = true; state.revealed = svar.enGang || svar.riktig(); }

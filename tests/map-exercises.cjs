@@ -135,6 +135,10 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
       await page.waitForFunction(t => document.querySelector('#landform-ytre .land-practice-feedback')?.textContent === t, svar ?? forst, { timeout: 8000 });
       assert.equal(await r.locator('.land-practice-answer').isVisible(), Boolean(svar), 'fasiten står som eleven forlot den');
     }
+    { // Et dobbeltklikk på «Sjekk svar» åpner fasiten uten å lukke den igjen.
+      await pek('ytre', 'Da havet nådde Gardermoen', 3, [40, 45]); const hoved = page.locator('#landform-ytre .land-primary[aria-controls]'); await page.waitForTimeout(600); await hoved.click(); assert.equal(await hoved.getAttribute('aria-expanded'), 'false');
+      await page.waitForTimeout(600); await hoved.dblclick(); assert.equal(await hoved.getAttribute('aria-expanded'), 'true');
+    }
     await apne(page, 'indre', 'data-land-practice'); assert.match(await pek('indre', 'Plategrensa som snur ved New Zealand', 1, [58.5, 37.9]), /^Riktig\. Her ligger Taranaki/); await apne(page, 'ytre', 'data-land-practice');
 
     // 3. Brikker: dra med mus, trykk og tastatur.
