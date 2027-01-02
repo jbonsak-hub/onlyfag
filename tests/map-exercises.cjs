@@ -128,6 +128,13 @@ const data = fs.readFileSync(path.join(root, 'assets/geography/landform-exercise
       const nei = await pek(tema, tittel, del, galt); assert.ok(nei.length > 8 && nei !== 'Riktig.', `${tittel} ${del}: galt sted gir hint (${nei})`);
       const ja = await pek(tema, tittel, del, rett); assert.equal(ja, 'Riktig.', `${tittel} ${del}: riktig sted godtas (${ja})`);
     }
+    // Går eleven videre og tilbake, står svaret der, og det rettes når kartet er lastet på nytt.
+    for (const [sted, svar] of [[[40, 75], 'Riktig.'], [[50, 28], null]]) {
+      const forst = await pek('ytre', 'Da havet nådde Gardermoen', 1, sted), r = page.locator('#landform-ytre');
+      await r.getByRole('button', { name: 'Neste spørsmål' }).click(); await r.getByRole('button', { name: 'Forrige' }).click();
+      await page.waitForFunction(t => document.querySelector('#landform-ytre .land-practice-feedback')?.textContent === t, svar ?? forst, { timeout: 8000 });
+      assert.equal(await r.locator('.land-practice-answer').isVisible(), Boolean(svar), 'fasiten står som eleven forlot den');
+    }
     await apne(page, 'indre', 'data-land-practice'); assert.match(await pek('indre', 'Plategrensa som snur ved New Zealand', 1, [58.5, 37.9]), /^Riktig\. Her ligger Taranaki/); await apne(page, 'ytre', 'data-land-practice');
 
     // 3. Brikker: dra med mus, trykk og tastatur.

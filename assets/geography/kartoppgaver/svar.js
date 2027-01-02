@@ -40,16 +40,23 @@ function avstandTil(rute, p, mal, kart) {
   return Math.min(...linjer.filter(l => l.length > 1).map(l => rute.avstand(p, naermest(p, l, rute.forhold))));
 }
 
-function pekSvar({ part, state, kart, endret }) {
+function pekSvar({ part, state, kart, endret, igjen }) {
   // ogsa: steder som er like riktige, men fortjener en egen kommentar. Tekster kan være funksjoner av stedet.
   const { mal, innen = 0, navn, tips = [], ogsa = [], hoyder, bom = 'Flytt merket og prøv igjen.' } = part.pek;
   const merke = el('span', { class: 'kart-merke', 'aria-hidden': 'true' });
-  let resultat;
-  const maal = Array.isArray(mal) ? mal : [mal];
+  const ventet = new Set(); let resultat;
+  const maal = Array.isArray(mal) ? mal : [mal], vann = maal.some(m => m.hoyde); // vann: svaret avhenger av hvor høyt stedet ligger
   const vurder = () => {
     if (!state.pek) return;
     const rute = kart.ruter[state.pek.r], p = state.pek.p;
-    if (!rute.data || kart.vaer && !kart.vaer.d || hoyder && !rute.hoyder) { resultat = { ok: false, tekst: 'Kartet er ikke ferdig lastet.' }; return; }
+    if (!rute.data || kart.vaer && !kart.vaer.d || hoyder && !rute.hoyder || vann && !rute.H) {
+      resultat = { ok: false, tekst: 'Kartet lastes …' };
+      if (!ventet.has(rute)) { // Svaret rettes når kartet er på plass, også når eleven kommer tilbake til oppgaven
+        ventet.add(rute);
+        Promise.all([rute.info, kart.vaer?.klar, (hoyder || vann) && hentHoyder(rute.id)]).then(([, , H]) => { if (H) { rute.H ??= H; rute.hoyder ??= H; } if (merke.isConnected) igjen(); }, () => {});
+      }
+      return;
+    }
     const til = m => avstandTil(rute, p, m, kart), her = liste => { const t = liste.find(t => til(t) === 0); return t && (typeof t.tekst === 'function' ? t.tekst(p, rute, kart) : t.tekst); };
     const d = Math.min(...maal.filter(m => (m.r ?? 0) === state.pek.r).map(til)), ekstra = her(ogsa);
     resultat = ekstra ? { ok: true, tekst: 'Riktig. ' + ekstra } : d <= innen ? { ok: true, tekst: 'Riktig.' } : { ok: false, tekst: (her(tips) ?? (navn && Number.isFinite(d) ? 'Merket ligger ' + lengdetekst(d) + ' fra ' + navn + '.' : 'Ikke her.')) + ' ' + bom };
@@ -306,6 +313,7 @@ export function renderResponse(part, state, sectionId, kart, figur) {
   const svar = type({
     part, state, id, kart, figur, sjekk: () => hoved.disabled || hoved.click(),
     endret: () => { state.revealed = false; state.sjekket = false; oppdater(); },
+    igjen: () => { if (state.sjekket && !state.revealed) state.revealed = svar.riktig(); oppdater(); },
   });
 
   function oppdater() {
