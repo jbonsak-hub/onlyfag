@@ -1,13 +1,13 @@
 /* Vesuv i ekte terreng: ringene, steinene, lavaen, askesøyla og den pyroklastiske strømmen. Høydene er tegnet dobbelt så store som de er. */
-import { bl, klem, myk, ru } from '../blokk3d/blokk.js?v=2';
-import { Puff, fro } from './vulkan-farer-sky.js?v=2';
-import { BYLYS, byer } from './vulkan-farer-by.js?v=2';
-import { forheng, linjal } from './vulkan-farer-soyle.js?v=2';
-import { LYS, THREE, himmel, lagLys, lapp, lappOmland, mobil, terreng, verdier } from './vulkan-farer-land.js?v=2';
+import { bl, klem, myk, ru } from '../blokk3d/blokk.js?v=3';
+import { Puff, fro } from './vulkan-farer-sky.js?v=3';
+import { BYLYS, byer } from './vulkan-farer-by.js?v=3';
+import { forheng, linjal } from './vulkan-farer-soyle.js?v=3';
+import { LYS, THREE, himmel, lagLys, lapp, lappOmland, mobil, terreng, verdier } from './vulkan-farer-land.js?v=3';
 const { sin, cos, sqrt, exp, hypot, floor, max, min, PI } = Math;
 const F0 = { x: 0, y: 30, z: -219, r: 300 }, F1 = { x: 110, y: 170, z: -236, r: 440 }; // der skyggene fra skyene regnes ut: langs bakken, og for den høye søyla
 export async function vesuv(M) {
-  const [A, veier] = await Promise.all([terreng('vesuv', { omland: true, kant: 18 }), fetch(new URL('data/vulkan-veier.json?v=1', import.meta.url)).then(r => r.json())]), { T, K, B, L, H, xz, b, om } = A, G = new THREE.Group(), C = xz(40.8213, 14.426), cy = H(...C);
+  const [A, veier] = await Promise.all([terreng('vesuv', { omland: 'vulkan-vesuv-om', kant: 34, skjaer: 12 }), fetch(new URL('data/vulkan-veier.json?v=1', import.meta.url)).then(r => r.json())]), { T, K, B, L, H, xz, b, om } = A, G = new THREE.Group(), C = xz(40.8213, 14.426), cy = H(...C);
   const sted = { pompeii: xz(40.7505, 14.489), herculaneum: xz(40.806, 14.348), napoli: xz(40.846, 14.262), stabiae: xz(40.703, 14.498), sebastiano: xz(40.8306, 14.370) };
   const P = await Puff.lag({ maks: mobil ? 1600 : 3000, felt: { x: 0, y: 30, z: -B * .5, r: 300 }, grunn: A.grunn }), Hi = himmel(); G.add(b.G, om.mesh, P.m, Hi.m);
 
@@ -21,9 +21,11 @@ export async function vesuv(M) {
   const paaBane = (D, t, ut) => { const k = klem(t / DT, 0, NT - 1.01), i = k | 0, u = k - i, j = 3 * i; ut[0] = D[j] * (1 - u) + D[j + 3] * u; ut[1] = D[j + 1] * (1 - u) + D[j + 4] * u; ut[2] = D[j + 2] * (1 - u) + D[j + 5] * u; ut[3] = (D[j + 3] - D[j]) / DT; ut[4] = (D[j + 4] - D[j + 1]) / DT; return ut; };
   // Strømmen er lav og mørk i fronten og høyere bakover. Dottene i fronten er små og kryper langs bakken. De andre følger etter, slipper taket og stiger
   const q = [0, 0, 0, 0, 0], ND = mobil ? 1040 : 2350, motPom = baner.filter(o => Math.abs(o.v - 1.36) < .2), tykk = e => 3 + 21 * (1 - exp(-e / 2.1)), dotter = Array.from({ length: ND }, (_, i) => { const front = i % 10 < 3, B0 = i % 9 === 4 ? motPom[fro(i * 1.7 + 8) * motPom.length | 0] : baner[(front ? i * 7.3 + fro(i) * 3 : fro(i * 1.3 + 50) * NB) % NB | 0], e = front ? .01 + .2 * fro(i + 900) ** 1.6 : .1 + 5.2 * fro(i * 2.1 + 7) ** 1.55, lop = front ? 99 : (.9 + 4.2 * fro(i * 1.9 + 31) ** 1.2) * (1 + .8 * exp(-(((B0.v - 1.36) / .34) ** 2))), b = fro(i + 222), c = fro(i + 3333), hh = tykk(e), y = front ? 0 : hh * b ** 1.35, r = front ? 1.8 + 3.2 * c * c : (2.6 + .5 * hh) * (.62 + .75 * c * c); if (!front) paaBane(B0.D, lop, q); return { D: B0.D, e, lop, front, hh, y, r, b, c, a: fro(i + 11), side: (fro(i * 3.7 + 5) - .5) * (front ? 2 : hh * .9), x: q[0], z: q[1], s: q[2], vx: q[3], vz: q[4], sky: i * 5 % 6 }; });
-  const strom = t => { if (t <= 0) return; for (const o of dotter) { const u = t - o.e; if (u <= 0) continue; const W = u - o.lop; paaBane(o.D, u, q); let x, z, y, r, dekk, tone, tynn, rot; const f = hypot(q[3], q[4]) || 1, nx = -q[4] / f, nz = q[3] / f, aapen = myk(.3, 3.4, q[2]);
+  // borte fra 0 til 1 løser opp hele skya: dottene letter, blir lyse og trevlete og forsvinner hver til sin tid
+  const strom = (t, borte = 0) => { if (t <= 0 || borte >= 1) return; for (const o of dotter) { const u = t - o.e; if (u <= 0) continue; const W = u - o.lop; paaBane(o.D, u, q); let x, z, y, r, dekk, tone, tynn, rot; const f = hypot(q[3], q[4]) || 1, nx = -q[4] / f, nz = q[3] / f, aapen = myk(.3, 3.4, q[2]);
       if (W <= 0) { const k = o.front ? 1 : .55 + .45 * aapen; x = q[0] + nx * o.side * k; z = q[1] + nz * o.side * k; r = o.r * (o.front ? .8 + .05 * min(q[2], 10) : k); y = H(x, z) + o.y * k + r * (o.front ? .3 + .35 * o.b : .5); tone = o.front ? .1 * o.b : .03 + .34 * (o.y / 20) + .08 * o.a; tynn = .03 + .16 * o.a; dekk = myk(0, .1, u) * (o.front ? 1 - .9 * myk(1.5, .25, f / K) * myk(5.4, 7.4, u) : 1); rot = o.a * 6.28 - (q[3] > 0 ? 1 : -1) * q[2] * (o.front ? 2.2 : .9); }
       else { const w = 1 - exp(-W * 1.4), R = 1 + 1.25 * (1 - exp(-W * .8)) + .2 * W; x = o.x + nx * o.side + o.vx * .5 * w + 3.5 * W; z = o.z + nz * o.side + o.vz * .5 * w; r = o.r * R; y = H(x, z) + o.y + o.r * .5 + (5 + 24 * o.b) * (1 - exp(-W * .55)) * (.3 + .07 * o.hh) + W * 3.6 * o.b; tone = .03 + .34 * (o.y / 20) + .08 * o.a + .34 * (1 - exp(-W * .7)); tynn = .05 + .26 * o.a + .4 * myk(1.6, 4.6, W); dekk = 1 - myk(2.4, 5.2, W); rot = o.a * 6.28 - (o.vx > 0 ? 1 : -1) * o.s * .9 + (o.c - .5) * W * .7; }
+      if (borte > 0) { const k = klem(borte * 1.9 - .9 * o.c, 0, 1); dekk *= 1 - myk(.1, 1, k); y += (5 + 15 * o.b) * k; x += 5 * k; r *= 1 + .3 * k; tone += .2 * k; tynn += .55 * k; }
       P.legg(x, y, z, r, dekk, tone, 0, rot, o.sky, tynn); } };
   /* ---- Søyla som faller sammen: dotter som kastes opp, mister farten og velter ned igjen på alle kanter ---- */
   const fontene = (t, st) => { if (st <= .01) return; const N = mobil ? 190 : 420; for (let i = 0; i < N; i++) { const a = fro(i + 1.5), c = fro(i + 77.5), d = fro(i * 2.7 + 9), opp = i % 2 < 1, liv = opp ? .62 : .85 + .3 * d, f = t / liv + a, u = f - Math.floor(f), nr = Math.floor(f), v = fro(i * 5.1 + nr * 13.7) * 6.283; if (c > st) continue; let R, y, r, tone = .2 + .12 * d;
@@ -73,13 +75,14 @@ export async function vesuv(M) {
       float a=max(ring(r,5.,w)*uRa.x,ring(r,15.,w)*uRa.y),m=max(ring(r,5.,w*2.2)*uRa.x,ring(r,15.,w*2.2)*uRa.y);c=mix(c,c*.35,m*.6);return mix(c,vec3(1.),a);}
     vec3 havlys(vec3 w){float m=.05+.62*pow(1.-clamp(normalize(cameraPosition-w).y,0.,1.),4.);return(speil(w)-uHimF*m)/(1.-m);}
     vec3 blaa(vec3 c){return mix(c,vec3(.055,.085,.16)*(.25+2.2*dot(c,vec3(.3,.5,.2))),.86*uBla);}`, HAV = 'vec3(.012,.055,.085)';
-  lapp(b, U, { felles: felles + 'float gLa;', farge: `gLa=0.;f=mix(dekke(landfarge(f,n2),vW.xz,n2),${HAV},gHav);
+  const omland = { farge: `c=ringer(mix(dekke(landfarge(c,.5),vW.xz,.5),${HAV},hv),vW.xz);c=blaa(c);`, lys: 'if(uBla>0.&&hv>.3)c=mix(c,speil(vW),hv*uBla);' };
+  lapp(b, U, { kant: { A, om, ...omland }, felles: felles + 'float gLa;', farge: `gLa=0.;f=mix(dekke(landfarge(f,n2),vW.xz,n2),${HAV},gHav);
     if(uLava>0.){vec2 q=(vW.xz-uLaR.xy)/uLaR.zw;if(q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.){vec2 l=texture2D(uLaT,q).rg;float a=uLava-l.r,k=1.-smoothstep(.0,.07+.02*n3,abs(ru(vW.xz*1.7)-.47)),h=1.-smoothstep(.2,.9,l.g+.5*(n3-.5));if(a>0.){f=mix(f,mix(vec3(.03,.026,.026),vec3(.095,.083,.077),n3*.6+.4*n2),smoothstep(0.,.25,a));gLa=max(exp(-a*.5),max(k*.8*exp(-a*.045),h*.75*exp(-a*.06)*(.45+.55*ru(vW.xz*.9-vec2(uTidH*.25,0.))))*smoothstep(0.,1.,a));}}}
     f=blaa(ringer(f,vW.xz));`, lys: 'if(gLa>0.)totalEmissiveRadiance+=mix(vec3(.55,.03,0.),mix(vec3(1.,.22,.03),vec3(1.,.62,.2),smoothstep(.55,1.,gLa)),smoothstep(.08,.5,gLa))*gLa*2.6;if(uBla>0.)totalEmissiveRadiance+=gHav<.5?bybakke(vW.xz,diffuseColor.rgb)*uBy:havlys(vW)*gHav*uBla;' });
-  const omM = lappOmland(om, U, { felles, farge: `c=ringer(mix(dekke(landfarge(c,.5),vW.xz,.5),${HAV},hv),vW.xz);c=blaa(c);`, lys: 'if(uBla>0.&&hv>.3)c=mix(c,speil(vW),hv*uBla);' }), lys = lagLys(M, Hi, U, { P: [P], om: omM });
+  lappOmland(om, U, { felles, ...omland }); const lys = lagLys(M, Hi, U, { P: [P] });
   // Faresonen: omtrent så langt den når fra krateret i tolv retninger, i kilometer
-  const SO = [12.6, 10.6, 11, 11, 11, 11.4, 9, 8.6, 8.4, 10.6, 12.6, 11.6], sone = (x, z) => { const dx = x - C[0], dz = z - C[1], a = (Math.atan2(dz, dx) / 6.28318 + 1) * 12, i = floor(a), f = a - i; return hypot(dx, dz) / K < bl(SO[i % 12], SO[(i + 1) % 12], f * f * (3 - 2 * f)); }, N = await byer(M, { H, L, B, K, sone }); G.add(N.G); U.uByT.value = N.T;
+  const SO = [12.6, 10.6, 11, 11, 11, 11.4, 9, 8.6, 8.4, 10.6, 12.6, 11.6], sone = (x, z) => { const dx = x - C[0], dz = z - C[1], a = (Math.atan2(dz, dx) / 6.28318 + 1) * 12, i = floor(a), f = a - i; return hypot(dx, dz) / K < bl(SO[i % 12], SO[(i + 1) % 12], f * f * (3 - 2 * f)); }, N = await byer(M, { H, Hut: om.H, L, B, K, sone }); G.add(N.G); U.uByT.value = N.T;
   return { ...A, baner, G, C, cy, sted, P, lavafront, HT, LJ, naar: askekart.naar, pos: (x, z, o = 2) => [x, H(x, z) + o, z],
-    oppdater(S, t) { const hoy = S.fSoyle > .01; P.felt = hoy ? F1 : F0; M.skyggefelt(250, 0, 0, -B * .5); lys(S.fLys); const ho = S.fSoyle; P.tett = 1.25 + .5 * ho; P.gulv = .1 - .04 * ho; P.jevn = .8 - .06 * ho; for (const q of [P.U, U]) q.uTaakeD.value *= 1 - .7 * ho; P.U.uBunn.value.set(S.fMin > 0 ? .62 : 0, 9); om.vis(S.fOm, 0, -.02); b.oppdater({ a: 1 }, 0); U.uTidH.value = t; U.uRa.value.set(S.fR5, S.fR15, 0, 0); U.uRod.value = S.fRod; U.uGraa.value = S.fGammel; U.uBy.value = S.fBy; U.uPim.value = S.fPim; U.uLava.value = S.fLava; U.uMinu.value = S.fMin; U.uSone.value = S.fSone; U.uBla.value = myk(3, 4, S.fLys); N.oppdater(S, t, LYS[4]);
-      bomber(t, S.fBomb); roeyk(t, S.fRoyk, S.fLava); soyle(t, S.fSoyle); FH.vis(S.fDryss, t); LJ.vis(S.fMaal); fontene(S.fMin, S.fFall); strom(S.fMin); P.ferdig(M); } };
+    oppdater(S, t) { const hoy = S.fSoyle > .01; P.felt = hoy ? F1 : F0; M.skyggefelt(250, 0, 0, -B * .5); lys(S.fLys); const ho = S.fSoyle; P.tett = 1.25 + .5 * ho; P.gulv = .1 - .04 * ho; P.jevn = .8 - .06 * ho; for (const q of [P.U, U]) q.uTaakeD.value *= 1 - .7 * ho; P.U.uBunn.value.set(.62 * S.fFall, 9); om.vis(S.fOm, 0, -.004); b.oppdater({ a: 1 }, 0); U.uTidH.value = t; U.uRa.value.set(S.fR5, S.fR15, 0, 0); U.uRod.value = S.fRod; U.uGraa.value = S.fGammel; U.uBy.value = S.fBy; U.uPim.value = S.fPim; U.uLava.value = S.fLava; U.uMinu.value = max(S.fMin, S.fAvs); this.sistMin = S.fMin; U.uSone.value = S.fSone; U.uBla.value = myk(3, 4, S.fLys); N.oppdater(S, t, LYS[4]);
+      bomber(t, S.fBomb); roeyk(t, S.fRoyk, S.fLava); soyle(t, S.fSoyle); FH.vis(S.fDryss, t); LJ.vis(S.fMaal); fontene(t * .42, S.fFall); strom(S.fMin); if (S.fGml > 0) strom(S.fGmlT, 1 - S.fGml); P.ferdig(M); } };
 }

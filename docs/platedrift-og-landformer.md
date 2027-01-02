@@ -1,6 +1,6 @@
 # Platedrift og landformer
 
-`prototyper/platedrift-og-landformer.html`, kode i `assets/geography/platedrift/`. Siden skal erstatte Plategrenser (`geografi/plategrenser.html`) og Hotspot-vulkanisme (`geografi/hotspot.html`) når eieren har prøvd den. Til da skal de gamle sidene stå urørt.
+`geografi/platedrift-og-landformer.html`, kode i `assets/geography/platedrift/`. Siden ligger i en ramme på `geografi.html#indre-platedrift`, der hver fane har sin egen adresse, for eksempel `#indre-platedrift-himalaya`. Den erstattet Plategrenser og Hotspot-vulkanisme 2. januar 2027, etter at eieren hadde prøvd den.
 
 Eieren likte animasjonene, men syntes det sto for mye på skjermen samtidig. Derfor er hver av dem delt i steg med én ny ting om gangen, og all tekst står i ett kort. Siden er bygd med stegene og kartet i `docs/blokk3d.md`, men figurene er tegninger i SVG og ikke 3D-blokker.
 
@@ -37,9 +37,35 @@ return lagFane(rigg, D, { s0, k0: { x, y, d }, steg: [
 
 ## Hvordan de tegnede stedene begynner
 
-- **Andesfjellene og Marianegropa** begynner med to flate plater side om side, så eleven ser forskjellen før noe skjer og kan svare på hvilken som synker. Marianegropa er speilvendt: Stillehavsplata kommer fra høyre, slik den gjør på kartet.
+- **Andesfjellene og Marianegropa** begynner med to flate plater side om side, så eleven ser forskjellen før noe skjer og kan svare på hvilken som synker. Møtet mellom dem er nesten loddrett og litt buet, med litt sand i. Det skal ikke røpe svaret. Marianegropa er speilvendt: Stillehavsplata kommer fra høyre, slik den gjør på kartet.
 - **Himalaya** viser kalksteinen og fossilet i en lupe, for laget er for tynt og toppene for hvite til at man ellers ser det.
 - **Mount Everest i Marianegropa** er i samme målestokk som gropa.
+
+## Plata som synker
+
+Eieren reagerte på at platene så kantete ut i Andesfjellene og Marianegropa, og på et rykk når den ene begynte å synke. Nå er det én tegning og én bevegelse (`subduksjon.js`, med selve plata i `plate.js`):
+
+- **Ett tall styrer hele formen.** `boy` går fra 0 (to flate plater side om side) til 1 (ferdig bøyd). Banen til plata, enden av den, gropa, plata over, sanden og vannet regnes ut fra det samme tallet, så det ligger aldri to tegninger oppå hverandre. `gli` er hvor langt plata har sunket videre etterpå, i tegningens enheter.
+- **Enden, fugene og strekene ligger fast i plata** og flytter seg like langt. Enden går gjennom tre former (`ENDE`): nesten loddrett mot naboen, en kile, og en avrundet tunge. Den er aldri skåret rett av.
+- **Plata som synker, tegnes etter plata over.** Kanten av den er grensen mellom dem, så det kan ikke bli en glipe. Sanden og bunnen av vannet følger samme linje (`gulv`). I Marianegropa følger også det stive berget i plata over med nedover langs den som synker (`fot`), ellers ligger det varmt berg mellom platene.
+- **Etter svaret** går `boy` til 0,08 på 1,6 sekunder, og neste steg fortsetter derfra. Går eleven videre uten å svare, begynner bevegelsen på 0.
+- **Platene tegnes bare på nytt når `boy`, `gli`, `kile` eller `fj` endrer seg.** Skal et nytt tall påvirke formen på platene, må det også inn i `nyForm` i `bygg`.
+- **`glatt(lagFane(…), rigg, { fart: 'boy' })`** i `tegn.js` brukes av alle fanene. Den lar tallene gli fra det eleven ser, også ved tilbake, prikkene og «Spill av igjen». Motoren setter dem ellers rett til sluttbildet. Det som steget fjerner med en gang, og som alt er borte, står stille (`staar`). Ellers blinker de gamle pilene når steget spilles av igjen.
+- **Alt som kommer, kommer fra noe.** Magmakammeret fylles først når magmaen har nådd det (`naadd`), og gnistene går aldri høyere enn magmaen. Vulkanen står på bakken også når landet løftes. Øyene i øybuen vokser opp av havet én etter én, den nærmeste først (`vokst`), og ryker først når de er over vann.
+- **Vulkanen i Marianegropa er skåret gjennom**, som plata den står på. Delen under havflata har et blått slør (`vkv`), så eleven ser hvor havet er.
+- **Mindre bevegelse:** står maskinen til det, skal alt stå ferdig med en gang. Derfor har `platedrift.css` en regel som slår av overgangene i `.pl-bilde`, og Marianegropa går rett til det nære bildet.
+- Kameraet i Marianegropa står bredt (`BREDT`) til plata er på vei ned, og zoomer så inn på gropa (`NAER`).
+
+Måler du bevegelsen, skal farten til enden, merkene, gropa og kanten av plata over begynne på null og øke jevnt. Testen sjekker starten på merkene, at enden og gropa følger med uten hopp, og at platene ligger tett inntil hverandre hele veien. Om kanten er myk og pen, må du se på selv.
+
+## To kontinenter som møtes
+
+Himalaya (`kollisjon.js`) er bygd på samme måte, og eieren reagerte også her på at bildet hakket:
+
+- **Hvert punkt i plata til India har et fast sted** (`X` langs plata og en dybde). Lag, farger og merker følger med når den flytter seg. Også den blå fargen på havbunnen ligger fast i plata. Den ble brun midt i bildet da fargen fulgte stedet i stedet.
+- **Alt skjer i samme rekkefølge:** havet lukkes, den sunkne havbunnen ryker, og skorpa presses sammen. `orden` passer på det også når noen blar videre midt i et steg. `losVed` er regnet ut fra tidene i steg 3, så de to må endres samtidig.
+- **Går eleven videre midt i en bevegelse**, gjøres resten ferdig på 0,9 sekunder (`RESTEN` i `himalaya.js`).
+- Skorpa er opptil 70 km tykk under sørlige Tibet, like nord for de høyeste toppene. Under selve Himalaya er den 40–55 km. Derfor står målestreken til høyre for fjellene.
 
 ## Dette kommer fra de gamle figurene
 
@@ -68,25 +94,11 @@ Kilder og forenklinger for hver fane står bak i-knappen på siden. Sjekk dette 
 ```bash
 node tests/platedrift.cjs            # alt, knapt to minutter
 node tests/platedrift.cjs hawaii     # én fane, 12–22 sekunder («felles» tar adresser, i-knapp og tastatur)
-BASE_URL=http://127.0.0.1:8000 VIS=1 node tests/trinn-sider.cjs prototyper/platedrift-og-landformer.html 402x780 hawaii 1-8
+BASE_URL=http://127.0.0.1:8000 VIS=1 node tests/trinn-sider.cjs geografi/platedrift-og-landformer.html 402x780 hawaii 1-8
 ```
 
-`platedrift.cjs` går gjennom alle stegene på PC og telefon og de tegnede stegene på bred skjerm og i 1920 × 1080, og prøver spørsmålene og rask blaing. Navn, piler og skjelv skal ligge helt inne i bildet og ikke bak kortet, også etter at spørsmålet er besvart. Telefonen får sin egen side i testen, for `mobil` i `tegn.js` leses når siden lastes. Den måler også i tegningene at reglene holder: dype skjelv ligger inne i plata, det smelter over den, skorpa blir tykkere begge veier, havbunnen er lik på begge sider, magmaen når ikke høyere enn vulkanen som er bygd til nå, grensen er låst før skjelvet, og hotspotet står stille. Den ser ikke om et bilde er pent eller lett å forstå. Se på bildene også, særlig midt i bevegelsene: `trinn.gaa(4); trinn.frys(1800)` i konsollen stanser steg 5 etter 1,8 sekunder. Testnettleseren skjuler rullefelt. Start den med `ignoreDefaultArgs: ['--hide-scrollbars']` for å se siden slik den er på en vanlig PC.
+`platedrift.cjs` går gjennom alle stegene på PC og telefon og de tegnede stegene på bred skjerm og i 1920 × 1080, og prøver spørsmålene og rask blaing. Navn, piler og skjelv skal ligge helt inne i bildet og ikke bak kortet, også etter at spørsmålet er besvart. Telefonen får sin egen side i testen, for `mobil` i `tegn.js` leses når siden lastes. Den måler også i tegningene at reglene holder: plata ligger flat til eleven har svart, enden og merkene i den flytter seg like langt, den kommer rolig i gang, dype skjelv ligger inne i plata, det smelter over den, skorpa blir tykkere begge veier, havbunnen er lik på begge sider, magmaen når ikke høyere enn vulkanen som er bygd til nå, grensen er låst før skjelvet, og hotspotet står stille. Den ser ikke om et bilde er pent eller lett å forstå. Se på bildene også, særlig midt i bevegelsene: `trinn.gaa(4); trinn.frys(1800)` i konsollen stanser steg 5 etter 1,8 sekunder. Testnettleseren skjuler rullefelt. Start den med `ignoreDefaultArgs: ['--hide-scrollbars']` for å se siden slik den er på en vanlig PC.
 
-## Når siden tar over
+## Gamle adresser
 
-1. Flytt siden til `geografi/platedrift-og-landformer.html`. Stiene i fila virker der også. Fjern lenken i `prototyper/index.html`, og rett `SIDE` og siste linje i `felles` i testen.
-2. I `geografi.html`: bytt de to menypunktene med «Platedrift og landformer», og de to seksjonene med én:
-   ```html
-   <section class="page-section" id="indre-platedrift" aria-label="Platedrift og landformer"><iframe class="trinn-ramme" title="Platedrift og landformer" data-deler="andes marianene himalaya atlanterhavet sanandreas hawaii" data-src="geografi/platedrift-og-landformer.html?embedded=1&amp;v=…" allow="fullscreen"></iframe></section>
-   ```
-   Da får hver fane sin egen adresse, for eksempel `#indre-platedrift-himalaya`. Ta bort `embed.js` og `embed.css` for `plate-boundaries` og `hotspot`. Menyen i `assets/geography/quiz-assets/kart-meny.js` må få samme endring.
-3. **`#indre-plategrenser` og `#indre-hotspot` er delt med elever og skal fortsatt virke.** Legg dette først i `openLink` i `assets/geography/navigation.js`, og bygg filene på nytt med `scripts/build-geography-quiz-assets.cjs`:
-   ```js
-   const flyttet = { '#indre-plategrenser': '#indre-platedrift-andes', '#indre-hotspot': '#indre-platedrift-hawaii' }[location.hash];
-   if (flyttet) history.replaceState(null, '', location.pathname + location.search + flyttet);
-   ```
-   Dette er prøvd med en kopi av geografisiden. `location.replace` virker ikke, for da tømmer `trinn/embed.js` adressen før seksjonen er åpnet.
-4. La `geografi/plategrenser.html` og `geografi/hotspot.html` stå igjen som korte sider som sender videre, slik `geografi/arstider-solbane.html` gjør. Flere quizsider lenker til dem. Ta med hashen: `#ocean-continent`, `#ocean-ocean`, `#continent-continent`, `#divergent`, `#transform` og `#hotspot` åpner riktig fane på den nye siden. `hotspot.html` sendes til `#hotspot`.
-5. Rett lenkene i `assets/geography/fagstoff-indre/temaer.js`, og legg sidenavnet til i lista over indre krefter i `assets/usage.js`.
-6. Fjern `assets/geography/plate-boundaries/`, `assets/geography/hotspot/`, `tests/plate-boundaries.cjs`, `scripts/export-plate-boundaries.cjs` og `docs/plate-boundaries.md`. I `tests/earth-hotspot.cjs` og `docs/earth-and-hotspot.md` skal delen om jordas lag bli stående. Rett `tests/inner-forces-resources.cjs`, som klikker på lenken til Plategrenser.
+`#indre-plategrenser` og `#indre-hotspot` er brukt i eierens presentasjoner og skal fortsatt virke. `flyttet` i `assets/geography/navigation.js` sender dem til `#indre-platedrift-andes` og `#indre-platedrift-hawaii`. `geografi/plategrenser.html` og `geografi/hotspot.html` er korte sider som sender videre, for flere gamle lenker går dit. Hashen følger med: `#ocean-continent`, `#ocean-ocean`, `#continent-continent`, `#divergent`, `#transform` og `#hotspot` åpner riktig fane. `tests/indre-krefter-meny.cjs` kontrollerer adressene.

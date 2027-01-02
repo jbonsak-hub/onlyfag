@@ -1,11 +1,11 @@
 /* Nordmarka: en vulkan over et stort rom med magma. Magmaen stivner til stein, og så slites fire kilometer berg bort til steinen ligger i dagen.
    Landet, satellittbildet og kanten av den størknede magmaen er ekte (Terrain Tiles, Sentinel-2, NGU). Vulkanen og lagene over dagens land er tegnet.
    Snittet går langs 60,04° nord. Høydene er tegnet 2,4 ganger for store. */
-import { THREE } from '../blokk3d/motor.js?v=2';
-import { Blokk, bl, klem, klokke, myk, ru, rygger, sus } from '../blokk3d/blokk.js?v=2';
-import { hentSted } from '../blokk3d/steder.js?v=2';
-import { Dotter, fro } from '../blokk3d/roeyk.js?v=2';
-import { GLO } from './oslofeltet-glod.js?v=2';
+import { THREE } from '../blokk3d/motor.js?v=3';
+import { Blokk, bl, klem, klokke, myk, ru, rygger, sus } from '../blokk3d/blokk.js?v=3';
+import { hentSted } from '../blokk3d/steder.js?v=3';
+import { Dotter, fro } from '../blokk3d/roeyk.js?v=3';
+import { GLO } from './oslofeltet-glod.js?v=3';
 export const L = 560, KM = 4, DYP = 92; const mobil = innerWidth < 700, OV = 2.4, SLETTE = 74, CX = -6, CZ = -14, TAN = 3; // SLETTE: landet rundt vulkanen før det ble slitt ned
 const bildeData = async f => { const b = await createImageBitmap(await (await fetch(new URL(f, import.meta.url))).blob()), c = new OffscreenCanvas(b.width, b.height), k = c.getContext('2d', { willReadFrequently: true }); k.drawImage(b, 0, 0); return k.getImageData(0, 0, b.width, b.height); };
 /* Glatter et rutenett med en bred, myk utjevning */

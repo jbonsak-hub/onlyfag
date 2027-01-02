@@ -1,7 +1,7 @@
 /* Et rundt forstørrelsesglass som ligger oppå bildet. Det viser det som er for lite til å ses: planktonet i havet og sandkornene i steinen.
    Verdenen i lupa er en funksjon i skyggeleggeren: vec3 verden(vec2 u, float t), der u går fra -1 til 1. */
-import { STOY, myk } from '../blokk3d/blokk.js?v=2';
-import { THREE } from '../blokk3d/motor.js?v=2';
+import { STOY, myk } from '../blokk3d/blokk.js?v=3';
+import { THREE } from '../blokk3d/motor.js?v=3';
 const SLUTT = '#include <tonemapping_fragment>\n#include <colorspace_fragment>';
 
 export class Lupe {

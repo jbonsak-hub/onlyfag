@@ -35,7 +35,7 @@ export const FORENKLET = [
   'Det store bildet samler steder som ligger langt fra hverandre, i ett landskap. Ingen plass på jorda ser slik ut.',
   'Fargene inne i jorda er valgt for å skille lagene. Mantelen er fast berg og ikke en glødende væske. Magmaen er tegnet i større mengder enn den finnes i.',
   'I tsunamibildet er havbunnen og bølgene tegnet mange ganger for høye, og flere øyeblikk er vist samtidig.',
-  'Forkastningen mellom platene som glir forbi hverandre, er tegnet som en åpen sprekk. I virkeligheten ligger platene tett inntil hverandre.',
+  'Forkastningen mellom platene som glir forbi hverandre, er tegnet som en tydelig, mørk strek. I virkeligheten ligger platene tett inntil hverandre.',
   'Kartet over Pangea viser dagens kyster og landskap. Kystene, fjellene og klimaet var annerledes den gangen.',
   'Det er tegnet få piler på kartet over platene. De viser hvordan de to platene flytter seg i forhold til hverandre akkurat der, og lange piler betyr stor fart.',
 ];

@@ -1,13 +1,13 @@
 /* Typene vulkaner: skjoldvulkan, stratovulkan, sinderkjegle, spaltevulkan, lavadom og kaldera. Fjellene vokser fram lag for lag. */
-import { THREE } from '../blokk3d/motor.js?v=2';
-import { Blokk, bl, klem, klokke, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=2';
-import { Ting } from '../blokk3d/ting.js?v=2';
-import { hentSted } from '../blokk3d/steder.js?v=2';
-import { fro } from '../blokk3d/roeyk.js?v=2';
-import { Skyer, Slor } from './vulkan-typer-sky.js?v=2';
-import { Halo, Kammer, Sprut } from './vulkan-typer-lava.js?v=2';
-import { haug, mobil, V3 } from './vulkan-typer-utbrudd.js?v=2';
-import { meter } from './vulkan-typer.js?v=2';
+import { THREE } from '../blokk3d/motor.js?v=3';
+import { Blokk, bl, klem, klokke, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=3';
+import { Ting } from '../blokk3d/ting.js?v=3';
+import { hentSted } from '../blokk3d/steder.js?v=3';
+import { fro } from '../blokk3d/roeyk.js?v=3';
+import { Skyer, Slor } from './vulkan-typer-sky.js?v=3';
+import { Halo, Kammer, Sprut } from './vulkan-typer-lava.js?v=3';
+import { haug, mobil, V3 } from './vulkan-typer-utbrudd.js?v=3';
+import { meter } from './vulkan-typer.js?v=3';
 const L = 560, DAG = { az: -60, el: 26, styrke: 3.1, farge: '#ffe8cc', himmel: 1.05 }, HIMMEL = { topp: '#5b90c2', midt: '#d3e3ec', bunn: '#12283a', h: .45 };
 
 /* Lavastrømmer som renner nedover fjellet i alle retninger, tegnet på bakken i skyggeleggingen. uS: (x, z, rekkevidde, styrke), uSt: hvor mange runder som har rent, uSn: hvor mange i bredden.

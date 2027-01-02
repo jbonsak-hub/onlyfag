@@ -1,6 +1,6 @@
 /* Dyr fra havet i ordovicium, bygd av enkle former: trilobitter, blekkspruter med rett skall og sjøliljer. Alle er tegnet etter fossiler, fargene er gjettet. */
-import { THREE } from '../blokk3d/motor.js?v=2';
-import { bl, klem, myk } from '../blokk3d/blokk.js?v=2';
+import { THREE } from '../blokk3d/motor.js?v=3';
+import { bl, klem, myk } from '../blokk3d/blokk.js?v=3';
 const C = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; }, mik = (a, b, t) => a.map((v, i) => bl(v, b[i], klem(t)));
 /** Samler flere former i én geometri. sving er hvor mye punktet vaier. */
 class Form {

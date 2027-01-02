@@ -1,6 +1,6 @@
 /* Hawaii: vulkaner midt på ei plate, over et hotspot. Til slutt Island, som har både hotspot og midthavsrygg. */
-import { lagFane, mobil, zoomTil } from './tegn.js?v=2';
-import { hotspot } from './hotspot.js?v=2';
+import { glatt, lagFane, mobil, zoomTil } from './tegn.js?v=3';
+import { hotspot } from './hotspot.js?v=3';
 // Alderen er for det meste av vulkanen (USGS). Navnene kommer først, alderen når eleven har svart. Siste par er plasseringen på telefon. Der ligger øyene tett, så navnene får strek
 const OYER = [['Kauai', 22.06, -159.52, '5 mill. år', [0, -34], [0, -40]], ['Oahu', 21.48, -157.97, '3 mill. år', [0, -32], [-30, 44]], ['Molokai', 21.13, -157.02, '1,5 mill. år', [30, -28], [24, -46]], ['Maui', 20.8, -156.33, '1 mill. år', [58, -18], [64, -12]], ['Hawaii', 19.6, -155.5, 'vokser ennå', [0, 0], [0, 0]]];
 const navn = alder => OYER.map(([t, lat, lon, a, d, tett]) => { const smal = innerWidth < 700; return { t: alder ? `${t}<small>${a}</small>` : t, p: [lat, lon], d: smal ? tett : d, fri: !smal }; });
@@ -9,7 +9,7 @@ const varmt = (k, pro, S, t, K) => { const [x, y, syn] = pro(64.5, -17.4), r = 1
 export default rigg => {
   const D = hotspot(); let svart = false;
   const pil = (...punkter) => ({ punkter, strek: '#fff', bredde: 6, pil: true, vent: 300, ms: 800 }), naerOyene = zoomTil(rigg, { p: [20.55, -157.25], km: 760, grenser: false, m: () => navn(svart), figurer: [pil(-154.2, 21.6, -156.1, 22.7)] }, 4200);
-  return lagFane(rigg, D, {
+  return glatt(lagFane(rigg, D, {
     s0: { sk: 0, tr: 0, trv: 0, smelt: 0, mag: 0, v: 0, gli: 0, for: 0, mal: 0, pil: 0 }, k0: { x: 0, y: 170, d: 620 },
     steg: [
       { t: 'Vulkaner midt i havet', p: 'De fleste vulkaner ligger der to plater møtes eller glir fra hverandre.\n<b>Hawaii</b> ligger midt på Stillehavsplata, over 3000 kilometer fra nærmeste plategrense. Likevel er alle øyene bygd av vulkaner, og noen er fortsatt aktive. Hvordan kan det ha seg?', kart: { p: [14, -165], km: 12400, lag: { plater: true, vulkaner: true }, boks: { lat: 20.6, lon: -157.3, km: 1100 } }, inn: zoomTil(rigg, { p: [20.5, -157.3], km: 900, lag: { vulkaner: true }, m: [{ t: 'Hawaii', p: [19.35, -155.4], d: [70, 52] }] }, 3600) },
@@ -22,5 +22,5 @@ export default rigg => {
         styr: [{ type: 'sporsmal', t: 'Hvilken av øyene er eldst?', alt: [{ t: 'Hawaii', svar: 'Den er yngst. Den ligger over hotspotet og vokser ennå.' }, { t: 'Maui', svar: 'Den er rundt én million år. Kauai har kommet enda lenger fra hotspotet.' }, { t: 'Kauai', rett: true, svar: 'Den er rundt fem millioner år og har kommet lengst fra hotspotet.' }], etter: () => { svart = true; if (rigg.kml?.length) rigg.kartmerker(navn(true)); } }] },
       { t: 'Island har begge deler', p: 'Også under Island er det et hotspot. Men her går det i tillegg en midthavsrygg tvers gjennom øya, der to plater glir fra hverandre. Begge deler gir magma, og derfor er det så mange vulkaner her.\nAndre steder ligger midthavsryggen to–tre kilometer under havflata. På Island kommer det så mye magma at ryggen stikker opp av havet.', kart: { p: [64.6, -18.6], km: 1350, lag: { plater: true }, m: [{ t: 'Midthavsryggen', p: [61.9, -26.4], d: [104, 22] }, { t: 'Hotspot', p: [64.5, -17.4] }, { t: 'Den nordamerikanske plata', p: [67.3, -27.5], klasse: 'plate' }, { t: 'Den eurasiske plata', p: [62.2, -11], klasse: 'plate' }], figurer: [pil(-24.6, 66, -28.6, 66.6), pil(-12.6, 63.6, -8.9, 62.9)], over: varmt } },
     ],
-  });
+  }), rigg);
 };

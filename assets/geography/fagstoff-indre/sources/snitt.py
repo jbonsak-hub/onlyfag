@@ -48,7 +48,7 @@ def etterpaa(H, x, d, m):
         d_ = np.hypot(x - cx, d - dd_) * (1 + .10 * fbm(x / 22, z / 22, 3, s=81)); t_ = klem(1 - d_ / r); H = np.maximum(H, -58 + h * (1 - (1 - t_) ** 1.25) ** f * (1 - .06 * rygger(x / 16, z / 16, 3, s=82)))
         if dd_ == 0: H = np.where(d_ < 8, H - 5 * (1 - d_ / 8), H)
     return H.astype(F)
-VR = ((0, 64, 84, 1, 0), (150, 56, 72, 2, 2), (330, 62, 82, 3, -4), (560, 60, 78, 4, 4), (830, 66, 84, 5, 0)); OYER = ((O, 0, 116, 90, .92), (-34, 150, 104, 78, .95), (-214, 330, 100, 72, 1.), (-420, 560, 96, 66, 1.), (-650, 720, 84, 60, 1.))
+VR = ((0, 64, 84, 1, 0), (150, 56, 72, 2, 2), (330, 62, 82, 3, -4), (560, 60, 78, 4, 4), (830, 66, 84, 5, 0)); OYER = ((O, 0, 144, 82, .95), (-34, 150, 104, 78, .95), (-214, 330, 100, 72, 1.), (-420, 560, 96, 66, 1.), (-650, 720, 84, 60, 1.))
 
 # ---------- det nære landskapet, med regn som har gravd i fjellene ----------
 hb = MIDT * (1 + NAER / D) + 30; nt = .84 * q; b = Blokk(MIDT - hb, MIDT + hb, NAER, YB, YT, int(2 * hb * nt) + 1, int(NAER * nt) + 1); b.hav = 0.; x, z = b.X, b.Z; dy = -z
@@ -108,27 +108,28 @@ fh = slaa(H[:1].repeat(2, 0), sx[None], sx[None] * 0)[0]; _fyll(ut, HA, LA, rad_
 
 # ---------- snittet ----------
 B2 = Blokk(0, X1, 10, YB, YT, int(X1 * nt) + 1, 2); B2.H = np.vstack([np.interp(B2.x[0], b.x[0], H[0])] * 2).astype(F); S = Snitt(B2, q * 1.15); X, Y, xs, d, dg = S.X, S.Y, S.x, S.d, S.dg; g0 = np.interp(xs, b.x[0], m['foer']); under = np.where(X < 300, gaussian_filter1d(g0, 9 * S.t)[None] - Y, d)      # dybden under havbunnen slik den var før vulkanøya
+alder = lambda u: 9 + 4.9 * np.sqrt(np.maximum(np.abs(u - R), 0)); UO = float(np.interp(O, xs, gaussian_filter1d(g0, 9 * S.t)) - alder(O))      # tykkelsen av plata, og undersiden av den ved hotspotet
 arr = np.arange(R, G - 46, 2.); P = synk(arr[-1], float(np.interp(arr[-1], xs, S.glatt))); P = [(u, float(np.interp(u, xs, S.glatt))) for u in arr[:-1]] + P; dd, ss = kurve(X, Y, P); P = np.array(P); S.mantel(); kast_ = S.rng
-S.varme(np.exp(-((X - O - 12 * np.sin(Y / 90) - 20 * S.m1) / bl(26, 44, myk(-300, -740, Y))) ** 2) * myk(-60, -140, Y) + .9 * np.exp(-((Y + 116) / 26) ** 2) * np.exp(-((X - O) / 96) ** 2), .85, '#c97b47')
+S.varme(np.exp(-((X - O - 12 * np.sin(Y / 90) - 20 * S.m1) / bl(26, 44, myk(-300, -740, Y))) ** 2) * myk(-60, -140, Y) + .9 * np.exp(-((Y - UO + 12) / 24) ** 2) * np.exp(-((X - O) / 104) ** 2), .85, '#c97b47')
 S.varme(np.exp(-np.abs(X - R - 10 * S.m1) / (18 + 60 * myk(-40, -280, Y))) * myk(-430, -60, Y), .8); S.varme(np.exp(-((X - RD - 10 * S.m1) / (34 + 40 * myk(-60, -260, Y))) ** 2) * myk(-400, -80, Y), .7)
-alder = lambda u: 9 + 4.9 * np.sqrt(np.maximum(np.abs(u - R), 0)); hs = 13.5; v = (X < R) * 1.; S.stiv(v * myk(alder(X) + 1.2, alder(X) - 1.2, np.where(X < 300, under, dg))); S.basalt(v * myk(hs + .8, hs - .8, under))
+hs = 13.5; v = (X < R) * 1.; S.stiv(v * myk(alder(X) + 1.2, alder(X) - 1.2, np.where(X < 300, under, dg))); S.basalt(v * myk(hs + .8, hs - .8, under))
 # kontinentet: skorpe av gneis og granitt over stiv mantel
 base = -146 - 62 * hum(xs, K, 108) + 88 * hum(xs, RD, 62) + 46 * myk(1570, 1700, xs) + 6 * S.fbm1(60, 205); moho = -50 - 52 * hum(xs, K + 4, 84) - 8 * hum(xs, V, 50) + 27 * hum(xs, RD, 42) + 22 * myk(1560, 1690, xs) + 4 * S.fbm1(40, 206)
 kont = (dd < 0) & (X > G - 30); S.stiv(kont * myk(base - 1.5, base + 1.5, Y), 1); S.gneis(kont * myk(moho - 1, moho + 1, Y), 8 * hum(X, K, 74) * np.sin(X / 10.5 + 1.5 * S.m1)); S.granitt(kont * myk(moho + 2, moho + 9, Y))
 # sand og leire: foldede lag i fjellkjeden, flate lag i riftdalen og på sokkelen, et tynt lag på havbunnen
 S.sed(kont * myk(1.5, -1.5, d - 30 * hum(X, K + 4, 108) * (1 + .25 * S.m2)), dg / 17 + 1.25 * np.sin((X - K) / 9.5 + .6 * np.sin(Y / 16.)) * hum(X, K + 4, 98) + .35 * S.m2)
 S.sed(kont * myk(1, -1, d - 27 * myk(-43, -29, X - RD) * myk(44, 30, X - RD)), d / 11 + .15 * S.m2); S.sed(kont * myk(1.2, -1.2, d - 44 * myk(1548, 1680, X)), d / 12 + .2 * S.m2 + X * .004)
-tynt = 1.2 + 4.5 * myk(40, 230, np.abs(X - R)); S.sed((X < G - 20) * myk(.8, -.8, d - tynt) * (X > 270), d / 5)
+tynt = (1.2 + 4.5 * myk(40, 230, np.abs(X - R))) * myk(G - 15, G - 58, X); S.sed((X < G - 20) * myk(.8, -.8, d - tynt) * (X > 294), d / 5)
 # plata som synker. Den blir varmere, og kantene viskes ut på vei ned.
 T_ = alder(np.minimum(R + ss, G)); ute = (X > R) * (dd > -1) * (d > 0); mykk = 1.2 + 16 * myk(330, 820, ss); S.stiv(ute * myk(-mykk * .8, mykk * .4, dd) * myk(T_ + mykk, T_ - mykk, dd) * myk(880, 640, ss))
-sf = np.where(X < G - 40, d, dd); S.basalt(ute * myk(-.9, .9, sf) * myk(hs + .9, hs - .9, sf) * myk(720, 420, ss)); S.sed((X > 270) * (X < G - 14) * myk(.8, -.8, d - tynt) * (d > 0), d / 5)
+sf = np.where(X < G - 40, d, dd); S.basalt(ute * myk(-.9, .9, sf) * myk(hs + .9, hs - .9, sf) * myk(720, 420, ss)); S.sed((X > 294) * (X < G - 14) * myk(.8, -.8, d - tynt) * (d > 0), d / 5)
 # vulkanen er bygd av lag av lava og aske, øya av lava alene
-hv_ = 84 * klem(1 - np.abs(X - V) / 64) ** 1.5; S.strato((Y > 6) * (np.abs(X - V) < 70) * myk(-1, 3, Y - 9), (hv_ - np.maximum(Y - 10, 0)) / 11.5 + .2 * S.m2); S.skjold((X > 20) * (X < 290) * myk(1, -1, under), d / 7.5 + .25 * S.m2)
+hv_ = 84 * klem(1 - np.abs(X - V) / 64) ** 1.5; S.strato((Y > 6) * (np.abs(X - V) < 70) * myk(-1, 3, Y - 9), (hv_ - np.maximum(Y - 10, 0)) / 11.5 + .2 * S.m2); S.skjold((X < 296) * myk(1, -1, under), d / 7.5 + .25 * S.m2)
 # magma: smale ganger og små dråper i berget
 S.ror([(V - 4, -150), (V + 4, -118), (V - 3, -86), (V, -50)], (1.2, 2.), .72, 1); S.ror([(V - 15, -152), (V - 9, -124), (V - 2, -92)], (.9, 1.3), .55, 2); S.ror([(V + 17, -154), (V + 12, -126), (V + 3, -86)], (.9, 1.3), .55, 3); S.kammer(V, -41, 30, 10); S.ror([(V, -38), (V + 1, 10), (V, 82)], (2.4, 1.8), 1, 4)
 for _ in range(30): s0 = kast_.uniform(0, 1); u, v = P[int(np.searchsorted(P[:, 0], V - 30 + 62 * s0))]; S.draape(u, v + kast_.uniform(5, 50) * (1 - .35 * abs(s0 - .5)), kast_.uniform(1.2, 2.7), .72)
 S.ror([(R, -40), (R, -30), (R, float(np.interp(R, xs, S.topp)))], (3.4, 1.6), 1, 5); S.draaper(12, R - 16, R + 16, -74, -40, 1.2, 2.4, .7)
-S.ror([(O, -112), (O - 3, -84), (O + 2, -30), (O, 24)], (2.2, 2.), 1, 6); S.kammer(O, -18, 24, 8); S.draaper(16, O - 38, O + 38, -122, -98, 1.3, 2.6, .7); S.ror([(RD - 3, -66), (RD + 3, -40), (RD + 1, 0)], (1.6, 1.3), .8, 7); S.draaper(9, RD - 26, RD + 26, -84, -62, 1.2, 2.2, .65)
+S.ror([(O + 1, UO - 9), (O - 3, UO + 34), (O + 2, -52), (O, -24)], (1.1, 1.7), .9, 6, 4); S.ror([(O, -24), (O + 1, 2), (O, 20)], (2.1, 1.9), 1, 8, 3); S.kammer(O, -22, 22, 7); S.draaper(24, O - 44, O + 44, UO - 34, UO - 5, 1.3, 2.7, .72); S.ror([(RD - 3, -66), (RD + 3, -40), (RD + 1, 0)], (1.6, 1.3), .8, 7); S.draaper(9, RD - 26, RD + 26, -84, -62, 1.2, 2.2, .65)
 S.glod(); foran = S.ferdig()
 
 # ---------- snittet og vannet foran ----------
@@ -136,4 +137,4 @@ yv = (SJO - yy).astype(F); sn = yv < fh[None]; r_, c_ = np.nonzero(sn); fy, fx =
 va = ~sn & (yv < 0); dyp = -np.broadcast_to(yv, va.shape)[va]; k = np.minimum(1, dyp / 70)[:, None]; C = np.array([.10, .36, .47], F) * (1 - k) + np.array([.010, .075, .190], F) * k; C[dyp < 1.6] = (.62, .80, .88); ut[va] = C
 g = lambda A: A.reshape(BH // aa, aa, BW // aa, aa, -1).mean((1, 3)); ut = np.dstack([g(ut), np.ones((BH // aa, BW // aa), F)]); lagre(ut, sys.argv[1], q=80, gjennomsiktig=False)
 pk = lambda x, y, d=0: [round(MIDT + (x - MIDT) / (1 + d / D)), round(HOR + (YE - y) / (1 + d / D))]
-print(json.dumps({'sjo': pk(0, 0), 'rygg': pk(R, -30), 'grop': pk(G, -95), 'vulkan': pk(V, 84), 'fjell': pk(K, 80), 'rift': pk(RD, 5), 'norge': pk(N, 0), 'hotspot': pk(O, 28), 'plata': [pk(*p) for p in P[::40]]}))
+print(json.dumps({'sjo': pk(0, 0), 'rygg': pk(R, -30), 'grop': pk(G, -95), 'vulkan': pk(V, 84), 'fjell': pk(K, 80), 'rift': pk(RD, 5), 'norge': pk(N, 0), 'hotspot': pk(O, 24), 'smelte': pk(O, UO), 'plata': [pk(*p) for p in P[::40]]}))

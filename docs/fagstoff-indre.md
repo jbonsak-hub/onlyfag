@@ -12,7 +12,7 @@ Adressen er `#tema` eller `#tema-side`, for eksempel `#platene-pangea` og `#gren
 |---|---|
 | `temaer.js` | all tekst: temaene, de sju tilfellene i Plategrenser, tidslinja for Norge og forklaringene av ordene |
 | `figurer.js` | figurene: bilder med navn, streker, piler og tall oppå, og zoomen fra kloden inn i kanten av den |
-| `pangea.js` | kartet som flytter kontinentene fra Pangea til i dag. Bruker rotasjonene i `assets/geography/fortid/` |
+| `pangea.js` | kartet som flytter kontinentene fra Pangea til i dag. Bruker rotasjonene i `assets/geography/fortid/`. Halv dekning i `pangea.webp` er kontinent under vann, og tegnes lyseblått |
 | `snitt.js` | navnene i det store bildet, og hva som lyser opp for hvert tema |
 | `lenker.js` | «Lenker og filer», kildene og det som er tegnet annerledes enn det er |
 | `app.js`, `stil.css` | rammen, adressene, boksen med forklaringer, vinduene og lys/mørk |
@@ -21,8 +21,9 @@ Adressen er `#tema` eller `#tema-side`, for eksempel `#platene-pangea` og `#gren
 | `sources/` | skriptene som tegner bildene |
 
 - **Ord man kan trykke på:** skriv `[[nøkkel|ordet]]` i teksten og legg forklaringen i `ORD`. Forklaringene er de samme som i Begreper i `geografi.html`. Et navn i en figur får det samme med `{ ord: 'nøkkel' }`.
-- **Navn i figurene:** `[tekst, x, y, pek-x, pek-y, { m: [x, y], kort: '…' }]` i prosent av bildet. `m` og `kort` gjelder på telefon. Det er aldri skrift i selve bildet. Navn som begynner med et tall, blir til numre, og på telefon kommer teksten som en liste under bildet.
-- **Størrelser:** opptil 940 px bredde ruller siden nedover, med figuren først. Over det får alt plass uten rulling. Fra 1580 × 820 blir skriften større, så den kan leses på storskjerm.
+- **Navn i figurene:** `[tekst, x, y, pek-x, pek-y, { m: [x, y], kort: '…' }]` i prosent av bildet. `m` og `kort` gjelder på telefon. Det er aldri skrift i selve bildet. Navn som begynner med et tall, blir til numre, og på telefon kommer teksten som en liste under bildet. På platekartet skjuler et ettall sist i `BRUK` et par piler på telefon, der de andre er tegnet større.
+- **Bytte av side:** det nye bildet toner inn oppå det gamle, og navnene kommer til slutt, så to sett med navn aldri vises samtidig. Zoomen mellom «Lagene» og «Ytterst» kan snus midtveis.
+- **Størrelser:** opptil 940 px bredde ruller siden nedover, med figuren først. Over det får alt plass uten rulling. I vinduer lavere enn 690 px blir stripa lavere og luften mindre, og i Norge ligger årstallet oppå bildet, så bildene får plassen. Er vinduet enda lavere, kan teksten rulle. Fra 1580 × 820 blir skriften større, så den kan leses på storskjerm.
 
 - **Bergarter** har to sider. «Tre typer» viser to steiner av hver type med et sted i Norge der man kan se dem, og «Kretsløpet» viser hvordan den ene blir til den andre.
 - **Utbrudd** har avstandene i selve bildet, ved siden av det de gjelder: aske, pyroklastisk strøm, lava og lahar.

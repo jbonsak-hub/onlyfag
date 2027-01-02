@@ -1,7 +1,7 @@
 /* Glødende lava: sprut og steiner i bue, elver som renner nedover terrenget, og lyset de kaster rundt seg. Banene regnes ut på skjermkortet fra tida. */
 import * as THREE from '../romlab-vendor/three-0.165.0.module.min.js';
-import { STOY } from '../blokk3d/blokk.js?v=2';
-import { fro } from '../blokk3d/roeyk.js?v=2';
+import { STOY } from '../blokk3d/blokk.js?v=3';
+import { fro } from '../blokk3d/roeyk.js?v=3';
 const type = v => typeof v === 'number' ? 'float' : v.isVector2 ? 'vec2' : v.isVector3 || v.isColor ? 'vec3' : v.isTexture ? 'sampler2D' : 'vec4';
 const navn = U => Object.keys(U).map(k => `uniform ${type(U[k])} ${k};`).join(''), pakk = U => Object.fromEntries(Object.entries(U).map(([k, v]) => [k, { value: v }]));
 export const settU = (U, v) => { for (const k in v) { const u = U[k]; if (v[k] == null) continue; if (typeof v[k] === 'number' || v[k].isTexture) u.value = v[k]; else u.value.set(...v[k]); } };

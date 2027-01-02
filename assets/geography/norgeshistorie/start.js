@@ -1,5 +1,5 @@
 /* Norge i dag, før filmen spoler tilbake. */
-import { norge } from './norge.js?v=2';
+import { norge } from './norge.js?v=3';
 const mobil = innerWidth < 700;
 export default async function (rigg, ctx, rot) {
   const M = rigg.motor(), N = await norge(); rot.add(N.G); let vist = false;

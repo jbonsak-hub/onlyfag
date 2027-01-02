@@ -1,11 +1,11 @@
 /* De fire utbruddene: lavasøyler, små smell, askesøyla over Vesuv og magma som møter havet. */
-import { THREE } from '../blokk3d/motor.js?v=2';
-import { Blokk, bl, klem, klokke, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=2';
-import { Ting } from '../blokk3d/ting.js?v=2';
-import { hentSted } from '../blokk3d/steder.js?v=2';
-import { fro } from '../blokk3d/roeyk.js?v=2';
-import { Askesoyle, Skyer, Slor } from './vulkan-typer-sky.js?v=2';
-import { Elv, glatt, Halo, Kammer, naerElv, Sprut } from './vulkan-typer-lava.js?v=2';
+import { THREE } from '../blokk3d/motor.js?v=3';
+import { Blokk, bl, klem, klokke, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=3';
+import { Ting } from '../blokk3d/ting.js?v=3';
+import { hentSted } from '../blokk3d/steder.js?v=3';
+import { fro } from '../blokk3d/roeyk.js?v=3';
+import { Askesoyle, Skyer, Slor } from './vulkan-typer-sky.js?v=3';
+import { Elv, glatt, Halo, Kammer, naerElv, Sprut } from './vulkan-typer-lava.js?v=3';
 export const mobil = innerWidth < 700, V3 = (...a) => new THREE.Vector3(...a);
 /** Dypet utenfor kysten: 0 på land, og avstanden til nærmeste strand ute i havet (i enheter). */
 export function kyst(T, L, B, n = 161) { const m = Math.round(n * B / L), A = new Uint8Array(n * m), C = [], D = new Float32Array(n * m), X = i => -L / 2 + L * i / (n - 1), Z = j => -B + B * j / (m - 1); for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) A[j * n + i] = T.h(i / (n - 1), j / (m - 1)) > 2 ? 1 : 0; for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) if (A[j * n + i] && ((i && !A[j * n + i - 1]) || (i < n - 1 && !A[j * n + i + 1]) || (j && !A[j * n - n + i]) || (j < m - 1 && !A[j * n + n + i]))) C.push(X(i), Z(j)); for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) if (!A[j * n + i]) { const x = X(i), z = Z(j); let d = 1e9; for (let k = 0; k < C.length; k += 2) d = Math.min(d, (C[k] - x) ** 2 + (C[k + 1] - z) ** 2); D[j * n + i] = Math.sqrt(d); } return rutenett((x, z) => D[Math.round((z + B) / B * (m - 1)) * n + Math.round((x + L / 2) / L * (n - 1))], -L / 2, L / 2, -B, 0, n, m); }

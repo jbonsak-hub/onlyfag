@@ -1,12 +1,12 @@
 /* Nordsjøen: et delta av sand, svart slam i dypet, olje som dannes og olje som fanges. Scene 40. */
-import { fmt, klem } from '../trinn/trinn.js?v=2';
-import { bl, myk } from '../blokk3d/blokk.js?v=2';
-import { fro } from '../blokk3d/roeyk.js?v=2';
-import { nordsjoblokk } from './nordsjoen-blokk.js?v=2';
-import { Draaper, Plankton, vannsnitt } from './nordsjoen-liv.js?v=2';
-import { Lupe, PLANKTON, SANDKORN } from './nordsjoen-lupe.js?v=2';
-import { Bor, plattform } from './nordsjoen-plattform.js?v=2';
-const mobil = innerWidth < 700, MAALT = 22, VARMT = 95, TOPP = 66, BRONN = 84, SLUTT = 145; // stedet der temperaturen måles, tida der steg 4 slutter, toppen av fella og stedet det bores
+import { fmt, klem } from '../trinn/trinn.js?v=3';
+import { bl, myk } from '../blokk3d/blokk.js?v=3';
+import { fro } from '../blokk3d/roeyk.js?v=3';
+import { nordsjoblokk } from './nordsjoen-blokk.js?v=3';
+import { Draaper, Plankton, vannsnitt } from './nordsjoen-liv.js?v=3';
+import { Lupe, PLANKTON, SANDKORN } from './nordsjoen-lupe.js?v=3';
+import { Bor, plattform, TAARN } from './nordsjoen-plattform.js?v=3';
+const mobil = innerWidth < 700, MAALT = 22, VARMT = 95, TOPP = 66, BRONN = 84, SLUTT = 145, PZ = -7.2, DEKK = 6.2; // stedet der temperaturen måles, tida der steg 4 slutter, toppen av fella, stedet det bores, hvor langt bak snittet plattformen står, og hvor høyt borestrengen går
 const K1 = { x: 20, y: -58, z: -112, d: 940, az: 26, el: 31, fov: 30, bredt: 1.2 };
 export default async function (rigg, ctx, rot) {
   const M = rigg.motor(), kort = ctx.app.querySelector('.kort'), oliven = { value: 0 }; let A = null, tid = 0, hvil = 0, fart = 1, kT = 0, sistSteg = -1;
@@ -67,8 +67,9 @@ export default async function (rigg, ctx, rot) {
       A.b.Uv.uSkum.value = 1 - .85 * myk(0, .05, S.bstrekk) + .55 * myk(.7, 1, S.bstrekk); A.V.uMork.value = S.bmork; A.V.uSno.value = S.bliv; A.P.sett(S.bliv, S.bfall);
       if (A.oppdater({ delta: S.bdelta, sand: S.bsand, strekk: S.bstrekk, slam: S.bslam, t: S.bt }, tid)) hvil = 0;
       draaper(S, i === 3 ? 1 : i === 4 ? 1 - .65 * myk(0, 1, S.bplatt) : 0, ow); A.D.ferdig();
-      const p = S.bplatt, u = 1 - (1 - p) ** 2.4; A.pl.visible = p > .002; A.pl.position.set(BRONN - 2.1 + 74 * (1 - u), 2.6 * (1 - myk(.72, 1, p)) + .12 * Math.sin(tid * 1.7) * (1 - myk(.8, 1, p)), -13 - 200 * (1 - u));
-      const bunn = top - 9.5; A.bor.sett(BRONN, 9, bl(9, bunn, S.bbor), bunn, S.bbor > .999 ? bl(bunn - 1, 10, S.bopp) : -1e3);
+      const p = S.bplatt, u = 1 - (1 - p) ** 2.4; A.pl.visible = p > .002; // Kameraet ser litt fra høyre. Tårnet står derfor litt til venstre for brønnen, så det kommer rett over borestrengen på skjermen
+      A.pl.position.set(BRONN - TAARN.x + (PZ + TAARN.z - .9) * .225 + 74 * (1 - u), 2.6 * (1 - myk(.72, 1, p)) + .12 * Math.sin(tid * 1.7) * (1 - myk(.8, 1, p)), PZ - 200 * (1 - u));
+      const bunn = top - 9.5; A.bor.sett(BRONN, DEKK, bl(DEKK, bunn, S.bbor), bunn, S.bbor > .999 ? bl(bunn - 1, DEKK + 1, S.bopp) : -1e3);
       lupene(S); if (i === 3) { const T = grader(), t2 = `${fmt(Math.round(T))} °C`; for (const id of ['bkal', 'bvar']) { const e = M.merker.get(id); if (e && e.el.firstChild.textContent !== t2) { e.el.firstChild.textContent = t2; e.w = null; } } }
     },
   };

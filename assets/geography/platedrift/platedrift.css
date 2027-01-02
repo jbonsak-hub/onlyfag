@@ -11,3 +11,5 @@
 .dialog details{border-top:1px solid var(--linje)}.dialog summary{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15.5px;font-weight:700;cursor:pointer;list-style:none}.dialog summary::-webkit-details-marker{display:none}.dialog summary::before{content:"";width:7px;height:7px;margin:0 3px;border:solid var(--dempet);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s}.dialog details[open] summary::before{transform:rotate(45deg)}.dialog summary:focus-visible{outline:3px solid var(--bla);outline-offset:-3px;border-radius:8px}.dialog details + h3{padding-top:12px;border-top:1px solid var(--linje)}
 /* Tre korte øynavn får plass på én rad på telefon. Da slipper kortet å rulle, og kartet blir større. */
 @media(max-width:700px){#app[data-del=hawaii] .alt{grid-template-columns:repeat(3,1fr)}#app[data-del=hawaii] .alt button{padding:6px 4px;text-align:center}}
+/* Uten bevegelse skal også formen på streker og flater byttes med en gang. Ellers kan den gamle formen stå igjen i ett bilde */
+@media(prefers-reduced-motion:reduce){.pl-bilde *{transition:none!important}}

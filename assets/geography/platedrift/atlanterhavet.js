@@ -1,9 +1,9 @@
 /* Atlanterhavet: et kontinent deler seg. Øst-Afrika er begynnelsen, Rødehavet er midt i, og Atlanterhavet viser hvordan det ender. */
-import { lagFane, zoomTil, mobil } from './tegn.js?v=2';
-import { BRED, bunnY, form, rift } from './rift.js?v=2';
+import { glatt, lagFane, zoomTil, mobil } from './tegn.js?v=3';
+import { BRED, bunnY, form, rift } from './rift.js?v=3';
 export default rigg => {
   const D = rift();
-  return lagFane(rigg, D, {
+  return glatt(lagFane(rigg, D, {
     s0: { str: 0, ut: 0, hav: 0, torr: 0, varm: 0, gang: 0, v: 0, opp: 0, pil: 0 }, k0: { x: 0, y: 6, d: 560 },
     steg: [
       { t: 'Afrika holder på å revne', p: 'Fra Rødehavet til Malawisjøen går det en lang rekke dype daler. Her er Afrika i ferd med å dele seg i to.\nDet går bare noen millimeter i året. Fortsetter det, kan havet en gang skille Øst-Afrika fra resten av kontinentet.', kart: { p: [8, 30], km: 11000, boks: { lat: 1, lon: 34, km: 3200 } }, inn: zoomTil(rigg, { p: [0, 34], km: 3600, lag: { plater: true }, m: [{ t: 'Den afrikanske plata', p: [3, 21], klasse: 'plate' }, { t: 'Den somaliske plata', p: [mobil ? -.3 : -2, 45.5], klasse: 'plate' }], figurer: [{ punkter: [28, -3, 22.5, -3], strek: '#fff', bredde: 6, pil: true, vent: 300, ms: 800 }, { punkter: [39, -3.5, 44.5, -3.5], strek: '#fff', bredde: 6, pil: true, vent: 300, ms: 800 }] }) },
@@ -15,5 +15,5 @@ export default rigg => {
       { t: 'Eldst lengst ute', p: 'Uten vann ser vi fjellkjeden midt i havet. Havbunnen er yngst der og blir eldre utover, like mye på begge sider. Det kalles <b>havbunnsspredning</b>.\nGammel havbunn er kald og tung. Den ligger lavere, og havet er dypere der.', s: { ut: 1, torr: 1, opp: 1, pil: 0 }, spor: { pil: [0, 500], torr: [200, 2200], opp: [0, 3600], ut: [1200, 5200] }, ms: 6600, k: { x: 0, y: -62, d: 760 }, m: [{ id: 'ung', t: 'Helt ny', p: [0, 28], d: [0, -96], klasse: 'tall' }, { id: 'g1', t: '150 mill. år', p: S => S.ut > .97 ? [-BRED * .9, bunnY(BRED * .9)] : null, d: [0, -84], klasse: 'tall' }, { id: 'g2', t: '150 mill. år', p: S => S.ut > .97 ? [BRED * .9, bunnY(BRED * .9)] : null, d: [0, -84], klasse: 'tall' }] },
       { t: 'Tre stadier på samme kart', p: 'I Øst-Afrika er det fortsatt en dal. Rødehavet er blitt et smalt hav. Midt i Atlanterhavet går en lang fjellkjede under vann.\nSer du en rett dal, et smalt hav eller en rygg midt i havet, glir platene fra hverandre der.', kart: { p: [10, 0], km: 11400, lag: { plater: true }, grenser: false, m: [{ t: 'Den midtatlantiske ryggen', p: [25.5, -45.3], d: [30, -74] }, { t: 'Rødehavet', p: [20.8, 38.2], d: [-38, -62] }, { t: 'Riftdalen', p: [-2.5, 36.1], d: [-62, 62] }] } },
     ],
-  });
+  }), rigg);
 };

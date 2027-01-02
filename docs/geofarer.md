@@ -25,6 +25,7 @@ Vulkanutbrudd har mange steg og er derfor delt i avsnitt. Stegnummeret hvert avs
 - Ekte terreng og satellittbilder lages av `scripts/geofarer/utsnitt.py` og ligger i `assets/geography/blokk3d/steder/`.
 - `scripts/geofarer/tsunami.py` lager kyst, havbunn og bølgen for tsunamidelen.
 - Plategrenser, vulkaner og jordskjelv på kartene er de samme dataene som i Fagsamtale.
+- `assets/geography/geofarer/data/vulkan-vesuv-om.*` og `vulkan-ruiz-om.*` er grovere terreng rundt de to stedene, så landskapet fortsetter helt til horisonten. `vulkan-janmayen.*` er øya i 20 meters ruter. De har samme format og de samme kildene som utsnittene i `blokk3d/steder/`.
 
 ## Fakta
 

@@ -3,8 +3,9 @@
    opp: fra en scene til kartet. Kameraet løfter seg til det ser rett ned, og kartet tar over fra samme sted og flyr videre.
    inn: fra én scene til en annen. Kameraet går mot noe i den gamle scenen som ligner det første man ser i den nye.
    via: et kamera å gå innom på vei ned, når steget ender et annet sted. videre: et nytt mål mens kameraet ennå er på vei. Det legges oppå bevegelsen, så farten aldri gjør et hopp.
-   Et sted er { scene: nummeret på scenen, lat, lon, retning, K: enheter per km, b: bredde i km, km: hvor mye kartet viser der }. x0 og z0 er midten når den ikke er midt i blokka. */
-import { klem } from '../trinn/trinn.js?v=2';
+   Et sted er { scene: nummeret på scenen, lat, lon, retning, K: enheter per km, b: bredde i km, km: hvor mye kartet viser der }. x0 og z0 er midten når den ikke er midt i blokka.
+   bilde(): satellittbildet rundt stedet, { bilde, s: bredden i enheter }. Det ligger på kartet mens kartet flyr ned. */
+import { klem } from '../trinn/trinn.js?v=3';
 const RAD = Math.PI / 180, JORD = 6371, NS = 'http://www.w3.org/2000/svg', myk = u => u * u * (3 - 2 * u), naa = () => performance.now(), GUL = '#ffcb3d', ROD = '#ff3b30';
 const midt = o => [o.x0 ?? 0, o.z0 ?? -o.b * o.K / 2];
 /** Fra et punkt i scenen til [lengde, bredde] på kartet, og motsatt. */
@@ -23,6 +24,8 @@ export function lagGli(rigg, { kam, klar, vist, grenser }) {
   // Kameraet som viser akkurat det samme som kartet gjør nå
   const over = (o, k) => { const [x, z] = fraKart(o, rigg.K.lat, rigg.K.lon); return { ...rigg.ovenfra(o, k), x, z }; }, vent = ms => new Promise(ok => rigg.etter(ms, ok)), zoom = o => rigg.K.kmZoom(o.km);
   const rydKart = () => { const K = rigg.K; K.boks = null; rigg.over = null; rigg.tegnOver(); K.nål([]); rigg.kartmerker([]); K.tegnFigurer([]); };
+  // Kartet rekker ikke å hente sine egne bilder på vei ned, og da ser en smal fjord ut som land. Derfor ligger bildet av stedet på kartet fra det er stort nok til å synes. Ramma tegnes oppå
+  function bildekart(o, ramme = true) { const ring = l => l.map(([x, , z]) => tilKart(o, x, z)), R = [[ring(o.kant.rest), ROD, 3.4], [ring(o.kant.snitt), GUL, 4]], [mx, mz] = midt(o); return Object.assign((k, pro) => { const B = o.bilde(); if (!B) return; const s = B.s / 2, P = [[-s, -s], [s, -s], [-s, s]].map(([x, z]) => { const [lon, lat] = tilKart(o, mx + x, mz + z); return pro(lat, lon); }), [a, b, c] = P, w = B.bilde.width, h = B.bilde.height; if (P.some(p => !p[2])) return; const px = Math.hypot(b[0] - a[0], b[1] - a[1]), syn = myk(klem((px - 70) / 190)); if (!syn) return; k.save(); k.globalAlpha = syn; k.transform((b[0] - a[0]) / w, (b[1] - a[1]) / w, (c[0] - a[0]) / h, (c[1] - a[1]) / h, a[0], a[1]); k.drawImage(B.bilde, 0, 0); k.restore(); if (!ramme) return; k.lineJoin = k.lineCap = 'round'; for (const [l, f, br] of R) for (const [v, n] of [['rgba(8,20,30,.6)', br + 2.4], [f, br]]) { k.beginPath(); for (const [lon, lat] of l) { const [x, y] = pro(lat, lon); k.lineTo(x, y); } k.lineWidth = n; k.strokeStyle = v; k.stroke(); } }, { egen: true }); }
   const reis = (a, b, ms, f = myk) => { tur = { a, b, ms, f, t0: naa(), mer: [] }; ctx.be(); };
   const lag = id => [...ctx.scene.children].find(e => e.dataset.lag === id);
   /** Det øverste laget toner alene, så den mørke bakgrunnen aldri skinner gjennom midt i overgangen. */
@@ -34,7 +37,7 @@ export function lagGli(rigg, { kam, klar, vist, grenser }) {
 
   async function ned(o, x, n) {
     const min = nr, K = rigg.K, mal = { ...kam[n], ...x.gli.via }, z = zoom(o), borte = Math.hypot(K.lat - o.lat, K.lon - o.lon) * K.zoom > .5 || Math.abs(Math.log(K.zoom / z)) > .02; let ms = 0; if (hold == null) ctx.flytt(mal, 0); // kommer man fra en scene, beholder den kameraet sitt til kartet har tatt over
-    if (borte) { rydKart(); if (o.kant) K.tegnFigurer(kantkart(o, 0, 1)); K.fly({ lat: o.lat, lon: o.lon, zoom: z }, { tak: o.tak || 2400 }); ms = K.reise?.ms || 0; }
+    if (borte) { rydKart(); if (o.kant) K.tegnFigurer(kantkart(o, 0, 1)); if (o.bilde) { rigg.over = bildekart(o); rigg.tegnOver(ctx.s, 0); } K.fly({ lat: o.lat, lon: o.lon, zoom: z }, { tak: o.tak || 2400 }); ms = K.reise?.ms || 0; }
     await Promise.all([klar(x.s.scene), vent(ms * .86)]); if (min !== nr) return;
     hold = null; ctx.flytt(mal, 0); laas = o; lysT = 0; if (o.kant) ctx.sett({ om: 1, ramme: 1 }); ton('3d', 480); await vent(Math.max(500, ms * .14)); if (min !== nr) return;
     rydKart(); laas = null; const lang = x.kms ?? 2600; reis(() => ({ ...mal, ...over(o, mal) }), mal, lang); rigg.merker(x.m || [], lang * .86);
@@ -42,7 +45,7 @@ export function lagGli(rigg, { kam, klar, vist, grenser }) {
   }
   async function opp(o, videre) {
     const min = nr, K = rigg.K, k = { ...ctx.k }, ms = o.opp || 1300; hold = vist(); rydKart(); K.fly({ lat: o.lat, lon: o.lon, zoom: zoom(o) }, { ms: 0 }); ctx.flytt(k, 0); ctx.sett({ om: 1 }, ms * .5); reis(k, () => over(o, k), ms);
-    await vent(ms * .84); if (min !== nr) return; laas = o; lysT = naa() + 760; ton('kart', 480); videre(); await vent(800); if (min === nr && laas === o) laas = hold = null;
+    await vent(ms * .84); if (min !== nr) return; laas = o; lysT = naa() + 760; ton('kart', 480); videre(); if (o.bilde) setTimeout(() => { if (min === nr) { rigg.over = bildekart(o, false); rigg.tegnOver(ctx.s, 0); } }); await vent(800); if (min === nr && laas === o) laas = hold = null;
   }
   async function gjennom([ut, inn, ms = 850], x, n) {
     const min = nr, k = { ...ctx.k }, mal = kam[n]; hold = vist(); ctx.flytt(k, 0); reis(k, { ...k, ...ut }, ms, u => u * u * (1.7 - .7 * u));

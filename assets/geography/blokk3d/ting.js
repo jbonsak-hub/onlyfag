@@ -1,7 +1,7 @@
 /* Hus, etasjer, biler, gjerder, trær og båter som står på en blokk, følger bakken og svaier når den rister.
    Alt av samme type tegnes i ett kall. Målene er i blokkas enheter. */
 import * as THREE from '../romlab-vendor/three-0.165.0.module.min.js';
-import { STOY } from './blokk.js?v=2';
+import { STOY } from './blokk.js?v=3';
 const hjelp = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), P = new THREE.Vector3(), S = new THREE.Vector3(), c = new THREE.Color();
 // Bygger en form av flater. k er 0 for vegg, 1 for tak og 2 for glass/mørkt.
 function form(f) { const p = [], n = [], k = []; const A = { flate(a, b, c, d, t = 0) { const u = b.map((v, i) => v - a[i]), w = c.map((v, i) => v - a[i]), N = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], l = Math.hypot(...N) || 1; for (const q of d ? [a, b, c, a, c, d] : [a, b, c]) { p.push(...q); n.push(N[0] / l, N[1] / l, N[2] / l); k.push(t); } }, boks(x0, y0, z0, x1, y1, z1, t = 0, topp = t) { A.flate([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], t); A.flate([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], t); A.flate([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], t); A.flate([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], t); A.flate([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], topp); }, kjegle(r0, y0, r1, y1, t, m = 8, x = 0, z = 0) { for (let i = 0; i < m; i++) { const a = i / m * 6.2832, b = (i + 1) / m * 6.2832, P = (r, v, y) => [x + Math.cos(v) * r, y, z - Math.sin(v) * r]; r1 > .001 ? A.flate(P(r0, a, y0), P(r0, b, y0), P(r1, b, y1), P(r1, a, y1), t) : A.flate(P(r0, a, y0), P(r0, b, y0), [x, y1, z], null, t); } } };

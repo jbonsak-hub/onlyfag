@@ -1,6 +1,6 @@
 /* Tegninger oppå kartet: avstandsringer, asken over Europa i 2010, Ildringen og rekkevidden til det som kommer ut av en vulkan. */
-import { klem, myk, ru } from '../blokk3d/blokk.js?v=2';
-import { fmt } from '../trinn/trinn.js?v=2';
+import { klem, myk, ru } from '../blokk3d/blokk.js?v=3';
+import { fmt } from '../trinn/trinn.js?v=3';
 const RAD = Math.PI / 180, liten = () => innerWidth < 700, SKRIFT = '"Segoe UI",system-ui,sans-serif', fro = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 export const VESUV = [40.8213, 14.426], BYER = [['Pompeii', 40.7505, 14.489], ['Herculaneum', 40.806, 14.348], ['Napoli', 40.846, 14.262]];
 /** Punktene på en sirkel med radius km rundt et sted */

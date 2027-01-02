@@ -1,11 +1,11 @@
 /* Jordskjelv: fra forkastningen i Tyrkia til bølgene, skadene, styrken og hvor i verden det skjer. */
-import { lagDel, THREE } from '../trinn/rigg.js?v=2';
-import { fmt, klem } from '../trinn/trinn.js?v=2';
-import { Blokk, bl, klokke, myk, ru, rutenett } from '../blokk3d/blokk.js?v=2';
-import { hentOmland, hentSted } from '../blokk3d/steder.js?v=2';
+import { lagDel, THREE } from '../trinn/rigg.js?v=3';
+import { fmt, klem } from '../trinn/trinn.js?v=3';
+import { Blokk, bl, klokke, myk, ru, rutenett } from '../blokk3d/blokk.js?v=3';
+import { hentOmland, hentSted } from '../blokk3d/steder.js?v=3';
 import { DYBDE } from '../fagsamtale/kart.js?v=6';
-import { Dotter, fro } from '../blokk3d/roeyk.js?v=2';
-import { Ting } from '../blokk3d/ting.js?v=2';
+import { Dotter, fro } from '../blokk3d/roeyk.js?v=3';
+import { Ting } from '../blokk3d/ting.js?v=3';
 const atan = x => Math.atan(x) / 1.5708, mobil = innerWidth < 700, L = 560, RYKK = 34, vP = 6, vS = 3.5, vO = 3.2, BY = 212, FX = -200; // km/s, og plassen til byen og forkastningen i varslingssteget
 const TRASE = [[36.20, 36.16], [36.50, 36.36], [36.80, 36.52], [37.03, 36.63], [37.18, 36.74], [37.38, 36.85], [37.545, 37.17], [37.655, 37.415], [37.78, 37.62], [38.03, 38.24], [38.20, 38.87]]; // lat, lon langs den østanatolske forkastningen
 

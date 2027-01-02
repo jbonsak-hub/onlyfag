@@ -2,9 +2,9 @@
    Nullpunktet er havflata rett over hotspotet. Nedover er pluss, og 10 enheter er omtrent en kilometer i høyden. Bortover er det mye trangere.
    Søylen av varmt berg står stille. Plata, vulkanene og gangene i dem flytter seg like langt.
    S: sk søylen stiger (0–1) · tr hvor langt steinprøven har kommet opp, trv om den vises · smelt · mag magma gjennom plata · v den første vulkanen · gli hvor mange vulkaner plata har båret bort · for omrisset av øyene slik de var · mal målet fra havbunn til topp · pil */
-import { klem } from '../trinn/trinn.js?v=2';
-import { bland, blend, bolger, fro, gnist, kurve, linje, myk, rekke, royk, ru, skyer } from './tegn.js?v=2';
-import { pil } from './subduksjon.js?v=2';
+import { klem } from '../trinn/trinn.js?v=3';
+import { bland, blend, bolger, fro, gnist, kurve, linje, myk, rekke, royk, ru, skyer } from './tegn.js?v=3';
+import { pil } from './subduksjon.js?v=3';
 const H = -27, EL = 4.4, SP = 170, HEL = 82, FOT = 156, ANT = 5; // horisonten, hvor høyt strandlinja går bakover, avstanden mellom vulkanene, hele høyden fra havbunnen, halve bredden ved foten
 const SKORPE = 11, FARGER = ['#3e7283', '#376878', '#305d6d', '#295262', '#234857'], PROVE = [316, 184], LUPE = 21;
 /** Formen på en skjoldvulkan: bred og slak. u går fra 0 midt på til 1 ved foten. */

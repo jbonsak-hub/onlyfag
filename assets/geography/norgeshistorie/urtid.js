@@ -1,8 +1,8 @@
 /* Urtida: de eldste steinene i Finnmark, den første fjellkjeden i Sør-Norge og sletta den ble slitt ned til. */
-import { Blokk, bl, klem, klokke, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=2';
-import { Dotter } from '../blokk3d/roeyk.js?v=2';
-import { engang } from '../trinn/samle.js?v=2';
-import { slette } from './slette.js?v=2';
+import { Blokk, bl, klem, klokke, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=3';
+import { Dotter } from '../blokk3d/roeyk.js?v=3';
+import { engang } from '../trinn/samle.js?v=3';
+import { slette } from './slette.js?v=3';
 const mobil = innerWidth < 700, L = 560, B = 330, ROER = [[-120, -6, 1], [-62, -4, .7], [-176, -40, .8], [-96, -70, .9]];
 /* Et mørkt hav med bare øyer. I snittet strømmer varmt, jernrikt vann ut av havbunnen, og jernet legger seg i striper. */
 function urhav() {

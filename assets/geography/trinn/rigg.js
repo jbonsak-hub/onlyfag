@@ -2,8 +2,8 @@
    Et steg viser ett av lagene. Går man fra kartet til 3D-blokka, ser kameraet først rett ned på samme sted i samme målestokk, og så vippes blokka opp. */
 import { GRENSER, Kart, last } from '../fagsamtale/kart.js?v=6';
 import { lesLand, vek } from '../geokampen/klode.js?v=6';
-import { Motor, THREE } from '../blokk3d/motor.js?v=2';
-import { skala } from './trinn.js?v=2';
+import { Motor, THREE } from '../blokk3d/motor.js?v=3';
+import { skala } from './trinn.js?v=3';
 export { THREE, last };
 const RAD = Math.PI / 180, naa = () => performance.now();
 // Fagsamtale har én farge for hver type plategrense, med forklaring. Her er alle like, så eleven ikke lurer på hva fargene betyr.
@@ -53,11 +53,13 @@ export class Rigg {
     lag er laget stegene uten kart vises i: '3d' (standard) eller et eget lag laget med rigg.lagEl('navn').
     Steg kan ha kart: {…} (kartlaget), blokk: {…} (stedet blokka ligger på, for overgangen fra kartet), k (kamera), m (merkelapper) og lys/bak. */
 export function lagDel(v) {
-  const { rigg: R, lag: L = '3d' } = v; return {
+  const { rigg: R, lag: L = '3d' } = v; let vist = false; return { // vist: delen har hatt et steg i laget sitt. Til da blir forrige dels bilde stående der, så det ikke blinker fram noe mens kartet hentes
     s0: v.s0 || {}, k0: { x: 0, y: 0, z: 0, d: 900, az: -20, el: 25, fov: 30, bredt: 1.5, ...v.k0 }, steg: v.steg,
-    apne() { R.M?.nullstill(); if (v.rot) v.rot.visible = true; v.apne?.(); }, ut() { R.nyttSteg(); R.merker([]); if (v.rot) v.rot.visible = false; if (R.K?.naer) R.K.skarpt(null); v.ut?.(); }, fri: f => R.fri(f), maal: () => R.M?.maal(),
-    inn(x, n, o) { R.nyttSteg(); const fra = R.paa; if (x.kart) { R.sS = R.ctx.s; R.merker([]); R.visKart(x.kart, o.hopp).catch(e => { console.warn(e); if (R.ctx.steg === x) R.ctx.melding('Kartet kunne ikke lastes.', () => R.ctx.gaa(R.ctx.nr, { om: true })); }); return; } if (L !== '3d') { R.vis(L, o.hopp); v.vedSteg?.(x, n, o); return; } const M = R.motor(); M.grenser = x.grenser || v.grenser; M.trykk = x.trykk ? (px, py) => { x.trykk(R.ctx, px, py, M); R.ctx.be(); } : null; M.el.classList.toggle('velg', !!x.trykk); if (!o.om) { M.dra.az = M.dra.el = 0; } if (fra === '3d' && !o.hopp && R.sceneNr !== undefined && R.sceneNr !== R.ctx.s.scene) M.kryss(); R.sceneNr = R.ctx.s.scene; let ms = 0; if (fra === 'kart' && !o.tilbake && !o.hopp && x.blokk) ms = R.overgang(x.blokk, { ...v.steg.slice(0, n + 1).reduce((a, s) => ({ ...a, ...s.k }), { ...this.k0 }) }, x.kms); else R.vis('3d', o.hopp); R.merker(x.m || [], o.hopp ? 0 : x.mms ?? (ms || (o.tilbake ? 500 : 900))); },
-    tegn(S, t, dt, K, i) { if (R.paa === 'kart') R.tegnOver(S, t); if (L !== '3d') { if (R.paa === L || naa() < R.borteT) v.scene(S, t, dt, K, i); return; } if (R.paa !== '3d' && !R.M?.el.classList.contains('paa')) return; const M = R.M; Object.assign(M.k, K); M.fart(dt); v.scene(S, t, dt, K, i); M.tegn(); },
+    apne() { vist = false; R.M?.nullstill(); if (v.rot) v.rot.visible = true; v.apne?.(); },
+    /** Det gamle bildet toner ut med navnene sine. Kalles før tilstanden settes rett til noe annet. */
+    slipp() { if (R.paa === '3d') { R.M?.slipp(); R.M?.kryss(450); } v.slipp?.(); }, ut() { R.nyttSteg(); R.merker([]); if (v.rot) v.rot.visible = false; if (R.K?.naer) R.K.skarpt(null); v.ut?.(); }, fri: f => R.fri(f), maal: () => R.M?.maal(),
+    inn(x, n, o) { R.nyttSteg(); const fra = R.paa; if (x.kart) { v.slipp?.(); R.sS = R.ctx.s; R.merker([]); R.visKart(x.kart, o.hopp).catch(e => { console.warn(e); if (R.ctx.steg === x) R.ctx.melding('Kartet kunne ikke lastes.', () => R.ctx.gaa(R.ctx.nr, { om: true })); }); return; } if (L !== '3d') { R.vis(L, o.hopp); v.vedSteg?.(x, n, o); return; } const M = R.motor(); M.grenser = x.grenser || v.grenser; M.trykk = x.trykk ? (px, py) => { x.trykk(R.ctx, px, py, M); R.ctx.be(); } : null; M.el.classList.toggle('velg', !!x.trykk); if (!o.om) { M.dra.az = M.dra.el = 0; } if (fra === '3d' && !o.hopp && R.sceneNr !== undefined && R.sceneNr !== R.ctx.s.scene) { M.slipp(); M.kryss(); } R.sceneNr = R.ctx.s.scene; let ms = 0; if (fra === 'kart' && !o.tilbake && !o.hopp && x.blokk) ms = R.overgang(x.blokk, { ...v.steg.slice(0, n + 1).reduce((a, s) => ({ ...a, ...s.k }), { ...this.k0 }) }, x.kms); else R.vis('3d', o.hopp); R.merker(x.m || [], o.hopp ? 0 : o.tilbake ? 500 : x.mms ?? (ms || 900)); },
+    tegn(S, t, dt, K, i) { if (R.paa === 'kart') R.tegnOver(S, t); if (R.paa === L && !v.steg[i].kart) vist = true; if (!vist) return; if (L !== '3d') { if (R.paa === L || naa() < R.borteT) v.scene(S, t, dt, K, i); return; } if (R.paa !== '3d' && !R.M?.el.classList.contains('paa')) return; const M = R.M; Object.assign(M.k, K); M.fart(dt); v.scene(S, t, dt, K, i); M.tegn(); },
     levende: (S, i) => R.paa === L ? v.lever ? v.lever(S, i) : true : !!v.steg[i].kart?.lever,
   };
 }

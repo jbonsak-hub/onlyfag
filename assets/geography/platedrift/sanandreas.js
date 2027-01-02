@@ -1,6 +1,6 @@
 /* San Andreas: to plater glir forbi hverandre. */
-import { lagFane, mobil, zoomTil } from './tegn.js?v=2';
-import { glide } from './glide.js?v=2';
+import { glatt, lagFane, mobil, zoomTil } from './tegn.js?v=3';
+import { glide } from './glide.js?v=3';
 // Bekken og forkastningen er tegnet etter flybildet: [lengdegrad, breddegrad, …]
 const BEKK = [-119.8246, 35.2732, -119.825, 35.27269, -119.82538, 35.27247, -119.82548, 35.27224, -119.82548, 35.27197, -119.82563, 35.27175, -119.82593, 35.2715, -119.82629, 35.27132, -119.82667, 35.27121, -119.82706, 35.27123, -119.82725, 35.27135, -119.82744, 35.27157, -119.82772, 35.27177, -119.828, 35.27197, -119.82822, 35.27207, -119.82841, 35.27206, -119.82854, 35.27188, -119.82866, 35.27161, -119.8289, 35.27134, -119.82918, 35.27112, -119.82946, 35.2709, -119.82957, 35.27069, -119.8297, 35.27042, -119.82995, 35.27006, -119.83017, 35.26982, -119.83031, 35.26964, -119.83042, 35.26937, -119.83058, 35.26905];
 const FORK = [[-119.83, 35.274, -119.82954, 35.27348, -119.82874, 35.27276, -119.8283, 35.2723], [-119.827, 35.2711, -119.82651, 35.27054, -119.82593, 35.27002, -119.82544, 35.26959, -119.8244, 35.2687]];
@@ -8,7 +8,7 @@ const FORK = [[-119.83, 35.274, -119.82954, 35.27348, -119.82874, 35.27276, -119
 const rund = p => { const u = p.slice(0, 2); for (let i = 0; i + 3 < p.length; i += 2) for (const v of [.25, .75]) u.push(p[i] + (p[i + 2] - p[i]) * v, p[i + 1] + (p[i + 3] - p[i + 1]) * v); return [...u, ...p.slice(-2)]; };
 export default rigg => {
   const D = glide(), pil = (...punkter) => ({ punkter, strek: '#fff', bredde: 6, pil: true, vent: 300, ms: 800 });
-  return lagFane(rigg, D, {
+  return glatt(lagFane(rigg, D, {
     s0: { g: 0, br: 0, las: 0, bol: 0, pil: 0, pg: 0 }, k0: { x: 62, y: -92, d: 500, a: .84 },
     steg: [
       { t: 'Los Angeles er på vandring', p: 'Los Angeles ligger på Stillehavsplata, mens San Francisco ligger på den nordamerikanske plata.\nHvert år kommer byene omtrent fem centimeter nærmere hverandre. Om rundt 15 millioner år kan de ligge side om side.', kart: { p: [34, -117], km: 9500, boks: { lat: 36, lon: -120, km: 1300 } }, inn: zoomTil(rigg, { p: [36, -120], km: 1250, lag: { plater: true }, m: [{ t: 'Stillehavsplata', p: [34.4, -123.3], klasse: 'plate' }, { t: 'Den nordamerikanske plata', p: [38.3, -116.6], klasse: 'plate' }, { t: 'Los Angeles', p: [34.05, -118.25], d: [-26, 58] }, { t: 'San Francisco', p: [37.77, -122.42], d: [-92, -26] }], figurer: [pil(-120.6, 34.2, -122.2, 35.7), pil(-118.4, 37.6, -117.1, 36.3)] }) },
@@ -18,5 +18,5 @@ export default rigg => {
       { t: 'Grensen slipper', p: 'Til slutt tåler ikke berget mer. Det spretter tilbake på noen sekunder, og bølger brer seg i alle retninger. Det er et <b>jordskjelv</b>.\nBruddet i berget kalles en <b>forkastning</b>.', s: { br: 1, bol: 1, las: 0, pil: 0 }, spor: { br: [900, 420, 'smell'], bol: [900, 3600, 'lin'], las: [800, 160], pil: [0, 300] }, ms: 4700, m: [{ t: 'Forkastning', p: [-20, 34], d: [110, 14] }, { t: 'Her startet skjelvet', p: [-20, 92], d: [150, 8], vent: 1900 }] },
       { t: 'Sporene står igjen', p: 'Her er San Andreas sett fra lufta. Bekken rant en gang rett ned fra åsen. På knapt 4000 år har jordskjelv flyttet den nederste delen rundt 130 meter.\nSlike knekk i elver og veier viser en glidegrense. Her dannes det verken ny havbunn eller vulkaner.', kart: { p: [35.27155, -119.82765], km: mobil ? .46 : .41, visning: 's', grenser: false, figurer: [...FORK.map(punkter => ({ punkter, strek: '#ffd257', bredde: 3.4, stiplet: true })), { punkter: rund(rund(BEKK)), strek: '#5fd0ff', bredde: 4, vent: 900, ms: 4200 }, pil(-119.82772, 35.27022, -119.82841, 35.27092), pil(-119.82737, 35.27302, -119.82668, 35.27232)], m: [{ t: 'Bekken', p: [35.27247, -119.82538], d: [-86, -26] }, { t: '130 meter', p: [35.27177, -119.82772], d: [-64, 62] }, { t: 'Forkastning', p: [35.27054, -119.82651], d: [92, -20] }] }, skarpt: { p: [35.27155, -119.82765], km: .62, maks: 40000 } },
     ],
-  });
+  }), rigg);
 };

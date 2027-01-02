@@ -1,7 +1,7 @@
 /* Tegneverktøyene til innsiden av vulkanen: flater som ligger i snittet (magma, rør, smelte), lupa og dråpene.
    Fargene er skrevet slik de skal se ut på skjermen. Alt tegnes med ferdig ganget dekkevne, så gløden kan legges oppå fjellet. */
-import { THREE } from '../trinn/rigg.js?v=2';
-import { STOY, klem } from '../blokk3d/blokk.js?v=2';
+import { THREE } from '../trinn/rigg.js?v=3';
+import { STOY, klem } from '../blokk3d/blokk.js?v=3';
 
 export const FELLES = `
 precision highp float;${STOY}

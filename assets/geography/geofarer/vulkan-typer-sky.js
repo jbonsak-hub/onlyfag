@@ -1,7 +1,7 @@
 /* Askesøyler og damp som er bygd av valker, slik de ser ut i virkeligheten: hundrevis av ujevne kuler som stiger, ruller og breier seg ut.
    Alt regnes ut på skjermkortet fra tida, så prosessoren har nesten ingenting å gjøre, og bildet er likt hver gang. Valkene kaster skygge på hverandre og på bakken. */
 import * as THREE from '../romlab-vendor/three-0.165.0.module.min.js';
-import { fro } from '../blokk3d/roeyk.js?v=2';
+import { fro } from '../blokk3d/roeyk.js?v=3';
 
 /** Støy i tre retninger som kan gjentas i det uendelige: rgb er hellingen, a er verdien. */
 let T3; export function stoy3() {

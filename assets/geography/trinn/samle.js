@@ -2,7 +2,7 @@
    Fila får (rigg, ctx, rot) og legger alt den tegner, under rot.
    n er scenenummeret (S.scene), i er steget innenfor fila. vis(n) skjuler alt unntatt scene n, og får 0 når en annen fil eier scenen.
    felles(S, t, dt, K, steg) kjøres til slutt i hvert bilde. kapitler: [{ navn, fil }] gir én fane for hvert kapittel, der fil er nummeret på fila kapittelet begynner med. */
-import { lagDel } from './rigg.js?v=2';
+import { lagDel } from './rigg.js?v=3';
 /** Lager hver scene én gang. last er { nummer: async () => … }. Går det galt, blir løftet glemt, så scenen kan hentes på nytt. */
 export const engang = (last, etter) => { const lover = {}; return n => last[n] ? lover[n] ??= last[n]().then(v => { etter?.(v, n); return v; }).catch(e => { delete lover[n]; throw e; }) : null; };
 export async function samle(rigg, ctx, filer, { felles, lever, kapitler, ...mer } = {}) {

@@ -3,6 +3,7 @@ import sys
 from tegner import *
 mappe = sys.argv[1]; q = float(sys.argv[2]) if len(sys.argv) > 2 else 2.; bare = sys.argv[3:]
 L, B, YB, YT = 340, 88, -160, 74
+SK = .55      # gropa, kysten og rekka av vulkaner går på skrå innover. Da står ikke vulkanen bak rett over den som er skåret over.
 
 def blokk(B=B, YB=YB, hav=0.): b = Blokk(0, L, B, YB, YT, int(L * q * 1.1) + 1, int(B * q * 1.1) + 1); b.hav = hav; return b
 def havbunn(x, z, mot, dyp=-22, k=1.5): ar = np.abs(x - mot); r1 = fbm(x / 26, z / 60, 5, s=11); return dyp - k * np.sqrt(ar) + (rygger(x / 15 + .25 * r1, z / 190, 3, s=21) - .45) * 9 * np.exp(-ar / 110) + fbm(x / 9, z / 16, 4, s=12) * 1.3
@@ -11,7 +12,7 @@ def dal(H, antall, grunn=3.2, **k):
     return bl(H, np.maximum(regn(H.astype(F), int(antall * q * q), **{'s': 3, 'liv': 50, 'ero': .22, **k}), H - grunn), np.maximum(myk(9, 24, H), H < -2)).astype(F)
 def grop(x, z, G, bunn, s, dyp=17, til=300, fall=49, l=104):
     """Plata som bøyes ned i gropa: banen den følger, og hvor høyt oversiden ligger i hvert punkt."""
-    arr = np.arange(-4, G - 44, 2.); P = [(u, bunn + .9 * np.sin(u / 11.) * .6) for u in arr] + synk(G - 46, bunn, fall=fall, l=l, til=til, e=.72)[1:]; a = np.array(P); xg = G + 8 * fbm(-z / 120, 0 * z + 2, 3, s=s) * myk(0, 30, -z); u = x - (xg - G); return P, xg, np.interp(u, a[:, 0], a[:, 1])
+    arr = np.arange(-4, G - 44, 2.); P = [(u, bunn + .9 * np.sin(u / 11.) * .6) for u in arr] + synk(G - 46, bunn, fall=fall, l=l, til=til, e=.72)[1:]; a = np.array(P); xg = G + SK * z + 8 * fbm(-z / 120, 0 * z + 2, 3, s=s) * myk(0, 30, -z); u = x - (xg - G); return P, xg, np.interp(u, a[:, 0], a[:, 1])
 def smelte(S, P, V, topp, x0, x1, n=34):
     """Dråper av magma i mantelen rett over plata. De samler seg i sprekker på vei opp mot vulkanen."""
     a = np.array(P); yp = lambda u: np.interp(u, a[:, 0], a[:, 1])
@@ -27,17 +28,18 @@ def ferdig(navn, b, m, S, el=21, sjo=True, Hp=None, sol=(-.62, .52, .46)):
 def havkont():
     b = blokk(); x, z = b.X, b.Z; G, V, hb = 104, 212, -31; P, xg, pl = grop(x, z, G, hb, 5); r1 = fbm(x / 26, z / 60, 5, s=11); ruhet = (rygger(x / 15 + .25 * r1, z / 190, 3, s=21) - .45) * 4 + fbm(x / 9, z / 16, 4, s=12); kyst = xg + 46 + 7 * fbm(x / 30, z / 30, 4, s=31)
     H = np.where(x < xg, pl + ruhet * myk(8, 40, np.abs(x - xg) + 8), np.maximum(pl, bl(np.interp(G, *np.array(P).T), -3, myk(-14, 48, x - xg)) + 2 * r1)); H = np.where(x > xg + 14, bl(H, np.maximum(land(x, z), 1.2), myk(-5, 30, x - kyst)), H)
-    fj = rygger(x / 70 + .3 * fbm(x / 40, z / 40, 3, s=52), z / 62, 6, gain=.47, s=51); H += 30 * np.exp(-np.abs((x - V - 40) / 52) ** 3) * (.15 + 1.05 * fj) * myk(-4, -44, z) * (x > kyst); H = H.astype(F)
-    for cz, r, h, s in ((0, 46, 56, 1), (-62, 40, 48, 2)): H = kjegle(H, x, z, V, cz, r, h, s=s, fot=5)
-    b.H = H = dal(H, 30000, ms=b.dx); m = Mark(b); m.gras(); m.stein(24, 40); vl = np.maximum(myk(1, .6, np.hypot(x - V, z) / 46), myk(1, .6, np.hypot(x - V, z + 62) / 40)); m.basalt(vl * .8 * myk(12, 26, H + 7 * m.n2)); m.sno(bl(38, 42, vl), (x > 150) * 1.); m.strand(3.6); m.bunn()
+    fj = rygger(x / 70 + .3 * fbm(x / 40, z / 40, 3, s=52), z / 62, 6, gain=.47, s=51); H += 30 * np.exp(-np.abs((x - SK * z - V - 74) / 50) ** 3) * (.15 + 1.05 * fj) * myk(-4, -44, z) * (x > kyst); H = H.astype(F)
+    VU = ((V, 0, 46, 56, 1), (V - 50, -62, 38, 45, 2))
+    for cx, cz, r, h, s in VU: H = kjegle(H, x, z, cx, cz, r, h, s=s, fot=5)
+    b.H = H = dal(H, 30000, ms=b.dx); m = Mark(b); m.gras(); m.stein(24, 40); vl = np.maximum.reduce([myk(1, .6, np.hypot(x - cx, z - cz) / r) for cx, cz, r, h, s in VU]); m.basalt(vl * .8 * myk(12, 26, H + 7 * m.n2)); m.sno(bl(38, 42, vl), (x > 150) * 1.); m.strand(3.6); m.bunn()
     S = Snitt(b, q * 1.3); X, Y, xs = S.X, S.Y, S.x; dd, ss = kurve(X, Y, P, 2); P = np.array(P); S.mantel(-50, 260); kont = (dd < 0) & (X > G - 12); S.stiv(kont * myk(-69, -67, Y), 1); S.gneis(kont * myk(-38, -36, Y)); S.granitt(kont * myk(-33, -27, Y)); ute = (dd > -1.5) * (S.d > 0) * ((dd > 0) | (X < G)); sf = np.where(X < G - 20, S.d, dd); S.stiv(ute * myk(33, 31, dd)); S.basalt(ute * myk(9.4, 7.8, sf)); S.sed((X < G - 4) * myk(.7, -.7, S.d - 2.4) * (S.d > 0), S.d / 5)
     hv = 56 * klem(1 - np.abs(X - V) / 46) ** 1.5; S.strato((Y > 4) * myk(0, 2.5, hv + 7 - Y) * myk(-1, 3, Y - 6) * (np.abs(X - V) < 44), (hv - np.maximum(Y - 7, 0)) / 8.5 + .2 * S.m2); S.kammer(V, -23, 19, 6.5, .8); S.ror([(V, -22), (V + 1, 6), (V, 53)], (2.1, 1.6), 1, 4, 3); smelte(S, P, V, -23, V - 34, V + 8); ferdig('havkont', b, m, S)
 
 def havhav():
     b = blokk(); x, z = b.X, b.Z; G, V, hb, ho = 104, 204, -36, -29; P, xg, pl = grop(x, z, G, hb, 5); r1 = fbm(x / 26, z / 30, 5, s=11); ruhet = (rygger(x / 15 + .25 * r1, z / 190, 3, s=21) - .45) * 4 + fbm(x / 9, z / 16, 4, s=12); yg = np.interp(G, *np.array(P).T)
-    H = np.where(x < xg, pl + ruhet * myk(8, 40, np.abs(x - xg) + 8), np.maximum(pl, bl(yg, ho, myk(-14, 40, x - xg)) + 2.4 * r1 + 5 * hum(x, V, 40))).astype(F)
-    for cz, r, h, s in ((0, 52, 62, 1), (-40, 26, 31, 4), (-72, 42, 52, 2)): d = np.hypot(x - V + (5 if cz == -40 else 0), z - cz) * (1 + .1 * fbm(x / 18, z / 18, 3, s=s)); t = klem(1 - d / r); H = np.where(t > 0, np.maximum(H, ho - 2 + h * t ** 1.3 * (1 - .08 * rygger(x / 14, z / 14, 3, s=s))), H)
-    H = np.where(np.hypot(x - V, z) < 4, H - 3, H).astype(F); b.H = H = dal(H, 16000, ms=b.dx); m = Mark(b); m.gras(1.); m.stein(16, 30); m.basalt(myk(6, 20, H + 7 * m.n2) * .85); m.strand(3); m.bunn()
+    H = np.where(x < xg, pl + ruhet * myk(8, 40, np.abs(x - xg) + 8), np.maximum(pl, bl(yg, ho, myk(-14, 40, x - xg)) + 2.4 * r1 + 5 * hum(x - SK * z, V, 40))).astype(F)
+    for cx, cz, r, h, s in ((V, 0, 52, 62, 1), (V - 44, -46, 46, 54, 4), (V - 80, -78, 44, 54, 2)): d = np.hypot(x - cx, z - cz) * (1 + .1 * fbm(x / 18, z / 18, 3, s=s)); t = klem(1 - d / r); H = np.where(t > 0, np.maximum(H, ho - 2 + h * t ** 1.3 * (1 - .08 * rygger(x / 14, z / 14, 3, s=s))), H)
+    H = np.where(np.hypot(x - V, z) < 4, H - 3, H).astype(F); b.H = H = dal(H, 16000, ms=b.dx); m = Mark(b); m.gras(1.); m.stein(15, 27, .34, .56); m.basalt(myk(12, 23, H + 7 * m.n2) * .9); m.strand(3); m.bunn()
     S = Snitt(b, q * 1.3); X, Y, xs = S.X, S.Y, S.x; dd, ss = kurve(X, Y, P, 2); S.mantel(-50, 260); du = bl(yg, ho, myk(-14, 40, X - G)) - Y; ov = (dd < 0) & (X > G - 12); S.stiv(ov * myk(30, 28, du)); S.basalt(ov * myk(9.4, 7.8, du)); ute = (dd > -1.5) * (S.d > 0) * ((dd > 0) | (X < G)); sf = np.where(X < G - 20, S.d, dd); S.stiv(ute * myk(35, 33, dd)); S.basalt(ute * myk(9.4, 7.8, sf)); S.sed((X < G - 4) * myk(.7, -.7, S.d - 2.4) * (S.d > 0), S.d / 5)
     S.strato((np.abs(X - V) < 54) * myk(1, -1, du), S.d / 7.5 + .2 * S.m2); S.kammer(V, -37, 15, 5, .8); S.ror([(V, -36), (V + 1, -6), (V, 27)], (2., 1.6), 1, 4, 3); smelte(S, P, V, -37, V - 34, V + 8); ferdig('havhav', b, m, S)
 
@@ -58,16 +60,23 @@ def rift():
     S.ror([(D - 2, -50), (D + 3, -26), (D + 1, 2)], (1.8, 1.4), .85, 7, 3); S.draaper(12, D - 20, D + 20, -62, -44, 1.1, 2., .7); ferdig('rift', b, m, S)
 
 def glide():
-    b = blokk(B=196, YB=-84); x, z = b.X, b.Z; F0 = 170; off = np.where(x < F0, 46., 0);   # den andre siden har flyttet seg mot høyre, som ved San Andreas
-    z2 = z + off; n = fbm(x / 60, z2 / 60, 4, s=141); H = 7 + 6 * n + 9 * rygger(x / 66, z2 / 40, 5, s=51) * myk(.05, .4, fbm(x / 90, z2 / 90, 3, s=14) + .15) - 4.2 * np.exp(-((x - F0) / 2.2) ** 2) + 3 * np.exp(-((x - F0) / 13) ** 2); elv = np.abs(z2 + 62 + 11 * np.sin(x / 31.) + 9 * fbm(x / 40, x * 0, 3, s=6)); H += (4 + 26 * rygger(x / 78, z2 / 52, 6, s=58)) * myk(-118, -168, z2); H = np.where(elv < 15, np.minimum(H, bl(3, H, myk(1.8, 15, elv))), H); b.H = H = dal(H, 9000, 2, ms=b.dx, liv=40, ero=.15); m = Mark(b); m.n1 = n; m.gras(1., farger=('#87974f', '#a3a45e', '#beae6d')); m.stein(60, 80, .2, .42)
-    rute = ((x / 21 + 300).astype(int) * 7 + ((z2 + 400) / 15).astype(int) * 13) % 9; felt = (np.abs(z2 + 106) < 23) * (np.abs(x - F0) > 8); f = farge(rute / 8., (0, '#7f9a4a'), (.3, '#c9b25f'), (.6, '#9fae58'), (1, '#b88f56')); kant = np.minimum(np.abs((x / 21 + 300) % 1 - .5), np.abs(((z2 + 400) / 15) % 1 - .5)); m.paa(f * (.88 + .3 * (kant < .46))[..., None], felt * .9); m.paa('#3a7f9e', myk(3.4, 2.2, elv)); m.paa('#54504c', myk(1.9, 1.1, np.abs(z2 + 84 + 3 * np.sin(x / 50.)))); m.paa('#8d6a4f', np.exp(-((x - F0) / 3.) ** 2) * .9)
-    S = Snitt(b, q * 1.3); X, Y = S.X, S.Y; S.mantel(0, 200); S.gneis(np.ones_like(X)); S.granitt(np.ones_like(X)); S.sed(myk(1, -1, S.d - 7), S.d / 5); S.paa(lin('#3a2822'), np.exp(-((X - F0 - 2.2 * np.sin(Y / 9.)) / 1.5) ** 2) * .92); ferdig('glide', b, m, S, el=34, sjo=False, Hp=227)
+    """Flatt jordbruksland som er delt av en smal sprekk. Den venstre siden har flyttet seg bort fra oss, som ved San Andreas, så alt som krysset sprekken, er forskjøvet."""
+    b = blokk(B=196, YB=-87); x, z = b.X, b.Z; F0, FLYTT = 170, 46; spr = F0 + .7 * np.sin(z / 17.) + 1.6 * fbm(z / 26, 0 * z + 5, 3, s=77); z2 = z + np.where(x < spr, F(FLYTT), 0); a = np.abs(x - spr); fl = myk(4, 64, a)
+    n = fbm(x / 60, z2 / 60, 4, s=141); bak = myk(-148, -188, z); H = (8 + fl * (3 * n + bak * (6 + 36 * rygger(x / 78, z / 52, 6, s=58)))).astype(F); H = bl(H, dal(H, 9000, 2, ms=b.dx, liv=40, ero=.15), bak)
+    # elva følger sprekken fra det ene løpet til det andre, slik elver gjør der de er forskjøvet
+    lop = lambda x: -89 - 5 * np.sin(x / 31.) - 6 * fbm(x / 40, x * 0, 3, s=6); z0 = float(lop(np.array([[F(F0)]]))[0, 0]); elv = np.minimum(np.abs(z2 - lop(x)), np.hypot(a, np.maximum(0, np.maximum(z - z0, z0 - FLYTT - z)))); H = np.where(elv < 13, np.minimum(H, bl(3.4, H, myk(2.8, 13, elv))), H)
+    # jorder med hekker imellom, og en vei med trær på den andre siden
+    vz = -25 - 1.6 * np.sin(x / 40.); vei = np.abs(z2 - vz); rad = np.floor((z2 + 402) / 24); u = x / 52 + .41 * rad + .12 * np.sin(rad * 5.); rute = (np.floor(u) * 7 + rad * 4) % 11; flat = myk(14, 17, elv) * (z2 > -76) * myk(-86, -80, z) * (vei > 4.4); kant = np.minimum(np.abs((u + .5) % 1 - .5) * 52, np.abs(((z2 + 402) / 24 + .5) % 1 - .5) * 24); hekk = flat * (kant < .8) * (vei > 6) * (z < -2); H = H + hekk * 1.3
+    tre = np.hypot((x - 4) % 23 - 11.5, z2 - vz + 8.4); kr = np.sqrt(klem(1 - (tre / 2.9) ** 2)) * (a > 5) * (z < -4) * (H > 5); H = H + 6.5 * kr; H = H - 1.5 * np.exp(-(a / .9) ** 2); b.H = H = H.astype(F)
+    m = Mark(b); m.n1 = n; m.gras(1., farger=('#87974f', '#a3a45e', '#beae6d')); m.stein(44, 64, .2, .42); f = farge(rute / 10., (0, '#86a04f'), (.25, '#c9b566'), (.45, '#a3b35c'), (.65, '#b5945c'), (.85, '#8fa856'), (1, '#d6c682')); m.paa(f * (.94 + .08 * np.sin(np.where(rute % 2 < 1, z2 * 2.1, x * 1.7)))[..., None], flat * .94)
+    m.paa('#4a7442', hekk * .9); m.paa('#5b5955', myk(4.1, 3.5, vei)); m.paa('#f1ecdc', myk(.62, .36, vei) * ((x % 12) < 6.5)); m.paa('#37663a', (kr > 0) * 1.); m.paa('#3a7f9e', myk(3.7, 2.7, elv)); m.paa('#a98d62', np.exp(-(a / 3.2) ** 2) * .5 * (elv > 3)); m.paa('#3d2a20', np.exp(-(a / .95) ** 2) * .95 * (elv > 3))
+    S = Snitt(b, q * 1.3); X, Y = S.X, S.Y; S.mantel(0, 200); S.gneis(np.ones_like(X)); S.granitt(1. * (X < F0)); S.sed(myk(1, -1, S.d - 7), S.d / 5); S.paa(lin('#33221b'), np.exp(-((X - float(spr[0, 0]) - 1.3 * np.sin((Y - 8) / 12.)) / 1.05) ** 2) * .94); ferdig('glide', b, m, S, el=34, sjo=False, Hp=227)
 
 def hotspot():
     b = blokk(); x, z = b.X, b.Z; O = 236; H = (-34 + 1.6 * fbm(x / 9, z / 16, 4, s=12) + 3 * (rygger(x / 15, z / 190, 3, s=21) - .4)).astype(F)
-    for cx, r, h, cz in ((O, 68, 72, 0), (158, 48, 48, -6), (98, 42, 37, -10), (50, 38, 30, -14), (10, 32, 22, -18)): d = np.hypot(x - cx, (z - cz)) * (1 + .1 * fbm(x / 18, z / 18, 3, s=81)); t = klem(1 - d / r); H = np.maximum(H, -35 + h * (1 - (1 - t) ** 1.25) ** .95 * (1 - .06 * rygger(x / 14, z / 14, 3, s=82)))
+    for cx, r, h, cz in ((O, 104, 60, 0), (136, 70, 46, -6), (72, 58, 36, -10), (18, 50, 28, -14), (-28, 42, 22, -18)): d = np.hypot(x - cx, (z - cz)) * (1 + .1 * fbm(x / 18, z / 18, 3, s=81)); t = klem(1 - d / r); ny = -35 + h * (1 - (1 - t) ** 1.25) ** .95 * (1 - .06 * rygger(x / 14, z / 14, 3, s=82)); H = np.maximum(H, ny) + np.maximum(0, 9 - np.abs(H - ny)) ** 2 / 36 * myk(0, .12, t)      # mykt der to øyer vokser sammen
     H = np.where(np.hypot(x - O, z) < 5, H - 3, H).astype(F); b.H = H = dal(H, 14000, ms=b.dx, liv=40); m = Mark(b); m.gras(1.); m.stein(26, 40); m.basalt((x > 190) * myk(5, 17, H + 9 * m.n2) * .9); m.strand(3); m.bunn()
-    S = Snitt(b, q * 1.3); X, Y = S.X, S.Y; S.mantel(-50, 260); S.varme(np.exp(-((X - O - 6 * S.m1) / 24) ** 2) * myk(-52, -66, Y) + .95 * np.exp(-((Y + 66) / 9) ** 2) * np.exp(-((X - O) / 66) ** 2), .95, '#d98449'); u = -35 - Y; S.stiv(myk(31, 29, u)); S.basalt(myk(9.8, 8.2, u)); S.skjold(myk(1, -1, u), S.d / 5.5 + .25 * S.m2); S.ror([(O, -66), (O - 2, -46), (O, 33)], (1.9, 1.7), 1, 6, 3); S.kammer(O, -12, 15, 5, .8); S.draaper(12, O - 24, O + 24, -71, -61, 1.1, 2., .75); ferdig('hotspot', b, m, S)
+    S = Snitt(b, q * 1.3); X, Y = S.X, S.Y; S.mantel(-50, 260); S.varme(np.exp(-((X - O - 6 * S.m1) / 24) ** 2) * myk(-52, -66, Y) + .95 * np.exp(-((Y + 66) / 9) ** 2) * np.exp(-((X - O) / 66) ** 2), .95, '#d98449'); u = -35 - Y; S.stiv(myk(31, 29, u)); S.basalt(myk(9.8, 8.2, u)); S.skjold(myk(1, -1, u), S.d / 5.5 + .25 * S.m2); S.ror([(O, -66), (O - 2, -46), (O, 33)], (1.9, 1.7), 1, 6, 3); S.kammer(O, -12, 15, 5, .8); S.draaper(14, O - 26, O + 26, -77, -67, 1.1, 2.1, .78); ferdig('hotspot', b, m, S)
 
 for f in (havkont, havhav, kontkont, rygg, rift, glide, hotspot):
     if not bare or f.__name__ in bare: f()

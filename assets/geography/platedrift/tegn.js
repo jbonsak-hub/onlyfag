@@ -1,8 +1,8 @@
 /* Tegnebrettet: SVG-laget alle tegningene ligger i, med kamera, navn og et lerret for røyk, dråper og bølger.
    En tegning er { bygg(b, S), liv(k, S, t, T), lever(S) }. bygg går gjennom delene i samme rekkefølge hver gang, og brettet endrer bare det som er nytt. Da koster en tegning i ro ingenting.
    Lerretet over tegner det som rører seg hele tida. Alt der regnes ut fra tida, så et stillbilde blir likt hver gang. */
-import { klem, skala } from '../trinn/trinn.js?v=2';
-import { lagDel } from '../trinn/rigg.js?v=2';
+import { klem, skala } from '../trinn/trinn.js?v=3';
+import { lagDel } from '../trinn/rigg.js?v=3';
 const NS = 'http://www.w3.org/2000/svg', el = n => document.createElementNS(NS, n), r1 = v => Math.round(v * 10) / 10;
 export const mobil = innerWidth < 700;
 
@@ -88,6 +88,8 @@ export class Tavle {
   // ---- navn: [{ t, p: [x, y] eller S => [x, y], d: [dx, dy] i skjermpunkter, klasse, vent: ms før navnet kommer, over: navnet kan stå over kortet }] ----
   navn(liste) { const nye = new Set(liste.map(m => m.id ?? m.t)); for (const [k, g] of this.merker) if (!nye.has(k) && !g.ut) { g.e.classList.remove('inne'); g.l?.classList.remove('inne'); g.ut = performance.now(); setTimeout(() => { if (g.ut) { g.e.remove(); g.l?.remove(); if (this.merker.get(k) === g) this.merker.delete(k); } }, 340); }
     for (const m of liste) { const k = m.id ?? m.t; let g = this.merker.get(k); if (g?.ut) { g.e.remove(); g.l?.remove(); g = null; } if (!g) { const e = document.createElement('div'), s = document.createElement('span'); e.className = 'b3-merke ' + (m.klasse || ''); s.innerHTML = m.t; e.append(s); this.lag.append(e); let l = null; if (m.d && !/\bfri\b/.test(m.klasse)) { l = el('g'); l.innerHTML = '<path class="u"/><path class="o"/><circle r="3.4"/>'; this.strek.append(l); } g = { e, l, s }; this.merker.set(k, g); requestAnimationFrame(() => requestAnimationFrame(() => { if (!g.ut) { e.classList.add('inne'); l?.classList.add('inne'); } })); } g.m = m; } }
+  /** Navnene slipper taket: De blir stående der de er mens de toner ut, også om tegningen flytter seg. */
+  slipp() { for (const g of this.merker.values()) for (const e of [g.e, g.l]) if (e) { e.classList.remove('inne'); this.R.ctx.rolig.matches ? e.remove() : setTimeout(() => e.remove(), 340); } this.merker.clear(); }
   tegnNavn(S) { const [v, t0, h, b] = this.R.f || [0, 0, 0, 0], { W, H, sk } = this, t = t0 * sk, [fx, fy] = mobil ? [.72, .8] : [sk, sk]; for (const g of this.merker.values()) { const m = g.m, p = g.p = typeof m.p === 'function' ? m.p(S) : m.p; if (!p) { g.e.style.visibility = 'hidden'; if (g.l) g.l.style.visibility = 'hidden'; continue; } g.w ??= g.s.offsetWidth; g.h ??= g.s.offsetHeight; const q = this.m, x = (p[0] * q - this.vx) * this.s, y = (p[1] - this.vy) * this.s, d = m.d ? [m.d[0] * q, m.d[1]] : [0, 0], a = (m.over ? 0 : v) + g.w / 2 + 8, X = klem(x + d[0] * fx, a, Math.max(a, W - h - g.w / 2 - 8)), Y = klem(y + d[1] * fy, t + g.h / 2 + 4, Math.max(t + g.h / 2 + 4, H - b - g.h / 2 - 8)); g.e.style.visibility = ''; const tr = `translate(${r1(X)}px,${r1(Y)}px)`; if (g.tr !== tr) g.e.style.transform = g.tr = tr; if (g.l) { g.l.style.visibility = ''; const D = [X - x, Y - y], L = Math.hypot(...D) || 1, e = `M${r1(x)} ${r1(y)}L${r1(X - D[0] / L * 4)} ${r1(Y - D[1] / L * 4)}`; if (g.d !== e) { g.d = e; g.l.children[0].setAttribute('d', e); g.l.children[1].setAttribute('d', e); g.l.children[2].setAttribute('cx', r1(x)); g.l.children[2].setAttribute('cy', r1(y)); } } } }
 }
 
@@ -108,9 +110,24 @@ export function lagFane(rigg, D, { steg, s0, k0, mer = {} }) {
   const del = lagDel({ rigg, lag: 'tegn', steg, s0, k0: { x: 0, y: 0, d: 900, a: mobil ? .8 : .66, ...k0 },
     scene(S, t, dt, K) { T.bilde(D, S, t, K); }, lever: (S, i) => D.lever?.(S, steg[i]) ?? true,
     vedSteg(x, n, o) { const m = x.m || [], naar = v => o.tilbake ? 500 : v.vent ?? x.mms ?? 950, alt = m.filter(v => T.merker.has(v.id ?? v.t)); if (o.hopp || rigg.ctx.rolig.matches) { T.navn(m); return; } T.navn(alt); for (const t of new Set(m.map(naar))) rigg.etter(t, () => { T.navn(m.filter(v => alt.includes(v) || naar(v) <= t)); rigg.ctx.be(); }); },
-    ut() { T.navn([]); flybilde(rigg, null); }, ...mer }), inn = del.inn;
+    slipp() { T.slipp(); }, ut() { T.slipp(); flybilde(rigg, null); }, ...mer }), inn = del.inn;
   // Riggen må kjenne tilstanden før kartet tegnes første gang. Ellers havner ikke navnene på plass når bevegelse er slått av
   del.inn = function (x, n, o) { flybilde(rigg, x.skarpt); inn.call(this, x, n, o); if (x.kart) rigg.sS = rigg.ctx.s; }; return del;
+}
+/** Lar tegningen gli fra det eleven ser, til det steget begynner med. Stegmotoren setter tallene rett på plass når man går tilbake, bruker prikkene eller spiller av igjen, og da ville bildet ha hoppet.
+    Er tallet `fart` i bevegelse når eleven går videre, tar det farten med seg, så plata ikke stopper og begynner på nytt. */
+export function glatt(del, rigg, { ms = 900, fart: F } = {}) {
+  const { inn, tegn } = del; let vist, fart = 0, sist = 0, fra, start, staar, t0 = 0, f0 = 0;
+  del.inn = function (x, n, o) {
+    const glid = vist && rigg.paa === 'tegn' && !o.hopp && !rigg.ctx.rolig.matches; fra = glid ? vist : null; if (glid) { start = { ...rigg.ctx.s }; t0 = performance.now(); f0 = t0 - sist < 150 ? fart : 0; }
+    staar = glid ? Object.keys(x.spor || {}).filter(k => x.s[k] === vist[k] && x.spor[k][0] + x.spor[k][1] < ms) : []; // noe som er borte alt, skal ikke blinke fram når steget spilles av igjen
+    inn.call(this, x, n, o);
+  };
+  del.tegn = function (S, t, dt, K, i) {
+    const nu = performance.now(), u = (nu - t0) / ms, V = { ...S };
+    if (fra && u < 1) { for (const k in S) if (staar.includes(k)) V[k] = fra[k]; else if (typeof S[k] === 'number' && fra[k] !== start[k]) V[k] = blend(fra[k], S[k], myk(0, 1, u)); if (F) V[F] = klem(V[F] + f0 * ms * u * (1 - u) ** 2); } else fra = null;
+    if (F) fart = vist && nu > sist ? (V[F] - vist[F]) / (nu - sist) : 0; sist = nu; tegn.call(this, vist = V, t, dt, K, i);
+  }; return del;
 }
 /** Brukes som inn på et kartsteg: kartet vises først bredt (steget sitt eget kart), og så kommer ett rolig zoom inn til naer. */
 export const zoomTil = (rigg, naer, vent = 2600) => (ctx, o) => { if (o.tilbake || ctx.rolig.matches) rigg.visKart(kartvis(rigg, naer), ctx.rolig.matches); else { const nr = rigg.kartNr; rigg.kart().then(() => { if (nr === rigg.kartNr) rigg.etter(vent, () => rigg.visKart(kartvis(rigg, { ms: 2800, ...naer }))); }, () => {}); } };

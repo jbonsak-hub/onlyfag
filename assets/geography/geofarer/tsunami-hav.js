@@ -1,8 +1,8 @@
 /* Snitt gjennom havet: en vindbølge og en tsunami i det samme vannet. Forkanten er delt i søyler og prikker som følger vannet de sitter i.
    4000 meter er 210 enheter. Bølgene er mye høyere enn i virkeligheten, og tsunamien er klemt sammen på langs (den er egentlig over 400 km lang). */
-import { THREE } from '../trinn/rigg.js?v=2';
-import { Blokk, ru, rutenett } from '../blokk3d/blokk.js?v=2';
-import { Vann, felt, fyllFelt } from './tsunami-vann.js?v=2';
+import { THREE } from '../trinn/rigg.js?v=3';
+import { Blokk, ru, rutenett } from '../blokk3d/blokk.js?v=3';
+import { Vann, felt, fyllFelt } from './tsunami-vann.js?v=3';
 const L = 500, B = 150, H = 210, TAU = Math.PI * 2;
 export const BOLGE = { vind: { l: 8.4, a: .62, T: 2.6 }, tsu: { l: 350, a: 15, s: 21, T: 9 } };
 // Vannet under en bølge: hvor langt en vannpakke er flyttet bortover og opp, for dyp y (negativt nedover)

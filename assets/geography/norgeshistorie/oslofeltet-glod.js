@@ -1,5 +1,5 @@
 /* Farger og småting som gløder, felles for scenene i Oslofeltet. */
-import { THREE } from '../blokk3d/motor.js?v=2';
+import { THREE } from '../blokk3d/motor.js?v=3';
 /* Fargen på smeltet stein: fra mørkerødt, via oransje, til gulhvitt */
 export const GLO = `vec3 glo(float v){v=clamp(v,0.,1.25);return vec3(.62,.035,.002)*smoothstep(.03,.5,v)+vec3(1.15,.40,.03)*smoothstep(.25,.9,v)+vec3(.9,.75,.42)*smoothstep(.8,1.25,v);}`;
 /** Glødende dråper med hale, og myke lysflekker. legg(fra, til, radius, varme, styrke) for hver. */

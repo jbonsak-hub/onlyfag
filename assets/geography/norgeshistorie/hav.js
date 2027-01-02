@@ -1,10 +1,10 @@
 /* Starten av oldtida: Norge langt mot sør på kloden, havet som flommer over sletta, og livet på havbunnen. */
-import { Blokk, bl, klem, myk, ru, rutenett } from '../blokk3d/blokk.js?v=2';
-import { THREE } from '../blokk3d/motor.js?v=2';
-import { fro } from '../blokk3d/roeyk.js?v=2';
-import { engang } from '../trinn/samle.js?v=2';
-import { slette } from './slette.js?v=2';
-import { lagDyr } from './dyr.js?v=2';
+import { Blokk, bl, klem, myk, ru, rutenett } from '../blokk3d/blokk.js?v=3';
+import { THREE } from '../blokk3d/motor.js?v=3';
+import { fro } from '../blokk3d/roeyk.js?v=3';
+import { engang } from '../trinn/samle.js?v=3';
+import { slette } from './slette.js?v=3';
+import { lagDyr } from './dyr.js?v=3';
 const mobil = innerWidth < 700, L = 560, B = 330;
 /* Et stykke havbunn på omtrent ni meter: svart skifer, kalkstein med skall og grunnfjell nederst */
 function bunn() {

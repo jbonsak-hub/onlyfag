@@ -1,5 +1,5 @@
 /* Sør-Norge i urtida og ved starten av oldtida: klemt sammen til en fjellkjede, slitt ned til en slette og dekket av hav. */
-import { Blokk, bl, klem, klokke, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=2';
+import { Blokk, bl, klem, klokke, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=3';
 const L = 560, B = 340, mobil = innerWidth < 700; let P; const eiere = {};
 export const PROVE = -24; // der granitten ligger før fjellene er slitt bort
 export const slette = () => P ??= (async () => {

@@ -2,8 +2,8 @@
    Kystene er ekte. Norge står fast, og Grønland flyttes rett vestover etter avstandene i TAB. Ny havbunn kommer til midt imellom.
    Plasseringen av hvert punkt regnes ut på skjermkortet (ATL), og tvillingen i hoyde() brukes til snittet og merkelappene.
    Vannrett: 0,25 enheter per km. Loddrett: 6 per km ned til 4 km dyp, 1,75 per km under det. Se scripts/norgeshistorie/atlanteren-terreng.py. */
-import { Blokk, bl, klem, myk, ru, rygger } from '../blokk3d/blokk.js?v=2';
-import { THREE } from '../blokk3d/motor.js?v=2';
+import { Blokk, bl, klem, myk, ru, rygger } from '../blokk3d/blokk.js?v=3';
+import { THREE } from '../blokk3d/motor.js?v=3';
 const mobil = innerWidth < 700, C = h => new THREE.Color(h), e2 = x => Math.exp(-x * x);
 export const K = .25, V = 6, Z0 = 12, BAK = -760, B = (Z0 - BAK) * K, DYP = 104, VEST = -640, OST = 400, KYST = -384;
 /* Avstanden fra Stad til Kapp Brewster i km (Zahirovic m.fl. 2022) */
@@ -41,16 +41,22 @@ void atl(out vec3 P,out vec3 N,out vec4 O,out float X){float s=aO.x,r0=aO.z,z=po
 const ATL_U = ['uFlytt', 'uMa', 'uW1', 'uW2', 'uKup', 'uHv'];
 
 const fil = f => new URL(f, import.meta.url);
+/* Dagens fjell er tegnet mange ganger høyere enn de er brede. Da blir toppene spisse som grantrær. Her jevnes de ut og trykkes sammen, mest forrest, så snittet ikke får sagtenner. Kystlinja og dypene er som før. */
+function mildne(H, n, m) {
+  const L = Float32Array.from(H, h => Math.max(0, h)), T = new Float32Array(n * m), R = 2;
+  for (let r = 0; r < 2; r++) { for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { let s = 0; for (let q = -R; q <= R; q++) s += L[j * n + klem(i + q, 0, n - 1)]; T[j * n + i] = s / (2 * R + 1); } for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { let s = 0; for (let q = -R; q <= R; q++) s += T[klem(j + q, 0, m - 1) * n + i]; L[j * n + i] = s / (2 * R + 1); } }
+  for (let i = 0; i < H.length; i++) { const h = H[i]; if (h > 0) H[i] = 9 * (1 - Math.exp(-bl(h, bl(L[i], h, bl(.08, .35, myk(0, 12, m - 1 - (i / n | 0)))), myk(0, .9, h)) / 13)); }
+}
 /* Leser to rutenett etter hverandre: Grønland og Norge. Se pakk() i utsnitt.py */
-async function hent(navn, deler) {
+async function hent(navn, deler, mild) {
   const r = await fetch(fil(navn)); if (!r.ok) throw Error('Terrenget kunne ikke hentes'); const b = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); let p = 0;
-  return deler.map(({ n, m, x0, x1 }) => { const H = new Float32Array(n * m), k = n * m; for (let j = 0, i = 0; j < m; j++) { let s = 0; for (let x = 0; x < n; x++, i++) { s = (s + (b[p + i] | b[p + i + k] << 8) << 16) >> 16; H[i] = s * V / 1000; } } p += 2 * k;
+  return deler.map(({ n, m, x0, x1 }) => { const H = new Float32Array(n * m), k = n * m; for (let j = 0, i = 0; j < m; j++) { let s = 0; for (let x = 0; x < n; x++, i++) { s = (s + (b[p + i] | b[p + i + k] << 8) << 16) >> 16; H[i] = s * V / 1000; } } p += 2 * k; if (mild) mildne(H, n, m);
     return (x, z) => { const a = klem((x - x0) / (x1 - x0)) * (n - 1), c = klem((z - BAK) / (Z0 - BAK)) * (m - 1), q = Math.min(n - 2, a | 0), w = Math.min(m - 2, c | 0), f = a - q, g = c - w, i = w * n + q; return (H[i] * (1 - f) + H[i + 1] * f) * (1 - g) + (H[i + n] * (1 - f) + H[i + n + 1] * f) * g; }; });
 }
 
 export async function atlanter() {
-  const G = { x0: VEST, x1: -230 }, N = { x0: -500, x1: OST }, [[nG, nN], [fG, fN], bilde] = await Promise.all([hent('atlanteren-land.bin', [{ n: 147, m: 258, ...G }, { n: 322, m: 258, ...N }]), hent('atlanteren-foer.bin', [{ n: 35, m: 65, ...G }, { n: 76, m: 65, ...N }]), new THREE.TextureLoader().loadAsync(fil('atlanteren-land.webp').href)]);
-  const foer = s => { const f = s < 0 ? fG : fN, g = s < 0 ? fN : fG; return (x, z) => { const h = f(x, z); return h > 0 ? h * (.74 + .6 * ru(x * .021 + 4, z * .021, 3)) : Math.max(h, Math.min(g(x, z), -.12)); }; }, naa = f => (x, z) => { const h = f(x, z); return h > 0 ? h * .8 : h; }, hA = { '-1': foer(-1), 1: foer(1) }, hB = { '-1': naa(nG), 1: naa(nN) };
+  const G = { x0: VEST, x1: -230 }, N = { x0: -500, x1: OST }, [[nG, nN], [fG, fN], bilde] = await Promise.all([hent('atlanteren-land.bin', [{ n: 147, m: 258, ...G }, { n: 322, m: 258, ...N }], true), hent('atlanteren-foer.bin', [{ n: 35, m: 65, ...G }, { n: 76, m: 65, ...N }]), new THREE.TextureLoader().loadAsync(fil('atlanteren-land.webp').href)]);
+  const foer = s => { const f = s < 0 ? fG : fN, g = s < 0 ? fN : fG; return (x, z) => { const h = f(x, z); return h > 0 ? h * (.74 + .6 * ru(x * .021 + 4, z * .021, 3)) : Math.max(h, Math.min(g(x, z), -.12)); }; }, hA = { '-1': foer(-1), 1: foer(1) }, hB = { '-1': nG, 1: nN };
 
   /* Kolonnene fra vest til øst: Grønland, sokkelen, havbunn, ryggen, havbunn, sokkelen, Norge. Havbunnen sitter fast i plata si og dukker opp ved ryggen. */
   const f = mobil ? .5 : 1, nL = Math.round(92 * f), nS = Math.round(26 * f), nH = Math.round(92 * f), nT = Math.round(54 * f), nR = Math.round(138 * f), nz = Math.round(206 * f), D = [0, .35, .8, 1.5, 2.3, 3.3, 4.5, 6, 8, AX], dE = 552.5 / nH;

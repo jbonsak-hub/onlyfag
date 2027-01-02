@@ -1,14 +1,14 @@
 /* Vulkanutbrudd, del 1: fra Vesuv i år 79 og inn i fjellet. Hva magma er, hvorfor den dannes og stiger, og hvorfor noen utbrudd er rolige mens andre smeller.
    Scene 1 er det ekte terrenget rundt Vesuv, 2 en havbunnsplate som synker, 3 en midthavsrygg og 4 to vulkaner side om side. Hver scene lages første gang den trengs. */
-import { THREE } from '../trinn/rigg.js?v=2';
-import { fmt, klem } from '../trinn/trinn.js?v=2';
-import { Blokk, bl, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=2';
-import { hentOmland, hentSted } from '../blokk3d/steder.js?v=2';
-import { Dotter, fro } from '../blokk3d/roeyk.js?v=2';
-import { Askesoyle } from './vulkan-typer-sky.js?v=2';
-import { Halo, Sprut } from './vulkan-typer-lava.js?v=2';
-import { Draaper, Lupe, Pil, flate } from './vulkan-inni-tegn.js?v=2';
-import { merk, rydd, tilKart, tin, vent } from './vulkan-inni-bytte.js?v=2';
+import { THREE } from '../trinn/rigg.js?v=3';
+import { fmt, klem } from '../trinn/trinn.js?v=3';
+import { Blokk, bl, myk, ru, rutenett, rygger } from '../blokk3d/blokk.js?v=3';
+import { hentOmland, hentSted } from '../blokk3d/steder.js?v=3';
+import { Dotter, fro } from '../blokk3d/roeyk.js?v=3';
+import { Askesoyle } from './vulkan-typer-sky.js?v=3';
+import { Halo, Sprut } from './vulkan-typer-lava.js?v=3';
+import { Draaper, Lupe, Pil, flate } from './vulkan-inni-tegn.js?v=3';
+import { merk, rydd, tilKart, tin, vent } from './vulkan-inni-bytte.js?v=3';
 const L = 560, mobil = innerWidth < 700, RAD = Math.PI / 180, farge = h => new THREE.Color(h), LYS = farge('#cfe2ee'), DYPBLA = farge('#86b3d6'), MORK = farge('#12283a'), NATT = farge('#163650'), HIMMEL = farge(), JORD = farge();
 
 /* Husker bakken i hvert punkt, så bare det som endrer seg, regnes ut på nytt. Blokka spør alltid om punktene i samme rekkefølge.

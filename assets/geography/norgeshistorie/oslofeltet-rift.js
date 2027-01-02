@@ -1,10 +1,10 @@
 /* Oslofeltet for rundt 300 millioner år siden: et flatt, tørt land strekkes til det sprekker. Et belte synker mellom forkastninger, og lava renner ut av lange sprekker.
    Tida T går i sekunder fra 0 til SLUTT, og alt regnes ut fra den. Da kan animasjonen spilles fram og tilbake og stoppes hvor som helst.
    Høydene er tegnet omtrent fem ganger for store. */
-import { THREE } from '../blokk3d/motor.js?v=2';
-import { Blokk, bl, klem, myk, ru, rygger } from '../blokk3d/blokk.js?v=2';
-import { Dotter, fro } from '../blokk3d/roeyk.js?v=2';
-import { GLO, Striper } from './oslofeltet-glod.js?v=2';
+import { THREE } from '../blokk3d/motor.js?v=3';
+import { Blokk, bl, klem, myk, ru, rygger } from '../blokk3d/blokk.js?v=3';
+import { Dotter, fro } from '../blokk3d/roeyk.js?v=3';
+import { GLO, Striper } from './oslofeltet-glod.js?v=3';
 export const SLUTT = 18, L = 560, B = 330, DYP = 146; const TAN = 2.5, mobil = innerWidth < 700;
 /* En buktet linje fra forkant til bakkant: x = c + a sin(z/b + e) + a2 sin(z/b2 + e2) */
 const kurve = ([c, a, b, e, a2, b2, e2]) => z => c + a * Math.sin(z / b + e) + a2 * Math.sin(z / b2 + e2);

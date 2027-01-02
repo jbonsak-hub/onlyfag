@@ -1,7 +1,7 @@
 /* Vulkanutbrudd, del 2: fire typer utbrudd, så typene vulkaner. Hver scene bygges første gang den trengs (se vulkan-typer-utbrudd.js, -fjell.js og -andre.js). */
-import { fmt } from '../trinn/trinn.js?v=2';
-import { merk, tilKart, tin, vent } from './vulkan-inni-bytte.js?v=2';
-const mobil = innerWidth < 700, A = f => () => import(`./vulkan-typer-${f}.js?v=2`), UT = A('utbrudd'), FJ = A('fjell'), AN = A('andre');
+import { fmt } from '../trinn/trinn.js?v=3';
+import { merk, tilKart, tin, vent } from './vulkan-inni-bytte.js?v=3';
+const mobil = innerWidth < 700, A = f => () => import(`./vulkan-typer-${f}.js?v=3`), UT = A('utbrudd'), FJ = A('fjell'), AN = A('andre');
 const LAGE = { 10: [UT, 'rolig'], 11: [UT, 'smell'], 12: [UT, 'pliniansk'], 13: [UT, 'vannmagma'], 14: [FJ, 'skjold'], 15: [FJ, 'strato'], 16: [FJ, 'sinder'], 17: [FJ, 'storrelser'], 18: [AN, 'spalte'], 18.4: [AN, 'dom'], 19: [AN, 'kaldera'], 19.4: [AN, 'oslo'] };
 // Paricutín: u går fra 0 til 1 den første uka, til 2 etter to måneder og til 3 da utbruddet sluttet
 const bl = (a, b, u) => a + (b - a) * u, dager = u => u < 1 ? 7 * u : u < 2 ? bl(7, 61, (u - 1) ** 1.6) : bl(61, 3300, (u - 2) ** 2);

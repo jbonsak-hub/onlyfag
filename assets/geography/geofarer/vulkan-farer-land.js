@@ -1,8 +1,8 @@
 /* Felles for landskapene i denne delen: hav som speiler himmelen, skygge fra skyene, dis mot horisonten, og lys og himmel som glir jevnt fra dag til kveld. */
 import * as THREE from '../romlab-vendor/three-0.165.0.module.min.js';
-import { Blokk, STOY, bl, klem, myk, ru } from '../blokk3d/blokk.js?v=2';
-import { hentOmland, hentSted } from '../blokk3d/steder.js?v=2';
-import { SKYGGE, himmel } from './vulkan-farer-sky.js?v=2';
+import { Blokk, STOY, bl, klem, myk } from '../blokk3d/blokk.js?v=3';
+import { hentSted } from '../blokk3d/steder.js?v=3';
+import { SKYGGE, himmel } from './vulkan-farer-sky.js?v=3';
 export const mobil = innerWidth < 700, RAD = Math.PI / 180, F = h => new THREE.Color(h);
 /* Lyset: 0 vanlig dag, 1 mørk morgen under aska, 2 kveld, 3 måneskinn, 4 blå time rett før sola står opp, 5 klar, kald dag */
 export const LYS = [
@@ -17,11 +17,15 @@ export const FELLES = `uniform vec4 uTaake;uniform float uTaakeD,uTidH;uniform v
 vec3 iDis(vec3 c,vec3 p){float d=distance(cameraPosition,p);return mix(c,uTaake.rgb,(1.-exp(-pow(d*uTaakeD,2.)))*uTaake.a);}`;
 const hvit = (() => { const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; })();
 /** Verdiene som deles av landet, omlandet og skyene. P er skyene som kaster skygge, hvis det er noen. */
-export const verdier = P => ({ uTaake: { value: new THREE.Vector4(.7, .8, .88, .8) }, uTaakeD: { value: .0006 }, uSkyT: { value: P?.S || hvit }, uSkyA: { value: P?.sA || new THREE.Vector4() }, uSkyB: { value: P?.sB || new THREE.Vector4() }, uSkyS: { value: P ? 1 : 0 }, uHimF: { value: F('#9db9d0') }, uTidH: { value: 0 } });
+export const verdier = P => ({ uTaake: { value: new THREE.Vector4(.7, .8, .88, .8) }, uTaakeD: { value: .0006 }, uSkyT: { value: P?.S || hvit }, uSkyA: { value: P?.sA || new THREE.Vector4() }, uSkyB: { value: P?.sB || new THREE.Vector4() }, uSkyS: { value: P ? 1 : 0 }, uHimF: { value: F('#9db9d0') }, uTidH: { value: 0 }, uSolH: { value: F('#fff') } });
 let lappNr = 0;
-/** Legger til hav, skygge, dis og egne farger (GLSL der f er fargen, y høyden og vW stedet) i landskapet til en blokk. */
-export function lapp(b, U, { felles = '', farge = '', lys = '', hav = true } = {}) {
-  const f0 = b.landM.onBeforeCompile, nr = ++lappNr; b.landM.customProgramCacheKey = () => 'farer' + nr; /* ellers deler stedene samme ferdige program */ b.landM.onBeforeCompile = s => { f0(s); Object.assign(s.uniforms, U); s.fragmentShader = s.fragmentShader.replace('float gGlo;', 'float gGlo,gHav;' + FELLES + felles)
+/** GLSL: fargen på omlandet. w er bildet, v er stedet i det, og hv er hvor mye som er hav. */
+const OMLAND = (farge, lys, hav) => `uniform vec3 uSolH;vec3 omlandet(vec4 w,vec2 v){vec3 c=w.rgb;float hv=${hav};${farge}c*=uSolH*mix(.34,1.,skySk(vW));{vec3 V=normalize(cameraPosition-vW);float fr=pow(1.-clamp(V.y,0.,1.),4.);c=mix(c,uHimF,hv*(.05+.62*fr));}${lys}return iDis(c,vW);}`;
+/** Legger til hav, skygge, dis og egne farger (GLSL der f er fargen, y høyden og vW stedet) i landskapet til en blokk.
+    kant: { om, A, farge, lys, bredde } lar blokka gå over i omlandet ytterst. Der regnes begge fargene ut, og den siste blir helt lik omlandet, så man ikke ser hvor blokka slutter. */
+export function lapp(b, U, { felles = '', farge = '', lys = '', hav = true, kant = null } = {}) {
+  let KANT = '', BLAND = ''; if (kant) { const { A: { L, B }, om, bredde = 30 } = kant, n = v => v.toFixed(2); U = { ...U, uOmT: { value: om.bilde } }; felles += `uniform sampler2D uOmT;float kantAv(vec2 p){return min(min(${n(L / 2)}-abs(p.x),-p.y),p.y+${n(B)});}${OMLAND(kant.farge || '', kant.lys || '', om.hav)}`; KANT = `,${n(om.grov)}*(1.-smoothstep(4.,${n(bredde * 2.4)},kantAv(vW.xz)))`; BLAND = `{vec2 v=vec2(vW.x/${n(om.S)}+.5,.5-(vW.z+${n(B / 2)})/${n(om.S)});vec4 w=texture2D(uOmT,v);float k=smoothstep(0.,${n(bredde)},kantAv(vW.xz));if(k<1.)outgoingLight=mix(omlandet(w,v),outgoingLight,k);}`; }
+  const f0 = b.landM.onBeforeCompile, nr = ++lappNr; b.landM.customProgramCacheKey = () => 'farer' + nr; /* ellers deler stedene samme ferdige program */ b.landM.onBeforeCompile = s => { f0(s); Object.assign(s.uniforms, U); s.fragmentShader = s.fragmentShader.replace('float gGlo;', 'float gGlo,gHav;' + FELLES + felles).replace('(vW.z-uRute.y)/uRute.w)', '(vW.z-uRute.y)/uRute.w)' + KANT)
     .replace('diffuseColor.rgb=f;', `gHav=${hav ? '1.-smoothstep(.006,.035,y)' : '0.'};${farge}diffuseColor.rgb=f;`)
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.34,gHav);')
     .replace('#include <clearcoat_normal_fragment_begin>', `if(gHav>0.){vec2 p=vW.xz;float pi=length(fwidth(p)),e=.5;vec2 t=vec2(uTidH*.6,uTidH*.35);float h0=sus(p*.55+t)+.5*sus(p*1.3-t*1.4),h1=sus((p+vec2(e,0.))*.55+t)+.5*sus((p+vec2(e,0.))*1.3-t*1.4),h2=sus((p+vec2(0.,e))*.55+t)+.5*sus((p+vec2(0.,e))*1.3-t*1.4);vec3 g=normalize(vec3((h0-h1)*.22,1.,(h0-h2)*.22)/vec3(1.+pi*2.,1.,1.+pi*2.));normal=normalize(mix(normal,(viewMatrix*vec4(g,0.)).xyz,gHav));}
@@ -29,31 +33,18 @@ export function lapp(b, U, { felles = '', farge = '', lys = '', hav = true } = {
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + lys)
     .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       {float sk=skySk(vW);reflectedLight.directDiffuse*=sk;reflectedLight.directSpecular*=sk;reflectedLight.indirectDiffuse*=mix(.55,1.,sk);}`)
-    .replace('#include <opaque_fragment>', `if(gHav>0.){vec3 V=normalize(cameraPosition-vW);float fr=pow(1.-clamp(V.y,0.,1.),4.);outgoingLight=mix(outgoingLight,uHimF,gHav*(.05+.62*fr));}outgoingLight=iDis(outgoingLight,vW);
+    .replace('#include <opaque_fragment>', `if(gHav>0.){vec3 V=normalize(cameraPosition-vW);float fr=pow(1.-clamp(V.y,0.,1.),4.);outgoingLight=mix(outgoingLight,uHimF,gHav*(.05+.62*fr));}outgoingLight=iDis(outgoingLight,vW);${BLAND}
       #include <opaque_fragment>`); };
 }
 /** Omlandet får samme farger, skygge og dis som blokka. farge er GLSL der c er fargen og vW stedet. */
-export function lappOmland(om, U, { felles = '', farge = '', lys = '', fyll = '' } = {}) {
-  const { uT, uA, uHull } = om.mesh.material.uniforms; uHull.value.multiplyScalar(.945); // litt overlapp, ellers vises skjøten som en stiplet strek
-  if (fyll) { om.mesh.scale.set(5, 1, 5); farge = `c=mix(c,${fyll},smoothstep(1.3,2.6,length(v-.5)*2.));` + farge; } // utenfor bildet speiles det, så fjellene fortsetter, og lenger ute tar fyllfargen over
-  return om.mesh.material = new THREE.ShaderMaterial({ uniforms: { ...U, uT, uA, uHull, uSolH: { value: F('#fff') } }, transparent: true, depthWrite: false, vertexShader: `varying vec2 v;varying vec3 vW;void main(){v=${fyll ? '(uv-.5)*5.+.5' : 'uv'};vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`, fragmentShader: `varying vec2 v;varying vec3 vW;uniform sampler2D uT;uniform float uA;uniform vec4 uHull;uniform vec3 uSolH;
+export function lappOmland(om, U, { felles = '', farge = '', lys = '' } = {}) {
+  const { uA } = om.mesh.material.uniforms; om.mesh.material = new THREE.ShaderMaterial({ uniforms: { ...U, uA, uOmT: { value: om.bilde } }, transparent: true, side: THREE.DoubleSide, vertexShader: 'varying vec2 v;varying vec3 vW;void main(){v=uv;vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}', fragmentShader: `varying vec2 v;varying vec3 vW;uniform sampler2D uOmT;uniform float uA;
     #include <common>
-    ${FELLES}${felles}
-    void main(){vec2 q=abs(v-.5);if(q.x<uHull.x&&q.y<uHull.y)discard;vec3 c=texture2D(uT,1.-abs(mod(v,2.)-1.)).rgb;float hv=smoothstep(1.15,1.7,(c.b+.008)/(c.r+.008));${farge}c*=uSolH*mix(.34,1.,skySk(vW));{vec3 V=normalize(cameraPosition-vW);float fr=pow(1.-clamp(V.y,0.,1.),4.);c=mix(c,uHimF,hv*(.05+.62*fr));}${lys}c=iDis(c,vW);
-    gl_FragColor=vec4(c,uA${fyll ? '' : '*(1.-smoothstep(.72,1.,length(v-.5)*2.))'});
+    ${FELLES}${felles}${OMLAND(farge, lys, om.hav)}
+    void main(){float r=length(v-.5)*${(2 / om.speil).toFixed(3)};if(r>1.)discard;gl_FragColor=vec4(omlandet(texture2D(uOmT,v),v),uA*(1.-smoothstep(.72,1.,r)));
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     }` });
-}
-/** Fjellene rundt blokka: høydene langs kanten fortsetter utover med nye rygger og synker sakte, farget med bildet av omlandet. Da har landskapet ingen kant. tone(x, z) retter opp at bildene er ulikt lyse. */
-export function skjort(A, U, { til = 2.6, ringer = 20, felles = '', farge = '', tone = () => 1, rygg = .5 } = {}) {
-  const { L, B, H, om } = A, S = om.mesh.geometry.parameters.width, cz = -B / 2, n = mobil ? 320 : 640, W = n + 1, p = [], uv = [], co = [], I = [];
-  for (let j = 0; j <= ringer; j++) for (let i = 0; i <= n; i++) { let s = i / n * 2 * (L + B); const [px, pz] = s < L ? [-L / 2 + s, 0] : (s -= L) < B ? [L / 2, -s] : (s -= B) < L ? [L / 2 - s, -B] : [-L / 2, -B + s - L], q = 1 + (til - 1) * (j / ringer) ** 1.7, x = px * q, z = cz + (pz - cz) * q, h0 = H(px * .999, cz + (pz - cz) * .999), ry = 1 - Math.abs(2 * ru(x * .011 + 3.7, z * .011 + 1.3) - 1), h = (bl(h0, h0 * .5, klem((q - 1.05) / 1.2)) + rygg * h0 * (ry - .72) * klem((q - 1) * 5)) * (1 - myk(til - .9, til, q)), t = bl(tone(px, pz), 1.15, klem((q - 1) * 2.2));
-    p.push(x, j ? h : h0 - .25, z); uv.push(x / S + .5, .5 - (z - cz) / S); co.push(t, t, t); if (j && i) { const k = j * W + i; I.push(k - W - 1, k - 1, k - W, k - W, k - 1, k); } }
-  const g = new THREE.BufferGeometry(); for (const [k, a, s] of [['position', p, 3], ['uv', uv, 2], ['color', co, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s)); g.setIndex(I); g.computeVertexNormals(); const N = g.attributes.normal; for (let i = 0; i < N.count; i++) if (N.getY(i) < 0) N.setXYZ(i, -N.getX(i), -N.getY(i), -N.getZ(i));
-  const T = om.mesh.material.uniforms.uT.value, m = new THREE.MeshStandardMaterial({ map: T, roughness: 1, vertexColors: true }), nr = ++lappNr; m.customProgramCacheKey = () => 'skjort' + nr;
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;' + FELLES + felles).replace('#include <color_fragment>', `#include <color_fragment>\n{vec3 f=diffuseColor.rgb;${farge}diffuseColor.rgb=f;}`).replace('#include <opaque_fragment>', 'outgoingLight=iDis(outgoingLight,vW);\n#include <opaque_fragment>'); };
-  m.side = THREE.DoubleSide; const M = new THREE.Mesh(g, m); M.frustumCulled = false; return M;
 }
 /** Åpent hav rundt ei øy, med samme farge, bølger og dis som havet i de andre landskapene. */
 export function havflate(U, r = 5200) {
@@ -67,19 +58,32 @@ export function havflate(U, r = 5200) {
 }
 /** Setter sola, himmelen og disen. v er et tall i LYS, og mellomverdier gir en jevn overgang. */
 /** lys(v) går gjennom lysene i rekkefølge. lys(v, 3) går rett fra dag til nummer 3, uten å gå innom de andre. */
-export function lagLys(M, Hi, U, { P, om } = {}) {
+export function lagLys(M, Hi, U, { P } = {}) {
   return (v, til) => { const i = til ? 0 : klem(v | 0, 0, LYS.length - 2), u = til ? klem(v / til) : v - i, p = LYS[i], r = LYS[til || i + 1], tall = k => bl(p[k], r[k], u), tre = k => p[k].map((c, j) => bl(c, r[k][j], u)), fa = k => p[k].clone().lerp(r[k], u), midt = fa('midt'), topp = fa('topp'), S = fa('farge'), baand = (p.baand || F('#000')).clone().lerp(r.baand || F('#000'), u); M.lys({ az: tall('az'), el: tall('el'), styrke: tall('styrke'), farge: S, himmel: tall('himmel'), hf: fa('hf'), jf: fa('jf') }); Hi.sett(M, topp, midt, fa('sky'), fa('glod'), tre('d'), baand, bl(p.stj || 0, r.stj || 0, u)); if (U.uBaandF) { U.uBaandF.value.copy(baand); U.uBaandR.value.copy(M.sol.position).sub(M.sol.target.position).setY(0).normalize(); }
     const dis = tall('tett') * (1 - .95 * myk(28, 72, M.k.el)); // rett ned er det nesten ingen dis, så overgangen fra kartet blir jevn
-    for (const q of P || []) { q.U.uHim.value.setRGB(...tre('him')); q.U.uJord.value.setRGB(...tre('jord')); q.U.uTaake.value.set(midt.r, midt.g, midt.b, tall('taake')); q.U.uTaakeD.value = dis; } U.uTaake.value.set(midt.r, midt.g, midt.b, tall('taake')); U.uTaakeD.value = dis; U.uHimF.value.copy(midt).lerp(topp, .5); if (om) om.uniforms.uSolH.value.copy(S).multiplyScalar(tall('styrke') * .32 * Math.sin(tall('el') * RAD) + tall('himmel') * .3); };
+    for (const q of P || []) { q.U.uHim.value.setRGB(...tre('him')); q.U.uJord.value.setRGB(...tre('jord')); q.U.uTaake.value.set(midt.r, midt.g, midt.b, tall('taake')); q.U.uTaakeD.value = dis; } U.uTaake.value.set(midt.r, midt.g, midt.b, tall('taake')); U.uTaakeD.value = dis; U.uHimF.value.copy(midt).lerp(topp, .5); const so = tall('styrke') * .32 * Math.sin(tall('el') * RAD), hi = tall('himmel'), h = fa('hf'); U.uSolH.value.setRGB(...['r', 'g', 'b'].map(k => S[k] * Math.max(0, so) + h[k] * hi * .318)); /* nøyaktig det lyset flat bakke får i blokka */ };
 }
-/** Beholder bare den største sammenhengende landflaten over en høyde. Resten er støy i målingene og blir hav. */
-function storst(T, over) { const [n, m] = T.n, H = T.H, hvem = new Int32Array(n * m), ko = new Int32Array(n * m); let nr = 0, best = 0, mest = 0; for (let s = 0; s < n * m; s++) { if (hvem[s] || H[s] <= over) continue; let a = 0, b = 1; ko[0] = s; hvem[s] = ++nr; while (a < b) { const k = ko[a++], x = k % n; for (const q of [x ? k - 1 : -1, x < n - 1 ? k + 1 : -1, k - n, k + n]) if (q >= 0 && q < n * m && !hvem[q] && H[q] > over) { hvem[q] = nr; ko[b++] = q; } } if (b > mest) { mest = b; best = nr; } } for (let i = 0; i < n * m; i++) if (hvem[i] !== best) H[i] = 0;
-  // Enkelte målinger er tårn av støy. De får samme høyde som midten av naboene, og kysten jevnes litt
-  for (let g = 0; g < 2; g++) { const G = H.slice(), a = []; for (let y = 2; y < m - 2; y++) for (let x = 2; x < n - 2; x++) { const k = y * n + x, h = G[k]; if (h <= 0) continue; a.length = 0; for (let q = -2; q < 3; q++) for (let p = -2; p < 3; p++) a.push(G[k + q * n + p]); a.sort((u, v) => u - v); const midt = a[12]; if (Math.abs(h - midt) > 55) H[k] = midt; else if (h < 120) H[k] = (G[k] * 2 + G[k - 1] + G[k + 1] + G[k - n] + G[k + n]) / 6; } } }
-/** Ekte terreng med alt dette på plass. ov er hvor mye høydene er forstørret. */
-export async function terreng(navn, { L = 560, ov = 2, omland = false, rute = 1, flat = true, hav = 0, kant = 0, rens = 0 } = {}) {
-  const T = await hentSted(navn); if (rens) storst(T, rens); const K = L / T.l, B = T.b * K, hy = K * ov / 1000, ned = (x, z) => { const u = klem(Math.min(L / 2 - Math.abs(x), -z, z + B) / kant, 0, 1); return u * u * (3 - 2 * u); }, // landet senkes mot kanten, så det går over i omlandet uten stup
-    H = (x, z) => { const h = T.h((x + L / 2) / L, 1 + z / B); if (flat && h <= 0) return hav; const n = kant ? ned(x, z) : 1; return h * hy * n + hav * (1 - n); }, om = omland ? await hentOmland(T, navn, K) : null, a = T.retning * RAD, c = Math.cos(T.lat * RAD), f = mobil ? .55 : rute;
+/** Skjær på noen få ruter blir bare mørke streker i havet. De tas bort. */
+function utenSkjaer({ n: [n, m], H }, minst) { const sett = new Uint8Array(n * m), ko = new Int32Array(n * m); for (let s = 0; s < n * m; s++) { if (sett[s] || H[s] <= 0) continue; let a = 0, b = 1; ko[0] = s; sett[s] = 1; while (a < b) { const k = ko[a++], x = k % n; for (const q of [x ? k - 1 : -1, x < n - 1 ? k + 1 : -1, k - n, k + n]) if (q >= 0 && q < n * m && !sett[q] && H[q] > 0) { sett[q] = 1; ko[b++] = q; } } if (b < minst) for (let i = 0; i < b; i++) H[ko[i]] = 0; } }
+/** Bildet og de pakkede høydene i data/<navn>.webp og .bin */
+const hentFiler = navn => { const fil = e => new URL(`data/${navn}${e}?v=2`, import.meta.url).href; return Promise.all([new THREE.TextureLoader().loadAsync(fil('.webp')), fetch(fil('.bin')).then(async r => new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()))]); };
+/** Jevne verdier mellom rutene i et høydekart på n ganger m ruter. u og v går fra 0 til 1, og rad 0 er bakerst. */
+const mellom = (D, n, m) => (u, v) => { const a = klem(u, 0, 1) * (n - 1.001), c = klem(v, 0, 1) * (m - 1.001), p = a | 0, q = c | 0, f = a - p, g = c - q, i = q * n + p; return (D[i] * (1 - f) + D[i + 1] * f) * (1 - g) + (D[i + n] * (1 - f) + D[i + n + 1] * f) * g; };
+/** Et sted som bare brukes her, pakket på samme måte som stedene i blokk3d/steder. o: { navn, lat, lon, l, b, n, retning } */
+async function hentEget(o) { const [n, m] = o.n, k = n * m, [bilde, D] = await hentFiler(o.navn), H = new Float32Array(k); for (let j = 0, i = 0; j < m; j++) for (let x = 0, s = 0; x < n; x++, i++) H[i] = s = (s + (D[i] | D[i + k] << 8) << 16) >> 16; return { ...o, H, bilde, h: mellom(H, n, m) }; }
+/** Omlandet med ekte høyder: et bilde og et grovt høydekart (data/<navn>.webp og .bin) over et større område rundt blokka. trinn er hvor mange meter hvert tall i høydekartet står for. Er det hav der, ligger det i alfakanalen: land er 1 og hav under .5. speil over 1 lar landet fortsette speilvendt så mange ganger lenger ut enn bildet rekker. Nettet begynner inne under blokka, følger kanten av den og blir grovere utover. */
+async function hentRelieff(T, navn, K, hy, { trinn = 8, hav = true, speil = 1 } = {}) {
+  const [bilde, D] = await hentFiler(navn), N = Math.sqrt(D.length), S = T.om * K, L = T.l * K, B = T.b * K, cz = -B / 2; bilde.colorSpace = THREE.SRGBColorSpace; bilde.anisotropy = 8; bilde.wrapS = bilde.wrapT = THREE.MirroredRepeatWrapping;
+  for (let j = 0, i = 0; j < N; j++) for (let x = 0, s = 0; x < N; x++, i++) D[i] = s = s + D[i] & 255;
+  const h = mellom(D, N, N), sp = a => 1 - Math.abs(Math.abs(a) % 2 - 1), H = (x, z) => h(sp(x / S + .5), sp((z - cz) / S + .5)) * trinn * hy;
+  const n = mobil ? 340 : 680, m = mobil ? 34 : 62, W = n + 1, ut = S * speil / Math.min(L, B), e = speil > 1 ? 2.1 : 1.8, p = [], uv = [], I = []; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { let s = i / n * 2 * (L + B); const [px, pz] = s < L ? [-L / 2 + s, 0] : (s -= L) < B ? [L / 2, -s] : (s -= B) < L ? [L / 2 - s, -B] : [-L / 2, -B + s - L], q = j > 1 ? 1 + (ut - 1) * ((j - 2) / (m - 2)) ** e : j ? .984 : .9, x = px * q, z = cz + (pz - cz) * q; p.push(x, H(x, z) - (j > 1 ? 0 : j ? .05 : 14), z); uv.push(x / S + .5, .5 - (z - cz) / S); if (j && i) { const k = j * W + i; I.push(k - W - 1, k - 1, k - W, k - W, k - 1, k); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(I); const M = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uA: { value: 1 } } })); M.renderOrder = -1; M.frustumCulled = false;
+  return { mesh: M, bilde, S, H, speil, hav: hav ? 'smoothstep(.86,.56,w.a)' : '0.', grov: Math.log2(S / bilde.image.width / (L / T.bilde.image.width)), /* så mye grovere er bildet enn det på blokka */ vis(a, _, y = 0) { M.visible = a > .004; M.material.uniforms.uA.value = a; M.position.y = y; } };
+}
+/** Ekte terreng med alt dette på plass. navn er et sted i blokk3d/steder, eller et eget sted som i hentEget. ov er hvor mye høydene er forstørret. omland er navnet på filene med landet rundt, og om er valgene i hentRelieff. */
+export async function terreng(navn, { L = 560, ov = 2, omland = '', om: valg, rute = 1, flat = true, hav = 0, kant = 0, skjaer = 0 } = {}) {
+  const T = typeof navn === 'string' ? await hentSted(navn) : await hentEget(navn); if (skjaer) utenSkjaer(T, skjaer); const K = L / T.l, B = T.b * K, hy = K * ov / 1000, ned = (x, z) => { const u = klem(Math.min(L / 2 - Math.abs(x), -z, z + B) / kant, 0, 1); return u * u * (3 - 2 * u); }, om = omland ? await hentRelieff(T, omland, K, hy, valg) : null, // mot kanten går høyden over i den omlandet har, så det ikke blir stup. Landet holdes så vidt over det som males som hav
+    H = (x, z) => { const h = T.h((x + L / 2) / L, 1 + z / B); if (flat && h <= 0) return hav; const n = kant ? ned(x, z) : 1; return n < 1 ? h * hy * n + (om ? om.H(x, z) + .06 * klem(h / 1.5) : hav) * (1 - n) : h * hy; }, a = T.retning * RAD, c = Math.cos(T.lat * RAD), f = mobil ? .55 : rute;
   const xz = (lat, lon) => { const o = (lon - T.lon) * 111.32 * c, n = (lat - T.lat) * 111.2; return [(o * Math.sin(a) + n * Math.cos(a)) * K, (o * Math.sin(a + Math.PI / 2) + n * Math.cos(a + Math.PI / 2)) * K - B / 2]; };
   const b = new Blokk({ l: L, b: B, dyp: 60, nx: Math.round(T.n[0] * f), nz: Math.round(T.n[1] * f), teppe: T.bilde, topp: H, lagene: [{ a: '#b59c84', b: '#8f7863', monster: 'lag', tett: 1.1 }, { a: '#b08a72', b: '#8a6a58', monster: 'gneis' }], lag: (x, s, t, ut) => { const h = ut[0][0]; ut[1][0] = h * .5 - 12 + 3 * Math.sin(x * .03); ut[2][0] = -1e4; ut[1][1] = ut[2][1] = x; } }); b.U.uSno.value = 900; b.U.uSkog.value = 0; if (kant) for (const k of ['foran', 'bak', 'hoyre', 'venstre']) b[k].visible = false;
   // Høydene som tekstur, så skyene legger seg mykt mot bakken
@@ -87,10 +91,10 @@ export async function terreng(navn, { L = 560, ov = 2, omland = false, rute = 1,
   return { T, K, B, L, H, hy, xz, b, om, grunn: { T: hT, x: -L / 2, z: -B, l: L, b: B }, blokk: { lat: T.lat, lon: T.lon, b: T.b, K, retning: T.retning } };
 }
 /** Et lavt skylag ute på havet, tegnet i fire høyder. Det er en åpning rundt (x, z) og foran. */
-export function skylag(U, { z = 0, aapen = 300, y = 5, mellom = 3.2 } = {}) {
+export function skylag(U, { x = 0, z = 0, aapen = 300, y = 5, mellom = 3.2 } = {}) {
   const G = new THREE.Group(), syn = G.syn = { value: 1 }; for (let i = 0; i < 4; i++) { const g = new THREE.CircleGeometry(4400, 72); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { ...U, uI: { value: i / 3 }, uSyn: syn }, transparent: true, depthWrite: false, vertexShader: 'varying vec3 vW;void main(){vec4 p=modelMatrix*vec4(position,1.);vW=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}', fragmentShader: `precision highp float;varying vec3 vW;uniform float uI,uSyn;${STOY}${FELLES}
     #include <common>
-    void main(){vec2 p=vW.xz-vec2(0.,${z.toFixed(1)});float n=ru(p*.0062+vec2(uTidH*.004,3.))*.62+ru(p*.024+vec2(uTidH*.008,7.))*.38,aap=smoothstep(${aapen.toFixed(1)},${(aapen * 1.7).toFixed(1)},length(p)+300.*(n-.47))*smoothstep(70.,-130.,vW.z);
+    void main(){vec2 p=vW.xz-vec2(${x.toFixed(1)},${z.toFixed(1)});float n=ru(p*.0062+vec2(uTidH*.004,3.))*.62+ru(p*.024+vec2(uTidH*.008,7.))*.38,aap=smoothstep(${aapen.toFixed(1)},${(aapen * 1.7).toFixed(1)},length(p)+300.*(n-.47))*smoothstep(70.,-130.,vW.z);
     float t=smoothstep(.30+.11*uI,.46+.11*uI,n*(.5+.5*aap))*aap;if(t<.01)discard;float l=clamp(.42+.48*uI+.9*(n-.47),0.,1.);vec3 c=mix(vec3(.42,.53,.68),vec3(1.,.97,.93),l);gl_FragColor=vec4(iDis(c,vW),t*.82*uSyn);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

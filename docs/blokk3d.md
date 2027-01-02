@@ -13,7 +13,7 @@ Målet er alltid det samme: **ett bilde, ett kort, én ny ting om gangen.** Bild
 ## Siden
 
 ```html
-<link rel="stylesheet" href="../assets/geography/trinn/trinn.css?v=2">
+<link rel="stylesheet" href="../assets/geography/trinn/trinn.css?v=3">
 <script type="module" src="../assets/geography/<modul>/app.js?v=1"></script>
 <main id="app" class="t3"><h1 class="skjult">…</h1><div class="scene"></div>
   <header class="topp"><a class="rund hjem" …></a><div class="seg" role="tablist"></div><div class="verktoy"></div></header>

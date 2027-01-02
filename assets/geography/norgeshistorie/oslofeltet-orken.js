@@ -1,9 +1,9 @@
 /* Ørkenen ved Mjøsa: røde sanddyner vandrer med vinden fra høyre mot venstre. Sand blåser opp langsiden og raser ned lesiden.
    Snittet viser de skrå sandlagene dynene legger igjen etter seg. Eldre lag synker, blir begravd og blir til sandstein over den gamle lavaen.
    Høydene på dynene regnes ut én gang og ligger i en tekstur. Skjermkortet flytter den, så selve bevegelsen koster nesten ingenting. */
-import { THREE } from '../blokk3d/motor.js?v=2';
-import { STOY, bl, klem, myk, ru } from '../blokk3d/blokk.js?v=2';
-import { fro } from '../blokk3d/roeyk.js?v=2';
+import { THREE } from '../blokk3d/motor.js?v=3';
+import { STOY, bl, klem, myk, ru } from '../blokk3d/blokk.js?v=3';
+import { fro } from '../blokk3d/roeyk.js?v=3';
 const L = 560, B = 330, DYP = 116, PX = 720, NR = 5, mobil = innerWidth < 700, TAN = .8, KLATRE = .066; // PX: mønsteret gjentar seg etter så lang strekning. KLATRE: hvor mye landet synker når dynene flytter seg
 const RYGG = Array.from({ length: NR }, (_, i) => { const a = 6.283 * fro(i + 3), b = 6.283 * fro(i + 31), c = 6.283 * fro(i * 3 + 8), v = PX / NR; return { x: z => (i + .5) * v + 25 * Math.sin(z / 43 + a) + 9 * Math.sin(z / 18 + b) + 14 * Math.sin(z / 97 + c), h: z => 21 + 8.5 * Math.sin(z / 43 + a + .5) + 2.5 * Math.sin(z / 18 + b), l: 104 + 26 * fro(i + 77) }; });
 const mykmaks = (a, b, k) => { const h = klem(.5 + .5 * (a - b) / k); return bl(b, a, h) + k * h * (1 - h); };

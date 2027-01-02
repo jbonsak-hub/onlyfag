@@ -1,7 +1,7 @@
 /* Lavafontener og damp langs sprekken. Dråpene går i bue og regnes ut på skjermkortet fra tida, så alt ser likt ut hver gang. */
-import { bl, klem, myk } from '../blokk3d/blokk.js?v=2';
-import { THREE } from '../blokk3d/motor.js?v=2';
-import { Dotter, fro } from '../blokk3d/roeyk.js?v=2';
+import { bl, klem, myk } from '../blokk3d/blokk.js?v=3';
+import { THREE } from '../blokk3d/motor.js?v=3';
+import { Dotter, fro } from '../blokk3d/roeyk.js?v=3';
 const mobil = innerWidth < 700, HODE = '\n#include <common>\n', HALE = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
 /** steder: [{ z: i enheter, styrke 0–1 }] langs sprekken. */
 export function ild(steder) {
