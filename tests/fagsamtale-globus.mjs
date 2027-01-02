@@ -6,7 +6,7 @@ import { test } from 'node:test';
 const ROT = new URL('../', import.meta.url), MAPPE = new URL('assets/geography/fagsamtale/', ROT);
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
 globalThis.fetch = async u => new Response(readFileSync(new URL(String(u).split('?')[0])));
-const { indre } = await import(MAPPE + 'indre.js'), { ytre } = await import(MAPPE + 'ytre.js'), { finn, SONER } = await import(MAPPE + 'finn.js'), { treff, fasitlinje, avvik } = await import(MAPPE + 'svar.js'), { FIGURER } = await import(MAPPE + 'figurer.js');
+const { indre } = await import(MAPPE + 'indre.js'), { ytre } = await import(MAPPE + 'ytre.js'), { finn } = await import(MAPPE + 'finn.js'), SO = await import(MAPPE + 'soner.js'), { SONER } = SO, { grenserVed, naermest, retning } = await import(MAPPE + 'maaling.js'), { last } = await import(MAPPE + 'kart.js'), { vek } = await import(MAPPE + '../geokampen/klode.js'), { treff, fasitlinje, avvik } = await import(MAPPE + 'svar.js'), { FIGURER } = await import(MAPPE + 'figurer.js');
 const STEDER = [...indre, ...ytre, ...finn], les = f => JSON.parse(readFileSync(new URL('data/' + f, MAPPE))), flater = les('flater.json'), snitt = les('snitt.json'), P = (lat, lon) => ({ lat, lon });
 const alleSpm = s => { const v = s.bygg ? { ...s, ...s.bygg() } : s, ut = [...v.spm]; for (const q of v.spm) if (q.videre) for (const z of q.mal.soner || [null]) ut.push(...q.videre(z, true).spm); return ut; };
 
@@ -51,6 +51,48 @@ test('Klikk blir vurdert mot kartet', async () => {
   assert.ok(!(await treff({ f: 'felt-glomma' }, P(61.2, 7.1))).ok);
 });
 
+// Reglene i soner.js: oppgavene der eleven finner et sted selv.
+const mal = (id, hent = q => q.t === 'klikk') => { const s = STEDER.find(s => s.id === id); return (s.spm || s.bygg().spm).find(hent).mal; }, midt = l => l[Math.floor(l.length / 2)];
+const LETING = ['finn-subduksjon', 'finn-vulkanrekke', 'finn-tsunami', 'finn-dyphavsgrop', 'finn-rygg', 'finn-hotspot', 'finn-kollisjon', 'finn-glide', 'finn-delta', 'finn-innlandsis', 'finn-orkendyner'];
+const ord = t => assert.ok(t && /^[A-ZÆØÅ]/.test(t) && /[.!?]$/.test(t) && !/undefined|null|NaN|  |\.\./.test(t), 'rar tekst: ' + t);
+
+test('Alle stedene i listene er riktige svar, med navn og en setning om stedet', async () => {
+  let n = 0;
+  for (const id of LETING) { const m = mal(id);
+    for (const z of m.soner) if (z.l && id !== 'finn-vulkanrekke') { const t = await treff(m, P(...midt(z.l))); assert.ok(t.ok, `${id}: ${z.navn} blir ikke godtatt (${t.tekst})`); assert.ok(m.soner.some(s => s.navn === (t.neste || t.sone).navn), id + ': ' + z.navn); n++; }
+    for (const z of m.flere || []) for (const p of [z.l[0], midt(z.l), z.l.at(-1)]) { const t = await treff(m, P(...p)); assert.ok(t.ok, `${id}: ${z.navn} (${p}) blir ikke godtatt (${t.tekst})`); if (t.neste) { assert.ok(m.soner.includes(t.neste), z.navn); assert.equal(t.sone.p[0], p[0]); } n++; }
+    for (const z of m.flere || []) { assert.ok(z.navn); if (z.tekst) ord(z.tekst); }
+  } assert.ok(n > 500, String(n));
+  for (const f of SO.FJORDER) assert.ok((await treff(mal('milford'), P(...midt(f.l)))).ok, f.navn);
+});
+
+test('Et klikk hvor som helst langs en plategrense får riktig svar', async () => {
+  const feil = [], sub = mal('finn-subduksjon'), rygg = mal('finn-rygg'), glide = mal('finn-glide'), lengde = { ok: 0, alt: 0 }, dypt = { ok: 0, alt: 0 };
+  // Skjelv dypere enn 100 km viser hvor det faktisk ligger en plate som har sunket.
+  const S = await last.skjelv(), D = []; for (let i = 0; i < S.n; i++) if (S.dybde[i] >= 100) D.push(S.v.subarray(i * 3, i * 3 + 3));
+  for (const g of await last.plater()) for (const s of g.linjer) for (let i = 0; i < s.ll.length; i += 8) {
+    const p = P(s.ll[i + 1], s.ll[i]), hvor = `${p.lat.toFixed(1)}, ${p.lon.toFixed(1)}`; if (Math.abs(p.lat) > 86) continue; lengde.alt++;
+    if (g.type === 'kollisjon') { const t = await treff(sub, p); if (t.ok) lengde.ok++; else if (naermest(p, SO.STOTER)[0] > 300 && !/ingen av dem synker dypt|fra hverandre|sidelengs|ikke langt unna/.test(t.tekst)) feil.push(`kollisjon ${hvor}: ${t.tekst}`);
+      const v = vek(p.lon, p.lat); if (D.filter(d => d[0] * v[0] + d[1] * v[1] + d[2] * v[2] > .99917).length > 2) { dypt.alt++; if (t.ok) dypt.ok++; } }
+    if (g.type === 'glide') { const t = await treff(glide, p); if (t.ok) lengde.ok++; else feil.push(`glide ${hvor}: ${t.tekst}`); }
+    if (g.type === 'spredning') { const t = await treff(rygg, p); if (t.ok) lengde.ok++; else if (/ingen plategrense|ikke her/i.test(t.tekst)) feil.push(`spredning ${hvor}: ${t.tekst}`); }
+  }
+  assert.deepEqual(feil, []); assert.ok(lengde.ok / lengde.alt > .8, JSON.stringify(lengde)); assert.ok(dypt.ok / dypt.alt > .88, JSON.stringify(dypt));
+});
+
+test('Vulkanene i en rekke er riktige, og havsiden av gropa er det ikke', async () => {
+  const m = mal('finn-vulkanrekke'), V = await last.vulkaner(), feil = []; let n = 0;
+  for (const z of SONER) { const her = V.filter(v => { const [d] = naermest(v, [z]); if (d < 90 || d > 420 || naermest(v, SONER)[1] !== z) return false; const [x, y] = retning(v, z.ll), h = { nord: [0, 1], øst: [1, 0], vest: [-1, 0], nordvest: [-.7, .7], nordøst: [.7, .7], sørøst: [.7, -.7], sørvest: [-.7, -.7] }[z.side]; return x * h[0] + y * h[1] > .3; }), ok = []; for (const v of her) ok.push((await treff(m, v)).ok); n += her.length; const andel = ok.filter(Boolean).length / (ok.length || 1); if (her.length < 3 || andel < .8) feil.push(`${z.navn}: ${ok.filter(Boolean).length} av ${her.length}`); }
+  assert.deepEqual(feil, []); assert.ok(n > 400, String(n));
+  for (const [a, b, r] of [[-20, -76, /den andre siden|lenger inn/], [38, 149, /den andre siden/], [-10, -76.5, /hull/], [5, 150, /./], [64.5, -18, /hotspot/], [19.4, -155.3, /hotspot/], [0, 37, /ikke på rekke|går fra hverandre/]]) { const t = await treff(m, P(a, b)); assert.ok(!t.ok, `${a}, ${b}`); assert.match(t.tekst, r, `${a}, ${b}`); ord(t.tekst); }
+});
+
+test('Riktig sted uten egne spørsmål sier fra at oppgaven går videre et annet sted', async () => {
+  for (const [id, a, b, navn] of [['finn-subduksjon', 16, 119, 'Manilagropa'], ['finn-tsunami', 36, -11, /Portugal/], ['finn-rygg', 25, -109.5, 'Californiagolfen'], ['finn-glide', 30, 66.3, /Chaman/], ['finn-hotspot', 71, -8.3, 'Jan Mayen'], ['finn-kollisjon', 61.5, 8.3, /skandinaviske/], ['finn-delta', 51.8, 4.5, 'Rhindeltaet'], ['finn-orkendyner', 43, 66, 'Kysylkum']]) {
+    const t = await treff(mal(id), P(a, b)); assert.ok(t.ok && t.neste, id); typeof navn === 'string' ? assert.equal(t.sone.navn, navn) : assert.match(t.sone.navn, navn); assert.notEqual(t.neste.navn, t.sone.navn); }
+  const tonga = STEDER.find(s => s.id === 'tonga').spm.find(q => q.t === 'klikk'), t = await treff(tonga.mal, P(38, 143.9)); assert.ok(t.ok && t.neste.id === 'tonga', 'et riktig klikk et annet sted godtas også her');
+});
+
 test('En strek langs den virkelige linja godtas, en annen ikke', async () => {
   const q = indre.find(s => s.id === 'soratlanteren').spm.find(q => q.t === 'tegn'), L = await fasitlinje(q.linje), god = [[1, -27], [-2, -14], [-10, -13.3], [-20, -12], [-30, -13.8], [-40, -16.5], [-48, -10]].map(([a, b]) => P(a, b)), daarlig = [[0, -33], [-10, -34], [-25, -44], [-40, -58]].map(([a, b]) => P(a, b));
   const tett = v => v.flatMap((p, i) => i ? Array.from({ length: 12 }, (_, k) => P(v[i - 1].lat + (p.lat - v[i - 1].lat) * (k + 1) / 12, v[i - 1].lon + (p.lon - v[i - 1].lon) * (k + 1) / 12)) : [p]);
@@ -69,7 +111,6 @@ test('Subduksjonssonene ligger der platene går mot hverandre, og vulkanene på 
 });
 
 test('Klikk godtas bare der svaret faktisk er', async () => {
-  const mal = (id, hent = q => q.t === 'klikk') => { const s = [...indre, ...ytre, ...finn].find(s => s.id === id); return (s.spm || s.bygg().spm).find(hent).mal; };
   const ok = async (m, a, b) => (await treff(m, P(a, b))).ok;
   // Subduksjonssonen ved Aleutene krysser datolinja. Avstanden dit må ikke regnes tvers over Europa.
   const sub = mal('finn-subduksjon'); for (const [a, b] of [[51, 10], [52, 20], [45, -30], [0, -20], [48, 0], [22, 78]]) assert.equal(await ok(sub, a, b), false, `${a}, ${b} er ingen subduksjonssone`);

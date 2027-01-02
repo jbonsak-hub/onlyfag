@@ -2,8 +2,9 @@
    forklar  si det høyt, og sammenlign med punktene   valg   flervalg            klikk   finn stedet i kartet
    tegn     tegn en strek i kartet                    rekke  sett i rekkefølge   par     sett navn på bokstavene i kartet   anslag  dra til et tall */
 import { h } from '../geokampen/felles.js?v=4';
-import { km, vek } from '../geokampen/klode.js?v=6';
+import { km } from '../geokampen/klode.js?v=6';
 import { last } from './kart.js?v=6';
+import { inni, langs, ll, rad, tilLinje } from './maaling.js?v=1';
 const stokk = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, tall = n => n.toLocaleString('nb-NO').replace(/\s/g, '\u00a0');
 const knapp = (t, f, k = 'hoved', av) => h('button', { type: 'button', class: k.includes('lenke') ? k : 'knapp ' + k, disabled: av, on: { click: f } }, t);
 const dom = (ok, t) => h('b', { class: 'dom ' + (ok === .5 ? 'halv' : ok ? 'god' : 'bom') }, t), avsnitt = t => t == null ? [] : (Array.isArray(t) ? t : [t]).map(x => h('p', {}, x));
@@ -24,16 +25,19 @@ const typer = {
     return { felt: () => boks, poeng: () => +ok };
   },
   klikk(st, v) {
-    const q = st.q, boks = h('div'), melding = h('p', { role: 'status' }); let p = null, forsok = 0, poeng = 0, funnet = null; boks.append(melding);
+    const q = st.q, boks = h('div'), melding = h('p', { role: 'status' }); let p = null, forsok = 0, poeng = 0; boks.append(melding);
+    const merke = (type, farge, navn) => { st.egne = [{ p: [p.lat, p.lon], type, farge, navn }]; };
     const svar = async () => {
       const t = await treff(q.mal, p, v.kart); forsok++;
-      if (t.ok || forsok > 1) {
-        poeng = t.ok ? forsok === 1 ? 1 : .6 : 0; funnet = t.ok ? t.sone : null; melding.remove(); const vid = q.videre?.(funnet || t.sone, t.ok), sv = typeof q.svar === 'function' ? q.svar(funnet || t.sone, t.ok) : q.svar;
-        boks.append(st.svarEl = h('div', { class: 'svar' }, dom(t.ok, t.ok ? q.riktig?.(funnet) || 'Riktig' : 'Ikke her'), ...avsnitt(sv)));
-        st.egne = t.ok ? [{ p: [p.lat, p.lon], type: 'nål', farge: '#2e9e6b' }] : [{ p: [p.lat, p.lon], type: 'prikk', farge: '#d2453f' }]; if (vid) { v.videre(st, vid); if (!q.fasit?.se) st.q = { ...q, fasit: { ...q.fasit, ...vid.fasit, se: { p: vid.p, km: vid.km } } }; } v.ferdig(st);
-      } else { melding.className = 'dom bom'; melding.textContent = t.tekst || 'Ikke her. Prøv en gang til.'; st.egne = [{ p: [p.lat, p.lon], type: 'prikk', farge: '#d2453f' }]; p = null; v.tegn(); v.oppdater(); v.rull(melding); }
+      if (!t.ok && forsok < 2) { melding.className = 'dom ' + (t.nesten ? 'halv' : 'bom'); melding.textContent = t.tekst || 'Ikke her. Prøv en gang til.'; merke('prikk', t.nesten ? '#e0a100' : '#d2453f'); p = null; v.tegn(); v.oppdater(); return v.rull(melding); }
+      // Spørsmålene videre handler om stedet eleven fant. Har det ikke egne spørsmål, går oppgaven videre et annet sted der det samme skjer.
+      poeng = t.ok ? forsok === 1 ? 1 : .6 : t.nesten ? .5 : 0; melding.remove(); const sone = t.neste || t.sone, vid = q.videre?.(sone, t.ok), funnet = t.neste && t.sone, navn = z => z.navn + (z.land ? ', ' + z.land : '');
+      const tekst = funnet ? [[funnet.navn && funnet.navn + '.', funnet.tekst].filter(Boolean).join(' '), q.annet?.(sone) || `Nå ser vi på et annet sted der det samme skjer: ${navn(sone)}.`] : [t.ok ? null : t.her, typeof q.svar === 'function' ? q.svar(sone, t.ok) : q.svar];
+      boks.append(st.svarEl = h('div', { class: 'svar' }, dom(t.ok || (t.nesten ? .5 : 0), t.ok ? q.riktig?.(t.sone) || 'Riktig' : t.nesten ? 'Nesten' : 'Ikke her'), ...avsnitt(tekst.flat().filter(Boolean))));
+      merke(t.ok ? 'nål' : 'prikk', t.ok ? '#2e9e6b' : t.nesten ? '#e0a100' : '#d2453f', funnet?.navn || undefined);
+      if (vid) { v.videre(st, vid, funnet); if (!q.fasit?.se) { const se = { p: (funnet || vid).p, km: (funnet || vid).km }; st.q = { ...q, ...(funnet && { se }), fasit: { ...q.fasit, ...vid.fasit, se } }; } } v.ferdig(st);
     };
-    return { velger: true, felt: () => boks, poeng: () => poeng, knapp: () => knapp(p ? 'Svar' : 'Klikk i kartet', svar, 'hoved', !p), klikk: q2 => { p = q2; st.egne = [{ p: [p.lat, p.lon], type: 'nål', farge: '#2f86dd' }]; melding.textContent = ''; v.tegn(); v.oppdater(); } };
+    return { velger: true, felt: () => boks, poeng: () => poeng, knapp: () => knapp(p ? 'Svar' : 'Klikk i kartet', svar, 'hoved', !p), klikk: q2 => { p = q2; merke('nål', '#2f86dd'); melding.textContent = ''; v.tegn(); v.oppdater(); } };
   },
   tegn(st, v) {
     const q = st.q, boks = h('div'); let poeng = 0; st.flytter = false;
@@ -80,21 +84,13 @@ const typer = {
 export function lagSteg(q, v) { const st = { q, ferdig: false }; const t = typer[q.t || 'forklar'](st, v); return Object.assign(st, t); }
 
 // ---- måling i kartet ----
-const rad = Math.PI / 180, tilLinje = (p, a, b) => { // avstand i km fra p til linjestykket a–b, regnet på et plan rundt p
-  const k = Math.cos(p.lat * rad), A = (a.lon - p.lon + 540) % 360 - 180, B = A + (b.lon - a.lon + 540) % 360 - 180, [x, y] = [A * k * 111.2, (a.lat - p.lat) * 111.2], [u, w] = [B * k * 111.2, (b.lat - p.lat) * 111.2], dx = u - x, dy = w - y, l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, -(x * dx + y * dy) / l)) : 0; return Math.hypot(x + t * dx, y + t * dy); };
-const langs = (p, L) => { let m = Infinity; for (let i = 1; i < L.length; i++) m = Math.min(m, tilLinje(p, L[i - 1], L[i])); return L.length === 1 ? km(p, L[0]) : m; }, ll = L => L.map(([lat, lon]) => ({ lat, lon })), inni = (r, x, y) => { let p = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > y) !== (r[j + 1] > y) && x < (r[j] - r[i]) * (y - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) p = !p; return p; };
-// Forklarer hva slags plategrense eleven klikket på, så et feil klikk også lærer bort noe.
-async function hvaErHer(p, slakk) {
-  let best = [Infinity, null]; for (const g of await last.plater()) for (const s of g.linjer) { const l = s.ll; if (vek(p.lon, p.lat).reduce((a, x, i) => a + (x - s.c[i]) ** 2, 0) > (s.r + .1) ** 2) continue; for (let i = 2; i < l.length; i += 2) { const d = tilLinje(p, { lon: l[i - 2], lat: l[i - 1] }, { lon: l[i], lat: l[i + 1] }); if (d < best[0]) best = [d, g.type]; } }
-  return best[0] > Math.max(220, slakk) ? 'Her er det ingen plategrense i nærheten. Prøv en gang til.' : { spredning: 'Her går platene fra hverandre.', glide: 'Her glir platene sidelengs forbi hverandre.', kollisjon: 'Her går platene mot hverandre.' }[best[1]] + ' Prøv en gang til.';
-}
-/* mal: { test: (p, { slakk, kart }) => ({ ok, sone, tekst }) }, { p: [[lat, lon], …], km }, { l: [[lat, lon], …], km }, { f: 'felt-donau' }, { soner: [{ id, l: [[lat, lon], …] }], km } eller { grense: ['kollisjon'], km } */
+/* mal: { test: (p, { slakk, kart }) => ({ ok, sone, neste, nesten, tekst }) } (reglene i soner.js), { p: [[lat, lon], …], km }, { l: [[lat, lon], …], km }, { f: 'felt-donau' } eller { soner: [{ id, l: [[lat, lon], …] }], km }.
+   neste: stedet oppgaven går videre på når eleven har funnet et riktig sted uten egne spørsmål.   nesten: halvveis riktig.   her: hva som er der eleven klikket.   slakk: kartet er så lite at klikket ikke kan være mer nøyaktig. */
 export async function treff(m, p, kart) {
   const slakk = kart ? 13 * 6371 / kart.R : 0, nær = Math.max(m.km || 0, slakk);
   if (m.test) return m.test(p, { slakk, kart });
   if (m.f) { const f = (await last.flater())[m.f], ok = f.s.some(P => inni(P[0].ll, p.lon, p.lat) && !P.slice(1).some(r => inni(r.ll, p.lon, p.lat))) && (!m.bare || m.bare(p)); return { ok, tekst: m.nei }; }
-  if (m.soner) { const D = m.soner.map(s => [s.er?.(p) ? 0 : langs(p, ll(s.l)), s]).sort((a, b) => a[0] - b[0]), [d, sone] = D[0], ok = d <= Math.max(sone.nar || nær, slakk); return { ok, sone, tekst: ok ? null : (m.hva && await hvaErHer(p, slakk)) || m.nei }; }
-  if (m.grense) { const naermest = () => m.soner?.map(s => [langs(p, ll(s.l)), s]).sort((a, b) => a[0] - b[0])[0][1]; const G = (await last.plater()).filter(g => m.grense.includes(g.type)); let d = Infinity; for (const g of G) for (const s of g.linjer) { const l = s.ll; if (vek(p.lon, p.lat).reduce((a, x, i) => a + (x - s.c[i]) ** 2, 0) > (s.r + .1) ** 2) continue; for (let i = 2; i < l.length; i += 2) d = Math.min(d, tilLinje(p, { lon: l[i - 2], lat: l[i - 1] }, { lon: l[i], lat: l[i + 1] })); } return { ok: d <= nær, sone: naermest(), tekst: d <= nær ? null : await hvaErHer(p, slakk) || m.nei }; }
+  if (m.soner) { const D = m.soner.map(s => [s.er?.(p) ? 0 : langs(p, ll(s.l)), s]).sort((a, b) => a[0] - b[0]), [d, sone] = D[0], ok = d <= Math.max(sone.nar || nær, slakk); return { ok, sone, tekst: ok ? null : m.nei }; }
   const d = m.l ? langs(p, ll(m.l)) : Math.min(...m.p.map(([lat, lon, k]) => km(p, { lat, lon }) - (k ? k - (m.km || 0) : 0))); return { ok: d <= nær, tekst: m.nei, km: d };
 }
 export async function fasitlinje(l) {

@@ -70,7 +70,7 @@ function settTema(t) { tema = t; lager.skriv('tema', t); for (const b of $('tema
 // ---- kortet ----
 const hel = t => t.replace(/(\p{L})-(\p{L})/gu, '$1\u2011$2');
 function hode() {
-  const s = na.s, n = na.steg.length; if (s.finn && !na.base) return ''; // Navnet kommer når stedet er funnet.
+  const s = na.fase === 'steg' && na.steg[na.i].sted || na.s, n = na.steg.length; if (na.s.finn && !na.base) return ''; // Navnet kommer når stedet er funnet.
   if (na.fase !== 'steg') return h('div', { class: 'hode' }, h('h2', { tabindex: '-1' }, hel(s.navn), s.land ? h('span', {}, ', ' + s.land) : null));
   return h('div', { class: 'hode' }, h('h2', {}, hel(s.navn), s.land ? h('span', {}, ', ' + s.land) : null), n > 1 ? h('ol', { class: 'prikker' }, ...na.steg.map((st, i) => h('li', {}, h('button', { type: 'button', class: (i === na.i ? 'na ' : '') + (st.ferdig ? st.poeng?.() >= .75 ? 'ferdig' : 'halv' : ''), disabled: i > na.lengst, 'aria-label': `Spørsmål ${i + 1} av ${n}`, 'aria-current': i === na.i ? 'step' : null, on: { click: () => visSteg(i) } }, h('i'))))) : null);
 }
@@ -122,7 +122,8 @@ const vert = {
   // Svaret er gitt: vis fasit i kart og figur.
   ferdig(st) { st.ferdig = true; delete app.dataset.velg; lavt(false); tegneflate(st); figurEtter(st); oppdater(); tegnKart(); visLag(); if (st.q.fasit?.kart) settKart(st.q.fasit.kart); if (st.q.fasit?.se) fly({ ...(na.base || { p: na.s.p, km: na.s.km }), ...st.q.se, ...st.q.fasit.se }); if (st.svarEl) vert.rull(st.svarEl); },
   // Oppgavene i finn.js: stedet eleven fant, bestemmer resten av spørsmålene.
-  videre(st, v) { na.s = { ...na.s, navn: v.navn, land: v.land }; na.base = { p: v.p, km: v.km }; na.steg.push(...v.spm.map(q => lagSteg(q, vert))); },
+  // funnet: et riktig sted uten egne spørsmål. Da flytter kartet og overskriften seg først når eleven går videre.
+  videre(st, v, funnet) { na.s = { ...na.s, navn: v.navn, land: v.land }; na.base = { p: v.p, km: v.km }; if (funnet) st.sted = funnet; na.steg.push(...v.spm.map((q, i) => lagSteg(funnet && !i ? { ...q, se: { ...na.base, ...q.se } } : q, vert))); },
 };
 function lagre() { if (!na || na.fase !== 'steg') return; const f = na.steg.filter(s => s.ferdig); if (f.length * 2 < na.steg.length) return; resultat[na.s.id] = Math.round(f.reduce((a, s) => a + s.poeng(), 0) / f.length * 100) / 100; lager.skriv('resultat', resultat); }
 const nytt = () => visSted(trekk());

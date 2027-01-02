@@ -1,5 +1,6 @@
 /* Steder for indre krefter. Se mal.js for skrivemåten og docs/fagsamtale-globus.md for feltene. */
 import { A, F, K, P, R, T, V, sted } from './mal.js?v=6';
+import { plateSynker } from './soner.js?v=1';
 const RYGG = sted('indre', 'Platene går fra hverandre'), SUB = sted('indre', 'Én plate synker'), KOLL = sted('indre', 'Kontinenter kolliderer'), GLI = sted('indre', 'Platene glir sidelengs'), RIFT = sted('indre', 'Riftdaler'), HOT = sted('indre', 'Hotspots'), VUL = sted('indre', 'Vulkaner'), SKJ = sted('indre', 'Jordskjelv og tsunami'), NOR = sted('indre', 'Gammel berggrunn');
 
 export const indre = [
@@ -74,7 +75,7 @@ export const indre = [
     F('Hvilke farer kan et nytt utbrudd gi? Og hvorfor bor det likevel mange her?', ['Aske kan stanse trafikk, strøm og vannforsyning, også i Tokyo.', 'Nær vulkanen er lava, glødende askeskyer og slamstrømmer farlige.', 'Vulkansk jord kan være næringsrik, og turisme gir inntekter.', 'Det går lang tid mellom utbruddene, og vulkanen overvåkes.'], { se: { km: 120 } }),
   ]),
   SUB('tonga', 'Tongagropa', 'Tonga', [-23, -176.5], 2600, 'I det sørlige Stillehavet ligger noen av jordas dypeste steder, og her er flere dype jordskjelv enn noe annet sted.', [
-    K('Klikk på en strekning der én plate synker ned under en annen.', { l: [[-15.2, -172.8], [-18, -172.4], [-22, -174.3], [-26, -175.8], [-31, -177.2], [-36, -179]], km: 130, nei: 'Se etter en lang, smal og dyp grop.' }, 'Stillehavsplata synker mot vest. Gropa er over 10 000 meter dyp.', { fasit: { lag: ['plater', 'piler'] } }),
+    K('Klikk på en strekning der én plate synker ned under en annen.', plateSynker({ fast: 'tonga' }), 'Ved Tonga synker Stillehavsplata mot vest. Gropa er over 10 000 meter dyp.', { annet: () => 'Nå ser vi nærmere på Tongagropa.', fasit: { lag: ['plater', 'piler'] } }),
     F('Vest for gropa går en rekke øyer og undersjøiske fjell. Hvordan har de blitt til?', ['Vann fra plata som synker, får mantelen over til å smelte.', 'Magmaen stiger og danner en rekke vulkaner, en øybue.', 'Rekka er parallell med gropa fordi smeltingen skjer der plata har nådd omtrent samme dyp.'], { lag: ['plater', 'vulkaner'] }),
     F('Hvor er de dypeste skjelvene på figuren? Hvorfor finnes det ikke like dype skjelv i Atlanterhavet?', ['De dypeste er nesten 700 km nede, langt vest for gropa.', 'De ligger i den kalde, stive plata på vei ned i mantelen.', 'Midt i Atlanterhavet går platene fra hverandre. Der synker det ingen plate, så skjelvene er grunne.'], { fig: 'snitt:tonga:Stillehavet:Fiji', fasit: { lag: ['plater', 'skjelv'] } }),
     F('Fra sørøst kommer en rekke undersjøiske fjell på skrå inn mot gropa. Hvordan kan den være dannet, og hva skjer når fjellene når gropa?', ['Rekka er gamle vulkaner fra et hotspot.', 'Plata har flyttet fjellene bort ett etter ett.', 'De eldste ligger nærmest gropa.', 'Når de når gropa, blir de med plata ned.'], { se: { p: [-29, -172], km: 2600 }, lag: ['plater'] }),

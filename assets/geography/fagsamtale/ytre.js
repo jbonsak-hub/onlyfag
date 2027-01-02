@@ -1,5 +1,6 @@
 /* Steder for ytre krefter. Se mal.js for skrivemåten og docs/fagsamtale-globus.md for feltene. */
 import { A, F, K, P, R, T, V, munning, sted } from './mal.js?v=6';
+import { fjordkyst, sokkel } from './soner.js?v=1';
 const ELV = sted('ytre', 'Elver og elvesletter'), DEL = sted('ytre', 'Deltaer'), FELT = sted('ytre', 'Nedbørfelt og vannskiller'), BRE = sted('ytre', 'Isbreer'), IS = sted('ytre', 'Landformer fra is'), FJO = sted('ytre', 'Fjorder og fjordsjøer'), TID = sted('ytre', 'Istid og landheving'), RAS = sted('ytre', 'Leire og skred'), KYS = sted('ytre', 'Kontinentalsokkelen'), JOR = sted('ytre', 'Næringsrik jord'), FOR = sted('ytre', 'Forvitring og vind');
 const BLA = '#3fa9f5', GUL = '#ffcb3d', ROD = '#ff5a4d', LEI = '#6d9bff', HAVB = '#1f7bf0', SAN = '#ffb02e', ISF = '#e8f6ff';
 // Skredet i Gjerdrum, avlest i Sentinel-2-bilder fra før (september 2020) og etter (april 2021). Bekken er tegnet etter flybilde.
@@ -218,7 +219,7 @@ export const ytre = [
   ]),
   FJO('milford', 'Milford Sound', 'New Zealand', [-44.62, 167.88], 26, 'På den andre siden av jorda ligger et landskap som ser ut som Vestlandet, bare med regnskog i fjellsiden.', [
     F('Hva har stedet til felles med Geirangerfjorden?', ['En smal arm av havet går inn mellom høye fjell.', 'Sidene er stupbratte.', 'Fosser faller fra hengende daler.', 'Begge er gravd ut av isbreer.']),
-    K('Fjorder finnes bare noen steder på jorda. Klikk på et annet område med mange fjorder.', { p: [[61, 6], [65, 12], [69, 18], [-48, -74], [-53, -72], [52, -128], [58, -135], [61, -148], [70, -26], [67, -53], [73, -55], [57, -6], [65.6, -23], [78, 15], [50, -57], [68, -67], [-44.5, 168]], km: 420, nei: 'Tenk på steder langs kysten der det har vært store isbreer.' }, 'Norge, Grønland, Island, Skottland, Alaska, vestkysten av Canada og det sørlige Chile har mange fjorder.', { se: { p: [20, -20], km: 12800 }, kart: 't' }),
+    K('Fjorder finnes bare noen steder på jorda. Klikk på et annet område med mange fjorder.', fjordkyst([-44.62, 167.88], 'Milford Sound'), (z, ok) => [ok && `${z.navn} har mange fjorder.`, 'Norge, Svalbard, Grønland, Island, Skottland, Canada, Alaska og det sørlige Chile har lange kyster med fjorder.'], { se: { p: [20, -20], km: 12800 }, kart: 't' }),
     F('Hva har alle disse områdene til felles?', ['De ligger ved kysten og langt mot nord eller sør.', 'De har fjell nær havet.', 'De var dekket av is under istidene.'], { se: { p: [35, -40], km: 12800 }, tegn: [{ f: 'is-lgm', farge: ISF, dekk: .5, navn: 'Isen på den nordlige halvkule i siste istid' }] }),
   ], { fra: 12500 }),
   FJO('lochness', 'Loch Ness', 'Skottland', [57.2, -4.6], 130, 'Det er lettere å skjule et sjøuhyre her enn i de fleste innsjøer. Vannet er mørkt og 230 meter dypt.', [
@@ -312,7 +313,7 @@ export const ytre = [
   ], { kart: 't' }),
   KYS('sunda', 'Sundasokkelen', 'Sørøst-Asia', [1, 108], 2700, 'Borneo har orangutanger, og det har Sumatra også. Mellom øyene er det hav. Hvordan kom apene over?', [
     F('Finn det grunne havet mellom øyene. Hva ville skjedd hvis havet sank 120 meter?', ['Havet mellom Malaysia, Sumatra, Java og Borneo ville blitt tørt.', 'Øyene ville hengt sammen med Asia.', 'Slik var det under istida, og dyr kunne gå mellom dem.']),
-    K('Klikk på et annet sted i verden med en brei kontinentalsokkel.', { p: [[55, 3], [73, 40], [75, 150], [72, 165], [59, -168], [44, -58], [46, -50], [-45, -62], [-50, -62], [-10, 135], [-12, 128], [38, 122], [34, 123], [50, -8], [28.5, -84], [29, -93], [65, 9], [-34, -54], [22, 118], [20, 71], [75, 75], [60, -86]], km: 520, nei: 'Se etter lyseblått, grunt hav langs kysten.' }, 'Barentshavet, Nordsjøen, havet nord for Sibir og havet øst for Argentina er store sokkelområder.', { se: { p: [20, 20], km: 12800 } }),
+    K('Klikk på et annet sted i verden med en brei kontinentalsokkel.', sokkel([-8, 99, 12, 118], 'Sundasokkelen', [[55, 3], [73, 40], [75, 150], [72, 165], [59, -168], [44, -58], [46, -50], [-45, -62], [-50, -62], [-10, 135], [-12, 128], [38, 122], [34, 123], [50, -8], [28.5, -84], [29, -93], [65, 9], [-34, -54], [22, 118], [20, 71], [75, 75], [60, -86]]), (z, ok) => [ok && z?.dyp && `Her er havet bare rundt ${z.dyp} meter dypt.`, 'Barentshavet, Nordsjøen, havet nord for Sibir og havet øst for Argentina er store sokkelområder.'], { se: { p: [20, 20], km: 12800 } }),
     F('Vestkysten av Sør-Amerika har nesten ingen sokkel. Hvorfor?', ['Der synker havbunnen ned under kontinentet.', 'Dyphavsgropa ligger rett utenfor kysten.', 'Sokler blir brede der kysten ligger langt fra en plategrense.'], { se: { p: [-18, -72], km: 3400 }, fasit: { lag: ['plater'] } }),
   ], { kart: 't', fra: 12500 }),
   // ---------- Jord ----------

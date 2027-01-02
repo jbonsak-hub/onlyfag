@@ -1,5 +1,5 @@
 // Svartypene i oppgavene: valg, tekst, brøk, brikker som dras på plass, og klikk i kartet.
-import { el, hoydeVed, klem, lengdetekst, plasser, tall } from './kart.js?v=k7';
+import { el, hentHoyder, hoydeVed, klem, lengdetekst, plasser, tall } from './kart.js?v=k7';
 
 const stokk = liste => {
   const kopi = [...liste];
@@ -27,7 +27,8 @@ function naermest(p, linje, forhold) {
   }
   return best;
 }
-function avstandTil(rute, p, mal) {
+function avstandTil(rute, p, mal, kart) {
+  if (mal.ved) return mal.ved(p, rute, kart) ? 0 : Infinity; // leser de samme tallene som kartet viser
   if (mal.hoyde) { const h = rute.H ? hoydeVed(rute.H, ...p) : Infinity; return h >= mal.hoyde[0] && h <= mal.hoyde[1] ? 0 : Infinity; }
   if (mal.x) return rute.iX(mal.x, p) ? 0 : Infinity;
   if (mal.punkt) return rute.avstand(p, mal.punkt);
@@ -40,17 +41,18 @@ function avstandTil(rute, p, mal) {
 }
 
 function pekSvar({ part, state, kart, endret }) {
-  const { mal, innen, navn, tips = [], bom = 'Flytt merket og prøv igjen.' } = part.pek;
+  // ogsa: steder som er like riktige, men fortjener en egen kommentar. Tekster kan være funksjoner av stedet.
+  const { mal, innen = 0, navn, tips = [], ogsa = [], hoyder, bom = 'Flytt merket og prøv igjen.' } = part.pek;
   const merke = el('span', { class: 'kart-merke', 'aria-hidden': 'true' });
   let resultat;
   const maal = Array.isArray(mal) ? mal : [mal];
   const vurder = () => {
     if (!state.pek) return;
     const rute = kart.ruter[state.pek.r], p = state.pek.p;
-    if (!rute.data) { resultat = { ok: false, tekst: 'Kartet er ikke ferdig lastet.' }; return; }
-    const d = Math.min(...maal.filter(m => (m.r ?? 0) === state.pek.r).map(m => avstandTil(rute, p, m)));
-    const treff = tips.find(t => avstandTil(rute, p, t) === 0);
-    resultat = d <= innen ? { ok: true } : { ok: false, tekst: (treff ? treff.tekst : navn && Number.isFinite(d) ? 'Merket ligger ' + lengdetekst(d) + ' fra ' + navn + '.' : 'Ikke her.') + ' ' + bom };
+    if (!rute.data || kart.vaer && !kart.vaer.d || hoyder && !rute.hoyder) { resultat = { ok: false, tekst: 'Kartet er ikke ferdig lastet.' }; return; }
+    const til = m => avstandTil(rute, p, m, kart), her = liste => { const t = liste.find(t => til(t) === 0); return t && (typeof t.tekst === 'function' ? t.tekst(p, rute, kart) : t.tekst); };
+    const d = Math.min(...maal.filter(m => (m.r ?? 0) === state.pek.r).map(til)), ekstra = her(ogsa);
+    resultat = ekstra ? { ok: true, tekst: 'Riktig. ' + ekstra } : d <= innen ? { ok: true, tekst: 'Riktig.' } : { ok: false, tekst: (her(tips) ?? (navn && Number.isFinite(d) ? 'Merket ligger ' + lengdetekst(d) + ' fra ' + navn + '.' : 'Ikke her.')) + ' ' + bom };
   };
   const vis = () => {
     if (!state.pek) return;
@@ -60,13 +62,14 @@ function pekSvar({ part, state, kart, endret }) {
   };
   kart.klikk = (rute, p) => { state.pek = { r: rute.indeks, p }; vis(); endret(); };
   kart.ruter.forEach(rute => { rute.tastatur(); rute.rot.classList.add('kan-pekes'); });
+  if (hoyder) kart.ruter.forEach(rute => hentHoyder(rute.id).then(H => { rute.hoyder = H; }, () => {}));
   vis();
   return {
     node: null,
     klar: () => Boolean(state.pek),
     vent: 'Klikk i ' + (kart.flatenavn ?? 'kartet') + '.',
     riktig: () => { vurder(); return Boolean(resultat?.ok); },
-    tekst: () => { vurder(); return resultat?.ok ? 'Riktig.' : resultat?.tekst; },
+    tekst: () => { vurder(); return resultat?.tekst; },
     tegn(sjekket) {
       vurder();
       merke.classList.toggle('riktig', sjekket && Boolean(resultat?.ok)); merke.classList.toggle('feil', sjekket && !resultat?.ok);

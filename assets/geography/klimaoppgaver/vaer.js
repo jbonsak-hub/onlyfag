@@ -1,5 +1,5 @@
 // Oppgaver om vær, klima og energien fra sola: fagstoffets punkt 1–8.
-import { MND, S, aarsakse, foto, graf, kart, klimadiagram, manedsakse, p, skisse, sted, timeakse, vedVerdi } from './felles.js?v=v3';
+import { MND, S, aarsakse, foto, graf, kart, klimadiagram, manedsakse, p, paaLand, skisse, sted, timeakse, vedVerdi, verdiVed } from './felles.js?v=v3';
 import { bris, byge, drivhus, fronter, fønluft, okklusjon, solstråle, system, trykk } from './skisser.js?v=v3';
 
 const snitt = (d, a, b) => { const v = d.filter(q => q[0] >= a && q[0] <= b).map(q => q[1]); return v.reduce((x, y) => x + y, 0) / v.length; };
@@ -31,6 +31,7 @@ const energi = graf({ alt: 'Energi inn fra sola og varmestråling ut fra jorda, 
 
 // 4 ─ Albedo
 const flater = { klasse: foto('', 1.5).klasse, fast: true, kol: 2, forhold: 1.5, alt: 'Fire satellittbilder rett ovenfra: is, ørken, regnskog og hav.', ruter: [['is', 'Innlandsisen på Grønland'], ['sand', 'Namibørkenen'], ['skog', 'Regnskog i Amazonas'], ['hav', 'Nordsjøen']].map(([f, navn]) => ({ src: foto('flate-' + f, 1.5).src, navn, forhold: 1.5 })) };
+const hvittest = (p, k) => Math.min(...[0, 1, 2].map(m => verdiVed('albedo', p, k, m))); // det mørkeste av januar, mars og juli
 const albedo = kart('k-verden', { alt: 'Verdenskart som viser hvor stor del av sollyset jordoverflata sender tilbake.', vaer: { navn: 'albedo', farge: 'albedo', dekk: true }, glider: { navn: 'Måned', min: 0, maks: 2, start: 0, les: v => ['Januar', 'Mars', 'Juli'][v], ved: (f, v) => f.felter?.forEach(q => q.sett(v)) } });
 
 // 5 ─ Drivhuseffekten
@@ -122,7 +123,11 @@ export const vaer = [
   { id: 'albedo', title: 'Hvit eller mørk?', parts: [
     { label: 'Fire flater', kart: flater, prompt: 'Albedo er hvor stor del av sollyset en flate sender tilbake. Dra tallene til riktig bilde.', plasser: { brikker: ['85 %', '40 %', '13 %', '6 %'], mal: [{ r: 0 }, { r: 1 }, { r: 2 }, { r: 3 }] }, answer: 'Lyse flater sender mest tilbake og holder seg kjølige. Mørke flater tar imot nesten alt og blir varme. Havet er den mørkeste store flata på jorda.' },
     { label: 'Hele jorda', kart: albedo, prompt: 'Lyse områder på kartet sender mye sollys tilbake. Dra i glideren. Hvor endrer albedoen seg mest gjennom året?', choices: ['I Sibir og Canada', 'I Sahara', 'I regnskogen ved ekvator', 'Midt ute på Stillehavet'], correct: 0, fasitlag: [{ verdi: 0 }], answer: 'Snøen dekker Sibir og Canada om vinteren og smelter om våren. Da går de fra hvite til mørke, og samme sol varmer mye mer.' },
-    { label: 'Lys uten snø', kart: albedo, prompt: 'Klikk på et stort landområde som er lyst hele året, selv om det ikke ligger snø der.', pek: { mal: [{ flate: [p('k-verden', -15, 32), p('k-verden', -15, 15), p('k-verden', 25, 14), p('k-verden', 45, 13), p('k-verden', 57, 20), p('k-verden', 48, 32), p('k-verden', 10, 35)] }], innen: 250, bom: 'Prøv juli-kartet. Hva kan være lyst uten snø?' }, fasitlag: [{ sirkel: [...p('k-verden', 12, 23), 9] }, { tekst: 'Sahara', pos: p('k-verden', 12, 23) }], answer: 'Lys ørkensand sender tilbake omtrent 40 prosent av sollyset. Likevel er Sahara brennhet om dagen, fordi himmelen er skyfri og sola står høyt.' },
+    { label: 'Lys uten snø', kart: albedo, prompt: 'Klikk på et stort landområde som er lyst hele året, selv om det ikke ligger snø der.', pek: { hoyder: true, mal: { ved: (p, rute, k) => Math.abs(rute.geo(p)[1]) < 48 && paaLand(p, rute) && hvittest(p, k) >= .3 }, tips: [
+      { ved: (p, rute, k) => hvittest(p, k) >= .45, tekst: 'Her ligger det snø eller is hele året.' },
+      { ved: (p, rute, k) => verdiVed('albedo', p, k, 0) > .35 && verdiVed('albedo', p, k, 2) < .3, tekst: 'Her er det bare lyst når det ligger snø.' },
+      { ved: (p, rute, k) => hvittest(p, k) >= .2, tekst: 'Her er det ganske lyst. Finn et større område som er enda lysere.' },
+    ], bom: 'Prøv juli-kartet. Hva kan være lyst uten snø?' }, fasitlag: [{ sirkel: [...p('k-verden', 12, 23), 9] }, { tekst: 'Sahara', pos: p('k-verden', 12, 23) }], answer: 'Lys ørkensand sender tilbake omtrent 40 prosent av sollyset. Likevel er Sahara brennhet om dagen, fordi himmelen er skyfri og sola står høyt.' },
     { label: 'Vår på jordet', prompt: 'I april smelter snøen på et jorde, og svart jord kommer fram. Hva skjer med lufta over jordet på en solrik dag?', choices: ['Den varmes fortere, for jorda tar imot mer av sollyset', 'Den blir kaldere, for jorda sender mer sollys tilbake', 'Ingenting, for sola er like sterk som før'], correct: 0, answer: 'Albedoen synker når snøen forsvinner. Mer av energien blir i bakken, og bakken varmer lufta over.' },
   ] },
   { id: 'drivhuseffekten', title: 'Kalde netter i ørkenen', parts: [
