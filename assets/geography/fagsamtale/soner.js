@@ -96,7 +96,7 @@ export const STOTER = lag([
   ['Ny-Guineas høyland', '', [[-3.5, 136], [-4.2, 139], [-5.1, 141], [-6.5, 144.1], [-7.7, 145.7]], 'Her presses Australia mot øybuer i nord, og fjellene løftes.'],
   ['Vestkysten av Sulawesi', 'Indonesia', [[-.1, 119.4], [-2, 118.8], [-3.6, 118.8]], 'Her presses småplater sammen, men ingen av dem synker dypt.'],
   ['Havet midt mellom India og Australia', '', [[-5.1, 77.4], [-4.2, 81.1], [-3.2, 85], [-3, 88.6], [-.1, 91.4]], 'Her bøyes og brytes havbunnen fordi den indo-australske plata er i ferd med å dele seg. Ingen av delene synker.'],
-  ['Kysten ved Yakutat', 'Alaska', [[60.2, -143.3], [59.9, -140.5], [58.4, -137.1]], 'Her støter et stykke tykk skorpe mot Alaska. Det er for lett til å synke lett, og fjellene løftes.'],
+  ['Kysten ved Yakutat', 'Alaska', [[60.2, -143.3], [59.9, -140.5], [58.4, -137.1]], 'Her støter et tykt stykke skorpe mot Alaska. Det er for tykt til å synke lett, og derfor løftes fjellene.'],
   ['Havet nord for Scotiahavet', '', [[-55.3, -34], [-54.6, -39.7], [-52.9, -45.2], [-52.7, -49.2]], 'Her går platene mot hverandre, men ingen av dem synker dypt.'],
   ['Nordøst i Sibir', 'Russland', [[56, 164], [58.5, 164.5], [61, 169.9], [61.7, 170.7]], 'Her presses småplater sakte sammen, men ingen av dem synker dypt.'],
 ]);
@@ -136,7 +136,7 @@ export const REVNER = lag([
   ['Taupo', 'New Zealand', [[-37.5, 177], [-38.7, 176]], 'Her strekkes Nordøya.'],
   ['Rio Grande-riften', 'USA', [[31.8, -106.6], [34.5, -106.8], [37.7, -105.8]], 'Her strekkes Nord-Amerika langs elva Rio Grande.'],
   ['Nevada og Utah', 'USA', [[37, -116], [39, -116.5], [41, -116], [40.5, -112.5]], 'Her strekkes Nord-Amerika.'],
-  ['Rhindalen', 'Tyskland og Frankrike', [[47.8, 7.6], [49, 8.3], [50, 8.3]], 'For rundt 30 millioner år siden begynte Europa å revne her. Så stoppet det opp.', { stoppet: true }],
+  ['Rhindalen', 'Tyskland og Frankrike', [[47.8, 7.6], [49, 8.3], [50, 8.3]], 'For rundt 35 millioner år siden begynte Europa å revne her. Så stoppet det opp.', { stoppet: true }],
   ['Honduras og El Salvador', '', [[16.1, -88], [14.6, -89.3], [13.6, -90]], 'Her strekkes Mellom-Amerika.'],
 ]);
 
@@ -154,7 +154,7 @@ export const GLIR = lag([
   ['Den sørlige Scotiaryggen', 'Sørishavet', [[-61, -52], [-60.3, -48], [-60.5, -43], [-61.2, -37.5], [-60.5, -31]], 'Her glir den lille Scotiaplata langs Antarktis.'],
   ['Macquarieryggen', 'Sørishavet', [[-50.5, 162.5], [-53, 160], [-55.5, 158.6], [-57.4, 157.8]], 'Her glir Stillehavsplata og den indo-australske plata forbi hverandre.'],
   ['Havet nord for Fiji', 'Stillehavet', [[-14.3, -176], [-15, -179], [-16.3, 177.5], [-17.5, 177.2]], 'Her glir Stillehavsplata vestover forbi Fiji.'],
-  ['Sorongforkastningen', 'Indonesia', [[-.9, 130], [-.9, 132.5], [-1.2, 134], [-2.2, 137.8]], 'Her glir Stillehavet vestover langs Ny-Guinea.'],
+  ['Sorongforkastningen', 'Indonesia', [[-.9, 130], [-.9, 132.5], [-1.2, 134], [-2.2, 137.8]], 'Her glir Stillehavsplata og noen småplater vestover langs Ny-Guinea.'],
   ['Ny-Guineas nordkyst', 'Indonesia og Papua Ny-Guinea', [[-4.5, 134.8], [-4.3, 137.5], [-4.8, 140.5]], 'Her glir småplater forbi hverandre.'],
   ['Palu-Koro-forkastningen', 'Indonesia', [[.5, 119.8], [-1, 119.9], [-2.5, 121]], 'I 2018 glapp den rett gjennom byen Palu.'],
   ['Bismarckhavet', 'Papua Ny-Guinea', [[-3.5, 144.8], [-3.3, 147], [-3.7, 149], [-4.3, 153]], 'Her glir to småplater forbi hverandre.'],
@@ -235,7 +235,7 @@ export const FJORDER = lag([
 const IS = [{ navn: 'Grønlandsisen', land: 'Grønland', p: [72, -41], km: 3000 }, { navn: 'Isen i Antarktis', land: '', p: [-82, 60], km: 5600 }];
 // Kanten av Grønlandsisen, omtrent [lengde, bredde, …].
 const GRONLANDSISEN = [-45, 60.8, -43.2, 61.5, -42, 63, -40.8, 64.5, -38.5, 66, -35, 67, -31.5, 68.4, -28.5, 69, -29, 70.3, -29.5, 71.5, -28.5, 72.5, -27, 74, -25, 75.5, -22.5, 77, -21.5, 79, -24, 80.2, -29, 81.1, -36, 81.8, -44, 82, -52, 81.3, -58, 80.9, -63, 80.1, -66, 79, -68, 77.9, -66.5, 76.8, -62, 76.3, -58.5, 75.8, -56, 74.5, -54.5, 73, -53, 71.6, -50.8, 70.4, -50, 69.3, -50.2, 68, -50.2, 66.9, -49.8, 65, -49.3, 63.2, -48, 62, -46.5, 61.1];
-const BREER = lag([['Vatnajökull', '', [64.4, -16.8]], ['Jostedalsbreen', '', [61.7, 7]], ['Austfonna på Svalbard', '', [79.7, 24]], ['Isen midt på Spitsbergen', '', [78.6, 17.5]], ['Isen på Ellesmereøya', '', [80.5, -75]], ['Isen på Devonøya', '', [75.3, -82]], ['Isen på Baffinøya', '', [[70, -73.5], [67, -66]]], ['Isen på Novaja Semlja', '', [76, 61.5]], ['Isen på Severnaja Semlja', '', [79.7, 96]], ['Isen på Frans Josefs land', '', [80.7, 55]], ['Isen i Patagonia', '', [[-46.9, -73.5], [-50, -73.5]]], ['Breene i Himalaya', '', [[36, 76], [30.5, 80], [28, 87]]], ['Breene i Alaska', '', [[60.5, -140.5], [61.5, -147]]]].map(([n, l, p]) => [n, l, p, n + (/^Breene/.test(n) ? ' er mye mindre enn en innlandsis.' : ' er en platåbre. En innlandsis er mye større.')]));
+const BREER = lag([['Vatnajökull', '', [64.4, -16.8]], ['Jostedalsbreen', '', [61.7, 7]], ['Austfonna på Svalbard', '', [79.7, 24]], ['Isen midt på Spitsbergen', '', [78.6, 17.5]], ['Isen på Ellesmereøya', '', [80.5, -75]], ['Isen på Devonøya', '', [75.3, -82]], ['Isen på Baffinøya', '', [[70, -73.5], [67, -66]]], ['Isen på Novaja Semlja', '', [76, 61.5]], ['Isen på Severnaja Semlja', '', [79.7, 96]], ['Isen på Frans Josefs land', '', [80.7, 55]], ['Isen i Patagonia', '', [[-46.9, -73.5], [-50, -73.5]]], ['Breene i Himalaya', '', [[36, 76], [30.5, 80], [28, 87]]], ['Breene i Alaska', '', [[60.5, -140.5], [61.5, -147]]]].map(([n, l, p]) => [n, l, p, n + (/^(Breene|Isen)/.test(n) ? ' er mye mindre enn en innlandsis.' : ' er en platåbre. En innlandsis er mye større.')]));
 
 // ======================= Reglene =======================
 // Hver regel er et mål for treff() i svar.js. Riktig sted med egne spørsmål: { ok, sone }. Riktig sted uten egne spørsmål: også neste, stedet oppgaven går videre på.
